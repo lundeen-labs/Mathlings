@@ -37,7 +37,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -85,8 +85,7 @@
     "noFallthroughCasesInSwitch": true,
     "exactOptionalPropertyTypes": false
   },
-  "include": ["src", "core", "content", "mastery", "persistence"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": ["src", "core", "content", "mastery", "persistence"]
 }
 ```
 
@@ -111,7 +110,7 @@
 - [ ] **Step 4: Create `vite.config.ts`**
 
 ```ts
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
