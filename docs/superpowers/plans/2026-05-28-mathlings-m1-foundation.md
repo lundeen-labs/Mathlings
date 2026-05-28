@@ -330,8 +330,8 @@ git commit -m "feat(core): activity types and engine constants"
 - [ ] **Step 1: Write the failing test `content/schema.test.ts`**
 
 ```ts
-import { describe, it, expect, expectTypeOf } from "vitest";
-import { activitySchema, parseActivity, safeParseActivity, type ActivityParsed } from "./schema";
+import { describe, it, expect } from "vitest";
+import { parseActivity, safeParseActivity, type ActivityParsed } from "./schema";
 import type { Activity } from "../core/types";
 
 const validMakeTen = {
@@ -377,8 +377,12 @@ describe("activitySchema", () => {
     expect(res.success).toBe(true);
   });
 
-  it("inferred schema type matches the hand-written Activity union", () => {
-    expectTypeOf<ActivityParsed>().toEqualTypeOf<Activity>();
+  it("inferred schema type and the hand-written Activity union are mutually assignable", () => {
+    const fromSchema: Activity = {} as ActivityParsed;
+    const toSchema: ActivityParsed = {} as Activity;
+    void fromSchema;
+    void toSchema;
+    expect(true).toBe(true);
   });
 });
 ```
@@ -440,10 +444,10 @@ export function safeParseActivity(input: unknown) {
 Run: `npx vitest run content/schema.test.ts`
 Expected: PASS — 6 tests.
 
-- [ ] **Step 5: Typecheck (confirms the `_typeCheck` and `expectTypeOf` assertions hold)**
+- [ ] **Step 5: Typecheck (confirms the `_typeCheck` and mutual-assignability assertions hold)**
 
 Run: `npm run typecheck`
-Expected: no errors. If the schema drifts from `Activity`, this fails here.
+Expected: no errors. If the schema drifts from `Activity`, this fails here. Note: Vitest's `expectTypeOf().toEqualTypeOf()` is intentionally avoided here — Zod's inferred discriminated union and the hand-written intersection union are mutually assignable but not representationally identical, so strict type-equality reports a false mismatch.
 
 - [ ] **Step 6: Commit**
 
