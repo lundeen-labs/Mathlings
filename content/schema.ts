@@ -1,0 +1,42 @@
+import { z } from "zod";
+import type { Activity } from "../core/types";
+
+const cpa = z.enum(["concrete", "pictorial", "abstract"]);
+const op = z.enum(["+", "-"]);
+
+const base = {
+  id: z.string().min(1),
+  skills: z.array(z.string().min(1)).min(1),
+  cpa,
+  promptAudio: z.string().min(1),
+  misconceptionTags: z.array(z.string()).optional(),
+};
+
+const exprSchema = z.union([
+  z.number().int(),
+  z.object({ left: z.number().int(), op, right: z.number().int() }),
+]);
+
+export const activitySchema = z.discriminatedUnion("type", [
+  z.object({ ...base, type: z.literal("ten_frame_build"), target: z.number().int().min(0).max(20), frames: z.union([z.literal(1), z.literal(2)]) }),
+  z.object({ ...base, type: z.literal("number_line_jump"), start: z.number().int(), target: z.number().int(), step: z.number().int().optional() }),
+  z.object({ ...base, type: z.literal("make_ten"), addend: z.number().int().min(1).max(9) }),
+  z.object({ ...base, type: z.literal("base_ten_compose"), value: z.number().int().min(0).max(100) }),
+  z.object({ ...base, type: z.literal("balance_equation"), left: exprSchema, right: exprSchema, missing: z.enum(["left", "right"]) }),
+  z.object({ ...base, type: z.literal("compare_quantity"), a: z.number().int(), b: z.number().int() }),
+  z.object({ ...base, type: z.literal("fact_recall"), fact: z.tuple([z.number().int(), op, z.number().int()]) }),
+]);
+
+export type ActivityParsed = z.infer<typeof activitySchema>;
+
+// Compile-time guarantee that the schema and the hand-written type agree.
+const _typeCheck: Activity = {} as ActivityParsed;
+void _typeCheck;
+
+export function parseActivity(input: unknown): ActivityParsed {
+  return activitySchema.parse(input);
+}
+
+export function safeParseActivity(input: unknown) {
+  return activitySchema.safeParse(input);
+}
