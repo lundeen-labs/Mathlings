@@ -1,0 +1,35 @@
+import { BKT_DEFAULTS, MASTERY_THRESHOLD } from "../core/constants";
+
+export interface BktParams {
+  pInit: number;
+  pTransit: number;
+  pSlip: number;
+  pGuess: number;
+}
+
+export interface BktState {
+  pKnown: number;
+}
+
+export function initBkt(params: BktParams = BKT_DEFAULTS): BktState {
+  return { pKnown: params.pInit };
+}
+
+export function updateBkt(state: BktState, correct: boolean, params: BktParams = BKT_DEFAULTS): BktState {
+  const { pSlip, pGuess, pTransit } = params;
+  const p = state.pKnown;
+
+  const numerator = correct ? p * (1 - pSlip) : p * pSlip;
+  const denominator = correct
+    ? p * (1 - pSlip) + (1 - p) * pGuess
+    : p * pSlip + (1 - p) * (1 - pGuess);
+
+  const posterior = denominator === 0 ? p : numerator / denominator;
+  const pKnownNext = posterior + (1 - posterior) * pTransit;
+
+  return { pKnown: Math.min(1, Math.max(0, pKnownNext)) };
+}
+
+export function isMastered(state: BktState, threshold = MASTERY_THRESHOLD): boolean {
+  return state.pKnown >= threshold;
+}
