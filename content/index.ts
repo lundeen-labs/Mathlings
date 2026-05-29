@@ -6,6 +6,8 @@ import {
   factRecallItems,
   baseTenItems,
   balanceEquationItems,
+  numberLineJumpItems,
+  compareQuantityItems,
 } from "./generators";
 
 /** Evaluate an Expr to its numeric value. The unknown side of a balance
@@ -41,6 +43,8 @@ function assembleContent(): Activity[] {
     ...factRecallItems(),
     ...baseTenItems(),
     ...balanceEquationItems(),
+    ...numberLineJumpItems(),
+    ...compareQuantityItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;

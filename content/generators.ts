@@ -67,6 +67,53 @@ export function baseTenItems(): Activity[] {
   return items;
 }
 
+export function numberLineJumpItems(): Activity[] {
+  const items: Activity[] = [];
+  // Count-on jumps from 0 to the target: the number line is the *pictorial*
+  // CPA representation of the root counting skill (ten-frames cover concrete).
+  // Tagging the root gives a cold-start learner a second representation to vary on.
+  for (let target = 1; target <= 10; target++) {
+    items.push({
+      id: `number_line_jump:0-${target}`,
+      type: "number_line_jump",
+      start: 0,
+      target,
+      step: 1,
+      skills: ["number_sense.count"],
+      cpa: "pictorial",
+      promptAudio: `jump.0.${target}`,
+    });
+  }
+  return items;
+}
+
+export function compareQuantityItems(): Activity[] {
+  const items: Activity[] = [];
+  const seen = new Set<string>();
+  // Spread of pairs in 0..10: clear differences (±3), close calls (±1), and
+  // equalities (0). Curated rather than the full 121-pair cross product so the
+  // pool stays a manageable, varied set for the [0.75,0.85] selector band.
+  for (let a = 1; a <= 9; a++) {
+    for (const delta of [-3, -1, 0, 1, 3]) {
+      const b = a + delta;
+      if (b < 0 || b > 10) continue;
+      const id = `compare:${a}v${b}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      items.push({
+        id,
+        type: "compare_quantity",
+        a,
+        b,
+        skills: ["number_sense.compare"],
+        cpa: "concrete",
+        promptAudio: `compare.${a}.${b}`,
+      });
+    }
+  }
+  return items;
+}
+
 export function balanceEquationItems(): Activity[] {
   const items: Activity[] = [];
   for (let a = 1; a <= 5; a++) {
