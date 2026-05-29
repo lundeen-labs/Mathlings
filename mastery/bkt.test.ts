@@ -13,11 +13,18 @@ describe("BKT", () => {
     expect(after.pKnown).toBeGreaterThan(before.pKnown);
   });
 
-  it("an incorrect answer lowers the knowledge estimate relative to a correct one", () => {
-    const start = initBkt();
-    const afterRight = updateBkt(start, true);
-    const afterWrong = updateBkt(start, false);
-    expect(afterWrong.pKnown).toBeLessThan(afterRight.pKnown);
+  it("a wrong answer never increases pKnown across the prior range", () => {
+    for (const p of [0.0, 0.05, 0.1, 0.15, 0.2, 0.5, 0.9]) {
+      const after = updateBkt({ pKnown: p }, false);
+      expect(after.pKnown).toBeLessThanOrEqual(p + 1e-9);
+    }
+  });
+
+  it("a correct answer never decreases pKnown across the prior range", () => {
+    for (const p of [0.0, 0.2, 0.5, 0.9]) {
+      const after = updateBkt({ pKnown: p }, true);
+      expect(after.pKnown).toBeGreaterThanOrEqual(p - 1e-9);
+    }
   });
 
   it("repeated correct answers cross the mastery threshold", () => {

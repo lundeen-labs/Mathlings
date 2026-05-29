@@ -25,7 +25,8 @@ export function updateBkt(state: BktState, correct: boolean, params: BktParams =
     : p * pSlip + (1 - p) * (1 - pGuess);
 
   const posterior = denominator === 0 ? p : numerator / denominator;
-  const pKnownNext = posterior + (1 - posterior) * pTransit;
+  const learn = correct ? pTransit : 0;
+  const pKnownNext = posterior + (1 - posterior) * learn;
 
   return { pKnown: Math.min(1, Math.max(0, pKnownNext)) };
 }
