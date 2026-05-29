@@ -1,12 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { predictSuccess, selectNextItem, type MasteryState } from "./select";
-import type { Activity } from "../core/types";
+import type { Activity, SkillId } from "../core/types";
+import { MASTERY_THRESHOLD } from "../core/constants";
 
-const item = (id: string, skill: string): Activity => ({
+const item = (id: string, skill: string, skills?: SkillId[]): Activity => ({
   id,
   type: "make_ten",
   addend: 5,
-  skills: [skill],
+  skills: skills ?? [skill],
   cpa: "concrete",
   promptAudio: "a",
 });
@@ -37,5 +38,44 @@ describe("item selection", () => {
   it("uses the BKT prior for skills with no recorded state", () => {
     const chosen = selectNextItem([item("x", "unseen")], {});
     expect(chosen?.id).toBe("x");
+  });
+
+  it("never selects an item whose skill is locked (prereqs unmastered)", () => {
+    // Nothing mastered => only root skills (no prereqs) are unlocked.
+    // place_value.two_digit has a prereq chain, so it is locked.
+    const candidates = [
+      item("locked", "place_value.two_digit"),
+      item("root", "number_sense.count"),
+    ];
+    const chosen = selectNextItem(candidates, {});
+    expect(chosen?.id).toBe("root");
+  });
+
+  it("never selects an item all of whose skills are already mastered", () => {
+    // Both skills are unlocked roots; one is mastered, the other is not.
+    const candidates = [
+      item("mastered", "number_sense.count"),
+      item("fresh", "number_sense.count"),
+    ];
+    // Distinct skills so only one is in the mastered set.
+    candidates[0].skills = ["number_sense.count"];
+    candidates[1].skills = ["number_sense.cardinality"];
+    const mastery: MasteryState = {
+      "number_sense.count": { pKnown: MASTERY_THRESHOLD },
+    };
+    const chosen = selectNextItem(candidates, mastery);
+    expect(chosen?.id).toBe("fresh");
+  });
+
+  it("returns null when every candidate's skills are already mastered", () => {
+    const candidates = [
+      item("a", "number_sense.count"),
+      item("b", "number_sense.cardinality"),
+    ];
+    const mastery: MasteryState = {
+      "number_sense.count": { pKnown: 1 },
+      "number_sense.cardinality": { pKnown: 1 },
+    };
+    expect(selectNextItem(candidates, mastery)).toBeNull();
   });
 });

@@ -27,7 +27,14 @@ describe("engine integration", () => {
     const candidates = CONTENT.filter((c) => c.skills.includes(skill));
     expect(candidates.length).toBeGreaterThan(0);
 
-    let mastery: MasteryState = { [skill]: initBkt() };
+    // The DAG-aware selector (audit C1) only serves unlocked skills, so the
+    // prerequisites of `fluency.make_ten` must be mastered first. Seeding them
+    // mastered both satisfies the gate and exercises the new gating path.
+    let mastery: MasteryState = {
+      "number_sense.count": { pKnown: 1 },
+      "number_sense.cardinality": { pKnown: 1 },
+      [skill]: initBkt(),
+    };
 
     for (let i = 0; i < 50 && !isMastered(mastery[skill]); i++) {
       const next = selectNextItem(candidates, mastery);
