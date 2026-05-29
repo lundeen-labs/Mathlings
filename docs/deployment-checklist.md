@@ -21,24 +21,25 @@ Legend: 🔴 blocker · 🟠 strongly recommended before public launch · 🟡 p
 > implementation audit. v1 cannot launch until the engine is correct, because there is no server-side
 > hotfix path — a bug ships to every installed PWA until the SW updates.
 
-- [ ] 🔴 **Item selection consults the skill DAG.** `selectNextItem` filters candidates to unlocked
-      (prereqs mastered) **and** non-mastered skills before scoring. (audit C1, `mastery/select.ts`)
-- [ ] 🔴 **Snapshot import is shape-validated.** `importSnapshot` runs a Zod `snapshotSchema.parse()`
+- [x] 🔴 **Item selection consults the skill DAG.** `selectNextItem` filters candidates to unlocked
+      (prereqs mastered) **and** non-mastered skills before scoring. (audit C1, `mastery/select.ts`) — done `fd0aac5`
+- [x] 🔴 **Snapshot import is shape-validated.** `importSnapshot` runs a Zod `snapshotSchema.parse()`
       and rejects malformed `version:1` payloads **before** opening the write txn — no partial commit.
-      (audit C2, `persistence/transfer.ts`)
-- [ ] 🔴 **IndexedDB migration ladder.** `upgrade(db, oldVersion, …)` guards each `createObjectStore`
+      (audit C2, `persistence/transfer.ts`) — done `c54028a`
+- [x] 🔴 **IndexedDB migration ladder.** `upgrade(db, oldVersion, …)` guards each `createObjectStore`
       behind `if (oldVersion < N)`. Verified a `DB_VERSION` bump does **not** throw `ConstraintError`
-      against an existing v1 DB. (audit H-pers4, `persistence/db.ts`)
-- [ ] 🟠 **BKT does not reward wrong answers.** A wrong response decreases (or holds) `pKnown` from any
-      realistic prior; the contract is asserted by a test that starts from a mid/high prior. (audit H2, `mastery/bkt.ts`)
-- [ ] 🟠 **`balance_equation` items are validated to actually balance** in `validateContent` (evaluate both
-      `Expr` sides, assert equality). (audit H1)
-- [ ] 🟠 **`settings` store round-trips through export/restore** (calm-mode, reduce-motion, audio, parental
-      gate survive a backup). (audit H-pers2)
-- [ ] 🟠 **`validateContent(CONTENT)` runs at module load** (throws on import, fails the build), and every
-      schema variant is `.strict()` so authoring typos error instead of being silently stripped. (audit M1/M2)
-- [ ] 🟡 Resolve the two empty activity types (`number_line_jump`, `compare_quantity`): either generate
-      content or formally defer to M3 and drop the orphan `number_sense.compare` leaf. (audit H2-content)
+      against an existing v1 DB. (audit H-pers4, `persistence/db.ts`) — done `c54028a`
+- [x] 🟠 **BKT does not reward wrong answers.** A wrong response decreases (or holds) `pKnown` from any
+      realistic prior; the contract is asserted by a test that starts from a mid/high prior. (audit H2, `mastery/bkt.ts`) — done `816f60d`
+- [x] 🟠 **`balance_equation` items are validated to actually balance** in `validateContent` (evaluate both
+      `Expr` sides, assert equality). (audit H1) — done `81dfe6f`
+- [x] 🟠 **`settings` store round-trips through export/restore** (calm-mode, reduce-motion, audio, parental
+      gate survive a backup). (audit H-pers2) — done `c54028a`
+- [x] 🟠 **`validateContent(CONTENT)` runs at module load** (throws on import, fails the build), and every
+      schema variant is `.strict()` so authoring typos error instead of being silently stripped. (audit M1/M2) — done `81dfe6f`
+- [ ] 🟡 Resolve the remaining empty activity types (`number_line_jump`, `compare_quantity`): generate
+      content + add renderers in M3, or formally defer and drop the orphan `number_sense.compare` leaf.
+      (audit H2-content; the root `number_sense.count` skill now has content via small ten-frames — `fa731d6`)
 
 ---
 

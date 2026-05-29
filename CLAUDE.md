@@ -2,11 +2,11 @@
 
 **What:** A free, no-accounts, web + tablet PWA (Progressive Web App) that teaches **K-2 math** by letting kids *manipulate the concept itself* (ten-frames, number lines, base-ten blocks, balance scale), with an adaptive mastery engine underneath and a pet/avatar reward layer (the "Mathlings"). No timers, no streaks, no ads, no data collection.
 
-**Status (2026-05-28):** **Milestone 1 complete** — the headless engine (content model, mastery, persistence). No rendering layer yet (that is M2). Full suite **48 tests green**, `tsc --noEmit` clean, production build succeeds.
+**Status (2026-05-29):** **Milestone 2 (first playable slice) functionally complete** — on top of the M1 engine, the app now plays a real activity: cold-start serves a counting `TenFrame` (PixiJS WebGL, code-split lazy), the child builds the target, the answer is graded, and the session advances + persists. The six Phase-0 audit blockers (DAG-aware selection, BKT, snapshot validation, IDB migration, balance invariant, settings backup) are all closed. Full suite **83 tests green**, `tsc --noEmit` clean, production build succeeds, dev app visually verified. Remaining M2 item: the formal Playwright + axe golden-path E2E (Task 8) — deferred (needs `npx playwright install`); unit/integration + a live-browser screenshot currently stand in.
 
 ## Tech stack (exact-pinned)
 
-TypeScript (strict, ESM) · React 19 · Vite 7 · Tailwind v4 · PixiJS v8 + Howler.js (M2, not yet added) · `idb` (IndexedDB) · Zod · Vitest 4 · Playwright + axe (M2). Capacitor wrap planned post-v1 for App/Play stores.
+TypeScript (strict, ESM) · React 19.2.6 · Vite 7.3.3 · Tailwind v4.3.0 (CSS-first `@theme`) · PixiJS 8.18.1 + `@pixi/react` 8.0.5 + Howler.js 2.2.4 · `idb` 8.0.3 (IndexedDB) · Zod 3.25.76 · Vitest 4.1.7 + happy-dom + `@testing-library/react` 16 · Playwright + axe (M2 Task 8, pending). Capacitor wrap planned post-v1 for App/Play stores.
 
 ## Commands
 
@@ -28,9 +28,13 @@ Windows note: from elsewhere, prefix with `npm --prefix "E:/source/repos/Applica
 | `core/` | `Activity` discriminated union, `SkillId`/`Op`/`Expr`/`CpaLevel`, engine constants; `engine.test.ts` integration smoke | — |
 | `content/` | Zod `activitySchema` (+ type-consistency check), item `generators`, assembled+validated `CONTENT` | core |
 | `mastery/` | skill DAG, Bayesian Knowledge Tracing (BKT), item selection (~80% band), SM-2 fact scheduler | core |
-| `persistence/` | IndexedDB store (`db.ts`) + JSON export/restore (`transfer.ts`) | core, mastery (types) |
-| `src/` | React app shell (placeholder until M2) | — |
-| `docs/` | spec, plan, research | — |
+| `persistence/` | IndexedDB store (`db.ts`, guarded migration ladder + `byDue` index) + validated JSON export/restore (`transfer.ts`) | core, mastery (types) |
+| `player/` | interaction kernel (`Answer`/`gradeAnswer`), renderer `registry`, `ActivityPlayer` (grade + color/icon feedback + completion) | core, a11y |
+| `manipulatives/` | `TenFrame` (PixiJS WebGL path + accessible DOM fallback, StrictMode-safe `<Application>`) | player, a11y |
+| `a11y/` | `@theme` tokens, self-hosted-font scaffold, `useReducedMotion`, calm-mode hook | — |
+| `shell/` | `session` loop (hydrate→select→grade→persist→advance) + `App` (registers renderers, mounts player) | content, mastery, persistence, player, manipulatives, a11y |
+| `src/` | thin entry — `main.tsx` mounts `shell/App` | shell |
+| `docs/` | spec, plans (M1, M2), research, deployment checklist | — |
 
 ## Engine summary
 
@@ -45,8 +49,8 @@ v1 band = **K-2**. v1 cut line and deferred items are in the spec.
 | Milestone | State | Deliverable |
 |---|---|---|
 | M1 — headless foundation | **done** | content + mastery + persistence engine |
-| M2 — first playable slice | next | ActivityPlayer + renderer registry + interaction kernel + `TenFrame` (PixiJS) + minimal shell, wired to the engine |
-| M3 | planned | NumberLine, BaseTenBlocks, BalanceScale, Counters + activity types |
+| M2 — first playable slice | **done** (E2E pending) | ActivityPlayer + renderer registry + interaction kernel + `TenFrame` (PixiJS) + session loop, wired to the engine; plan at `docs/superpowers/plans/2026-05-28-mathlings-m2-first-playable.md` |
+| M3 | next | NumberLine, BaseTenBlocks, BalanceScale, Counters + activity types (register each in `shell/App.tsx` + add a renderer; kernel `gradeAnswer` already covers all 7 types — balance grading included) |
 | M4 | planned | home/world-map, settings, parental gate, Mathlings collection/reward |
 | M5 | planned | audio narration, full a11y, axe suite, PWA install, polish |
 
