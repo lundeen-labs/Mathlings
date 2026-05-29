@@ -23,7 +23,10 @@ export function tenFrameBuildItems(): Activity[] {
       type: "ten_frame_build",
       target,
       frames: target > 10 ? 2 : 1,
-      skills: target <= 10 ? ["number_sense.cardinality"] : ["place_value.teen"],
+      // Building small quantities is the root counting skill; 6-10 is cardinality;
+      // >10 seeds teen place value. The root must carry content or a brand-new
+      // learner has nothing unlocked to start on.
+      skills: target <= 5 ? ["number_sense.count"] : target <= 10 ? ["number_sense.cardinality"] : ["place_value.teen"],
       cpa: "concrete",
       promptAudio: `build.${target}`,
     });
