@@ -57,6 +57,38 @@ Each milestone gets its own `writing-plans` plan → execution cycle.
 - Design spec: `docs/superpowers/specs/2026-05-28-mathlings-design.md`
 - M1 plan: `docs/superpowers/plans/2026-05-28-mathlings-m1-foundation.md`
 - Research: `docs/research/{curriculum,competitors,engagement-ux,tech-stack}.md`
+- Deployment checklist (E2E, phased): `docs/deployment-checklist.md`
+
+## Dev tooling — MCP servers & pinned docs
+
+This stack is bleeding-edge (Tailwind v4 CSS-first, React 19, PixiJS v8 + `@pixi/react` v8, Vitest 4) where
+model recall is unreliable. **Reach for these connected MCP servers by default** instead of trusting memory:
+
+- **context7** — current docs for any stack lib. Use *before* writing `@pixi/react` v8, Tailwind v4 `@theme`,
+  or Vitest 4 config. Resolve once, then query with the pinned ID below (append `/<version>` to narrow).
+- **chrome-devtools** — `lighthouse_audit`, `performance_start_trace`, `take_memory_snapshot`, a11y/console/
+  network. Powers the deployment-checklist verification gates (Phase 4 a11y, Phase 6 perf, Phase 8 smoke).
+- **playwright** — drives a real browser for the spec-mandated E2E + `@axe-core/playwright` suite (M2+).
+- **serena** — semantic TS symbol nav + safe rename/find-refs across domains (use for cross-cutting refactors).
+- Optional: **mermaid**/**excalidraw** (visualize the skill DAG), **aikido**/**sonatype-guide** (`npm audit`/CVE).
+- N/A — this is local-first, no server: skip all DB (mongodb/prisma/supabase/postgres), cloud (AWS/Azure/
+  Firebase), and commerce (shopify/stripe) MCPs. `vercel`/`cloudflare` only matter once a static host is picked.
+
+**Pinned context7 library IDs** (verified, High source reputation):
+
+| Library | Pin (in `package.json`) | context7 ID |
+|---|---|---|
+| React | 19.2.6 | `/facebook/react` (has `/v19_2_0`) |
+| Vite | 7.3.3 | `/vitejs/vite` (has `/v7.3.1`) |
+| Tailwind CSS (v4) | 4.3.0 | `/tailwindlabs/tailwindcss.com` |
+| PixiJS | v8 (M2) | `/pixijs/pixijs` (has `/v8.16.0`) · website: `/pixijs/pixijs.com` |
+| @pixi/react | v8 (M2) | `/pixijs/pixi-react` |
+| Howler.js | M2 | `/goldfire/howler.js` |
+| Zod | 3.25.76 | `/colinhacks/zod` (v3 — note v4 exists) |
+| idb | 8.0.3 | `/jakearchibald/idb` |
+| Vitest | 4.1.7 | `/vitest-dev/vitest` (has `/v4.1.6`) |
+| Playwright | M2 | `/microsoft/playwright` (has `/v1.58.2`) |
+| Capacitor | post-v1 | `/ionic-team/capacitor-docs` |
 
 ## Non-negotiables (from the research)
 
