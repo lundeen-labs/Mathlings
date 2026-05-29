@@ -1,11 +1,11 @@
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 import type { SkillId } from "../core/types";
 import type { BktState } from "../mastery/bkt";
 import type { FactState } from "../mastery/facts";
 
 export interface MathlingsDB extends DBSchema {
   mastery: { key: SkillId; value: { skill: SkillId } & BktState };
-  facts: { key: string; value: FactState };
+  facts: { key: string; value: FactState; indexes: { byDue: number } };
   settings: { key: string; value: unknown };
   collection: { key: string; value: { id: string; unlockedAt: number } };
 }
@@ -13,14 +13,30 @@ export interface MathlingsDB extends DBSchema {
 const DB_NAME = "mathlings";
 const DB_VERSION = 1;
 
+/**
+ * Migration ladder. Each schema version gets its own `if (oldVersion < N)`
+ * block so re-opening at a higher DB version never re-runs an earlier block's
+ * `createObjectStore` (which would throw ConstraintError). New stores/indexes
+ * are appended as new guarded blocks as the schema evolves.
+ */
+export function upgradeMathlingsDB(
+  db: IDBPDatabase<MathlingsDB>,
+  oldVersion: number,
+  _newVersion: number | null,
+  _tx: IDBPTransaction<MathlingsDB, ArrayLike<"mastery" | "facts" | "settings" | "collection">, "versionchange">,
+): void {
+  if (oldVersion < 1) {
+    db.createObjectStore("mastery", { keyPath: "skill" });
+    const facts = db.createObjectStore("facts", { keyPath: "factId" });
+    facts.createIndex("byDue", "dueAt");
+    db.createObjectStore("settings");
+    db.createObjectStore("collection", { keyPath: "id" });
+  }
+}
+
 export function openMathlingsDB(): Promise<IDBPDatabase<MathlingsDB>> {
   return openDB<MathlingsDB>(DB_NAME, DB_VERSION, {
-    upgrade(db) {
-      db.createObjectStore("mastery", { keyPath: "skill" });
-      db.createObjectStore("facts", { keyPath: "factId" });
-      db.createObjectStore("settings");
-      db.createObjectStore("collection", { keyPath: "id" });
-    },
+    upgrade: upgradeMathlingsDB,
   });
 }
 

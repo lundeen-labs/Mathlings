@@ -1,14 +1,16 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
-import { deleteDB } from "idb";
+import { openDB, deleteDB, type IDBPDatabase } from "idb";
 import {
   openMathlingsDB,
+  upgradeMathlingsDB,
   putMastery,
   getMastery,
   putFact,
   getAllFacts,
   putSetting,
   getSetting,
+  type MathlingsDB,
 } from "./db";
 
 beforeEach(async () => {
@@ -38,5 +40,25 @@ describe("persistence/db", () => {
     await putSetting(db, "calmMode", true);
     expect(await getSetting(db, "calmMode")).toBe(true);
     db.close();
+  });
+
+  it("opens at a higher version without ConstraintError and preserves data", async () => {
+    const db1 = await openMathlingsDB();
+    await putMastery(db1, "number.count", { pKnown: 0.5 });
+    await putFact(db1, { factId: "fact:1+1", repetitions: 3, intervalDays: 15, ease: 2.6, dueAt: 99 });
+    db1.close();
+
+    // Re-open at a higher version via the same upgrade ladder. The
+    // createObjectStore calls must be guarded so they do not re-run and throw
+    // a ConstraintError ("object store already exists").
+    const db2: IDBPDatabase<MathlingsDB> = await openDB<MathlingsDB>("mathlings", 2, {
+      upgrade: upgradeMathlingsDB,
+    });
+
+    expect(await getMastery(db2, "number.count")).toEqual({ skill: "number.count", pKnown: 0.5 });
+    const facts = await getAllFacts(db2);
+    expect(facts).toHaveLength(1);
+    expect(facts[0].factId).toBe("fact:1+1");
+    db2.close();
   });
 });
