@@ -14,17 +14,17 @@ const base = {
 
 const exprSchema = z.union([
   z.number().int(),
-  z.object({ left: z.number().int(), op, right: z.number().int() }),
+  z.object({ left: z.number().int(), op, right: z.number().int() }).strict(),
 ]);
 
 export const activitySchema = z.discriminatedUnion("type", [
-  z.object({ ...base, type: z.literal("ten_frame_build"), target: z.number().int().min(0).max(20), frames: z.union([z.literal(1), z.literal(2)]) }),
-  z.object({ ...base, type: z.literal("number_line_jump"), start: z.number().int(), target: z.number().int(), step: z.number().int().optional() }),
-  z.object({ ...base, type: z.literal("make_ten"), addend: z.number().int().min(1).max(9) }),
-  z.object({ ...base, type: z.literal("base_ten_compose"), value: z.number().int().min(0).max(100) }),
-  z.object({ ...base, type: z.literal("balance_equation"), left: exprSchema, right: exprSchema, missing: z.enum(["left", "right"]) }),
-  z.object({ ...base, type: z.literal("compare_quantity"), a: z.number().int(), b: z.number().int() }),
-  z.object({ ...base, type: z.literal("fact_recall"), fact: z.tuple([z.number().int(), op, z.number().int()]) }),
+  z.object({ ...base, type: z.literal("ten_frame_build"), target: z.number().int().min(0).max(20), frames: z.union([z.literal(1), z.literal(2)]) }).strict(),
+  z.object({ ...base, type: z.literal("number_line_jump"), start: z.number().int(), target: z.number().int(), step: z.number().int().optional() }).strict(),
+  z.object({ ...base, type: z.literal("make_ten"), addend: z.number().int().min(1).max(9) }).strict(),
+  z.object({ ...base, type: z.literal("base_ten_compose"), value: z.number().int().min(0).max(100) }).strict(),
+  z.object({ ...base, type: z.literal("balance_equation"), left: exprSchema, right: exprSchema, missing: z.enum(["left", "right"]) }).strict(),
+  z.object({ ...base, type: z.literal("compare_quantity"), a: z.number().int(), b: z.number().int() }).strict(),
+  z.object({ ...base, type: z.literal("fact_recall"), fact: z.tuple([z.number().int(), op, z.number().int()]) }).strict(),
 ]);
 
 export type ActivityParsed = z.infer<typeof activitySchema>;

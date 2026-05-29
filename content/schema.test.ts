@@ -31,6 +31,10 @@ describe("activitySchema", () => {
     expect(res.success).toBe(false);
   });
 
+  it("rejects an activity with an unknown/misspelled key (strict)", () => {
+    expect(() => parseActivity({ ...validMakeTen, addnd: 3 })).toThrow();
+  });
+
   it("accepts a balance_equation with a nested expression", () => {
     const res = safeParseActivity({
       id: "balance:3+4",
