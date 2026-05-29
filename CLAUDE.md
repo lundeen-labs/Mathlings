@@ -2,7 +2,7 @@
 
 **What:** A free, no-accounts, web + tablet PWA (Progressive Web App) that teaches **K-2 math** by letting kids *manipulate the concept itself* (ten-frames, number lines, base-ten blocks, balance scale), with an adaptive mastery engine underneath and a pet/avatar reward layer (the "Mathlings"). No timers, no streaks, no ads, no data collection.
 
-**Status (2026-05-29):** **Milestone 2 (first playable slice) functionally complete** — on top of the M1 engine, the app now plays a real activity: cold-start serves a counting `TenFrame` (PixiJS WebGL, code-split lazy), the child builds the target, the answer is graded, and the session advances + persists. The six Phase-0 audit blockers (DAG-aware selection, BKT, snapshot validation, IDB migration, balance invariant, settings backup) are all closed. Full suite **83 tests green**, `tsc --noEmit` clean, production build succeeds, dev app visually verified. Remaining M2 item: the formal Playwright + axe golden-path E2E (Task 8) — deferred (needs `npx playwright install`); unit/integration + a live-browser screenshot currently stand in.
+**Status (2026-05-29):** **Milestone 3 (all manipulatives) complete** — on top of the M2 playable slice, all five v1 manipulatives now render and play: `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale` (each PixiJS WebGL + accessible DOM fallback, StrictMode-safe, lazy/code-split), and DOM-only `Counters`. Each is wired into the renderer registry in `shell/App.tsx` (one line per type); `gradeAnswer` already covered all 7 activity types, so M3 added zero engine logic. Two previously content-less types got generators (`number_line_jump` → `number_sense.count` pictorial; `compare_quantity` → the formerly-dangling `number_sense.compare`). Full suite **105 tests green**, `tsc --noEmit` clean, production build succeeds (each Pixi path code-splits to <2.3 kB; the 365 kB Pixi engine stays lazy). M2's formal Playwright + axe golden-path E2E (Task 8) remains deferred (needs `npx playwright install`); unit/integration + build are the current gate. M4 (home/world-map, settings, parental gate, Mathlings collection) is next.
 
 ## Tech stack (exact-pinned)
 
@@ -30,7 +30,7 @@ Windows note: from elsewhere, prefix with `npm --prefix "E:/source/repos/Applica
 | `mastery/` | skill DAG, Bayesian Knowledge Tracing (BKT), item selection (~80% band), SM-2 fact scheduler | core |
 | `persistence/` | IndexedDB store (`db.ts`, guarded migration ladder + `byDue` index) + validated JSON export/restore (`transfer.ts`) | core, mastery (types) |
 | `player/` | interaction kernel (`Answer`/`gradeAnswer`), renderer `registry`, `ActivityPlayer` (grade + color/icon feedback + completion) | core, a11y |
-| `manipulatives/` | `TenFrame` (PixiJS WebGL path + accessible DOM fallback, StrictMode-safe `<Application>`) | player, a11y |
+| `manipulatives/` | five renderers — `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale` (PixiJS WebGL + accessible DOM fallback, StrictMode-safe `<Application>`, each with its own `*Layout.ts`) + DOM-only `Counters` | player, a11y |
 | `a11y/` | `@theme` tokens, self-hosted-font scaffold, `useReducedMotion`, calm-mode hook | — |
 | `shell/` | `session` loop (hydrate→select→grade→persist→advance) + `App` (registers renderers, mounts player) | content, mastery, persistence, player, manipulatives, a11y |
 | `src/` | thin entry — `main.tsx` mounts `shell/App` | shell |
@@ -50,8 +50,8 @@ v1 band = **K-2**. v1 cut line and deferred items are in the spec.
 |---|---|---|
 | M1 — headless foundation | **done** | content + mastery + persistence engine |
 | M2 — first playable slice | **done** (E2E pending) | ActivityPlayer + renderer registry + interaction kernel + `TenFrame` (PixiJS) + session loop, wired to the engine; plan at `docs/superpowers/plans/2026-05-28-mathlings-m2-first-playable.md` |
-| M3 | next | NumberLine, BaseTenBlocks, BalanceScale, Counters + activity types (register each in `shell/App.tsx` + add a renderer; kernel `gradeAnswer` already covers all 7 types — balance grading included) |
-| M4 | planned | home/world-map, settings, parental gate, Mathlings collection/reward |
+| M3 — all manipulatives | **done** | NumberLine, BaseTenBlocks, BalanceScale (Pixi+DOM) + Counters (DOM) renderers, each registered in `shell/App.tsx`; `number_line_jump` + `compare_quantity` generators added; pattern ref at `docs/superpowers/plans/2026-05-29-m3-renderer-pattern.md`. 105 tests green. |
+| M4 | next | home/world-map, settings (calm/reduce-motion/audio), parental gate, export/restore UI, Mathlings collection/reward |
 | M5 | planned | audio narration, full a11y, axe suite, PWA install, polish |
 
 Each milestone gets its own `writing-plans` plan → execution cycle.

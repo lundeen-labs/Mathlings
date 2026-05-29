@@ -57,8 +57,43 @@ inside the component and cleaned up by React, not by a hand-rolled effect.
 Per `a11y/motion.ts`, `reducedMotion` makes fills instant (no scale/alpha entrance tween).
 It gates animation only — the committed answer is identical with it on or off.
 
+## NumberLine
+
+Renders `number_line_jump` (`{ start; target; step? }`). A horizontal line of integer ticks
+`0..MAX` (`MAX = max(10, target)`) with a marker that starts at `start`. The child taps a tick to
+hop the marker there, then presses **Done** to commit `{ kind: "position", value: <marker tick> }`.
+`gradeAnswer` checks `value === target`. Dual-path (Pixi `PixiNumberLine.tsx` + DOM ticks);
+`numberLineLayout.ts` holds `asNumberLine` + axis/tick geometry (`tickX`, `canvasSize`).
+
+## BaseTenBlocks
+
+Renders `base_ten_compose` (`{ value }`, 11–99). Two steppers build the value from **tens-rods**
+(10-cube columns) and **ones-cubes**; both places clamp 0–9 (canonical two-digit decomposition is
+the goal). **Done** commits `{ kind: "compose", tens, ones }`; `gradeAnswer` checks
+`tens*10 + ones === value`. Dual-path (`PixiBaseTenBlocks.tsx` + DOM steppers); `baseTenLayout.ts`
+holds `asBaseTen` + rod/cube/tray geometry.
+
+## BalanceScale
+
+Renders `balance_equation` (`{ left; right; missing }`). The non-missing side is shown as a labelled
+group of weights (e.g. `3 + 4`); the child adds/removes weights on the missing pan. The beam tilts
+toward the heavier pan and sits level when equal; an `aria-live` indicator reads
+"needs more" / "balanced" / "too many" (never color alone). **Done** commits
+`{ kind: "count", value: <weights placed> }`; `gradeAnswer` checks `value === evalExpr(activity[missing])`.
+Dual-path (`PixiBalanceScale.tsx` + DOM `+`/`−`); `balanceLayout.ts` holds `asBalance`, a local
+`evalExpr`, and beam/pan geometry.
+
+## Counters
+
+Renders `compare_quantity` (`{ a; b }`). Two groups of counter dots side by side; the child picks
+which group has more (or that they're the same) via three buttons. **DOM-only** (no Pixi) — a single
+choice, so it commits immediately on tap (no Done): `{ kind: "choice", value: "a" | "b" | "equal" }`.
+`gradeAnswer` resolves the expected choice from `a` vs `b`. Each group renders exactly its count as
+dots paired with a visible number + per-group aria-label.
+
 ## Layout
 
-`layout.ts` holds the shared geometry (`COLS`, `ROWS`, `CELL`, `cellLayout`, `canvasSize`)
-and `asTenFrame` (narrows the `Activity` union to the ten-frame variant) so the Pixi and
-DOM paths can't drift.
+`layout.ts` holds the ten-frame geometry (`COLS`, `ROWS`, `CELL`, `cellLayout`, `canvasSize`) and
+`asTenFrame`. Each spatial manipulative has its own `*Layout.ts` (`numberLineLayout`, `baseTenLayout`,
+`balanceLayout`) holding its union-narrow + Pixi geometry, so the Pixi and DOM paths can't drift and
+no two manipulatives share mutable geometry.
