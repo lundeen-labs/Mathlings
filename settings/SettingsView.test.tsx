@@ -1,0 +1,70 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import SettingsView from "./SettingsView";
+import { DEFAULT_SETTINGS, type Settings } from "./settings";
+
+function renderView(overrides: Partial<Settings> = {}) {
+  const settings: Settings = { ...DEFAULT_SETTINGS, ...overrides };
+  const onChange = vi.fn<(next: Settings) => void>();
+  const onBack = vi.fn<() => void>();
+  render(<SettingsView settings={settings} onChange={onChange} onBack={onBack} />);
+  return { settings, onChange, onBack };
+}
+
+describe("SettingsView", () => {
+  it("reflects aria-checked from props", () => {
+    renderView({ calmMode: true, reducedMotion: false, audio: true });
+    expect(screen.getByTestId("toggle-calm")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("toggle-reduced-motion")).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByTestId("toggle-audio")).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("toggling Calm mode calls onChange with calmMode flipped", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderView({ calmMode: false });
+    await user.click(screen.getByTestId("toggle-calm"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, calmMode: true });
+  });
+
+  it("toggling Reduce motion calls onChange with reducedMotion flipped", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderView({ reducedMotion: false });
+    await user.click(screen.getByTestId("toggle-reduced-motion"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, reducedMotion: true });
+  });
+
+  it("toggling Sound calls onChange with audio flipped", async () => {
+    const user = userEvent.setup();
+    // audio defaults true; flipping should produce audio: false.
+    const { onChange } = renderView({ audio: true });
+    await user.click(screen.getByTestId("toggle-audio"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, audio: false });
+  });
+
+  it("flips only the targeted field, preserving the others", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false });
+    await user.click(screen.getByTestId("toggle-audio"));
+    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true });
+  });
+
+  it("Back/Done calls onBack", async () => {
+    const user = userEvent.setup();
+    const { onBack } = renderView();
+    const back = screen.getByTestId("settings-back");
+    expect(back).toHaveAccessibleName(/back|done/i);
+    await user.click(back);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows visible labels for each control", () => {
+    renderView();
+    expect(screen.getByText("Calm mode")).toBeInTheDocument();
+    expect(screen.getByText("Reduce motion")).toBeInTheDocument();
+    expect(screen.getByText("Sound")).toBeInTheDocument();
+  });
+});

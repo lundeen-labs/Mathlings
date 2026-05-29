@@ -1,0 +1,58 @@
+import { z } from "zod";
+import type { IDBPDatabase } from "idb";
+import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
+
+/**
+ * App-level settings. `calmMode` and `reducedMotion` are overrides that sit on
+ * top of the OS `prefers-reduced-motion` signal — when either is on, the app
+ * suppresses non-essential animation regardless of the OS setting. `audio`
+ * gates narration / sound effects.
+ */
+export interface Settings {
+  calmMode: boolean;
+  reducedMotion: boolean;
+  audio: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  calmMode: false,
+  reducedMotion: false,
+  audio: true,
+};
+
+/** The single settings key under the `settings` object store. */
+export const SETTINGS_KEY = "appSettings";
+
+export const settingsSchema = z.object({
+  calmMode: z.boolean(),
+  reducedMotion: z.boolean(),
+  audio: z.boolean(),
+});
+
+/**
+ * Read persisted settings. Missing or invalid persisted data falls back to
+ * `DEFAULT_SETTINGS`, with any valid persisted fields merged over the defaults
+ * (so a partial/legacy record still yields a complete, valid `Settings`).
+ */
+export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Settings> {
+  const raw = await getSetting(db, SETTINGS_KEY);
+  const parsed = settingsSchema.safeParse(raw);
+  if (parsed.success) {
+    return { ...DEFAULT_SETTINGS, ...parsed.data };
+  }
+  // Salvage individually-valid boolean fields from a partial/legacy/dirty
+  // object (e.g. a record written by an older schema, or with one bad field).
+  if (raw && typeof raw === "object") {
+    const r = raw as Record<string, unknown>;
+    const result: Settings = { ...DEFAULT_SETTINGS };
+    for (const key of ["calmMode", "reducedMotion", "audio"] as const) {
+      if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
+    }
+    return result;
+  }
+  return { ...DEFAULT_SETTINGS };
+}
+
+export async function saveSettings(db: IDBPDatabase<MathlingsDB>, s: Settings): Promise<void> {
+  await putSetting(db, SETTINGS_KEY, s);
+}
