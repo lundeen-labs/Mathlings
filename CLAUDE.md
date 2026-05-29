@@ -2,7 +2,7 @@
 
 **What:** A free, no-accounts, web + tablet PWA (Progressive Web App) that teaches **K-2 math** by letting kids *manipulate the concept itself* (ten-frames, number lines, base-ten blocks, balance scale), with an adaptive mastery engine underneath and a pet/avatar reward layer (the "Mathlings"). No timers, no streaks, no ads, no data collection.
 
-**Status (2026-05-29):** **Milestone 3 (all manipulatives) complete** — on top of the M2 playable slice, all five v1 manipulatives now render and play: `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale` (each PixiJS WebGL + accessible DOM fallback, StrictMode-safe, lazy/code-split), and DOM-only `Counters`. Each is wired into the renderer registry in `shell/App.tsx` (one line per type); `gradeAnswer` already covered all 7 activity types, so M3 added zero engine logic. Two previously content-less types got generators (`number_line_jump` → `number_sense.count` pictorial; `compare_quantity` → the formerly-dangling `number_sense.compare`). Full suite **105 tests green**, `tsc --noEmit` clean, production build succeeds (each Pixi path code-splits to <2.3 kB; the 365 kB Pixi engine stays lazy). M2's formal Playwright + axe golden-path E2E (Task 8) remains deferred (needs `npx playwright install`); unit/integration + build are the current gate. M4 (home/world-map, settings, parental gate, Mathlings collection) is next.
+**Status (2026-05-29):** **Milestone 4 (app shell) complete** — Mathlings is now a navigable product, not just an engine. `shell/App.tsx` is a dep-free view-state machine over one shared IndexedDB connection: **home** = a world map whose regions are skill clusters (live mastery progress); tapping a region runs a region-scoped session that plays the manipulatives; a kid-facing **collection** of 8 Mathlings (earned deterministically on skill mastery, never random); and a **grown-up area** (settings: calm / reduce-motion / sound — plus export/restore-from-file) gated behind a parental math challenge. The session loop now awards + persists newly-mastered Mathlings and surfaces a celebration banner. Full suite **158 tests green**, `tsc --noEmit` clean, production build succeeds (Pixi paths still lazy/code-split), and the full loop is live-verified in a real browser (world map → region → ten-frame activity). Deferred: formal Playwright + axe golden-path E2E (needs `npx playwright install`); favicon + real Atkinson font file are M5 polish. **M5 (audio narration, canvas ARIA mirroring, axe suite, PWA install, polish) is next.**
 
 ## Tech stack (exact-pinned)
 
@@ -31,14 +31,18 @@ Windows note: from elsewhere, prefix with `npm --prefix "E:/source/repos/Applica
 | `persistence/` | IndexedDB store (`db.ts`, guarded migration ladder + `byDue` index) + validated JSON export/restore (`transfer.ts`) | core, mastery (types) |
 | `player/` | interaction kernel (`Answer`/`gradeAnswer`), renderer `registry`, `ActivityPlayer` (grade + color/icon feedback + completion) | core, a11y |
 | `manipulatives/` | five renderers — `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale` (PixiJS WebGL + accessible DOM fallback, StrictMode-safe `<Application>`, each with its own `*Layout.ts`) + DOM-only `Counters` | player, a11y |
-| `a11y/` | `@theme` tokens, self-hosted-font scaffold, `useReducedMotion`, calm-mode hook | — |
-| `shell/` | `session` loop (hydrate→select→grade→persist→advance) + `App` (registers renderers, mounts player) | content, mastery, persistence, player, manipulatives, a11y |
+| `rewards/` | Mathling `catalog` (8 creatures + `REGIONS`) + deterministic `award` (earn on mastery) + `CollectionView` | core, mastery |
+| `settings/` | `Settings` model + Zod-validated load/save + `SettingsView` (calm / reduce-motion / sound) | persistence |
+| `worldmap/` | `WorldMapView` home — regions = skill clusters with per-region mastery progress | rewards, mastery |
+| `parent/` | parental `gate` (a×b challenge) + `ParentalGate` + `ParentArea` (export / restore-from-file) | — |
+| `a11y/` | `@theme` tokens, self-hosted-font scaffold, `useReducedMotion`, calm-mode (`html[data-calm]`) | — |
+| `shell/` | view-state `App` (home/activity/collection/parent/settings, gate-guarded) + `session` loop (hydrate→select→grade→persist→**award**→advance, region-scopable) | every domain |
 | `src/` | thin entry — `main.tsx` mounts `shell/App` | shell |
-| `docs/` | spec, plans (M1, M2), research, deployment checklist | — |
+| `docs/` | spec, plans (M1–M4), research, deployment checklist | — |
 
 ## Engine summary
 
-- **Content model:** every activity is typed data — a discriminated union on `type` (7 kinds: ten_frame_build, number_line_jump, make_ten, base_ten_compose, balance_equation, compare_quantity, fact_recall). Zod-validated at build + load. Generators produce item families; the same renderer engine (M2) will play them all. Adding a new activity kind = one union variant + one renderer.
+- **Content model:** every activity is typed data — a discriminated union on `type` (7 kinds: ten_frame_build, number_line_jump, make_ten, base_ten_compose, balance_equation, compare_quantity, fact_recall). Zod-validated at build + load. Generators produce item families; one renderer engine plays them all (the registry keys on `Activity["type"]`). Adding a new activity kind = one union variant + one renderer + one `registerRenderer` line.
 - **Mastery:** a K-2 prerequisite skill DAG with four hard gateway checkpoints (number sense → fact fluency → place value → equality). Per-skill BKT tracks P(known); item selection targets predicted success in [0.75, 0.85]. Fact fluency runs on a separate per-fact SM-2 spaced-repetition track.
 - **Persistence:** local-first IndexedDB (no accounts, no PII); versioned JSON snapshot export/restore is the backup path.
 
@@ -51,8 +55,8 @@ v1 band = **K-2**. v1 cut line and deferred items are in the spec.
 | M1 — headless foundation | **done** | content + mastery + persistence engine |
 | M2 — first playable slice | **done** (E2E pending) | ActivityPlayer + renderer registry + interaction kernel + `TenFrame` (PixiJS) + session loop, wired to the engine; plan at `docs/superpowers/plans/2026-05-28-mathlings-m2-first-playable.md` |
 | M3 — all manipulatives | **done** | NumberLine, BaseTenBlocks, BalanceScale (Pixi+DOM) + Counters (DOM) renderers, each registered in `shell/App.tsx`; `number_line_jump` + `compare_quantity` generators added; pattern ref at `docs/superpowers/plans/2026-05-29-m3-renderer-pattern.md`. 105 tests green. |
-| M4 | next | home/world-map, settings (calm/reduce-motion/audio), parental gate, export/restore UI, Mathlings collection/reward |
-| M5 | planned | audio narration, full a11y, axe suite, PWA install, polish |
+| M4 — app shell | **done** | view-state `shell/App` (home/world-map, activity, collection, gated parent area), `rewards/` (catalog + deterministic award + collection view), `settings/`, `worldmap/`, `parent/` (gate + export/restore); session awards Mathlings on mastery. 158 tests green; live-verified. Contracts ref at `docs/superpowers/plans/2026-05-29-m4-view-contracts.md` |
+| M5 | next | audio narration (Howler), canvas ARIA mirroring + captions, full axe suite, PWA install (manifest+SW+icons, real Atkinson font, favicon), Framer Motion shell transitions, celebration polish |
 
 Each milestone gets its own `writing-plans` plan → execution cycle.
 

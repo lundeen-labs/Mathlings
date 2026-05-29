@@ -5,24 +5,33 @@ between the DOM app and the engine.
 
 ## Responsibility
 
-- **`session.ts`** — the learning loop. `createSession()` hydrates per-skill mastery from
-  IndexedDB, picks a DAG-aware item (`selectNextItem`), and on `submit()` updates BKT, persists,
-  and advances. The just-served item is excluded from the next pick (anti-repeat). `close()`
-  releases the DB connection.
-- **`App.tsx`** — registers the shipped renderers (TenFrame for now), creates the session,
-  renders the current activity through `<ActivityPlayer>`, reads `useReducedMotion`, and advances
-  on completion. `src/App.tsx` re-exports this as the app entry.
+- **`session.ts`** — the learning loop. `createSession(db?, regionId?)` hydrates per-skill mastery
+  and the collected-Mathling set from IndexedDB, picks a DAG-aware item (`selectNextItem`, optionally
+  scoped to one world-map region's skills), and on `submit()` updates BKT, persists, **awards any
+  Mathlings whose skill just crossed the mastery threshold** (deterministic, persisted, returned for a
+  celebration), and advances. The just-served item is excluded from the next pick (anti-repeat).
+  `Session` exposes `current` / `submit` / `mastery` / `owned` / `close`. **Note:** when given a shared
+  `db`, the session reuses that connection, so the shell does **not** call `close()` on it (that would
+  close the shared db) — the shell closes the db once on unmount.
+- **`App.tsx`** — a dep-free **view-state machine** over one shared IndexedDB connection. Views:
+  `home` (world map), `activity` (region session through `<ActivityPlayer>`), `collection`
+  (kid-facing, ungated), and a grown-up area (`parent` hub → `settings` / export-restore) **guarded by
+  the parental gate**. Registers all five renderers at module load, loads settings (calm mode →
+  `html[data-calm]`; `reducedMotion` = OS ‖ setting), and surfaces a Mathling celebration banner.
+  `src/App.tsx` re-exports this as the app entry.
 
 ## Public interface
 
-`createSession()` → `Session` ({ `current`, `submit`, `mastery`, `close` }); `<App>` (default export).
+`createSession(db?, regionId?)` → `Session` ({ `current`, `submit`, `mastery`, `owned`, `close` });
+`<App>` (default export).
 
 ## Depends on
 
-`content/` (CONTENT), `mastery/` (BKT + selection), `persistence/` (IndexedDB), `player/`
-(ActivityPlayer + registry), `manipulatives/` (TenFrame), `a11y/` (reduced-motion).
+Every domain: `content/`, `mastery/`, `persistence/` (db + transfer), `player/`, `manipulatives/`,
+`rewards/`, `settings/`, `worldmap/`, `parent/`, `a11y/`.
 
-## Not yet (later milestones)
+## Not yet (M5)
 
-Home/world-map, settings, parental gate, Mathlings collection (M4); audio narration of prompts,
-celebration timing/polish (M5). The current shell advances immediately on a correct answer.
+Audio narration of prompts (Howler), canvas ARIA mirroring + captions, Framer Motion shell
+transitions, PWA install, celebration timing/polish. The current shell advances on a correct answer
+and shows a static celebration banner.
