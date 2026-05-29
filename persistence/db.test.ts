@@ -10,6 +10,8 @@ import {
   getAllFacts,
   putSetting,
   getSetting,
+  putCollected,
+  getCollection,
   type MathlingsDB,
 } from "./db";
 
@@ -39,6 +41,19 @@ describe("persistence/db", () => {
     const db = await openMathlingsDB();
     await putSetting(db, "calmMode", true);
     expect(await getSetting(db, "calmMode")).toBe(true);
+    db.close();
+  });
+
+  it("collects Mathlings and lists them", async () => {
+    const db = await openMathlingsDB();
+    await putCollected(db, "tally", 1000);
+    await putCollected(db, "sumo", 2000);
+    // Re-collecting the same id is idempotent (keyPath id), not a duplicate.
+    await putCollected(db, "tally", 3000);
+    const all = await getCollection(db);
+    expect(all).toHaveLength(2);
+    expect(all.map((c) => c.id).sort()).toEqual(["sumo", "tally"]);
+    expect(all.find((c) => c.id === "tally")?.unlockedAt).toBe(3000);
     db.close();
   });
 

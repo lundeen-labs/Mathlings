@@ -63,3 +63,15 @@ export async function putSetting(db: IDBPDatabase<MathlingsDB>, key: string, val
 export function getSetting(db: IDBPDatabase<MathlingsDB>, key: string) {
   return db.get("settings", key);
 }
+
+export async function putCollected(
+  db: IDBPDatabase<MathlingsDB>,
+  id: string,
+  unlockedAt: number,
+): Promise<void> {
+  await db.put("collection", { id, unlockedAt });
+}
+
+export function getCollection(db: IDBPDatabase<MathlingsDB>) {
+  return db.getAll("collection");
+}
