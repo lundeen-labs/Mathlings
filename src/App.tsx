@@ -1,3 +1,1 @@
-export default function App() {
-  return <main className="p-8 text-2xl">Mathlings — engine online</main>;
-}
+export { default } from "../shell/App";
