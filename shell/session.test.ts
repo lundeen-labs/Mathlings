@@ -33,6 +33,35 @@ describe("session loop", () => {
     expect(second?.id).not.toBe(first?.id);
   });
 
+  it("awards (and persists) a Mathling once a skill is mastered", async () => {
+    const s = track(await createSession());
+    const earnedIds = new Set<string>();
+    // Repeated correct answers drive the root counting skill past the mastery
+    // threshold; the first skill mastered is number_sense.count -> "tally".
+    for (let i = 0; i < 40; i += 1) {
+      const fresh = await s.submit({ correct: true });
+      for (const m of fresh) earnedIds.add(m.id);
+      if (earnedIds.has("tally")) break;
+    }
+    expect(earnedIds.has("tally")).toBe(true);
+    expect(s.owned().has("tally")).toBe(true);
+
+    // The award persisted: a fresh session reads it back from the collection store.
+    s.close();
+    const s2 = track(await createSession());
+    expect(s2.owned().has("tally")).toBe(true);
+  });
+
+  it("scopes the pool to a region when a regionId is given", async () => {
+    // Balance Bay's only skill (equality.relation) is locked at cold start, so a
+    // region-scoped cold-start session has nothing playable there.
+    const bay = track(await createSession(undefined, "balance_bay"));
+    expect(bay.current()).toBeNull();
+    // Number Meadow's root skill is unlocked, so it serves an item.
+    const meadow = track(await createSession(undefined, "number_meadow"));
+    expect(meadow.current()).not.toBeNull();
+  });
+
   it("raises mastery on the answered skill and persists across reload", async () => {
     const s1 = track(await createSession());
     const skill = s1.current()!.skills[0];

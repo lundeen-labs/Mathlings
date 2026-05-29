@@ -16,7 +16,7 @@ playwright-report/
 test-results/
 .vitest/
 .playwright-mcp/
-mathlings-m2-tenframe.png
+mathlings-*.png
 
 # Env / secrets
 .env
