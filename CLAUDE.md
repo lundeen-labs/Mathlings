@@ -80,7 +80,46 @@ model recall is unreliable. **Reach for these connected MCP servers by default**
 - **serena** — semantic TS symbol nav + safe rename/find-refs across domains (use for cross-cutting refactors).
 - Optional: **mermaid**/**excalidraw** (visualize the skill DAG), **aikido**/**sonatype-guide** (`npm audit`/CVE).
 - N/A — this is local-first, no server: skip all DB (mongodb/prisma/supabase/postgres), cloud (AWS/Azure/
-  Firebase), and commerce (shopify/stripe) MCPs. `vercel`/`cloudflare` only matter once a static host is picked.
+  Firebase), and commerce (shopify/stripe/canva/figma/gamma/spotify/etc.) MCPs. `vercel`/`cloudflare` only
+  matter once a static host is picked. **If a session exposes dozens of unrelated MCP servers, ignore them —
+  reach only for the ones in the routing map below. Breadth is noise; the edge is picking the *right* tool.**
+
+### Task → tool routing map (use the matching tool by default; don't ask)
+
+The point of this map is automatic, per-task tool selection. Match the task to a row, fire the listed
+tool, and skip everything else. Prefer dedicated tools over shell (`Read`/`Grep`/`Glob` over `cat`/`grep`/`find`).
+
+| When the task is… | Reach for | Not |
+|---|---|---|
+| Read a known file / part of a file | `Read` | `cat`, `head`, `sed` |
+| Find a symbol/string across the tree | `Grep` (or `serena` for TS symbol nav) | `grep -r` |
+| Find files by name/glob | `Glob` | `find` |
+| Broad "where/how is X done" sweep | **Explore** subagent (fan-out, returns the conclusion) | reading files one by one |
+| Design a multi-step change before coding | **Plan** subagent → write plan → `ExitPlanMode` | diving straight in |
+| Independent parallel work / heavy research | **Agent** (general-purpose), batched in one message | serial calls |
+| Writing `@pixi/react` v8 / Tailwind v4 `@theme` / Vitest 4 / Zod / idb code | **context7** (pinned IDs below) *first* | model memory |
+| Run/verify the app in a real browser | `/run` or `/verify` skill → **playwright** | assuming it works |
+| E2E + a11y suite (cold-start, backup, axe) | **playwright** + `@axe-core/playwright` | manual clicking |
+| Lighthouse / perf trace / heap snapshot / a11y tree | **chrome-devtools** | guessing |
+| Review the current diff for bugs | `/code-review` skill (`--fix` to apply) | eyeballing |
+| Quality-only cleanup (reuse/simplify) | `/simplify` skill | `/code-review` |
+| Security review of pending changes | `/security-review` skill | — |
+| Visualize the skill DAG / a flow | **mermaid** / **excalidraw** | ASCII art |
+| Dependency CVE / `npm audit` triage | **aikido** / **sonatype-guide** | — |
+| GitHub PR/issue/CI read or write | `mcp__github__*` (repo `outtsett/mathlings` only) | `gh` CLI (unavailable here) |
+| Configure hooks / permissions / settings | `/update-config` skill (edits `.claude/settings.json`) | hand-editing blindly |
+| Set up a recurring task (poll CI, etc.) | `/loop` skill | `sleep` loops |
+
+**Standing pre-flight reflexes (do automatically, no need to be asked):**
+- Before writing code against a bleeding-edge lib → query **context7** with the pinned ID.
+- Before claiming a change works → run it (`npm test`, then `/run` or **playwright** for UI).
+- After a non-trivial diff, before commit → `/code-review` then `/security-review` on child-facing/persistence paths.
+- Before a PR → ensure `npm run lint && typecheck && coverage && build` are green (CI mirrors this).
+- Tool calls with no data dependency between them → batch in **one** message so they run in parallel.
+
+> Auto-permissioned read-only + standard dev commands live in `.claude/settings.json` so they run without
+> prompts. A `SessionStart` hook runs `npm install` when `node_modules` is missing, so every session is
+> immediately able to run tests/lint/build. Tune this with the `/update-config` skill or `/fewer-permission-prompts`.
 
 **Pinned context7 library IDs** (verified, High source reputation):
 
