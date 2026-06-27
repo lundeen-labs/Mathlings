@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { MASTERY_THRESHOLD, SUCCESS_BAND, BKT_DEFAULTS, SM2_DEFAULTS } from "./constants";
+import { MASTERY_THRESHOLD, SUCCESS_BAND, BKT_DEFAULTS, DSR_DEFAULTS } from "./constants";
 
 describe("constants", () => {
   it("mastery threshold is a high probability", () => {
@@ -20,7 +20,15 @@ describe("constants", () => {
     }
   });
 
-  it("SM-2 ease floor is below the initial ease", () => {
-    expect(SM2_DEFAULTS.minEase).toBeLessThan(SM2_DEFAULTS.initialEase);
+  it("DSR difficulty bounds bracket the mean-reversion baseline", () => {
+    expect(DSR_DEFAULTS.minDifficulty).toBeLessThan(DSR_DEFAULTS.defaultDifficulty);
+    expect(DSR_DEFAULTS.defaultDifficulty).toBeLessThan(DSR_DEFAULTS.maxDifficulty);
+  });
+
+  it("DSR target retention and stability floors are sane", () => {
+    expect(DSR_DEFAULTS.targetRetention).toBeGreaterThan(0);
+    expect(DSR_DEFAULTS.targetRetention).toBeLessThan(1);
+    expect(DSR_DEFAULTS.minStability).toBeGreaterThan(0);
+    expect(DSR_DEFAULTS.minGrowth).toBeGreaterThan(1);
   });
 });

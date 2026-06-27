@@ -1,4 +1,5 @@
-import type { Activity, Expr } from "../core/types";
+import type { Activity, CpaLevel, Expr, HintHighlight } from "../core/types";
+import { diagnose } from "./diagnose";
 
 /**
  * What a child commits from a manipulative. Each renderer maps its interaction
@@ -23,6 +24,18 @@ export interface RendererProps {
   reducedMotion: boolean;
   /** Called when the child commits an answer. */
   onAnswer: (answer: Answer) => void;
+  /**
+   * The CPA level to render this item at. Optional and additive — when absent a
+   * renderer falls back to `activity.cpa`. The policy that computes it lives in
+   * `player/cpa.ts` (`effectiveLevel`); a renderer branches its visual layer on it.
+   */
+  cpaLevel?: CpaLevel;
+  /**
+   * A declarative overlay directive a renderer may honor to draw attention to the
+   * relevant part of its manipulative during a hint. Optional — renderers that
+   * don't support overlays simply ignore it.
+   */
+  hintHighlight?: HintHighlight;
 }
 
 function evalExpr(e: Expr): number {
@@ -34,35 +47,41 @@ function evalExpr(e: Expr): number {
  * union — adding an activity variant forces a case here (compile error otherwise).
  */
 export function gradeAnswer(activity: Activity, answer: Answer): Grade {
+  let correct: boolean;
   switch (activity.type) {
     case "ten_frame_build":
-      return { correct: answer.kind === "count" && answer.value === activity.target };
+      correct = answer.kind === "count" && answer.value === activity.target;
+      break;
     case "make_ten":
       // "how many more to reach ten?" — the complement of the addend.
-      return { correct: answer.kind === "count" && answer.value === 10 - activity.addend };
+      correct = answer.kind === "count" && answer.value === 10 - activity.addend;
+      break;
     case "compare_quantity": {
       const want = activity.a > activity.b ? "a" : activity.a < activity.b ? "b" : "equal";
-      return { correct: answer.kind === "choice" && answer.value === want };
+      correct = answer.kind === "choice" && answer.value === want;
+      break;
     }
     case "base_ten_compose":
-      return {
-        correct: answer.kind === "compose" && answer.tens * 10 + answer.ones === activity.value,
-      };
+      correct = answer.kind === "compose" && answer.tens * 10 + answer.ones === activity.value;
+      break;
     case "number_line_jump":
-      return { correct: answer.kind === "position" && answer.value === activity.target };
+      correct = answer.kind === "position" && answer.value === activity.target;
+      break;
     case "fact_recall": {
       const [a, op, b] = activity.fact;
       const result = op === "+" ? a + b : a - b;
-      return { correct: answer.kind === "count" && answer.value === result };
+      correct = answer.kind === "count" && answer.value === result;
+      break;
     }
     case "balance_equation":
       // The hidden side's value in content is the answer key; the child supplies it.
-      return {
-        correct: answer.kind === "count" && answer.value === evalExpr(activity[activity.missing]),
-      };
+      correct = answer.kind === "count" && answer.value === evalExpr(activity[activity.missing]);
+      break;
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
     }
   }
+  // Only wrong answers carry a misconception tag; correct answers stay tag-free.
+  return correct ? { correct: true } : { correct: false, misconceptionTag: diagnose(activity, answer) };
 }

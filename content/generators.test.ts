@@ -9,9 +9,24 @@ import {
   compareQuantityItems,
 } from "./generators";
 import { activitySchema } from "./schema";
+import { PRODUCIBLE_TAGS } from "../player/diagnose";
+import type { Activity } from "../core/types";
 
 function assertAllValid(items: unknown[]) {
   for (const item of items) expect(() => activitySchema.parse(item)).not.toThrow();
+}
+
+/**
+ * Every generated item must carry the static whitelist of misconception tags
+ * that `diagnose` can emit for its type, so a diagnoser never produces a tag the
+ * item didn't declare (content invariant, spec §18).
+ */
+function assertMisconceptionTags(items: Activity[]) {
+  for (const item of items) {
+    expect(item.misconceptionTags).toBeDefined();
+    expect(item.misconceptionTags!.length).toBeGreaterThan(0);
+    expect(item.misconceptionTags).toEqual(PRODUCIBLE_TAGS[item.type]);
+  }
 }
 
 function assertUniqueIds(items: { id: string }[]) {
@@ -25,6 +40,20 @@ describe("generators", () => {
     expect(items).toHaveLength(9);
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
+  });
+
+  it("every generator stamps misconceptionTags equal to PRODUCIBLE_TAGS[type]", () => {
+    const families = [
+      makeTenItems(),
+      tenFrameBuildItems(),
+      factRecallItems(),
+      baseTenItems(),
+      balanceEquationItems(),
+      numberLineJumpItems(),
+      compareQuantityItems(),
+    ];
+    for (const family of families) assertMisconceptionTags(family);
   });
 
   it("tenFrameBuildItems covers targets 1..20 with correct frame count", () => {
@@ -32,19 +61,26 @@ describe("generators", () => {
     expect(items).toHaveLength(20);
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
     const t13 = items.find((i) => i.id === "ten_frame_build:13");
     expect(t13).toBeDefined();
     if (t13 && t13.type === "ten_frame_build") expect(t13.frames).toBe(2);
   });
 
-  it("factRecallItems are all additions within 20 and valid", () => {
+  it("factRecallItems are all additions and subtractions within 20 and valid", () => {
     const items = factRecallItems();
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
     for (const item of items) {
       if (item.type === "fact_recall") {
-        const [a, , b] = item.fact;
-        expect(a + b).toBeLessThanOrEqual(20);
+        const [a, op, b] = item.fact;
+        if (op === "+") {
+          expect(a + b).toBeLessThanOrEqual(20);
+        } else {
+          expect(a - b).toBeGreaterThanOrEqual(0);
+          expect(a).toBeLessThanOrEqual(20);
+        }
       }
     }
   });
@@ -53,6 +89,7 @@ describe("generators", () => {
     const items = baseTenItems();
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
     for (const item of items) {
       if (item.type === "base_ten_compose") {
         expect(item.value).toBeGreaterThanOrEqual(11);
@@ -65,17 +102,20 @@ describe("generators", () => {
     const items = balanceEquationItems();
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
+    expect(items.length).toBe(50); // 25 addition combinations * 2 (left/right missing)
   });
 
-  it("numberLineJumpItems count on from 0 to targets 1..10", () => {
+  it("numberLineJumpItems covers targets 1..10 with various start points", () => {
     const items = numberLineJumpItems();
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(59);
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
     for (const item of items) {
       if (item.type === "number_line_jump") {
-        expect(item.start).toBe(0);
-        expect(item.target).toBeGreaterThanOrEqual(1);
+        expect(item.start).toBeGreaterThanOrEqual(0);
+        expect(item.target).toBeGreaterThanOrEqual(0);
         expect(item.target).toBeLessThanOrEqual(10);
         expect(item.skills).toContain("number_sense.count");
       }
@@ -87,6 +127,7 @@ describe("generators", () => {
     expect(items.length).toBeGreaterThan(0);
     assertAllValid(items);
     assertUniqueIds(items);
+    assertMisconceptionTags(items);
     let more = 0;
     let less = 0;
     let equal = 0;

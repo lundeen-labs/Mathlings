@@ -1,280 +1,119 @@
-import {
-  Component,
-  Suspense,
-  lazy,
-  useCallback,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import type { Answer, RendererProps } from "../player/kernel";
-import { asBalance, type BalanceSpec } from "./balanceLayout";
+/**
+ * Pan-balance manipulative — ported to the new `interaction/` direct-manipulation
+ * runtime. A thin adapter over {@link buildBalanceScene}, copying the REFERENCE
+ * ten-frame port ({@link import("./TenFrame").default}) verbatim:
+ *  1. `level = cpaLevel ?? activity.cpa`.
+ *  2. `useInteraction(() => buildBalanceScene(activity, level), onAnswer, { reducedMotion })`.
+ *  3. Render `<DomBackend />` ALWAYS — the canonical accessible mirror.
+ *  4. Render the lazy `<PixiBackend />` only when NOT in the test harness.
+ *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
+ *
+ * The interaction is now DRAG a weight from the tray onto the missing pan (replacing
+ * the old +/- stepper). The committed answer is the number of weights on the pan;
+ * `gradeAnswer` (value === evalExpr(activity[activity.missing])) is unchanged.
+ *
+ * Balance read-out: the "balanced / needs more / too many" state is derived from the
+ * pan occupant count vs the KNOWN side's value ({@link asBalance}) and surfaced as
+ * VISIBLE text in an `aria-live="polite"` region AND fed to the DOM mirror's own live
+ * region — never color alone (spec non-negotiable).
+ *
+ * Reduced-motion fix: the legacy renderer's beam tilt ran a raw animation that ignored
+ * `reducedMotion`. Here the beam angle is driven through {@link tilt} from
+ * `interaction/tween.ts`, which is reduced-motion-gated (set-the-target-and-done in a
+ * single step). Enqueuing it through `enqueueAnimation` routes it into the one rAF
+ * loop, so under reducedMotion there is no rAF-driven motion at all — the bug is fixed
+ * structurally, not by an ad-hoc `if`.
+ */
 
-// Lazy so the @pixi/react + react-reconciler graph is only imported when the
-// WebGL path actually renders (the DOM/test path never pays that cost).
-const PixiBalanceScale = lazy(() => import("./PixiBalanceScale"));
+import { Suspense, lazy, useEffect, useMemo, useRef } from "react";
+import type { RendererProps } from "../player/kernel";
+import { useInteraction } from "../interaction/useInteraction";
+import DomBackend from "../interaction/backends/DomBackend";
+import { tilt } from "../interaction/tween";
+import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import { asBalance, MAX_TILT } from "./balanceLayout";
+
+// Lazy-import the Pixi backend so the @pixi/react graph is only pulled in when the
+// WebGL skin actually renders. The DOM/test path never mounts it. STATIC import here
+// would break the headless test env (react-reconciler resolution) — keep it lazy.
+const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
-function balanceState(childCount: number, shownValue: number): BalanceState {
-  if (childCount === shownValue) return "balanced";
-  return childCount < shownValue ? "needs more" : "too many";
+function balanceState(placed: number, key: number): BalanceState {
+  if (placed === key) return "balanced";
+  return placed < key ? "needs more" : "too many";
 }
-
-/**
- * Shared interaction model: the count of weights the child has placed on the
- * MISSING pan, plus add/remove (clamped at 0) and commit. Both the Pixi path
- * and the DOM fallback drive this same hook so behaviour is answer-identical.
- */
-function useBalanceState(spec: BalanceSpec, onAnswer: (a: Answer) => void) {
-  const [childCount, setChildCount] = useState(0);
-
-  const add = useCallback(() => setChildCount((c) => c + 1), []);
-  const remove = useCallback(() => setChildCount((c) => Math.max(0, c - 1)), []);
-
-  const commit = useCallback(() => {
-    onAnswer({ kind: "count", value: childCount });
-  }, [childCount, onAnswer]);
-
-  const state = balanceState(childCount, spec.shownValue);
-  return { childCount, add, remove, commit, state };
-}
-
-// --- DOM fallback path (test seam + real no-WebGL fallback, spec §17) -------
-
-function DomBalanceScale({
-  spec,
-  childCount,
-  state,
-  add,
-  remove,
-}: {
-  spec: BalanceSpec;
-  childCount: number;
-  state: BalanceState;
-  add: () => void;
-  remove: () => void;
-}) {
-  const known = (
-    <div
-      data-testid="balance-known"
-      style={{
-        padding: "12px 16px",
-        borderRadius: 12,
-        border: "2px solid #0072B2",
-        background: "#e5e7eb",
-        fontSize: 24,
-        fontWeight: 700,
-        minWidth: 88,
-        textAlign: "center",
-      }}
-    >
-      <span>{spec.shownLabel}</span>
-      <div aria-hidden="true" style={{ fontSize: 18, marginTop: 4 }}>
-        {"●".repeat(spec.shownValue)}
-      </div>
-    </div>
-  );
-
-  const child = (
-    <div
-      style={{
-        padding: "12px 16px",
-        borderRadius: 12,
-        border: "2px solid #E69F00",
-        background: "#fff7ed",
-        fontSize: 24,
-        fontWeight: 700,
-        minWidth: 88,
-        textAlign: "center",
-      }}
-    >
-      <span data-testid="weight-count">{childCount}</span>
-      <div aria-hidden="true" style={{ fontSize: 18, marginTop: 4 }}>
-        {"●".repeat(childCount)}
-      </div>
-    </div>
-  );
-
-  return (
-    <div role="group" aria-label="balance scale">
-      <div
-        style={{
-          display: "flex",
-          gap: 24,
-          alignItems: "flex-start",
-          justifyContent: "center",
-        }}
-      >
-        {spec.missing === "left" ? child : known}
-        {spec.missing === "left" ? known : child}
-      </div>
-
-      <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 12 }}>
-        <button
-          type="button"
-          data-testid="remove-weight"
-          aria-label="remove a weight"
-          onClick={remove}
-          style={{ minWidth: 44, minHeight: 44, fontSize: 24, borderRadius: 8 }}
-        >
-          <span aria-hidden="true">−</span>
-        </button>
-        <button
-          type="button"
-          data-testid="add-weight"
-          aria-label="add a weight"
-          onClick={add}
-          style={{ minWidth: 44, minHeight: 44, fontSize: 24, borderRadius: 8 }}
-        >
-          <span aria-hidden="true">+</span>
-        </button>
-      </div>
-
-      <p
-        data-testid="balance-state"
-        aria-live="polite"
-        style={{ textAlign: "center", marginTop: 8, fontWeight: 700 }}
-      >
-        {state}
-      </p>
-    </div>
-  );
-}
-
-// --- WebGL error boundary: fall back to the DOM scene if Pixi fails ----------
-
-class WebGLBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-// --- Public component -------------------------------------------------------
 
 export interface BalanceScaleProps extends RendererProps {
-  /** Force the accessible DOM scene (used in tests / when WebGL is unavailable). */
+  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
   testHarness?: boolean;
 }
 
-/**
- * Pan-balance manipulative. The known pan shows the visible side's label and
- * weights; the child adds/removes weights on the missing pan with +/- controls.
- * The beam tilts toward the heavier pan and sits level when the counts match.
- * Pressing Done commits `{ kind: "count", value: <childCount> }` — the kernel
- * grades it against `evalExpr(activity[activity.missing])`.
- *
- * Two render paths share one interaction model:
- *  - Pixi (`<Application>` owns the canvas lifecycle — no manual `Application.init()`),
- *    with DOM +/- controls alongside the canvas.
- *  - DOM scene (accessible <button> controls) when `testHarness` is set or WebGL throws.
- */
 export default function BalanceScale({
   activity,
   reducedMotion,
   onAnswer,
+  cpaLevel,
   testHarness,
 }: BalanceScaleProps) {
+  // asBalance throws on the wrong activity type (the union narrow) BEFORE the hook
+  // builds the scene, so a misrouted activity surfaces as a render error like the
+  // ten-frame port's guard. shownValue is the answer key; shownLabel labels the pan.
   const spec = useMemo(() => asBalance(activity), [activity]);
-  const { childCount, add, remove, commit, state } = useBalanceState(spec, onAnswer);
+  const level = cpaLevel ?? activity.cpa;
 
-  const dom = (
-    <DomBalanceScale
-      spec={spec}
-      childCount={childCount}
-      state={state}
-      add={add}
-      remove={remove}
-    />
+  const { scene, version, domProps, pixiProps, commit, enqueueAnimation } = useInteraction(
+    () => buildBalanceScene(activity, level),
+    onAnswer,
+    { reducedMotion },
   );
 
+  // Read the live pan count off the scene; `version` re-reads it on every mutation.
+  const placed = useMemo(() => {
+    const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
+    return pan ? pan.occupants.length : 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, version]);
+
+  const state = balanceState(placed, spec.shownValue);
+
+  // Beam tilt, reduced-motion-gated. The angle is consumed by the Pixi beam visual;
+  // the DOM mirror needs none. Enqueue a fresh `tilt()` whenever the imbalance sign
+  // changes so the beam eases to level/heavier — under reducedMotion this is a single
+  // set-and-done step (no rAF motion). This is the structural fix for the legacy bug
+  // where the beam animated regardless of the reduced-motion preference.
+  const beamAngle = useRef(0);
+  const setBeamAngle = useRef((a: number) => {
+    beamAngle.current = a;
+  }).current;
+  useEffect(() => {
+    // right pan heavier → positive tilt; sign only (magnitude clamped to MAX_TILT).
+    const diff = spec.missing === "right" ? placed - spec.shownValue : spec.shownValue - placed;
+    const target = diff === 0 ? 0 : Math.sign(diff) * MAX_TILT;
+    enqueueAnimation(tilt(setBeamAngle, target, { reducedMotion }));
+  }, [placed, spec.missing, spec.shownValue, reducedMotion, enqueueAnimation, setBeamAngle]);
+
   return (
-    <div data-testid="balance">
-      {testHarness ? (
-        dom
-      ) : (
-        <WebGLBoundary fallback={dom}>
-          <Suspense fallback={dom}>
-            <PixiBalanceScale spec={spec} reducedMotion={reducedMotion} childCount={childCount} />
-          </Suspense>
-          {/* +/- controls + state live in the DOM regardless of the canvas so they
-              stay keyboard-accessible and screen-reader-readable. */}
-          <DomControls
-            childCount={childCount}
-            state={state}
-            shownLabel={spec.shownLabel}
-            shownValue={spec.shownValue}
-            add={add}
-            remove={remove}
-          />
-        </WebGLBoundary>
+    <div data-testid="balance" style={{ position: "relative" }}>
+      {/* Known (shown) side: static, labelled — the fixed weights the child matches. */}
+      <p data-testid="balance-known" style={{ textAlign: "center", fontWeight: 700, margin: "4px 0" }}>
+        <span>{spec.shownLabel}</span> <span aria-hidden="true">({spec.shownValue})</span>
+      </p>
+
+      {/* Always-mounted accessible DOM mirror — pan snap + draggable weights + keyboard.
+          We keep its own `liveMessage` (pickup/aim/drop announcements); the balance
+          read-out below is a SEPARATE polite region for the balanced/needs-more state. */}
+      <DomBackend {...domProps} />
+
+      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
+      {!testHarness && (
+        <Suspense fallback={null}>
+          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
+        </Suspense>
       )}
-      <button type="button" onClick={commit}>
-        Done
-      </button>
-    </div>
-  );
-}
 
-/**
- * Accessible controls + live state rendered alongside the Pixi canvas (the
- * canvas carries the scale visual; these carry the interaction + aria cues).
- * Mirrors the DOM-fallback testids so behaviour and a11y are identical on both
- * paths.
- */
-function DomControls({
-  childCount,
-  state,
-  shownLabel,
-  shownValue,
-  add,
-  remove,
-}: {
-  childCount: number;
-  state: BalanceState;
-  shownLabel: string;
-  shownValue: number;
-  add: () => void;
-  remove: () => void;
-}) {
-  return (
-    <div>
-      <div
-        data-testid="balance-known"
-        style={{ textAlign: "center", fontWeight: 700, marginTop: 8 }}
-      >
-        <span>{shownLabel}</span> <span aria-hidden="true">({shownValue})</span>
-      </div>
-      <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 8 }}>
-        <button
-          type="button"
-          data-testid="remove-weight"
-          aria-label="remove a weight"
-          onClick={remove}
-          style={{ minWidth: 44, minHeight: 44, fontSize: 24, borderRadius: 8 }}
-        >
-          <span aria-hidden="true">−</span>
-        </button>
-        <span data-testid="weight-count" style={{ fontSize: 24, fontWeight: 700, minWidth: 32, textAlign: "center" }}>
-          {childCount}
-        </span>
-        <button
-          type="button"
-          data-testid="add-weight"
-          aria-label="add a weight"
-          onClick={add}
-          style={{ minWidth: 44, minHeight: 44, fontSize: 24, borderRadius: 8 }}
-        >
-          <span aria-hidden="true">+</span>
-        </button>
-      </div>
+      {/* Balance read-out — VISIBLE text in a polite live region (never color-only). */}
       <p
         data-testid="balance-state"
         aria-live="polite"
@@ -282,6 +121,10 @@ function DomControls({
       >
         {state}
       </p>
+
+      <button type="button" data-testid="balance-done" onClick={commit}>
+        Done
+      </button>
     </div>
   );
 }

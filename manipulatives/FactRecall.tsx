@@ -1,0 +1,170 @@
+import { useCallback, useState } from "react";
+import type { Activity } from "../core/types";
+import type { Answer, RendererProps } from "../player/kernel";
+
+type FactSpec = Extract<Activity, { type: "fact_recall" }>;
+
+/** Narrow the activity union to fact_recall. */
+function asFactRecall(activity: Activity): FactSpec {
+  if (activity.type !== "fact_recall") {
+    throw new Error(`FactRecall expected fact_recall, got ${activity.type}`);
+  }
+  return activity;
+}
+
+const PAD_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
+
+export interface FactRecallProps extends RendererProps {
+  testHarness?: boolean;
+}
+
+/**
+ * Fact-recall manipulative — the *abstract* CPA stage for addition/subtraction
+ * fluency. Shows a math fact (e.g. "3 + 5 = ?") and a child-friendly number pad.
+ * The child taps digits to build their answer, then presses Done to commit.
+ *
+ * Design: large, legible equation, oversized tap targets (≥56px), no keyboard
+ * required (pre-readers tap). A backspace clears the last digit. Done commits
+ * the entered number as a `count` answer for the kernel to grade.
+ */
+export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
+  const spec = asFactRecall(activity);
+  const [a, op, b] = spec.fact;
+  const [input, setInput] = useState("");
+
+  const handleDigit = useCallback((digit: number) => {
+    setInput((prev) => {
+      // Cap at 2 digits (K-2 math never exceeds 20).
+      if (prev.length >= 2) return prev;
+      return prev + digit.toString();
+    });
+  }, []);
+
+  const handleBackspace = useCallback(() => {
+    setInput((prev) => prev.slice(0, -1));
+  }, []);
+
+  const handleDone = useCallback(() => {
+    const value = input === "" ? -1 : parseInt(input, 10);
+    onAnswer({ kind: "count", value } satisfies Answer);
+  }, [onAnswer, input]);
+
+  const opSymbol = op === "+" ? "+" : "−";
+
+  return (
+    <div
+      data-testid="fact-recall"
+      style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}
+    >
+      {/* Equation display */}
+      <div
+        data-testid="equation"
+        aria-label={`What is ${a} ${op} ${b}?`}
+        style={{
+          fontSize: 48,
+          fontWeight: 900,
+          color: "var(--color-ink, #1c1a17)",
+          textAlign: "center",
+          letterSpacing: 4,
+        }}
+      >
+        {a} {opSymbol} {b} ={" "}
+        <span
+          data-testid="answer-display"
+          style={{
+            display: "inline-block",
+            minWidth: 72,
+            padding: "4px 12px",
+            borderRadius: 12,
+            border: "3px solid var(--color-ink, #1c1a17)",
+            background: input ? "#fef3c7" : "var(--color-bg, #fbf9f4)",
+          }}
+        >
+          {input || "?"}
+        </span>
+      </div>
+
+      {/* Number pad */}
+      <div
+        role="group"
+        aria-label="Number pad"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(5, 1fr)",
+          gap: 10,
+          maxWidth: 340,
+        }}
+      >
+        {PAD_KEYS.map((digit) => (
+          <button
+            key={digit}
+            type="button"
+            data-testid={`pad-${digit}`}
+            aria-label={`${digit}`}
+            onClick={() => handleDigit(digit)}
+            style={{
+              width: 60,
+              height: 60,
+              fontSize: 28,
+              fontWeight: 800,
+              borderRadius: 12,
+              border: "3px solid var(--color-ink, #1c1a17)",
+              background: "var(--color-bg, #fbf9f4)",
+              color: "var(--color-ink, #1c1a17)",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {digit}
+          </button>
+        ))}
+      </div>
+
+      {/* Action buttons */}
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
+        <button
+          type="button"
+          data-testid="fact-backspace"
+          aria-label="Delete last digit"
+          onClick={handleBackspace}
+          style={{
+            minWidth: 80,
+            minHeight: 56,
+            padding: "12px 20px",
+            fontSize: 22,
+            fontWeight: 800,
+            borderRadius: 12,
+            border: "3px solid var(--color-ink, #1c1a17)",
+            background: "#fee2e2",
+            color: "var(--color-ink, #1c1a17)",
+            cursor: "pointer",
+          }}
+        >
+          ← Back
+        </button>
+        <button
+          type="button"
+          data-testid="fact-done"
+          aria-label={`Done, submitting ${input || "nothing"}`}
+          onClick={handleDone}
+          style={{
+            minWidth: 100,
+            minHeight: 56,
+            padding: "12px 28px",
+            fontSize: 22,
+            fontWeight: 800,
+            borderRadius: 12,
+            border: "3px solid var(--color-ink, #1c1a17)",
+            background: "var(--color-correct, #2e7d32)",
+            color: "#ffffff",
+            cursor: "pointer",
+          }}
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  );
+}

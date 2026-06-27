@@ -12,12 +12,14 @@ export interface Settings {
   calmMode: boolean;
   reducedMotion: boolean;
   audio: boolean;
+  bypassLocks: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   calmMode: false,
   reducedMotion: false,
   audio: true,
+  bypassLocks: false,
 };
 
 /** The single settings key under the `settings` object store. */
@@ -27,6 +29,7 @@ export const settingsSchema = z.object({
   calmMode: z.boolean(),
   reducedMotion: z.boolean(),
   audio: z.boolean(),
+  bypassLocks: z.boolean().catch(false),
 });
 
 /**
@@ -45,7 +48,7 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
   if (raw && typeof raw === "object") {
     const r = raw as Record<string, unknown>;
     const result: Settings = { ...DEFAULT_SETTINGS };
-    for (const key of ["calmMode", "reducedMotion", "audio"] as const) {
+    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks"] as const) {
       if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
     }
     return result;

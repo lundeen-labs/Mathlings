@@ -1,258 +1,74 @@
-import {
-  Component,
-  Suspense,
-  lazy,
-  useCallback,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import type { Answer, RendererProps } from "../player/kernel";
-import { MAX_PLACE, asBaseTen, type BaseTenSpec } from "./baseTenLayout";
-
-// Lazy so the @pixi/react + react-reconciler graph is only imported when the
-// WebGL path actually renders (the DOM/test path never pays that cost).
-const PixiBaseTenBlocks = lazy(() => import("./PixiBaseTenBlocks"));
-
 /**
- * Shared interaction model: a {tens, ones} place-value count, clamped to a
- * canonical two-digit decomposition (each place 0..9), plus add/remove + commit.
- * Both the Pixi path and the DOM fallback drive this same hook so behaviour is identical.
+ * Base-ten blocks manipulative — ported to the new `interaction/` runtime, copying
+ * the REFERENCE ten-frame adapter ({@link import("./TenFrame").default}) verbatim.
+ * This is a thin shell: it builds the base-ten {@link import("../scenes/baseTenScene").buildBaseTenScene}
+ * scene, binds it with {@link useInteraction}, co-renders the two backends, and
+ * adds ONE base-ten-specific concern the runtime is generic about — the
+ * place-value GROUP-OF-TEN regroup ({@link regroupOnesZone}) run after every scene
+ * mutation, so the tenth unit dropped in the ones zone immediately becomes a rod in
+ * the tens zone. ALL gesture/keyboard/snap logic still lives in the runtime.
+ *
+ * Adapter pattern (identical to TenFrame):
+ *  1. `level = cpaLevel ?? activity.cpa`.
+ *  2. `useInteraction(() => buildBaseTenScene(activity, level), onAnswer, { reducedMotion })`.
+ *  3. Render `<DomBackend {...domProps} />` ALWAYS — the canonical accessible mirror.
+ *  4. Render the lazy `<PixiBackend />` only when NOT `testHarness` (visual skin).
+ *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}
+ *     (`{ kind: "compose", tens, ones }`).
+ *
+ * Regroup wiring: a `useEffect` keyed on the scene `version` calls
+ * {@link regroupOnesZone}; when it carries (10 ones → 1 ten) the scene's version
+ * bumps, so we force one extra render via a local `regroupTick` to flush the DOM
+ * mirror. `deriveAnswer` also regroups defensively, so a commit is always correct
+ * even if a render was skipped.
  */
-function useBaseTenState(_spec: BaseTenSpec, onAnswer: (a: Answer) => void) {
-  const [tens, setTens] = useState(0);
-  const [ones, setOnes] = useState(0);
 
-  const addTen = useCallback(() => setTens((t) => Math.min(MAX_PLACE, t + 1)), []);
-  const removeTen = useCallback(() => setTens((t) => Math.max(0, t - 1)), []);
-  const addOne = useCallback(() => setOnes((o) => Math.min(MAX_PLACE, o + 1)), []);
-  const removeOne = useCallback(() => setOnes((o) => Math.max(0, o - 1)), []);
+import { Suspense, lazy, useEffect, useState } from "react";
+import type { RendererProps } from "../player/kernel";
+import { useInteraction } from "../interaction/useInteraction";
+import DomBackend from "../interaction/backends/DomBackend";
+import { buildBaseTenScene, regroupOnesZone } from "../scenes/baseTenScene";
 
-  const commit = useCallback(() => {
-    onAnswer({ kind: "compose", tens, ones });
-  }, [tens, ones, onAnswer]);
-
-  return { tens, ones, addTen, removeTen, addOne, removeOne, commit };
-}
-
-// --- DOM fallback path (test seam + real no-WebGL fallback, spec §17) -------
-
-interface DomBaseTenProps {
-  tens: number;
-  ones: number;
-  addTen: () => void;
-  removeTen: () => void;
-  addOne: () => void;
-  removeOne: () => void;
-}
-
-const stepperBtn: React.CSSProperties = {
-  minWidth: 56,
-  minHeight: 56,
-  borderRadius: 12,
-  border: "2px solid #1f2937",
-  background: "#f3f4f6",
-  fontSize: 24,
-  fontWeight: 700,
-  cursor: "pointer",
-};
-
-const ROD_COLOR = "#0072b2"; // Wong blue
-const CUBE_COLOR = "#e69f00"; // Wong orange
-
-function DomBaseTen({ tens, ones, addTen, removeTen, addOne, removeOne }: DomBaseTenProps) {
-  return (
-    <div style={{ display: "flex", gap: 48, alignItems: "flex-end", padding: 16 }}>
-      <Place
-        label="Tens"
-        color={ROD_COLOR}
-        count={tens}
-        countTestId="tens-count"
-        addTestId="add-ten"
-        removeTestId="remove-ten"
-        addLabel="add a ten"
-        removeLabel="remove a ten"
-        glyph="rods"
-        onAdd={addTen}
-        onRemove={removeTen}
-      />
-      <Place
-        label="Ones"
-        color={CUBE_COLOR}
-        count={ones}
-        countTestId="ones-count"
-        addTestId="add-one"
-        removeTestId="remove-one"
-        addLabel="add a one"
-        removeLabel="remove a one"
-        glyph="cubes"
-        onAdd={addOne}
-        onRemove={removeOne}
-      />
-    </div>
-  );
-}
-
-interface PlaceProps {
-  label: string;
-  color: string;
-  count: number;
-  countTestId: string;
-  addTestId: string;
-  removeTestId: string;
-  addLabel: string;
-  removeLabel: string;
-  glyph: "rods" | "cubes";
-  onAdd: () => void;
-  onRemove: () => void;
-}
-
-function Place({
-  label,
-  color,
-  count,
-  countTestId,
-  addTestId,
-  removeTestId,
-  addLabel,
-  removeLabel,
-  glyph,
-  onAdd,
-  onRemove,
-}: PlaceProps) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-      <div
-        aria-hidden="true"
-        style={{
-          display: "flex",
-          gap: glyph === "rods" ? 6 : 4,
-          minHeight: 120,
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-          maxWidth: 160,
-          justifyContent: "center",
-        }}
-      >
-        {Array.from({ length: count }, (_, i) => (
-          <span
-            key={i}
-            style={{
-              display: "inline-block",
-              background: color,
-              border: "2px solid #1f2937",
-              borderRadius: 3,
-              ...(glyph === "rods"
-                ? { width: 14, height: 110 }
-                : { width: 18, height: 18 }),
-            }}
-          />
-        ))}
-      </div>
-      <div style={{ fontWeight: 700 }}>
-        {label}: <span data-testid={countTestId}>{count}</span>
-      </div>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button
-          type="button"
-          data-testid={removeTestId}
-          aria-label={removeLabel}
-          onClick={onRemove}
-          style={stepperBtn}
-        >
-          <span aria-hidden="true">−</span>
-        </button>
-        <button
-          type="button"
-          data-testid={addTestId}
-          aria-label={addLabel}
-          onClick={onAdd}
-          style={{ ...stepperBtn, background: color, color: "#fff" }}
-        >
-          <span aria-hidden="true">+</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// --- WebGL error boundary: fall back to the DOM steppers if Pixi fails -------
-
-class WebGLBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-// --- Public component -------------------------------------------------------
+const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
 
 export interface BaseTenBlocksProps extends RendererProps {
-  /** Force the accessible DOM steppers (used in tests / when WebGL is unavailable). */
+  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
   testHarness?: boolean;
 }
 
-/**
- * Base-ten place-value builder. The child adds tens-rods (each a column of 10 unit
- * cubes) and ones-cubes to compose the target `value`, then presses Done to commit
- * `{ kind: "compose", tens, ones }`. Each place is clamped to 0..9 (canonical
- * two-digit decomposition is the learning goal). The renderer never grades —
- * `gradeAnswer` marks correct when `tens * 10 + ones === activity.value`.
- *
- * Two render paths share one interaction model:
- *  - Pixi (`<Application>` owns the canvas lifecycle — no manual `Application.init()`).
- *  - DOM steppers (accessible <button> controls) when `testHarness` is set or WebGL throws.
- */
 export default function BaseTenBlocks({
   activity,
   reducedMotion,
   onAnswer,
+  cpaLevel,
   testHarness,
 }: BaseTenBlocksProps) {
-  const spec = useMemo(() => asBaseTen(activity), [activity]);
-  const { tens, ones, addTen, removeTen, addOne, removeOne, commit } = useBaseTenState(
-    spec,
+  const level = cpaLevel ?? activity.cpa;
+
+  const { scene, version, domProps, pixiProps, commit } = useInteraction(
+    () => buildBaseTenScene(activity, level),
     onAnswer,
+    { reducedMotion },
   );
 
-  const dom = (
-    <DomBaseTen
-      tens={tens}
-      ones={ones}
-      addTen={addTen}
-      removeTen={removeTen}
-      addOne={addOne}
-      removeOne={removeOne}
-    />
-  );
+  // Force a re-render after a regroup mutates the scene out-of-band of React's
+  // store notify (regroupOnesZone bumps version but is called from an effect).
+  const [, setRegroupTick] = useState(0);
+  useEffect(() => {
+    if (regroupOnesZone(scene)) setRegroupTick((t) => t + 1);
+  }, [scene, version]);
 
   return (
-    <div data-testid="base-ten">
-      {testHarness ? (
-        dom
-      ) : (
-        <WebGLBoundary fallback={dom}>
-          <Suspense fallback={dom}>
-            <PixiBaseTenBlocks
-              spec={spec}
-              reducedMotion={reducedMotion}
-              tens={tens}
-              ones={ones}
-              addTen={addTen}
-              removeTen={removeTen}
-              addOne={addOne}
-              removeOne={removeOne}
-            />
-          </Suspense>
-        </WebGLBoundary>
+    <div data-testid="base-ten" style={{ position: "relative" }}>
+      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
+      <DomBackend {...domProps} />
+      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
+      {!testHarness && (
+        <Suspense fallback={null}>
+          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
+        </Suspense>
       )}
-      <button type="button" onClick={commit}>
+      <button type="button" data-testid="baseten-done" onClick={commit}>
         Done
       </button>
     </div>

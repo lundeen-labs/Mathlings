@@ -1,147 +1,71 @@
-import {
-  Component,
-  Suspense,
-  lazy,
-  useCallback,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import type { Answer, RendererProps } from "../player/kernel";
-import { asNumberLine, canvasSize, type NumberLineSpec } from "./numberLineLayout";
-
-// Lazy so the @pixi/react + react-reconciler graph is only imported when the
-// WebGL path actually renders (the DOM/test path never pays that cost).
-const PixiNumberLine = lazy(() => import("./PixiNumberLine"));
-
 /**
- * Shared interaction model: the marker's current tick, a setter that "hops" it,
- * and a commit that reports the landing tick. Both the Pixi path and the DOM
- * fallback drive this same hook so behaviour is identical.
+ * Number-line manipulative — ported to the new `interaction/` runtime, following
+ * the TenFrame reference adapter verbatim. A thin shell: it builds the number-line
+ * {@link Scene} (see {@link buildNumberLineScene}), binds it with
+ * {@link useInteraction}, and co-renders the two backends. ALL interaction logic
+ * (axis-constrained drag, magnetic tick snap, keyboard placement, answer
+ * derivation) lives in the runtime — this component owns none of it.
+ *
+ * The adapter pattern (identical to {@link import("./TenFrame").default}):
+ *  1. `level = cpaLevel ?? activity.cpa` — honor the explicit CPA level, else the item's.
+ *  2. `useInteraction(() => buildNumberLineScene(activity, level), onAnswer, { reducedMotion })`.
+ *  3. Render `<DomBackend {...domProps} />` ALWAYS — the canonical accessible mirror.
+ *  4. Render `<PixiBackend {...pixiProps} reducedMotion={...} />` only when NOT in the
+ *     test harness — the visual skin, which self-guards WebGL and `aria-hidden`s its canvas.
+ *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
+ *
+ * `testHarness` (kept exactly as the legacy renderer exposed it) forces the DOM-only
+ * path so the suite stays deterministic and headless — the DOM mirror IS the
+ * keyboard / switch / screen-reader interaction surface, so testing it is testing
+ * the real path. The marker is an axis-constrained entity that drags onto integer
+ * ticks; the keyboard path picks it up and steers it with Arrow keys.
  */
-function useNumberLineState(spec: NumberLineSpec, onAnswer: (a: Answer) => void) {
-  const [pos, setPos] = useState<number>(spec.start);
 
-  const commit = useCallback(() => {
-    onAnswer({ kind: "position", value: pos });
-  }, [pos, onAnswer]);
+import { Suspense, lazy } from "react";
+import type { RendererProps } from "../player/kernel";
+import { useInteraction } from "../interaction/useInteraction";
+import DomBackend from "../interaction/backends/DomBackend";
+import { buildNumberLineScene } from "../scenes/numberLineScene";
 
-  return { pos, setPos, commit };
-}
-
-// --- DOM fallback path (test seam + real no-WebGL fallback, spec §17) -------
-
-function DomNumberLine({
-  max,
-  pos,
-  setPos,
-}: {
-  max: number;
-  pos: number;
-  setPos: (n: number) => void;
-}) {
-  const { width } = canvasSize(max);
-  return (
-    <div
-      role="group"
-      aria-label="number line"
-      style={{
-        display: "flex",
-        alignItems: "flex-end",
-        gap: 4,
-        width,
-        padding: 12,
-      }}
-    >
-      {Array.from({ length: max + 1 }, (_, n) => {
-        const here = pos === n;
-        return (
-          <button
-            key={n}
-            type="button"
-            data-testid={`tick-${n}`}
-            aria-label={`jump to ${n}`}
-            aria-pressed={here}
-            onClick={() => setPos(n)}
-            style={{
-              minWidth: 44,
-              minHeight: 56,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "flex-end",
-              borderRadius: 8,
-              border: "2px solid #6b7280",
-              background: here ? "#e69f00" : "#f3f4f6",
-              color: "#111827",
-              fontWeight: 700,
-            }}
-          >
-            <span aria-hidden="true" style={{ fontSize: 18 }}>
-              {here ? "●" : "|"}
-            </span>
-            <span aria-hidden="true">{n}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// --- WebGL error boundary: fall back to the DOM line if Pixi fails ----------
-
-class WebGLBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-// --- Public component -------------------------------------------------------
+// Lazy-import the Pixi backend so the @pixi/react + react-reconciler graph is only
+// pulled in when the WebGL skin actually renders. The DOM/test path (testHarness)
+// never mounts it, so the headless test environment never has to resolve
+// react-reconciler. This mirrors the TenFrame port's critical lazy-import gotcha.
+const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
 
 export interface NumberLineProps extends RendererProps {
-  /** Force the accessible DOM line (used in tests / when WebGL is unavailable). */
+  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
   testHarness?: boolean;
 }
 
-/**
- * Number-line manipulative. A marker starts at `activity.start`; the child taps
- * a tick to hop the marker there, then presses Done to commit
- * `{ kind: "position", value: <landing tick> }`. Teaches counting-on as jumps.
- *
- * Two render paths share one interaction model:
- *  - Pixi (`<Application>` owns the canvas lifecycle — no manual `Application.init()`).
- *  - DOM line (accessible <button> ticks) when `testHarness` is set or WebGL throws.
- */
 export default function NumberLine({
   activity,
   reducedMotion,
   onAnswer,
+  cpaLevel,
   testHarness,
 }: NumberLineProps) {
-  const spec = useMemo(() => asNumberLine(activity), [activity]);
-  const { pos, setPos, commit } = useNumberLineState(spec, onAnswer);
+  // Honor an explicit CPA level, else the activity's own. The hook builds the scene
+  // once (lazy ref); a per-item remount via App-level `key={activity.id}` rebuilds it.
+  const level = cpaLevel ?? activity.cpa;
 
-  const dom = <DomNumberLine max={spec.max} pos={pos} setPos={setPos} />;
+  const { domProps, pixiProps, commit } = useInteraction(
+    () => buildNumberLineScene(activity, level),
+    onAnswer,
+    { reducedMotion },
+  );
 
   return (
-    <div data-testid="number-line">
-      {testHarness ? (
-        dom
-      ) : (
-        <WebGLBoundary fallback={dom}>
-          <Suspense fallback={dom}>
-            <PixiNumberLine spec={spec} reducedMotion={reducedMotion} pos={pos} setPos={setPos} />
-          </Suspense>
-        </WebGLBoundary>
+    <div data-testid="number-line" style={{ position: "relative" }}>
+      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
+      <DomBackend {...domProps} />
+      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
+      {!testHarness && (
+        <Suspense fallback={null}>
+          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
+        </Suspense>
       )}
-      <button type="button" onClick={commit}>
+      <button type="button" data-testid="numberline-done" onClick={commit}>
         Done
       </button>
     </div>

@@ -62,6 +62,29 @@ describe("session loop", () => {
     expect(meadow.current()).not.toBeNull();
   });
 
+  it("resurfaces mastered skills for spaced review after time passes (no dead-end)", async () => {
+    const DAY = 86_400_000;
+    const T0 = 1_000_000_000_000;
+    let clock = T0;
+    const now = () => clock;
+
+    // Master the whole Number Meadow region (count → cardinality → compare).
+    const s1 = track(await createSession(undefined, "number_meadow", now));
+    for (let i = 0; i < 300 && s1.current(); i += 1) {
+      await s1.submit({ correct: true });
+    }
+    // Everything in-region is mastered and was just practised → nothing is due
+    // *right now*, so the session correctly has nothing to serve at this instant.
+    expect(s1.current()).toBeNull();
+    s1.close();
+
+    // Come back two months later. Retention has decayed below the review bar, so
+    // a fresh session must resurface review instead of dead-ending forever.
+    clock = T0 + 60 * DAY;
+    const s2 = track(await createSession(undefined, "number_meadow", now));
+    expect(s2.current()).not.toBeNull();
+  });
+
   it("raises mastery on the answered skill and persists across reload", async () => {
     const s1 = track(await createSession());
     const skill = s1.current()!.skills[0];

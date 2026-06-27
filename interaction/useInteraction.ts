@@ -1,0 +1,249 @@
+/**
+ * Binds a {@link Scene} to its backends (the accessible DOM mirror + the Pixi
+ * canvas), to the pointer input pipeline (pointer store → gesture arena → scene
+ * behaviors), and to a single requestAnimationFrame loop that advances any active
+ * {@link Animation}s. Returns the props each backend needs plus a `commit()` that
+ * derives the {@link Answer} and a `pointerHandlers` bag B4 spreads onto the
+ * interactive canvas root.
+ *
+ * Subscription design (correct under React 18/19 concurrent + StrictMode):
+ *  - The scene is created EXACTLY ONCE via a lazy `useRef` init. We never rebuild
+ *    on re-render or on a StrictMode double-mount (the ref persists).
+ *  - React reads scene mutations through `useSyncExternalStore`. The store is a
+ *    hook-owned listener `Set`; `getSnapshot` returns `scene.version` (a primitive
+ *    that increments on every `bump`, so React's snapshot equality is reliable).
+ *  - All mutations funnel through `apply(fn)`: run the behavior (which bumps the
+ *    scene's version), then notify the listeners so `useSyncExternalStore` re-reads.
+ *    Pointer handlers and the rAF loop call `apply` too, so a tween step or a snap
+ *    triggers a React re-render exactly once per frame/event.
+ *
+ * rAF-loop choice: a single always-on rAF that early-returns when the active-animation
+ * list is empty. This keeps the loop trivially correct (no start/stop races when an
+ * animation is queued mid-frame) at the cost of one cheap idle callback per frame.
+ * It is cancelled on unmount. Under reducedMotion, animations from {@link tween} are
+ * done after a single step, so the loop drains immediately and idles. (B4 enqueues
+ * snap/hop/burst animations through {@link enqueue}; B3 ships the loop wiring.)
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import type { Scene } from "./scene";
+import { beginDrag, dragTo, endDrag, entityAt, moveEntityToSnap, tapEntity } from "./scene";
+import type { Answer } from "../player/kernel";
+import { createPointerStore, reducePointer, type PointerSample } from "./pointer";
+import { createArena, type Arena, type GestureThresholds, type HitResult } from "./arena";
+import type { Animation } from "./tween";
+import type { DomBackendProps, PixiBackendProps, PointerHandlers } from "./backends/backend";
+
+export interface UseInteractionOpts {
+  reducedMotion: boolean;
+  calmMode?: boolean;
+  thresholds?: Partial<GestureThresholds>;
+}
+
+export interface UseInteractionResult {
+  scene: Scene;
+  version: number;
+  domProps: DomBackendProps;
+  pixiProps: PixiBackendProps;
+  /** Derive the answer from the scene and hand it up. */
+  commit: () => void;
+  pointerHandlers: PointerHandlers;
+  /**
+   * Enqueue a tween {@link Animation} (snapTo / hop / successBurst) into the
+   * single rAF loop. The loop advances every queued animation by `step(dt)` per
+   * frame and drops the ones that report `done`; under reducedMotion an animation
+   * drains in one frame. Callers (renderers, the session loop) push juice here
+   * without owning a loop of their own.
+   */
+  enqueueAnimation: (a: Animation) => void;
+}
+
+export function useInteraction(
+  buildScene: () => Scene,
+  onAnswer: (a: Answer) => void,
+  opts: UseInteractionOpts,
+): UseInteractionResult {
+  // Scene built EXACTLY ONCE (lazy ref init; survives StrictMode double-mount).
+  const sceneRef = useRef<Scene | null>(null);
+  if (sceneRef.current === null) sceneRef.current = buildScene();
+  const scene = sceneRef.current;
+
+  // Hook-owned external store: listeners + version snapshot.
+  const listeners = useRef<Set<() => void>>(new Set());
+  const subscribe = useCallback((onStoreChange: () => void) => {
+    listeners.current.add(onStoreChange);
+    return () => {
+      listeners.current.delete(onStoreChange);
+    };
+  }, []);
+  const getSnapshot = useCallback(() => scene.version, [scene]);
+  const version = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  const notify = useCallback(() => {
+    for (const l of listeners.current) l();
+  }, []);
+
+  /** Run a scene behavior (it bumps version), then notify React. */
+  const apply = useCallback(
+    (fn: () => void) => {
+      fn();
+      notify();
+    },
+    [notify],
+  );
+
+  // Pointer pipeline (stable across renders).
+  const pointerStore = useRef(createPointerStore());
+  const arenaRef = useRef<Arena | null>(null);
+  if (arenaRef.current === null) arenaRef.current = createArena(opts.thresholds);
+  const arena = arenaRef.current;
+
+  // The entity currently under an active pointer-drag (arena resolved "drag").
+  const dragId = useRef<string | null>(null);
+
+  // Active animations the rAF loop advances. B4 enqueues; the loop drains.
+  const animations = useRef<Animation[]>([]);
+
+  /**
+   * Push a tween into the rAF list. A no-op for an already-`done` animation
+   * (e.g. a calm-mode successBurst): nothing to advance and nothing to notify.
+   * For a live animation we notify immediately so a first paint reflects the
+   * animation's initial step on the very next frame.
+   */
+  const enqueueAnimation = useCallback((a: Animation) => {
+    if (a.done) return;
+    animations.current = [...animations.current, a];
+  }, []);
+
+  // Single always-on rAF loop; early-returns when idle; cancels on unmount.
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      const active = animations.current;
+      if (active.length > 0) {
+        for (const a of active) a.step(dt);
+        animations.current = active.filter((a) => !a.done);
+        notify();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [notify]);
+
+  const hitAt = useCallback(
+    (s: PointerSample): HitResult => {
+      const e = entityAt(scene, s.pos);
+      return { entityId: e?.id ?? null, draggable: e?.draggable ?? false };
+    },
+    [scene],
+  );
+
+  const onPointerDown = useCallback(
+    (s: PointerSample) => {
+      reducePointer(pointerStore.current, s);
+      const res = arena.resolve(s, hitAt(s));
+      // A "down" rarely resolves (only a pan); nothing to commit to the scene yet.
+      if (res?.kind === "drag" && res.entityId !== null) {
+        dragId.current = res.entityId;
+        apply(() => beginDrag(scene, res.entityId!));
+      }
+    },
+    [apply, arena, hitAt, scene],
+  );
+
+  const onPointerMove = useCallback(
+    (s: PointerSample) => {
+      reducePointer(pointerStore.current, s);
+      const res = arena.resolve(s, hitAt(s));
+      if (res?.kind === "drag" && res.entityId !== null) {
+        // First frame the drag latches: lift the entity.
+        dragId.current = res.entityId;
+        apply(() => {
+          beginDrag(scene, res.entityId!);
+          dragTo(scene, res.entityId!, s.pos);
+        });
+        return;
+      }
+      // Already dragging → follow the pointer.
+      if (dragId.current !== null) {
+        const id = dragId.current;
+        apply(() => dragTo(scene, id, s.pos));
+      }
+    },
+    [apply, arena, hitAt, scene],
+  );
+
+  const onPointerUp = useCallback(
+    (s: PointerSample) => {
+      const res = arena.resolve(s, hitAt(s));
+      reducePointer(pointerStore.current, s);
+      if (dragId.current !== null) {
+        const id = dragId.current;
+        dragId.current = null;
+        apply(() => endDrag(scene, id));
+        return;
+      }
+      if (res?.kind === "tap" && res.entityId !== null) {
+        apply(() => tapEntity(scene, res.entityId!));
+      }
+    },
+    [apply, arena, hitAt, scene],
+  );
+
+  const onPointerCancel = useCallback(
+    (s: PointerSample) => {
+      arena.resolve(s, hitAt(s));
+      reducePointer(pointerStore.current, s);
+      if (dragId.current !== null) {
+        const id = dragId.current;
+        dragId.current = null;
+        // Treat a cancel like a release with no valid drop: endDrag reverts to home.
+        apply(() => endDrag(scene, id));
+      }
+    },
+    [apply, arena, hitAt, scene],
+  );
+
+  const commit = useCallback(() => {
+    onAnswer(scene.deriveAnswer(scene));
+  }, [onAnswer, scene]);
+
+  const onMoveToSnap = useCallback(
+    (entityId: string, snapId: string) => {
+      apply(() => moveEntityToSnap(scene, entityId, snapId));
+    },
+    [apply, scene],
+  );
+
+  const domProps: DomBackendProps = useMemo(
+    () => ({
+      scene,
+      version,
+      onMoveToSnap,
+      reducedMotion: opts.reducedMotion,
+    }),
+    [scene, version, onMoveToSnap, opts.reducedMotion],
+  );
+
+  const pointerHandlers: PointerHandlers = useMemo(
+    () => ({ onPointerDown, onPointerMove, onPointerUp, onPointerCancel }),
+    [onPointerDown, onPointerMove, onPointerUp, onPointerCancel],
+  );
+
+  const pixiProps: PixiBackendProps = useMemo(
+    () => ({
+      scene,
+      version,
+      pointerHandlers,
+      reducedMotion: opts.reducedMotion,
+      calmMode: opts.calmMode,
+    }),
+    [scene, version, pointerHandlers, opts.reducedMotion, opts.calmMode],
+  );
+
+  return { scene, version, domProps, pixiProps, commit, pointerHandlers, enqueueAnimation };
+}

@@ -1,151 +1,71 @@
-import {
-  Component,
-  Suspense,
-  lazy,
-  useCallback,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-import type { Answer, RendererProps } from "../player/kernel";
-import { CELL, COLS, GAP, PAD, asTenFrame, canvasSize, type TenFrameSpec } from "./layout";
-
-// Lazy so the @pixi/react + react-reconciler graph is only imported when the
-// WebGL path actually renders (the DOM/test path never pays that cost).
-const PixiTenFrame = lazy(() => import("./PixiTenFrame"));
-
 /**
- * Shared interaction model: a boolean[] of filled cells, plus toggle + commit.
- * Both the Pixi path and the DOM fallback drive this same hook so behaviour is identical.
+ * Ten-frame manipulative — the REFERENCE adapter for the new `interaction/`
+ * runtime. This is a thin shell: it builds the ten-frame {@link Scene} (see
+ * {@link buildTenFrameScene}), binds it with {@link useInteraction}, and co-renders
+ * the two backends. ALL interaction logic (drag, magnetic snap, keyboard placement,
+ * answer derivation) lives in the runtime — this component owns none of it.
+ *
+ * The adapter pattern the other 6 renderer ports copy verbatim:
+ *  1. `level = cpaLevel ?? activity.cpa` — honor the explicit CPA level, else the item's.
+ *  2. `useInteraction(() => buildXScene(activity, level), onAnswer, { reducedMotion })`
+ *     — lazy scene build (the hook inits it exactly once; re-keyed per item at the App
+ *     level via `key={activity.id}`).
+ *  3. Render `<DomBackend {...domProps} />` ALWAYS — the canonical accessible mirror.
+ *  4. Render `<PixiBackend {...pixiProps} reducedMotion={...} />` only when NOT in the
+ *     test harness — the visual skin, which self-guards WebGL and `aria-hidden`s its canvas.
+ *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
+ *
+ * `testHarness` (kept exactly as the legacy renderer exposed it) forces the DOM-only
+ * path: tests exercise the accessible mirror without loading Pixi/WebGL, so the suite
+ * stays deterministic and headless. The mirror IS the interaction surface for
+ * keyboard / switch / screen-reader users, so testing it is testing the real path.
  */
-function useTenFrameState(spec: TenFrameSpec, onAnswer: (a: Answer) => void) {
-  const cellCount = spec.frames * COLS * 2;
-  const [filled, setFilled] = useState<boolean[]>(() => new Array(cellCount).fill(false));
 
-  const toggle = useCallback((index: number) => {
-    setFilled((prev) => {
-      const next = prev.slice();
-      next[index] = !next[index];
-      return next;
-    });
-  }, []);
+import { Suspense, lazy } from "react";
+import type { RendererProps } from "../player/kernel";
+import { useInteraction } from "../interaction/useInteraction";
+import DomBackend from "../interaction/backends/DomBackend";
+import { buildTenFrameScene } from "../scenes/tenFrameScene";
 
-  const commit = useCallback(() => {
-    const value = filled.reduce((sum, on) => (on ? sum + 1 : sum), 0);
-    onAnswer({ kind: "count", value });
-  }, [filled, onAnswer]);
-
-  return { cellCount, filled, toggle, commit };
-}
-
-// --- DOM fallback path (test seam + real no-WebGL fallback, spec §17) -------
-
-function DomTenFrame({
-  cellCount,
-  frames,
-  filled,
-  toggle,
-}: {
-  cellCount: number;
-  frames: 1 | 2;
-  filled: boolean[];
-  toggle: (index: number) => void;
-}) {
-  const { width } = canvasSize(frames);
-  return (
-    <div
-      role="group"
-      aria-label="ten frame"
-      style={{
-        display: "grid",
-        gridTemplateColumns: `repeat(${COLS}, ${CELL}px)`,
-        gap: `${GAP}px`,
-        width,
-        padding: PAD,
-      }}
-    >
-      {Array.from({ length: cellCount }, (_, i) => {
-        const on = filled[i];
-        return (
-          <button
-            key={i}
-            type="button"
-            data-testid={`cell-${i}`}
-            aria-pressed={on}
-            aria-label={`cell ${i + 1}, ${on ? "filled" : "empty"}`}
-            onClick={() => toggle(i)}
-            style={{
-              width: CELL,
-              height: CELL,
-              borderRadius: 8,
-              border: "2px solid #9ca3af",
-              background: on ? "#4f46e5" : "#e5e7eb",
-            }}
-          >
-            <span aria-hidden="true">{on ? "●" : ""}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// --- WebGL error boundary: fall back to the DOM grid if Pixi fails ----------
-
-class WebGLBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-// --- Public component -------------------------------------------------------
+// Lazy-import the Pixi backend so the @pixi/react + react-reconciler graph is only
+// pulled in when the WebGL skin actually renders. The DOM/test path (testHarness)
+// never mounts it, so it never pays that import cost — and the headless test
+// environment never has to resolve react-reconciler. The other ports copy this line.
+const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
 
 export interface TenFrameProps extends RendererProps {
-  /** Force the accessible DOM grid (used in tests / when WebGL is unavailable). */
+  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
   testHarness?: boolean;
 }
 
-/**
- * Ten-frame manipulative. Children tap cells to fill them (toggle), then press
- * Done to commit `{ kind: "count", value: <filledCount> }`. `frames:2` renders
- * two stacked frames (20 cells) for teen numbers.
- *
- * Two render paths share one interaction model:
- *  - Pixi (`<Application>` owns the canvas lifecycle — no manual `Application.init()`).
- *  - DOM grid (accessible <button> cells) when `testHarness` is set or WebGL throws.
- */
-export default function TenFrame({ activity, reducedMotion, onAnswer, testHarness }: TenFrameProps) {
-  const spec = useMemo(() => asTenFrame(activity), [activity]);
-  const { cellCount, filled, toggle, commit } = useTenFrameState(spec, onAnswer);
+export default function TenFrame({
+  activity,
+  reducedMotion,
+  onAnswer,
+  cpaLevel,
+  testHarness,
+}: TenFrameProps) {
+  // Honor an explicit CPA level, else the activity's own. The hook builds the scene
+  // once (lazy ref); a per-item remount via App-level `key={activity.id}` rebuilds it.
+  const level = cpaLevel ?? activity.cpa;
 
-  const dom = (
-    <DomTenFrame cellCount={cellCount} frames={spec.frames} filled={filled} toggle={toggle} />
+  const { domProps, pixiProps, commit } = useInteraction(
+    () => buildTenFrameScene(activity, level),
+    onAnswer,
+    { reducedMotion },
   );
 
   return (
-    <div data-testid="ten-frame">
-      {testHarness ? (
-        dom
-      ) : (
-        <WebGLBoundary fallback={dom}>
-          <Suspense fallback={dom}>
-            <PixiTenFrame
-              spec={spec}
-              reducedMotion={reducedMotion}
-              filled={filled}
-              toggle={toggle}
-            />
-          </Suspense>
-        </WebGLBoundary>
+    <div data-testid="ten-frame" style={{ position: "relative" }}>
+      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
+      <DomBackend {...domProps} />
+      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
+      {!testHarness && (
+        <Suspense fallback={null}>
+          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
+        </Suspense>
       )}
-      <button type="button" onClick={commit}>
+      <button type="button" data-testid="tenframe-done" onClick={commit}>
         Done
       </button>
     </div>

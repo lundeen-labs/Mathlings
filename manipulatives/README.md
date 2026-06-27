@@ -67,21 +67,34 @@ hop the marker there, then presses **Done** to commit `{ kind: "position", value
 
 ## BaseTenBlocks
 
-Renders `base_ten_compose` (`{ value }`, 11–99). Two steppers build the value from **tens-rods**
-(10-cube columns) and **ones-cubes**; both places clamp 0–9 (canonical two-digit decomposition is
-the goal). **Done** commits `{ kind: "compose", tens, ones }`; `gradeAnswer` checks
-`tens*10 + ones === value`. Dual-path (`PixiBaseTenBlocks.tsx` + DOM steppers); `baseTenLayout.ts`
-holds `asBaseTen` + rod/cube/tray geometry.
+Renders `base_ten_compose` (`{ value }`, 11–99). **Ported to the `interaction/` runtime** (thin
+adapter copying the TenFrame reference): the child *drags* **ten-rods** into a **tens zone** and
+**unit-cubes** into a **ones zone** (`scenes/baseTenScene.ts` builds the two `SnapTarget`s + tray).
+The ones zone is capacity-10, so when it fills with ten units the runtime regroups them
+(`collapseGroupOfTen`) into one rod, which the adapter relocates into the tens zone — the
+place-value carry IS the manipulative. **Done** commits `{ kind: "compose", tens, ones }` where
+`tens` = rods in the tens zone and `ones` = units in the ones zone; the regroup keeps `tens*10 + ones`
+invariant so the value is conserved across a carry. `gradeAnswer` checks `tens*10 + ones === value`.
+The accessible DOM mirror (`interaction/backends/DomBackend.tsx`) is always mounted; the Pixi skin is
+`lazy()`-loaded and skipped under `testHarness`. `baseTenLayout.ts` is retained for rod/cube/tray
+geometry; the legacy `PixiBaseTenBlocks.tsx` + stepper path were removed.
 
 ## BalanceScale
 
-Renders `balance_equation` (`{ left; right; missing }`). The non-missing side is shown as a labelled
-group of weights (e.g. `3 + 4`); the child adds/removes weights on the missing pan. The beam tilts
-toward the heavier pan and sits level when equal; an `aria-live` indicator reads
-"needs more" / "balanced" / "too many" (never color alone). **Done** commits
-`{ kind: "count", value: <weights placed> }`; `gradeAnswer` checks `value === evalExpr(activity[missing])`.
-Dual-path (`PixiBalanceScale.tsx` + DOM `+`/`−`); `balanceLayout.ts` holds `asBalance`, a local
-`evalExpr`, and beam/pan geometry.
+Renders `balance_equation` (`{ left; right; missing }`). Ported to the new `interaction/`
+direct-manipulation runtime — a thin adapter over `scenes/balanceScene.ts` (`buildBalanceScene`).
+The non-missing side is shown as a labelled static read-out (e.g. `3 + 4 (7)`); the child **drags
+weights from a tray onto the missing pan** (one high-capacity `weight` snap, `PAN_SNAP_ID`) instead
+of the old `+`/`−` stepper. The committed answer is the pan's occupant count, so `gradeAnswer`
+(`value === evalExpr(activity[missing])`) is unchanged. A separate `aria-live="polite"` read-out reads
+"needs more" / "balanced" / "too many" (never color alone). The beam tilt now runs through `tilt()`
+from `interaction/tween.ts`, which is **reduced-motion-gated** (set-the-target-and-done in one step) —
+fixing the legacy bug where the beam animated regardless of the reduced-motion preference. **Done**
+(`data-testid="balance-done"`) commits `{ kind: "count", value: <weights on the pan> }`.
+The accessible DOM mirror (`interaction/backends/DomBackend.tsx`) is always mounted (pan snap +
+draggable weight buttons + ArrowUp-to-pan keyboard placement); the Pixi skin is `lazy()`-loaded and
+skipped under `testHarness`. `balanceLayout.ts` is retained for `asBalance`, a local `evalExpr`, and
+beam/pan geometry; the legacy `PixiBalanceScale.tsx` was removed.
 
 ## Counters
 

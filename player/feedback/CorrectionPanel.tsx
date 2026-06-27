@@ -1,0 +1,62 @@
+import { useEffect } from "react";
+import type { Correction } from "../../content/misconceptions";
+
+export interface CorrectionPanelProps {
+  correction: Correction;
+  audioEnabled: boolean;
+  /** Replay the spoken correction (the 🔊 button). */
+  onReplay?: () => void;
+  /**
+   * Speak the correction line. Decoupling choice: rather than import the Howler
+   * audio layer directly, the panel takes an injectable `onSpeak(text)`. This
+   * keeps the component pure/presentational and unit-testable in happy-dom (no
+   * AudioContext to stub), and lets the integration step wire the real narrator.
+   * When omitted, the panel renders silently (the caption still carries the
+   * message for pre-readers' grown-ups and for color+icon redundancy).
+   */
+  onSpeak?: (text: string) => void;
+}
+
+/**
+ * Diagnostic-feedback panel shown on a wrong answer (spec §8). Presentational:
+ * an icon + caption (color **and** icon — never color alone, spec §11) plus a
+ * replay button. Speaks the correction on mount when audio is on, via the
+ * injected `onSpeak`. Not yet wired into `ActivityPlayer` — that's a later
+ * integration step; this task builds and unit-tests it in isolation.
+ */
+export function CorrectionPanel({
+  correction,
+  audioEnabled,
+  onReplay,
+  onSpeak,
+}: CorrectionPanelProps) {
+  useEffect(() => {
+    if (audioEnabled && onSpeak) onSpeak(correction.speech);
+    // Re-speak only when the message itself changes (a new misconception).
+  }, [audioEnabled, onSpeak, correction.speech]);
+
+  return (
+    <div
+      role="status"
+      data-feedback="correction"
+      data-cpa-hint={correction.cpaHint}
+      className="flex items-center gap-3 rounded-2xl border-3 border-amber-400 bg-amber-50 px-4 py-3"
+    >
+      <span aria-hidden="true" className="text-3xl">
+        {correction.icon}
+      </span>
+      <p className="m-0 flex-1 text-lg font-bold text-amber-950">{correction.caption}</p>
+      <button
+        type="button"
+        data-testid="correction-replay"
+        aria-label="Hear it again"
+        onClick={onReplay}
+        className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 border-amber-500 bg-amber-200 text-2xl text-amber-900 transition-transform duration-150 hover:scale-105 active:scale-95"
+      >
+        <span aria-hidden="true">🔊</span>
+      </button>
+    </div>
+  );
+}
+
+export default CorrectionPanel;

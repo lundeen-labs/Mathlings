@@ -1,4 +1,5 @@
 import type { Activity } from "../core/types";
+import { PRODUCIBLE_TAGS } from "../player/diagnose";
 
 export function makeTenItems(): Activity[] {
   const items: Activity[] = [];
@@ -10,6 +11,7 @@ export function makeTenItems(): Activity[] {
       skills: ["fluency.make_ten"],
       cpa: "concrete",
       promptAudio: `make_ten.${addend}`,
+      misconceptionTags: PRODUCIBLE_TAGS.make_ten,
     });
   }
   return items;
@@ -29,6 +31,7 @@ export function tenFrameBuildItems(): Activity[] {
       skills: target <= 5 ? ["number_sense.count"] : target <= 10 ? ["number_sense.cardinality"] : ["place_value.teen"],
       cpa: "concrete",
       promptAudio: `build.${target}`,
+      misconceptionTags: PRODUCIBLE_TAGS.ten_frame_build,
     });
   }
   return items;
@@ -36,6 +39,7 @@ export function tenFrameBuildItems(): Activity[] {
 
 export function factRecallItems(): Activity[] {
   const items: Activity[] = [];
+  // 1. Addition facts within 20
   for (let a = 0; a <= 10; a++) {
     for (let b = 0; b <= 10; b++) {
       if (a + b > 20) continue;
@@ -46,6 +50,22 @@ export function factRecallItems(): Activity[] {
         skills: ["fluency.add_within_20"],
         cpa: "abstract",
         promptAudio: `fact.${a}.add.${b}`,
+        misconceptionTags: PRODUCIBLE_TAGS.fact_recall,
+      });
+    }
+  }
+  // 2. Subtraction facts within 20
+  for (let a = 0; a <= 20; a++) {
+    for (let b = 0; b <= 10; b++) {
+      if (a - b < 0) continue;
+      items.push({
+        id: `fact:${a}-${b}`,
+        type: "fact_recall",
+        fact: [a, "-", b],
+        skills: ["fluency.add_within_20"],
+        cpa: "abstract",
+        promptAudio: `fact.${a}.sub.${b}`,
+        misconceptionTags: PRODUCIBLE_TAGS.fact_recall,
       });
     }
   }
@@ -62,6 +82,7 @@ export function baseTenItems(): Activity[] {
       skills: ["place_value.two_digit"],
       cpa: "concrete",
       promptAudio: `compose.${value}`,
+      misconceptionTags: PRODUCIBLE_TAGS.base_ten_compose,
     });
   }
   return items;
@@ -69,20 +90,52 @@ export function baseTenItems(): Activity[] {
 
 export function numberLineJumpItems(): Activity[] {
   const items: Activity[] = [];
-  // Count-on jumps from 0 to the target: the number line is the *pictorial*
-  // CPA representation of the root counting skill (ten-frames cover concrete).
-  // Tagging the root gives a cold-start learner a second representation to vary on.
+  // 1. Addition from 0
   for (let target = 1; target <= 10; target++) {
     items.push({
       id: `number_line_jump:0-${target}`,
       type: "number_line_jump",
       start: 0,
       target,
-      step: 1,
+      step: target,
       skills: ["number_sense.count"],
       cpa: "pictorial",
       promptAudio: `jump.0.${target}`,
+      misconceptionTags: PRODUCIBLE_TAGS.number_line_jump,
     });
+  }
+  // 2. Addition from non-zero starts (counting on)
+  for (let start = 1; start <= 5; start++) {
+    for (let jump = 1; jump <= 5; jump++) {
+      items.push({
+        id: `number_line_jump:${start}-${start + jump}`,
+        type: "number_line_jump",
+        start,
+        target: start + jump,
+        step: jump,
+        skills: ["number_sense.count"],
+        cpa: "pictorial",
+        promptAudio: `jump.${start}.${start + jump}`,
+        misconceptionTags: PRODUCIBLE_TAGS.number_line_jump,
+      });
+    }
+  }
+  // 3. Subtraction jumps (backwards)
+  for (let start = 5; start <= 10; start++) {
+    for (let jump = 1; jump <= 4; jump++) {
+      if (start - jump < 0) continue;
+      items.push({
+        id: `number_line_jump:${start}-${start - jump}`,
+        type: "number_line_jump",
+        start,
+        target: start - jump,
+        step: -jump,
+        skills: ["number_sense.count"],
+        cpa: "pictorial",
+        promptAudio: `jump.${start}.${start - jump}`,
+        misconceptionTags: PRODUCIBLE_TAGS.number_line_jump,
+      });
+    }
   }
   return items;
 }
@@ -108,6 +161,7 @@ export function compareQuantityItems(): Activity[] {
         skills: ["number_sense.compare"],
         cpa: "concrete",
         promptAudio: `compare.${a}.${b}`,
+        misconceptionTags: PRODUCIBLE_TAGS.compare_quantity,
       });
     }
   }
@@ -118,15 +172,29 @@ export function balanceEquationItems(): Activity[] {
   const items: Activity[] = [];
   for (let a = 1; a <= 5; a++) {
     for (let b = 1; b <= 5; b++) {
+      // Missing right hand (e.g. 2 + 3 = ?)
       items.push({
-        id: `balance:${a}+${b}`,
+        id: `balance:${a}+${b}:r`,
         type: "balance_equation",
         left: { left: a, op: "+", right: b },
         right: a + b,
         missing: "right",
         skills: ["equality.relation"],
         cpa: "pictorial",
-        promptAudio: `balance.${a}.${b}`,
+        promptAudio: `balance.${a}.${b}.r`,
+        misconceptionTags: PRODUCIBLE_TAGS.balance_equation,
+      });
+      // Missing left hand (e.g. ? + 3 = 5)
+      items.push({
+        id: `balance:${a}+${b}:l`,
+        type: "balance_equation",
+        left: { left: a, op: "+", right: b },
+        right: a + b,
+        missing: "left",
+        skills: ["equality.relation"],
+        cpa: "pictorial",
+        promptAudio: `balance.${a}.${b}.l`,
+        misconceptionTags: PRODUCIBLE_TAGS.balance_equation,
       });
     }
   }

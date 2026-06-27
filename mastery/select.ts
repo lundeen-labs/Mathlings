@@ -23,17 +23,25 @@ export function selectNextItem(
   candidates: Activity[],
   mastery: MasteryState,
   params: BktParams = BKT_DEFAULTS,
+  /**
+   * Optional observed-difficulty predictor (Elo): P(success) for a specific item
+   * for this learner. When supplied, it is averaged with the BKT skill estimate
+   * so selection targets the band using *measured* item difficulty, not just the
+   * skill-level model. Omitting it preserves the pure BKT behaviour.
+   */
+  eloSuccess?: (a: Activity) => number,
+  bypassLocks?: boolean,
 ): Activity | null {
   if (candidates.length === 0) return null;
   const target = (SUCCESS_BAND.min + SUCCESS_BAND.max) / 2;
 
   // Spec §157: select among unlocked, non-mastered skills. A candidate is
   // playable only if every skill it exercises is unlocked (all prerequisites
-  // mastered) AND not every skill is already mastered (nothing left to learn).
+  // mastered) OR we bypass locks AND not every skill is already mastered.
   const mastered = masteredSet(mastery);
   const playable = candidates.filter(
     (c) =>
-      c.skills.every((s) => isUnlocked(s, mastered)) &&
+      (bypassLocks || c.skills.every((s) => isUnlocked(s, mastered))) &&
       !c.skills.every((s) => mastered.has(s)),
   );
   if (playable.length === 0) return null;
@@ -44,7 +52,11 @@ export function selectNextItem(
     const preds = candidate.skills.map((s) =>
       predictSuccess(mastery[s] ?? { pKnown: params.pInit }, params),
     );
-    const mean = preds.reduce((a, b) => a + b, 0) / preds.length;
+    const skillMean = preds.reduce((a, b) => a + b, 0) / preds.length;
+    // Blend the skill-level BKT estimate with the item-level Elo estimate when
+    // available (equal weight) — observed difficulty refines the prediction.
+    const elo = eloSuccess?.(candidate);
+    const mean = elo === undefined ? skillMean : (skillMean + elo) / 2;
     const dist = Math.abs(mean - target);
     if (dist < bestDist) {
       bestDist = dist;

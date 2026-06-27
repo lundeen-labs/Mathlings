@@ -12,6 +12,9 @@ import {
   getSetting,
   putCollected,
   getCollection,
+  putAttempt,
+  getAllAttempts,
+  getAttemptsBySkill,
   type MathlingsDB,
 } from "./db";
 
@@ -30,7 +33,7 @@ describe("persistence/db", () => {
 
   it("stores and lists facts", async () => {
     const db = await openMathlingsDB();
-    await putFact(db, { factId: "fact:7+6", repetitions: 1, intervalDays: 1, ease: 2.5, dueAt: 0 });
+    await putFact(db, { factId: "fact:7+6", stability: 1, difficulty: 5, lastReviewedAt: 0, dueAt: 0, reps: 1 });
     const all = await getAllFacts(db);
     expect(all).toHaveLength(1);
     expect(all[0].factId).toBe("fact:7+6");
@@ -57,10 +60,43 @@ describe("persistence/db", () => {
     db.close();
   });
 
+  it("appends attempts and queries them by skill (multiEntry index)", async () => {
+    const db = await openMathlingsDB();
+    await putAttempt(db, {
+      activityId: "ten_frame_build:7",
+      skills: ["number_sense.cardinality"],
+      correct: true,
+      predicted: 0.8,
+      ts: 1000,
+    });
+    await putAttempt(db, {
+      activityId: "fact:7+6",
+      skills: ["fluency.add_within_20"],
+      correct: false,
+      predicted: 0.5,
+      ts: 2000,
+    });
+    // Append-only: same activity again is a distinct row (auto-increment key).
+    await putAttempt(db, {
+      activityId: "fact:7+6",
+      skills: ["fluency.add_within_20"],
+      correct: true,
+      predicted: 0.6,
+      ts: 3000,
+    });
+
+    expect(await getAllAttempts(db)).toHaveLength(3);
+    const addAttempts = await getAttemptsBySkill(db, "fluency.add_within_20");
+    expect(addAttempts).toHaveLength(2);
+    expect(addAttempts.map((a) => a.correct)).toEqual([false, true]);
+    expect(await getAttemptsBySkill(db, "number_sense.cardinality")).toHaveLength(1);
+    db.close();
+  });
+
   it("opens at a higher version without ConstraintError and preserves data", async () => {
     const db1 = await openMathlingsDB();
     await putMastery(db1, "number.count", { pKnown: 0.5 });
-    await putFact(db1, { factId: "fact:1+1", repetitions: 3, intervalDays: 15, ease: 2.6, dueAt: 99 });
+    await putFact(db1, { factId: "fact:1+1", stability: 15, difficulty: 4, lastReviewedAt: 0, dueAt: 99, reps: 3 });
     db1.close();
 
     // Re-open at a higher version via the same upgrade ladder. The

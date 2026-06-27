@@ -35,6 +35,18 @@ describe("item selection", () => {
     expect(chosen?.id).toBe("target");
   });
 
+  it("blends in observed item difficulty (Elo) when a predictor is supplied", () => {
+    // Two candidates on the same skill (identical BKT prediction). The Elo
+    // predictor says "near" is right at the band midpoint and "far" is too easy,
+    // so the difficulty-aware selector must prefer "near".
+    const candidates = [item("near", "number_sense.count"), item("far", "number_sense.count")];
+    candidates[0].skills = ["number_sense.count"];
+    candidates[1].skills = ["number_sense.cardinality"];
+    const elo = (a: Activity) => (a.id === "near" ? 0.8 : 0.99);
+    const chosen = selectNextItem(candidates, {}, undefined, elo);
+    expect(chosen?.id).toBe("near");
+  });
+
   it("uses the BKT prior for skills with no recorded state", () => {
     const chosen = selectNextItem([item("x", "unseen")], {});
     expect(chosen?.id).toBe("x");

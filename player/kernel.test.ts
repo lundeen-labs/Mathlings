@@ -55,4 +55,24 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer(a, { kind: "count", value: 7 }).correct).toBe(true);
     expect(gradeAnswer(a, { kind: "count", value: 8 }).correct).toBe(false);
   });
+
+  it("attaches a misconception tag to a wrong answer (and none to a correct one)", () => {
+    const tf: Activity = { ...base, id: "10", type: "ten_frame_build", target: 7, frames: 1 };
+    expect(gradeAnswer(tf, { kind: "count", value: 6 })).toEqual({
+      correct: false,
+      misconceptionTag: "tenframe.off-by-one",
+    });
+    expect(gradeAnswer(tf, { kind: "count", value: 7 }).misconceptionTag).toBeUndefined();
+
+    const bt: Activity = { ...base, id: "11", type: "base_ten_compose", value: 34 };
+    expect(gradeAnswer(bt, { kind: "compose", tens: 4, ones: 3 }).misconceptionTag).toBe(
+      "baseten.tens-ones-swapped",
+    );
+
+    const fr: Activity = { ...base, id: "12", type: "fact_recall", fact: [9, "-", 4] };
+    expect(gradeAnswer(fr, { kind: "count", value: 13 }).misconceptionTag).toBe(
+      "fact.added-not-subtracted",
+    );
+    expect(gradeAnswer(fr, { kind: "count", value: 5 }).misconceptionTag).toBeUndefined();
+  });
 });

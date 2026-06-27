@@ -43,3 +43,6 @@ android/app/build/
 # Misc
 *.local
 .cache/
+
+# Tooling scratch (Superpowers brainstorm session state)
+.superpowers/

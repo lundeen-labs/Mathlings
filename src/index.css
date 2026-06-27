@@ -84,6 +84,19 @@
     }
   }
 
+  /* Honor the IN-APP reduced-motion toggle (settings.reducedMotion) too — the OS
+     media query alone misses a child who set the in-app switch but not the OS one.
+     The shell sets <html data-reduce-motion="true"> from the combined flag, so the
+     world-map islands (and every other animation) stop moving on demand. */
+  html[data-reduce-motion="true"] *,
+  html[data-reduce-motion="true"] *::before,
+  html[data-reduce-motion="true"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
   /* Calm / low-stim mode: mute the correct/retry palette to soft, low-chroma
      tones. Set via <html data-calm="true">. Icons still carry the meaning. */
   html[data-calm="true"] {
@@ -91,3 +104,102 @@
     --color-retry: #9c7a4d;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * World-map scene animations (home screen)
+ * Respects prefers-reduced-motion via the base layer kill-switch above.
+ * ------------------------------------------------------------------ */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4); }
+  70% { box-shadow: 0 0 0 12px rgba(46, 125, 50, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
+}
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-wiggle { animation: wiggle 2s ease-in-out infinite; }
+.animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+.animate-gradient { 
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+/* ------------------------------------------------------------------ *
+ * Mathlings World Map Path & Mascot Animations
+ * ------------------------------------------------------------------ */
+@keyframes crawl {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.animate-crawl {
+  stroke-dasharray: 8, 8;
+  animation: crawl 1.5s linear infinite;
+}
+
+@keyframes mascot-idle {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.04, 0.96) translateY(-2px);
+  }
+}
+.animate-mascot-idle {
+  animation: mascot-idle 1.8s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes mascot-hop {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-28px) scale(0.9, 1.1);
+  }
+  50% {
+    transform: translateY(-32px) scale(1, 1);
+  }
+  70% {
+    transform: translateY(-24px) scale(1.1, 0.9);
+  }
+}
+.animate-mascot-hop {
+  animation: mascot-hop 0.6s ease-in-out;
+  transform-origin: bottom center;
+}
+
+@keyframes float-island-1 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes float-island-2 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes float-island-3 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes float-island-4 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-island-1 { animation: float-island-1 4.5s ease-in-out infinite; }
+.animate-island-2 { animation: float-island-2 5.5s ease-in-out infinite; }
+.animate-island-3 { animation: float-island-3 4.8s ease-in-out infinite; }
+.animate-island-4 { animation: float-island-4 5.2s ease-in-out infinite; }

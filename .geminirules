@@ -1,0 +1,91 @@
+# Mathlings — Gemini Rules & Guidelines
+
+You must strictly adhere to the following rules when working on the Mathlings project.
+
+---
+
+## 1. System Architecture & Directory Structure
+
+Mathlings uses a **Domain-Driven Flat Architecture (DDFA)** with a maximum of 2 levels of folder depth. Always follow this registry:
+
+| Domain | Responsibility | Depends On |
+| :--- | :--- | :--- |
+| `core/` | Activity discriminated unions, types (`SkillId`, `Op`, `Expr`, `CpaLevel`), engine constants, integration smoke tests. | — |
+| `content/` | Zod `activitySchema`, item generators, assembled and validated `CONTENT`. | `core` |
+| `mastery/` | Skill DAG, Bayesian Knowledge Tracing (BKT), Elo-difficulty item selection, retention (spaced review decay), DSR/FSRS-lite facts scheduler, Elo calibration. | `core` |
+| `persistence/` | Local IndexedDB store (`db.ts`), database migrations (versioned), JSON snapshot export/restore (`transfer.ts`). | `core`, `mastery` |
+| `player/` | Interaction kernel (`Answer`, `gradeAnswer`), renderer registry, `ActivityPlayer` (grade & visual feedback, first-try awareness). | `core`, `a11y` |
+| `manipulatives/` | Renderers: `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale` (PixiJS + DOM fallbacks), `Counters` (DOM-only). | `player`, `a11y` |
+| `rewards/` | Mathling catalog, deterministic rewards awarded upon mastery, collection views. | `core`, `mastery` |
+| `settings/` | User settings model, Zod validation, SettingsView (calm, reduce-motion, sound). | `persistence` |
+| `worldmap/` | `WorldMapView` homepage representing skill regions with visual progress tracking. | `rewards`, `mastery` |
+| `parent/` | parental gated area (a×b math challenge), JSON import/export triggers, ParentArea. | — |
+| `a11y/` | Theme tokens, fonts, reduced motion hook, calm mode styling triggers. | — |
+| `shell/` | Main `App` view-state machine, session loop orchestrator (spaced review + new learning). | All Domains |
+| `src/` | App entry points (`main.tsx`, `index.css`). | `shell` |
+| `docs/` | Planning, design specs, checklist. | — |
+
+### Code Layout Constraints:
+* **No Nesting**: Do not nest subdirectories beyond 2 levels under any domain folder.
+* **Test Co-location**: Co-locate test files directly next to the module they are testing. Filenames must be `<module>.test.ts` or `<module>.test.tsx`.
+
+---
+
+## 2. Pinned Technology Stack
+
+Do not use speculative or out-of-date APIs. Verify details using libraries pinned in `package.json`:
+
+* **TypeScript**: Strict mode, ESM target.
+* **React**: `19.2.6` (Use modern hooks, StrictMode-safe components).
+* **Vite**: `7.3.3` (Development server: `npm run dev`).
+* **Tailwind CSS**: `v4.3.0` (CSS-first config via `@theme` in `src/index.css`; no legacy `tailwind.config.js`).
+* **PixiJS**: `8.18.1` + `@pixi/react` `8.0.5` (Ensure strict cleanup on component unmount; keep canvas React wrappers StrictMode-compliant).
+* **Howler.js**: `2.2.4` (Narration and sound fx).
+* **idb**: `8.0.3` (Promise-based wrapper for IndexedDB).
+* **Zod**: `3.25.76` (Strict data schema validation at runtime).
+* **Vitest**: `4.1.7` (Testing framework).
+
+---
+
+## 3. Product & Design Non-negotiables
+
+* **No Accounts & No PII**: Mathlings is entirely client-side. Never introduce remote API dependency or telemetry capturing student information (fully COPPA-compliant).
+* **No Extrinsic Retails Hooks**: Absolutely no streaks, timers, leaderboards, ads, or randomized loot boxes.
+* **CPA Progression**: All manipulative content must respect Concrete $\rightarrow$ Pictorial $\rightarrow$ Abstract stages.
+* **Accessibility First**:
+  * Implement accessible DOM-mirror fallbacks for canvas graphics.
+  * Use dyslexia-friendly typography (Atkinson).
+  * Check and respect `prefers-reduced-motion` and the local calm-mode setting (`html[data-calm]`).
+  * Ensure full keyboard navigability and ARIA labeling.
+
+---
+
+## 4. Development & CLI Commands
+
+Always run verification commands before reporting tasks complete. Use the following commands:
+
+* **Dev Server**: `npm run dev` (from parent Windows folder: `npm --prefix "E:/source/repos/Applications/Mathlings" run dev`)
+* **Typecheck**: `npm run typecheck` (`tsc --noEmit`)
+* **Run Tests**: `npm test` or `npm test -- <path>` (e.g. `npm test -- mastery/`)
+* **Test Substring**: `npm test -- -t "<test-name>"`
+* **Build App**: `npm run build` (`tsc --noEmit && vite build`)
+
+### Testing Rules:
+* **Globals Enabled**: Vitest is configured with `globals: true`. **Never** import `describe`, `it`, `expect`, `beforeEach`, `afterEach` from `vitest`.
+* **IndexedDB Mocking**: IndexedDB tests are backed by `fake-indexeddb`; do not run tests requiring persistent system state without mocking the IDB store.
+
+---
+
+## 5. Development Code Quality Standards
+
+* **SOLID Principles**:
+  * **S (Single Responsibility)**: Keep renderers, calculators, and controllers decoupled.
+  * **O (Open/Closed)**: Add new activity kinds by expanding the `Activity` discriminated union in `core/` and registering a new renderer in `player/` without modifying core engine flow.
+  * **L (Liskov Substitution)**: Ensure custom data adapters conform exactly to the base contracts.
+  * **I (Interface Segregation)**: Keep components focused on the exact slice of state they render.
+  * **D (Dependency Inversion)**: Always import abstractions and types (`Activity`, `SkillId`) rather than concrete UI models where possible.
+* **Import Style**: Use clean absolute/relative imports. Keep imports ESM-compliant.
+* **Database Migrations**: Any modifications to IndexedDB schemas must go through the versioned migration ladder in `persistence/db.ts`. Do not break compatibility with older v1 snapshot imports.
+* **Planning & Walkthroughs**: Before writing source code, create or update `implementation_plan.md` and `task.md`. Upon completion, update `walkthrough.md`.
+* **READMEs**: Maintain folder documentation. Every directory must contain a `README.md` explaining its purpose and interfaces.
+* **Documentation**: Major classes and complex methods must have docstrings describing *what* they do and *why*.

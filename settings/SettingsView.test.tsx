@@ -14,10 +14,11 @@ function renderView(overrides: Partial<Settings> = {}) {
 
 describe("SettingsView", () => {
   it("reflects aria-checked from props", () => {
-    renderView({ calmMode: true, reducedMotion: false, audio: true });
+    renderView({ calmMode: true, reducedMotion: false, audio: true, bypassLocks: false });
     expect(screen.getByTestId("toggle-calm")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByTestId("toggle-reduced-motion")).toHaveAttribute("aria-checked", "false");
     expect(screen.getByTestId("toggle-audio")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("toggle-bypass-locks")).toHaveAttribute("aria-checked", "false");
   });
 
   it("toggling Calm mode calls onChange with calmMode flipped", async () => {
@@ -45,11 +46,19 @@ describe("SettingsView", () => {
     expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, audio: false });
   });
 
+  it("toggling Bypass locks calls onChange with bypassLocks flipped", async () => {
+    const user = userEvent.setup();
+    const { onChange } = renderView({ bypassLocks: false });
+    await user.click(screen.getByTestId("toggle-bypass-locks"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, bypassLocks: true });
+  });
+
   it("flips only the targeted field, preserving the others", async () => {
     const user = userEvent.setup();
-    const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false });
+    const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false, bypassLocks: false });
     await user.click(screen.getByTestId("toggle-audio"));
-    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true });
+    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, bypassLocks: false });
   });
 
   it("Back/Done calls onBack", async () => {
@@ -66,5 +75,6 @@ describe("SettingsView", () => {
     expect(screen.getByText("Calm mode")).toBeInTheDocument();
     expect(screen.getByText("Reduce motion")).toBeInTheDocument();
     expect(screen.getByText("Sound")).toBeInTheDocument();
+    expect(screen.getByText("Unlock all worlds")).toBeInTheDocument();
   });
 });

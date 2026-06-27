@@ -37,9 +37,9 @@ Legend: 🔴 blocker · 🟠 strongly recommended before public launch · 🟡 p
       gate survive a backup). (audit H-pers2) — done `c54028a`
 - [x] 🟠 **`validateContent(CONTENT)` runs at module load** (throws on import, fails the build), and every
       schema variant is `.strict()` so authoring typos error instead of being silently stripped. (audit M1/M2) — done `81dfe6f`
-- [ ] 🟡 Resolve the remaining empty activity types (`number_line_jump`, `compare_quantity`): generate
+- [x] 🟡 Resolve the remaining empty activity types (`number_line_jump`, `compare_quantity`): generate
       content + add renderers in M3, or formally defer and drop the orphan `number_sense.compare` leaf.
-      (audit H2-content; the root `number_sense.count` skill now has content via small ten-frames — `fa731d6`)
+      (audit H2-content; the root `number_sense.count` skill now has content via small ten-frames — `fa731d6`) — done in M3
 
 ---
 

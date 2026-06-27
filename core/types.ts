@@ -23,3 +23,47 @@ export type Activity =
   | (ActivityBase & { type: "fact_recall"; fact: [number, Op, number] });
 
 export type ActivityType = Activity["type"];
+
+/**
+ * One graded interaction, appended to the on-device response log. This is the
+ * raw trace the continuous-learning engine learns from — the substrate for
+ * spaced review and online difficulty/ability calibration. COPPA-clean by
+ * construction: only an activity id, the skills it exercised, the boolean
+ * outcome, the model's predicted success, and a timestamp — no PII, no device id.
+ */
+export interface Attempt {
+  activityId: string;
+  skills: SkillId[];
+  correct: boolean;
+  /** P(success) the selector predicted for this item at serve time, in [0,1]. */
+  predicted: number;
+  ts: number;
+}
+
+/**
+ * The hint-ladder rung (spec §8). Canonical home — `player/lifecycle.ts` and
+ * `content/hintLibrary.ts` declare structurally identical aliases that a later
+ * integration step reconciles to import from here. Four members, escalating from
+ * a gentle nudge to a fully worked example; the first miss never reaches "worked".
+ */
+export type HintStep = "nudge" | "strategy" | "narrowed" | "worked";
+
+/**
+ * A declarative overlay directive a renderer may honor to draw attention to the
+ * relevant part of its manipulative during a hint. Canonical home (mirrors the
+ * alias in `content/hintLibrary.ts`). Renderers branch on `kind`.
+ */
+export type HintHighlight =
+  | { kind: "pulse-cells"; cells: number[] }
+  | { kind: "pulse-ticks"; from: number; to: number }
+  | { kind: "pulse-snap"; snapId: string };
+
+/**
+ * Per-hint text/audio overrides a renderer or content author can supply to
+ * replace the default ladder copy for a specific item.
+ */
+export interface HintOverride {
+  speech?: string;
+  caption?: string;
+  icon?: string;
+}

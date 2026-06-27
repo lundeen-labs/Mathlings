@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
+import type { Grade } from "../player/kernel";
 import { registerRenderer } from "../player/registry";
 import { useReducedMotion } from "../a11y/motion";
 import TenFrame from "../manipulatives/TenFrame";
@@ -9,6 +10,8 @@ import NumberLine from "../manipulatives/NumberLine";
 import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
 import BalanceScale from "../manipulatives/BalanceScale";
 import Counters from "../manipulatives/Counters";
+import MakeTen from "../manipulatives/MakeTen";
+import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Session } from "./session";
 import { openMathlingsDB, getCollection, type MathlingsDB } from "../persistence/db";
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
@@ -28,6 +31,8 @@ registerRenderer("number_line_jump", NumberLine);
 registerRenderer("base_ten_compose", BaseTenBlocks);
 registerRenderer("balance_equation", BalanceScale);
 registerRenderer("compare_quantity", Counters);
+registerRenderer("make_ten", MakeTen);
+registerRenderer("fact_recall", FactRecall);
 
 type View = "home" | "activity" | "collection" | "parent" | "settings";
 
@@ -88,15 +93,22 @@ export default function App() {
     document.documentElement.setAttribute("data-calm", settings.calmMode ? "true" : "false");
   }, [settings.calmMode]);
 
+  // Reduced motion (OS request OR the in-app toggle) → data attribute the a11y CSS
+  // reads to stop ALL animation, including the world-map island float. Without this
+  // the in-app toggle was ignored at the map level (only the OS media query fired).
+  useEffect(() => {
+    document.documentElement.setAttribute("data-reduce-motion", reducedMotion ? "true" : "false");
+  }, [reducedMotion]);
+
   const startRegion = useCallback(async (regionId: string) => {
     const db = dbRef.current;
     if (!db) return;
-    const s = await createSession(db, regionId);
+    const s = await createSession(db, regionId, undefined, settings.bypassLocks);
     sessionRef.current = s;
     setActivity(s.current());
     setCelebration([]);
     setView("activity");
-  }, []);
+  }, [settings.bypassLocks]);
 
   const goHome = useCallback(() => {
     const s = sessionRef.current;
@@ -110,14 +122,27 @@ export default function App() {
     setView("home");
   }, []);
 
-  const handleComplete = useCallback(async () => {
+  const handleComplete = useCallback(async (_grade: Grade, firstTry: boolean) => {
     const s = sessionRef.current;
     if (!s) return;
-    const earned = await s.submit({ correct: true });
-    setCelebration(earned); // empty array clears any prior banner
-    setMastery({ ...s.mastery() });
-    setOwned(new Set(s.owned()));
-    setActivity(s.current());
+    try {
+      // The child always lands on the correct answer (retry-until-right, spec §8),
+      // so the mastery signal is whether they got it on the first try. A miss-then-
+      // correct is a slip → BKT sees correct:false and the skill stays in rotation.
+      const earned = await s.submit({ correct: firstTry });
+      setCelebration(earned); // empty array clears any prior banner
+      setMastery({ ...s.mastery() });
+      setOwned(new Set(s.owned()));
+      setActivity(s.current());
+    } catch (err) {
+      console.error("Critical error in game session loop during handleComplete:", err);
+      // Attempt to advance to avoid locking the UI
+      try {
+        setActivity(s.current());
+      } catch (nestedErr) {
+        console.error("Failed to recover session activity:", nestedErr);
+      }
+    }
   }, []);
 
   const persistSettings = useCallback((next: Settings) => {
@@ -210,7 +235,8 @@ export default function App() {
       return (
         <main className="p-8 text-base">
           <p role="status">
-            <span aria-hidden="true">🎉 </span>All done in this area — great work!
+            <span aria-hidden="true">🎉 </span>Nothing to practice here right now — come back
+            later and there’ll be more to review!
           </p>
           <button type="button" onClick={goHome}>
             Back to the map
@@ -232,6 +258,9 @@ export default function App() {
           key={activity.id}
           activity={activity}
           reducedMotion={reducedMotion}
+          audioEnabled={settings.audio}
+          calmMode={settings.calmMode}
+          skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
           onComplete={handleComplete}
         />
       </main>

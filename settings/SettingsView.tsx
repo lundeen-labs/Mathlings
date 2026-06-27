@@ -106,6 +106,14 @@ export default function SettingsView({ settings, onChange, onBack }: SettingsVie
         onToggle={() => onChange({ ...settings, audio: !settings.audio })}
       />
 
+      <ToggleRow
+        testid="toggle-bypass-locks"
+        label="Unlock all worlds"
+        description="Play any math activity immediately, bypassing prerequisites."
+        on={settings.bypassLocks}
+        onToggle={() => onChange({ ...settings, bypassLocks: !settings.bypassLocks })}
+      />
+
       <button
         type="button"
         data-testid="settings-back"

@@ -1,4 +1,4 @@
-import type { Activity, Expr } from "../core/types";
+import type { Activity, Expr, HintStep } from "../core/types";
 import { activitySchema } from "./schema";
 import {
   tenFrameBuildItems,
@@ -9,6 +9,32 @@ import {
   numberLineJumpItems,
   compareQuantityItems,
 } from "./generators";
+import { PRODUCIBLE_TAGS } from "../player/diagnose";
+import { CORRECTIONS } from "./misconceptions";
+import { hintsFor, type ResolvedHint } from "./hintLibrary";
+
+/** The four hint rungs every item must resolve with non-empty copy (spec §8). */
+const HINT_RUNGS: HintStep[] = ["nudge", "strategy", "narrowed", "worked"];
+
+/**
+ * Build-failing hint-coverage invariant (spec §18): every rung must carry
+ * non-empty `speech` AND `caption` so a pre-reader is never left without a
+ * spoken cue or on-screen text. Exported so the guard can be unit-tested against
+ * a hand-built (intentionally blank) rung record without a `hintsFor` seam.
+ */
+export function assertHintCoverage(
+  hints: Record<HintStep, ResolvedHint>,
+  id: string,
+): void {
+  for (const rung of HINT_RUNGS) {
+    const h = hints[rung];
+    if (!h || h.speech.trim() === "" || h.caption.trim() === "") {
+      throw new Error(
+        `Incomplete hint coverage for ${id}: rung "${rung}" needs non-empty speech and caption`,
+      );
+    }
+  }
+}
 
 /** Evaluate an Expr to its numeric value. The unknown side of a balance
  *  equation is encoded in the content data as its intended answer, so both
@@ -33,6 +59,30 @@ export function validateContent(items: Activity[]): void {
         );
       }
     }
+
+    // ---- Misconception closure (spec §18) ----
+    const declared = item.misconceptionTags ?? [];
+    // (a) Every declared tag must resolve to a child-facing correction, else a
+    //     diagnosed misconception would have nothing to say.
+    for (const tag of declared) {
+      if (!CORRECTIONS[tag]) {
+        throw new Error(
+          `Missing CORRECTIONS entry for misconception tag "${tag}" declared by ${item.id}`,
+        );
+      }
+    }
+    // (b) Every tag the diagnoser CAN emit for this type must be declared, so a
+    //     diagnoser can never surface a tag the item didn't carry.
+    for (const producible of PRODUCIBLE_TAGS[item.type]) {
+      if (!declared.includes(producible)) {
+        throw new Error(
+          `Item ${item.id} is missing producible misconception tag "${producible}"`,
+        );
+      }
+    }
+
+    // ---- Hint coverage (spec §18) ----
+    assertHintCoverage(hintsFor(item), item.id);
   }
 }
 

@@ -1,0 +1,173 @@
+/**
+ * Scene builder for the make-ten manipulative — a direct-manipulation port onto
+ * the new `interaction/` runtime, copied structurally from {@link buildTenFrameScene}.
+ * Make-ten IS a single 2×5 ten-frame: a fixed addend already on the frame, and the
+ * child drags the *complement* of NEW counters into the empty cells until ten is made.
+ *
+ * Pre-fill model (the one thing that differs from the ten-frame port): the first
+ * `addend` cells start PRE-FILLED with LOCKED counters — `draggable:false` counter
+ * entities that already occupy those capacity-1 cell snaps. Because those cells are
+ * full and the child's tray counters can't be dropped there (snap is at capacity),
+ * the child can only fill the remaining `10-addend` empty cells. The tray holds
+ * exactly `10-addend` draggable counters — the complement — so a full tray placed
+ * is the correct answer.
+ *
+ * deriveAnswer counts ONLY the counters the CHILD added, never the locked pre-fills:
+ * a locked pre-fill carries `data.locked = 1`, so we count occupied cells whose
+ * occupant is a non-locked entity. Equivalently this is (occupied cells − addend),
+ * but counting non-locked occupants is robust to which cells got filled. The result
+ * equals `10-addend` exactly when correct — matching `gradeAnswer`'s make_ten check
+ * (`value === 10 - activity.addend`).
+ *
+ * Geometry reuses `manipulatives/layout.ts` (the shared single-frame ten-frame grid),
+ * identical to the ten-frame port, so the DOM mirror and Pixi canvas line up.
+ */
+
+import type { Activity, CpaLevel } from "../core/types";
+import type { Answer } from "../player/kernel";
+import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
+import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
+
+/** Counter radius — fits comfortably inside a {@link CELL}px cell with margin. */
+const COUNTER_R = Math.round(CELL * 0.4); // ~22px for the default 56px cell
+
+/** Magnetic capture radius for a cell (≈¾ of a cell) — same as the ten-frame port. */
+const CELL_SNAP_R = Math.round(CELL * 0.75); // ~42px
+
+/** Gap between the bottom of the frame and the tray row of counters. */
+const TRAY_GAP = 28;
+
+/** Narrow the activity union to the make_ten variant. */
+function asMakeTen(activity: Activity): Extract<Activity, { type: "make_ten" }> {
+  if (activity.type !== "make_ten") {
+    throw new Error(`buildMakeTenScene received a ${activity.type} activity`);
+  }
+  return activity;
+}
+
+/**
+ * Build the 10 cell snap targets (one drawn ten-frame). Each cell's `pos` is the
+ * cell CENTER. The first `addend` cells start with a locked pre-fill counter already
+ * listed as the occupant (built in {@link buildPrefills}); the rest start empty.
+ */
+function buildCells(): SnapTarget[] {
+  const cells: SnapTarget[] = [];
+  for (let i = 0; i < CELLS_PER_FRAME; i++) {
+    const { x, y } = cellLayout(i);
+    cells.push({
+      id: `cell-${i}`,
+      pos: { x: x + CELL / 2, y: y + CELL / 2 },
+      radius: CELL_SNAP_R,
+      capacity: 1,
+      occupants: [],
+      accepts: ["counter"],
+      a11yLabel: `cell ${i + 1}`,
+    });
+  }
+  return cells;
+}
+
+/**
+ * Build the `addend` LOCKED pre-fill counters and wire them into the first `addend`
+ * cell snaps' occupant lists. These represent the number already on the frame: they
+ * are `draggable:false`, sit centered in their cell, and carry `data.locked = 1` so
+ * {@link buildMakeTenScene}'s `deriveAnswer` can exclude them from the count.
+ */
+function buildPrefills(addend: number, cells: SnapTarget[]): Entity[] {
+  const prefills: Entity[] = [];
+  for (let i = 0; i < addend; i++) {
+    const cell = cells[i];
+    const id = `prefill-${i}`;
+    prefills.push({
+      id,
+      kind: "counter",
+      pos: { x: cell.pos.x, y: cell.pos.y },
+      shape: { type: "circle", r: COUNTER_R },
+      draggable: false,
+      occupies: cell.id,
+      a11yLabel: `already on the frame ${i + 1}`,
+      tabIndexOrder: -1, // pre-fills come before the tray and are not focusable as drags
+      data: { locked: 1 },
+    });
+    cell.occupants.push(id); // the cell is now full (capacity 1)
+  }
+  return prefills;
+}
+
+/**
+ * Build the tray of draggable counters — exactly one per EMPTY cell (the complement
+ * `10-addend`) so a full tray placed makes ten. Each tray counter is laid out
+ * directly BELOW its matching empty cell (same x, one tray row beneath the frame):
+ * this both reads as "these are the counters that go in those holes" and makes the
+ * DOM-mirror keyboard path unambiguous — ArrowUp from counter `i` aims straight at
+ * empty cell `i` (a vertical move with `|dy| ≥ |dx|`, which the direction test wants),
+ * so the keyboard user can fill every slot. (The ten-frame port leaned on surplus
+ * supply for this; aligning the tray to the empty cells is the cleaner guarantee.)
+ */
+function buildTray(emptyCells: SnapTarget[]): Entity[] {
+  const { height } = canvasSize(1);
+  const trayTop = height + TRAY_GAP;
+  const counters: Entity[] = [];
+  for (let i = 0; i < emptyCells.length; i++) {
+    counters.push({
+      id: `counter-${i}`,
+      kind: "counter",
+      pos: {
+        x: emptyCells[i].pos.x, // directly under its target empty cell
+        y: trayTop,
+      },
+      shape: { type: "circle", r: COUNTER_R },
+      draggable: true,
+      occupies: null,
+      a11yLabel: `counter ${i + 1}`,
+      tabIndexOrder: i, // tray after the (non-focusable) pre-fills, stable forward order
+    });
+  }
+  return counters;
+}
+
+/**
+ * Compose the make-ten scene for an activity at a CPA level.
+ *
+ * cpaLevel branching: `concrete` is the full draggable-counter runtime (the only
+ * path the engine emits at K-2 entry). The param is accepted and threaded so the
+ * adapter can pass it down; the pictorial/abstract VISUAL variants are a follow-up.
+ *
+ * TODO(cpa): pictorial → show the addend as drawn dots + a count-up of needed dots
+ * (no tray); abstract → "addend + ? = 10" with a keypad commit. Both are additive: a
+ * different entity/snap build keyed on `cpaLevel`, same `deriveAnswer` contract.
+ */
+export function buildMakeTenScene(activity: Activity, cpaLevel: CpaLevel): Scene {
+  const spec = asMakeTen(activity);
+  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
+  void cpaLevel;
+
+  const snaps = buildCells();
+  const prefills = buildPrefills(spec.addend, snaps);
+  // The empty (non-pre-filled) cells the child fills; tray = one counter per empty.
+  const emptyCells = snaps.filter((sn) => sn.occupants.length === 0);
+  const counters = buildTray(emptyCells);
+
+  const entities = new Map<string, Entity>();
+  for (const e of prefills) entities.set(e.id, e);
+  for (const c of counters) entities.set(c.id, c);
+
+  /**
+   * The answer = number of cells occupied by a CHILD-added counter — i.e. occupied
+   * cells whose occupant is NOT a locked pre-fill (`data.locked`). This excludes the
+   * `addend` pre-fills, so the value is the count the child contributed and equals
+   * `10-addend` exactly when correct (the make_ten complement `gradeAnswer` checks).
+   */
+  const deriveAnswer = (s: Scene): Answer => {
+    let value = 0;
+    for (const snap of s.snaps) {
+      for (const occId of snap.occupants) {
+        const occ = s.entities.get(occId);
+        if (occ !== undefined && occ.data?.locked !== 1) value += 1;
+      }
+    }
+    return { kind: "count", value };
+  };
+
+  return createScene({ entities, snaps, allowPan: false, deriveAnswer });
+}
