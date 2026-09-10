@@ -115,3 +115,20 @@ model recall is unreliable. **Reach for these connected MCP servers by default**
 ## Non-negotiables (from the research)
 
 No timers · no punitive streaks · no leaderboards · no loot/variable-ratio rewards · process praise, not ability praise · CPA (Concrete-Pictorial-Abstract) progression per concept · mastery-gated, never coverage-gated · COPPA-clean (no child PII, no third-party ads/analytics) · voice-first for pre-readers · accessibility-first (dyslexia fonts, color+icon, reduce-motion, calm mode).
+
+## Visualize every explanation
+
+Every explanation ships with an **interactive** visualization built in the same reply — controls
+Tyler can drag, step, scrub or toggle, with the picture recomputing live from them. Never a static
+image where a control would do. ONE Artifact per task, republished in place so the URL survives.
+Okabe-Ito palette, never red/green for meaning. Skip it only when the reply carries no explanation
+(a yes/no, a single number, "committed and pushed").
+
+Sigma/summation notation and formulas get the same treatment: rendered with KaTeX/MathJax, terms
+expanded, index steppable, each term lighting up in the sum and the running total as he moves it.
+
+Every statistical analysis is visualized and **every data column gets its own graphic** — a
+small-multiples grid, each panel labelled with the column's full name, controls to re-bin/sort/
+filter/log-scale. The eight-number distribution rule still holds; the plot is in addition to it.
+
+Full rule: `~/.claude/CLAUDE.md` → *Visualize every explanation*.
