@@ -1,3 +1,4 @@
+import type { SceneEvent } from "../interaction/scene";
 import type { Activity, CpaLevel, Expr, HintHighlight } from "../core/types";
 import { diagnose } from "./diagnose";
 
@@ -36,6 +37,15 @@ export interface RendererProps {
    * don't support overlays simply ignore it.
    */
   hintHighlight?: HintHighlight;
+  /** Calm / low-stimulation mode — the stage drops particles and celebration motion. */
+  calmMode?: boolean;
+  /**
+   * True through the celebration beat. The board stays on screen (non-interactive)
+   * and celebrates — confetti, placed pieces dance — instead of vanishing.
+   */
+  celebrating?: boolean;
+  /** Every pickup / drop on the board, for the companion to react to. */
+  onSceneEvent?: (ev: SceneEvent) => void;
 }
 
 function evalExpr(e: Expr): number {

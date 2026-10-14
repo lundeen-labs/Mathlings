@@ -58,9 +58,9 @@ function kindGlyph(kind: Entity["kind"]): string {
   }
 }
 
-type Dir = "up" | "down" | "left" | "right";
+export type Dir = "up" | "down" | "left" | "right";
 
-const ARROW_DIR: Record<string, Dir | undefined> = {
+export const ARROW_DIR: Record<string, Dir | undefined> = {
   ArrowUp: "up",
   ArrowDown: "down",
   ArrowLeft: "left",
@@ -73,7 +73,7 @@ const ARROW_DIR: Record<string, Dir | undefined> = {
  * direction test uses the dominant axis displacement so ArrowRight requires the
  * snap to be predominantly to the right. Returns the snap id or null.
  */
-function nearestSnapInDirection(entity: Entity, snaps: SnapTarget[], dir: Dir): string | null {
+export function nearestSnapInDirection(entity: Entity, snaps: SnapTarget[], dir: Dir): string | null {
   let best: { id: string; d: number } | null = null;
   for (const snap of snaps) {
     if (!snap.accepts.includes(entity.kind)) continue;

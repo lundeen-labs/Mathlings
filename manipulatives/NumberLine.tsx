@@ -1,73 +1,60 @@
 /**
- * Number-line manipulative — ported to the new `interaction/` runtime, following
- * the TenFrame reference adapter verbatim. A thin shell: it builds the number-line
- * {@link Scene} (see {@link buildNumberLineScene}), binds it with
- * {@link useInteraction}, and co-renders the two backends. ALL interaction logic
- * (axis-constrained drag, magnetic tick snap, keyboard placement, answer
- * derivation) lives in the runtime — this component owns none of it.
- *
- * The adapter pattern (identical to {@link import("./TenFrame").default}):
- *  1. `level = cpaLevel ?? activity.cpa` — honor the explicit CPA level, else the item's.
- *  2. `useInteraction(() => buildNumberLineScene(activity, level), onAnswer, { reducedMotion })`.
- *  3. Render `<DomBackend {...domProps} />` ALWAYS — the canonical accessible mirror.
- *  4. Render `<PixiBackend {...pixiProps} reducedMotion={...} />` only when NOT in the
- *     test harness — the visual skin, which self-guards WebGL and `aria-hidden`s its canvas.
- *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
- *
- * `testHarness` (kept exactly as the legacy renderer exposed it) forces the DOM-only
- * path so the suite stays deterministic and headless — the DOM mirror IS the
- * keyboard / switch / screen-reader interaction surface, so testing it is testing
- * the real path. The marker is an axis-constrained entity that drags onto integer
- * ticks; the keyboard path picks it up and steers it with Arrow keys.
+ * Number line — Pip's frog friend sits on a lily pad on a floating log; the child
+ * drags it along the log to the target number (the marker is axis-constrained and
+ * clicks onto the nearest pad). Plays on the shared {@link Stage}.
  */
 
-import { Suspense, lazy } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import DomBackend from "../interaction/backends/DomBackend";
 import { buildNumberLineScene } from "../scenes/numberLineScene";
-
-// Lazy-import the Pixi backend so the @pixi/react + react-reconciler graph is only
-// pulled in when the WebGL skin actually renders. The DOM/test path (testHarness)
-// never mounts it, so the headless test environment never has to resolve
-// react-reconciler. This mirrors the TenFrame port's critical lazy-import gotcha.
-const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
+import { asNumberLine, canvasSize, tickX, AXIS_Y } from "./numberLineLayout";
+import Stage from "../game/Stage";
+import DoneButton from "../game/DoneButton";
 
 export interface NumberLineProps extends RendererProps {
-  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
+  /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
 export default function NumberLine({
   activity,
   reducedMotion,
+  calmMode,
+  celebrating,
   onAnswer,
+  onSceneEvent,
   cpaLevel,
-  testHarness,
 }: NumberLineProps) {
-  // Honor an explicit CPA level, else the activity's own. The hook builds the scene
-  // once (lazy ref); a per-item remount via App-level `key={activity.id}` rebuilds it.
   const level = cpaLevel ?? activity.cpa;
-
-  const { domProps, pixiProps, commit } = useInteraction(
-    () => buildNumberLineScene(activity, level),
-    onAnswer,
-    { reducedMotion },
-  );
+  const interaction = useInteraction(() => buildNumberLineScene(activity, level), onAnswer, {
+    reducedMotion,
+    calmMode,
+    onEvent: onSceneEvent,
+  });
+  const { max } = asNumberLine(activity);
+  const { width, height } = canvasSize(max);
+  const x0 = tickX(0) - 26;
+  const x1 = tickX(max) + 26;
 
   return (
-    <div data-testid="number-line" style={{ position: "relative" }}>
-      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
-      <DomBackend {...domProps} />
-      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
-      {!testHarness && (
-        <Suspense fallback={null}>
-          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
-        </Suspense>
-      )}
-      <button type="button" data-testid="numberline-done" onClick={commit}>
-        Done
-      </button>
+    <div data-testid="number-line">
+      <Stage
+        interaction={interaction}
+        activity={activity}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        celebrating={celebrating}
+        label={`Log with lily pads numbered 0 to ${max}, and a frog to move`}
+        snapCaption={(snap) => snap.id.replace(/^tick-/, "")}
+        decor={
+          <g>
+            <rect x={0} y={AXIS_Y - 40} width={width} height={height - AXIS_Y + 40} rx={14} fill="#cfe9f7" />
+            <rect x={x0} y={AXIS_Y + 6} width={x1 - x0} height={16} rx={8} fill="#a0703f" stroke="#5c3d1e" strokeWidth={3} />
+          </g>
+        }
+        decorBounds={{ x: 0, y: AXIS_Y - 40, w: width, h: height - AXIS_Y + 40 }}
+      />
+      <DoneButton testId="numberline-done" onClick={interaction.commit} disabled={celebrating} />
     </div>
   );
 }

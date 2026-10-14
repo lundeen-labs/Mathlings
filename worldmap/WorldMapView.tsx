@@ -4,11 +4,40 @@ import type { SkillId } from "../core/types";
 import { isMastered, type BktState } from "../mastery/bkt";
 import type { MasteryState } from "../mastery/select";
 import { CONTENT } from "../content/index";
+import { isUnlocked, prerequisitesOf } from "../mastery/dag";
+import { masteredSet } from "../mastery/select";
 export interface WorldMapViewProps {
   mastery: MasteryState;
   onStartRegion: (regionId: string) => void;
   onOpenCollection: () => void;
   onOpenSettings: () => void;
+  /** Grown-up override: every region playable regardless of prerequisites. */
+  bypassLocks?: boolean;
+}
+
+/**
+ * Is a region playable? Mirrors the item selector exactly: an item is offered only
+ * when ALL its skills are unlocked, so a region is open when at least one of its
+ * skills is unlocked (or the grown-up bypass is on). A locked region used to look
+ * tappable and open a dead-end "nothing to practice" page.
+ */
+export function regionUnlocked(skills: SkillId[], mastery: MasteryState, bypassLocks = false): boolean {
+  if (bypassLocks) return true;
+  const mastered = masteredSet(mastery);
+  return skills.some((s) => isUnlocked(s, mastered));
+}
+
+/** The region a locked region is waiting on (the home of its first unmet prerequisite). */
+export function blockingRegion(skills: SkillId[], mastery: MasteryState): string | null {
+  const mastered = masteredSet(mastery);
+  for (const s of skills) {
+    for (const pre of prerequisitesOf(s)) {
+      if (mastered.has(pre)) continue;
+      const home = REGIONS.find((r) => r.skills.includes(pre));
+      if (home) return home.name;
+    }
+  }
+  return null;
 }
 
 /** Count region skills the learner has mastered. */
@@ -188,8 +217,10 @@ export default function WorldMapView({
   onStartRegion,
   onOpenCollection,
   onOpenSettings,
+  bypassLocks = false,
 }: WorldMapViewProps) {
   const [activeRegion, setActiveRegion] = useState("number_meadow");
+  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const [isHopping, setIsHopping] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const hopTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -356,19 +387,36 @@ export default function WorldMapView({
           const coords = activeCoords[region.id];
           const complete = mastered >= total && total > 0;
           const isSelected = activeRegion === region.id;
+          const open = regionUnlocked(region.skills, mastery, bypassLocks);
+          const waitingOn = open ? null : blockingRegion(region.skills, mastery);
 
           return (
             <button
               key={region.id}
               type="button"
               data-testid={`region-${region.id}`}
-              aria-label={`${region.name}, ${mastered} of ${total} mastered`}
-              onClick={() => onStartRegion(region.id)}
+              aria-label={
+                open
+                  ? `${region.name}, ${mastered} of ${total} mastered`
+                  : `${region.name}, locked${waitingOn ? `: finish ${waitingOn} first` : ""}`
+              }
+              aria-disabled={open ? undefined : true}
+              data-locked={open ? undefined : "true"}
+              onClick={() => {
+                if (open) {
+                  setLockedNotice(null);
+                  onStartRegion(region.id);
+                } else {
+                  setLockedNotice(
+                    `${region.name} opens when you finish ${waitingOn ?? "the meadow"}. Keep going!`,
+                  );
+                }
+              }}
               onMouseEnter={() => handleRegionHover(region.id)}
               onTouchStart={() => handleRegionHover(region.id)}
               className={`absolute cursor-pointer text-left focus:outline-none z-10 transition-all duration-300 ${
                 coords.floatClass
-              } ${isSelected ? "scale-[1.06]" : "hover:scale-[1.03]"}`}
+              } ${isSelected ? "scale-[1.06]" : "hover:scale-[1.03]"} ${open ? "" : "grayscale-[0.7] opacity-80"}`}
               style={{
                 left: `${coords.x}%`,
                 top: `${coords.y}%`,
@@ -417,7 +465,7 @@ export default function WorldMapView({
                 {/* Content */}
                 <div className="pr-10">
                   <span
-                    className="text-lg font-black leading-tight block truncate"
+                    className="text-lg font-black leading-tight block"
                     style={{ color: theme.accent }}
                   >
                     {region.name}
@@ -434,6 +482,16 @@ export default function WorldMapView({
                   >
                     🎮 {totalActivities} challenges
                   </span>
+                  {!open && (
+                    <span
+                      data-testid={`lock-badge-${region.id}`}
+                      className="mt-1 flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-xs font-black"
+                      style={{ color: theme.accent }}
+                    >
+                      <span aria-hidden="true">🔒</span>
+                      {waitingOn ? `After ${waitingOn}` : "Locked"}
+                    </span>
+                  )}
                 </div>
 
                 {/* Progress bar + Stars */}
@@ -457,6 +515,17 @@ export default function WorldMapView({
           );
         })}
       </div>
+
+      {lockedNotice && (
+        <p
+          role="status"
+          data-testid="locked-notice"
+          className="relative z-20 m-0 mt-2 flex items-center gap-2 rounded-2xl border-3 border-amber-400 bg-amber-50 px-5 py-3 text-lg font-black text-amber-950"
+        >
+          <span aria-hidden="true">🔒</span>
+          {lockedNotice}
+        </p>
+      )}
 
       {/* Bottom Nav */}
       <nav

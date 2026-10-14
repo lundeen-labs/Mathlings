@@ -62,6 +62,7 @@ function buildCells(): SnapTarget[] {
       occupants: [],
       accepts: ["counter"],
       a11yLabel: `cell ${i + 1}`,
+      size: { w: CELL, h: CELL },
     });
   }
   return cells;

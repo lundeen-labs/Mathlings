@@ -35,7 +35,7 @@ import {
   moveEntityToSnap,
 } from "../interaction/scene";
 import { collapseGroupOfTen } from "../interaction/snap";
-import { asBaseTen, MAX_PLACE, UNIT, ROD_W, ROD_H, PAD, canvasSize } from "../manipulatives/baseTenLayout";
+import { asBaseTen, MAX_PLACE, UNIT, ROD_W, ROD_H, PAD } from "../manipulatives/baseTenLayout";
 
 /** Ids the deriveAnswer + regroup logic key on (kept in one place so they can't drift). */
 export const TENS_ZONE = "tens-zone";
@@ -48,8 +48,22 @@ export const ONES_ZONE = "ones-zone";
  */
 export const TENS_CAPACITY = MAX_PLACE + 1; // 10
 
-/** Magnetic capture radius for a drop zone — generous so an imprecise drop still clicks in. */
-const ZONE_R = Math.round(ROD_H * 0.6);
+/**
+ * Drawn zone footprints. The tens zone holds a row of up to ten towers side by
+ * side; the ones zone holds ten single blocks three to a row. The stage lays the
+ * occupants out inside these (see `arrangeOccupants`), bottom row first.
+ */
+const ZONE_H = ROD_H + 16;
+const TENS_W = TENS_CAPACITY_W();
+const ONES_W = 3 * (UNIT + 6) + 6;
+const ZONE_GAP_X = 48;
+function TENS_CAPACITY_W(): number {
+  return 10 * (ROD_W + 6) + 6;
+}
+/** Build-area width (both zones + the gap). The tray below spans the same width. */
+const BUILD_W = PAD * 2 + TENS_W + ZONE_GAP_X + ONES_W;
+/** Magnetic capture radius — reaches every corner of its zone, so any drop inside clicks in. */
+const zoneRadius = (w: number) => Math.ceil(Math.hypot(w / 2, ZONE_H / 2)) + 8;
 
 /** Gap below the build area where the tray of draggable source pieces lives. */
 const TRAY_GAP = 28;
@@ -62,23 +76,25 @@ const TRAY_PITCH = UNIT + 14;
  * top-lefts) so the magnetic snap aligns with where the backend draws the zone.
  */
 function buildZones(): SnapTarget[] {
-  const zoneY = PAD + ROD_H / 2;
-  const tensX = PAD + ROD_W * 3;
-  const onesX = tensX + ROD_W * 3 + 80;
+  const zoneY = PAD + 24 + ZONE_H / 2; // room above for the "Tens" / "Ones" caption
+  const tensX = PAD + TENS_W / 2;
+  const onesX = PAD + TENS_W + ZONE_GAP_X + ONES_W / 2;
   return [
     {
       id: TENS_ZONE,
       pos: { x: tensX, y: zoneY },
-      radius: ZONE_R,
+      radius: zoneRadius(TENS_W),
       capacity: TENS_CAPACITY,
       occupants: [],
       accepts: ["rod"],
       a11yLabel: "tens zone",
+      size: { w: TENS_W, h: ZONE_H },
     },
     {
       id: ONES_ZONE,
       pos: { x: onesX, y: zoneY },
-      radius: ZONE_R,
+      radius: zoneRadius(ONES_W),
+      size: { w: ONES_W, h: ZONE_H },
       // Capacity 10 is what arms the group-of-ten collapse (collapseGroupOfTen
       // only fires on a full capacity-10 snap of units).
       capacity: 10,
@@ -99,8 +115,8 @@ function buildZones(): SnapTarget[] {
  * tabIndexOrder keeps a stable forward Tab order: rods first, then units.
  */
 function buildTray(): Entity[] {
-  const { width, height } = canvasSize();
-  const trayTop = height + TRAY_GAP;
+  const width = BUILD_W;
+  const trayTop = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
   const pieces: Entity[] = [];
 
   const rodSupply = MAX_PLACE; // 9
@@ -124,7 +140,8 @@ function buildTray(): Entity[] {
     });
   }
   // Units row(s), placed below the rods.
-  const unitTop = trayTop + Math.ceil(rodSupply / perRow) * (ROD_H + 12);
+  // rod y is a centre: the last rod row ends half a rod below it
+  const unitTop = trayTop + (Math.ceil(rodSupply / perRow) - 1) * (ROD_H + 12) + ROD_H / 2 + 16 + UNIT / 2;
   for (let i = 0; i < unitSupply; i++) {
     const row = Math.floor(i / perRow);
     const col = i % perRow;
@@ -181,7 +198,11 @@ export function regroupOnesZone(s: Scene): boolean {
 
   collapseGroupOfTen(s, ONES_ZONE); // 10 units → 1 rod occupying the ones zone
   const rodId = onesZone.occupants[0]; // the freshly-spawned rod
-  if (rodId !== undefined && s.entities.get(rodId)?.kind === "rod") {
+  const rod = rodId !== undefined ? s.entities.get(rodId) : undefined;
+  if (rod !== undefined && rod.kind === "rod") {
+    // Same body as a tray tower, so the regrouped ten looks like every other ten.
+    rod.shape = { type: "rect", w: ROD_W, h: ROD_H };
+    rod.a11yLabel = "ten rod (ten ones joined)";
     moveEntityToSnap(s, rodId, TENS_ZONE); // relocate the rod into the tens zone
   }
   return true;

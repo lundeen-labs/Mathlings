@@ -281,6 +281,7 @@ export default function App() {
         onStartRegion={startRegion}
         onOpenCollection={() => setView("collection")}
         onOpenSettings={() => setGateOpen(true)}
+        bypassLocks={settings.bypassLocks}
       />
     </main>
   );

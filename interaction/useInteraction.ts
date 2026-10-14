@@ -26,8 +26,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import type { Scene } from "./scene";
-import { beginDrag, dragTo, endDrag, entityAt, moveEntityToSnap, tapEntity } from "./scene";
+import type { Scene, SceneEvent } from "./scene";
+import { beginDrag, dragTo, endDrag, entityAt, moveEntityToSnap, onSceneEvent, tapEntity } from "./scene";
 import type { Answer } from "../player/kernel";
 import { createPointerStore, reducePointer, type PointerSample } from "./pointer";
 import { createArena, type Arena, type GestureThresholds, type HitResult } from "./arena";
@@ -38,6 +38,12 @@ export interface UseInteractionOpts {
   reducedMotion: boolean;
   calmMode?: boolean;
   thresholds?: Partial<GestureThresholds>;
+  /**
+   * Called for every {@link SceneEvent} (pickup / drop) the scene emits — the hook
+   * the game layer (companion, player) listens on. Read through a ref, so a fresh
+   * closure each render never re-subscribes.
+   */
+  onEvent?: (ev: SceneEvent) => void;
 }
 
 export interface UseInteractionResult {
@@ -56,6 +62,8 @@ export interface UseInteractionResult {
    * without owning a loop of their own.
    */
   enqueueAnimation: (a: Animation) => void;
+  /** Tap-to-place an entity (free → first open snap; placed → back to its origin). */
+  tap: (entityId: string) => void;
 }
 
 export function useInteraction(
@@ -67,6 +75,11 @@ export function useInteraction(
   const sceneRef = useRef<Scene | null>(null);
   if (sceneRef.current === null) sceneRef.current = buildScene();
   const scene = sceneRef.current;
+
+  // Forward scene events to the caller (latest closure via ref).
+  const onEventRef = useRef(opts.onEvent);
+  onEventRef.current = opts.onEvent;
+  useEffect(() => onSceneEvent(scene, (ev) => onEventRef.current?.(ev)), [scene]);
 
   // Hook-owned external store: listeners + version snapshot.
   const listeners = useRef<Set<() => void>>(new Set());
@@ -212,6 +225,14 @@ export function useInteraction(
     onAnswer(scene.deriveAnswer(scene));
   }, [onAnswer, scene]);
 
+  /** Tap-to-place from a non-pointer surface (the stage's keyboard / click path). */
+  const tap = useCallback(
+    (entityId: string) => {
+      apply(() => tapEntity(scene, entityId));
+    },
+    [apply, scene],
+  );
+
   const onMoveToSnap = useCallback(
     (entityId: string, snapId: string) => {
       apply(() => moveEntityToSnap(scene, entityId, snapId));
@@ -245,5 +266,5 @@ export function useInteraction(
     [scene, version, pointerHandlers, opts.reducedMotion, opts.calmMode],
   );
 
-  return { scene, version, domProps, pixiProps, commit, pointerHandlers, enqueueAnimation };
+  return { scene, version, domProps, pixiProps, commit, pointerHandlers, enqueueAnimation, tap };
 }

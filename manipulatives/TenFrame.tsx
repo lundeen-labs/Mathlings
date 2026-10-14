@@ -1,73 +1,77 @@
 /**
- * Ten-frame manipulative — the REFERENCE adapter for the new `interaction/`
- * runtime. This is a thin shell: it builds the ten-frame {@link Scene} (see
- * {@link buildTenFrameScene}), binds it with {@link useInteraction}, and co-renders
- * the two backends. ALL interaction logic (drag, magnetic snap, keyboard placement,
- * answer derivation) lives in the runtime — this component owns none of it.
+ * Ten-frame manipulative — the reference adapter. It builds the ten-frame
+ * {@link Scene} ({@link buildTenFrameScene}), binds it with {@link useInteraction},
+ * and plays it on the shared {@link Stage}: the child drags (or taps) berries into
+ * the basket's ten cells. All gesture, keyboard and answer logic lives in the
+ * runtime + stage; this component only supplies the story decor and the Done button.
  *
- * The adapter pattern the other 6 renderer ports copy verbatim:
- *  1. `level = cpaLevel ?? activity.cpa` — honor the explicit CPA level, else the item's.
- *  2. `useInteraction(() => buildXScene(activity, level), onAnswer, { reducedMotion })`
- *     — lazy scene build (the hook inits it exactly once; re-keyed per item at the App
- *     level via `key={activity.id}`).
- *  3. Render `<DomBackend {...domProps} />` ALWAYS — the canonical accessible mirror.
- *  4. Render `<PixiBackend {...pixiProps} reducedMotion={...} />` only when NOT in the
- *     test harness — the visual skin, which self-guards WebGL and `aria-hidden`s its canvas.
- *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
- *
- * `testHarness` (kept exactly as the legacy renderer exposed it) forces the DOM-only
- * path: tests exercise the accessible mirror without loading Pixi/WebGL, so the suite
- * stays deterministic and headless. The mirror IS the interaction surface for
- * keyboard / switch / screen-reader users, so testing it is testing the real path.
+ * `testHarness` is kept for API compatibility with the earlier Pixi build (it forced
+ * the DOM path); the stage is DOM/SVG only now, so it has no effect.
  */
 
-import { Suspense, lazy } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import DomBackend from "../interaction/backends/DomBackend";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
-
-// Lazy-import the Pixi backend so the @pixi/react + react-reconciler graph is only
-// pulled in when the WebGL skin actually renders. The DOM/test path (testHarness)
-// never mounts it, so it never pays that import cost — and the headless test
-// environment never has to resolve react-reconciler. The other ports copy this line.
-const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
+import { canvasSize, cellLayout, CELL, CELLS_PER_FRAME, GAP, PAD, ROWS } from "./layout";
+import Stage from "../game/Stage";
+import DoneButton from "../game/DoneButton";
 
 export interface TenFrameProps extends RendererProps {
-  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
+  /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
 export default function TenFrame({
   activity,
   reducedMotion,
+  calmMode,
+  celebrating,
   onAnswer,
+  onSceneEvent,
   cpaLevel,
-  testHarness,
 }: TenFrameProps) {
-  // Honor an explicit CPA level, else the activity's own. The hook builds the scene
-  // once (lazy ref); a per-item remount via App-level `key={activity.id}` rebuilds it.
   const level = cpaLevel ?? activity.cpa;
-
-  const { domProps, pixiProps, commit } = useInteraction(
-    () => buildTenFrameScene(activity, level),
-    onAnswer,
-    { reducedMotion },
-  );
+  const interaction = useInteraction(() => buildTenFrameScene(activity, level), onAnswer, {
+    reducedMotion,
+    calmMode,
+    onEvent: onSceneEvent,
+  });
+  const frames = activity.type === "ten_frame_build" ? activity.frames : 1;
+  const { width, height } = canvasSize(frames);
 
   return (
-    <div data-testid="ten-frame" style={{ position: "relative" }}>
-      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
-      <DomBackend {...domProps} />
-      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
-      {!testHarness && (
-        <Suspense fallback={null}>
-          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
-        </Suspense>
-      )}
-      <button type="button" data-testid="tenframe-done" onClick={commit}>
-        Done
-      </button>
+    <div data-testid="ten-frame">
+      <Stage
+        interaction={interaction}
+        activity={activity}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        celebrating={celebrating}
+        label="Berry basket with ten spaces, and berries to put in it"
+        decor={
+          <g>
+            {/* one basket per ten-frame, so a teen number reads as "a full ten and some more" */}
+            {Array.from({ length: frames }, (_, f) => {
+              const top = cellLayout(f * CELLS_PER_FRAME).y - PAD / 2 - 2;
+              return (
+                <rect
+                  key={f}
+                  x={2}
+                  y={top}
+                  width={width - 4}
+                  height={ROWS * CELL + (ROWS - 1) * GAP + PAD + 4}
+                  rx={18}
+                  fill="#c98b4b"
+                  stroke="#6b4f1d"
+                  strokeWidth={4}
+                />
+              );
+            })}
+          </g>
+        }
+        decorBounds={{ x: 0, y: 0, w: width, h: height }}
+      />
+      <DoneButton testId="tenframe-done" onClick={interaction.commit} disabled={celebrating} />
     </div>
   );
 }
