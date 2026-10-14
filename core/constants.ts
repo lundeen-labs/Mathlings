@@ -1,3 +1,12 @@
+/**
+ * Product-level audio kill switch (Tyler, 2026-10-14: "get rid of the audio for
+ * now"). While false the app makes no sound at all — no narration, no chimes —
+ * and hides every audio control (speaker button, hint/correction replay, the Sound
+ * setting). The `audio/` module and the persisted `settings.audio` value are kept,
+ * so turning audio back on is this one line.
+ */
+export const AUDIO_FEATURE_ENABLED = false;
+
 export const MASTERY_THRESHOLD = 0.95;
 
 export const SUCCESS_BAND = { min: 0.75, max: 0.85 } as const;

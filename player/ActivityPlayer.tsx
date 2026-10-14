@@ -116,19 +116,21 @@ export function ActivityPlayer({
           boxShadow: "0 6px 12px rgba(245, 158, 11, 0.08)",
         }}
       >
-        <button
-          type="button"
-          data-testid="audio-speak-btn"
-          aria-label="Listen to the instructions"
-          onClick={handleSpeakerClick}
-          className={`flex items-center justify-center w-14 h-14 rounded-full border-3 border-amber-600 bg-amber-400 text-amber-950 font-black cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${
-            speaking ? "animate-pulse" : ""
-          }`}
-        >
-          <span aria-hidden="true" className="text-2xl">
-            🔊
-          </span>
-        </button>
+        {audioEnabled && (
+          <button
+            type="button"
+            data-testid="audio-speak-btn"
+            aria-label="Listen to the instructions"
+            onClick={handleSpeakerClick}
+            className={`flex items-center justify-center w-14 h-14 rounded-full border-3 border-amber-600 bg-amber-400 text-amber-950 font-black cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${
+              speaking ? "animate-pulse" : ""
+            }`}
+          >
+            <span aria-hidden="true" className="text-2xl">
+              🔊
+            </span>
+          </button>
+        )}
         <p className="text-lg font-black text-amber-950 leading-snug m-0">{promptText}</p>
       </div>
 
@@ -171,7 +173,7 @@ export function ActivityPlayer({
               correction={correction}
               audioEnabled={audioEnabled}
               onSpeak={speak}
-              onReplay={() => speakText(correction.speech)}
+              onReplay={audioEnabled ? () => speakText(correction.speech) : undefined}
             />
           )}
           {hint && (
@@ -179,7 +181,7 @@ export function ActivityPlayer({
               hint={hint}
               audioEnabled={audioEnabled}
               onSpeak={correction ? undefined : speak}
-              onReplay={() => speakText(hint.speech)}
+              onReplay={audioEnabled ? () => speakText(hint.speech) : undefined}
             />
           )}
           {/* Drop the presentation to concrete on demand (spec §4.3). */}

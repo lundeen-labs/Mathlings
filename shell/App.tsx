@@ -23,6 +23,7 @@ import ParentalGate from "../parent/ParentalGate";
 import ParentArea from "../parent/ParentArea";
 import type { MasteryState } from "../mastery/select";
 import type { Mathling } from "../rewards/index";
+import { AUDIO_FEATURE_ENABLED } from "../core/constants";
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
@@ -211,7 +212,12 @@ export default function App() {
   if (view === "settings") {
     return (
       <main className="p-8">
-        <SettingsView settings={settings} onChange={persistSettings} onBack={() => setView("parent")} />
+        <SettingsView
+          settings={settings}
+          onChange={persistSettings}
+          onBack={() => setView("parent")}
+          soundAvailable={AUDIO_FEATURE_ENABLED}
+        />
       </main>
     );
   }
@@ -258,7 +264,7 @@ export default function App() {
           key={activity.id}
           activity={activity}
           reducedMotion={reducedMotion}
-          audioEnabled={settings.audio}
+          audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
           calmMode={settings.calmMode}
           skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
           onComplete={handleComplete}

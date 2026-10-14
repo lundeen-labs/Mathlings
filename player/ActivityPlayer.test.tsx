@@ -161,4 +161,11 @@ describe("ActivityPlayer", () => {
     fireEvent.click(screen.getByTestId("audio-speak-btn"));
     expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before + 1);
   });
+
+  it("with audio off: no speaker button, no narration, prompt text still shown", () => {
+    renderPlayer();
+    expect(screen.queryByTestId("audio-speak-btn")).not.toBeInTheDocument();
+    expect(screen.getByText("Put 7 dots on the ten-frame.")).toBeInTheDocument();
+    expect(speakPrompt).not.toHaveBeenCalled();
+  });
 });

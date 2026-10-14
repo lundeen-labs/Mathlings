@@ -46,15 +46,17 @@ export function CorrectionPanel({
         {correction.icon}
       </span>
       <p className="m-0 flex-1 text-lg font-bold text-amber-950">{correction.caption}</p>
-      <button
-        type="button"
-        data-testid="correction-replay"
-        aria-label="Hear it again"
-        onClick={onReplay}
-        className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 border-amber-500 bg-amber-200 text-2xl text-amber-900 transition-transform duration-150 hover:scale-105 active:scale-95"
-      >
-        <span aria-hidden="true">🔊</span>
-      </button>
+      {onReplay && (
+        <button
+          type="button"
+          data-testid="correction-replay"
+          aria-label="Hear it again"
+          onClick={onReplay}
+          className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 border-amber-500 bg-amber-200 text-2xl text-amber-900 transition-transform duration-150 hover:scale-105 active:scale-95"
+        >
+          <span aria-hidden="true">🔊</span>
+        </button>
+      )}
     </div>
   );
 }
