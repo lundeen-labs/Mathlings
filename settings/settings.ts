@@ -6,13 +6,15 @@ import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
  * App-level settings. `calmMode` and `reducedMotion` are overrides that sit on
  * top of the OS `prefers-reduced-motion` signal — when either is on, the app
  * suppresses non-essential animation regardless of the OS setting. `audio`
- * gates narration / sound effects.
+ * gates narration / sound effects. `placementDone` records that the first-launch
+ * warm-up (placement/) has run or been skipped, so it is offered exactly once.
  */
 export interface Settings {
   calmMode: boolean;
   reducedMotion: boolean;
   audio: boolean;
   bypassLocks: boolean;
+  placementDone: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -20,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: false,
   audio: true,
   bypassLocks: false,
+  placementDone: false,
 };
 
 /** The single settings key under the `settings` object store. */
@@ -30,6 +33,10 @@ export const settingsSchema = z.object({
   reducedMotion: z.boolean(),
   audio: z.boolean(),
   bypassLocks: z.boolean().catch(false),
+  // Backward-compatible: a record written before the warm-up existed reads as
+  // "not done". The shell's first-launch rule (placement/placement.ts
+  // `needsPlacement`) still treats any learner with mastery rows as placed.
+  placementDone: z.boolean().catch(false),
 });
 
 /**
@@ -48,7 +55,7 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
   if (raw && typeof raw === "object") {
     const r = raw as Record<string, unknown>;
     const result: Settings = { ...DEFAULT_SETTINGS };
-    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks"] as const) {
+    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone"] as const) {
       if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
     }
     return result;

@@ -1,31 +1,176 @@
 import "fake-indexeddb/auto";
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { deleteDB } from "idb";
 import App from "./App";
+import { openMathlingsDB, putMastery } from "../persistence/db";
+import { exportSnapshot } from "../persistence/transfer";
+import { loadSettings } from "../settings/settings";
+import { SANDBOX_BOARDS } from "../sandbox/boards";
 
 beforeEach(async () => {
   await deleteDB("mathlings");
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+type User = ReturnType<typeof userEvent.setup>;
+
+/** A fresh install opens on the warm-up; skip it to reach the map. */
+async function skipWarmup(user: User) {
+  await user.click(await screen.findByTestId("placement-skip"));
+  await screen.findByTestId("world-map");
+}
+
+/** Read the whole database through a second connection (the app keeps its own open). */
+async function snapshot() {
+  const db = await openMathlingsDB();
+  try {
+    return await exportSnapshot(db);
+  } finally {
+    db.close();
+  }
+}
+
+function piece(id: string) {
+  return screen.getAllByTestId("entity-node").find((n) => n.getAttribute("data-entity-id") === id)!;
+}
+
 /**
- * Shell smoke/integration: navigation between the ungated views (home / collection)
- * and the parental-gate-guarded grown-up area. Deliberately does not enter an
- * activity (that mounts the lazy PixiJS path, covered by the renderer unit tests).
+ * Shell smoke/integration: navigation between the ungated views (home / collection /
+ * free play), the first-launch warm-up, and the parental-gate-guarded grown-up area.
  */
 describe("App shell", () => {
-  it("boots to the world map with zero initial progress", async () => {
+  it("first launch opens Pip's warm-up before the world map", async () => {
+    render(<App />);
+    expect(await screen.findByTestId("placement")).toBeInTheDocument();
+    expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
+  });
+
+  it("Skip warm-up goes to the map with zero progress, saves the flag and seeds nothing", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await skipWarmup(user);
+    expect(screen.getByTestId("region-number_meadow").textContent).toMatch(/0 \/ 3/);
+    unmount();
+
+    const snap = await snapshot();
+    expect(snap.mastery).toEqual([]);
+    expect(snap.attempts).toEqual([]);
+    const db = await openMathlingsDB();
+    expect((await loadSettings(db)).placementDone).toBe(true);
+    db.close();
+
+    // A second launch goes straight to the map.
     render(<App />);
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
-    const meadow = screen.getByTestId("region-number_meadow");
-    expect(meadow.textContent).toMatch(/0 \/ 3/);
+    expect(screen.queryByTestId("placement")).not.toBeInTheDocument();
+  });
+
+  it("an existing learner (mastery rows, no placement flag) never sees the warm-up", async () => {
+    const db = await openMathlingsDB();
+    await putMastery(db, "number_sense.count", { pKnown: 0.5 });
+    db.close();
+    render(<App />);
+    expect(await screen.findByTestId("world-map")).toBeInTheDocument();
+    expect(screen.queryByTestId("placement")).not.toBeInTheDocument();
+  });
+
+  it("finishing the warm-up seeds the passed gates' prerequisites at 0.6 and writes nothing else", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByTestId("placement-start"));
+
+    const next = async () => user.click(await screen.findByTestId("placement-next"));
+    const berries = async (n: number) => {
+      for (let i = 0; i < n; i++) {
+        piece(`counter-${i}`).focus();
+        await user.keyboard("{Enter}{Enter}");
+      }
+      await user.click(screen.getByTestId("tenframe-done"));
+    };
+
+    // Gate 1 (counting): 3 berries, hop the frog to 4, 5 berries — all right.
+    await berries(3);
+    await next();
+    piece("marker").focus();
+    await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
+    await user.click(screen.getByTestId("numberline-done"));
+    await next();
+    await berries(5);
+    await next();
+    // Gate 2 (adding): 5 + 3 = 8 — right.
+    await user.click(screen.getByTestId("pad-8"));
+    await user.click(screen.getByTestId("fact-done"));
+    await next();
+    // Gate 3 (place value): build 23 — Done with an empty board, a miss. The warm-up ends.
+    await user.click(screen.getByTestId("baseten-done"));
+    await next();
+    await user.click(await screen.findByTestId("placement-finish"));
+    await screen.findByTestId("world-map");
+
+    const snap = await snapshot();
+    expect(snap.mastery).toEqual([
+      { skill: "fluency.make_ten", pKnown: 0.6 },
+      { skill: "number_sense.cardinality", pKnown: 0.6 },
+      { skill: "number_sense.count", pKnown: 0.6 },
+    ]);
+    expect(snap.attempts).toEqual([]);
+    expect(snap.facts).toEqual([]);
+    expect(snap.collection).toEqual([]);
+    expect(snap.settings?.map((s) => s.key)).toEqual(["appSettings"]);
+    expect((snap.settings?.[0].value as { placementDone: boolean }).placementDone).toBe(true);
+    // Seeded, not mastered: the meadow still reads 0 of 3.
+    expect(screen.getByTestId("region-number_meadow").textContent).toMatch(/0 \/ 3/);
+  });
+
+  it("free play writes nothing to IndexedDB: play every board, clear, go back", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    const before = await snapshot();
+
+    // Count every write path: object-store mutations and read-write transactions.
+    const store = globalThis.IDBObjectStore.prototype;
+    const writes = [
+      vi.spyOn(store, "put"),
+      vi.spyOn(store, "add"),
+      vi.spyOn(store, "delete"),
+      vi.spyOn(store, "clear"),
+    ];
+    const tx = vi.spyOn(globalThis.IDBDatabase.prototype, "transaction");
+
+    await user.click(screen.getByTestId("open-sandbox"));
+    for (const b of SANDBOX_BOARDS) {
+      await user.click(await screen.findByTestId(`sandbox-pick-${b.kind}`));
+      const nodes = screen.getAllByTestId("entity-node").slice(0, 4);
+      for (const n of nodes) {
+        n.focus();
+        await user.keyboard("{Enter}{Enter}");
+      }
+      if (b.kind === "number_line") {
+        piece("marker").focus();
+        await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{Enter}");
+      }
+      await user.click(screen.getByTestId("sandbox-clear"));
+      await user.click(screen.getByTestId("sandbox-back"));
+    }
+    await user.click(screen.getByTestId("sandbox-exit"));
+    await screen.findByTestId("world-map");
+
+    for (const w of writes) expect(w).not.toHaveBeenCalled();
+    expect(tx.mock.calls.filter(([, mode]) => mode === "readwrite" || mode === "versionchange")).toEqual([]);
+    vi.restoreAllMocks();
+    await waitFor(async () => expect(await snapshot()).toEqual(before));
   });
 
   it("opens the collection (ungated) and returns home", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByTestId("world-map");
+    await skipWarmup(user);
 
     await user.click(screen.getByTestId("open-collection"));
     expect(await screen.findByTestId("collection")).toBeInTheDocument();
@@ -38,7 +183,7 @@ describe("App shell", () => {
   it("guards the grown-up area behind the parental gate; cancel returns home", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByTestId("world-map");
+    await skipWarmup(user);
 
     await user.click(screen.getByTestId("open-settings"));
     expect(await screen.findByTestId("parental-gate")).toBeInTheDocument();
@@ -47,10 +192,10 @@ describe("App shell", () => {
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
   });
 
-  it("passing the gate reaches the parent hub and then settings", async () => {
+  it("passing the gate reaches the parent hub (with the play-together cards) and then settings", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByTestId("world-map");
+    await skipWarmup(user);
 
     await user.click(screen.getByTestId("open-settings"));
     const gate = await screen.findByTestId("parental-gate");
@@ -63,6 +208,7 @@ describe("App shell", () => {
     await user.click(screen.getByTestId("gate-submit"));
 
     expect(await screen.findByTestId("parent-hub")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Play together" })).toBeInTheDocument();
 
     await user.click(screen.getByTestId("parent-open-settings"));
     expect(await screen.findByTestId("settings")).toBeInTheDocument();

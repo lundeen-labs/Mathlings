@@ -23,7 +23,7 @@ describe("settings persistence", () => {
 
   it("round-trips a full settings object", async () => {
     const db = await openMathlingsDB();
-    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true };
+    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true, placementDone: true };
     await saveSettings(db, s);
     expect(await loadSettings(db)).toEqual(s);
     db.close();
@@ -54,6 +54,13 @@ describe("settings persistence", () => {
       ...DEFAULT_SETTINGS,
       audio: false,
     });
+    db.close();
+  });
+
+  it("a record written before the warm-up existed loads with placementDone false", async () => {
+    const db = await openMathlingsDB();
+    await putSetting(db, SETTINGS_KEY, { calmMode: false, reducedMotion: true, audio: true, bypassLocks: false });
+    expect(await loadSettings(db)).toEqual({ ...DEFAULT_SETTINGS, reducedMotion: true, placementDone: false });
     db.close();
   });
 });

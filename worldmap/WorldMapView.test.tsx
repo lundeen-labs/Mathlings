@@ -102,4 +102,19 @@ describe("WorldMapView", () => {
     renderMap({});
     expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length);
   });
+
+  it("shows the Free play button only when a sandbox handler is given", () => {
+    renderMap({});
+    expect(screen.queryByTestId("open-sandbox")).not.toBeInTheDocument();
+  });
+
+  it("the Free play button opens the sandbox", async () => {
+    const user = userEvent.setup();
+    const onOpenSandbox = vi.fn();
+    renderMap({}, { onOpenSandbox });
+    const btn = screen.getByRole("button", { name: "Free play" });
+    expect(btn).toHaveAttribute("data-testid", "open-sandbox");
+    await user.click(btn);
+    expect(onOpenSandbox).toHaveBeenCalledTimes(1);
+  });
 });

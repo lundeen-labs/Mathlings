@@ -11,6 +11,8 @@ export interface WorldMapViewProps {
   onStartRegion: (regionId: string) => void;
   onOpenCollection: () => void;
   onOpenSettings: () => void;
+  /** Open free play (the no-fail sandbox). The button only shows when this is given. */
+  onOpenSandbox?: () => void;
   /** Grown-up override: every region playable regardless of prerequisites. */
   bypassLocks?: boolean;
 }
@@ -217,6 +219,7 @@ export default function WorldMapView({
   onStartRegion,
   onOpenCollection,
   onOpenSettings,
+  onOpenSandbox,
   bypassLocks = false,
 }: WorldMapViewProps) {
   const [activeRegion, setActiveRegion] = useState("number_meadow");
@@ -530,8 +533,25 @@ export default function WorldMapView({
       {/* Bottom Nav */}
       <nav
         aria-label="More"
-        className="relative z-20 flex gap-4 justify-center mt-3 mb-2"
+        className="relative z-20 flex flex-wrap gap-4 justify-center mt-3 mb-2"
       >
+        {onOpenSandbox && (
+          <button
+            type="button"
+            data-testid="open-sandbox"
+            onClick={onOpenSandbox}
+            className="group flex min-h-12 items-center gap-2 px-6 py-3 rounded-2xl font-black text-md cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95"
+            style={{
+              background: "#ffffff",
+              border: "3px solid #0072B2",
+              boxShadow: "0 4px 12px rgba(0, 114, 178, 0.2)",
+              color: "#00456b",
+            }}
+          >
+            <span aria-hidden="true" className="text-xl group-hover:animate-wiggle">🧸</span>
+            Free play
+          </button>
+        )}
         <button
           type="button"
           data-testid="open-collection"

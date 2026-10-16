@@ -1,0 +1,238 @@
+/**
+ * One free-play board on the shared {@link Stage}. The same pieces, drag, tap and
+ * keyboard moves as the lessons, minus everything that judges: no Done button, no
+ * grading, no hints, no Pip "thinking" face. A polite live caption counts what is
+ * on the board after every move.
+ *
+ * Nothing here can write: the component is given no database and no session, and
+ * its `onAnswer` is never called (there is no commit control). Clear and Back are
+ * the parent's job (Clear remounts the board with a fresh scene).
+ */
+
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useInteraction } from "../interaction/useInteraction";
+import type { SceneEvent } from "../interaction/scene";
+import Stage from "../game/Stage";
+import Companion from "../game/Companion";
+import { INITIAL_COMPANION, REACTION_MS, isTransient, reduceCompanion } from "../game/mood";
+import { CELLS_PER_FRAME, CELL, GAP, PAD, ROWS, canvasSize, cellLayout } from "../manipulatives/layout";
+import { AXIS_Y, canvasSize as lineSize, tickX } from "../manipulatives/numberLineLayout";
+import {
+  BEAM_H,
+  BEAM_HALF,
+  FLOOR_Y,
+  FULCRUM_HALF_W,
+  PAN_DROP,
+  PAN_H,
+  PAN_HALF_W,
+  PIVOT_X,
+  PIVOT_Y,
+  SCENE_H,
+  SCENE_W,
+} from "../manipulatives/balanceLayout";
+import { ONES_ZONE, TENS_ZONE } from "../scenes/baseTenScene";
+import {
+  SANDBOX_ACTIVITIES,
+  buildSandboxScene,
+  onesTrayHomes,
+  panCounts,
+  redirectTapToHomePan,
+  regroupAndRefill,
+  sandboxCaption,
+  type SandboxKind,
+} from "./boards";
+
+export interface SandboxBoardProps {
+  kind: SandboxKind;
+  reducedMotion: boolean;
+  calmMode: boolean;
+}
+
+/** Answers never happen in free play; the hook still needs a callback. */
+const noAnswer = () => {};
+
+const LABELS: Record<SandboxKind, string> = {
+  ten_frame: "Two berry baskets with ten spaces each, and berries to put in them",
+  make_ten: "Berry basket with ten spaces, and berries to put in it",
+  base_ten: "Tens zone and ones zone, with towers of ten and single blocks to build with",
+  number_line: "Log with lily pads numbered 0 to 20, and a frog to move",
+  balance: "Seesaw with two empty pans, and stones to put on either side",
+};
+
+/** Beam tilt in degrees (sign only, as in the lesson seesaw). */
+const TILT_DEG = 7;
+/** Baseline of each pan's stone count: just above the pan's drop zone (96px tall). */
+const PAN_LABEL_Y = PIVOT_Y + PAN_DROP - 96 - 10;
+
+function basketDecor(frames: 1 | 2) {
+  const { width } = canvasSize(frames);
+  return (
+    <g>
+      {(frames === 2 ? [0, 1] : [0]).map((frame) => {
+        const top = cellLayout(frame * CELLS_PER_FRAME).y - PAD / 2 - 2;
+        return (
+          <rect
+            key={`basket-${frame}`}
+            x={2}
+            y={top}
+            width={width - 4}
+            height={ROWS * CELL + (ROWS - 1) * GAP + PAD + 4}
+            rx={18}
+            fill="#c98b4b"
+            stroke="#6b4f1d"
+            strokeWidth={4}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
+function seesawDecor(left: number, right: number, still: boolean) {
+  const angle = left === right ? 0 : right > left ? TILT_DEG : -TILT_DEG;
+  const panY = PIVOT_Y + PAN_DROP;
+  return (
+    <g>
+      <rect x={0} y={FLOOR_Y} width={SCENE_W} height={10} rx={5} fill="#c7b89a" />
+      <path
+        d={`M ${PIVOT_X - FULCRUM_HALF_W} ${FLOOR_Y} L ${PIVOT_X} ${PIVOT_Y} L ${PIVOT_X + FULCRUM_HALF_W} ${FLOOR_Y} Z`}
+        fill="#a0703f"
+        stroke="#5c3d1e"
+        strokeWidth={3}
+      />
+      <g
+        data-testid="sandbox-beam"
+        data-angle={angle}
+        style={{
+          transform: `rotate(${angle}deg)`,
+          transformOrigin: `${PIVOT_X}px ${PIVOT_Y}px`,
+          transition: still ? "none" : "transform 500ms cubic-bezier(.34,1.56,.64,1)",
+        }}
+      >
+        <rect
+          x={PIVOT_X - BEAM_HALF - 10}
+          y={PIVOT_Y - BEAM_H / 2}
+          width={BEAM_HALF * 2 + 20}
+          height={BEAM_H}
+          rx={5}
+          fill="#c98b4b"
+          stroke="#5c3d1e"
+          strokeWidth={3}
+        />
+      </g>
+      {[
+        { x: PIVOT_X - BEAM_HALF, n: left },
+        { x: PIVOT_X + BEAM_HALF, n: right },
+      ].map(({ x, n }) => (
+        <g key={x}>
+          <line x1={x} y1={PIVOT_Y} x2={x} y2={panY} stroke="#5c3d1e" strokeWidth={2} />
+          <rect x={x - PAN_HALF_W} y={panY} width={PAN_HALF_W * 2} height={PAN_H} rx={6} fill="#8a6a3c" stroke="#3d2a12" strokeWidth={2.5} />
+          <text x={x} y={PAN_LABEL_Y} textAnchor="middle" fontSize={24} fontWeight={900} fill="#1f2937">
+            {n}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxBoardProps) {
+  const activity = SANDBOX_ACTIVITIES[kind];
+
+  // Pip reacts to the child's hands (watch, munch, shrug) and is otherwise relaxed;
+  // there is no lifecycle here, so Pip never "thinks" at the child.
+  const [pip, pipDispatch] = useReducer(reduceCompanion, INITIAL_COMPANION);
+  useEffect(() => {
+    if (!isTransient(pip.mood)) return;
+    const id = setTimeout(() => pipDispatch({ type: "settle" }), REACTION_MS);
+    return () => clearTimeout(id);
+  }, [pip.mood, pip.pulse]);
+
+  const sceneRef = useRef<ReturnType<typeof buildSandboxScene> | null>(null);
+  const onEvent = useCallback(
+    (ev: SceneEvent) => {
+      if (kind === "balance" && sceneRef.current) redirectTapToHomePan(sceneRef.current, ev);
+      pipDispatch({ type: "scene", ev });
+    },
+    [kind],
+  );
+  const interaction = useInteraction(() => buildSandboxScene(kind), noAnswer, { reducedMotion, calmMode, onEvent });
+  const { scene, version } = interaction;
+  sceneRef.current = scene;
+
+  // Base-ten: ten ones join into a ten as soon as the Ones zone fills, and the tray
+  // gets ten fresh ones so the building never runs dry. The regroup mutates the
+  // scene outside the hook's notify, so force one re-render when it happens.
+  const onesHomes = useRef(kind === "base_ten" ? onesTrayHomes(scene) : []);
+  const batch = useRef(0);
+  const [, setRegroupTick] = useState(0);
+  useEffect(() => {
+    if (kind !== "base_ten") return;
+    if (regroupAndRefill(scene, onesHomes.current, batch.current)) {
+      batch.current += 1;
+      setRegroupTick((t) => t + 1);
+    }
+  }, [kind, scene, version]);
+
+  const caption = sandboxCaption(kind, scene);
+  const still = reducedMotion || calmMode;
+
+  let decor: React.ReactNode;
+  let decorBounds: { x: number; y: number; w: number; h: number } | undefined;
+  let snapCaption: ((snap: { id: string }) => string | undefined) | undefined;
+  if (kind === "ten_frame" || kind === "make_ten") {
+    const frames = kind === "ten_frame" ? 2 : 1;
+    const { width, height } = canvasSize(frames);
+    decor = basketDecor(frames);
+    decorBounds = { x: 0, y: 0, w: width, h: height };
+  } else if (kind === "number_line") {
+    const { width, height } = lineSize(20);
+    const x0 = tickX(0) - 26;
+    const x1 = tickX(20) + 26;
+    decor = (
+      <g>
+        <rect x={0} y={AXIS_Y - 40} width={width} height={height - AXIS_Y + 40} rx={14} fill="#cfe9f7" />
+        <rect x={x0} y={AXIS_Y + 6} width={x1 - x0} height={16} rx={8} fill="#a0703f" stroke="#5c3d1e" strokeWidth={3} />
+      </g>
+    );
+    decorBounds = { x: 0, y: AXIS_Y - 40, w: width, h: height - AXIS_Y + 40 };
+    snapCaption = (snap) => snap.id.replace(/^tick-/, "");
+  } else if (kind === "base_ten") {
+    snapCaption = (snap) => (snap.id === TENS_ZONE ? "Tens" : snap.id === ONES_ZONE ? "Ones" : undefined);
+  } else {
+    const { left, right } = panCounts(scene);
+    decor = seesawDecor(left, right, still);
+    decorBounds = { x: 0, y: PIVOT_Y - 76, w: SCENE_W, h: SCENE_H - PIVOT_Y + 76 };
+  }
+
+  return (
+    <div data-testid={`sandbox-board-${kind}`} className="flex flex-col gap-4">
+      <Companion mood={pip.mood} pulse={pip.pulse}>
+        <p className="m-0 text-2xl font-black leading-snug">
+          Free play! Build anything you like. There is no wrong way here.
+        </p>
+      </Companion>
+      <div className="rounded-3xl border-3 border-[#56B4E9] bg-white p-4 sm:p-6">
+        <Stage
+          interaction={interaction}
+          activity={activity}
+          reducedMotion={reducedMotion}
+          calmMode={calmMode}
+          label={LABELS[kind]}
+          decor={decor}
+          decorBounds={decorBounds}
+          snapCaption={snapCaption}
+        />
+      </div>
+      <output
+        data-testid="sandbox-caption"
+        aria-live="polite"
+        aria-atomic="true"
+        className="m-0 block rounded-2xl border-3 border-[#0072B2] bg-white px-5 py-3 text-center text-2xl font-black text-[#1f2937]"
+      >
+        <span aria-hidden="true">🔢 </span>
+        {caption}
+      </output>
+    </div>
+  );
+}
