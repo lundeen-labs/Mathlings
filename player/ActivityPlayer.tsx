@@ -392,7 +392,7 @@ export function ActivityPlayer({
       onKeyDownCapture={touch}
     >
       {/* The region's guide asks for the favour: the instruction, in big text, in a speech bubble. */}
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-start sm:gap-3">
+      <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:gap-3">
         <div className="min-w-0 flex-1">
           <Companion
             animal={guide}
