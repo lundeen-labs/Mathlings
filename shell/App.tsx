@@ -75,7 +75,7 @@ function Screen({
 
 /**
  * App shell — a dep-free view-state machine over one shared IndexedDB connection.
- *   [first launch only] placement (Pip's silent warm-up, or Skip) → home
+ *   [first launch only] placement (Newton's silent warm-up, or Skip) → home
  *   home (world map) → activity (a region's items) → back to map
  *   home → sandbox (free play: picker ↔ board; writes nothing) → back to map
  *   home → collection (kid-facing, ungated)

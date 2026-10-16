@@ -288,36 +288,36 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, ca
           {region.name}
         </span>
         <span className="relative flex flex-col gap-1.5 px-3 pb-3 pt-1.5">
-        <span className={`relative block font-bold leading-tight ${compact ? "text-[0.8rem]" : "text-[0.85rem]"}`}>
-          {look.practise} with {guide.name}
-        </span>
-        {open ? (
-          <>
-            <SparkleBar value={mastered} total={total} colour={look.colour} label={`${mastered} of ${total} mastered`} />
-            <span className="flex items-center justify-between gap-2 text-[0.85rem] font-black">
-              <span className="flex items-center gap-1">
-                {complete ? <StarIcon size={18} /> : <HeartIcon filled={mastered > 0} size={18} />}
-                {compact ? null : complete ? "All done!" : "Mastered"}
+          <span className={`relative block font-bold leading-tight ${compact ? "text-[0.8rem]" : "text-[0.85rem]"}`}>
+            {look.practise} with {guide.name}
+          </span>
+          {open ? (
+            <>
+              <SparkleBar value={mastered} total={total} colour={look.colour} label={`${mastered} of ${total} mastered`} />
+              <span className="flex items-center justify-between gap-2 text-[0.85rem] font-black">
+                <span className="flex items-center gap-1">
+                  {complete ? <StarIcon size={18} /> : <HeartIcon filled={mastered > 0} size={18} />}
+                  {compact ? null : complete ? "All done!" : "Mastered"}
+                </span>
+                <span className="shrink-0 whitespace-nowrap rounded-full border-2 border-jg-ink bg-jg-lemon px-2 py-0.5">
+                  {mastered} / {total}
+                </span>
               </span>
-              <span className="shrink-0 whitespace-nowrap rounded-full border-2 border-jg-ink bg-jg-lemon px-2 py-0.5">
+            </>
+          ) : (
+            <>
+              <span
+                data-testid={`lock-badge-${region.id}`}
+                className="relative flex items-center gap-1.5 rounded-2xl border-2 border-jg-ink bg-jg-lavender px-2 py-1 text-[0.85rem] font-black leading-tight"
+              >
+                <LockIcon size={20} />
+                {waitingOn ? `After ${waitingOn}` : "Locked"}
+              </span>
+              <span className="relative self-end rounded-full border-2 border-jg-ink bg-white px-2 py-0.5 text-[0.85rem] font-black">
                 {mastered} / {total}
               </span>
-            </span>
-          </>
-        ) : (
-          <>
-            <span
-              data-testid={`lock-badge-${region.id}`}
-              className="relative flex items-center gap-1.5 rounded-2xl border-2 border-jg-ink bg-jg-lavender px-2 py-1 text-[0.85rem] font-black leading-tight"
-            >
-              <LockIcon size={20} />
-              {waitingOn ? `After ${waitingOn}` : "Locked"}
-            </span>
-            <span className="relative self-end rounded-full border-2 border-jg-ink bg-white px-2 py-0.5 text-[0.85rem] font-black">
-              {mastered} / {total}
-            </span>
-          </>
-        )}
+            </>
+          )}
         </span>
       </span>
     </button>
