@@ -124,7 +124,7 @@ function Stars({ filled, total, color }: { filled: number; total: number; color:
   return (
     <div className="flex gap-1 items-center" aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
-        <svg key={i} width="16" height="16" viewBox="0 0 20 20" fill="none">
+        <svg key={i} aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none">
           <path
             d="M10 1l2.47 5.01L18 6.87l-4 3.9.94 5.5L10 13.4l-4.94 2.87.94-5.5-4-3.9 5.53-.86L10 1z"
             fill={i < filled ? color : "#d1d5db"}
@@ -185,7 +185,7 @@ function Mascot({ x, y, isHopping }: { x: number; y: number; isHopping: boolean 
         filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.18))",
       }}
     >
-      <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+      <svg aria-hidden="true" width="72" height="72" viewBox="0 0 72 72" fill="none">
         {/* Soft shadow below mascot feet */}
         <ellipse cx="36" cy="65" rx="14" ry="4.5" fill="rgba(0,0,0,0.25)" />
         {/* Orange feet */}
@@ -269,7 +269,7 @@ export default function WorldMapView({
 
       {/* Decorative floating assets in empty widescreen spaces */}
       <div className="hidden lg:block absolute top-[12%] left-[8%] animate-float pointer-events-none z-0" style={{ animationDelay: "0.5s" }}>
-        <svg width="60" height="90" viewBox="0 0 60 90" fill="none">
+        <svg aria-hidden="true" width="60" height="90" viewBox="0 0 60 90" fill="none">
           {/* Hot air balloon */}
           <path d="M 30,10 C 15,10 5,20 5,35 C 5,50 20,60 30,65 C 40,60 55,50 55,35 C 55,20 45,10 30,10 Z" fill="#ec4899" stroke="#be185d" strokeWidth="2.5" />
           <path d="M 20,65 L 24,78 M 40,65 L 36,78" stroke="#be185d" strokeWidth="2" />
@@ -279,7 +279,7 @@ export default function WorldMapView({
 
       <div className="hidden lg:block absolute bottom-[22%] right-[6%] animate-island-3 pointer-events-none z-0">
         {/* Floating clouds palace / background island decoration to fill space */}
-        <svg width="120" height="80" viewBox="0 0 120 80" fill="none" className="opacity-40">
+        <svg aria-hidden="true" width="120" height="80" viewBox="0 0 120 80" fill="none" className="opacity-40">
           <ellipse cx="60" cy="55" rx="45" ry="12" fill="#93c5fd" />
           <circle cx="45" cy="40" r="20" fill="#ffffff" />
           <circle cx="75" cy="40" r="22" fill="#ffffff" />
@@ -294,7 +294,7 @@ export default function WorldMapView({
 
       {/* Background rolling green hills at the bottom screen edge */}
       <div className="absolute bottom-0 left-0 right-0 w-full h-[15vh] pointer-events-none z-0 overflow-hidden opacity-30">
-        <svg width="100%" height="100%" viewBox="0 0 1440 200" preserveAspectRatio="none" className="w-full h-full">
+        <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 1440 200" preserveAspectRatio="none" className="w-full h-full">
           <path d="M0,120 Q360,180 720,120 T1440,120 L1440,200 L0,200 Z" fill="#10b981" />
           <path d="M0,150 Q480,90 960,150 T1440,150 L1440,200 L0,200 Z" fill="#059669" />
         </svg>
@@ -327,6 +327,7 @@ export default function WorldMapView({
         {/* Animated crawling pathway lines linking the regions */}
         {/* 1. Desktop version path line */}
         <svg
+          aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none z-0 hidden md:block"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -352,6 +353,7 @@ export default function WorldMapView({
 
         {/* 2. Mobile version path line */}
         <svg
+          aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none z-0 block md:hidden"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -517,14 +519,13 @@ export default function WorldMapView({
       </div>
 
       {lockedNotice && (
-        <p
-          role="status"
+        <output
           data-testid="locked-notice"
           className="relative z-20 m-0 mt-2 flex items-center gap-2 rounded-2xl border-3 border-amber-400 bg-amber-50 px-5 py-3 text-lg font-black text-amber-950"
         >
           <span aria-hidden="true">🔒</span>
           {lockedNotice}
-        </p>
+        </output>
       )}
 
       {/* Bottom Nav */}

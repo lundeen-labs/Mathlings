@@ -1,10 +1,54 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+/**
+ * The Content-Security-Policy the shipped app runs under. `connect-src 'self'` is the
+ * technical form of "no network calls to anyone else", and nothing outside the app's own
+ * origin may load a script, font, image or frame. `style-src` keeps 'unsafe-inline' because
+ * React writes inline `style` attributes on every game piece.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "media-src 'self' blob: data:",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join("; ");
+
+/**
+ * Injects the policy as a `<meta http-equiv>` tag into the built index.html, straight after
+ * the charset declaration so it is in force before the first script or stylesheet request.
+ * Build only: the dev server is exempt because Vite's React refresh preamble is an inline script.
+ */
+function contentSecurityPolicy(): Plugin {
+  const tag = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`;
+  return {
+    name: "mathlings-content-security-policy",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        const charset = /<meta charset="[^"]*"\s*\/?>/i;
+        if (!charset.test(html)) throw new Error("index.html needs a <meta charset> for the CSP tag to follow");
+        return html.replace(charset, (match) => `${match}
+    ${tag}`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
+    contentSecurityPolicy(),
     react(),
     tailwindcss(),
     VitePWA({

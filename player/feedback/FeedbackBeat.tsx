@@ -34,6 +34,7 @@ export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onCont
   const message = firstTry ? "Yes! You did it." : "You worked it out!";
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content, and this live region holds block children.
     <div
       role="status"
       data-feedback="celebrating"
@@ -67,5 +68,3 @@ export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onCont
     </div>
   );
 }
-
-export default FeedbackBeat;

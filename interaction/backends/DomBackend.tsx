@@ -162,6 +162,7 @@ export default function DomBackend({
   const message = liveMessage ?? autoMessage;
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: the mirror is an absolutely positioned overlay on the board, not a form group; <fieldset> would change its layout and semantics.
     <div
       data-testid="dom-mirror"
       role="group"
@@ -175,6 +176,7 @@ export default function DomBackend({
           ? `filled, ${snap.occupants.length} of ${snap.capacity}`
           : "empty";
         return (
+          // biome-ignore lint/a11y/useSemanticElements: a snap region is an absolutely positioned, pointer-transparent area over the board, not a form group.
           <div
             key={snap.id}
             data-testid={`snap-${snap.id}`}

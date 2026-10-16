@@ -29,8 +29,8 @@ const item: Activity = {
 function StubRenderer({ onAnswer }: RendererProps) {
   return (
     <>
-      <button onClick={() => onAnswer({ kind: "count", value: 7 })}>right</button>
-      <button onClick={() => onAnswer({ kind: "count", value: 4 })}>wrong</button>
+      <button type="button" onClick={() => onAnswer({ kind: "count", value: 7 })}>right</button>
+      <button type="button" onClick={() => onAnswer({ kind: "count", value: 4 })}>wrong</button>
     </>
   );
 }

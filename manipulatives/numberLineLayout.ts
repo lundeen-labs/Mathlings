@@ -4,7 +4,6 @@ import type { Activity } from "../core/types";
 export const AXIS_PAD = 32; // px padding on each end of the axis
 export const TICK_GAP = 44; // px between adjacent integer ticks (>=44px tap targets)
 export const AXIS_Y = 90; // y of the horizontal axis within the canvas
-export const TICK_HALF = 12; // half-height of a tick mark
 export const MARKER_R = 16; // marker circle radius
 
 export interface NumberLineSpec {

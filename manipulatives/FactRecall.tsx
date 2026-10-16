@@ -59,7 +59,6 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
       {/* Equation display */}
       <div
         data-testid="equation"
-        aria-label={`What is ${a} ${op} ${b}?`}
         style={{
           fontSize: 48,
           fontWeight: 900,
@@ -85,10 +84,13 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
       </div>
 
       {/* Number pad */}
-      <div
-        role="group"
+      <fieldset
         aria-label="Number pad"
         style={{
+          margin: 0,
+          padding: 0,
+          border: 0,
+          minWidth: 0,
           display: "grid",
           gridTemplateColumns: "repeat(5, 1fr)",
           gap: 10,
@@ -120,7 +122,7 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
             {digit}
           </button>
         ))}
-      </div>
+      </fieldset>
 
       {/* Action buttons */}
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>

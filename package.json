@@ -45,6 +45,7 @@
     "fake-indexeddb": "6.2.5",
     "happy-dom": "20.9.0",
     "knip": "5.64.1",
+    "playwright-core": "1.58.1",
     "tailwindcss": "4.3.0",
     "typescript": "5.9.3",
     "vite": "7.3.3",

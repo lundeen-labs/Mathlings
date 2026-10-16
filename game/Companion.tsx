@@ -76,7 +76,7 @@ export default function Companion({ mood, pulse, children }: CompanionProps) {
         className={`pip pip-${mood} shrink-0`}
         style={{ width: 88, height: 88, filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.18))" }}
       >
-        <svg width="88" height="88" viewBox="0 0 72 72" fill="none">
+        <svg aria-hidden="true" width="88" height="88" viewBox="0 0 72 72" fill="none">
           <ellipse cx="36" cy="66" rx="14" ry="4" fill="rgba(0,0,0,0.22)" />
           {/* arms */}
           <g stroke="#047857" strokeWidth="4" strokeLinecap="round">
