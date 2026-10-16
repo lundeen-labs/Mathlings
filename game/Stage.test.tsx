@@ -4,11 +4,13 @@ import userEvent from "@testing-library/user-event";
 import TenFrame from "../manipulatives/TenFrame";
 import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
 import MakeTen from "../manipulatives/MakeTen";
-import NumberLine, { hopArcs } from "../manipulatives/NumberLine";
+import NumberLine, { hopArcs, markerTick } from "../manipulatives/NumberLine";
+import { buildNumberLineScene } from "../scenes/numberLineScene";
+import { AXIS_Y, canvasSize as numberLineCanvas, tickX } from "../manipulatives/numberLineLayout";
 import BalanceScale from "../manipulatives/BalanceScale";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
-import type { SceneEvent } from "../interaction/scene";
+import { beginDrag, dragTo, type SceneEvent } from "../interaction/scene";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
 import { highlightedSnapIds, sceneBounds } from "./Stage";
 
@@ -287,6 +289,36 @@ describe("Stage — pictorial tier", () => {
     expect(screen.getAllByTestId("hop-arc")).toHaveLength(4);
     await user.click(screen.getByTestId("numberline-done"));
     expect(onAnswer).toHaveBeenLastCalledWith({ kind: "position", value: 7 });
+  });
+
+  it("the hop arcs follow the marker while it is carried, not only once it is set down", async () => {
+    render(<NumberLine activity={nl} reducedMotion onAnswer={vi.fn()} cpaLevel="pictorial" />);
+    const scene = buildNumberLineScene(nl, "pictorial");
+    const { width, height } = numberLineCanvas(10);
+    const b = sceneBounds(scene.entities.values(), scene.snaps, {
+      x: 0,
+      y: AXIS_Y - 54,
+      w: width,
+      h: height - AXIS_Y + 54,
+    });
+    const at = (n: number) => ({ clientX: tickX(n) - b.x, clientY: AXIS_Y - b.y });
+    const stage = screen.getByTestId("dom-mirror");
+    fireEvent.pointerDown(stage, { pointerId: 3, ...at(3), button: 0, timeStamp: 0 });
+    fireEvent.pointerMove(stage, { pointerId: 3, ...at(4), timeStamp: 16 });
+    fireEvent.pointerMove(stage, { pointerId: 3, ...at(5), timeStamp: 32 });
+    // Mid-drag, lifted off its lily pad: the two hops so far are already drawn.
+    expect(screen.getAllByTestId("hop-arc")).toHaveLength(2);
+    fireEvent.pointerMove(stage, { pointerId: 3, ...at(6), timeStamp: 48 });
+    fireEvent.pointerUp(stage, { pointerId: 3, ...at(6), button: 0, timeStamp: 64 });
+    expect(screen.getAllByTestId("hop-arc")).toHaveLength(3);
+  });
+
+  it("markerTick reads the snap when set down and the nearest tick mid-drag", () => {
+    const scene = buildNumberLineScene(nl, "pictorial");
+    expect(markerTick(scene, 3)).toBe(3);
+    beginDrag(scene, "marker");
+    dragTo(scene, "marker", { x: tickX(5) + 8, y: 0 });
+    expect(markerTick(scene, 3)).toBe(5);
   });
 
   it("hopArcs runs unit hops forwards and backwards", () => {

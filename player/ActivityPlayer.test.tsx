@@ -303,6 +303,24 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.getByTestId("beat-praise")).toHaveTextContent("You kept trying! You hopped the marker to 7!");
   });
 
+  it("a miss on the pad gets hint copy about the sentence, not about hops or a ten-frame that is not on screen", () => {
+    play(line, 0.9);
+    fireEvent.click(screen.getByTestId("abstract-key-8")); // one hop too far
+    fireEvent.click(screen.getByTestId("abstract-done"));
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "abstract");
+    const panel = screen.getByTestId("hint-panel");
+    expect(panel).toHaveAttribute("data-hint-step", "nudge");
+    expect(panel).toHaveTextContent("Read it again: 3 + 4 = ?");
+    // The manipulative-specific correction ("recount your hops") is held back on the pad.
+    expect(document.querySelector('[data-feedback="correction"]')).toBeNull();
+    expect(screen.getByRole("region", { name: "activity" })).not.toHaveTextContent(/hop|ten-frame|dots/i);
+
+    // Back on a drawn board (Show me with blocks), the board's own copy returns.
+    fireEvent.click(screen.getByTestId("drop-to-concrete"));
+    expect(document.querySelector('[data-feedback="correction"]')).not.toBeNull();
+    expect(screen.getByTestId("hint-panel")).toHaveTextContent("Start at 3. Hop to the target.");
+  });
+
   it("the companion's ask follows the tier on screen", () => {
     play(line, 0.9);
     expect(screen.getByTestId("story-ask")).toHaveTextContent("What number goes in the box?");

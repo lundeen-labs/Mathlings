@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import type { Activity } from "../core/types";
 import { gradeAnswer } from "../player/kernel";
+import { CONTENT } from "../content";
+import { selectHint } from "../player/hints";
 import {
+  abstractHint,
   abstractSentence,
   answerFromEntry,
   correctEntry,
@@ -160,5 +163,99 @@ describe("spokenSentence", () => {
     expect(spokenSentence(s, "4")).toBe("6 plus 4 equals 10");
     const back = abstractSentence({ ...base, id: "b", type: "number_line_jump", start: 8, target: 5 });
     expect(spokenSentence(back)).toBe("8 minus 3 equals what number?");
+  });
+});
+
+/** Evaluate one side of a sentence (numbers joined by + and -), the box read as `box`. */
+function side(tokens: SentenceToken[], box: number): number {
+  let total = 0;
+  let sign = 1;
+  for (const t of tokens) {
+    if (t.kind === "operator") sign = t.symbol === "-" ? -1 : 1;
+    else total += sign * (t.kind === "number" ? t.value : box);
+  }
+  return total;
+}
+
+describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
+  const spatial = CONTENT.filter(isSpatialActivity);
+
+  it("covers all five spatial types", () => {
+    expect(new Set(spatial.map((a) => a.type)).size).toBe(5);
+  });
+
+  it("the sentence is true with the key in the box, and false with any other two-digit entry", () => {
+    for (const a of spatial) {
+      const { tokens } = abstractSentence(a);
+      const eq = tokens.findIndex((t) => t.kind === "operator" && t.symbol === "=");
+      const lhs = tokens.slice(0, eq);
+      const rhs = tokens.slice(eq + 1);
+      const key = correctEntry(a);
+      expect(side(lhs, key), a.id).toBe(side(rhs, key));
+      for (let v = 0; v <= 99; v++) {
+        if (v !== key) expect(side(lhs, v) === side(rhs, v), `${a.id} entry ${v}`).toBe(false);
+      }
+    }
+  });
+
+  it("only the key grades correct through the pad's Answer, and the key fits the pad", () => {
+    for (const a of spatial) {
+      const key = correctEntry(a);
+      expect(String(key).length, a.id).toBeLessThanOrEqual(abstractSentence(a).maxDigits);
+      for (let v = 0; v <= 99; v++) {
+        expect(gradeAnswer(a, answerFromEntry(a, v)).correct, `${a.id} entry ${v}`).toBe(v === key);
+      }
+    }
+  });
+});
+
+describe("abstractHint — the hint ladder re-said about the sentence on the pad", () => {
+  const steps = ["nudge", "strategy", "narrowed", "worked"] as const;
+
+  it("keeps each rung's step, icon and highlight; only the worked rung says the answer", () => {
+    for (const a of CONTENT.filter(isSpatialActivity)) {
+      const key = correctEntry(a);
+      for (const step of steps) {
+        const generated = selectHint(a, step);
+        const h = abstractHint(a, generated);
+        expect(h.step).toBe(step);
+        expect(h.icon).toBe(generated.icon);
+        expect(h.highlight).toEqual(generated.highlight);
+        expect(h.speech.length, `${a.id} ${step}`).toBeGreaterThan(0);
+        expect(h.caption.length, `${a.id} ${step}`).toBeGreaterThan(0);
+        // No board words: the pad shows a sentence, not cells, hops, rods or a scale.
+        expect(`${h.speech} ${h.caption}`).not.toMatch(/cell|frame|hop|rod|block|scale|stone|berr|dot/i);
+        if (step === "worked") {
+          expect(h.workedExample?.steps.at(-1)).toBe("Now you try.");
+          expect(h.caption).toBe(`${filledSentence(abstractSentence(a), key)}. Now you try!`);
+        } else {
+          expect(h.workedExample).toBeUndefined();
+          // The box's number is never said before the worked rung (unless it is already
+          // printed in the sentence, as in "? = 7").
+          const printed = abstractSentence(a).tokens.some((t) => t.kind === "number" && t.value === key);
+          if (!printed) expect(`${h.speech} ${h.caption}`, `${a.id} ${step}`).not.toMatch(new RegExp(`\b${key}\b`));
+        }
+      }
+    }
+  });
+
+  it("names a counting strategy that fits the sentence", () => {
+    const strategy = (a: Activity) => abstractHint(a, selectHint(a, "strategy")).caption;
+    expect(strategy({ ...base, id: "m", type: "make_ten", addend: 6 })).toBe(
+      "Start at 6 and count on until you reach 10.",
+    );
+    expect(strategy({ ...base, id: "b", type: "number_line_jump", start: 8, target: 5 })).toBe(
+      "Start at 8 and count back 3.",
+    );
+    expect(strategy({ ...base, id: "t", type: "base_ten_compose", value: 34 })).toBe("Start at 30 and count on 4.");
+    expect(
+      strategy({ ...base, id: "l", type: "balance_equation", left: { left: 2, op: "+", right: 3 }, right: 5, missing: "left" }),
+    ).toBe("The equals sign means both sides are the same amount.");
+    expect(
+      strategy({ ...base, id: "r", type: "balance_equation", left: 4, right: { left: 1, op: "+", right: 3 }, missing: "left" }),
+    ).toBe("Start at 1 and count on 3.");
+    expect(abstractHint(tf(7), selectHint(tf(7), "nudge")).caption).toBe(
+      "Read it again: 5 + 2 = ? What number goes in the box?",
+    );
   });
 });

@@ -1,5 +1,6 @@
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "../player/kernel";
+import type { ResolvedHint } from "../content/hintLibrary";
 
 /**
  * The ABSTRACT CPA tier for the five spatial activities, as pure data: the number
@@ -19,6 +20,9 @@ import type { Answer } from "../player/kernel";
  *
  * The ten-frame sentence anchors the target to 5 and 10 (the ten-frame's own two
  * landmarks), so the abstract item is still the ten-frame idea, written down.
+ *
+ * `abstractHint` re-says each hint rung about the sentence, because the generated
+ * ladder talks about the board (cells, hops, rods), which the pad does not show.
  */
 
 export type SpatialActivity = Extract<
@@ -145,13 +149,20 @@ export function correctEntry(activity: Activity): number {
   }
 }
 
+function sentenceWith(sentence: AbstractSentence, box: string): string {
+  return sentence.tokens
+    .map((t) => (t.kind === "number" ? String(t.value) : t.kind === "operator" ? (t.symbol === "-" ? "−" : t.symbol) : box))
+    .join(" ");
+}
+
 /** The sentence as text with the box filled by `value` ("6 + 4 = 10"); minus is "−". */
 export function filledSentence(sentence: AbstractSentence, value: number): string {
-  return sentence.tokens
-    .map((t) =>
-      t.kind === "number" ? String(t.value) : t.kind === "operator" ? (t.symbol === "-" ? "−" : t.symbol) : String(value),
-    )
-    .join(" ");
+  return sentenceWith(sentence, String(value));
+}
+
+/** The sentence as text with the box shown as "?" ("6 + ? = 10"); minus is "−". */
+export function sentenceText(sentence: AbstractSentence): string {
+  return sentenceWith(sentence, "?");
 }
 
 const SPOKEN_OP: Record<"+" | "-" | "=", string> = { "+": "plus", "-": "minus", "=": "equals" };
@@ -172,4 +183,77 @@ export function spokenSentence(sentence: AbstractSentence, entry?: string): stri
   );
   const text = words.join(" ");
   return entry !== undefined && entry !== "" ? text : `${text}?`;
+}
+
+/**
+ * How to work a sentence out, in counting words, without saying the answer:
+ *   "a + b = ?" / "a − b = ?" (either side) → start at a and count on / back b;
+ *   "a + ? = c"                            → start at a and count on to c;
+ *   "? = n" / "n = ?"                      → the equals sign means the same amount.
+ */
+function sentenceStrategy(sentence: AbstractSentence): string {
+  const eq = sentence.tokens.findIndex((t) => t.kind === "operator" && t.symbol === "=");
+  const sides = [sentence.tokens.slice(0, eq), sentence.tokens.slice(eq + 1)];
+  const known = sides.find((s) => s.length === 3 && s.every((t) => t.kind !== "unknown"));
+  if (known !== undefined) {
+    const [a, o, b] = known;
+    if (a.kind === "number" && o.kind === "operator" && b.kind === "number") {
+      return `Start at ${a.value} and count ${o.symbol === "-" ? "back" : "on"} ${b.value}.`;
+    }
+  }
+  const partial = sides.find((s) => s.length === 3);
+  const other = sides.find((s) => s !== partial);
+  if (partial !== undefined && other?.length === 1) {
+    const [a] = partial;
+    const [c] = other;
+    if (a.kind === "number" && c.kind === "number") {
+      return `Start at ${a.value} and count on until you reach ${c.value}.`;
+    }
+  }
+  return "The equals sign means both sides are the same amount.";
+}
+
+/**
+ * The hint ladder's rung for the ABSTRACT tier. The generated ladder (and the
+ * misconception corrections) talk about the board — cells, hops, rods, the scale —
+ * which is not on screen when the child is answering a sentence on the pad, so here
+ * the same rung is re-said about the sentence. The rung, its icon and its highlight
+ * (which rings the box on the pad) are kept; only the words change, and as in the
+ * generated ladder only the `worked` rung says the answer.
+ */
+export function abstractHint(activity: Activity, generated: ResolvedHint): ResolvedHint {
+  const sentence = abstractSentence(activity);
+  const text = sentenceText(sentence);
+  const strategy = sentenceStrategy(sentence);
+  const hint: ResolvedHint = { step: generated.step, icon: generated.icon, speech: "", caption: "" };
+  if (generated.highlight !== undefined) hint.highlight = generated.highlight;
+  switch (generated.step) {
+    case "nudge":
+      hint.speech = `Read the number sentence again. ${spokenSentence(sentence)}`;
+      hint.caption = `Read it again: ${text} What number goes in the box?`;
+      break;
+    case "strategy":
+      hint.speech = strategy;
+      hint.caption = strategy;
+      break;
+    case "narrowed":
+      hint.speech = `The glowing box is the number to find. ${strategy}`;
+      hint.caption = `The glowing box is the number to find. ${strategy}`;
+      break;
+    case "worked": {
+      const key = correctEntry(activity);
+      const filled = filledSentence(sentence, key);
+      hint.speech = `Watch: ${strategy} The box is ${key}. Now you try.`;
+      hint.caption = `${filled}. Now you try!`;
+      hint.workedExample = {
+        steps: [`Read it: ${text}`, strategy, `So the box is ${key}: ${filled}.`, "Now you try."],
+      };
+      break;
+    }
+    default: {
+      const _exhaustive: never = generated.step;
+      return _exhaustive;
+    }
+  }
+  return hint;
 }

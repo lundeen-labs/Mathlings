@@ -7,7 +7,8 @@ import { buildMakeTenScene } from "./makeTenScene";
 import { buildNumberLineScene } from "./numberLineScene";
 import { buildBaseTenScene, TENS_ZONE, ONES_ZONE } from "./baseTenScene";
 import { buildBalanceScene, PAN_SNAP_ID } from "./balanceScene";
-import { answerFromEntry } from "../manipulatives/abstractSentence";
+import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
+import { CONTENT } from "../content";
 import type { SceneTier } from "./tier";
 
 /**
@@ -174,4 +175,71 @@ describe("CPA round trip: every spatial activity × every tier grades through gr
     expect(widths.size).toBe(1);
     expect([...widths][0]).toBe(rods[0].shape.type === "rect" ? rods[0].shape.w : -1);
   });
+});
+
+describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
+  /** Build + play an item's scene at a tier to `value`, returning the derived Answer. */
+  function play(a: Activity, tier: SceneTier, value: number): Answer {
+    switch (a.type) {
+      case "ten_frame_build": {
+        const s = buildTenFrameScene(a, tier);
+        placeInCells(s, value);
+        return s.deriveAnswer(s);
+      }
+      case "make_ten": {
+        const s = buildMakeTenScene(a, tier);
+        placeInCells(s, value, a.addend);
+        return s.deriveAnswer(s);
+      }
+      case "number_line_jump": {
+        const s = buildNumberLineScene(a, tier);
+        moveEntityToSnap(s, "marker", `tick-${value}`);
+        return s.deriveAnswer(s);
+      }
+      case "base_ten_compose": {
+        const s = buildBaseTenScene(a, tier);
+        placeTensOnes(s, value);
+        return s.deriveAnswer(s);
+      }
+      case "balance_equation": {
+        const s = buildBalanceScene(a, tier);
+        placeOnPan(s, value);
+        return s.deriveAnswer(s);
+      }
+      default:
+        throw new Error(`not a spatial activity: ${a.type}`);
+    }
+  }
+
+  /** The key, and a neighbouring value the same board can hold. */
+  function keyAndMiss(a: Activity): [number, number] {
+    switch (a.type) {
+      case "ten_frame_build":
+        return [a.target, a.target - 1];
+      case "make_ten":
+        return [10 - a.addend, 9 - a.addend];
+      case "number_line_jump":
+        return [a.target, a.target === 0 ? 1 : a.target - 1];
+      case "base_ten_compose":
+        return [a.value, a.value % 10 === 9 ? a.value - 1 : a.value + 1];
+      case "balance_equation": {
+        const e = a[a.missing];
+        const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
+        return [key, key + 1];
+      }
+      default:
+        throw new Error(`not a spatial activity: ${a.type}`);
+    }
+  }
+
+  const spatial = CONTENT.filter(isSpatialActivity);
+  for (const tier of ["concrete", "pictorial"] as const) {
+    it(`@ ${tier}: the key grades correct and a neighbour does not, for all ${spatial.length} items`, () => {
+      for (const a of spatial) {
+        const [key, miss] = keyAndMiss(a);
+        expect(gradeAnswer(a, play(a, tier, key)).correct, `${a.id} key ${key}`).toBe(true);
+        expect(gradeAnswer(a, play(a, tier, miss)).correct, `${a.id} miss ${miss}`).toBe(false);
+      }
+    });
+  }
 });

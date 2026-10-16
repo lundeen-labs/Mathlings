@@ -31,13 +31,17 @@ export interface NumberLineProps extends RendererProps {
   testHarness?: boolean;
 }
 
-/** The tick the marker currently stands on (its snap, else its last resolved tick). */
+/**
+ * The tick the marker stands on: its snap when it is set down, else (mid-drag, when
+ * it has been lifted off its snap) the tick nearest to where it is, so the drawn
+ * hops follow the hand instead of vanishing while the marker is carried.
+ */
 export function markerTick(scene: Scene, start: number): number {
   const m = scene.entities.get("marker");
-  const occupied = m?.occupies != null ? /^tick-(\d+)$/.exec(m.occupies) : null;
+  if (m === undefined) return start;
+  const occupied = m.occupies !== null ? /^tick-(\d+)$/.exec(m.occupies) : null;
   if (occupied !== null) return Number(occupied[1]);
-  const d = m?.data?.tickValue;
-  return typeof d === "number" ? d : start;
+  return Math.max(0, Math.round((m.pos.x - tickX(0)) / (tickX(1) - tickX(0))));
 }
 
 /** One unit hop per number from `start` to `at`, as [from, to] tick pairs. */

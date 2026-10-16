@@ -14,6 +14,7 @@ import Companion from "../game/Companion";
 import { INITIAL_COMPANION, REACTION_MS, isTransient, reduceCompanion } from "../game/mood";
 import { praiseFor, storyFor } from "../game/story";
 import type { SceneEvent } from "../interaction/scene";
+import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 
 export interface ActivityPlayerProps {
   activity: Activity;
@@ -145,8 +146,13 @@ export function ActivityPlayer({
   const story = storyFor(activity, cpaLevel);
 
   // Graduated hint + misconception correction for the current rung (hinting only).
-  const hint = phase.name === "hinting" ? selectHint(activity, phase.step) : null;
-  const correction = phase.name === "hinting" ? correctionFor(phase.misconceptionTag) : undefined;
+  // On the abstract pad there is no board, so the rung is re-said about the sentence
+  // and the board-specific correction ("recount your hops") is held back; the
+  // grade and its misconception tag are unchanged, only the words on screen differ.
+  const onPad = cpaLevel === "abstract" && isSpatialActivity(activity);
+  const rung = phase.name === "hinting" ? selectHint(activity, phase.step) : null;
+  const hint = rung !== null && onPad ? abstractHint(activity, rung) : rung;
+  const correction = phase.name === "hinting" && !onPad ? correctionFor(phase.misconceptionTag) : undefined;
   const speak = audioEnabled ? speakText : undefined;
 
   return (
