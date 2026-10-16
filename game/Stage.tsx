@@ -432,6 +432,7 @@ export default function Stage({
   };
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: the stage is a pointer-driven drag surface, not a form; a <fieldset> would add form-control layout and legend semantics to an absolutely positioned board.
     <div
       ref={outerRef}
       data-testid="dom-mirror"
@@ -488,6 +489,7 @@ export default function Stage({
             snap.occupants.length > 0 ? `filled, ${snap.occupants.length} of ${snap.capacity}` : "empty";
           const { w, h } = snapBox(snap);
           return (
+            // biome-ignore lint/a11y/useSemanticElements: a slot is an absolutely positioned, pointer-transparent region over the board, not a form group.
             <div
               key={snap.id}
               data-testid={`snap-${snap.id}`}
@@ -514,6 +516,7 @@ export default function Stage({
         {fixed.map((e) => renderPiece(e, false))}
         {draggables.map((e) => renderPiece(e, !celebrating))}
 
+        {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the canvas only draws decorative particles; it has no tabindex and takes no focus, so hiding it from assistive tech is correct. */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"

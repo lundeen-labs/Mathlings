@@ -42,6 +42,7 @@ export function HintPanel({ hint, audioEnabled, onReplay, onSpeak }: HintPanelPr
   const isWorked = hint.step === "worked" && hint.workedExample !== undefined;
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content, and this live region holds block children.
     <div
       role="status"
       data-testid="hint-panel"
@@ -77,5 +78,3 @@ export function HintPanel({ hint, audioEnabled, onReplay, onSpeak }: HintPanelPr
     </div>
   );
 }
-
-export default HintPanel;

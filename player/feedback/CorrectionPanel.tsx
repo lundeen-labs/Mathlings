@@ -36,6 +36,7 @@ export function CorrectionPanel({
   }, [audioEnabled, onSpeak, correction.speech]);
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content, and this live region holds block children.
     <div
       role="status"
       data-feedback="correction"
@@ -60,5 +61,3 @@ export function CorrectionPanel({
     </div>
   );
 }
-
-export default CorrectionPanel;

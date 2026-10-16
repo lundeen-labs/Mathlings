@@ -40,11 +40,11 @@ function DotGroup({
   color: string;
 }) {
   return (
-    <div
+    <fieldset
       data-testid={`group-${side}`}
-      role="group"
       aria-label={`group ${label} has ${count}`}
       style={{
+        margin: 0,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -84,7 +84,7 @@ function DotGroup({
       <span style={{ fontSize: 28, fontWeight: 700, color: "var(--color-ink, #1f2937)" }}>
         {count}
       </span>
-    </div>
+    </fieldset>
   );
 }
 

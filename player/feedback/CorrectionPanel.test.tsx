@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import CorrectionPanel from "./CorrectionPanel";
+import { CorrectionPanel } from "./CorrectionPanel";
 import type { Correction } from "../../content/misconceptions";
 
 const correction: Correction = {

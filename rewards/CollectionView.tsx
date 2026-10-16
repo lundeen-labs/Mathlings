@@ -68,8 +68,8 @@ function MathlingCard({ mathling, isOwned }: { mathling: Mathling; isOwned: bool
         </>
       ) : (
         <>
-          <strong style={{ fontSize: 16, color: "#6b7280" }}>Locked</strong>
-          <span style={{ fontSize: 14, color: "#6b7280" }}>{mathling.concept}</span>
+          <strong style={{ fontSize: 16, color: "#4b5563" }}>Locked</strong>
+          <span style={{ fontSize: 14, color: "#4b5563" }}>{mathling.concept}</span>
         </>
       )}
     </li>

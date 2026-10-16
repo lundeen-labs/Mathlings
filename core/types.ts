@@ -58,12 +58,3 @@ export type HintHighlight =
   | { kind: "pulse-ticks"; from: number; to: number }
   | { kind: "pulse-snap"; snapId: string };
 
-/**
- * Per-hint text/audio overrides a renderer or content author can supply to
- * replace the default ladder copy for a specific item.
- */
-export interface HintOverride {
-  speech?: string;
-  caption?: string;
-  icon?: string;
-}

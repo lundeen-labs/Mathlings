@@ -240,10 +240,10 @@ export default function App() {
     if (!activity) {
       return (
         <main className="p-8 text-base">
-          <p role="status">
+          <output className="block">
             <span aria-hidden="true">🎉 </span>Nothing to practice here right now — come back
             later and there’ll be more to review!
-          </p>
+          </output>
           <button type="button" onClick={goHome}>
             Back to the map
           </button>
@@ -256,9 +256,9 @@ export default function App() {
           <span aria-hidden="true">← </span>Map
         </button>
         {celebration.length > 0 && (
-          <p role="status" data-testid="celebration" style={{ color: "var(--color-correct)" }}>
+          <output data-testid="celebration" style={{ display: "block", color: "var(--color-correct)" }}>
             <span aria-hidden="true">✨ </span>You earned {celebration.map((m) => m.name).join(", ")}!
-          </p>
+          </output>
         )}
         <ActivityPlayer
           key={activity.id}

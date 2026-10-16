@@ -108,14 +108,13 @@ export default function ParentalGate({ onPass, onCancel }: ParentalGateProps) {
         />
 
         {showError ? (
-          <p
+          <output
             data-testid="gate-error"
-            role="status"
             aria-live="polite"
-            style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "var(--color-retry, #E69F00)" }}
+            style={{ display: "block", margin: 0, fontSize: 16, fontWeight: 700, color: "var(--color-retry, #E69F00)" }}
           >
             Not quite — please try again.
-          </p>
+          </output>
         ) : null}
 
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
