@@ -15,11 +15,15 @@
  * Keyboard: Tab to a piece, Enter to pick up, an Arrow to aim, Enter to drop
  * (Enter without aiming = tap-to-place), Escape to put it down.
  *
- * Juice ("game feel") — all of it decorative, all of it off under reduced motion
- * or calm mode: pieces lift and cast a shadow while held, glide and squash when
- * they land, wobble home on a miss; the slot under a dragged piece glows; landing
- * throws a small particle puff; the celebration throws confetti and makes every
- * placed piece dance.
+ * Motion is physics ({@link usePhysics}, a fixed-step world): a dragged piece
+ * follows the finger through a spring and stretches with its speed; released, it
+ * falls into its slot with one bounce and settles exactly on it; a miss flies home
+ * to the tray on a spring arc; the frog hops lily pad by lily pad; the seesaw beam
+ * tilts from the stones' torque and wobbles level; ten ones gather into a ten; a tap
+ * wiggles. The scene (and so grading, every label and the live region) changes at
+ * once; only the drawing travels. Under reduced motion or calm mode every motion is
+ * already at its end. The slot under a dragged piece glows, a landing throws a small
+ * puff and the celebration throws confetti while the placed pieces jump in turn.
  *
  * Responsive: the scene is laid out in scene px and scaled to the card width (and
  * capped to the viewport height), so a 56px cell is a ~100px target on a tablet.
@@ -48,6 +52,7 @@ import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBa
 import { burst, createEmitter, drawParticles, stepEmitter, CELEBRATION, LAND_PUFF } from "./particles";
 import { skinFor } from "./story";
 import { PieceArt, SnapArt } from "./art";
+import { artTransform, pieceShadow, pieceTransform, usePhysics, type LeverView, type StageLever } from "./usePhysics";
 
 const MIN_HIT = 44;
 const PAD = 14;
@@ -70,8 +75,15 @@ export interface StageProps {
   calmMode?: boolean;
   /** Accessible name of the play area ("Ten-frame basket and berries"). */
   label: string;
-  /** SVG drawn in scene coordinates UNDER the slots and pieces (frames, beams, logs). */
-  decor?: ReactNode;
+  /**
+   * SVG drawn in scene coordinates UNDER the slots and pieces (frames, beams, logs). A
+   * function receives the seesaw's current pose (when the stage has a `lever`), so a beam
+   * and its pans are drawn where the physics has them; mark them `data-lever-part="beam" |
+   * "pan-left" | "pan-right"` and the frame loop moves them between renders.
+   */
+  decor?: ReactNode | ((lever: LeverView | null) => ReactNode);
+  /** A seesaw on the board: its beam tilts from the torque of the stones on its pans. */
+  lever?: StageLever;
   /** Extra scene-space area the decor needs, unioned into the fitted bounds. */
   decorBounds?: Bounds;
   /** Visible caption for a slot (e.g. a number-line tick's number, "Tens"). */
@@ -192,6 +204,7 @@ export default function Stage({
   tier = "concrete",
   hintHighlight,
   snapAliases,
+  lever,
 }: StageProps) {
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
@@ -255,7 +268,10 @@ export default function Stage({
     } catch {
       /* synthetic events in tests have no active pointer */
     }
-    setPressedId(entityAt(scene, s.pos)?.id ?? null);
+    const hit = entityAt(scene, s.pos)?.id ?? null;
+    setPressedId(hit);
+    physics.markPress();
+    if (hit !== null) physics.setHeld(hit, true);
     pointerHandlers.onPointerDown(s);
   };
   const onPointerMove = (ev: React.PointerEvent) => {
@@ -265,14 +281,17 @@ export default function Stage({
   const finish = (ev: React.PointerEvent, phase: "up" | "cancel") => {
     if (activePointer.current !== ev.pointerId) return;
     activePointer.current = null;
+    const was = pressedId;
     setPressedId(null);
+    if (was !== null) physics.setHeld(was, false);
     const s = toSample(ev, phase);
+    // A release with no pick-up since the press was a tap: the piece wiggles.
+    if (was !== null && !physics.pickedSincePress()) physics.wiggle(was);
     if (phase === "up") pointerHandlers.onPointerUp(s);
     else pointerHandlers.onPointerCancel(s);
   };
 
-  // ---- juice: landing squash, home wobble, particle puffs ----------------
-  const [landNonce, setLandNonce] = useState<Record<string, { n: number; kind: "land" | "home" }>>({});
+  // ---- particles: landing puffs and the celebration confetti ---------------
   const [autoMessage, setAutoMessage] = useState("");
   const emitter = useRef(createEmitter(7));
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -304,29 +323,37 @@ export default function Stage({
     [],
   );
 
+  // ---- physics: how the pieces are drawn moving ----------------------------
+  const physics = usePhysics({
+    scene,
+    bounds,
+    motion,
+    lever,
+    origin: { x: bounds.x, y: bounds.y },
+    root: outerRef,
+    onLand: (x, y) => {
+      burst(emitter.current, x, y, LAND_PUFF);
+      runParticles();
+    },
+  });
+  physics.sync();
+
   useEffect(
     () =>
       onSceneEvent(scene, (ev) => {
         if (ev.type !== "drop") return;
         const entity = scene.entities.get(ev.entityId);
-        setLandNonce((m) => ({
-          ...m,
-          [ev.entityId]: { n: (m[ev.entityId]?.n ?? 0) + 1, kind: ev.snapId !== null ? "land" : "home" },
-        }));
         if (ev.snapId !== null) {
           const snap = scene.snaps.find((s) => s.id === ev.snapId);
           setAutoMessage(`${entity?.a11yLabel ?? "piece"} placed in ${snap?.a11yLabel ?? "a slot"}`);
-          if (motion && entity) {
-            burst(emitter.current, entity.pos.x, entity.pos.y, LAND_PUFF);
-            runParticles();
-          }
         } else {
           setAutoMessage(`${entity?.a11yLabel ?? "piece"} back in the tray`);
         }
       }),
-    [scene, motion, runParticles],
+    [scene],
   );
 
+  const celebrate = physics.celebrate;
   useEffect(() => {
     if (!celebrating || !motion) return;
     const cx = bounds.x + bounds.w / 2;
@@ -334,7 +361,9 @@ export default function Stage({
     burst(emitter.current, cx - bounds.w * 0.3, y, CELEBRATION);
     burst(emitter.current, cx + bounds.w * 0.3, y, CELEBRATION);
     runParticles();
-  }, [celebrating, motion, bounds, runParticles]);
+    // every placed piece jumps, one after another
+    celebrate([...scene.entities.values()].filter((e) => e.occupies !== null).map((e) => e.id));
+  }, [celebrating, motion, bounds, runParticles, celebrate, scene]);
 
   // ---- keyboard pick-up / aim / drop -------------------------------------
   const [heldId, setHeldId] = useState<string | null>(null);
@@ -344,6 +373,18 @@ export default function Stage({
       setHeldId(null);
       setAimSnap(null);
     }
+  });
+  // A piece picked up from the keyboard lifts off the board (and wiggles) until it is put down.
+  const liftedByKey = useRef<string | null>(null);
+  useEffect(() => {
+    const prev = liftedByKey.current;
+    if (prev === heldId) return;
+    if (prev !== null) physics.setHeld(prev, false);
+    if (heldId !== null) {
+      physics.setHeld(heldId, true);
+      physics.wiggle(heldId, 3);
+    }
+    liftedByKey.current = heldId;
   });
 
   function onKeyDown(entity: Entity, ev: React.KeyboardEvent) {
@@ -401,41 +442,30 @@ export default function Stage({
   const dragCandidate =
     pressed && pressed.occupies === null && pressed.draggable ? resolveSnap(scene, pressed).snapId : null;
   const hot = new Set([dragCandidate, aimSnap].filter((x): x is string => x !== null));
+  // A snap drawn as another snap (the break-a-ten target over the Ones zone) glows that snap.
+  for (const id of [...hot]) {
+    const alias = scene.snaps.find((s) => s.id === id)?.drawnAs;
+    if (alias !== undefined) hot.add(alias);
+  }
 
   const draggables = [...scene.entities.values()]
     .filter((e) => e.draggable)
     .sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
   const fixed = [...scene.entities.values()].filter((e) => !e.draggable);
-  const placedOrder = new Map(
-    [...scene.entities.values()].filter((e) => e.occupies !== null).map((e, i) => [e.id, i]),
-  );
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   const message = liveMessage ?? autoMessage;
   const ringIds = new Set(highlightedSnapIds(hintHighlight, scene.snaps, snapAliases));
 
+  const origin = { x: bounds.x, y: bounds.y };
   const renderPiece = (entity: Entity, interactive: boolean) => {
     const { w, h } = extent(entity);
-    const boxW = Math.max(w, MIN_HIT);
-    const boxH = Math.max(h, MIN_HIT);
+    const box = { w: Math.max(w, MIN_HIT), h: Math.max(h, MIN_HIT) };
     const lifted = pressedId === entity.id || heldId === entity.id;
-    const dragging = pressedId === entity.id && entity.occupies === null;
-    const nonce = landNonce[entity.id];
-    const order = placedOrder.get(entity.id);
-    const dance = celebrating && order !== undefined;
     const skin = skinFor(activity, entity.kind, tier);
     const caption = pieceCaption?.(entity);
-    const left = entity.pos.x - bounds.x - boxW / 2;
-    const top = entity.pos.y - bounds.y - boxH / 2;
+    const pose = physics.pose(entity.id);
     const art = (
-      <span
-        key={nonce ? `${nonce.kind}-${nonce.n}` : "rest"}
-        className={`piece-art ${nonce && motion ? `piece-${nonce.kind}` : ""} ${dance && motion ? "piece-dance" : ""}`}
-        style={{
-          width: w,
-          height: h,
-          animationDelay: dance ? `${(order ?? 0) * 70}ms` : undefined,
-        }}
-      >
+      <span data-piece-art="" className="piece-art" style={{ width: w, height: h, transform: pose ? artTransform(pose) : "none" }}>
         <PieceArt skin={skin} w={w} h={h} locked={Boolean(entity.data?.locked)} caption={caption} />
       </span>
     );
@@ -443,12 +473,14 @@ export default function Stage({
       position: "absolute",
       left: 0,
       top: 0,
-      width: boxW,
-      height: boxH,
-      transform: `translate(${left}px, ${top}px) scale(${lifted ? 1.14 : 1})`,
-      transition: dragging || !motion ? "none" : "transform 240ms cubic-bezier(.34,1.56,.64,1)",
-      zIndex: lifted ? 30 : entity.occupies !== null ? 10 : 20,
-      filter: lifted ? "drop-shadow(0 10px 8px rgba(0,0,0,.28))" : "drop-shadow(0 2px 2px rgba(0,0,0,.18))",
+      width: box.w,
+      height: box.h,
+      transform: pose
+        ? pieceTransform(pose, box, origin)
+        : `translate(${entity.pos.x - origin.x - box.w / 2}px, ${entity.pos.y - origin.y - box.h / 2}px) scale(1)`,
+      opacity: pose?.hidden ? 0 : undefined,
+      zIndex: lifted || (pose?.lift ?? 0) > 0 ? 30 : entity.occupies !== null ? 10 : 20,
+      filter: pose ? pieceShadow(pose) : "drop-shadow(0 2px 2px rgba(0,0,0,.18))",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -460,9 +492,12 @@ export default function Stage({
       touchAction: "none",
       outlineOffset: 3,
     };
+    const register = (el: HTMLElement | null) => {
+      physics.register(entity.id, el, el?.querySelector<HTMLElement>("[data-piece-art]") ?? null, box);
+    };
     if (!interactive) {
       return (
-        <span key={entity.id} aria-hidden="true" data-testid="fixed-piece" style={style}>
+        <span key={entity.id} ref={register} aria-hidden="true" data-testid="fixed-piece" style={style}>
           {art}
         </span>
       );
@@ -471,6 +506,7 @@ export default function Stage({
     return (
       <button
         key={entity.id}
+        ref={register}
         type="button"
         data-testid="entity-node"
         data-entity-id={entity.id}
@@ -495,6 +531,52 @@ export default function Stage({
       </button>
     );
   };
+
+  /** A piece that has left the scene but is still drawn on its way out (ones gathering into a ten). */
+  const renderGhost = (g: (typeof physics.ghosts)[number]) => {
+    const w = g.shape.type === "circle" ? g.shape.r * 2 : g.shape.w;
+    const h = g.shape.type === "circle" ? g.shape.r * 2 : g.shape.h;
+    const box = { w: Math.max(w, MIN_HIT), h: Math.max(h, MIN_HIT) };
+    const pose = physics.pose(g.id);
+    if (pose === null) return null;
+    return (
+      <span
+        key={`ghost-${g.id}`}
+        ref={(el) => physics.register(g.id, el, el?.querySelector<HTMLElement>("[data-piece-art]") ?? null, box)}
+        aria-hidden="true"
+        data-testid="ghost-piece"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: box.w,
+          height: box.h,
+          transform: pieceTransform(pose, box, origin),
+          filter: pieceShadow(pose),
+          zIndex: 25,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+        }}
+      >
+        <span data-piece-art="" className="piece-art" style={{ width: w, height: h, transform: artTransform(pose) }}>
+          <PieceArt skin={skinFor(activity, g.kind, tier)} w={w} h={h} locked={g.locked} />
+        </span>
+      </span>
+    );
+  };
+
+  // A lever pan's slot art (and its hint ring) hangs from the beam with the pan.
+  const panPart = (snapId: string): "pan-left" | "pan-right" | null =>
+    lever === undefined ? null : lever.left.snapId === snapId ? "pan-left" : lever.right.snapId === snapId ? "pan-right" : null;
+  const panTransform = (part: "pan-left" | "pan-right" | null): string | undefined => {
+    const view = physics.lever;
+    if (part === null || view === null) return undefined;
+    const o = part === "pan-left" ? view.left : view.right;
+    return `translate(${o.x.toFixed(3)} ${o.y.toFixed(3)})`;
+  };
+  const decorNode = typeof decor === "function" ? decor(physics.lever) : decor;
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: the stage is a pointer-driven drag surface, not a form; a <fieldset> would add form-control layout and legend semantics to an absolutely positioned board.
@@ -537,17 +619,28 @@ export default function Stage({
           viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`}
           style={{ position: "absolute", inset: 0, overflow: "visible" }}
         >
-          {decor}
-          {scene.snaps.map((snap) => (
-            <SnapArt
-              key={snap.id}
-              snap={snap}
-              box={snapBox(snap)}
-              hot={hot.has(snap.id)}
-              caption={snapCaption?.(snap)}
-              pictorial={tier === "pictorial"}
-            />
-          ))}
+          {decorNode}
+          {scene.snaps.map((snap) => {
+            if (snap.drawnAs !== undefined) return null;
+            const part = panPart(snap.id);
+            const art = (
+              <SnapArt
+                key={snap.id}
+                snap={snap}
+                box={snapBox(snap)}
+                hot={hot.has(snap.id)}
+                caption={snapCaption?.(snap)}
+                pictorial={tier === "pictorial"}
+              />
+            );
+            return part === null ? (
+              art
+            ) : (
+              <g key={snap.id} data-lever-part={part} transform={panTransform(part)}>
+                {art}
+              </g>
+            );
+          })}
           {scene.snaps
             .filter((snap) => ringIds.has(snap.id))
             .map((snap) => {
@@ -565,6 +658,8 @@ export default function Stage({
                   data-testid="hint-ring"
                   data-snap-id={snap.id}
                   data-pulse={motion ? "true" : "false"}
+                  data-lever-part={panPart(snap.id) ?? undefined}
+                  transform={panTransform(panPart(snap.id))}
                   className={motion ? "hint-ring-pulse" : undefined}
                 >
                   <rect x={x} y={y} width={rw} height={rh} rx={14} fill="none" stroke="#E69F00" strokeWidth={6} />
@@ -616,6 +711,7 @@ export default function Stage({
 
         {fixed.map((e) => renderPiece(e, false))}
         {draggables.map((e) => renderPiece(e, !celebrating))}
+        {physics.ghosts.map(renderGhost)}
 
         {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the canvas only draws decorative particles; it has no tabindex and takes no focus, so hiding it from assistive tech is correct. */}
         <canvas

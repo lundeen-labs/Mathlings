@@ -1,8 +1,9 @@
 /**
  * Base-ten blocks — build a number from towers of ten and single blocks. Drop
  * towers in the Tens zone and blocks in the Ones zone; ten blocks in the Ones zone
- * snap together into one tower that moves to the Tens zone (the regroup IS the
- * concept). Plays on the shared {@link Stage}.
+ * gather into one tower that springs over to the Tens zone (the regroup IS the
+ * concept). A tower dropped on the empty Ones zone breaks back into ten blocks.
+ * Plays on the shared {@link Stage}.
  *
  * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
  *   concrete  — towers of ten and single blocks;
@@ -15,10 +16,18 @@
  * zones, so `place-value-mat` is aliased to the tens and ones zones for the ring.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import { buildBaseTenScene, regroupOnesZone, TENS_ZONE, ONES_ZONE } from "../scenes/baseTenScene";
+import { onSceneEvent as subscribeToScene } from "../interaction/scene";
+import {
+  buildBaseTenScene,
+  regroupOnesZone,
+  settleBreakZone,
+  unitHomesBounds,
+  TENS_ZONE,
+  ONES_ZONE,
+} from "../scenes/baseTenScene";
 import type { SceneTier } from "../scenes/tier";
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
@@ -58,12 +67,27 @@ function BaseTenBoard({
   });
   const { scene, version } = interaction;
 
-  // Regroup ten ones into a ten as soon as the Ones zone fills (mutates the scene
-  // outside the hook's notify, so force one re-render when it happens).
+  // Regroup ten ones into a ten as soon as a dropped one fills the Ones zone, and break
+  // a ten dropped on the Ones zone into ones. Both mutate the scene outside the hook's
+  // notify, so force one re-render when either happens. The regroup waits for a one to
+  // be DROPPED into the full zone, so a ten just broken into ones stays broken.
+  const oneDropped = useRef(false);
+  useEffect(
+    () =>
+      subscribeToScene(scene, (ev) => {
+        if (ev.type === "drop" && ev.snapId === ONES_ZONE && scene.entities.get(ev.entityId)?.kind === "unit") {
+          oneDropped.current = true;
+        }
+      }),
+    [scene],
+  );
   const [, setRegroupTick] = useState(0);
   useEffect(() => {
-    if (regroupOnesZone(scene)) setRegroupTick((t) => t + 1);
-  }, [scene, version]);
+    const broke = settleBreakZone(scene, tier) !== null;
+    const regrouped = oneDropped.current && regroupOnesZone(scene);
+    oneDropped.current = false;
+    if (broke || regrouped) setRegroupTick((t) => t + 1);
+  }, [scene, version, tier]);
 
   return (
     <>
@@ -82,6 +106,7 @@ function BaseTenBoard({
             : "Tens zone and ones zone, with towers of ten and single blocks to build with"
         }
         snapCaption={(snap) => (snap.id === TENS_ZONE ? "Tens" : snap.id === ONES_ZONE ? "Ones" : undefined)}
+        decorBounds={unitHomesBounds()}
       />
       <DoneButton testId="baseten-done" onClick={interaction.commit} disabled={celebrating} />
     </>

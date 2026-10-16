@@ -91,7 +91,8 @@ describe("SandboxView — free play", () => {
     await user.click(screen.getByTestId("sandbox-pick-balance"));
     await place(user, "stone-right-0");
     expect(screen.getByTestId("sandbox-caption")).toHaveTextContent("left 0, right 1: the right side is heavier");
-    expect(screen.getByTestId("sandbox-beam").getAttribute("data-angle")).toBe("7");
+    // one stone more on the right: the lever settles 5 degrees clockwise (right end down)
+    expect(screen.getByTestId("sandbox-beam").getAttribute("data-angle")).toBe("5");
     await place(user, "stone-left-0");
     expect(screen.getByTestId("sandbox-caption")).toHaveTextContent("left 1, right 1: balanced");
     expect(screen.getByTestId("sandbox-beam").getAttribute("data-angle")).toBe("0");

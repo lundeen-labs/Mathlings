@@ -210,26 +210,9 @@
  * top of this file (OS query + html[data-reduce-motion]); calm mode drops the
  * celebratory ones too. The faces/poses still change, so meaning survives.
  * ------------------------------------------------------------------ */
+/* A piece's art squashes, stretches and wiggles about its base: game/usePhysics.ts
+   writes its transform from the physics world (never under reduced motion or calm mode). */
 .piece-art { display: block; transform-origin: 50% 85%; }
-@keyframes piece-land {
-  0% { transform: scale(1.25, 0.72); }
-  45% { transform: scale(0.9, 1.12); }
-  75% { transform: scale(1.04, 0.97); }
-  100% { transform: scale(1, 1); }
-}
-@keyframes piece-home {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-9deg); }
-  60% { transform: rotate(7deg); }
-}
-@keyframes piece-dance {
-  0%, 100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-14px) scale(1.08, 0.94); }
-  55% { transform: translateY(0) scale(1.1, 0.88); }
-}
-.piece-land { animation: piece-land 380ms ease-out; }
-.piece-home { animation: piece-home 360ms ease-in-out; }
-.piece-dance { animation: piece-dance 620ms ease-in-out 2; }
 
 @keyframes slot-hot { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 .slot-hot { animation: slot-hot 700ms ease-in-out infinite; }
@@ -287,9 +270,6 @@
 html[data-calm="true"] .pip,
 html[data-calm="true"] .pip-lids,
 html[data-calm="true"] .praise-pop,
-html[data-calm="true"] .piece-land,
-html[data-calm="true"] .piece-home,
-html[data-calm="true"] .piece-dance,
 html[data-calm="true"] .pip-cheer,
 html[data-calm="true"] .board-nudge,
 html[data-calm="true"] .slot-hot,

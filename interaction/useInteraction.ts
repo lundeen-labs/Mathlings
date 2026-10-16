@@ -1,10 +1,11 @@
 /**
  * Binds a {@link Scene} to its backends (the accessible DOM mirror + the Pixi
- * canvas), to the pointer input pipeline (pointer store → gesture arena → scene
- * behaviors), and to a single requestAnimationFrame loop that advances any active
- * {@link Animation}s. Returns the props each backend needs plus a `commit()` that
- * derives the {@link Answer} and a `pointerHandlers` bag B4 spreads onto the
- * interactive canvas root.
+ * canvas) and to the pointer input pipeline (pointer store → gesture arena → scene
+ * behaviors). Returns the props each backend needs plus a `commit()` that derives the
+ * {@link Answer} and a `pointerHandlers` bag the stage spreads onto its root. How a
+ * piece is drawn moving is not this hook's job: the stage's physics world
+ * (`game/usePhysics.ts`) reads the scene and its events and runs its own frame loop,
+ * only while something moves.
  *
  * Subscription design (correct under React 18/19 concurrent + StrictMode):
  *  - The scene is created EXACTLY ONCE via a lazy `useRef` init. We never rebuild
@@ -14,15 +15,8 @@
  *    that increments on every `bump`, so React's snapshot equality is reliable).
  *  - All mutations funnel through `apply(fn)`: run the behavior (which bumps the
  *    scene's version), then notify the listeners so `useSyncExternalStore` re-reads.
- *    Pointer handlers and the rAF loop call `apply` too, so a tween step or a snap
- *    triggers a React re-render exactly once per frame/event.
- *
- * rAF-loop choice: a single always-on rAF that early-returns when the active-animation
- * list is empty. This keeps the loop trivially correct (no start/stop races when an
- * animation is queued mid-frame) at the cost of one cheap idle callback per frame.
- * It is cancelled on unmount. Under reducedMotion, animations from {@link tween} are
- * done after a single step, so the loop drains immediately and idles. (B4 enqueues
- * snap/hop/burst animations through {@link enqueue}; B3 ships the loop wiring.)
+ *    Pointer handlers call `apply` too, so a snap triggers a React re-render exactly
+ *    once per event.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
@@ -31,7 +25,6 @@ import { beginDrag, dragTo, endDrag, entityAt, moveEntityToSnap, onSceneEvent, t
 import type { Answer } from "../player/kernel";
 import { createPointerStore, reducePointer, type PointerSample } from "./pointer";
 import { createArena, type Arena, type GestureThresholds, type HitResult } from "./arena";
-import type { Animation } from "./tween";
 import type { DomBackendProps, PixiBackendProps, PointerHandlers } from "./backends/backend";
 
 export interface UseInteractionOpts {
@@ -54,14 +47,6 @@ export interface UseInteractionResult {
   /** Derive the answer from the scene and hand it up. */
   commit: () => void;
   pointerHandlers: PointerHandlers;
-  /**
-   * Enqueue a tween {@link Animation} (snapTo / hop / successBurst) into the
-   * single rAF loop. The loop advances every queued animation by `step(dt)` per
-   * frame and drops the ones that report `done`; under reducedMotion an animation
-   * drains in one frame. Callers (renderers, the session loop) push juice here
-   * without owning a loop of their own.
-   */
-  enqueueAnimation: (a: Animation) => void;
   /** Tap-to-place an entity (free → first open snap; placed → back to its origin). */
   tap: (entityId: string) => void;
 }
@@ -113,39 +98,6 @@ export function useInteraction(
 
   // The entity currently under an active pointer-drag (arena resolved "drag").
   const dragId = useRef<string | null>(null);
-
-  // Active animations the rAF loop advances. B4 enqueues; the loop drains.
-  const animations = useRef<Animation[]>([]);
-
-  /**
-   * Push a tween into the rAF list. A no-op for an already-`done` animation
-   * (e.g. a calm-mode successBurst): nothing to advance and nothing to notify.
-   * For a live animation we notify immediately so a first paint reflects the
-   * animation's initial step on the very next frame.
-   */
-  const enqueueAnimation = useCallback((a: Animation) => {
-    if (a.done) return;
-    animations.current = [...animations.current, a];
-  }, []);
-
-  // Single always-on rAF loop; early-returns when idle; cancels on unmount.
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = now - last;
-      last = now;
-      const active = animations.current;
-      if (active.length > 0) {
-        for (const a of active) a.step(dt);
-        animations.current = active.filter((a) => !a.done);
-        notify();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [notify]);
 
   const hitAt = useCallback(
     (s: PointerSample): HitResult => {
@@ -266,5 +218,5 @@ export function useInteraction(
     [scene, version, pointerHandlers, opts.reducedMotion, opts.calmMode],
   );
 
-  return { scene, version, domProps, pixiProps, commit, pointerHandlers, enqueueAnimation, tap };
+  return { scene, version, domProps, pixiProps, commit, pointerHandlers, tap };
 }
