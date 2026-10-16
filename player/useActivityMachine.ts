@@ -73,8 +73,8 @@ export function useActivityMachine(args: {
     const beatMs = Math.max(baseMs, beatHoldRef.current?.(phase.firstTry) ?? 0);
     const id = setTimeout(() => dispatch({ type: "BEAT_DONE" }), beatMs);
     return () => clearTimeout(id);
-    // `phase.firstTry` is fixed for the lifetime of a `celebrating` phase.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // `phase.firstTry` is fixed for the lifetime of a `celebrating` phase, so the
+    // effect needs no dependency on it.
   }, [phase.name, reducedMotion, calmMode]);
 
   // The ONE place onComplete is called: on entering `advancing`. Keyed on the

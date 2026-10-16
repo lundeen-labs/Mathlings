@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { AUDIO_FEATURE_ENABLED } from "./core/constants";
+import { narrationWorkbox } from "./scripts/narration/workbox";
 
 export default defineConfig({
   plugins: [
@@ -9,14 +11,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      workbox: {
-        // The default globs (app shell) plus the Kokoro narration sprite and its
-        // manifest, so narration plays offline. Both encodings are listed because
-        // the browser, not the service worker, picks which one it can decode; the
-        // WebM is ~38 MiB and the MP3 ~55 MiB, over workbox's 2 MiB default cap.
-        globPatterns: ["**/*.{js,css,html}", "audio/narration.{json,webm,mp3}"],
-        maximumFileSizeToCacheInBytes: 64 * 1024 * 1024,
-      },
+      // Narration sprite caching follows the audio kill switch (see the module).
+      workbox: narrationWorkbox(AUDIO_FEATURE_ENABLED),
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "a11y/fonts/atkinson-regular.woff2"],
       manifest: {
         name: "Mathlings",
