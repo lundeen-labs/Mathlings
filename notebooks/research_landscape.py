@@ -322,17 +322,18 @@ def _(diagram_pick, mo):
 def _(alt, mo, roadmap):
     _shape = alt.Scale(domain=["done", "blocked", "needs-decision"], range=["circle", "cross", "triangle-up"])
     _color = alt.Scale(domain=["done", "blocked", "needs-decision"], range=["#E69F00", "#0072B2", "#CC79A7"])
+    _frame = roadmap.assign(step_number=roadmap.groupby("package", sort=False).cumcount() + 1)
     _chart = (
-        alt.Chart(roadmap)
+        alt.Chart(_frame)
         .mark_point(size=220, filled=True)
         .encode(
-            y=alt.Y("package:N", title="Work package"),
-            x=alt.X("step:N", title="Step", sort=None),
+            y=alt.Y("package:N", title="Work package", sort=None),
+            x=alt.X("step_number:O", title="Step number within the package (hover for its name)"),
             color=alt.Color("status:N", scale=_color, title="Status"),
             shape=alt.Shape("status:N", scale=_shape, title="Status"),
             tooltip=["package", "step", "status", "gate", "evidence"],
         )
-        .properties(width=760, height=220, title="Every step of every package: orange circle = done and its gate is green")
+        .properties(width=520, height=320, title="Every step of every package: orange circle = done and its gate is green")
     )
     _done = int((roadmap["status"] == "done").sum())
     mo.vstack([
