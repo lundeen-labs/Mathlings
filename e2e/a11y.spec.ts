@@ -1,6 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { openWorldMap, passGate, startNumberMeadow } from "./helpers";
+import {
+  askedCount,
+  completeActivityByKeyboard,
+  openWorldMap,
+  passGate,
+  placeByKeyboard,
+  pressDoneByKeyboard,
+  startNumberMeadow,
+} from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -51,6 +59,22 @@ test.describe("accessibility: axe, WCAG 2.1 A and AA", () => {
     await passGate(page);
     await page.getByTestId("parent-open-settings").click();
     await expect(page.getByTestId("settings")).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  // The two states a child spends the most time reading after the board itself.
+  test("the celebration beat", async ({ page }) => {
+    await startNumberMeadow(page);
+    await completeActivityByKeyboard(page);
+    await expectNoViolations(page);
+  });
+
+  test("the hint panel after a wrong answer", async ({ page }) => {
+    await startNumberMeadow(page);
+    const asked = await askedCount(page);
+    await placeByKeyboard(page, asked < 10 ? asked + 1 : asked - 1);
+    await pressDoneByKeyboard(page);
+    await expect(page.getByTestId("hint-panel")).toBeVisible();
     await expectNoViolations(page);
   });
 });

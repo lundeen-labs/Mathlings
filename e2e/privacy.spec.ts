@@ -45,6 +45,15 @@ test.describe("privacy: nothing leaves the device", () => {
     await page.waitForLoadState("networkidle");
 
     expect(requested.length, "the play-through made requests").toBeGreaterThan(0);
+    // The service worker really ran, so the claim "its requests were counted too" is tested, not assumed.
+    expect(
+      requested.some((url) => new URL(url).pathname === "/sw.js"),
+      "the service worker script was requested",
+    ).toBe(true);
+    expect(
+      await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
+      "service worker registrations",
+    ).toBeGreaterThan(0);
     const foreign = requested.filter((url) => {
       // data: and blob: URLs never leave the browser; everything else must be this origin.
       if (url.startsWith("data:") || url.startsWith("blob:")) return false;
