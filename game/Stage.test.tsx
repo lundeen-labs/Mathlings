@@ -3,11 +3,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TenFrame from "../manipulatives/TenFrame";
 import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
+import MakeTen from "../manipulatives/MakeTen";
+import NumberLine, { hopArcs } from "../manipulatives/NumberLine";
+import BalanceScale from "../manipulatives/BalanceScale";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 import type { SceneEvent } from "../interaction/scene";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
-import { sceneBounds } from "./Stage";
+import { highlightedSnapIds, sceneBounds } from "./Stage";
 
 const tf: Activity = {
   id: "tf",
@@ -119,5 +122,186 @@ describe("Stage — the unified play surface", () => {
     const transforms = new Set(units.map((u) => u.style.transform));
     expect(transforms.size).toBe(3);
     expect(screen.getByTestId("snap-ones-zone")).toHaveAttribute("aria-label", "ones zone: filled, 3 of 10");
+  });
+});
+
+const nl: Activity = {
+  id: "nl",
+  type: "number_line_jump",
+  start: 3,
+  target: 7,
+  step: 4,
+  skills: ["number_sense.count"],
+  cpa: "pictorial",
+  promptAudio: "a",
+};
+const mt: Activity = { ...tf, id: "mt", type: "make_ten", addend: 6 } as Activity;
+const bt: Activity = { ...tf, id: "bt", type: "base_ten_compose", value: 34 } as Activity;
+const bal: Activity = {
+  ...tf,
+  id: "bal",
+  type: "balance_equation",
+  left: { left: 3, op: "+", right: 4 },
+  right: 7,
+  missing: "right",
+} as Activity;
+
+function ringIds(): string[] {
+  return screen.queryAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id") ?? "");
+}
+
+describe("Stage — hint highlight overlay", () => {
+  it("highlightedSnapIds maps each directive to this scene's snaps and drops ids it does not have", () => {
+    const s = buildTenFrameScene(tf, "concrete");
+    expect(highlightedSnapIds({ kind: "pulse-cells", cells: [0, 2, 42] }, s.snaps)).toEqual(["cell-0", "cell-2"]);
+    expect(highlightedSnapIds({ kind: "pulse-snap", snapId: "cell-4" }, s.snaps)).toEqual(["cell-4"]);
+    expect(highlightedSnapIds({ kind: "pulse-snap", snapId: "mat" }, s.snaps, { mat: ["cell-1", "cell-3"] })).toEqual([
+      "cell-1",
+      "cell-3",
+    ]);
+    expect(highlightedSnapIds({ kind: "pulse-ticks", from: 0, to: 3 }, s.snaps)).toEqual([]);
+    expect(highlightedSnapIds(undefined, s.snaps)).toEqual([]);
+  });
+
+  it("pulse-cells rings exactly those ten-frame cells, inside the aria-hidden drawing layer", () => {
+    render(
+      <TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} hintHighlight={{ kind: "pulse-cells", cells: [0, 1, 2] }} />,
+    );
+    expect(ringIds()).toEqual(["cell-0", "cell-1", "cell-2"]);
+    for (const ring of screen.getAllByTestId("hint-ring")) {
+      expect(ring.closest("svg")).toHaveAttribute("aria-hidden", "true");
+      // thick orange ring + dashed ink ring: the pattern carries it, not the colour alone
+      const [outer, inner] = ring.querySelectorAll("rect");
+      expect(outer).toHaveAttribute("stroke", "#E69F00");
+      expect(outer).toHaveAttribute("stroke-width", "6");
+      expect(inner).toHaveAttribute("stroke-dasharray", "7 5");
+    }
+  });
+
+  it("pulse-cells on make-ten rings the empty cells the hint names", () => {
+    render(
+      <MakeTen activity={mt} reducedMotion onAnswer={vi.fn()} hintHighlight={{ kind: "pulse-cells", cells: [6, 7, 8, 9] }} />,
+    );
+    expect(ringIds()).toEqual(["cell-6", "cell-7", "cell-8", "cell-9"]);
+  });
+
+  it("pulse-ticks rings every number-line tick from..to, at both scene tiers", () => {
+    for (const tier of ["concrete", "pictorial"] as const) {
+      const { unmount } = render(
+        <NumberLine
+          activity={nl}
+          reducedMotion
+          onAnswer={vi.fn()}
+          cpaLevel={tier}
+          hintHighlight={{ kind: "pulse-ticks", from: 3, to: 7 }}
+        />,
+      );
+      expect(ringIds()).toEqual(["tick-3", "tick-4", "tick-5", "tick-6", "tick-7"]);
+      unmount();
+    }
+  });
+
+  it("pulse-snap place-value-mat rings both base-ten zones", () => {
+    render(
+      <BaseTenBlocks
+        activity={bt}
+        reducedMotion
+        onAnswer={vi.fn()}
+        hintHighlight={{ kind: "pulse-snap", snapId: "place-value-mat" }}
+      />,
+    );
+    expect(ringIds()).toEqual(["tens-zone", "ones-zone"]);
+  });
+
+  it("pulse-snap balance-<missing> rings the missing pan; the other side's name rings nothing", () => {
+    const { unmount } = render(
+      <BalanceScale activity={bal} reducedMotion onAnswer={vi.fn()} hintHighlight={{ kind: "pulse-snap", snapId: "balance-right" }} />,
+    );
+    expect(ringIds()).toEqual(["missing-pan"]);
+    unmount();
+    render(
+      <BalanceScale activity={bal} reducedMotion onAnswer={vi.fn()} hintHighlight={{ kind: "pulse-snap", snapId: "balance-left" }} />,
+    );
+    expect(ringIds()).toEqual([]);
+  });
+
+  it("pulses only when motion is allowed: static under reduced motion and under calm mode", () => {
+    const hl = { kind: "pulse-cells" as const, cells: [0] };
+    const { rerender } = render(<TenFrame activity={tf} reducedMotion={false} onAnswer={vi.fn()} hintHighlight={hl} />);
+    let ring = screen.getByTestId("hint-ring");
+    expect(ring).toHaveAttribute("data-pulse", "true");
+    expect(ring).toHaveClass("hint-ring-pulse");
+
+    rerender(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} hintHighlight={hl} />);
+    ring = screen.getByTestId("hint-ring");
+    expect(ring).toHaveAttribute("data-pulse", "false");
+    expect(ring).not.toHaveClass("hint-ring-pulse");
+
+    rerender(<TenFrame activity={tf} reducedMotion={false} calmMode onAnswer={vi.fn()} hintHighlight={hl} />);
+    expect(screen.getByTestId("hint-ring")).toHaveAttribute("data-pulse", "false");
+
+    rerender(<TenFrame activity={tf} reducedMotion={false} onAnswer={vi.fn()} />);
+    expect(screen.queryByTestId("hint-ring")).not.toBeInTheDocument();
+  });
+});
+
+describe("Stage — pictorial tier", () => {
+  it("the same pieces stay real buttons with the same labels; only the drawing changes to plain marks", () => {
+    const { unmount } = render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} cpaLevel="concrete" />);
+    const concreteLabels = screen.getAllByTestId("entity-node").map((n) => n.getAttribute("aria-label"));
+    expect(screen.getAllByTestId("entity-node")[0].querySelectorAll("path").length).toBeGreaterThan(0);
+    unmount();
+
+    render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} cpaLevel="pictorial" />);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "pictorial");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("data-tier", "pictorial");
+    const nodes = screen.getAllByTestId("entity-node");
+    expect(nodes.map((n) => n.getAttribute("aria-label"))).toEqual(concreteLabels);
+    for (const n of nodes) expect(n.tagName).toBe("BUTTON");
+    // a dot is one plain circle: no leaf or crown path, no highlight ellipse
+    expect(nodes[0].querySelectorAll("path")).toHaveLength(0);
+    expect(nodes[0].querySelectorAll("ellipse")).toHaveLength(0);
+    expect(nodes[0].querySelectorAll("circle")).toHaveLength(1);
+  });
+
+  it("pictorial ten-frame plays exactly like concrete: keyboard place three dots, Done commits count 3", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<TenFrame activity={tf} reducedMotion onAnswer={onAnswer} cpaLevel="pictorial" />);
+    for (let i = 0; i < 3; i++) {
+      counter(i).focus();
+      await user.keyboard("{Enter}{Enter}");
+    }
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswer).toHaveBeenLastCalledWith({ kind: "count", value: 3 });
+  });
+
+  it("pictorial number line draws one hop arc per number from the start to the marker", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<NumberLine activity={nl} reducedMotion onAnswer={onAnswer} cpaLevel="pictorial" />);
+    expect(screen.queryAllByTestId("hop-arc")).toHaveLength(0);
+    const marker = screen.getAllByTestId("entity-node")[0];
+    marker.focus();
+    await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
+    expect(screen.getAllByTestId("hop-arc")).toHaveLength(4);
+    await user.click(screen.getByTestId("numberline-done"));
+    expect(onAnswer).toHaveBeenLastCalledWith({ kind: "position", value: 7 });
+  });
+
+  it("hopArcs runs unit hops forwards and backwards", () => {
+    expect(hopArcs(3, 6)).toEqual([[3, 4], [4, 5], [5, 6]]);
+    expect(hopArcs(8, 6)).toEqual([[8, 7], [7, 6]]);
+    expect(hopArcs(4, 4)).toEqual([]);
+  });
+
+  it("pictorial base ten draws sticks and squares; pictorial balance draws the known side as dots", () => {
+    const { unmount } = render(<BaseTenBlocks activity={bt} reducedMotion onAnswer={vi.fn()} cpaLevel="pictorial" />);
+    const rod = screen.getAllByTestId("entity-node").find((n) => n.getAttribute("data-entity-id") === "rod-src-0")!;
+    expect(rod.querySelectorAll("line")).toHaveLength(9); // a stick with nine notches = ten ones
+    unmount();
+    render(<BalanceScale activity={bal} reducedMotion onAnswer={vi.fn()} cpaLevel="pictorial" />);
+    expect(screen.getAllByTestId("known-dot")).toHaveLength(7);
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
   });
 });

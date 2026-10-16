@@ -5,6 +5,8 @@ import { registerRenderer, clearRenderers } from "./registry";
 import type { RendererProps } from "./kernel";
 import type { Activity } from "../core/types";
 import { CELEBRATE_MS } from "../core/constants";
+import TenFrame from "../manipulatives/TenFrame";
+import NumberLine from "../manipulatives/NumberLine";
 
 // speakPrompt/stopSpeaking are spied so we can assert narration without a real
 // Web Speech API; the chimes are no-ops in the test env (no AudioContext).
@@ -196,5 +198,121 @@ describe("ActivityPlayer", () => {
     expect(screen.queryByTestId("audio-speak-btn")).not.toBeInTheDocument();
     expect(screen.getByTestId("story-ask")).toHaveTextContent("I'm hungry! Put 7 berries in my basket.");
     expect(speakPrompt).not.toHaveBeenCalled();
+  });
+});
+
+describe("ActivityPlayer — CPA tiers on the real renderers", () => {
+  const line: Activity = {
+    id: "nl", type: "number_line_jump", start: 3, target: 7, step: 4,
+    skills: ["number_sense.count"], cpa: "pictorial", promptAudio: "a",
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", TenFrame);
+    registerRenderer("number_line_jump", NumberLine);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  function play(activity: Activity, skillMastery?: number) {
+    render(
+      <ActivityPlayer
+        activity={activity}
+        reducedMotion
+        audioEnabled={false}
+        calmMode={false}
+        skillMastery={skillMastery}
+        onComplete={vi.fn()}
+      />,
+    );
+  }
+
+  it("with no mastery estimate the authored tier renders (concrete berries)", () => {
+    play(item);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "concrete");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("data-tier", "concrete");
+  });
+
+  it("mastery above the progression line moves concrete → pictorial; 'Show me with blocks' switches back to concrete", () => {
+    play(item, 0.9);
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "pictorial");
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "pictorial");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("data-tier", "pictorial");
+
+    // A miss (empty frame) opens the hint and offers the blocks.
+    fireEvent.click(screen.getByTestId("tenframe-done"));
+    expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("drop-to-concrete"));
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "concrete");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("data-tier", "concrete");
+    expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
+  });
+
+  it("mastery moves an authored-pictorial item to abstract (the pad); a miss + 'Show me with blocks' drops to concrete", () => {
+    play(line, 0.9);
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "abstract");
+    expect(screen.getByTestId("abstract-pad")).toBeInTheDocument();
+    expect(screen.getByTestId("abstract-spoken")).toHaveTextContent("3 plus 4 equals what number?");
+
+    fireEvent.click(screen.getByTestId("abstract-key-8"));
+    fireEvent.click(screen.getByTestId("abstract-done"));
+    expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("drop-to-concrete"));
+    expect(screen.queryByTestId("abstract-pad")).not.toBeInTheDocument();
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "concrete");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("data-tier", "concrete");
+  });
+
+  it("a correct abstract answer is graded exactly like a placed marker: the celebration beat follows", () => {
+    play(line, 0.9);
+    fireEvent.click(screen.getByTestId("abstract-key-7"));
+    fireEvent.click(screen.getByTestId("abstract-done"));
+    expect(screen.getByTestId("beat-continue")).toBeInTheDocument();
+  });
+
+  it("two misses step the tier back one level on their own (abstract → pictorial)", () => {
+    play(line, 0.9);
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getByTestId(`abstract-key-${i + 1}`));
+      fireEvent.click(screen.getByTestId("abstract-done"));
+    }
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "pictorial");
+  });
+
+  it("after a fallback the child celebrates on the board they solved it on (the tier does not snap back mid-beat)", () => {
+    play(line, 0.9);
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getByTestId(`abstract-key-${i + 1}`));
+      fireEvent.click(screen.getByTestId("abstract-done"));
+    }
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "pictorial");
+    // Solve it on the pictorial line: the marker starts on 3; move it to 7.
+    const marker = screen.getAllByTestId("entity-node")[0];
+    fireEvent.keyDown(marker, { key: "Enter" });
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(marker, { key: "ArrowRight" });
+    fireEvent.keyDown(marker, { key: "Enter" });
+    fireEvent.click(screen.getByTestId("numberline-done"));
+    expect(screen.getByTestId("beat-continue")).toBeInTheDocument();
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "pictorial");
+    expect(screen.queryByTestId("abstract-pad")).not.toBeInTheDocument();
+    expect(screen.getByTestId("beat-praise")).toHaveTextContent("You kept trying! You hopped the marker to 7!");
+  });
+
+  it("the companion's ask follows the tier on screen", () => {
+    play(line, 0.9);
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("What number goes in the box?");
+  });
+
+  it("the narrowed hint's highlight reaches the stage: the cells to fill get the hint ring", () => {
+    play(item);
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByTestId("tenframe-done"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "narrowed");
+    const rings = screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"));
+    expect(rings).toEqual(["cell-0", "cell-1", "cell-2", "cell-3", "cell-4", "cell-5", "cell-6"]);
   });
 });

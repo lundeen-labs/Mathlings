@@ -127,4 +127,45 @@ describe("story framing + process praise", () => {
     expect(skinFor(nl, "marker")).toBe("frog");
     expect(skinFor(bal, "weight")).toBe("stone");
   });
+
+  it("skins each scene kind as its plain mark at the pictorial tier", () => {
+    expect(skinFor(tf, "counter", "pictorial")).toBe("dot");
+    expect(skinFor(bal, "weight", "pictorial")).toBe("dot");
+    expect(skinFor(bt, "rod", "pictorial")).toBe("stick");
+    expect(skinFor(bt, "unit", "pictorial")).toBe("square");
+    expect(skinFor(nl, "marker", "pictorial")).toBe("pin");
+  });
+
+  it("the ask follows the tier: story pieces, then plain marks, then the box in the sentence", () => {
+    expect(storyFor(tf, "concrete").ask).toBe("I'm hungry! Put 7 berries in my basket.");
+    expect(storyFor(tf, "pictorial").ask).toBe("Let's draw it! Put 7 dots in the ten-frame.");
+    expect(storyFor(one, "pictorial").ask).toContain("Put 1 dot in");
+    expect(storyFor(mt, "pictorial").ask).toContain("4 dots are in the ten-frame");
+    expect(storyFor(nl, "pictorial").ask).toContain("number line");
+    expect(storyFor(bt, "pictorial").ask).toContain("sticks of ten");
+    expect(storyFor(bal, "pictorial").ask).toContain("dots on the empty side");
+    for (const a of [tf, mt, nl, bt, bal]) {
+      expect(storyFor(a, "abstract").ask).toBe("Can you help me? What number goes in the box?");
+    }
+    // one presentation only: fact recall and compare ignore the tier
+    expect(storyFor(fr, "abstract")).toEqual(storyFor(fr));
+    expect(storyFor(cq, "pictorial")).toEqual(storyFor(cq));
+  });
+
+  it("praise follows the tier with the real numbers: marks when pictorial, the finished sentence when abstract", () => {
+    expect(praiseFor(tf, true, "pictorial")).toBe("You put in 7 dots, one at a time!");
+    expect(praiseFor(nl, false, "pictorial")).toBe("You kept trying! You hopped the marker to 6!");
+    expect(praiseFor(mt, true, "pictorial")).toBe("4 and 6 make 10!");
+    expect(praiseFor(tf, true, "abstract")).toBe("You found the missing number: 5 + 2 = 7!");
+    expect(praiseFor(mt, true, "abstract")).toBe("You found the missing number: 4 + 6 = 10!");
+    expect(praiseFor(nl, true, "abstract")).toBe("You found the missing number: 2 + 4 = 6!");
+    expect(praiseFor(bt, false, "abstract")).toBe("You kept trying! You found the missing number: 30 + 4 = 34!");
+    expect(praiseFor(bal, true, "abstract")).toBe("You found the missing number: 3 + 4 = 7!");
+    expect(praiseFor(fr, true, "abstract")).toBe(praiseFor(fr, true));
+    for (const level of ["pictorial", "abstract"] as const) {
+      for (const a of [tf, mt, nl, bt, bal]) {
+        expect(praiseFor(a, true, level)).not.toMatch(/smart|clever|genius|natural/i);
+      }
+    }
+  });
 });

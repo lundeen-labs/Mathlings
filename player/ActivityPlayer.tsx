@@ -76,6 +76,20 @@ export function ActivityPlayer({
   }, [pip.mood, pip.pulse]);
   const onSceneEvent = useCallback((ev: SceneEvent) => pipDispatch({ type: "scene", ev }), []);
 
+  // Misses on this item drive both the CPA fallback and the hint rung. The
+  // celebrating/advancing phases carry no miss count, so the peak is held for the
+  // item: a child who dropped from abstract to pictorial celebrates on the board
+  // they solved it on, instead of the tier snapping back mid-beat. (App keys this
+  // component on the activity id, so the peak resets per item.)
+  const livePhase = machine.phase;
+  const phaseMisses =
+    livePhase.name === "awaitingAttempt" || livePhase.name === "hinting" || livePhase.name === "diagnosing"
+      ? livePhase.missCount
+      : 0;
+  const [peakMisses, setPeakMisses] = useState(0);
+  if (phaseMisses > peakMisses) setPeakMisses(phaseMisses);
+  const missCount = Math.max(phaseMisses, peakMisses);
+
   // A miss gives the board a small "not yet" nudge (motion-gated by CSS), so the
   // child sees the response where their eyes already are.
   const missSeen = useRef(0);
@@ -118,21 +132,17 @@ export function ActivityPlayer({
     );
   }
 
-  const story = storyFor(activity);
   const { phase } = machine;
   // Through the celebration the board stays up and celebrates (same mounted
   // renderer, so what the child built stays on screen), but it is inert: the child
   // cannot re-answer mid-beat, and the reducer ignores a COMMIT there anyway.
   const celebrating = phase.name === "celebrating" || phase.name === "advancing";
 
-  // Live miss count drives both the CPA fallback and the hint rung.
-  const missCount =
-    phase.name === "awaitingAttempt" || phase.name === "hinting" || phase.name === "diagnosing"
-      ? phase.missCount
-      : 0;
   // Effective presentation level: authored start, nudged by mastery, dropped toward
   // concrete on repeated misses or on demand. Renderers branch their visual layer on it.
   const cpaLevel = effectiveLevel({ authored: activity.cpa, skillMastery, missCount, forcedConcrete });
+  // The ask follows what is on screen: story pieces, plain marks, or the sentence.
+  const story = storyFor(activity, cpaLevel);
 
   // Graduated hint + misconception correction for the current rung (hinting only).
   const hint = phase.name === "hinting" ? selectHint(activity, phase.step) : null;
@@ -140,7 +150,7 @@ export function ActivityPlayer({
   const speak = audioEnabled ? speakText : undefined;
 
   return (
-    <section aria-label="activity" data-cpa={activity.cpa} className="flex flex-col gap-4">
+    <section aria-label="activity" data-cpa={activity.cpa} data-cpa-level={cpaLevel} className="flex flex-col gap-4">
       {/* Pip asks for the favour: the instruction, in big text, in a speech bubble. */}
       <Companion mood={pip.mood} pulse={pip.pulse}>
         <div className="flex items-center gap-3">
@@ -227,7 +237,7 @@ export function ActivityPlayer({
               <FeedbackBeat
                 grade={phase.grade}
                 firstTry={phase.firstTry}
-                praise={praiseFor(activity, phase.firstTry)}
+                praise={praiseFor(activity, phase.firstTry, cpaLevel)}
                 reducedMotion={reducedMotion}
                 calmMode={calmMode}
                 onContinue={machine.skipBeat}

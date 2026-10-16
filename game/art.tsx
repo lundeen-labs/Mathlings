@@ -4,6 +4,12 @@
  * is told apart by hue alone: berries are round with a leaf, blocks are cubes,
  * towers are ten stacked cubes (the "ten" is visible, not implied), the frog has
  * eyes, stones are flat ovals.
+ *
+ * The pictorial tier draws the same pieces as plain marks on white, in ink line:
+ * a dot for a counter or stone (a locked pre-fill is a light dot with a dashed
+ * ring), a stick with ten notches for a ten, a small square for a one, a ringed pin
+ * for the number-line marker. Slots become thin ink outlines and number-line ticks
+ * become tick marks — a drawing of the same scene, not a new one.
  */
 
 import type { SnapTarget } from "../interaction/scene";
@@ -99,6 +105,34 @@ export function PieceArt({
           <ellipse cx={w / 2 - r * 0.3} cy={h / 2 - r * 0.25} rx={r * 0.3} ry={r * 0.15} fill="#ffffff" opacity={0.45} />
         </g>
       )}
+      {skin === "dot" && (
+        <circle
+          cx={w / 2}
+          cy={h / 2}
+          r={r - 1.5}
+          fill={locked ? "#56B4E9" : "#0072B2"}
+          stroke={INK}
+          strokeWidth={2}
+          strokeDasharray={locked ? "4 3" : undefined}
+        />
+      )}
+      {skin === "stick" && (
+        <g>
+          <rect x={1} y={1} width={w - 2} height={h - 2} rx={2} fill="#ffffff" stroke={INK} strokeWidth={2} />
+          {/* nine notches split the stick into ten ones — the ten is still countable */}
+          {Array.from({ length: 9 }, (_, i) => {
+            const y = 1 + ((i + 1) * (h - 2)) / 10;
+            return <line key={i} x1={1} y1={y} x2={w - 1} y2={y} stroke={INK} strokeWidth={1.2} />;
+          })}
+        </g>
+      )}
+      {skin === "square" && <rect x={1} y={1} width={w - 2} height={h - 2} rx={1} fill="#ffffff" stroke={INK} strokeWidth={2} />}
+      {skin === "pin" && (
+        <g>
+          <circle cx={w / 2} cy={h / 2} r={r - 1.5} fill="#E69F00" stroke={INK} strokeWidth={2.5} />
+          <circle cx={w / 2} cy={h / 2} r={Math.max(2, r * 0.3)} fill={INK} />
+        </g>
+      )}
       {skin === "plain" && <circle cx={w / 2} cy={h / 2} r={r - 1} fill="#56B4E9" stroke={INK} strokeWidth={2} />}
       {caption !== undefined && (
         <text
@@ -125,14 +159,18 @@ export function SnapArt({
   box,
   hot,
   caption,
+  pictorial = false,
 }: {
   snap: SnapTarget;
   box: { w: number; h: number };
   hot: boolean;
   caption?: string;
+  /** Draw the slot as a plain ink outline (the pictorial tier) instead of story art. */
+  pictorial?: boolean;
 }) {
   const { x, y } = snap.pos;
   const filled = snap.occupants.length > 0;
+  if (pictorial) return <PictorialSnapArt snap={snap} box={box} hot={hot} caption={caption} />;
   const stroke = hot ? "#E69F00" : filled ? "#6b4f1d" : "#a08a5c";
   const strokeWidth = hot ? 4 : 2.5;
 
@@ -188,6 +226,66 @@ export function SnapArt({
       />
       {caption !== undefined && (
         <text x={x} y={y + box.h / 2 + 16} textAnchor="middle" fontSize={14} fontWeight={800} fill={INK}>
+          {caption}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** A drop slot in the pictorial tier: thin ink lines on white, a tick mark on a number line. */
+function PictorialSnapArt({
+  snap,
+  box,
+  hot,
+  caption,
+}: {
+  snap: SnapTarget;
+  box: { w: number; h: number };
+  hot: boolean;
+  caption?: string;
+}) {
+  const { x, y } = snap.pos;
+  const filled = snap.occupants.length > 0;
+  const stroke = hot ? "#E69F00" : INK;
+  const strokeWidth = hot ? 4 : 2;
+
+  if (snap.accepts.includes("marker")) {
+    return (
+      <g className={hot ? "slot-hot" : undefined}>
+        <line x1={x} y1={y - 12} x2={x} y2={y + 12} stroke={stroke} strokeWidth={hot ? 4 : 2.5} strokeLinecap="round" />
+        {caption !== undefined && (
+          <text x={x} y={y + 30} textAnchor="middle" fontSize={17} fontWeight={800} fill={INK}>
+            {caption}
+          </text>
+        )}
+      </g>
+    );
+  }
+
+  const zone = snap.capacity > 1;
+  return (
+    <g className={hot ? "slot-hot" : undefined}>
+      <rect
+        x={x - box.w / 2 + (zone ? 0 : 2)}
+        y={y - box.h / 2 + (zone ? 0 : 2)}
+        width={box.w - (zone ? 0 : 4)}
+        height={box.h - (zone ? 0 : 4)}
+        rx={zone ? 8 : 4}
+        fill="#ffffff"
+        stroke={stroke}
+        strokeWidth={strokeWidth}
+        strokeDasharray={filled ? undefined : "6 5"}
+      />
+      {caption !== undefined && (
+        <text
+          x={x}
+          y={zone ? y - box.h / 2 - 8 : y + box.h / 2 + 16}
+          textAnchor="middle"
+          fontSize={zone ? 16 : 14}
+          fontWeight={800}
+          fill={INK}
+        >
           {caption}
         </text>
       )}

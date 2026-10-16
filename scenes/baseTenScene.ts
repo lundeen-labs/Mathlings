@@ -36,6 +36,13 @@ import {
 } from "../interaction/scene";
 import { collapseGroupOfTen } from "../interaction/snap";
 import { asBaseTen, MAX_PLACE, UNIT, ROD_W, ROD_H, PAD } from "../manipulatives/baseTenLayout";
+import { markSize, sceneTier, type SceneTier } from "./tier";
+
+/**
+ * Pictorial tens are drawn as STICKS: the same height as a tower of ten (so ten
+ * squares still line up against one stick) but about half as wide.
+ */
+const STICK_W = Math.round(ROD_W * 0.55);
 
 /** Ids the deriveAnswer + regroup logic key on (kept in one place so they can't drift). */
 export const TENS_ZONE = "tens-zone";
@@ -114,8 +121,10 @@ function buildZones(): SnapTarget[] {
  *
  * tabIndexOrder keeps a stable forward Tab order: rods first, then units.
  */
-function buildTray(): Entity[] {
+function buildTray(tier: SceneTier): Entity[] {
   const width = BUILD_W;
+  const rodShape = { type: "rect" as const, w: tier === "pictorial" ? STICK_W : ROD_W, h: ROD_H };
+  const unitSide = markSize(UNIT, tier);
   const trayTop = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
   const pieces: Entity[] = [];
 
@@ -132,7 +141,7 @@ function buildTray(): Entity[] {
       id: `rod-src-${i}`,
       kind: "rod",
       pos: { x: ROD_W / 2 + col * TRAY_PITCH, y: trayTop + row * (ROD_H + 12) },
-      shape: { type: "rect", w: ROD_W, h: ROD_H },
+      shape: { ...rodShape },
       draggable: true,
       occupies: null,
       a11yLabel: `ten rod ${i + 1}`,
@@ -149,7 +158,7 @@ function buildTray(): Entity[] {
       id: `unit-src-${i}`,
       kind: "unit",
       pos: { x: UNIT / 2 + col * TRAY_PITCH, y: unitTop + row * (UNIT + 12) },
-      shape: { type: "rect", w: UNIT, h: UNIT },
+      shape: { type: "rect", w: unitSide, h: unitSide },
       draggable: true,
       occupies: null,
       a11yLabel: `one cube ${i + 1}`,
@@ -200,8 +209,10 @@ export function regroupOnesZone(s: Scene): boolean {
   const rodId = onesZone.occupants[0]; // the freshly-spawned rod
   const rod = rodId !== undefined ? s.entities.get(rodId) : undefined;
   if (rod !== undefined && rod.kind === "rod") {
-    // Same body as a tray tower, so the regrouped ten looks like every other ten.
-    rod.shape = { type: "rect", w: ROD_W, h: ROD_H };
+    // Same body as a tray ten (a tower when concrete, a stick when pictorial), so the
+    // regrouped ten looks like every other ten at this tier.
+    const trayTen = [...s.entities.values()].find((e) => e.kind === "rod" && e.id !== rodId);
+    rod.shape = trayTen !== undefined ? { ...trayTen.shape } : { type: "rect", w: ROD_W, h: ROD_H };
     rod.a11yLabel = "ten rod (ten ones joined)";
     moveEntityToSnap(s, rodId, TENS_ZONE); // relocate the rod into the tens zone
   }
@@ -211,24 +222,18 @@ export function regroupOnesZone(s: Scene): boolean {
 /**
  * Compose the base-ten scene for an activity at a CPA level.
  *
- * cpaLevel branching mirrors the ten-frame reference: `concrete` is the full
- * draggable rods+units runtime (the primary path and the only one the engine
- * emits at K-2 entry). The param is accepted and threaded so the adapter can pass
- * it; pictorial/abstract VISUAL variants are a follow-up (TODO below) — we render
- * the same draggable scene rather than fake a finished pictorial/abstract surface.
- *
- * TODO(cpa): pictorial → render the zones pre-filled with non-draggable drawn
- * rods/cubes up to `value` (a "read the place value shown" task, no tray);
- * abstract → a numeral read-out with a keypad commit. Both are additive: a
- * different entity/snap build keyed on `cpaLevel`, same `deriveAnswer` contract.
+ * Tiers: `concrete` builds with towers of ten and single blocks; `pictorial` keeps
+ * the same two zones, the same tray, the same moves and the same ten-ones regroup,
+ * with each ten drawn as a stick and each one as a small square. The answer rule is
+ * identical at both tiers. `abstract` is answered on the AbstractPad ("30 + 4 = ?"),
+ * so the renderer never builds a scene for it and {@link sceneTier} rejects it here.
  */
 export function buildBaseTenScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   asBaseTen(activity); // narrow + guard (throws on the wrong activity type)
-  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
-  void cpaLevel;
+  const tier = sceneTier(cpaLevel);
 
   const snaps = buildZones();
-  const tray = buildTray();
+  const tray = buildTray(tier);
 
   const entities = new Map<string, Entity>();
   for (const piece of tray) entities.set(piece.id, piece);

@@ -1,51 +1,86 @@
 /**
- * Make-ten — the basket starts with `addend` locked berries (dashed, lighter, not
+ * Make-ten — the frame starts with `addend` locked pieces (dashed, lighter, not
  * movable); the child adds the complement. Same stage + runtime as the ten-frame;
- * the answer counts only the berries the child added (see makeTenScene).
+ * the answer counts only the pieces the child added (see makeTenScene).
+ *
+ * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
+ *   concrete  — berries into a basket;
+ *   pictorial — the same cells and moves drawn as dots in an ink-outlined frame;
+ *   abstract  — the sentence only ("6 + ? = 10") on the {@link AbstractPad}.
+ * The board is keyed on the tier, so a tier change builds a fresh scene.
  */
 
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
 import { buildMakeTenScene } from "../scenes/makeTenScene";
+import type { SceneTier } from "../scenes/tier";
 import { canvasSize } from "./layout";
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
+import AbstractPad from "./AbstractPad";
 
 export interface MakeTenProps extends RendererProps {
   /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
-export default function MakeTen({
+export default function MakeTen(props: MakeTenProps) {
+  const level = props.cpaLevel ?? props.activity.cpa;
+  return (
+    <div data-testid="make-ten" data-tier={level}>
+      {level === "abstract" ? <AbstractPad {...props} /> : <MakeTenBoard key={level} {...props} tier={level} />}
+    </div>
+  );
+}
+
+function MakeTenBoard({
   activity,
   reducedMotion,
   calmMode,
   celebrating,
   onAnswer,
   onSceneEvent,
-  cpaLevel,
-}: MakeTenProps) {
-  const level = cpaLevel ?? activity.cpa;
-  const interaction = useInteraction(() => buildMakeTenScene(activity, level), onAnswer, {
+  hintHighlight,
+  tier,
+}: MakeTenProps & { tier: SceneTier }) {
+  const interaction = useInteraction(() => buildMakeTenScene(activity, tier), onAnswer, {
     reducedMotion,
     calmMode,
     onEvent: onSceneEvent,
   });
   const { width, height } = canvasSize(1);
+  const pictorial = tier === "pictorial";
 
   return (
-    <div data-testid="make-ten">
+    <>
       <Stage
         interaction={interaction}
         activity={activity}
         reducedMotion={reducedMotion}
         calmMode={calmMode}
         celebrating={celebrating}
-        label="Berry basket with ten spaces, some already filled, and berries to add"
-        decor={<rect x={2} y={2} width={width - 4} height={height - 4} rx={18} fill="#c98b4b" stroke="#6b4f1d" strokeWidth={4} />}
+        tier={tier}
+        hintHighlight={hintHighlight}
+        label={
+          pictorial
+            ? "Ten-frame with ten spaces, some already filled, and dots to add"
+            : "Berry basket with ten spaces, some already filled, and berries to add"
+        }
+        decor={
+          <rect
+            x={2}
+            y={2}
+            width={width - 4}
+            height={height - 4}
+            rx={pictorial ? 6 : 18}
+            fill={pictorial ? "#ffffff" : "#c98b4b"}
+            stroke={pictorial ? "#1f2937" : "#6b4f1d"}
+            strokeWidth={pictorial ? 2.5 : 4}
+          />
+        }
         decorBounds={{ x: 0, y: 0, w: width, h: height }}
       />
       <DoneButton testId="maketen-done" onClick={interaction.commit} disabled={celebrating} />
-    </div>
+    </>
   );
 }

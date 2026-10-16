@@ -234,6 +234,19 @@
 @keyframes slot-hot { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 .slot-hot { animation: slot-hot 700ms ease-in-out infinite; }
 
+/* Hint ring (game/Stage.tsx, manipulatives/AbstractPad.tsx): the slots or the
+   unknown box a "narrowed" hint points at. The component only adds this class when
+   motion is allowed; the kill-switches above and the calm rule below also stop it. */
+@keyframes hint-ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.6; }
+}
+.hint-ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hint-ring-pulse 1100ms ease-in-out infinite;
+}
+
 @keyframes board-nudge {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-8px); }
@@ -279,4 +292,5 @@ html[data-calm="true"] .piece-home,
 html[data-calm="true"] .piece-dance,
 html[data-calm="true"] .pip-cheer,
 html[data-calm="true"] .board-nudge,
-html[data-calm="true"] .slot-hot { animation: none; }
+html[data-calm="true"] .slot-hot,
+html[data-calm="true"] .hint-ring-pulse { animation: none; }

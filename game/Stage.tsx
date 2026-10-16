@@ -23,10 +23,23 @@
  *
  * Responsive: the scene is laid out in scene px and scaled to the card width (and
  * capped to the viewport height), so a 56px cell is a ~100px target on a tablet.
+ *
+ * CPA tier: `tier="pictorial"` draws the same scene as plain marks (dots, sticks,
+ * squares, a pin; ink-outline slots) through the pictorial skins in `art.tsx`. Every
+ * piece is still the same button with the same label, so the moves and the answer
+ * are identical at both tiers.
+ *
+ * Hint highlight: during a "narrowed" hint the renderer passes the hint's
+ * {@link HintHighlight}; the stage rings the matching slots in thick Okabe-Ito
+ * orange with a dashed ink ring inside it (a pattern, so it never relies on
+ * colour). The ring pulses only when motion is allowed (not reduced motion, not
+ * calm mode) and is static otherwise. It is decorative and aria-hidden: the hint
+ * panel's text already says what to do.
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { Activity } from "../core/types";
+import type { Activity, HintHighlight } from "../core/types";
+import type { SceneTier } from "../scenes/tier";
 import type { UseInteractionResult } from "../interaction/useInteraction";
 import { entityAt, firstOpenSnap, onSceneEvent, type Entity, type SnapTarget } from "../interaction/scene";
 import { resolveSnap } from "../interaction/snap";
@@ -39,6 +52,9 @@ import { PieceArt, SnapArt } from "./art";
 const MIN_HIT = 44;
 const PAD = 14;
 const MAX_SCALE = 2;
+/** Gap between a highlighted slot's edge and its hint ring (scene px). */
+const RING_GAP = 7;
+const INK = "#1f2937";
 
 export interface Bounds {
   x: number;
@@ -66,6 +82,51 @@ export interface StageProps {
   celebrating?: boolean;
   /** Optional explicit live-region message (else derived from the last move). */
   liveMessage?: string;
+  /** CPA tier to draw: story pieces (`concrete`, the default) or plain marks (`pictorial`). */
+  tier?: SceneTier;
+  /** The active hint's overlay directive; the matching slots get the hint ring. */
+  hintHighlight?: HintHighlight;
+  /**
+   * Hint-library snap names that stand for this scene's own snap ids (the hint copy
+   * names "the place-value mat"; the scene has a tens zone and a ones zone).
+   */
+  snapAliases?: Readonly<Record<string, readonly string[]>>;
+}
+
+/**
+ * The scene snap ids a hint highlight points at, in scene order:
+ *   pulse-cells i…  → the ten-frame / make-ten cells `cell-<i>`;
+ *   pulse-ticks a…b → every number-line tick `tick-<n>` with a ≤ n ≤ b;
+ *   pulse-snap id   → that snap (or the scene ids `aliases[id]` stands for).
+ * Ids that are not in this scene are dropped, so a stale directive draws nothing.
+ */
+export function highlightedSnapIds(
+  highlight: HintHighlight | undefined,
+  snaps: readonly SnapTarget[],
+  aliases: Readonly<Record<string, readonly string[]>> = {},
+): string[] {
+  if (highlight === undefined) return [];
+  let wanted: Set<string>;
+  switch (highlight.kind) {
+    case "pulse-cells":
+      wanted = new Set(highlight.cells.map((i) => `cell-${i}`));
+      break;
+    case "pulse-ticks": {
+      wanted = new Set<string>();
+      const lo = Math.min(highlight.from, highlight.to);
+      const hi = Math.max(highlight.from, highlight.to);
+      for (let n = lo; n <= hi; n++) wanted.add(`tick-${n}`);
+      break;
+    }
+    case "pulse-snap":
+      wanted = new Set(aliases[highlight.snapId] ?? [highlight.snapId]);
+      break;
+    default: {
+      const _exhaustive: never = highlight;
+      return _exhaustive;
+    }
+  }
+  return snaps.filter((s) => wanted.has(s.id)).map((s) => s.id);
 }
 
 function extent(e: Entity): { w: number; h: number } {
@@ -128,6 +189,9 @@ export default function Stage({
   pieceCaption,
   celebrating = false,
   liveMessage,
+  tier = "concrete",
+  hintHighlight,
+  snapAliases,
 }: StageProps) {
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
@@ -347,6 +411,7 @@ export default function Stage({
   );
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   const message = liveMessage ?? autoMessage;
+  const ringIds = new Set(highlightedSnapIds(hintHighlight, scene.snaps, snapAliases));
 
   const renderPiece = (entity: Entity, interactive: boolean) => {
     const { w, h } = extent(entity);
@@ -357,7 +422,7 @@ export default function Stage({
     const nonce = landNonce[entity.id];
     const order = placedOrder.get(entity.id);
     const dance = celebrating && order !== undefined;
-    const skin = skinFor(activity, entity.kind);
+    const skin = skinFor(activity, entity.kind, tier);
     const caption = pieceCaption?.(entity);
     const left = entity.pos.x - bounds.x - boxW / 2;
     const top = entity.pos.y - bounds.y - boxH / 2;
@@ -437,6 +502,7 @@ export default function Stage({
       data-testid="dom-mirror"
       role="group"
       aria-label={label}
+      data-tier={tier}
       className={celebrating ? "stage stage-celebrating" : "stage"}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -478,8 +544,43 @@ export default function Stage({
               box={snapBox(snap)}
               hot={hot.has(snap.id)}
               caption={snapCaption?.(snap)}
+              pictorial={tier === "pictorial"}
             />
           ))}
+          {scene.snaps
+            .filter((snap) => ringIds.has(snap.id))
+            .map((snap) => {
+              const { w, h } = snapBox(snap);
+              // A small slot is ringed outside its edge; a drawn zone (pan, tens/ones)
+              // is ringed just inside it, so the ring never covers the zone's caption.
+              const gap = snap.capacity > 1 && snap.size !== undefined ? -RING_GAP : RING_GAP;
+              const x = snap.pos.x - w / 2 - gap;
+              const y = snap.pos.y - h / 2 - gap;
+              const rw = w + gap * 2;
+              const rh = h + gap * 2;
+              return (
+                <g
+                  key={`ring-${snap.id}`}
+                  data-testid="hint-ring"
+                  data-snap-id={snap.id}
+                  data-pulse={motion ? "true" : "false"}
+                  className={motion ? "hint-ring-pulse" : undefined}
+                >
+                  <rect x={x} y={y} width={rw} height={rh} rx={14} fill="none" stroke="#E69F00" strokeWidth={6} />
+                  <rect
+                    x={x + 5}
+                    y={y + 5}
+                    width={rw - 10}
+                    height={rh - 10}
+                    rx={10}
+                    fill="none"
+                    stroke={INK}
+                    strokeWidth={2}
+                    strokeDasharray="7 5"
+                  />
+                </g>
+              );
+            })}
         </svg>
 
         {/* Slots — addressable regions with text occupancy (never colour-only). */}

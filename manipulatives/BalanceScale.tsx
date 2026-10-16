@@ -4,12 +4,24 @@
  * the beam levels. The beam tilt and the visible "balanced / needs more / too many"
  * read-out are the scale's own physics, as on a real balance. Plays on the shared
  * {@link Stage}.
+ *
+ * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
+ *   concrete  — a wooden seesaw with grey stones;
+ *   pictorial — the same pan, moves, tilt and read-out drawn as an ink line drawing
+ *               with plain dots for weights (the known side's weights are the same dots);
+ *   abstract  — the sentence only, missing side as "?" ("3 + 4 = ?"), on the
+ *               {@link AbstractPad}.
+ * The board is keyed on the tier, so a tier change builds a fresh scene.
+ *
+ * Hint highlight: the hint copy names the missing side ("balance-right"); here that
+ * is the one missing pan, so it is aliased to the pan snap for the ring.
  */
 
 import { useMemo } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
 import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import type { SceneTier } from "../scenes/tier";
 import {
   asBalance,
   BEAM_HALF,
@@ -28,6 +40,9 @@ import {
 } from "./balanceLayout";
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
+import AbstractPad from "./AbstractPad";
+
+const INK = "#1f2937";
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
@@ -51,19 +66,30 @@ export interface BalanceScaleProps extends RendererProps {
   testHarness?: boolean;
 }
 
-export default function BalanceScale({
+export default function BalanceScale(props: BalanceScaleProps) {
+  const level = props.cpaLevel ?? props.activity.cpa;
+  return (
+    <div data-testid="balance" data-tier={level}>
+      {level === "abstract" ? <AbstractPad {...props} /> : <BalanceBoard key={level} {...props} tier={level} />}
+    </div>
+  );
+}
+
+function BalanceBoard({
   activity,
   reducedMotion,
   calmMode,
   celebrating,
   onAnswer,
   onSceneEvent,
-  cpaLevel,
-}: BalanceScaleProps) {
+  hintHighlight,
+  tier,
+}: BalanceScaleProps & { tier: SceneTier }) {
   // asBalance throws on the wrong activity type before the scene is built.
   const spec = useMemo(() => asBalance(activity), [activity]);
-  const level = cpaLevel ?? activity.cpa;
-  const interaction = useInteraction(() => buildBalanceScene(activity, level), onAnswer, {
+  const pictorial = tier === "pictorial";
+  const snapAliases = useMemo(() => ({ [`balance-${spec.missing}`]: [PAN_SNAP_ID] }), [spec.missing]);
+  const interaction = useInteraction(() => buildBalanceScene(activity, tier), onAnswer, {
     reducedMotion,
     calmMode,
     onEvent: onSceneEvent,
@@ -81,7 +107,64 @@ export default function BalanceScale({
   const panY = PIVOT_Y + PAN_DROP;
   const knownStones = discPositions(spec.shownValue);
 
-  const decor = (
+  const beamStyle: React.CSSProperties = {
+    transform: `rotate(${angle}deg)`,
+    transformOrigin: `${PIVOT_X}px ${PIVOT_Y}px`,
+    transition: reducedMotion || calmMode ? "none" : "transform 500ms cubic-bezier(.34,1.56,.64,1)",
+  };
+
+  const decor = pictorial ? (
+    <g>
+      <line x1={0} y1={FLOOR_Y} x2={SCENE_W} y2={FLOOR_Y} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+      <path
+        d={`M ${PIVOT_X - FULCRUM_HALF_W} ${FLOOR_Y} L ${PIVOT_X} ${PIVOT_Y} L ${PIVOT_X + FULCRUM_HALF_W} ${FLOOR_Y} Z`}
+        fill="#ffffff"
+        stroke={INK}
+        strokeWidth={2.5}
+      />
+      <g data-testid="balance-beam" data-angle={angle} style={beamStyle}>
+        <line
+          x1={PIVOT_X - BEAM_HALF - 10}
+          y1={PIVOT_Y}
+          x2={PIVOT_X + BEAM_HALF + 10}
+          y2={PIVOT_Y}
+          stroke={INK}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      </g>
+      {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) => (
+        <g key={x}>
+          <line x1={x} y1={PIVOT_Y} x2={x} y2={panY} stroke={INK} strokeWidth={1.5} />
+          <line
+            x1={x - PAN_HALF_W}
+            y1={panY}
+            x2={x + PAN_HALF_W}
+            y2={panY}
+            stroke={INK}
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
+      {/* The known side's weights, drawn as the same plain dots the child moves. */}
+      {knownStones.map((p, i) => (
+        <circle
+          key={i}
+          data-testid="known-dot"
+          cx={knownX + p.x}
+          cy={panY + PAN_H / 2 + p.y}
+          r={DISC_R}
+          fill="#0072B2"
+          stroke={INK}
+          strokeWidth={1.8}
+        />
+      ))}
+      <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
+        {spec.shownLabel}
+      </text>
+    </g>
+  ) : (
     <g>
       <rect x={0} y={FLOOR_Y} width={SCENE_W} height={10} rx={5} fill="#c7b89a" />
       <path
@@ -90,15 +173,7 @@ export default function BalanceScale({
         stroke="#5c3d1e"
         strokeWidth={3}
       />
-      <g
-        data-testid="balance-beam"
-        data-angle={angle}
-        style={{
-          transform: `rotate(${angle}deg)`,
-          transformOrigin: `${PIVOT_X}px ${PIVOT_Y}px`,
-          transition: reducedMotion || calmMode ? "none" : "transform 500ms cubic-bezier(.34,1.56,.64,1)",
-        }}
-      >
+      <g data-testid="balance-beam" data-angle={angle} style={beamStyle}>
         <rect
           x={PIVOT_X - BEAM_HALF - 10}
           y={PIVOT_Y - BEAM_H / 2}
@@ -134,18 +209,18 @@ export default function BalanceScale({
           rx={DISC_R}
           ry={DISC_R * 0.82}
           fill="#8E9AAF"
-          stroke="#1f2937"
+          stroke={INK}
           strokeWidth={1.8}
         />
       ))}
-      <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill="#1f2937">
+      <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
         {spec.shownLabel}
       </text>
     </g>
   );
 
   return (
-    <div data-testid="balance">
+    <>
       <p data-testid="balance-known" className="sr-only">
         <span>{spec.shownLabel}</span> <span aria-hidden="true">({spec.shownValue})</span>
       </p>
@@ -155,7 +230,14 @@ export default function BalanceScale({
         reducedMotion={reducedMotion}
         calmMode={calmMode}
         celebrating={celebrating}
-        label={`Seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and stones to put on it`}
+        tier={tier}
+        hintHighlight={hintHighlight}
+        snapAliases={snapAliases}
+        label={
+          pictorial
+            ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
+            : `Seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and stones to put on it`
+        }
         decor={decor}
         decorBounds={{ x: 0, y: PIVOT_Y - 76, w: SCENE_W, h: SCENE_H - PIVOT_Y + 76 }}
       />
@@ -168,6 +250,6 @@ export default function BalanceScale({
         {state}
       </p>
       <DoneButton testId="balance-done" onClick={interaction.commit} disabled={celebrating} />
-    </div>
+    </>
   );
 }

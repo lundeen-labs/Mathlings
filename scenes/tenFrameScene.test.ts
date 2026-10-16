@@ -74,11 +74,20 @@ describe("buildTenFrameScene", () => {
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 1 });
   });
 
-  it("accepts (and threads) the cpaLevel parameter without throwing for every level", () => {
-    for (const level of ["concrete", "pictorial", "abstract"] as const) {
-      const scene = buildTenFrameScene(makeActivity(6, 1), level);
-      expect(scene.snaps).toHaveLength(10);
-    }
+  it("builds the same 10 cells and tray at concrete and pictorial; pictorial counters are smaller dots", () => {
+    const concrete = buildTenFrameScene(makeActivity(6, 1), "concrete");
+    const pictorial = buildTenFrameScene(makeActivity(6, 1), "pictorial");
+    expect(pictorial.snaps).toHaveLength(10);
+    expect([...pictorial.entities.keys()]).toEqual([...concrete.entities.keys()]);
+    const c = concrete.entities.get("counter-0")!;
+    const p = pictorial.entities.get("counter-0")!;
+    expect(p.pos).toEqual(c.pos);
+    expect(p.a11yLabel).toBe(c.a11yLabel);
+    expect(p.shape.type === "circle" && c.shape.type === "circle" && p.shape.r < c.shape.r).toBe(true);
+  });
+
+  it("abstract is answered on the AbstractPad, so building a scene for it throws", () => {
+    expect(() => buildTenFrameScene(makeActivity(6, 1), "abstract")).toThrow(/AbstractPad/);
   });
 
   it("throws on a non ten_frame_build activity", () => {

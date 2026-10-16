@@ -94,11 +94,23 @@ describe("buildMakeTenScene", () => {
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 2 });
   });
 
-  it("threads cpaLevel without altering the answer (concrete is the implemented path)", () => {
-    const scene = buildMakeTenScene(makeActivity(2), "abstract");
+  it("pictorial: same cells, pre-fills and answer rule, with counters shrunk to dot marks", () => {
+    const concrete = buildMakeTenScene(makeActivity(2), "concrete");
+    const scene = buildMakeTenScene(makeActivity(2), "pictorial");
+    expect(scene.snaps.map((s) => s.id)).toEqual(concrete.snaps.map((s) => s.id));
+    const r = (sc: typeof scene, id: string) => {
+      const shape = sc.entities.get(id)!.shape;
+      return shape.type === "circle" ? shape.r : 0;
+    };
+    expect(r(scene, "counter-0")).toBeLessThan(r(concrete, "counter-0"));
+    expect(r(scene, "prefill-0")).toBeLessThan(r(concrete, "prefill-0"));
     const counters = trayCounterIds(scene);
     const empties = emptyCellIds(2);
     counters.forEach((cid, k) => moveEntityToSnap(scene, cid, empties[k]));
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 8 });
+  });
+
+  it("abstract is answered on the AbstractPad, so building a scene for it throws", () => {
+    expect(() => buildMakeTenScene(makeActivity(2), "abstract")).toThrow(/AbstractPad/);
   });
 });
