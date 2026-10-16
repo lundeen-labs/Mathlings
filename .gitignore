@@ -46,3 +46,6 @@ android/app/build/
 
 # Tooling scratch (Superpowers brainstorm session state)
 .superpowers/
+
+notebooks/research.duckdb*
+notebooks/__marimo__/
