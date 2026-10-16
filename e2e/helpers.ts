@@ -1,0 +1,94 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Open the app and wait for the world map (the home screen) to be on screen. */
+export async function openWorldMap(page: Page): Promise<void> {
+  await page.goto("/");
+  await expect(page.getByTestId("world-map")).toBeVisible();
+}
+
+/**
+ * Start Number Meadow. A fresh browser context has an empty IndexedDB, and the session
+ * picks its first item deterministically from the content (no randomness), so every run
+ * opens the same first activity: a ten-frame ("Put N berries in my basket").
+ */
+export async function startNumberMeadow(page: Page): Promise<void> {
+  await openWorldMap(page);
+  await page.getByTestId("region-number_meadow").click();
+  await expect(page.getByTestId("board")).toBeVisible();
+  await expect(page.getByTestId("entity-node").first()).toBeVisible();
+}
+
+/** The number of berries the story asks for, read from the visible prompt. */
+export async function askedCount(page: Page): Promise<number> {
+  const ask = (await page.getByTestId("story-ask").innerText()).trim();
+  const match = /(\d+)/.exec(ask);
+  if (!match) throw new Error(`No number in the prompt: "${ask}"`);
+  return Number(match[1]);
+}
+
+/** What the focused element is, in the terms the keyboard helpers care about. */
+async function focusKind(page: Page): Promise<"free-piece" | "done" | "other"> {
+  return page.evaluate(() => {
+    const el = document.activeElement;
+    if (!el) return "other";
+    const text = el.textContent ?? "";
+    if (el.getAttribute("data-testid") === "entity-node" && text.includes(", free")) return "free-piece";
+    if (el instanceof HTMLButtonElement && /^\s*✓?\s*Done\s*$/.test(text)) return "done";
+    return "other";
+  });
+}
+
+/** Press Tab until the focused element is of the wanted kind; fail with a clear message if it never is. */
+async function tabUntil(page: Page, wanted: "free-piece" | "done"): Promise<void> {
+  for (let presses = 0; presses < 40; presses += 1) {
+    await page.keyboard.press("Tab");
+    if ((await focusKind(page)) === wanted) return;
+  }
+  throw new Error(`Tab never reached ${wanted}`);
+}
+
+/**
+ * Place `count` pieces using only the keyboard: Tab to a free piece, Enter to pick it up,
+ * Enter again to drop it in the next open slot (tap-to-place).
+ */
+export async function placeByKeyboard(page: Page, count: number): Promise<void> {
+  // Start from the top of the page so Tab order is the reading order.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  for (let placed = 0; placed < count; placed += 1) {
+    await tabUntil(page, "free-piece");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(page.locator('[data-snap-id][aria-label*="filled"]')).toHaveCount(placed + 1);
+  }
+}
+
+/** Tab to the Done button and press it with Enter. */
+export async function pressDoneByKeyboard(page: Page): Promise<void> {
+  await tabUntil(page, "done");
+  await page.keyboard.press("Enter");
+}
+
+/** Finish the current ten-frame correctly, keyboard only, and wait for the celebration beat. */
+export async function completeActivityByKeyboard(page: Page): Promise<void> {
+  const count = await askedCount(page);
+  await placeByKeyboard(page, count);
+  await pressDoneByKeyboard(page);
+  await expect(page.locator('[data-feedback="celebrating"]')).toBeVisible();
+}
+
+/** Read the grown-up gate's question ("What is 4 × 7?") and return its answer. */
+export async function solveGate(page: Page): Promise<number> {
+  const text = await page.getByTestId("parental-gate").innerText();
+  const match = /(\d+)\s*×\s*(\d+)/.exec(text);
+  if (!match) throw new Error(`No product in the gate text: "${text}"`);
+  return Number(match[1]) * Number(match[2]);
+}
+
+/** Open the grown-ups gate from the map and pass it. */
+export async function passGate(page: Page): Promise<void> {
+  await page.getByTestId("open-settings").click();
+  await expect(page.getByTestId("parental-gate")).toBeVisible();
+  await page.getByTestId("gate-input").fill(String(await solveGate(page)));
+  await page.getByTestId("gate-submit").click();
+  await expect(page.getByTestId("parent-hub")).toBeVisible();
+}

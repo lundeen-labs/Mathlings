@@ -49,3 +49,6 @@ android/app/build/
 
 notebooks/research.duckdb*
 notebooks/__marimo__/
+
+# Lighthouse CI reports
+.lighthouseci/

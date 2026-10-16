@@ -1,0 +1,97 @@
+// Bundle budget gate: gzip every built JS and CSS asset, print a table and fail the build
+// when a chunk or the JS total grows past its budget.
+//
+// Budgets are the sizes measured on 2026-10-15 plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
+// accidental import of a heavy library fails here instead of reaching a child's tablet.
+//   measured (gzip, level 9)            budget (+15%)
+//   index-*.js                110,981 B   127,600 B  (the app: React, Zod, idb, the game)
+//   workbox-window.*.js         2,357 B     2,710 B  (service-worker registration)
+//   index-*.css                 6,646 B     7,640 B  (Tailwind output)
+//   total JS                  113,338 B   130,300 B
+// Raising a budget is a deliberate edit to this file, reviewed like any other change.
+//
+// Run after `vite build`:  node scripts/check-bundle-budget.mjs   (npm run budget)
+
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+
+const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
+
+const TOTAL_JS_BUDGET = 130_300;
+
+/** Per-chunk gzip budgets, matched by file-name pattern. First match wins. */
+const CHUNK_BUDGETS = [
+  { pattern: /^index-.*\.js$/, budget: 127_600, label: "app entry" },
+  { pattern: /^workbox-window.*\.js$/, budget: 2_710, label: "service-worker registration" },
+  { pattern: /\.css$/, budget: 7_640, label: "stylesheet" },
+];
+
+/** A chunk with no named budget (a new lazy chunk) may not be larger than the app entry. */
+const UNNAMED_JS_BUDGET = 127_600;
+
+function formatBytes(bytes) {
+  return `${bytes.toLocaleString("en-US")} B`;
+}
+
+function listAssets() {
+  let names;
+  try {
+    names = readdirSync(ASSETS_DIR);
+  } catch {
+    console.error(`No build output at ${ASSETS_DIR}. Run "vite build" first.`);
+    process.exit(2);
+  }
+  return names
+    .filter((name) => /\.(js|css)$/.test(name) && statSync(join(ASSETS_DIR, name)).isFile())
+    .sort();
+}
+
+const rows = listAssets().map((name) => {
+  const raw = readFileSync(join(ASSETS_DIR, name));
+  const gzip = gzipSync(raw, { level: 9 }).length;
+  const named = CHUNK_BUDGETS.find((entry) => entry.pattern.test(name));
+  const budget = named ? named.budget : UNNAMED_JS_BUDGET;
+  return { name, raw: raw.length, gzip, budget, label: named ? named.label : "unnamed chunk" };
+});
+
+if (rows.length === 0) {
+  console.error(`No .js or .css files in ${ASSETS_DIR}.`);
+  process.exit(2);
+}
+
+const totalJs = rows.filter((row) => row.name.endsWith(".js")).reduce((sum, row) => sum + row.gzip, 0);
+
+const failures = [];
+const header = ["asset", "what", "raw", "gzip", "budget", "used"];
+const table = rows.map((row) => {
+  const used = Math.round((row.gzip / row.budget) * 100);
+  if (row.gzip > row.budget) {
+    failures.push(`${row.name}: ${formatBytes(row.gzip)} gzip is over its ${formatBytes(row.budget)} budget`);
+  }
+  return [row.name, row.label, formatBytes(row.raw), formatBytes(row.gzip), formatBytes(row.budget), `${used}%`];
+});
+table.push([
+  "TOTAL JS",
+  "all scripts",
+  "",
+  formatBytes(totalJs),
+  formatBytes(TOTAL_JS_BUDGET),
+  `${Math.round((totalJs / TOTAL_JS_BUDGET) * 100)}%`,
+]);
+if (totalJs > TOTAL_JS_BUDGET) {
+  failures.push(`total JS: ${formatBytes(totalJs)} gzip is over the ${formatBytes(TOTAL_JS_BUDGET)} budget`);
+}
+
+const widths = header.map((title, column) => Math.max(title.length, ...table.map((line) => line[column].length)));
+const render = (cells) => cells.map((cell, column) => cell.padEnd(widths[column])).join("  ");
+console.log(render(header));
+console.log(widths.map((width) => "-".repeat(width)).join("  "));
+for (const line of table) console.log(render(line));
+
+if (failures.length > 0) {
+  console.error(`\nBundle budget exceeded:\n  ${failures.join("\n  ")}`);
+  process.exit(1);
+}
+console.log("\nBundle budget met.");
