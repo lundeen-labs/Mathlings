@@ -16,7 +16,8 @@
     "knip": "knip",
     "budget": "node scripts/check-bundle-budget.mjs",
     "lhci": "lhci autorun",
-    "narration:build": "node scripts/narration/export-lines.mjs && python scripts/narration/render.py",
+    "narration:lines": "node scripts/narration/export-lines.mjs",
+    "narration:build": "node scripts/narration/build.mjs",
     "godot:data": "node --experimental-strip-types scripts/export-godot-data.ts",
     "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget"
   },

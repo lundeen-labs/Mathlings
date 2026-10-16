@@ -9,11 +9,16 @@ import { CorrectionPanel } from "./feedback/CorrectionPanel";
 import { selectHint } from "./hints";
 import { effectiveLevel } from "./cpa";
 import { correctionFor } from "../content/misconceptions";
-import { speakPrompt, speakText, stopSpeaking } from "../audio/narration";
+import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "../audio/narration";
 import Companion from "../game/Companion";
 import { INITIAL_COMPANION, REACTION_MS, isTransient, reduceCompanion } from "../game/mood";
 import { praiseFor, storyFor } from "../game/story";
 import type { SceneEvent } from "../interaction/scene";
+
+/** Silence left after a spoken praise line before the next activity swaps in. */
+const PRAISE_BREATH_MS = 400;
+/** The celebration never holds longer than this, however long the praise clip. */
+const PRAISE_HOLD_CAP_MS = 8000;
 
 export interface ActivityPlayerProps {
   activity: Activity;
@@ -60,7 +65,18 @@ export function ActivityPlayer({
   // "Show me with blocks" — the child can drop the presentation to concrete on
   // demand (spec §4.3). Resets per activity because App keys this component on id.
   const [forcedConcrete, setForcedConcrete] = useState(false);
-  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, onComplete });
+  // Spoken praise is heard in full: the celebration beat stays up for the praise
+  // clip's length (plus a breath) when the sprite knows it. Unknown length (the
+  // on-device voice fallback) leaves the normal beat.
+  const beatHoldMs = useCallback(
+    (firstTry: boolean) => {
+      if (!audioEnabled) return 0;
+      const clipMs = narrationDurationMs(praiseFor(activity, firstTry));
+      return clipMs === null ? 0 : Math.min(clipMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS);
+    },
+    [activity, audioEnabled],
+  );
+  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, onComplete });
   const Renderer = getRenderer(activity.type);
 
   // Pip the companion: base mood follows the lifecycle, transient reactions follow
@@ -88,6 +104,12 @@ export function ActivityPlayer({
     const id = setTimeout(() => setNudging(false), 450);
     return () => clearTimeout(id);
   }, [liveMisses]);
+
+  // Say the process praise as the celebration beat opens (the text is on screen too).
+  const praiseFirstTry = machine.phase.name === "celebrating" ? machine.phase.firstTry : null;
+  useEffect(() => {
+    if (audioEnabled && praiseFirstTry !== null) void speakText(praiseFor(activity, praiseFirstTry));
+  }, [activity, audioEnabled, praiseFirstTry]);
 
   // Narrate prompt on mount/load.
   useEffect(() => {
@@ -177,7 +199,7 @@ export function ActivityPlayer({
               correction={correction}
               audioEnabled={audioEnabled}
               onSpeak={speak}
-              onReplay={audioEnabled ? () => speakText(correction.speech) : undefined}
+              onReplay={audioEnabled ? () => void speakText(correction.speech) : undefined}
             />
           )}
           {hint && (
@@ -185,7 +207,7 @@ export function ActivityPlayer({
               hint={hint}
               audioEnabled={audioEnabled}
               onSpeak={correction ? undefined : speak}
-              onReplay={audioEnabled ? () => speakText(hint.speech) : undefined}
+              onReplay={audioEnabled ? () => void speakText(hint.speech) : undefined}
             />
           )}
           {cpaLevel !== "concrete" && (
