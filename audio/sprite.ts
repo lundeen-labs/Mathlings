@@ -23,6 +23,12 @@ type SpriteManifest = z.infer<typeof manifestSchema>;
 
 type SpriteStatus = "idle" | "loading" | "ready" | "failed";
 
+/**
+ * A failed load is not final: once this long has passed the next caller tries again,
+ * so one dropped connection does not silence the sprite for the rest of the session.
+ */
+const RETRY_AFTER_MS = 30_000;
+
 interface LoadedSprite {
   howl: HowlInstance;
   manifest: SpriteManifest;
@@ -32,6 +38,7 @@ interface LoadedSprite {
 let status: SpriteStatus = "idle";
 let loaded: LoadedSprite | null = null;
 let loading: Promise<boolean> | null = null;
+let failedAt = 0;
 
 function assetUrl(file: string): string {
   return `${import.meta.env.BASE_URL}${file}`;
@@ -59,6 +66,7 @@ async function fetchOk(url: string): Promise<Response> {
 }
 
 async function loadSprite(): Promise<boolean> {
+  let objectUrl: string | null = null;
   try {
     const encoding = pickEncoding();
     const [manifestResponse, audioResponse, howlerModule] = await Promise.all([
@@ -67,12 +75,13 @@ async function loadSprite(): Promise<boolean> {
       import("howler"),
     ]);
     const manifest = manifestSchema.parse(await manifestResponse.json());
-    const objectUrl = URL.createObjectURL(await audioResponse.blob());
+    objectUrl = URL.createObjectURL(await audioResponse.blob());
+    const src = objectUrl;
     const { Howl } = howlerModule;
 
     const howl = await new Promise<HowlInstance>((resolve, reject) => {
       const instance: HowlInstance = new Howl({
-        src: [objectUrl],
+        src: [src],
         format: [encoding.extension],
         html5: true,
         preload: true,
@@ -86,18 +95,26 @@ async function loadSprite(): Promise<boolean> {
     status = "ready";
     return true;
   } catch {
+    // The blob holds the whole audio file (tens of MiB); do not keep it alive.
+    if (objectUrl !== null) URL.revokeObjectURL(objectUrl);
     status = "failed";
+    failedAt = Date.now();
     return false;
   }
 }
 
-/** Where the sprite is in its lifecycle. A failed load is final until reload. */
+/** Where the sprite is in its lifecycle. A failed load reads `failed` until the retry delay passes, then `idle`. */
 export function spriteStatus(): SpriteStatus {
+  if (status === "failed" && Date.now() - failedAt >= RETRY_AFTER_MS) {
+    status = "idle";
+    loading = null;
+  }
   return status;
 }
 
 /** Start loading the sprite once; every caller shares the same promise. */
 export function loadNarrationSprite(): Promise<boolean> {
+  spriteStatus(); // lets a failure older than the retry delay clear itself
   if (loading === null) {
     status = "loading";
     loading = loadSprite();

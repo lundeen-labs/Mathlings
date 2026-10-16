@@ -189,6 +189,37 @@ describe("narration sprite", () => {
     expect(spriteStatus()).toBe("failed");
   });
 
+  it("releases the object URL when Howler cannot decode the audio", async () => {
+    stubNetwork();
+    howlState.outcome = "error";
+    await loadNarrationSprite();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:narration");
+  });
+
+  it("tries again once the retry delay has passed, and not before", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); // only the clock; promises and microtasks stay real
+    try {
+      const fetchMock = stubNetwork();
+      howlState.outcome = "error";
+      expect(await loadNarrationSprite()).toBe(false);
+      expect(fetchMock).toHaveBeenCalledTimes(2); // manifest + audio
+
+      vi.advanceTimersByTime(29_000);
+      expect(spriteStatus()).toBe("failed");
+      expect(await loadNarrationSprite()).toBe(false);
+      expect(fetchMock).toHaveBeenCalledTimes(2); // no new request inside the delay
+
+      vi.advanceTimersByTime(2_000);
+      expect(spriteStatus()).toBe("idle");
+      howlState.outcome = "load";
+      expect(await loadNarrationSprite()).toBe(true);
+      expect(spriteStatus()).toBe("ready");
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("fails when the network is unreachable", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     expect(await loadNarrationSprite()).toBe(false);

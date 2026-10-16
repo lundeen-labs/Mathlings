@@ -17,8 +17,11 @@ text --narrationLineId--> id --> Kokoro sprite clip (Howler)      offline, one w
 
 - **Sprite**: `public/audio/narration.{webm,mp3}` plus `narration.json` (`id -> [startMs, durationMs]`),
   rendered by Kokoro-82M (Apache-2.0) and played by `audio/sprite.ts` through Howler's HTML5 mode. It is
-  loaded lazily on the first spoken line from same-origin static files, and the service worker precaches
-  it so narration works offline. `durationMs` is the clip plus 60 ms of trailing silence, so a timer-based
+  loaded lazily on the first spoken line from same-origin static files. Offline caching follows the kill
+  switch (`scripts/narration/workbox.ts`): with audio off nothing narration-related is precached, so
+  installs do not download ~93 MiB for a silent feature; with audio on the manifest and the WebM (38 MiB)
+  are precached and the MP3 (55 MiB, only older Safari picks it) is cached on first use. A failed sprite
+  load is retried after 30 seconds. `durationMs` is the clip plus 60 ms of trailing silence, so a timer-based
   stop never clips the last word. The audio is fetched into a Blob and played from an object URL (a CSP
   needs `media-src 'self' blob:`).
 - **Fallback**: the browser's Web Speech API restricted to voices that run on the device. A remote voice
