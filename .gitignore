@@ -17,6 +17,7 @@ test-results/
 .vitest/
 .playwright-mcp/
 mathlings-*.png
+!public/mathlings-icon-*.png
 
 # Env / secrets
 .env
