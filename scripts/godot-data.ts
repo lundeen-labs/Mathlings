@@ -12,7 +12,7 @@ import { praiseFor, storyFor } from "../game/story";
 import { SKILL_DAG } from "../mastery/dag";
 import { REGIONS } from "../rewards/catalog";
 
-export interface SkillRecord {
+interface SkillRecord {
   skill_id: string;
   label: string;
   prerequisite_skill_ids: string[];
@@ -20,18 +20,18 @@ export interface SkillRecord {
   region_id: string;
 }
 
-export interface RegionRecord {
+interface RegionRecord {
   region_id: string;
   region_name: string;
   skill_ids: string[];
 }
 
-export interface SkillsExport {
+interface SkillsExport {
   skills: SkillRecord[];
   regions: RegionRecord[];
 }
 
-export interface StoryRecord {
+interface StoryRecord {
   activity_id: string;
   activity_type: Activity["type"];
   skill_ids: string[];
@@ -42,11 +42,11 @@ export interface StoryRecord {
   retry_praise: string;
 }
 
-export interface StoryExport {
+interface StoryExport {
   activities: StoryRecord[];
 }
 
-export interface GodotData {
+interface GodotData {
   "skills.json": SkillsExport;
   "story.json": StoryExport;
 }
