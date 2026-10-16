@@ -1,122 +1,92 @@
 /**
- * Pip, the companion — the same emerald bean who walks the world map, now living
- * beside every activity. Pip asks for the favour (the story line in a speech
- * bubble), watches the piece the child lifts, munches happily when it lands,
- * thinks alongside the child during a hint, and jumps for joy in the celebration.
+ * A jungle companion with a speech bubble: the animal (a vector rig from `game/characters`) stands
+ * on a tuft of grass beside the words it says. It replaces Pip, the old single mascot: every screen
+ * now names which of Tyler's ten animals is speaking (Beaker hosts Banana Grove, Newton gives hints,
+ * Echo reads again, Zen offers a breath...).
  *
- * Purely decorative motion on top of real text: the speech bubble is the visible
- * instruction, so nothing depends on the animation. Every movement is a CSS
- * animation, which the global reduced-motion / calm kill-switch already stops; the
- * mood still changes the face (eyes, mouth, arms), so a still Pip still reacts.
+ * The animal plays a spec animation state. A screen that runs the character director passes
+ * `state` (and `pulse`, so the same state twice replays); a screen without one can pass the simple
+ * `mood` instead ("cheer" plays the medium celebration, "idle" breathes).
+ *
+ * The animal is decorative (aria-hidden): the bubble's words carry every instruction, so nothing
+ * depends on the animation. Under reduced motion or calm mode the animal changes pose without moving.
  */
 
 import type { ReactNode } from "react";
-import type { Mood } from "./mood";
+import { type AnimalId, Character, type CharacterState } from "./characters";
+import { PALETTE } from "./palette";
 
 export interface CompanionProps {
-  mood: Mood;
-  /** Keys the one-shot reaction animation (munch / shrug). */
-  pulse: number;
-  /** Speech bubble content (the instruction / hint). */
+  /** Who is speaking (default Newton the Elephant, the game's host). */
+  animal?: AnimalId;
+  /** The animation state, from a character director. Wins over `mood`. */
+  state?: CharacterState;
+  /** The simple form for screens without a director: cheer plays the medium celebration. */
+  mood?: "idle" | "cheer";
+  /** Change it to replay the current state. */
+  pulse?: number;
+  /** The animal's width and height in CSS pixels. */
+  size?: number;
+  /** Body colour override (Pixel the Chameleon changes colour). */
+  tint?: string;
+  reducedMotion?: boolean;
+  calm?: boolean;
+  /** Speech bubble content (the instruction or the hint). */
   children?: ReactNode;
+  /** Extra classes on the bubble (an entrance animation). */
+  bubbleClassName?: string;
+  testId?: string;
 }
 
-function Mouth({ mood }: { mood: Mood }) {
-  switch (mood) {
-    case "munch":
-      return <ellipse cx="36" cy="45" rx="6" ry="5" fill="#7c2d12" stroke="#1f2937" strokeWidth="2" />;
-    case "cheer":
-      return <path d="M 28,42 Q 36,53 44,42 Z" fill="#7c2d12" stroke="#1f2937" strokeWidth="2.5" strokeLinejoin="round" />;
-    case "watch":
-      return <circle cx="36" cy="45" r="2.8" fill="#1f2937" />;
-    case "think":
-      return <path d="M 32,45 L 40,44" stroke="#1f2937" strokeWidth="2.5" strokeLinecap="round" />;
-    case "shrug":
-      return <path d="M 31,46 Q 36,43 41,46" stroke="#1f2937" strokeWidth="2.5" strokeLinecap="round" fill="none" />;
-    default:
-      return <path d="M 31,42 Q 36,47 41,42" stroke="#1f2937" strokeWidth="2.5" strokeLinecap="round" fill="none" />;
-  }
-}
-
-function Eyes({ mood }: { mood: Mood }) {
-  if (mood === "cheer" || mood === "munch") {
-    // happy closed arcs
-    return (
-      <g stroke="#1f2937" strokeWidth="2.5" strokeLinecap="round" fill="none">
-        <path d="M 23,34 Q 28,29 33,34" />
-        <path d="M 39,34 Q 44,29 49,34" />
-      </g>
-    );
-  }
-  // pupils: look down at the board while watching, up while thinking
-  const dy = mood === "watch" ? 2 : mood === "think" ? -2 : 0;
-  const dx = mood === "think" ? 1.5 : 0;
+export default function Companion({
+  animal = "newton",
+  state,
+  mood = "idle",
+  pulse = 0,
+  size = 120,
+  tint,
+  reducedMotion,
+  calm,
+  children,
+  bubbleClassName,
+  testId = "companion",
+}: CompanionProps) {
+  const playing: CharacterState = state ?? (mood === "cheer" ? "celebrate2" : "idle");
   return (
-    <g>
-      <circle cx="28" cy="33" r="6" fill="#ffffff" stroke="#1f2937" strokeWidth="2" />
-      <circle cx="44" cy="33" r="6" fill="#ffffff" stroke="#1f2937" strokeWidth="2" />
-      <g className="pip-pupils">
-        <circle cx={28 + dx} cy={33 + dy} r="2.6" fill="#1f2937" />
-        <circle cx={44 + dx} cy={33 + dy} r="2.6" fill="#1f2937" />
-        <circle cx={29.2 + dx} cy={31.6 + dy} r="0.9" fill="#ffffff" />
-        <circle cx={45.2 + dx} cy={31.6 + dy} r="0.9" fill="#ffffff" />
-      </g>
-      <rect className="pip-lids" x="20" y="25" width="32" height="16" fill="#10b981" />
-    </g>
-  );
-}
-
-export default function Companion({ mood, pulse, children }: CompanionProps) {
-  const armsUp = mood === "cheer";
-  return (
-    <div className="flex items-end gap-3" data-testid="companion" data-mood={mood}>
-      <div
-        aria-hidden="true"
-        key={`${mood}-${pulse}`}
-        className={`pip pip-${mood} shrink-0`}
-        style={{ width: 88, height: 88, filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.18))" }}
-      >
-        <svg aria-hidden="true" width="88" height="88" viewBox="0 0 72 72" fill="none">
-          <ellipse cx="36" cy="66" rx="14" ry="4" fill="rgba(0,0,0,0.22)" />
-          {/* arms */}
-          <g stroke="#047857" strokeWidth="4" strokeLinecap="round">
-            {armsUp ? (
-              <>
-                <path d="M 19,38 L 9,22" />
-                <path d="M 53,38 L 63,22" />
-              </>
-            ) : (
-              <>
-                <path d="M 19,42 L 12,50" />
-                <path d="M 53,42 L 60,50" />
-              </>
-            )}
-          </g>
-          <circle cx="26" cy="62" r="5.5" fill="#E69F00" stroke="#9a5b00" strokeWidth="2" />
-          <circle cx="46" cy="62" r="5.5" fill="#E69F00" stroke="#9a5b00" strokeWidth="2" />
-          <rect x="18" y="16" width="36" height="46" rx="18" fill="#10b981" stroke="#047857" strokeWidth="3.5" />
-          <circle cx="24" cy="42" r="3.5" fill="#f9c0c0" />
-          <circle cx="48" cy="42" r="3.5" fill="#f9c0c0" />
-          <Eyes mood={mood} />
-          <Mouth mood={mood} />
-          <path d="M 32,15 L 36,5 L 40,15 Z" fill="#F0E442" stroke="#9a8a00" strokeWidth="1.5" />
-          {mood === "think" && (
-            <g fill="#56B4E9" stroke="#1f2937" strokeWidth="1">
-              <circle cx="58" cy="14" r="2" />
-              <circle cx="64" cy="8" r="3" />
-            </g>
-          )}
+    <div className="flex items-end gap-2 sm:gap-4" data-testid={testId} data-animal={animal} data-state={playing}>
+      <div aria-hidden="true" className="relative shrink-0" style={{ width: size, height: size }}>
+        {/* a tuft of jungle grass to stand on */}
+        <svg
+          aria-hidden="true"
+          width={size}
+          height={size * 0.22}
+          viewBox="0 0 100 22"
+          style={{ position: "absolute", left: 0, bottom: -size * 0.04 }}
+        >
+          <ellipse cx={50} cy={14} rx={44} ry={7} fill={PALETTE.mint} />
+          <path d="M 14 14 q 2 -10 6 -12 M 22 14 q 1 -8 -2 -11 M 78 14 q -1 -9 3 -12 M 86 14 q 0 -7 4 -9" stroke={PALETTE.canopy} strokeWidth={2.4} strokeLinecap="round" fill="none" />
         </svg>
+        <div style={{ position: "relative" }}>
+          <Character
+            animal={animal}
+            state={playing}
+            pulse={pulse}
+            size={size}
+            reducedMotion={reducedMotion}
+            calm={calm}
+            {...(tint ? { tint } : {})}
+          />
+        </div>
       </div>
       {children !== undefined && (
         <div
-          className="relative flex-1 rounded-3xl border-3 border-amber-300 bg-amber-50 px-5 py-3 text-amber-950"
-          style={{ boxShadow: "0 6px 12px rgba(230,159,0,0.12)" }}
+          className={`relative mb-3 flex-1 rounded-[28px] border-[3px] border-jg-ink bg-white px-5 py-3 text-jg-ink ${bubbleClassName ?? ""}`}
+          style={{ boxShadow: `0 6px 0 ${PALETTE.lavender}` }}
         >
-          {/* the bubble's tail, pointing at Pip */}
+          {/* the bubble's tail, pointing at the speaker */}
           <span
             aria-hidden="true"
-            className="absolute -left-3 bottom-5 h-5 w-5 rotate-45 border-b-3 border-l-3 border-amber-300 bg-amber-50"
+            className="absolute -left-[11px] bottom-6 h-5 w-5 rotate-45 border-b-[3px] border-l-[3px] border-jg-ink bg-white"
           />
           <div className="relative">{children}</div>
         </div>

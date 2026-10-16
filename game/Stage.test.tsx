@@ -12,7 +12,8 @@ import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 import { beginDrag, dragTo, type SceneEvent } from "../interaction/scene";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
-import { highlightedSnapIds, sceneBounds } from "./Stage";
+import { demoMove, highlightedSnapIds, sceneBounds } from "./Stage";
+import { PALETTE } from "./palette";
 
 const tf: Activity = {
   id: "tf",
@@ -174,7 +175,7 @@ describe("Stage — hint highlight overlay", () => {
       expect(ring.closest("svg")).toHaveAttribute("aria-hidden", "true");
       // thick orange ring + dashed ink ring: the pattern carries it, not the colour alone
       const [outer, inner] = ring.querySelectorAll("rect");
-      expect(outer).toHaveAttribute("stroke", "#E69F00");
+      expect(outer).toHaveAttribute("stroke", PALETTE.orange);
       expect(outer).toHaveAttribute("stroke-width", "6");
       expect(inner).toHaveAttribute("stroke-dasharray", "7 5");
     }
@@ -248,9 +249,11 @@ describe("Stage — hint highlight overlay", () => {
 });
 
 describe("Stage — pictorial tier", () => {
-  it("the same pieces stay real buttons with the same labels; only the drawing changes to plain marks", () => {
+  it("the same pieces stay real buttons, named for what is drawn; only the drawing changes to plain marks", () => {
     const { unmount } = render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} cpaLevel="concrete" />);
+    const concreteIds = screen.getAllByTestId("entity-node").map((n) => n.getAttribute("data-entity-id"));
     const concreteLabels = screen.getAllByTestId("entity-node").map((n) => n.getAttribute("aria-label"));
+    expect(concreteLabels.every((l) => /^banana \d+$/.test(l ?? ""))).toBe(true);
     expect(screen.getAllByTestId("entity-node")[0].querySelectorAll("path").length).toBeGreaterThan(0);
     unmount();
 
@@ -258,7 +261,9 @@ describe("Stage — pictorial tier", () => {
     expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "pictorial");
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute("data-tier", "pictorial");
     const nodes = screen.getAllByTestId("entity-node");
-    expect(nodes.map((n) => n.getAttribute("aria-label"))).toEqual(concreteLabels);
+    expect(nodes.map((n) => n.getAttribute("data-entity-id"))).toEqual(concreteIds);
+    // the same piece, named for the mark drawn: "banana 3" is "dot 3"
+    expect(nodes.map((n) => n.getAttribute("aria-label"))).toEqual(concreteLabels.map((l) => l?.replace("banana", "dot")));
     for (const n of nodes) expect(n.tagName).toBe("BUTTON");
     // a dot is one plain circle: no leaf or crown path, no highlight ellipse
     expect(nodes[0].querySelectorAll("path")).toHaveLength(0);
@@ -335,5 +340,69 @@ describe("Stage — pictorial tier", () => {
     render(<BalanceScale activity={bal} reducedMotion onAnswer={vi.fn()} cpaLevel="pictorial" />);
     expect(screen.getAllByTestId("known-dot")).toHaveLength(7);
     expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
+  });
+});
+
+describe("Stage — the guide's demonstration", () => {
+  it("demoMove carries the first free piece to its first open slot, and Rhythm one lily pad along", () => {
+    const s = buildTenFrameScene(tf, "concrete");
+    const move = demoMove(s);
+    expect(move?.entity.id).toBe("counter-0");
+    expect(move?.to).toEqual(s.snaps[0].pos);
+
+    const line = buildNumberLineScene(
+      { id: "nl", type: "number_line_jump", start: 2, target: 6, skills: [], cpa: "concrete", promptAudio: "a" },
+      "concrete",
+    );
+    const hop = demoMove(line);
+    expect(hop?.entity.id).toBe("marker");
+    expect(hop?.to).toEqual({ x: tickX(3), y: AXIS_Y });
+  });
+
+  it("while demonstrating, a see-through piece is drawn (aria-hidden, never a button) and the board is unchanged", () => {
+    render(<TenFrame activity={tf} reducedMotion={false} calmMode={false} demonstrating onAnswer={vi.fn()} />);
+    const ghost = screen.getByTestId("demo-ghost");
+    expect(ghost).toHaveAttribute("aria-hidden", "true");
+    expect(ghost).toHaveAttribute("data-motion", "on");
+    expect(ghost.querySelector(".demo-carry")).not.toBeNull();
+    expect(ghost.querySelector("button")).toBeNull();
+    expect(document.querySelectorAll('[data-snap-id][aria-label*="filled"]')).toHaveLength(0);
+  });
+
+  it("with reduced motion the demonstration is a still picture: the piece waiting at its slot and a dashed path", () => {
+    render(<TenFrame activity={tf} reducedMotion demonstrating onAnswer={vi.fn()} />);
+    const ghost = screen.getByTestId("demo-ghost");
+    expect(ghost).toHaveAttribute("data-motion", "off");
+    expect(ghost.querySelector(".demo-carry")).toBeNull();
+    expect(ghost.querySelector("path[stroke-dasharray]")).not.toBeNull();
+  });
+
+  it("the demonstration goes away the moment the child touches the board", () => {
+    render(<TenFrame activity={tf} reducedMotion demonstrating onAnswer={vi.fn()} />);
+    fireEvent.pointerDown(screen.getByTestId("dom-mirror"), { pointerId: 1, clientX: 0, clientY: 0 });
+    expect(screen.queryByTestId("demo-ghost")).not.toBeInTheDocument();
+  });
+
+  it("no demonstration once the guide has finished it", () => {
+    const { rerender } = render(<TenFrame activity={tf} reducedMotion demonstrating onAnswer={vi.fn()} />);
+    rerender(<TenFrame activity={tf} reducedMotion demonstrating={false} onAnswer={vi.fn()} />);
+    expect(screen.queryByTestId("demo-ghost")).not.toBeInTheDocument();
+  });
+});
+
+describe("Stage — the region's board", () => {
+  it("the board says which place it is and starts with its physics and particle loops at rest", () => {
+    render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} />);
+    const stage = screen.getByTestId("dom-mirror");
+    expect(stage).toHaveAttribute("data-theme", "basket");
+    expect(stage).toHaveAttribute("data-physics", "asleep");
+    expect(stage).toHaveAttribute("data-particles", "idle");
+  });
+
+  it("every piece is named for its story object, with where it is", () => {
+    render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} />);
+    const first = screen.getAllByTestId("entity-node")[0];
+    expect(first).toHaveAccessibleName("banana 1");
+    expect(first).toHaveTextContent("banana 1, free");
   });
 });

@@ -133,7 +133,7 @@ function buildTray(emptyCells: SnapTarget[], tier: SceneTier): Entity[] {
 /**
  * Compose the make-ten scene for an activity at a CPA level.
  *
- * Tiers: `concrete` shows the addend as locked berries and a tray of berries to
+ * Tiers: `concrete` shows the addend as locked coconuts on the raft and a tray of coconuts to
  * add; `pictorial` keeps the same cells, the same locked pre-fills and the same
  * drag/tap moves with every counter shrunk to a dot mark (the Stage draws locked
  * pre-fills as dashed light dots, added counters as solid dots). The answer rule is

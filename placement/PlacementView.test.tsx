@@ -166,7 +166,7 @@ describe("PlacementView — the silent warm-up", () => {
     registerRenderer("ten_frame_build", TenFrame);
     const { user } = setup();
     await user.click(screen.getByTestId("placement-start"));
-    expect(screen.getByTestId("story-ask")).toHaveTextContent("Put 3 berries in my basket");
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Put 3 bananas in my basket");
     const berries = screen.getAllByTestId("entity-node").slice(0, 3);
     for (const b of berries) {
       b.focus();

@@ -1,48 +1,83 @@
 class_name Story
 extends RefCounted
-## Story framing (Pip asks for a favour) and PROCESS praise (names what the child
-## did, never who they are) — the same copy as the web build (game/story.ts; test/test_parity.gd
-## compares every line with godot/data/story.json), and the answer key + grading for every activity type.
+## Story framing (the region's jungle guide asks for a favour, in the guide's voice from Tyler's
+## BrainBuddies spec) and PROCESS praise (names what the child did, never who they are): the same
+## copy as the web build (game/story.ts; test/test_parity.gd compares every line with
+## godot/data/story.json), and the answer key + grading for every activity type.
+##   Beaker the Monkey, Banana Grove: excited ("Ooh!", "Wow!")
+##   Rhythm the Frog, Lily Pond: rhythmic ("Plip, plop!", "Hop, hop, hooray!")
+##   Atlas the Gorilla, Tower Cliffs: supportive ("together", "Steady work!")
+##   Pixel the Chameleon, Seesaw River: clever ("A puzzle for us!", "Nice thinking!")
 
 
 static func _plural(n: int, one: String, many: String) -> String:
 	return one if n == 1 else many
 
 
+## Where an activity lives by its type alone (teen ten-frames are on Tower Cliffs), the rule
+## game/guides.ts regionByType follows.
+static func region_by_type(a: Dictionary) -> String:
+	match a.type:
+		"ten_frame_build":
+			return "place_valley" if a.target > 10 else "number_meadow"
+		"number_line_jump", "compare_quantity":
+			return "number_meadow"
+		"make_ten", "fact_recall":
+			return "fact_forest"
+		"base_ten_compose":
+			return "place_valley"
+		"balance_equation":
+			return "balance_bay"
+	return "number_meadow"
+
+
+## The guide's opener on a first-try success: it names the work, never the child.
+const FIRST_TRY_CHEER := {
+	"number_meadow": "Wow!",
+	"fact_forest": "Hop, hop, hooray!",
+	"place_valley": "Steady work!",
+	"balance_bay": "Nice thinking!",
+}
+
+
 static func ask(a: Dictionary) -> String:
 	match a.type:
 		"ten_frame_build":
-			return "I'm hungry! Put %d %s in my basket." % [a.target, _plural(a.target, "berry", "berries")]
+			if a.target > 10:
+				return "Let's fill my crates with %d nuts together. Ten nuts fill one crate." % a.target
+			return "Ooh, bananas! Put %d %s in my basket!" % [a.target, _plural(a.target, "banana", "bananas")]
 		"make_ten":
-			return "%d %s in the basket. Add more to fill it up to 10!" % [a.addend, _plural(a.addend, "berry is", "berries are")]
+			return "Plip, plop! %d %s on my raft. Add more to fill it up to 10!" % [a.addend, _plural(a.addend, "coconut is", "coconuts are")]
 		"number_line_jump":
-			return "Help me hop to %d! Drag me along the log." % a.target
+			return "Ooh! Rhythm wants to hop to %d! Drag Rhythm along the lily pads." % a.target
 		"base_ten_compose":
-			return "Let's build %d! Use towers of ten and single blocks." % a.value
+			return "Let's build %d together. Bamboo sticks are tens and nuts are ones." % a.value
 		"balance_equation":
-			return "Make the seesaw even! Put stones on the empty side."
+			return "A puzzle for us! Put stones on the empty side until the seesaw is level."
 		"compare_quantity":
-			return "Which pile has more? Or are they the same?"
+			return "Ooh, two banana bunches! Which bunch has more? Or are they the same?"
 		"fact_recall":
-			return "Can you help me? What is %d %s %d?" % [a.a, "plus" if a.op == "+" else "minus", a.b]
+			return "Ribbit, ribbit! What is %d %s %d?" % [a.a, "plus" if a.op == "+" else "minus", a.b]
 	return ""
 
 
 static func praise(a: Dictionary, first_try: bool) -> String:
-	var lead := "" if first_try else "You kept trying! "
+	var lead: String = (FIRST_TRY_CHEER[region_by_type(a)] + " ") if first_try else "You kept trying! "
 	match a.type:
 		"ten_frame_build":
-			return lead + "You put in %d %s, one at a time!" % [a.target, _plural(a.target, "berry", "berries")]
+			if a.target > 10:
+				return lead + "You filled the crates with %d nuts, one at a time!" % a.target
+			return lead + "You put in %d %s, one at a time!" % [a.target, _plural(a.target, "banana", "bananas")]
 		"make_ten":
 			return lead + "%d and %d make 10!" % [a.addend, 10 - a.addend]
 		"number_line_jump":
-			return lead + "You hopped me to %d!" % a.target
+			return lead + "You hopped Rhythm to %d!" % a.target
 		"base_ten_compose":
 			var tens: int = a.value / 10
 			var ones: int = a.value % 10
 			return lead + "%d %s and %d %s make %d!" % [tens, _plural(tens, "ten", "tens"), ones, _plural(ones, "one", "ones"), a.value]
 		"balance_equation":
-			return lead + "Both sides are %d. It's even!" % Content.side_value(_shown_side(a))
+			return lead + "Both sides are %d. The seesaw is level!" % Content.side_value(_shown_side(a))
 		"compare_quantity":
 			return lead + "You looked carefully at %d and %d!" % [a.a, a.b]
 		"fact_recall":

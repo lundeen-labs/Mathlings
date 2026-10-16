@@ -66,11 +66,11 @@ func test_selector_starts_in_the_meadow_and_never_repeats_recent() -> void:
 
 func test_story_and_process_praise() -> void:
 	var tf := {"type": "ten_frame_build", "target": 7, "frames": 1}
-	assert_eq(Story.ask(tf), "I'm hungry! Put 7 berries in my basket.")
-	assert_eq(Story.ask({"type": "ten_frame_build", "target": 1, "frames": 1}), "I'm hungry! Put 1 berry in my basket.")
-	assert_eq(Story.praise(tf, true), "You put in 7 berries, one at a time!")
-	assert_eq(Story.praise({"type": "make_ten", "addend": 4}, true), "4 and 6 make 10!")
-	assert_eq(Story.praise({"type": "base_ten_compose", "value": 34}, true), "3 tens and 4 ones make 34!")
+	assert_eq(Story.ask(tf), "Ooh, bananas! Put 7 bananas in my basket!")
+	assert_eq(Story.ask({"type": "ten_frame_build", "target": 1, "frames": 1}), "Ooh, bananas! Put 1 banana in my basket!")
+	assert_eq(Story.praise(tf, true), "Wow! You put in 7 bananas, one at a time!")
+	assert_eq(Story.praise({"type": "make_ten", "addend": 4}, true), "Hop, hop, hooray! 4 and 6 make 10!")
+	assert_eq(Story.praise({"type": "base_ten_compose", "value": 34}, true), "Steady work! 3 tens and 4 ones make 34!")
 	assert_eq(Story.praise({"type": "fact_recall", "a": 8, "op": "-", "b": 3}, false), "You kept trying! 8 - 3 = 5!")
 	for it in Content.all_items():
 		var p := Story.praise(it, true)

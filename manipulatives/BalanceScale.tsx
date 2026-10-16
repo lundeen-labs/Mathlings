@@ -1,7 +1,9 @@
 /**
- * Balance scale — a seesaw with the known side already loaded (its stones are
- * drawn, its expression labelled); the child puts stones on the empty pan until
- * the beam levels. The beam is a real lever (the stage's physics): it tilts from the
+ * Balance scale on Seesaw River: a log seesaw on a boulder, with the known side's
+ * woven pan already loaded (its river stones are drawn, its expression labelled); the
+ * child puts stones on the empty pan until the log levels. Pixel the Chameleon lies
+ * along the log, each half the colour of its side, and turns one colour from nose to
+ * tail when both sides weigh the same. The beam is a real lever (the stage's physics): it tilts from the
  * torque of the stones resting on each pan, the pans ride up and down on its ends,
  * and it wobbles and settles level when both sides weigh the same. The visible
  * "balanced / needs more / too many" read-out says the same thing in words. Plays on
@@ -19,7 +21,7 @@
  * is the one missing pan, so it is aliased to the pan snap for the ring.
  */
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import type { LeverView, StageLever } from "../game/usePhysics";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
@@ -44,8 +46,10 @@ import {
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
+import { Boulder, LogBeam, PixelOnLog, RiverBed, WovenPan } from "../game/boards";
+import { PALETTE } from "../game/palette";
 
-const INK = "#1f2937";
+const INK = PALETTE.ink;
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
@@ -80,6 +84,8 @@ function BalanceBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  bigCelebration,
+  demonstrating,
   onAnswer,
   onSceneEvent,
   hintHighlight,
@@ -95,6 +101,7 @@ function BalanceBoard({
     onEvent: onSceneEvent,
   });
   const { scene } = interaction;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
   const placed = pan ? pan.occupants.length : 0;
   const state = balanceState(placed, spec.shownValue);
@@ -180,7 +187,7 @@ function BalanceBoard({
                   cx={knownX + p.x}
                   cy={panY + PAN_H / 2 + p.y}
                   r={DISC_R}
-                  fill="#0072B2"
+                  fill={PALETTE.sky}
                   stroke={INK}
                   strokeWidth={1.8}
                 />
@@ -194,43 +201,22 @@ function BalanceBoard({
     </g>
   ) : (
     <g>
-      <rect x={0} y={FLOOR_Y} width={SCENE_W} height={10} rx={5} fill="#c7b89a" />
-      <path
-        d={`M ${PIVOT_X - FULCRUM_HALF_W} ${FLOOR_Y} L ${PIVOT_X} ${PIVOT_Y} L ${PIVOT_X + FULCRUM_HALF_W} ${FLOOR_Y} Z`}
-        fill="#a0703f"
-        stroke="#5c3d1e"
-        strokeWidth={3}
-      />
+      <RiverBed width={SCENE_W} floorY={FLOOR_Y} />
+      <Boulder cx={PIVOT_X} top={PIVOT_Y} bottom={FLOOR_Y + 4} halfWidth={FULCRUM_HALF_W + 6} />
       {beam(
         view,
-        <rect
-          x={PIVOT_X - BEAM_HALF - 10}
-          y={PIVOT_Y - BEAM_H / 2}
-          width={BEAM_HALF * 2 + 20}
-          height={BEAM_H}
-          rx={5}
-          fill="#c98b4b"
-          stroke="#5c3d1e"
-          strokeWidth={3}
-        />,
+        <>
+          <LogBeam cx={PIVOT_X} cy={PIVOT_Y} half={BEAM_HALF} thick={BEAM_H} />
+          <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />
+        </>,
       )}
       {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) =>
         hangPan(
           view,
           x,
           <>
-            <line x1={x} y1={PIVOT_Y} x2={x} y2={panY} stroke="#5c3d1e" strokeWidth={2} />
-            <rect
-              x={x - PAN_HALF_W}
-              y={panY}
-              width={PAN_HALF_W * 2}
-              height={PAN_H}
-              rx={6}
-              fill="#8a6a3c"
-              stroke="#3d2a12"
-              strokeWidth={2.5}
-            />
-            {/* The known side's stones, already resting on its pan. */}
+            <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />
+            {/* The known side's river stones, already resting on its pan. */}
             {x === knownX &&
               knownStones.map((p, i) => (
                 <ellipse
@@ -239,7 +225,7 @@ function BalanceBoard({
                   cy={panY + PAN_H / 2 + p.y}
                   rx={DISC_R}
                   ry={DISC_R * 0.82}
-                  fill="#8E9AAF"
+                  fill="#B7C0CB"
                   stroke={INK}
                   strokeWidth={1.8}
                 />
@@ -247,7 +233,7 @@ function BalanceBoard({
           </>,
         ),
       )}
-      <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
+      <text x={knownX} y={PIVOT_Y - 56} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
         {spec.shownLabel}
       </text>
     </g>
@@ -264,22 +250,24 @@ function BalanceBoard({
         reducedMotion={reducedMotion}
         calmMode={calmMode}
         celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
         tier={tier}
         hintHighlight={hintHighlight}
         snapAliases={snapAliases}
         label={
           pictorial
             ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
-            : `Seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and stones to put on it`
+            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
         }
         decor={decor}
         lever={lever}
-        decorBounds={{ x: 0, y: PIVOT_Y - 76, w: SCENE_W, h: SCENE_H - PIVOT_Y + 76 }}
+        decorBounds={{ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - PIVOT_Y + 82 }}
       />
       <p
         data-testid="balance-state"
         aria-live="polite"
-        className="m-0 mt-2 flex items-center justify-center gap-2 text-xl font-black"
+        className="mx-auto mt-2 mb-0 flex w-fit items-center justify-center gap-2 rounded-full border-[3px] border-jg-ink bg-white px-5 py-1 text-xl font-black text-jg-ink"
       >
         <span aria-hidden="true">{STATE_ICON[state]}</span>
         {state}

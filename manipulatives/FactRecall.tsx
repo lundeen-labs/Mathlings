@@ -1,6 +1,9 @@
 import { useCallback, useState } from "react";
 import type { Activity } from "../core/types";
 import type { Answer, RendererProps } from "../player/kernel";
+import { PALETTE } from "../game/palette";
+
+const INK = PALETTE.ink;
 
 type FactSpec = Extract<Activity, { type: "fact_recall" }>;
 
@@ -62,7 +65,7 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
         style={{
           fontSize: 48,
           fontWeight: 900,
-          color: "var(--color-ink, #1c1a17)",
+          color: INK,
           textAlign: "center",
           letterSpacing: 4,
         }}
@@ -75,8 +78,8 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
             minWidth: 72,
             padding: "4px 12px",
             borderRadius: 12,
-            border: "3px solid var(--color-ink, #1c1a17)",
-            background: input ? "#fef3c7" : "var(--color-bg, #fbf9f4)",
+            border: `4px ${input ? "solid" : "dashed"} ${INK}`,
+            background: input ? PALETTE.lemon : "#FFFFFF",
           }}
         >
           {input || "?"}
@@ -93,8 +96,8 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
           minWidth: 0,
           display: "grid",
           gridTemplateColumns: "repeat(5, 1fr)",
-          gap: 10,
-          maxWidth: 340,
+          gap: 12,
+          maxWidth: 360,
         }}
       >
         {PAD_KEYS.map((digit) => (
@@ -109,10 +112,11 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
               height: 60,
               fontSize: 28,
               fontWeight: 800,
-              borderRadius: 12,
-              border: "3px solid var(--color-ink, #1c1a17)",
-              background: "var(--color-bg, #fbf9f4)",
-              color: "var(--color-ink, #1c1a17)",
+              borderRadius: 16,
+              border: `3px solid ${INK}`,
+              background: "#FFF8E7",
+              boxShadow: `0 4px 0 ${INK}`,
+              color: INK,
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -137,10 +141,11 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
             padding: "12px 20px",
             fontSize: 22,
             fontWeight: 800,
-            borderRadius: 12,
-            border: "3px solid var(--color-ink, #1c1a17)",
-            background: "#fee2e2",
-            color: "var(--color-ink, #1c1a17)",
+            borderRadius: 16,
+            border: `3px solid ${INK}`,
+            background: PALETTE.peach,
+            boxShadow: `0 4px 0 ${INK}`,
+            color: INK,
             cursor: "pointer",
           }}
         >
@@ -157,10 +162,11 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
             padding: "12px 28px",
             fontSize: 22,
             fontWeight: 800,
-            borderRadius: 12,
-            border: "3px solid var(--color-ink, #1c1a17)",
-            background: "var(--color-correct, #2e7d32)",
-            color: "#ffffff",
+            borderRadius: 16,
+            border: `3px solid ${INK}`,
+            background: PALETTE.golden,
+            boxShadow: `0 4px 0 ${INK}`,
+            color: INK,
             cursor: "pointer",
           }}
         >

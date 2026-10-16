@@ -22,7 +22,7 @@ function makeActivity(start: number, target: number, step?: number): Activity {
 function markerNode(): HTMLElement {
   const marker = screen
     .getAllByTestId("entity-node")
-    .find((n) => n.getAttribute("aria-label") === "marker");
+    .find((n) => n.getAttribute("aria-label") === "Rhythm the frog");
   if (marker === undefined) throw new Error("marker entity node not found");
   return marker;
 }
@@ -63,7 +63,7 @@ describe("NumberLine (direct-manipulation, DOM mirror path)", () => {
     for (let n = 0; n <= 10; n++) {
       expect(screen.getByTestId(`snap-tick-${n}`)).toBeInTheDocument();
     }
-    expect(markerNode().getAttribute("aria-label")).toBe("marker");
+    expect(markerNode().getAttribute("aria-label")).toBe("Rhythm the frog");
   });
 
   it("an untouched line commits the start tick", async () => {

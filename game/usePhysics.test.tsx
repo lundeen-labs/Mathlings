@@ -66,7 +66,7 @@ describe("physics on the stage: the scene changes at once, the drawing travels",
     await user.keyboard("{Enter}{Enter}");
     // grading and the accessible labels see only the final placed state
     expect(screen.getByTestId("snap-cell-0")).toHaveAttribute("aria-label", "cell 1: filled, 1 of 1");
-    expect(node("counter-0")).toHaveTextContent("counter 1, placed");
+    expect(node("counter-0")).toHaveTextContent("banana 1, placed");
     // the drawing is still on its way (it starts from the tray, not from the cell)
     expect(node("counter-0").style.transform).not.toBe(atRest);
     expect(inTray).not.toBe(atRest);

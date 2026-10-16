@@ -5,7 +5,7 @@ export interface FeedbackBeatProps {
   grade: Grade;
   /** First-try success vs. worked-out-after-misses — drives the process-praise copy. */
   firstTry: boolean;
-  /** The specific process praise for this item ("You put in 7 berries, one at a time!"). */
+  /** The specific process praise for this item ("Wow! You put in 7 bananas, one at a time!"). */
   praise?: string;
   reducedMotion: boolean;
   calmMode: boolean;
@@ -14,15 +14,15 @@ export interface FeedbackBeatProps {
 }
 
 /**
- * The celebration card, floating over the board while the board celebrates
- * underneath it (confetti, pieces dancing, Pip jumping — all in the stage and the
- * companion). The machine holds the `celebrating` phase long enough for this to be
- * seen; tap-to-continue can cut it short (never a forced wait).
+ * The celebration card, floating over the board while the board celebrates underneath it (confetti,
+ * the placed pieces jumping, the guide's celebration, Journey the Butterfly for a mastered skill).
+ * The machine holds the `celebrating` phase for the guide's celebration length; tap-to-continue can
+ * cut it short (never a forced wait).
  *
- * Copy is **process praise** only (Dweck — praise effort/strategy, never ability):
- * a headline ("Yes! You did it." / "You worked it out!") plus a sentence that names
- * what the child did. A ✓ icon AND words, never colour alone. Under reduced motion
- * or calm mode the card simply appears (the pop is CSS, stopped by the kill-switch).
+ * Copy is **process praise** only (Dweck: praise effort and strategy, never ability): a headline
+ * ("Yes! You did it." / "You worked it out!") plus a sentence that names what the child did. A
+ * check mark AND words, never colour alone. Under reduced motion or calm mode the card simply
+ * appears (the rise is CSS, stopped by the kill-switches).
  */
 export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onContinue }: FeedbackBeatProps) {
   const quiet = reducedMotion || calmMode;
@@ -39,16 +39,22 @@ export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onCont
       role="status"
       data-feedback="celebrating"
       data-burst={quiet ? "off" : "on"}
-      className="praise-pop flex max-w-xl flex-col items-center justify-center gap-3 rounded-3xl border-4 border-amber-400 bg-white/95 px-8 py-5 shadow-2xl"
+      className={`${quiet ? "" : "praise-rise "}relative flex max-w-xl flex-col items-center justify-center gap-3 overflow-hidden rounded-[28px] border-4 border-jg-ink bg-white px-8 pb-5 pt-6 text-jg-ink`}
+      style={{ boxShadow: "0 8px 0 var(--color-jg-ink), 0 18px 30px rgba(43, 35, 64, 0.18)" }}
     >
-      <p className="m-0 flex items-center gap-3 text-3xl font-black" style={{ color: "var(--color-correct)" }}>
-        <span aria-hidden="true" className="text-4xl">
+      {/* a golden ribbon across the top of the card */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-2 bg-jg-golden" />
+      <p className="m-0 flex items-center gap-3 text-3xl font-black">
+        <span
+          aria-hidden="true"
+          className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-jg-ink bg-jg-golden text-2xl"
+        >
           ✓
         </span>
         {message}
       </p>
       {praise !== undefined && (
-        <p data-testid="beat-praise" className="m-0 text-center text-xl font-bold text-amber-950">
+        <p data-testid="beat-praise" className="m-0 text-center text-xl font-bold">
           {praise}
         </p>
       )}
@@ -58,7 +64,7 @@ export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onCont
         data-testid="beat-continue"
         aria-label="Keep going"
         onClick={onContinue}
-        className="flex min-h-14 min-w-40 cursor-pointer items-center justify-center rounded-2xl border-3 border-[#00456b] bg-[#0072B2] px-8 text-xl font-black text-white shadow-[0_5px_0_#00456b] transition-transform duration-100 hover:scale-105 active:translate-y-1"
+        className="flex min-h-14 min-w-40 cursor-pointer items-center justify-center rounded-2xl border-[3px] border-jg-ink bg-jg-aqua px-8 text-xl font-black text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]"
       >
         Keep going
         <span aria-hidden="true" className="ml-2 text-2xl">

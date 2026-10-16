@@ -1,7 +1,7 @@
 /**
  * The two CPA tiers a {@link import("../interaction/scene").Scene} can be drawn at.
  *
- * - `concrete`: story pieces (berries, towers, a frog, stones) the child moves.
+ * - `concrete`: story pieces (bananas, coconuts, bamboo tens and nut ones, Rhythm the frog, river stones) the child moves.
  * - `pictorial`: the SAME scene and the SAME moves, drawn as plain marks (dots,
  *   sticks and small squares, a plain marker). The scene builders shrink each piece
  *   to its mark size; the {@link import("../game/Stage").default} draws the mark skin.
@@ -26,7 +26,7 @@ export function sceneTier(level: CpaLevel): SceneTier {
 
 /**
  * Pictorial marks are drawn smaller than the story pieces they stand for (a dot is
- * a mark, a berry is an object). Hit areas never shrink below the 44px minimum: the
+ * a mark, a banana is an object). Hit areas never shrink below the 44px minimum: the
  * Stage pads every piece's button to it whatever the drawn size.
  */
 export const PICTORIAL_MARK_SCALE = 0.75;

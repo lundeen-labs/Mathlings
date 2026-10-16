@@ -44,8 +44,15 @@ export interface RendererProps {
    * and celebrates — confetti, placed pieces dance — instead of vanishing.
    */
   celebrating?: boolean;
-  /** Every pickup / drop on the board, for the companion to react to. */
+  /** Every pickup / drop on the board, for the guide to notice (each one counts as a touch). */
   onSceneEvent?: (ev: SceneEvent) => void;
+  /**
+   * True while the guide demonstrates how to play (the first item of a session): a board draws a
+   * see-through piece carried to its slot and back. Renderers without a board ignore it.
+   */
+  demonstrating?: boolean;
+  /** True through the celebration of a mastered skill: the board throws the big confetti burst. */
+  bigCelebration?: boolean;
 }
 
 function evalExpr(e: Expr): number {

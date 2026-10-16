@@ -55,6 +55,8 @@ function BaseTenBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  bigCelebration,
+  demonstrating,
   onAnswer,
   onSceneEvent,
   hintHighlight,
@@ -97,6 +99,8 @@ function BaseTenBoard({
         reducedMotion={reducedMotion}
         calmMode={calmMode}
         celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
         tier={tier}
         hintHighlight={hintHighlight}
         snapAliases={SNAP_ALIASES}

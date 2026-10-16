@@ -42,9 +42,16 @@ export function useActivityMachine(args: {
    * longer of this and its normal duration; omitted means the normal duration.
    */
   beatHoldMs?: (firstTry: boolean) => number;
+  /**
+   * How long the celebration beat lasts (milliseconds, given whether the win was first-try): the
+   * guide's celebration state length (1.5 s after a hint, 2.5 s on a first try, 3.5 s for a
+   * mastered skill). Omitted, the beat uses CELEBRATE_MS (CELEBRATE_MS_CALM under reduced motion
+   * or calm mode).
+   */
+  beatMs?: (firstTry: boolean) => number;
   onComplete: (grade: Grade, firstTry: boolean) => void;
 }): ActivityMachine {
-  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, onComplete } = args;
+  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, onComplete } = args;
 
   const [phase, dispatch] = useReducer(reduceActivity, undefined, initialPhase);
 
@@ -54,6 +61,8 @@ export function useActivityMachine(args: {
   onCompleteRef.current = onComplete;
   const beatHoldRef = useRef(beatHoldMs);
   beatHoldRef.current = beatHoldMs;
+  const beatLengthRef = useRef(beatLength);
+  beatLengthRef.current = beatLength;
 
   // Auto-advance presenting -> awaitingAttempt on mount. The renderer stays
   // interactive throughout; this just clears the prompt-setup state so the child
@@ -69,7 +78,8 @@ export function useActivityMachine(args: {
   // away from `celebrating` and tears this timer down).
   useEffect(() => {
     if (phase.name !== "celebrating") return;
-    const baseMs = reducedMotion || calmMode ? CELEBRATE_MS_CALM : CELEBRATE_MS;
+    const baseMs =
+      beatLengthRef.current?.(phase.firstTry) ?? (reducedMotion || calmMode ? CELEBRATE_MS_CALM : CELEBRATE_MS);
     const beatMs = Math.max(baseMs, beatHoldRef.current?.(phase.firstTry) ?? 0);
     const id = setTimeout(() => dispatch({ type: "BEAT_DONE" }), beatMs);
     return () => clearTimeout(id);

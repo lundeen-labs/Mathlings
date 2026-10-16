@@ -114,7 +114,7 @@ function buildTray(frames: 1 | 2, supply: number, tier: SceneTier): Entity[] {
 /**
  * Compose the ten-frame scene for an activity at a CPA level.
  *
- * Tiers: `concrete` lays out berry-sized counters; `pictorial` lays out the same
+ * Tiers: `concrete` lays out banana-sized counters (nuts for teen numbers); `pictorial` lays out the same
  * cells, the same tray and the same drag/tap moves with counters shrunk to dot
  * marks (the Stage draws them as plain dots). The answer rule is identical at both
  * tiers. `abstract` is answered on the AbstractPad (the sentence "5 + 2 = ?"), so

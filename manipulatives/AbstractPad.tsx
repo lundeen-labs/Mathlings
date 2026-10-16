@@ -22,9 +22,12 @@
 import { useCallback, useMemo, useState } from "react";
 import type { RendererProps } from "../player/kernel";
 import DoneButton from "../game/DoneButton";
+import { PALETTE } from "../game/palette";
 import { abstractSentence, answerFromEntry, spokenSentence } from "./abstractSentence";
 
-const INK = "#1f2937";
+const INK = PALETTE.ink;
+/** A key's face: cream, like the carved bark numbers of Newton's math station. */
+const KEY_FACE = "#FFF8E7";
 const PAD_ROWS: readonly (readonly number[])[] = [
   [1, 2, 3],
   [4, 5, 6],
@@ -37,9 +40,10 @@ const keyStyle: React.CSSProperties = {
   height: KEY,
   fontSize: 30,
   fontWeight: 900,
-  borderRadius: 14,
+  borderRadius: 16,
   border: `3px solid ${INK}`,
-  background: "#ffffff",
+  background: KEY_FACE,
+  boxShadow: `0 4px 0 ${INK}`,
   color: INK,
   cursor: "pointer",
   display: "flex",
@@ -126,8 +130,8 @@ export default function AbstractPad({
                   padding: "0 10px",
                   borderRadius: 14,
                   border: `4px ${entry === "" ? "dashed" : "solid"} ${INK}`,
-                  background: "#ffffff",
-                  color: entry === "" ? "#6b7280" : INK,
+                  background: entry === "" ? "#FFFFFF" : PALETTE.lemon,
+                  color: INK,
                 }}
               >
                 {entry === "" ? "?" : entry}
@@ -142,7 +146,7 @@ export default function AbstractPad({
                     position: "absolute",
                     inset: -12,
                     borderRadius: 20,
-                    border: "6px solid #E69F00",
+                    border: `6px solid ${PALETTE.orange}`,
                     outline: `2px dashed ${INK}`,
                     outlineOffset: -11,
                     pointerEvents: "none",
