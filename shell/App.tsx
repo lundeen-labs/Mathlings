@@ -21,8 +21,13 @@ import WorldMapView from "../worldmap/WorldMapView";
 import CollectionView from "../rewards/CollectionView";
 import ParentalGate from "../parent/ParentalGate";
 import ParentArea from "../parent/ParentArea";
+import CoPlayCards from "../parent/CoPlayCards";
+import PlacementView from "../placement/PlacementView";
+import { needsPlacement, seedPlacement } from "../placement/placement";
+import SandboxView from "../sandbox/SandboxView";
 import type { MasteryState } from "../mastery/select";
 import type { Mathling } from "../rewards/index";
+import type { SkillId } from "../core/types";
 import { AUDIO_FEATURE_ENABLED } from "../core/constants";
 
 // Register the renderers this build ships with. Adding a manipulative = one line
@@ -35,13 +40,15 @@ registerRenderer("compare_quantity", Counters);
 registerRenderer("make_ten", MakeTen);
 registerRenderer("fact_recall", FactRecall);
 
-type View = "home" | "activity" | "collection" | "parent" | "settings";
+type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "parent" | "settings";
 
 /**
  * App shell — a dep-free view-state machine over one shared IndexedDB connection.
+ *   [first launch only] placement (Pip's silent warm-up, or Skip) → home
  *   home (world map) → activity (a region's items) → back to map
+ *   home → sandbox (free play: picker ↔ board; writes nothing) → back to map
  *   home → collection (kid-facing, ungated)
- *   home → [parental gate] → parent hub → settings / export-restore
+ *   home → [parental gate] → parent hub (play-together cards) → settings / export-restore
  * The session reuses the shared db, so it is never `close()`d here (that would
  * close the shared connection); the shell closes the db once on unmount.
  */
@@ -69,6 +76,7 @@ export default function App() {
       const m: MasteryState = {};
       for (const row of masteryRows) m[row.skill] = { pKnown: row.pKnown };
       const collected = await getCollection(database);
+      const attempts = await database.count("attempts");
       if (!live) {
         database.close();
         return;
@@ -77,6 +85,15 @@ export default function App() {
       setSettings(loadedSettings);
       setMastery(m);
       setOwned(new Set(collected.map((c) => c.id)));
+      if (
+        needsPlacement({
+          placementDone: loadedSettings.placementDone,
+          masteryRows: masteryRows.length,
+          attempts,
+        })
+      ) {
+        setView("placement");
+      }
       setReady(true);
     })();
     return () => {
@@ -152,6 +169,33 @@ export default function App() {
     if (db) void saveSettings(db, next);
   }, []);
 
+  // The warm-up ran to its end: seed the passed gates' prerequisites (the only
+  // mastery write it makes), mark placement done, go to the map. A failed seed is
+  // logged and skipped, never a dead "Go to the map" button: the child always
+  // reaches the map, and an unseeded learner just starts at the prior.
+  const finishPlacement = useCallback(
+    async (passedGates: SkillId[]) => {
+      const db = dbRef.current;
+      if (db) {
+        try {
+          const seeded = await seedPlacement(db, passedGates);
+          setMastery((m) => ({ ...m, ...seeded }));
+        } catch (err) {
+          console.error("Placement seeding failed; continuing to the map unseeded:", err);
+        }
+      }
+      persistSettings({ ...settings, placementDone: true });
+      setView("home");
+    },
+    [persistSettings, settings],
+  );
+
+  // Skip: placement is done, nothing is seeded.
+  const skipPlacement = useCallback(() => {
+    persistSettings({ ...settings, placementDone: true });
+    setView("home");
+  }, [persistSettings, settings]);
+
   const handleExport = useCallback(async () => {
     const db = dbRef.current;
     if (!db) return;
@@ -201,6 +245,28 @@ export default function App() {
     );
   }
 
+  if (view === "placement") {
+    return (
+      <main className="p-8">
+        <PlacementView
+          reducedMotion={reducedMotion}
+          calmMode={settings.calmMode}
+          onFinish={finishPlacement}
+          onSkip={skipPlacement}
+        />
+      </main>
+    );
+  }
+
+  if (view === "sandbox") {
+    // Free play gets no db and no session: nothing it does can be saved.
+    return (
+      <main className="p-8">
+        <SandboxView reducedMotion={reducedMotion} calmMode={settings.calmMode} onExit={goHome} />
+      </main>
+    );
+  }
+
   if (view === "collection") {
     return (
       <main className="p-8">
@@ -225,11 +291,17 @@ export default function App() {
   if (view === "parent") {
     return (
       <main className="p-8">
-        <section data-testid="parent-hub">
-          <h1 className="text-xl">Grown-ups</h1>
-          <button type="button" data-testid="parent-open-settings" onClick={() => setView("settings")}>
+        <section data-testid="parent-hub" className="flex flex-col items-center gap-6">
+          <h1 className="m-0 text-3xl font-black">Grown-ups</h1>
+          <button
+            type="button"
+            data-testid="parent-open-settings"
+            onClick={() => setView("settings")}
+            className="min-h-14 min-w-44 cursor-pointer rounded-2xl border-3 border-[#1f2937] bg-white px-6 text-xl font-black text-[#1f2937]"
+          >
             Settings
           </button>
+          <CoPlayCards />
           <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} />
         </section>
       </main>
@@ -280,6 +352,7 @@ export default function App() {
         mastery={mastery}
         onStartRegion={startRegion}
         onOpenCollection={() => setView("collection")}
+        onOpenSandbox={() => setView("sandbox")}
         onOpenSettings={() => setGateOpen(true)}
         bypassLocks={settings.bypassLocks}
       />
