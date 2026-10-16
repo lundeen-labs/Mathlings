@@ -27,6 +27,11 @@ const PRAISE_BREATH_MS = 400;
 const PRAISE_HOLD_CAP_MS = 8000;
 /** How long Echo's speech bubble stays up after "Say it again". */
 export const ECHO_BUBBLE_MS = 5000;
+/**
+ * The guide's size above the board on a tablet or desktop (CSS px). Sized so the whole board,
+ * Done button included, fits a 1280 x 800 laptop and a 1180 x 820 iPad without scrolling.
+ */
+const GUIDE_SIZE = 104;
 
 /**
  * True on a narrow screen (a phone held upright), where the guide and Newton are drawn smaller so the
@@ -187,12 +192,12 @@ function ZenBreath({ misses, motion, reducedMotion, calm }: { misses: number; mo
       data-animal={CALMER}
       className={`${motion ? "slide-in " : ""}flex items-center gap-4 rounded-[24px] border-[3px] border-jg-ink bg-[#EEF9F4] px-4 py-2 text-jg-ink`}
     >
-      <div aria-hidden="true" className="relative shrink-0" style={{ width: 92, height: 92 }}>
-        <svg aria-hidden="true" width={92} height={92} viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
+      <div aria-hidden="true" className="relative shrink-0" style={{ width: 76, height: 76 }}>
+        <svg aria-hidden="true" width={76} height={76} viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
           <circle className={motion ? "zen-breath" : undefined} cx={46} cy={50} r={42} fill={PALETTE.mint} />
         </svg>
         <div style={{ position: "relative" }}>
-          <Character animal={CALMER} state="support" pulse={misses} size={92} reducedMotion={reducedMotion} calm={calm} />
+          <Character animal={CALMER} state="support" pulse={misses} size={76} reducedMotion={reducedMotion} calm={calm} />
         </div>
       </div>
       <p className="m-0 text-lg font-bold">
@@ -382,7 +387,7 @@ export function ActivityPlayer({
       data-region={region}
       data-guide={guide}
       data-guide-state={director.state}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
@@ -393,13 +398,17 @@ export function ActivityPlayer({
             animal={guide}
             state={director.state}
             pulse={director.pulse}
-            size={narrow ? 92 : 148}
+            size={narrow ? 92 : GUIDE_SIZE}
             reducedMotion={reducedMotion}
             calm={calmMode}
             testId="guide"
             bubbleClassName={motion ? "bubble-pop" : undefined}
           >
-            <p className="m-0 mb-1 text-sm font-black uppercase tracking-wider text-jg-canopy">
+            {/* The region's name rides on the bubble's top edge, like a sign, so it costs no line. */}
+            <p
+              data-testid="region-name"
+              className="absolute -top-[25px] left-0 m-0 rounded-full border-[3px] border-jg-ink bg-white px-3 text-xs font-black uppercase leading-5 tracking-wider text-jg-canopy"
+            >
               {JUNGLE_REGIONS[region].name}
             </p>
             <div className="flex items-center gap-3">
@@ -445,22 +454,26 @@ export function ActivityPlayer({
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col items-stretch gap-3">
-            {correction && (
-              <CorrectionPanel
-                correction={correction}
-                audioEnabled={audioEnabled}
-                onSpeak={speak}
-                onReplay={audioEnabled ? () => void speakText(correction.speech) : undefined}
-              />
-            )}
-            {hint && (
-              <HintPanel
-                hint={hint}
-                audioEnabled={audioEnabled}
-                onSpeak={correction ? undefined : speak}
-                onReplay={audioEnabled ? () => void speakText(hint.speech) : undefined}
-              />
-            )}
+            {/* On a wide screen the correction and the hint sit side by side, so the board stays
+                in view under them. */}
+            <div className={`grid items-start gap-3 ${correction && hint ? "lg:grid-cols-2" : ""}`}>
+              {correction && (
+                <CorrectionPanel
+                  correction={correction}
+                  audioEnabled={audioEnabled}
+                  onSpeak={speak}
+                  onReplay={audioEnabled ? () => void speakText(correction.speech) : undefined}
+                />
+              )}
+              {hint && (
+                <HintPanel
+                  hint={hint}
+                  audioEnabled={audioEnabled}
+                  onSpeak={correction ? undefined : speak}
+                  onReplay={audioEnabled ? () => void speakText(hint.speech) : undefined}
+                />
+              )}
+            </div>
             {hintMisses >= 3 && (
               <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />
             )}
@@ -488,7 +501,7 @@ export function ActivityPlayer({
           style={{ boxShadow: "0 8px 0 var(--color-jg-ink)" }}
         >
           <JungleBackdrop region={region} motion={motion} />
-          <div className="relative p-4 sm:p-6">
+          <div className="relative p-4 sm:px-6 sm:py-3">
             <Renderer
               activity={activity}
               reducedMotion={reducedMotion}
@@ -504,8 +517,10 @@ export function ActivityPlayer({
           </div>
         </div>
 
+        {/* The praise card rests over the lower board (the tray and the inert Done button), so what
+            the child built stays in view while the placed pieces jump. */}
         {phase.name === "celebrating" && (
-          <div className="pointer-events-none absolute inset-x-0 top-4 z-20 flex justify-center px-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4">
             <div className="pointer-events-auto">
               <FeedbackBeat
                 grade={phase.grade}

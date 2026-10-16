@@ -1,127 +1,127 @@
 {
   "lines": [
     {
-      "id": "n0f7be6b578c6a9",
-      "text": "1 dots are already on the frame. How many more fill it to ten?",
+      "id": "n1c5b1fd48fc6a9",
+      "text": "1 is already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n193d10a2923d2c",
-      "text": "1 more cells make ten. Tap the empty ones.",
+      "id": "n1a02a80a09f48a",
+      "text": "1 more makes ten. Fill the empty space.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b6dc3d02140fa",
-      "text": "2 dots are already on the frame. How many more fill it to ten?",
+      "id": "n141d6b35d08017",
+      "text": "2 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n006f5f9289cd45",
-      "text": "2 more cells make ten. Tap the empty ones.",
+      "id": "n1971c62f35d1e3",
+      "text": "2 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n02d811e983b344",
-      "text": "3 dots are already on the frame. How many more fill it to ten?",
+      "id": "n05393df820792d",
+      "text": "3 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d74ce4fe27930",
-      "text": "3 more cells make ten. Tap the empty ones.",
+      "id": "n0596412d589df3",
+      "text": "3 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n144fc368f36b70",
-      "text": "4 dots are already on the frame. How many more fill it to ten?",
+      "id": "n05f49d8c95f7d1",
+      "text": "4 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1a7c2dfebc9ada",
-      "text": "4 more cells make ten. Tap the empty ones.",
+      "id": "n18057c7afef5e1",
+      "text": "4 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1246ef067d782e",
-      "text": "5 dots are already on the frame. How many more fill it to ten?",
+      "id": "n0e46d52561d7c9",
+      "text": "5 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e5744e08c9528",
-      "text": "5 more cells make ten. Tap the empty ones.",
+      "id": "n07656c0594e19b",
+      "text": "5 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1a0569cbc08752",
-      "text": "6 dots are already on the frame. How many more fill it to ten?",
+      "id": "n0807628d218025",
+      "text": "6 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0443f08a56b925",
-      "text": "6 more cells make ten. Tap the empty ones.",
+      "id": "n03242c8ad18687",
+      "text": "6 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n091181962a9c47",
-      "text": "7 dots are already on the frame. How many more fill it to ten?",
+      "id": "n0bcc2a4a282274",
+      "text": "7 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1aa1030a5aa702",
-      "text": "7 more cells make ten. Tap the empty ones.",
+      "id": "n0c76d7c2ecdff0",
+      "text": "7 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b52357087d7ae",
-      "text": "8 dots are already on the frame. How many more fill it to ten?",
+      "id": "n0cc99c006f255d",
+      "text": "8 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n11b0d79c4d9787",
-      "text": "8 more cells make ten. Tap the empty ones.",
+      "id": "n194dff53d73f9b",
+      "text": "8 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0c6f397875fda0",
-      "text": "9 dots are already on the frame. How many more fill it to ten?",
+      "id": "n00bcfc0ac84673",
+      "text": "9 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n19804e2e2be2a3",
-      "text": "9 more cells make ten. Tap the empty ones.",
+      "id": "n11d08dd3894c96",
+      "text": "9 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
@@ -155,8 +155,8 @@
       ]
     },
     {
-      "id": "n1688c97286d2d0",
-      "text": "Almost! Count the empty spaces in the frame one more time.",
+      "id": "n1ee35732a07b2f",
+      "text": "Almost! Count the empty spaces one more time.",
       "kinds": [
         "correction"
       ]
@@ -785,8 +785,8 @@
       ]
     },
     {
-      "id": "n12fafacaff36e6",
-      "text": "Check how many tens you filled. Each full frame is ten dots.",
+      "id": "n04a9304963206f",
+      "text": "Check how many tens you filled. Ten full spaces make one ten.",
       "kinds": [
         "correction"
       ]
@@ -806,29 +806,29 @@
       ]
     },
     {
-      "id": "n0a6888e6666568",
-      "text": "Count both sides, then see which number is bigger.",
+      "id": "n1c7695dd6cc800",
+      "text": "Count both bunches, then see which number is bigger.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n13c5ba2c5d80df",
-      "text": "Count the first side, then the second side, and point at the one with more.",
+      "id": "n0f01052fdd3eda",
+      "text": "Count bunch A, then bunch B, and tap the one with more.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n16b93bd42605cf",
-      "text": "Count the ten-rods again — each rod is a group of ten.",
+      "id": "n0600523ccee73f",
+      "text": "Count the long sticks again — each one is a group of ten.",
       "kinds": [
         "correction"
       ]
     },
     {
-      "id": "n07c3953d173c1c",
-      "text": "Fill the frame to ten, then count the empty cells you added.",
+      "id": "n080a48df43b606",
+      "text": "Fill it up to ten, then count the empty spaces you filled.",
       "kinds": [
         "hint"
       ]
@@ -841,414 +841,414 @@
       ]
     },
     {
-      "id": "n05a893b3f81f5f",
-      "text": "Hop from 0 toward 1. The glowing ticks show the path.",
+      "id": "n0d9e76b3dafd31",
+      "text": "Hop from 0 toward 1. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12060d85dcac0c",
-      "text": "Hop from 0 toward 10. The glowing ticks show the path.",
+      "id": "n11cb4d2062d0c7",
+      "text": "Hop from 0 toward 10. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n01d4686941fa59",
-      "text": "Hop from 0 toward 2. The glowing ticks show the path.",
+      "id": "n0c92272b6fff9c",
+      "text": "Hop from 0 toward 2. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n154f1a389d2635",
-      "text": "Hop from 0 toward 3. The glowing ticks show the path.",
+      "id": "n03b55fbdaf02c5",
+      "text": "Hop from 0 toward 3. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0463d280809b0a",
-      "text": "Hop from 0 toward 4. The glowing ticks show the path.",
+      "id": "n149453040b9e87",
+      "text": "Hop from 0 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0d0a5cdb130c33",
-      "text": "Hop from 0 toward 5. The glowing ticks show the path.",
+      "id": "n18271c3a4c0fb0",
+      "text": "Hop from 0 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n03deb3a1ebb79d",
-      "text": "Hop from 0 toward 6. The glowing ticks show the path.",
+      "id": "n1a391f159dd30f",
+      "text": "Hop from 0 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n020f13e26bc269",
-      "text": "Hop from 0 toward 7. The glowing ticks show the path.",
+      "id": "n1f806a226960a4",
+      "text": "Hop from 0 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0ba0f18a79819d",
-      "text": "Hop from 0 toward 8. The glowing ticks show the path.",
+      "id": "n0ad644fc75049b",
+      "text": "Hop from 0 toward 8. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b2942c470b160",
-      "text": "Hop from 0 toward 9. The glowing ticks show the path.",
+      "id": "n0b599e685e061e",
+      "text": "Hop from 0 toward 9. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n167be621e36b53",
-      "text": "Hop from 1 toward 2. The glowing ticks show the path.",
+      "id": "n1331d320a695c0",
+      "text": "Hop from 1 toward 2. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0d46ed53d72bb8",
-      "text": "Hop from 1 toward 3. The glowing ticks show the path.",
+      "id": "n03357d5d7b891d",
+      "text": "Hop from 1 toward 3. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n016aa51bbd248b",
-      "text": "Hop from 1 toward 4. The glowing ticks show the path.",
+      "id": "n0e9f8665b9234c",
+      "text": "Hop from 1 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1921de527e7296",
-      "text": "Hop from 1 toward 5. The glowing ticks show the path.",
+      "id": "n1d6565d5e69815",
+      "text": "Hop from 1 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n05702447642f70",
-      "text": "Hop from 1 toward 6. The glowing ticks show the path.",
+      "id": "n0d39851235c9c5",
+      "text": "Hop from 1 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n01abd234ed4b09",
-      "text": "Hop from 10 toward 6. The glowing ticks show the path.",
+      "id": "n128dcb9ca1c049",
+      "text": "Hop from 10 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0beb6dd5d602ff",
-      "text": "Hop from 10 toward 7. The glowing ticks show the path.",
+      "id": "n145a80b5791a06",
+      "text": "Hop from 10 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n02925928b000f8",
-      "text": "Hop from 10 toward 8. The glowing ticks show the path.",
+      "id": "n0e67743418bbdd",
+      "text": "Hop from 10 toward 8. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12a8d2e422132a",
-      "text": "Hop from 10 toward 9. The glowing ticks show the path.",
+      "id": "n0bfce702328ebc",
+      "text": "Hop from 10 toward 9. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n105d76ad135ab3",
-      "text": "Hop from 2 toward 3. The glowing ticks show the path.",
+      "id": "n1c43d4343c96c4",
+      "text": "Hop from 2 toward 3. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0da6fecd9f043b",
-      "text": "Hop from 2 toward 4. The glowing ticks show the path.",
+      "id": "n0b80d7ce0a447f",
+      "text": "Hop from 2 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12a658330555db",
-      "text": "Hop from 2 toward 5. The glowing ticks show the path.",
+      "id": "n1d3ff43ca99ab6",
+      "text": "Hop from 2 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n01f907b4468cc5",
-      "text": "Hop from 2 toward 6. The glowing ticks show the path.",
+      "id": "n1bf838565129d9",
+      "text": "Hop from 2 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n01ce9a608ce4ad",
-      "text": "Hop from 2 toward 7. The glowing ticks show the path.",
+      "id": "n00e1a3749a5434",
+      "text": "Hop from 2 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0fd8e53c4ad885",
-      "text": "Hop from 3 toward 4. The glowing ticks show the path.",
+      "id": "n018245d1707b1e",
+      "text": "Hop from 3 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n197c351e66a816",
-      "text": "Hop from 3 toward 5. The glowing ticks show the path.",
+      "id": "n05bcbd90476150",
+      "text": "Hop from 3 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n056ce2805cada5",
-      "text": "Hop from 3 toward 6. The glowing ticks show the path.",
+      "id": "n0e4685135006ba",
+      "text": "Hop from 3 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n040e78a1185722",
-      "text": "Hop from 3 toward 7. The glowing ticks show the path.",
+      "id": "n1435eb4bd733a5",
+      "text": "Hop from 3 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1523f36f43e2bf",
-      "text": "Hop from 3 toward 8. The glowing ticks show the path.",
+      "id": "n00df3c208e95fd",
+      "text": "Hop from 3 toward 8. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0c7379bab61411",
-      "text": "Hop from 4 toward 5. The glowing ticks show the path.",
+      "id": "n1fa757c234868a",
+      "text": "Hop from 4 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0f7c9f2f38248d",
-      "text": "Hop from 4 toward 6. The glowing ticks show the path.",
+      "id": "n04a28050303f73",
+      "text": "Hop from 4 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n19703a4a7f4288",
-      "text": "Hop from 4 toward 7. The glowing ticks show the path.",
+      "id": "n12f586082639aa",
+      "text": "Hop from 4 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n006f2b59fe9d30",
-      "text": "Hop from 4 toward 8. The glowing ticks show the path.",
+      "id": "n10935776ebfabe",
+      "text": "Hop from 4 toward 8. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0ae7135aaf6661",
-      "text": "Hop from 4 toward 9. The glowing ticks show the path.",
+      "id": "n09f6522a84bee5",
+      "text": "Hop from 4 toward 9. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n022868d0527f12",
-      "text": "Hop from 5 toward 1. The glowing ticks show the path.",
+      "id": "n1788799d3fccd6",
+      "text": "Hop from 5 toward 1. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n053e8c2f477551",
-      "text": "Hop from 5 toward 10. The glowing ticks show the path.",
+      "id": "n112e0ab5cc42ad",
+      "text": "Hop from 5 toward 10. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n102b97d2f511af",
-      "text": "Hop from 5 toward 2. The glowing ticks show the path.",
+      "id": "n0baed924f94213",
+      "text": "Hop from 5 toward 2. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n16718a77a67991",
-      "text": "Hop from 5 toward 3. The glowing ticks show the path.",
+      "id": "n0f67fa9a0c9577",
+      "text": "Hop from 5 toward 3. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n050a230d0923f1",
-      "text": "Hop from 5 toward 4. The glowing ticks show the path.",
+      "id": "n12999ca43dad65",
+      "text": "Hop from 5 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n178649976822d3",
-      "text": "Hop from 5 toward 6. The glowing ticks show the path.",
+      "id": "n1f174b09b3d73e",
+      "text": "Hop from 5 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n002a0b3f661804",
-      "text": "Hop from 5 toward 7. The glowing ticks show the path.",
+      "id": "n0add9598e36548",
+      "text": "Hop from 5 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e6fe28228d8bf",
-      "text": "Hop from 5 toward 8. The glowing ticks show the path.",
+      "id": "n197afcf5750f97",
+      "text": "Hop from 5 toward 8. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1fef4fbcc904ba",
-      "text": "Hop from 5 toward 9. The glowing ticks show the path.",
+      "id": "n154b43235ddfc3",
+      "text": "Hop from 5 toward 9. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1a0b225afb2a60",
-      "text": "Hop from 6 toward 2. The glowing ticks show the path.",
+      "id": "n0b49e7ca646620",
+      "text": "Hop from 6 toward 2. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1ab80c87c9117e",
-      "text": "Hop from 6 toward 3. The glowing ticks show the path.",
+      "id": "n1eb61a428152f4",
+      "text": "Hop from 6 toward 3. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n159ddf7242aa2c",
-      "text": "Hop from 6 toward 4. The glowing ticks show the path.",
+      "id": "n03fc445d649f35",
+      "text": "Hop from 6 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n14e7e436e2c6ef",
-      "text": "Hop from 6 toward 5. The glowing ticks show the path.",
+      "id": "n0233030a84d918",
+      "text": "Hop from 6 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n04c8ad88b719a0",
-      "text": "Hop from 7 toward 3. The glowing ticks show the path.",
+      "id": "n05a644bcfea720",
+      "text": "Hop from 7 toward 3. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12f658117c0aa3",
-      "text": "Hop from 7 toward 4. The glowing ticks show the path.",
+      "id": "n14df3566480ef9",
+      "text": "Hop from 7 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0060e788950d13",
-      "text": "Hop from 7 toward 5. The glowing ticks show the path.",
+      "id": "n1a2de29f564643",
+      "text": "Hop from 7 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0bf488e0bf9b2c",
-      "text": "Hop from 7 toward 6. The glowing ticks show the path.",
+      "id": "n13b6e76b491efd",
+      "text": "Hop from 7 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n09346f3221eb09",
-      "text": "Hop from 8 toward 4. The glowing ticks show the path.",
+      "id": "n16caf1bc323eb6",
+      "text": "Hop from 8 toward 4. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1ca4ea7e542fc9",
-      "text": "Hop from 8 toward 5. The glowing ticks show the path.",
+      "id": "n13a6c8c384e166",
+      "text": "Hop from 8 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n06da3e68d9b8f8",
-      "text": "Hop from 8 toward 6. The glowing ticks show the path.",
+      "id": "n0442f71f9322db",
+      "text": "Hop from 8 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d2922b7fa41bf",
-      "text": "Hop from 8 toward 7. The glowing ticks show the path.",
+      "id": "n1a3a5ed45bcee6",
+      "text": "Hop from 8 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1100f4e2be50bf",
-      "text": "Hop from 9 toward 5. The glowing ticks show the path.",
+      "id": "n1a118dcbd4e34b",
+      "text": "Hop from 9 toward 5. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n00892aecb05175",
-      "text": "Hop from 9 toward 6. The glowing ticks show the path.",
+      "id": "n02ded2fa051673",
+      "text": "Hop from 9 toward 6. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n19d7237ea319c0",
-      "text": "Hop from 9 toward 7. The glowing ticks show the path.",
+      "id": "n1af4396106dc8b",
+      "text": "Hop from 9 toward 7. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n162c1fb1bcf2b8",
-      "text": "Hop from 9 toward 8. The glowing ticks show the path.",
+      "id": "n110fe339bde2c5",
+      "text": "Hop from 9 toward 8. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
@@ -4089,8 +4089,8 @@
       ]
     },
     {
-      "id": "n03d08aec2e8ca8",
-      "text": "Let's fill the ten-frame. Look at how many dots you need.",
+      "id": "n18dae023f6b4ed",
+      "text": "Let's fill the spaces. Look at how many you need.",
       "kinds": [
         "hint"
       ]
@@ -4103,22 +4103,22 @@
       ]
     },
     {
-      "id": "n03a8ffd52f7697",
-      "text": "Look again — which group has MORE? More means a bigger pile.",
+      "id": "n039b406a6586ea",
+      "text": "Look again — which bunch has MORE? More means a bigger bunch.",
       "kinds": [
         "correction"
       ]
     },
     {
-      "id": "n196135fcbc5ed3",
-      "text": "Look at both sides. Which one has more?",
+      "id": "n080b8ea8acf77a",
+      "text": "Look at both bunches. Which one has more?",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n01d968151699bd",
-      "text": "Make both sides of the scale weigh the same.",
+      "id": "n1d10e02bb377f6",
+      "text": "Make both sides weigh the same.",
       "kinds": [
         "hint"
       ]
@@ -4632,6 +4632,13 @@
       "text": "Plip, plop! 9 coconuts are on my raft. Add more to fill it up to 10!",
       "kinds": [
         "ask"
+      ]
+    },
+    {
+      "id": "n13a17245d7b561",
+      "text": "Put one in each space, filling from the top-left in order.",
+      "kinds": [
+        "hint"
       ]
     },
     {
@@ -6721,8 +6728,8 @@
       ]
     },
     {
-      "id": "n0454853dba3d73",
-      "text": "So close! Let's count the dots one more time, together.",
+      "id": "n0d182af03d3f83",
+      "text": "So close! Let's count them one more time, together.",
       "kinds": [
         "correction"
       ]
@@ -6742,8 +6749,8 @@
       ]
     },
     {
-      "id": "n1efbe09f456fb5",
-      "text": "Start at 0 and count on, one tick at a time.",
+      "id": "n0fb42b09b7e651",
+      "text": "Start at 0 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -6784,8 +6791,8 @@
       ]
     },
     {
-      "id": "n1d2bc53684f0d6",
-      "text": "Start at 1 and count on, one tick at a time.",
+      "id": "n10a1552be92a50",
+      "text": "Start at 1 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -6882,8 +6889,8 @@
       ]
     },
     {
-      "id": "n06f438af249262",
-      "text": "Start at 10 and count back, one tick at a time.",
+      "id": "n0f6db9f6946b9a",
+      "text": "Start at 10 and count back, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -8471,8 +8478,8 @@
       ]
     },
     {
-      "id": "n0b5dec176026ce",
-      "text": "Start at 2 and count on, one tick at a time.",
+      "id": "n03caa32c3f2083",
+      "text": "Start at 2 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -8709,8 +8716,8 @@
       ]
     },
     {
-      "id": "n1a6ce120dcb54a",
-      "text": "Start at 3 and count on, one tick at a time.",
+      "id": "n0070953207c56e",
+      "text": "Start at 3 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -8814,8 +8821,8 @@
       ]
     },
     {
-      "id": "n15c623eb306088",
-      "text": "Start at 4 and count on, one tick at a time.",
+      "id": "n100cbf58392f0f",
+      "text": "Start at 4 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -8898,8 +8905,8 @@
       ]
     },
     {
-      "id": "n0b79e0c59a3c3d",
-      "text": "Start at 5 and count back, one tick at a time.",
+      "id": "n17326507132fd9",
+      "text": "Start at 5 and count back, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -8947,8 +8954,8 @@
       ]
     },
     {
-      "id": "n0a2a6b46e7830b",
-      "text": "Start at 5 and count on, one tick at a time.",
+      "id": "n1f4fd305b99767",
+      "text": "Start at 5 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -9045,8 +9052,8 @@
       ]
     },
     {
-      "id": "n1d32be81e0cc75",
-      "text": "Start at 6 and count back, one tick at a time.",
+      "id": "n0bdd3efdc6a9fe",
+      "text": "Start at 6 and count back, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -9206,8 +9213,8 @@
       ]
     },
     {
-      "id": "n0aa3d4ede13270",
-      "text": "Start at 7 and count back, one tick at a time.",
+      "id": "n0485f51c06291c",
+      "text": "Start at 7 and count back, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -9388,8 +9395,8 @@
       ]
     },
     {
-      "id": "n01466518082235",
-      "text": "Start at 8 and count back, one tick at a time.",
+      "id": "n1aaddf39aeba29",
+      "text": "Start at 8 and count back, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -9591,8 +9598,8 @@
       ]
     },
     {
-      "id": "n094e905df31d32",
-      "text": "Start at 9 and count back, one tick at a time.",
+      "id": "n11906ab4703fe2",
+      "text": "Start at 9 and count back, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -10508,15 +10515,8 @@
       ]
     },
     {
-      "id": "n14a4dbab229e71",
-      "text": "Tap one cell for each dot, filling from the top-left in order.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0e3373c5e2f00f",
-      "text": "Tens are the long rods. Ones are the single blocks. Use rods first, then singles.",
+      "id": "n0feb55b50b0178",
+      "text": "Tens are the long sticks. Ones are the singles. Put in the long sticks first, then the singles.",
       "kinds": [
         "hint"
       ]
@@ -10536,106 +10536,29 @@
       ]
     },
     {
-      "id": "n1f962441a57543",
-      "text": "The equals sign means BOTH sides match. Make the scale balance, don't just add it up.",
+      "id": "n0da0a0dcd0bd52",
+      "text": "The equals sign means BOTH sides match. Make both sides level, don't just add it up.",
       "kinds": [
         "correction"
       ]
     },
     {
-      "id": "n13fbc248ec5e4d",
-      "text": "The mascot is at 0. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1e275b4546b704",
-      "text": "The mascot is at 1. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0d547fb1c999ee",
-      "text": "The mascot is at 10. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f9eff36e2bfb8",
-      "text": "The mascot is at 2. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12a3610fb50b71",
-      "text": "The mascot is at 3. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n06738bff48f69c",
-      "text": "The mascot is at 4. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n057c1eb44133ea",
-      "text": "The mascot is at 5. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n033227b5624168",
-      "text": "The mascot is at 6. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n092313238c5aaa",
-      "text": "The mascot is at 7. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11c967c31a65ed",
-      "text": "The mascot is at 8. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n04d640fac5df21",
-      "text": "The mascot is at 9. Help it hop to the right spot on the number line.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n15cbeb5062d78d",
-      "text": "The tens and ones got swapped. The tens go first — they're the big rods.",
+      "id": "n0d1ce2e8720bce",
+      "text": "The tens and ones got swapped. The tens go first — they're the long sticks.",
       "kinds": [
         "correction"
       ]
     },
     {
-      "id": "n116e1053ea7618",
-      "text": "The tens are right! Count the single ones blocks one more time.",
+      "id": "n19a491040c7286",
+      "text": "The tens are right! Count the singles one more time.",
       "kinds": [
         "correction"
       ]
     },
     {
-      "id": "n0b2b48583ca7c6",
-      "text": "These groups are different sizes. Line them up and see which is longer.",
+      "id": "n01bbf66fa66d21",
+      "text": "These bunches are different sizes. Line them up and see which is longer.",
       "kinds": [
         "correction"
       ]
@@ -10690,8 +10613,8 @@
       ]
     },
     {
-      "id": "n07c698bff8478d",
-      "text": "Watch: 1 are filled, so I count the empty cells — that's 9 more to make ten. Now you try.",
+      "id": "n113e948132919d",
+      "text": "Watch: 1 is filled, so I count the empty spaces — that's 9 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -10704,64 +10627,64 @@
       ]
     },
     {
-      "id": "n004c852dbfdcf6",
-      "text": "Watch: 11 is 1 ten and 1 one. I place 1 rod and 1 single block. Now you try.",
+      "id": "n0ce515030e501e",
+      "text": "Watch: 11 is 1 ten and 1 one. I place 1 long stick and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n056fed354554ef",
-      "text": "Watch: 12 is 1 ten and 2 ones. I place 1 rod and 2 single blocks. Now you try.",
+      "id": "n0b322f70267a71",
+      "text": "Watch: 12 is 1 ten and 2 ones. I place 1 long stick and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n047ffadfca5e2a",
-      "text": "Watch: 13 is 1 ten and 3 ones. I place 1 rod and 3 single blocks. Now you try.",
+      "id": "n16eefd0f5648f3",
+      "text": "Watch: 13 is 1 ten and 3 ones. I place 1 long stick and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c6f7cfe5ad036",
-      "text": "Watch: 14 is 1 ten and 4 ones. I place 1 rod and 4 single blocks. Now you try.",
+      "id": "n1d12875bcc6a33",
+      "text": "Watch: 14 is 1 ten and 4 ones. I place 1 long stick and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n180d79c1887f15",
-      "text": "Watch: 15 is 1 ten and 5 ones. I place 1 rod and 5 single blocks. Now you try.",
+      "id": "n16e17cbc43fcde",
+      "text": "Watch: 15 is 1 ten and 5 ones. I place 1 long stick and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0fd5c5b4ec8c19",
-      "text": "Watch: 16 is 1 ten and 6 ones. I place 1 rod and 6 single blocks. Now you try.",
+      "id": "n08e4f88f6911ac",
+      "text": "Watch: 16 is 1 ten and 6 ones. I place 1 long stick and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n17575ceedfac3e",
-      "text": "Watch: 17 is 1 ten and 7 ones. I place 1 rod and 7 single blocks. Now you try.",
+      "id": "n00c12015ec9a82",
+      "text": "Watch: 17 is 1 ten and 7 ones. I place 1 long stick and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n04b64281eb82de",
-      "text": "Watch: 18 is 1 ten and 8 ones. I place 1 rod and 8 single blocks. Now you try.",
+      "id": "n0016a15ff7c329",
+      "text": "Watch: 18 is 1 ten and 8 ones. I place 1 long stick and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0a2a299014da65",
-      "text": "Watch: 19 is 1 ten and 9 ones. I place 1 rod and 9 single blocks. Now you try.",
+      "id": "n061b6262cbd31b",
+      "text": "Watch: 19 is 1 ten and 9 ones. I place 1 long stick and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -10802,8 +10725,8 @@
       ]
     },
     {
-      "id": "n0767cf752953a7",
-      "text": "Watch: 2 are filled, so I count the empty cells — that's 8 more to make ten. Now you try.",
+      "id": "n13a2825c4a5d5e",
+      "text": "Watch: 2 are filled, so I count the empty spaces — that's 8 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -10816,71 +10739,71 @@
       ]
     },
     {
-      "id": "n127700f59bcebd",
-      "text": "Watch: 20 is 2 tens and 0 ones. I place 2 rods and 0 single blocks. Now you try.",
+      "id": "n03f5e5b685058d",
+      "text": "Watch: 20 is 2 tens and 0 ones. I place 2 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c0085e69e61fb",
-      "text": "Watch: 21 is 2 tens and 1 one. I place 2 rods and 1 single block. Now you try.",
+      "id": "n0cccd324591ab3",
+      "text": "Watch: 21 is 2 tens and 1 one. I place 2 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n03d20ae15d085c",
-      "text": "Watch: 22 is 2 tens and 2 ones. I place 2 rods and 2 single blocks. Now you try.",
+      "id": "n04e2cce39fb511",
+      "text": "Watch: 22 is 2 tens and 2 ones. I place 2 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0fe9cb6edcca9a",
-      "text": "Watch: 23 is 2 tens and 3 ones. I place 2 rods and 3 single blocks. Now you try.",
+      "id": "n1eeaecf77e12f9",
+      "text": "Watch: 23 is 2 tens and 3 ones. I place 2 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n07c4ec303f68f7",
-      "text": "Watch: 24 is 2 tens and 4 ones. I place 2 rods and 4 single blocks. Now you try.",
+      "id": "n17bbf9b6663f8c",
+      "text": "Watch: 24 is 2 tens and 4 ones. I place 2 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d73d6f44f2b93",
-      "text": "Watch: 25 is 2 tens and 5 ones. I place 2 rods and 5 single blocks. Now you try.",
+      "id": "n1806739333bb1b",
+      "text": "Watch: 25 is 2 tens and 5 ones. I place 2 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1eeff109ba31d0",
-      "text": "Watch: 26 is 2 tens and 6 ones. I place 2 rods and 6 single blocks. Now you try.",
+      "id": "n16cb913c0c6dcd",
+      "text": "Watch: 26 is 2 tens and 6 ones. I place 2 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0fcd1c560b92ff",
-      "text": "Watch: 27 is 2 tens and 7 ones. I place 2 rods and 7 single blocks. Now you try.",
+      "id": "n0a879f8b8e0dd0",
+      "text": "Watch: 27 is 2 tens and 7 ones. I place 2 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n191bcb0fe6e8f1",
-      "text": "Watch: 28 is 2 tens and 8 ones. I place 2 rods and 8 single blocks. Now you try.",
+      "id": "n0b8a7361a83e5d",
+      "text": "Watch: 28 is 2 tens and 8 ones. I place 2 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0dfada747934ad",
-      "text": "Watch: 29 is 2 tens and 9 ones. I place 2 rods and 9 single blocks. Now you try.",
+      "id": "n1ec0a7fa8d0976",
+      "text": "Watch: 29 is 2 tens and 9 ones. I place 2 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -10921,8 +10844,8 @@
       ]
     },
     {
-      "id": "n10594c4c23cb08",
-      "text": "Watch: 3 are filled, so I count the empty cells — that's 7 more to make ten. Now you try.",
+      "id": "n0a509f74879500",
+      "text": "Watch: 3 are filled, so I count the empty spaces — that's 7 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -10935,71 +10858,71 @@
       ]
     },
     {
-      "id": "n1071a7e90ea746",
-      "text": "Watch: 30 is 3 tens and 0 ones. I place 3 rods and 0 single blocks. Now you try.",
+      "id": "n14299201d0c24f",
+      "text": "Watch: 30 is 3 tens and 0 ones. I place 3 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c62e292364f69",
-      "text": "Watch: 31 is 3 tens and 1 one. I place 3 rods and 1 single block. Now you try.",
+      "id": "n1419cf85c43245",
+      "text": "Watch: 31 is 3 tens and 1 one. I place 3 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0c197ad8da7448",
-      "text": "Watch: 32 is 3 tens and 2 ones. I place 3 rods and 2 single blocks. Now you try.",
+      "id": "n0c26bb6c0bfa11",
+      "text": "Watch: 32 is 3 tens and 2 ones. I place 3 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d7770f1b16b38",
-      "text": "Watch: 33 is 3 tens and 3 ones. I place 3 rods and 3 single blocks. Now you try.",
+      "id": "n0065b7b839ac62",
+      "text": "Watch: 33 is 3 tens and 3 ones. I place 3 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n05b202162bbc6a",
-      "text": "Watch: 34 is 3 tens and 4 ones. I place 3 rods and 4 single blocks. Now you try.",
+      "id": "n118ede82e996fc",
+      "text": "Watch: 34 is 3 tens and 4 ones. I place 3 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0efb1fd0a87003",
-      "text": "Watch: 35 is 3 tens and 5 ones. I place 3 rods and 5 single blocks. Now you try.",
+      "id": "n0e2c2180af9ef5",
+      "text": "Watch: 35 is 3 tens and 5 ones. I place 3 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n08cdf46f9c1dd4",
-      "text": "Watch: 36 is 3 tens and 6 ones. I place 3 rods and 6 single blocks. Now you try.",
+      "id": "n1a384e978ead4f",
+      "text": "Watch: 36 is 3 tens and 6 ones. I place 3 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n123031c9daac87",
-      "text": "Watch: 37 is 3 tens and 7 ones. I place 3 rods and 7 single blocks. Now you try.",
+      "id": "n161793d615a170",
+      "text": "Watch: 37 is 3 tens and 7 ones. I place 3 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n14024848313f99",
-      "text": "Watch: 38 is 3 tens and 8 ones. I place 3 rods and 8 single blocks. Now you try.",
+      "id": "n0d22ec91ee35dc",
+      "text": "Watch: 38 is 3 tens and 8 ones. I place 3 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c698091a1221e",
-      "text": "Watch: 39 is 3 tens and 9 ones. I place 3 rods and 9 single blocks. Now you try.",
+      "id": "n0a7b7363b8b387",
+      "text": "Watch: 39 is 3 tens and 9 ones. I place 3 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11040,8 +10963,8 @@
       ]
     },
     {
-      "id": "n0943cfecbe0a70",
-      "text": "Watch: 4 are filled, so I count the empty cells — that's 6 more to make ten. Now you try.",
+      "id": "n1904e563f822de",
+      "text": "Watch: 4 are filled, so I count the empty spaces — that's 6 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11054,71 +10977,71 @@
       ]
     },
     {
-      "id": "n17c3a930bc4397",
-      "text": "Watch: 40 is 4 tens and 0 ones. I place 4 rods and 0 single blocks. Now you try.",
+      "id": "n1f5e2b7003a2f9",
+      "text": "Watch: 40 is 4 tens and 0 ones. I place 4 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n03d025546f33e4",
-      "text": "Watch: 41 is 4 tens and 1 one. I place 4 rods and 1 single block. Now you try.",
+      "id": "n0bb327a8c9f436",
+      "text": "Watch: 41 is 4 tens and 1 one. I place 4 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0719bacffdf4c7",
-      "text": "Watch: 42 is 4 tens and 2 ones. I place 4 rods and 2 single blocks. Now you try.",
+      "id": "n0c06e261b4da14",
+      "text": "Watch: 42 is 4 tens and 2 ones. I place 4 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0031739dd82d80",
-      "text": "Watch: 43 is 4 tens and 3 ones. I place 4 rods and 3 single blocks. Now you try.",
+      "id": "n18a791ac6a5fe9",
+      "text": "Watch: 43 is 4 tens and 3 ones. I place 4 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c9107281909cb",
-      "text": "Watch: 44 is 4 tens and 4 ones. I place 4 rods and 4 single blocks. Now you try.",
+      "id": "n0a63eaa2b45ba9",
+      "text": "Watch: 44 is 4 tens and 4 ones. I place 4 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1a799d6b5d748d",
-      "text": "Watch: 45 is 4 tens and 5 ones. I place 4 rods and 5 single blocks. Now you try.",
+      "id": "n1329d9ab1333b8",
+      "text": "Watch: 45 is 4 tens and 5 ones. I place 4 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n172c64c874eeaf",
-      "text": "Watch: 46 is 4 tens and 6 ones. I place 4 rods and 6 single blocks. Now you try.",
+      "id": "n135a14fe442742",
+      "text": "Watch: 46 is 4 tens and 6 ones. I place 4 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n18ee6c0ff9a46d",
-      "text": "Watch: 47 is 4 tens and 7 ones. I place 4 rods and 7 single blocks. Now you try.",
+      "id": "n14c9cb1745bfbc",
+      "text": "Watch: 47 is 4 tens and 7 ones. I place 4 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12f72ad13ce06a",
-      "text": "Watch: 48 is 4 tens and 8 ones. I place 4 rods and 8 single blocks. Now you try.",
+      "id": "n164767dcc0208d",
+      "text": "Watch: 48 is 4 tens and 8 ones. I place 4 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n127b62cb68458c",
-      "text": "Watch: 49 is 4 tens and 9 ones. I place 4 rods and 9 single blocks. Now you try.",
+      "id": "n1e6d8261ebea5f",
+      "text": "Watch: 49 is 4 tens and 9 ones. I place 4 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11159,8 +11082,8 @@
       ]
     },
     {
-      "id": "n0ba51f4670c96c",
-      "text": "Watch: 5 are filled, so I count the empty cells — that's 5 more to make ten. Now you try.",
+      "id": "n17ff76bd6db960",
+      "text": "Watch: 5 are filled, so I count the empty spaces — that's 5 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11173,78 +11096,78 @@
       ]
     },
     {
-      "id": "n10ae00a3c72a56",
-      "text": "Watch: 50 is 5 tens and 0 ones. I place 5 rods and 0 single blocks. Now you try.",
+      "id": "n172a798ba98fe7",
+      "text": "Watch: 50 is 5 tens and 0 ones. I place 5 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n02999982858c15",
-      "text": "Watch: 51 is 5 tens and 1 one. I place 5 rods and 1 single block. Now you try.",
+      "id": "n1e1478c828e29c",
+      "text": "Watch: 51 is 5 tens and 1 one. I place 5 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0f5d7dc793a07e",
-      "text": "Watch: 52 is 5 tens and 2 ones. I place 5 rods and 2 single blocks. Now you try.",
+      "id": "n04495b60722f17",
+      "text": "Watch: 52 is 5 tens and 2 ones. I place 5 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d61451f55d5f7",
-      "text": "Watch: 53 is 5 tens and 3 ones. I place 5 rods and 3 single blocks. Now you try.",
+      "id": "n0ecd41a8e05fd1",
+      "text": "Watch: 53 is 5 tens and 3 ones. I place 5 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n032191b4e84401",
-      "text": "Watch: 54 is 5 tens and 4 ones. I place 5 rods and 4 single blocks. Now you try.",
+      "id": "n0d697be5e04346",
+      "text": "Watch: 54 is 5 tens and 4 ones. I place 5 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n071aeec8869638",
-      "text": "Watch: 55 is 5 tens and 5 ones. I place 5 rods and 5 single blocks. Now you try.",
+      "id": "n0130ec1187cd37",
+      "text": "Watch: 55 is 5 tens and 5 ones. I place 5 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1a477767c2a3e5",
-      "text": "Watch: 56 is 5 tens and 6 ones. I place 5 rods and 6 single blocks. Now you try.",
+      "id": "n04aaf52856d447",
+      "text": "Watch: 56 is 5 tens and 6 ones. I place 5 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n06cb9e33a13bd7",
-      "text": "Watch: 57 is 5 tens and 7 ones. I place 5 rods and 7 single blocks. Now you try.",
+      "id": "n1545de81d734a7",
+      "text": "Watch: 57 is 5 tens and 7 ones. I place 5 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12c0b7b768ed2a",
-      "text": "Watch: 58 is 5 tens and 8 ones. I place 5 rods and 8 single blocks. Now you try.",
+      "id": "n114ebed66e19e4",
+      "text": "Watch: 58 is 5 tens and 8 ones. I place 5 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n19dc5eb3c31e6b",
-      "text": "Watch: 59 is 5 tens and 9 ones. I place 5 rods and 9 single blocks. Now you try.",
+      "id": "n0b884993f5e0b4",
+      "text": "Watch: 59 is 5 tens and 9 ones. I place 5 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0417e81fc7fb7d",
-      "text": "Watch: 6 are filled, so I count the empty cells — that's 4 more to make ten. Now you try.",
+      "id": "n115ff40b3114a8",
+      "text": "Watch: 6 are filled, so I count the empty spaces — that's 4 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11257,78 +11180,78 @@
       ]
     },
     {
-      "id": "n04b7ecbe59f04b",
-      "text": "Watch: 60 is 6 tens and 0 ones. I place 6 rods and 0 single blocks. Now you try.",
+      "id": "n0a8f47a821ff8a",
+      "text": "Watch: 60 is 6 tens and 0 ones. I place 6 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n06f8272c27a849",
-      "text": "Watch: 61 is 6 tens and 1 one. I place 6 rods and 1 single block. Now you try.",
+      "id": "n1a07fd6148fd06",
+      "text": "Watch: 61 is 6 tens and 1 one. I place 6 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n09301fe6ed0439",
-      "text": "Watch: 62 is 6 tens and 2 ones. I place 6 rods and 2 single blocks. Now you try.",
+      "id": "n1941606959a7de",
+      "text": "Watch: 62 is 6 tens and 2 ones. I place 6 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n04c29a54ec0868",
-      "text": "Watch: 63 is 6 tens and 3 ones. I place 6 rods and 3 single blocks. Now you try.",
+      "id": "n18461f827925df",
+      "text": "Watch: 63 is 6 tens and 3 ones. I place 6 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0050eaf02368f5",
-      "text": "Watch: 64 is 6 tens and 4 ones. I place 6 rods and 4 single blocks. Now you try.",
+      "id": "n013cccd972cf95",
+      "text": "Watch: 64 is 6 tens and 4 ones. I place 6 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0a47f263095add",
-      "text": "Watch: 65 is 6 tens and 5 ones. I place 6 rods and 5 single blocks. Now you try.",
+      "id": "n161457bc169488",
+      "text": "Watch: 65 is 6 tens and 5 ones. I place 6 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0d29ffa053c1b0",
-      "text": "Watch: 66 is 6 tens and 6 ones. I place 6 rods and 6 single blocks. Now you try.",
+      "id": "n0e9057fabd2f43",
+      "text": "Watch: 66 is 6 tens and 6 ones. I place 6 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n024816d07d5337",
-      "text": "Watch: 67 is 6 tens and 7 ones. I place 6 rods and 7 single blocks. Now you try.",
+      "id": "n14cbd3bd635921",
+      "text": "Watch: 67 is 6 tens and 7 ones. I place 6 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n155cc9e7e57b95",
-      "text": "Watch: 68 is 6 tens and 8 ones. I place 6 rods and 8 single blocks. Now you try.",
+      "id": "n0c47d98ee12d73",
+      "text": "Watch: 68 is 6 tens and 8 ones. I place 6 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1f994308208d2a",
-      "text": "Watch: 69 is 6 tens and 9 ones. I place 6 rods and 9 single blocks. Now you try.",
+      "id": "n1e75f7f018b51b",
+      "text": "Watch: 69 is 6 tens and 9 ones. I place 6 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n16931eb0f1d630",
-      "text": "Watch: 7 are filled, so I count the empty cells — that's 3 more to make ten. Now you try.",
+      "id": "n13b1eb23885074",
+      "text": "Watch: 7 are filled, so I count the empty spaces — that's 3 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11341,78 +11264,78 @@
       ]
     },
     {
-      "id": "n06dd2bdf8c2eb7",
-      "text": "Watch: 70 is 7 tens and 0 ones. I place 7 rods and 0 single blocks. Now you try.",
+      "id": "n155261ebebdf4a",
+      "text": "Watch: 70 is 7 tens and 0 ones. I place 7 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n121249d50fc9ca",
-      "text": "Watch: 71 is 7 tens and 1 one. I place 7 rods and 1 single block. Now you try.",
+      "id": "n0a5137bc400017",
+      "text": "Watch: 71 is 7 tens and 1 one. I place 7 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n19ccef48c89112",
-      "text": "Watch: 72 is 7 tens and 2 ones. I place 7 rods and 2 single blocks. Now you try.",
+      "id": "n060afe84e457ee",
+      "text": "Watch: 72 is 7 tens and 2 ones. I place 7 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n085dc8e9bd7dda",
-      "text": "Watch: 73 is 7 tens and 3 ones. I place 7 rods and 3 single blocks. Now you try.",
+      "id": "n0a7532302ddcab",
+      "text": "Watch: 73 is 7 tens and 3 ones. I place 7 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n05bc9b5b93c515",
-      "text": "Watch: 74 is 7 tens and 4 ones. I place 7 rods and 4 single blocks. Now you try.",
+      "id": "n066b0cbac526d1",
+      "text": "Watch: 74 is 7 tens and 4 ones. I place 7 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n169c40d3b96203",
-      "text": "Watch: 75 is 7 tens and 5 ones. I place 7 rods and 5 single blocks. Now you try.",
+      "id": "n0d3adedfcfe7ca",
+      "text": "Watch: 75 is 7 tens and 5 ones. I place 7 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1137f1eef29737",
-      "text": "Watch: 76 is 7 tens and 6 ones. I place 7 rods and 6 single blocks. Now you try.",
+      "id": "n0b6b37ebf42287",
+      "text": "Watch: 76 is 7 tens and 6 ones. I place 7 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0a2c5e19b7acf7",
-      "text": "Watch: 77 is 7 tens and 7 ones. I place 7 rods and 7 single blocks. Now you try.",
+      "id": "n194132c40bc9e4",
+      "text": "Watch: 77 is 7 tens and 7 ones. I place 7 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n08c8dd0fbe8b75",
-      "text": "Watch: 78 is 7 tens and 8 ones. I place 7 rods and 8 single blocks. Now you try.",
+      "id": "n0a2dd3e3d3daed",
+      "text": "Watch: 78 is 7 tens and 8 ones. I place 7 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0de8fbbcdfd462",
-      "text": "Watch: 79 is 7 tens and 9 ones. I place 7 rods and 9 single blocks. Now you try.",
+      "id": "n15f36ef7900b92",
+      "text": "Watch: 79 is 7 tens and 9 ones. I place 7 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1ddf543bb807b8",
-      "text": "Watch: 8 are filled, so I count the empty cells — that's 2 more to make ten. Now you try.",
+      "id": "n1034388ac17f80",
+      "text": "Watch: 8 are filled, so I count the empty spaces — that's 2 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11425,78 +11348,78 @@
       ]
     },
     {
-      "id": "n1fabe1199d79c3",
-      "text": "Watch: 80 is 8 tens and 0 ones. I place 8 rods and 0 single blocks. Now you try.",
+      "id": "n10cba8fd359d52",
+      "text": "Watch: 80 is 8 tens and 0 ones. I place 8 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0368758b0c944c",
-      "text": "Watch: 81 is 8 tens and 1 one. I place 8 rods and 1 single block. Now you try.",
+      "id": "n10c3023964f998",
+      "text": "Watch: 81 is 8 tens and 1 one. I place 8 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b34d40d1310c0",
-      "text": "Watch: 82 is 8 tens and 2 ones. I place 8 rods and 2 single blocks. Now you try.",
+      "id": "n09a58d0a86ca4d",
+      "text": "Watch: 82 is 8 tens and 2 ones. I place 8 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d737553448eba",
-      "text": "Watch: 83 is 8 tens and 3 ones. I place 8 rods and 3 single blocks. Now you try.",
+      "id": "n1d04c24b6bf44c",
+      "text": "Watch: 83 is 8 tens and 3 ones. I place 8 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0b2cc01b74c398",
-      "text": "Watch: 84 is 8 tens and 4 ones. I place 8 rods and 4 single blocks. Now you try.",
+      "id": "n06473f5d7f1519",
+      "text": "Watch: 84 is 8 tens and 4 ones. I place 8 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c7d30611f26d2",
-      "text": "Watch: 85 is 8 tens and 5 ones. I place 8 rods and 5 single blocks. Now you try.",
+      "id": "n1faf86c94d7f29",
+      "text": "Watch: 85 is 8 tens and 5 ones. I place 8 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n10bf8197a0ba75",
-      "text": "Watch: 86 is 8 tens and 6 ones. I place 8 rods and 6 single blocks. Now you try.",
+      "id": "n007e4c65971392",
+      "text": "Watch: 86 is 8 tens and 6 ones. I place 8 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0ffdf2c1729dab",
-      "text": "Watch: 87 is 8 tens and 7 ones. I place 8 rods and 7 single blocks. Now you try.",
+      "id": "n10d42e87b0731a",
+      "text": "Watch: 87 is 8 tens and 7 ones. I place 8 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e204e1f5b6f6b",
-      "text": "Watch: 88 is 8 tens and 8 ones. I place 8 rods and 8 single blocks. Now you try.",
+      "id": "n02db6abcf1a0a9",
+      "text": "Watch: 88 is 8 tens and 8 ones. I place 8 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1f8e473ce28222",
-      "text": "Watch: 89 is 8 tens and 9 ones. I place 8 rods and 9 single blocks. Now you try.",
+      "id": "n13555950c3be3e",
+      "text": "Watch: 89 is 8 tens and 9 ones. I place 8 long sticks and 9 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n023139c49d386b",
-      "text": "Watch: 9 are filled, so I count the empty cells — that's 1 more to make ten. Now you try.",
+      "id": "n1164063c289629",
+      "text": "Watch: 9 are filled, so I count the empty spaces — that's 1 more to make ten. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11509,71 +11432,211 @@
       ]
     },
     {
-      "id": "n16d8d0e3cd08ff",
-      "text": "Watch: 90 is 9 tens and 0 ones. I place 9 rods and 0 single blocks. Now you try.",
+      "id": "n13814d3445540d",
+      "text": "Watch: 90 is 9 tens and 0 ones. I place 9 long sticks and 0 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n183f35cabd1d2b",
-      "text": "Watch: 91 is 9 tens and 1 one. I place 9 rods and 1 single block. Now you try.",
+      "id": "n005805e107c2a4",
+      "text": "Watch: 91 is 9 tens and 1 one. I place 9 long sticks and 1 single. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0c139d80848244",
-      "text": "Watch: 92 is 9 tens and 2 ones. I place 9 rods and 2 single blocks. Now you try.",
+      "id": "n06f40cbac0c8f7",
+      "text": "Watch: 92 is 9 tens and 2 ones. I place 9 long sticks and 2 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e08ce861b0f27",
-      "text": "Watch: 93 is 9 tens and 3 ones. I place 9 rods and 3 single blocks. Now you try.",
+      "id": "n1f6137670891a4",
+      "text": "Watch: 93 is 9 tens and 3 ones. I place 9 long sticks and 3 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n146ec3b679469d",
-      "text": "Watch: 94 is 9 tens and 4 ones. I place 9 rods and 4 single blocks. Now you try.",
+      "id": "n0fa27713c62dec",
+      "text": "Watch: 94 is 9 tens and 4 ones. I place 9 long sticks and 4 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0a94adc8a9a447",
-      "text": "Watch: 95 is 9 tens and 5 ones. I place 9 rods and 5 single blocks. Now you try.",
+      "id": "n062c3b420dcdc8",
+      "text": "Watch: 95 is 9 tens and 5 ones. I place 9 long sticks and 5 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n10cbc7467785af",
-      "text": "Watch: 96 is 9 tens and 6 ones. I place 9 rods and 6 single blocks. Now you try.",
+      "id": "n115479845038d1",
+      "text": "Watch: 96 is 9 tens and 6 ones. I place 9 long sticks and 6 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n140d19d8a1858b",
-      "text": "Watch: 97 is 9 tens and 7 ones. I place 9 rods and 7 single blocks. Now you try.",
+      "id": "n11f43952193767",
+      "text": "Watch: 97 is 9 tens and 7 ones. I place 9 long sticks and 7 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n02c793ee0eadc7",
-      "text": "Watch: 98 is 9 tens and 8 ones. I place 9 rods and 8 single blocks. Now you try.",
+      "id": "n13f99ba35a439a",
+      "text": "Watch: 98 is 9 tens and 8 ones. I place 9 long sticks and 8 singles. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d3c279cc140dd",
-      "text": "Watch: 99 is 9 tens and 9 ones. I place 9 rods and 9 single blocks. Now you try.",
+      "id": "n16dd87cefba6e8",
+      "text": "Watch: 99 is 9 tens and 9 ones. I place 9 long sticks and 9 singles. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d868bd0c8951b",
+      "text": "Watch: I put one in each space and count one, two, all the way to 1. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1419375bb6c416",
+      "text": "Watch: I put one in each space and count one, two, all the way to 10. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n004d5b37bdb208",
+      "text": "Watch: I put one in each space and count one, two, all the way to 11. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14325c47720eeb",
+      "text": "Watch: I put one in each space and count one, two, all the way to 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n193668d9530737",
+      "text": "Watch: I put one in each space and count one, two, all the way to 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12b14661cd6a78",
+      "text": "Watch: I put one in each space and count one, two, all the way to 14. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n090b0b5ab3a46c",
+      "text": "Watch: I put one in each space and count one, two, all the way to 15. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n186e0311572cfb",
+      "text": "Watch: I put one in each space and count one, two, all the way to 16. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a5ed8f86aee0f",
+      "text": "Watch: I put one in each space and count one, two, all the way to 17. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0414a5eecf4529",
+      "text": "Watch: I put one in each space and count one, two, all the way to 18. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18d2853bdd2e62",
+      "text": "Watch: I put one in each space and count one, two, all the way to 19. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1308333cd5ca1f",
+      "text": "Watch: I put one in each space and count one, two, all the way to 2. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1711e206a68167",
+      "text": "Watch: I put one in each space and count one, two, all the way to 20. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bd3f240c626db",
+      "text": "Watch: I put one in each space and count one, two, all the way to 3. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06a2ad4382a879",
+      "text": "Watch: I put one in each space and count one, two, all the way to 4. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n044a93461b2025",
+      "text": "Watch: I put one in each space and count one, two, all the way to 5. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10b4dd70ba3e23",
+      "text": "Watch: I put one in each space and count one, two, all the way to 6. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a13fd78fa5b70",
+      "text": "Watch: I put one in each space and count one, two, all the way to 7. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08b0e03bd7d1bd",
+      "text": "Watch: I put one in each space and count one, two, all the way to 8. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d470d6e8a6108",
+      "text": "Watch: I put one in each space and count one, two, all the way to 9. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -11992,141 +12055,288 @@
       ]
     },
     {
-      "id": "n0ea879484221c9",
-      "text": "Watch: I tap a cell and count one, two, all the way to 1. Now you try.",
+      "id": "n006354968473ed",
+      "text": "Watch: bunch A has 1, bunch B has 0. 1 is more than 0, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n17e322996e78f4",
-      "text": "Watch: I tap a cell and count one, two, all the way to 10. Now you try.",
+      "id": "n06b35a9a17d33c",
+      "text": "Watch: bunch A has 1, bunch B has 1. They're the same. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e84b9b0bf7cde",
-      "text": "Watch: I tap a cell and count one, two, all the way to 11. Now you try.",
+      "id": "n003e6f6c9a865d",
+      "text": "Watch: bunch A has 1, bunch B has 2. 2 is more than 1, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n068667f530e589",
-      "text": "Watch: I tap a cell and count one, two, all the way to 12. Now you try.",
+      "id": "n0139b2e0ab13cf",
+      "text": "Watch: bunch A has 1, bunch B has 4. 4 is more than 1, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n081cca03c11acb",
-      "text": "Watch: I tap a cell and count one, two, all the way to 13. Now you try.",
+      "id": "n133b43b3d17698",
+      "text": "Watch: bunch A has 2, bunch B has 1. 2 is more than 1, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1df40c10397ce4",
-      "text": "Watch: I tap a cell and count one, two, all the way to 14. Now you try.",
+      "id": "n1290623ca06828",
+      "text": "Watch: bunch A has 2, bunch B has 2. They're the same. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n178848af3a90f0",
-      "text": "Watch: I tap a cell and count one, two, all the way to 15. Now you try.",
+      "id": "n0cdeb49d1e5373",
+      "text": "Watch: bunch A has 2, bunch B has 3. 3 is more than 2, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n006c374e495ff1",
-      "text": "Watch: I tap a cell and count one, two, all the way to 16. Now you try.",
+      "id": "n091fb9c3d91c09",
+      "text": "Watch: bunch A has 2, bunch B has 5. 5 is more than 2, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1d81741c60a94a",
-      "text": "Watch: I tap a cell and count one, two, all the way to 17. Now you try.",
+      "id": "n0c26cd7c357263",
+      "text": "Watch: bunch A has 3, bunch B has 0. 3 is more than 0, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0143e20b64da51",
-      "text": "Watch: I tap a cell and count one, two, all the way to 18. Now you try.",
+      "id": "n155742f570612a",
+      "text": "Watch: bunch A has 3, bunch B has 2. 3 is more than 2, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n14d194382e0e79",
-      "text": "Watch: I tap a cell and count one, two, all the way to 19. Now you try.",
+      "id": "n0acd84990d5cf1",
+      "text": "Watch: bunch A has 3, bunch B has 3. They're the same. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1fa2f030d38979",
-      "text": "Watch: I tap a cell and count one, two, all the way to 2. Now you try.",
+      "id": "n1fc51bf231795b",
+      "text": "Watch: bunch A has 3, bunch B has 4. 4 is more than 3, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n105d2764bb749e",
-      "text": "Watch: I tap a cell and count one, two, all the way to 20. Now you try.",
+      "id": "n0b600583be8e60",
+      "text": "Watch: bunch A has 3, bunch B has 6. 6 is more than 3, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0adacc952cad16",
-      "text": "Watch: I tap a cell and count one, two, all the way to 3. Now you try.",
+      "id": "n04ba4989495189",
+      "text": "Watch: bunch A has 4, bunch B has 1. 4 is more than 1, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n18294987c62da3",
-      "text": "Watch: I tap a cell and count one, two, all the way to 4. Now you try.",
+      "id": "n144a227e42f7b2",
+      "text": "Watch: bunch A has 4, bunch B has 3. 4 is more than 3, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n04e59b73ff0569",
-      "text": "Watch: I tap a cell and count one, two, all the way to 5. Now you try.",
+      "id": "n096ed1cbf84818",
+      "text": "Watch: bunch A has 4, bunch B has 4. They're the same. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n01267a18e36863",
-      "text": "Watch: I tap a cell and count one, two, all the way to 6. Now you try.",
+      "id": "n070815c94bf3ad",
+      "text": "Watch: bunch A has 4, bunch B has 5. 5 is more than 4, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n13c33e68018972",
-      "text": "Watch: I tap a cell and count one, two, all the way to 7. Now you try.",
+      "id": "n0f26f761e3462a",
+      "text": "Watch: bunch A has 4, bunch B has 7. 7 is more than 4, so bunch B has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n05369dc61e74ff",
-      "text": "Watch: I tap a cell and count one, two, all the way to 8. Now you try.",
+      "id": "n1988340eaff563",
+      "text": "Watch: bunch A has 5, bunch B has 2. 5 is more than 2, so bunch A has more. Now you try.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0aa36738bd3cf2",
-      "text": "Watch: I tap a cell and count one, two, all the way to 9. Now you try.",
+      "id": "n0cdf65eeabf612",
+      "text": "Watch: bunch A has 5, bunch B has 4. 5 is more than 4, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06082bed8b87e7",
+      "text": "Watch: bunch A has 5, bunch B has 5. They're the same. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ab8e2480158c6",
+      "text": "Watch: bunch A has 5, bunch B has 6. 6 is more than 5, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17eacc4600d2c3",
+      "text": "Watch: bunch A has 5, bunch B has 8. 8 is more than 5, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12c31ec59b89ac",
+      "text": "Watch: bunch A has 6, bunch B has 3. 6 is more than 3, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0369fb4a07fa0f",
+      "text": "Watch: bunch A has 6, bunch B has 5. 6 is more than 5, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n103b0b18b2f44e",
+      "text": "Watch: bunch A has 6, bunch B has 6. They're the same. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10c487b104d941",
+      "text": "Watch: bunch A has 6, bunch B has 7. 7 is more than 6, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02c6c18abf91bf",
+      "text": "Watch: bunch A has 6, bunch B has 9. 9 is more than 6, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19dc0c2e9fcea6",
+      "text": "Watch: bunch A has 7, bunch B has 10. 10 is more than 7, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n045b646106cd25",
+      "text": "Watch: bunch A has 7, bunch B has 4. 7 is more than 4, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12640238edfe0d",
+      "text": "Watch: bunch A has 7, bunch B has 6. 7 is more than 6, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a0e40fbff9960",
+      "text": "Watch: bunch A has 7, bunch B has 7. They're the same. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05fa7e09f4e616",
+      "text": "Watch: bunch A has 7, bunch B has 8. 8 is more than 7, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01a0527bd88a17",
+      "text": "Watch: bunch A has 8, bunch B has 5. 8 is more than 5, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e230ea06d30b5",
+      "text": "Watch: bunch A has 8, bunch B has 7. 8 is more than 7, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0655d42effd6b5",
+      "text": "Watch: bunch A has 8, bunch B has 8. They're the same. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n082a714a9ed886",
+      "text": "Watch: bunch A has 8, bunch B has 9. 9 is more than 8, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n086f10375d03e6",
+      "text": "Watch: bunch A has 9, bunch B has 10. 10 is more than 9, so bunch B has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05757acce25aa5",
+      "text": "Watch: bunch A has 9, bunch B has 6. 9 is more than 6, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d0aff6c998ced",
+      "text": "Watch: bunch A has 9, bunch B has 8. 9 is more than 8, so bunch A has more. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b45a1f198c5f9",
+      "text": "Watch: bunch A has 9, bunch B has 9. They're the same. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13826,288 +14036,78 @@
       ]
     },
     {
-      "id": "n13ad5d4aa431a9",
-      "text": "Watch: the first side has 1, the second has 0. 1 is more than 0, so the first side has more. Now you try.",
+      "id": "n114571de7371ed",
+      "text": "We start at 0. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n080f39c4a8e745",
-      "text": "Watch: the first side has 1, the second has 1. They're the same. Now you try.",
+      "id": "n17b4168e37f0e7",
+      "text": "We start at 1. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n05aee433d54032",
-      "text": "Watch: the first side has 1, the second has 2. 2 is more than 1, so the second side has more. Now you try.",
+      "id": "n183962cf5d2107",
+      "text": "We start at 10. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0ac74b91dbf399",
-      "text": "Watch: the first side has 1, the second has 4. 4 is more than 1, so the second side has more. Now you try.",
+      "id": "n005bd201700782",
+      "text": "We start at 2. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n10415042b66ce5",
-      "text": "Watch: the first side has 2, the second has 1. 2 is more than 1, so the first side has more. Now you try.",
+      "id": "n0af48d5cfcc760",
+      "text": "We start at 3. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n06ab7928ea1307",
-      "text": "Watch: the first side has 2, the second has 2. They're the same. Now you try.",
+      "id": "n11f714ae67871e",
+      "text": "We start at 4. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1c4fcc67397c52",
-      "text": "Watch: the first side has 2, the second has 3. 3 is more than 2, so the second side has more. Now you try.",
+      "id": "n0180e4901048f7",
+      "text": "We start at 5. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n15c3b6bb9f11e9",
-      "text": "Watch: the first side has 2, the second has 5. 5 is more than 2, so the second side has more. Now you try.",
+      "id": "n075acb339d7853",
+      "text": "We start at 6. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0f98bed775c232",
-      "text": "Watch: the first side has 3, the second has 0. 3 is more than 0, so the first side has more. Now you try.",
+      "id": "n0cb52fa6246892",
+      "text": "We start at 7. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0597c2b3b52bd6",
-      "text": "Watch: the first side has 3, the second has 2. 3 is more than 2, so the first side has more. Now you try.",
+      "id": "n01e5913556138e",
+      "text": "We start at 8. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n00c916b8fbb7fb",
-      "text": "Watch: the first side has 3, the second has 3. They're the same. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1c6aeb77d93187",
-      "text": "Watch: the first side has 3, the second has 4. 4 is more than 3, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1e0a5eb72b14c4",
-      "text": "Watch: the first side has 3, the second has 6. 6 is more than 3, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n10e53ec63bbbbe",
-      "text": "Watch: the first side has 4, the second has 1. 4 is more than 1, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d1c30fa804a57",
-      "text": "Watch: the first side has 4, the second has 3. 4 is more than 3, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1b90235e1d8e0a",
-      "text": "Watch: the first side has 4, the second has 4. They're the same. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n09343b29cf77bf",
-      "text": "Watch: the first side has 4, the second has 5. 5 is more than 4, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n024a1dc5fc12c4",
-      "text": "Watch: the first side has 4, the second has 7. 7 is more than 4, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f67c025d5bf5d",
-      "text": "Watch: the first side has 5, the second has 2. 5 is more than 2, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1636211a9c2ac4",
-      "text": "Watch: the first side has 5, the second has 4. 5 is more than 4, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0756b00d89fb05",
-      "text": "Watch: the first side has 5, the second has 5. They're the same. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1ed321996a18b8",
-      "text": "Watch: the first side has 5, the second has 6. 6 is more than 5, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n10e84ad26f5ff3",
-      "text": "Watch: the first side has 5, the second has 8. 8 is more than 5, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n08d0ea788004e0",
-      "text": "Watch: the first side has 6, the second has 3. 6 is more than 3, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n188a717aa3383d",
-      "text": "Watch: the first side has 6, the second has 5. 6 is more than 5, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n13783f8cb51976",
-      "text": "Watch: the first side has 6, the second has 6. They're the same. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n033d2a0328d234",
-      "text": "Watch: the first side has 6, the second has 7. 7 is more than 6, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d8a95d8af4da8",
-      "text": "Watch: the first side has 6, the second has 9. 9 is more than 6, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n18ee17ec713edd",
-      "text": "Watch: the first side has 7, the second has 10. 10 is more than 7, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f138ae1f2fa63",
-      "text": "Watch: the first side has 7, the second has 4. 7 is more than 4, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n073beff9f590f4",
-      "text": "Watch: the first side has 7, the second has 6. 7 is more than 6, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n05123e2189ffea",
-      "text": "Watch: the first side has 7, the second has 7. They're the same. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n05c8019b32806e",
-      "text": "Watch: the first side has 7, the second has 8. 8 is more than 7, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f200e712f1204",
-      "text": "Watch: the first side has 8, the second has 5. 8 is more than 5, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11652293d53153",
-      "text": "Watch: the first side has 8, the second has 7. 8 is more than 7, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n05e9638fe1375f",
-      "text": "Watch: the first side has 8, the second has 8. They're the same. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0e90eabcbaa226",
-      "text": "Watch: the first side has 8, the second has 9. 9 is more than 8, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14a7921cc3e5d1",
-      "text": "Watch: the first side has 9, the second has 10. 10 is more than 9, so the second side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n04b92e5d10e502",
-      "text": "Watch: the first side has 9, the second has 6. 9 is more than 6, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n03637b9adf26f4",
-      "text": "Watch: the first side has 9, the second has 8. 9 is more than 8, so the first side has more. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b1eedda852d04",
-      "text": "Watch: the first side has 9, the second has 9. They're the same. Now you try.",
+      "id": "n0d18fa26d51733",
+      "text": "We start at 9. Hop to the right spot on the number line.",
       "kinds": [
         "hint"
       ]
@@ -19951,13 +19951,6 @@
       ]
     },
     {
-      "id": "n1c16564fbe9f9d",
-      "text": "You need 1 dots. Tap that many cells.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1e2745f1011775",
       "text": "You need 1 ten and 1 one.",
       "kinds": [
@@ -20021,78 +20014,78 @@
       ]
     },
     {
-      "id": "n1855a808d1321a",
-      "text": "You need 10 dots. Tap that many cells.",
+      "id": "n195e446ea2d437",
+      "text": "You need 1. Fill 1 space.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n025a132af866d5",
-      "text": "You need 11 dots. Tap that many cells.",
+      "id": "n0518db1e281273",
+      "text": "You need 10. Fill 10 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1fb50cd4f45c18",
-      "text": "You need 12 dots. Tap that many cells.",
+      "id": "n08742ed2862ccd",
+      "text": "You need 11. Fill 11 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0983901be8c47b",
-      "text": "You need 13 dots. Tap that many cells.",
+      "id": "n1c6e79137ea5df",
+      "text": "You need 12. Fill 12 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12a5620643b5d1",
-      "text": "You need 14 dots. Tap that many cells.",
+      "id": "n1d4f6f14832fd5",
+      "text": "You need 13. Fill 13 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n10cffbadf6ff4f",
-      "text": "You need 15 dots. Tap that many cells.",
+      "id": "n1cee1aee917253",
+      "text": "You need 14. Fill 14 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12cca6a6fcb428",
-      "text": "You need 16 dots. Tap that many cells.",
+      "id": "n0902adb89d71b8",
+      "text": "You need 15. Fill 15 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0dae0cf1a3f62c",
-      "text": "You need 17 dots. Tap that many cells.",
+      "id": "n0c7c82ee22f8a0",
+      "text": "You need 16. Fill 16 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0b4e3ed9c5efe6",
-      "text": "You need 18 dots. Tap that many cells.",
+      "id": "n19e8610f763a62",
+      "text": "You need 17. Fill 17 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n135249870313f5",
-      "text": "You need 19 dots. Tap that many cells.",
+      "id": "n04d720e16ae741",
+      "text": "You need 18. Fill 18 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n121e571a4556b1",
-      "text": "You need 2 dots. Tap that many cells.",
+      "id": "n07a15083804914",
+      "text": "You need 19. Fill 19 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20168,15 +20161,15 @@
       ]
     },
     {
-      "id": "n053ad88df211cb",
-      "text": "You need 20 dots. Tap that many cells.",
+      "id": "n1fb84304ab042b",
+      "text": "You need 2. Fill 2 spaces.",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n027890f40162be",
-      "text": "You need 3 dots. Tap that many cells.",
+      "id": "n040bbe572d262c",
+      "text": "You need 20. Fill 20 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20252,8 +20245,8 @@
       ]
     },
     {
-      "id": "n0568f155d0221a",
-      "text": "You need 4 dots. Tap that many cells.",
+      "id": "n0334d08d33f3dd",
+      "text": "You need 3. Fill 3 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20329,8 +20322,8 @@
       ]
     },
     {
-      "id": "n095203b2147c2e",
-      "text": "You need 5 dots. Tap that many cells.",
+      "id": "n0ea811628b2149",
+      "text": "You need 4. Fill 4 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20406,8 +20399,8 @@
       ]
     },
     {
-      "id": "n1893bde297156e",
-      "text": "You need 6 dots. Tap that many cells.",
+      "id": "n134779c748aeda",
+      "text": "You need 5. Fill 5 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20483,8 +20476,8 @@
       ]
     },
     {
-      "id": "n1c7cb40975e3e6",
-      "text": "You need 7 dots. Tap that many cells.",
+      "id": "n022d6fb32a28cb",
+      "text": "You need 6. Fill 6 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20560,8 +20553,8 @@
       ]
     },
     {
-      "id": "n0e8982c667a35c",
-      "text": "You need 8 dots. Tap that many cells.",
+      "id": "n0642b4598b326d",
+      "text": "You need 7. Fill 7 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20637,8 +20630,8 @@
       ]
     },
     {
-      "id": "n05c22fd8d928a4",
-      "text": "You need 9 dots. Tap that many cells.",
+      "id": "n0ffe04ee0e62ad",
+      "text": "You need 8. Fill 8 spaces.",
       "kinds": [
         "hint"
       ]
@@ -20709,6 +20702,13 @@
     {
       "id": "n1c11aa358f13d4",
       "text": "You need 9 tens and 9 ones.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1fc10ced680f2a",
+      "text": "You need 9. Fill 9 spaces.",
       "kinds": [
         "hint"
       ]

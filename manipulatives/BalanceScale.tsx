@@ -264,15 +264,18 @@ function BalanceBoard({
         lever={lever}
         decorBounds={{ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - PIVOT_Y + 82 }}
       />
-      <p
-        data-testid="balance-state"
-        aria-live="polite"
-        className="mx-auto mt-2 mb-0 flex w-fit items-center justify-center gap-2 rounded-full border-[3px] border-jg-ink bg-white px-5 py-1 text-xl font-black text-jg-ink"
-      >
-        <span aria-hidden="true">{STATE_ICON[state]}</span>
-        {state}
-      </p>
-      <DoneButton testId="balance-done" onClick={interaction.commit} disabled={celebrating} />
+      {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. */}
+      <div className="flex flex-wrap items-end justify-center gap-x-6">
+        <p
+          data-testid="balance-state"
+          aria-live="polite"
+          className="m-0 mb-3 flex w-fit items-center justify-center gap-2 rounded-full border-[3px] border-jg-ink bg-white px-5 py-1 text-xl font-black text-jg-ink"
+        >
+          <span aria-hidden="true">{STATE_ICON[state]}</span>
+          {state}
+        </p>
+        <DoneButton testId="balance-done" onClick={interaction.commit} disabled={celebrating} />
+      </div>
     </>
   );
 }

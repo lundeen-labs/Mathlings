@@ -59,6 +59,25 @@ function opWord(op: Op): string {
   return op === "+" ? "plus" : "minus";
 }
 
+/** "1 space", "3 spaces": a count with its noun in the right number. */
+function counted(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "is" for one, "are" for more. */
+function isAre(n: number): string {
+  return n === 1 ? "is" : "are";
+}
+
+/*
+ * Board words. The same ladder is shown over the story board (bananas in a basket, nuts in crates,
+ * coconuts on a raft, Rhythm on lily pads, bamboo sticks and nuts, river stones on a seesaw, banana
+ * bunches) and over the pictorial board (dots, a marker, sticks and squares, a balance drawing), so
+ * every rung uses words true of both: "spaces" for the ten-frame cells, "hop" for the number line,
+ * "long sticks" and "singles" for tens and ones, "both sides" for the seesaw. Compare is only ever
+ * played with the two banana bunches, so its rungs name "bunch A" and "bunch B" as the board does.
+ */
+
 /**
  * Build the four-rung ladder for an activity. Each `make*` helper returns the
  * full record; `hintsFor` dispatches on `activity.type` (total over the union —
@@ -109,31 +128,31 @@ function tenFrameBuild(target: number): Record<HintStep, ResolvedHint> {
   return {
     nudge: rung(
       "nudge",
-      "Let's fill the ten-frame. Look at how many dots you need.",
-      "Look at the ten-frame and the number you need."
+      "Let's fill the spaces. Look at how many you need.",
+      "Look at the spaces and the number you need."
     ),
     strategy: rung(
       "strategy",
-      "Tap one cell for each dot, filling from the top-left in order.",
-      "Tap one cell per dot, left to right, top row first."
+      "Put one in each space, filling from the top-left in order.",
+      "One in each space, left to right, top row first."
     ),
     narrowed: rung(
       "narrowed",
-      `You need ${target} dots. Tap that many cells.`,
-      `Tap ${target} cells — the glowing ones show where.`,
+      `You need ${target}. Fill ${counted(target, "space", "spaces")}.`,
+      `Fill ${counted(target, "space", "spaces")} — the glowing ones show where.`,
       { highlight: { kind: "pulse-cells", cells: range(0, target) } }
     ),
     worked: rung(
       "worked",
-      `Watch: I tap a cell and count one, two, all the way to ${target}. Now you try.`,
-      `Filled ${target} cells, counting each one. Now you try!`,
+      `Watch: I put one in each space and count one, two, all the way to ${target}. Now you try.`,
+      `Filled ${counted(target, "space", "spaces")}, counting each one. Now you try!`,
       {
         workedExample: {
           steps: [
-            "Start at the top-left cell.",
-            `Tap one cell and count: "one".`,
-            `Keep tapping and counting until you reach ${target}.`,
-            `That makes ${target} dots on the frame.`,
+            "Start at the top-left space.",
+            `Put one in and count: "one".`,
+            `Keep putting them in and counting until you reach ${target}.`,
+            `That makes ${target} in all.`,
             "Now you try.",
           ],
         },
@@ -147,31 +166,31 @@ function makeTen(addend: number): Record<HintStep, ResolvedHint> {
   return {
     nudge: rung(
       "nudge",
-      `${addend} dots are already on the frame. How many more fill it to ten?`,
-      `The frame has ${addend}. Fill it all the way to ten.`
+      `${addend} ${isAre(addend)} already there. How many more fill it to ten?`,
+      `There ${isAre(addend)} ${addend} already. Fill it all the way to ten.`
     ),
     strategy: rung(
       "strategy",
-      "Fill the frame to ten, then count the empty cells you added.",
-      "Fill the empty cells up to ten, then count how many you added."
+      "Fill it up to ten, then count the empty spaces you filled.",
+      "Fill the empty spaces up to ten, then count how many you added."
     ),
     narrowed: rung(
       "narrowed",
-      `${complement} more cells make ten. Tap the empty ones.`,
-      `Tap ${complement} more — the glowing empty cells.`,
+      `${complement} more make${complement === 1 ? "s" : ""} ten. Fill the empty ${complement === 1 ? "space" : "spaces"}.`,
+      `Fill ${complement} more — the glowing empty ${complement === 1 ? "space" : "spaces"}.`,
       { highlight: { kind: "pulse-cells", cells: range(addend, 10) } }
     ),
     worked: rung(
       "worked",
-      `Watch: ${addend} are filled, so I count the empty cells — that's ${complement} more to make ten. Now you try.`,
+      `Watch: ${addend} ${isAre(addend)} filled, so I count the empty spaces — that's ${complement} more to make ten. Now you try.`,
       `${addend} plus ${complement} makes ten. Now you try!`,
       {
         workedExample: {
           steps: [
-            `The frame already has ${addend} dots.`,
-            "A full ten-frame holds ten dots.",
-            `Count the empty cells: there are ${complement}.`,
-            `So ${complement} more dots make ten.`,
+            `There ${isAre(addend)} already ${addend}.`,
+            "Ten spaces hold ten.",
+            `Count the empty spaces: there ${isAre(complement)} ${complement}.`,
+            `So ${complement} more make${complement === 1 ? "s" : ""} ten.`,
             "Now you try.",
           ],
         },
@@ -188,18 +207,18 @@ function numberLineJump(start: number, target: number, step: number): Record<Hin
   return {
     nudge: rung(
       "nudge",
-      `The mascot is at ${start}. Help it hop to the right spot on the number line.`,
+      `We start at ${start}. Hop to the right spot on the number line.`,
       `Start at ${start}. Hop to the target.`
     ),
     strategy: rung(
       "strategy",
-      `Start at ${start} and count ${dir}, one tick at a time.`,
-      `Start at ${start} and count ${dir} along the ticks.`
+      `Start at ${start} and count ${dir}, one hop at a time.`,
+      `Start at ${start} and count ${dir}, one hop at a time.`
     ),
     narrowed: rung(
       "narrowed",
-      `Hop from ${start} toward ${target}. The glowing ticks show the path.`,
-      `Hop ${dir} from ${start} to ${target} — follow the glowing ticks.`,
+      `Hop from ${start} toward ${target}. The glowing spots show the path.`,
+      `Hop ${dir} from ${start} to ${target} — follow the glowing spots.`,
       {
         highlight: {
           kind: "pulse-ticks",
@@ -238,24 +257,24 @@ function baseTenCompose(value: number): Record<HintStep, ResolvedHint> {
     ),
     strategy: rung(
       "strategy",
-      "Tens are the long rods. Ones are the single blocks. Use rods first, then singles.",
-      "Long rods are tens; single blocks are ones."
+      "Tens are the long sticks. Ones are the singles. Put in the long sticks first, then the singles.",
+      "Long sticks are tens; singles are ones."
     ),
     narrowed: rung(
       "narrowed",
       `You need ${tens} ten${tens === 1 ? "" : "s"} and ${ones} one${ones === 1 ? "" : "s"}.`,
-      `Drag in ${tens} rod${tens === 1 ? "" : "s"} and ${ones} single${ones === 1 ? "" : "s"}.`,
+      `Drag in ${counted(tens, "long stick", "long sticks")} and ${counted(ones, "single", "singles")}.`,
       { highlight: { kind: "pulse-snap", snapId: "place-value-mat" } }
     ),
     worked: rung(
       "worked",
-      `Watch: ${value} is ${tens} ten${tens === 1 ? "" : "s"} and ${ones} one${ones === 1 ? "" : "s"}. I place ${tens} rod${tens === 1 ? "" : "s"} and ${ones} single block${ones === 1 ? "" : "s"}. Now you try.`,
+      `Watch: ${value} is ${tens} ten${tens === 1 ? "" : "s"} and ${ones} one${ones === 1 ? "" : "s"}. I place ${counted(tens, "long stick", "long sticks")} and ${counted(ones, "single", "singles")}. Now you try.`,
       `${value} = ${tens} ten${tens === 1 ? "" : "s"} + ${ones} one${ones === 1 ? "" : "s"}. Now you try!`,
       {
         workedExample: {
           steps: [
-            `The tens digit of ${value} is ${tens}, so place ${tens} rod${tens === 1 ? "" : "s"}.`,
-            `The ones digit is ${ones}, so place ${ones} single block${ones === 1 ? "" : "s"}.`,
+            `The tens digit of ${value} is ${tens}, so place ${counted(tens, "long stick", "long sticks")}.`,
+            `The ones digit is ${ones}, so place ${counted(ones, "single", "singles")}.`,
             `${tens} ten${tens === 1 ? "" : "s"} is ${tens * 10}, plus ${ones} more is ${value}.`,
             "Now you try.",
           ],
@@ -266,37 +285,37 @@ function baseTenCompose(value: number): Record<HintStep, ResolvedHint> {
 }
 
 function compareQuantity(a: number, b: number): Record<HintStep, ResolvedHint> {
-  const winner = a > b ? "the first side" : a < b ? "the second side" : "neither — they're the same";
+  const winner = a > b ? "bunch A" : a < b ? "bunch B" : "neither — they're the same";
   return {
     nudge: rung(
       "nudge",
-      "Look at both sides. Which one has more?",
-      "Which side has more? Or are they the same?"
+      "Look at both bunches. Which one has more?",
+      "Which bunch has more? Or are they the same?"
     ),
     strategy: rung(
       "strategy",
-      "Count both sides, then see which number is bigger.",
-      "Count each side, then compare the two numbers."
+      "Count both bunches, then see which number is bigger.",
+      "Count each bunch, then compare the two numbers."
     ),
     narrowed: rung(
       "narrowed",
-      "Count the first side, then the second side, and point at the one with more.",
-      "Count one side, then the other — tap the bigger pile (or 'same').",
+      "Count bunch A, then bunch B, and tap the one with more.",
+      "Count one bunch, then the other — tap the bigger bunch (or 'Same').",
       { highlight: { kind: "pulse-snap", snapId: "compare-sides" } }
     ),
     worked: rung(
       "worked",
-      `Watch: the first side has ${a}, the second has ${b}. ${a === b ? "They're the same." : `${Math.max(a, b)} is more than ${Math.min(a, b)}, so ${winner} has more.`} Now you try.`,
+      `Watch: bunch A has ${a}, bunch B has ${b}. ${a === b ? "They're the same." : `${Math.max(a, b)} is more than ${Math.min(a, b)}, so ${winner} has more.`} Now you try.`,
       `${a} vs ${b}: ${a === b ? "same" : `${winner} has more`}. Now you try!`,
       {
         workedExample: {
           steps: [
-            `Count the first side: ${a}.`,
-            `Count the second side: ${b}.`,
+            `Count bunch A: ${a}.`,
+            `Count bunch B: ${b}.`,
             a === b
               ? `${a} equals ${b}, so they are the same.`
               : `${Math.max(a, b)} is bigger than ${Math.min(a, b)}.`,
-            a === b ? "Tap 'same'." : `Tap ${winner}.`,
+            a === b ? "Tap 'Same'." : `Tap '${a > b ? "A" : "B"} has more'.`,
             "Now you try.",
           ],
         },
@@ -380,8 +399,8 @@ function balanceEquation(
   return {
     nudge: rung(
       "nudge",
-      "Make both sides of the scale weigh the same.",
-      "Balance the scale — both sides equal."
+      "Make both sides weigh the same.",
+      "Make it level — both sides equal."
     ),
     strategy: rung(
       "strategy",
@@ -402,7 +421,7 @@ function balanceEquation(
         workedExample: {
           steps: [
             `Count the known side, ${knownText}: it equals ${knownVal}.`,
-            "A balanced scale means both sides are equal.",
+            "Level means both sides are equal.",
             `So the missing side must also equal ${knownVal}.`,
             `That makes the missing part ${answer}.`,
             "Now you try.",

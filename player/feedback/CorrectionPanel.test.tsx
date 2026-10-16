@@ -6,8 +6,8 @@ import type { Correction } from "../../content/misconceptions";
 
 const correction: Correction = {
   tag: "tenframe.off-by-one",
-  speech: "So close! Let's count the dots one more time, together.",
-  caption: "So close — let's recount the dots.",
+  speech: "So close! Let's count them one more time, together.",
+  caption: "So close — let's count them again.",
   icon: "🔢",
   cpaHint: "stay",
 };
