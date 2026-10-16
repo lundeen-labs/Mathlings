@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TenFrame from "../manipulatives/TenFrame";
 import BalanceScale from "../manipulatives/BalanceScale";
@@ -8,6 +8,8 @@ import NumberLine from "../manipulatives/NumberLine";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 import { artTransform, pieceShadow } from "./usePhysics";
+import { buildTenFrameScene } from "../scenes/tenFrameScene";
+import { sceneBounds } from "./Stage";
 
 const tf: Activity = {
   id: "tf",
@@ -72,6 +74,28 @@ describe("physics on the stage: the scene changes at once, the drawing travels",
     await waitFor(() => expect(node("counter-0").style.transform).toBe(atRest), { timeout: 4000 });
     await waitFor(() => expect(art("counter-0").style.transform).toBe("none"), { timeout: 4000 });
     expect(node("counter-0").style.filter).toBe("drop-shadow(0 2px 2px rgba(0,0,0,.18))");
+  });
+
+  it("a pointer drag follows the hand, and the release drops the berry exactly onto the cell under it", async () => {
+    const s = buildTenFrameScene(tf, "concrete");
+    const b = sceneBounds(s.entities.values(), s.snaps, { x: 0, y: 0, w: 1, h: 1 });
+    const at = (p: { x: number; y: number }) => ({ clientX: p.x - b.x, clientY: p.y - b.y });
+    const from = at(s.entities.get("counter-0")!.pos);
+    const to = at(s.snaps.find((sn) => sn.id === "cell-7")!.pos);
+    // where a berry rests in cell 8: its 44 px box centred on the cell
+    const cell = s.snaps.find((sn) => sn.id === "cell-7")!.pos;
+    const expected = `translate(${cell.x - b.x - 22}px, ${cell.y - b.y - 22}px) scale(1)`;
+
+    render(<TenFrame activity={tf} reducedMotion={false} onAnswer={vi.fn()} />);
+    const stage = screen.getByTestId("dom-mirror");
+    fireEvent.pointerDown(stage, { pointerId: 7, ...from, button: 0, timeStamp: 0 });
+    fireEvent.pointerMove(stage, { pointerId: 7, clientX: from.clientX + 40, clientY: from.clientY - 40, timeStamp: 16 });
+    fireEvent.pointerMove(stage, { pointerId: 7, ...to, timeStamp: 32 });
+    // mid-drag the berry is lifted (scaled up) and still catching up with the hand
+    expect(node("counter-0").style.transform).toMatch(/scale\(1\.\d*[1-9]\d*\)$/);
+    fireEvent.pointerUp(stage, { pointerId: 7, ...to, button: 0, timeStamp: 48 });
+    expect(screen.getByTestId("snap-cell-7")).toHaveAttribute("aria-label", "cell 8: filled, 1 of 1");
+    await waitFor(() => expect(node("counter-0").style.transform).toBe(expected), { timeout: 4000 });
   });
 
   it("reduced motion: the berry is drawn on its cell the moment it is placed", async () => {

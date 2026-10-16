@@ -24,7 +24,7 @@
  * calm mode the world is `instant`: no loop runs, every motion is already at its end.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Entity, Scene, SceneEvent } from "../interaction/scene";
 import { onSceneEvent } from "../interaction/scene";
 import { advanceTo, createClock, type Clock } from "./physics/clock";
@@ -120,10 +120,21 @@ export interface PhysicsBinding {
   /** Reconcile the world with the scene (call during render; idempotent). */
   sync: () => void;
   pose: (id: string) => Pose | null;
-  /** Register a piece's element (`art` is the inner element that squashes and wiggles). */
-  register: (id: string, el: HTMLElement | null, art: HTMLElement | null, box: { w: number; h: number }) => void;
-  ghosts: GhostPiece[];
-  lever: LeverView | null;
+  /**
+   * Register a piece's element (`art` is the inner element that squashes and wiggles;
+   * `z` its stacking order at rest — a moving piece is drawn above everything).
+   */
+  register: (
+    id: string,
+    el: HTMLElement | null,
+    art: HTMLElement | null,
+    box: { w: number; h: number },
+    z: number,
+  ) => void;
+  /** Pieces gone from the scene that are still drawn on their way out (read after {@link sync}). */
+  ghosts: () => GhostPiece[];
+  /** The seesaw's pose now (read after {@link sync}), or null when the board has none. */
+  readonly lever: LeverView | null;
   wiggle: (id: string, strength?: number) => void;
   setHeld: (id: string, held: boolean) => void;
   /** Placed pieces jump in turn (the celebration). */
@@ -177,7 +188,9 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
   const { world, clock } = st;
   world.bounds = bounds;
 
-  const els = useRef(new Map<string, { el: HTMLElement; art: HTMLElement | null; box: { w: number; h: number } }>());
+  const els = useRef(
+    new Map<string, { el: HTMLElement; art: HTMLElement | null; box: { w: number; h: number }; z: number; still: boolean }>(),
+  );
   const raf = useRef<number | null>(null);
   const picked = useRef(false);
   const [, setFrame] = useState(0);
@@ -195,11 +208,16 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     for (const [id, rec] of els.current) {
       const b = world.bodies.get(id);
       if (b === undefined) continue;
+      // A sleeping piece on a still pan is written once, then left alone.
+      const riding = b.carrier !== null && st.lever !== null && !st.lever.asleep;
+      if (b.asleep && !riding && rec.still) continue;
       const pose = poseOf(world, b);
       rec.el.style.transform = pieceTransform(pose, rec.box, origin);
       rec.el.style.filter = pieceShadow(pose);
       rec.el.style.opacity = pose.hidden ? "0" : "";
+      rec.el.style.zIndex = String(b.asleep ? rec.z : Math.max(rec.z, 30));
       if (rec.art !== null) rec.art.style.transform = artTransform(pose);
+      rec.still = b.asleep && !riding;
     }
     const l = st.lever;
     const r = root.current;
@@ -392,37 +410,44 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     kick();
   });
 
-  const ghosts: GhostPiece[] = [];
-  for (const b of world.bodies.values()) {
-    if (!b.ghost) continue;
-    const g = st.known.get(b.id);
-    if (g !== undefined) ghosts.push(g);
-  }
-
-  return {
-    world,
-    sync,
-    pose: (id) => {
-      const b = world.bodies.get(id);
-      return b === undefined ? null : poseOf(world, b);
-    },
-    register: (id, el, art, box) => {
-      if (el === null) els.current.delete(id);
-      else els.current.set(id, { el, art, box });
-    },
-    ghosts,
-    lever: st.lever === null ? null : leverView(world, st.lever),
-    wiggle: (id, strength) => command(() => wiggle(world, id, strength)),
-    setHeld: (id, held) => command(() => setHeld(world, id, held)),
-    celebrate: (ids) =>
-      command(() => {
-        ids.forEach((id, i) => jump(world, id, 16, 2, i * 6));
-      }),
-    pickedSincePress: () => picked.current,
-    markPress: () => {
-      picked.current = false;
-    },
-  };
+  // One binding object for the life of the board: every method is stable, so effects
+  // that call them (the celebration, the keyboard lift) never re-run on a re-render.
+  return useMemo<PhysicsBinding>(
+    () => ({
+      world,
+      sync,
+      pose: (id) => {
+        const b = world.bodies.get(id);
+        return b === undefined ? null : poseOf(world, b);
+      },
+      register: (id, el, art, box, z) => {
+        if (el === null) els.current.delete(id);
+        else els.current.set(id, { el, art, box, z, still: false });
+      },
+      ghosts: () => {
+        const out: GhostPiece[] = [];
+        for (const b of world.bodies.values()) {
+          const g = b.ghost ? st.known.get(b.id) : undefined;
+          if (g !== undefined) out.push(g);
+        }
+        return out;
+      },
+      get lever() {
+        return st.lever === null ? null : leverView(world, st.lever);
+      },
+      wiggle: (id, strength) => command(() => wiggle(world, id, strength)),
+      setHeld: (id, held) => command(() => setHeld(world, id, held)),
+      celebrate: (ids) =>
+        command(() => {
+          ids.forEach((id, i) => jump(world, id, 16, 2, i * 6));
+        }),
+      pickedSincePress: () => picked.current,
+      markPress: () => {
+        picked.current = false;
+      },
+    }),
+    [world, sync, st, command],
+  );
 }
 
 function leverView(world: World, l: Lever): LeverView {

@@ -15,8 +15,6 @@
 export const STEP_HZ = 120;
 /** One step, in seconds. */
 export const DT = 1 / STEP_HZ;
-/** One step, in milliseconds. */
-export const STEP_MS = 1000 / STEP_HZ;
 /** Downward acceleration on the board, scene px / s². Screen y grows downward. */
 export const GRAVITY = 2600;
 

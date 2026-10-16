@@ -469,6 +469,7 @@ export default function Stage({
         <PieceArt skin={skin} w={w} h={h} locked={Boolean(entity.data?.locked)} caption={caption} />
       </span>
     );
+    const z = lifted ? 30 : entity.occupies !== null ? 10 : 20;
     const style: React.CSSProperties = {
       position: "absolute",
       left: 0,
@@ -479,7 +480,8 @@ export default function Stage({
         ? pieceTransform(pose, box, origin)
         : `translate(${entity.pos.x - origin.x - box.w / 2}px, ${entity.pos.y - origin.y - box.h / 2}px) scale(1)`,
       opacity: pose?.hidden ? 0 : undefined,
-      zIndex: lifted || (pose?.lift ?? 0) > 0 ? 30 : entity.occupies !== null ? 10 : 20,
+      // a piece that is moving (or lifted) is drawn above the rest
+      zIndex: pose !== null && (pose.lift > 0 || !physics.world.bodies.get(entity.id)?.asleep) ? 30 : z,
       filter: pose ? pieceShadow(pose) : "drop-shadow(0 2px 2px rgba(0,0,0,.18))",
       display: "flex",
       alignItems: "center",
@@ -493,7 +495,7 @@ export default function Stage({
       outlineOffset: 3,
     };
     const register = (el: HTMLElement | null) => {
-      physics.register(entity.id, el, el?.querySelector<HTMLElement>("[data-piece-art]") ?? null, box);
+      physics.register(entity.id, el, el?.querySelector<HTMLElement>("[data-piece-art]") ?? null, box, z);
     };
     if (!interactive) {
       return (
@@ -533,7 +535,7 @@ export default function Stage({
   };
 
   /** A piece that has left the scene but is still drawn on its way out (ones gathering into a ten). */
-  const renderGhost = (g: (typeof physics.ghosts)[number]) => {
+  const renderGhost = (g: ReturnType<typeof physics.ghosts>[number]) => {
     const w = g.shape.type === "circle" ? g.shape.r * 2 : g.shape.w;
     const h = g.shape.type === "circle" ? g.shape.r * 2 : g.shape.h;
     const box = { w: Math.max(w, MIN_HIT), h: Math.max(h, MIN_HIT) };
@@ -542,7 +544,7 @@ export default function Stage({
     return (
       <span
         key={`ghost-${g.id}`}
-        ref={(el) => physics.register(g.id, el, el?.querySelector<HTMLElement>("[data-piece-art]") ?? null, box)}
+        ref={(el) => physics.register(g.id, el, el?.querySelector<HTMLElement>("[data-piece-art]") ?? null, box, 25)}
         aria-hidden="true"
         data-testid="ghost-piece"
         style={{
@@ -652,28 +654,32 @@ export default function Stage({
               const y = snap.pos.y - h / 2 - gap;
               const rw = w + gap * 2;
               const rh = h + gap * 2;
+              const part = panPart(snap.id);
               return (
                 <g
                   key={`ring-${snap.id}`}
-                  data-testid="hint-ring"
-                  data-snap-id={snap.id}
-                  data-pulse={motion ? "true" : "false"}
-                  data-lever-part={panPart(snap.id) ?? undefined}
-                  transform={panTransform(panPart(snap.id))}
-                  className={motion ? "hint-ring-pulse" : undefined}
+                  data-lever-part={part ?? undefined}
+                  transform={panTransform(part)}
                 >
-                  <rect x={x} y={y} width={rw} height={rh} rx={14} fill="none" stroke="#E69F00" strokeWidth={6} />
-                  <rect
-                    x={x + 5}
-                    y={y + 5}
-                    width={rw - 10}
-                    height={rh - 10}
-                    rx={10}
-                    fill="none"
-                    stroke={INK}
-                    strokeWidth={2}
-                    strokeDasharray="7 5"
-                  />
+                  <g
+                    data-testid="hint-ring"
+                    data-snap-id={snap.id}
+                    data-pulse={motion ? "true" : "false"}
+                    className={motion ? "hint-ring-pulse" : undefined}
+                  >
+                    <rect x={x} y={y} width={rw} height={rh} rx={14} fill="none" stroke="#E69F00" strokeWidth={6} />
+                    <rect
+                      x={x + 5}
+                      y={y + 5}
+                      width={rw - 10}
+                      height={rh - 10}
+                      rx={10}
+                      fill="none"
+                      stroke={INK}
+                      strokeWidth={2}
+                      strokeDasharray="7 5"
+                    />
+                  </g>
                 </g>
               );
             })}
@@ -711,7 +717,7 @@ export default function Stage({
 
         {fixed.map((e) => renderPiece(e, false))}
         {draggables.map((e) => renderPiece(e, !celebrating))}
-        {physics.ghosts.map(renderGhost)}
+        {physics.ghosts().map(renderGhost)}
 
         {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the canvas only draws decorative particles; it has no tabindex and takes no focus, so hiding it from assistive tech is correct. */}
         <canvas
