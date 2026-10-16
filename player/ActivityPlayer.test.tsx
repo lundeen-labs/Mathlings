@@ -15,12 +15,15 @@ vi.mock("../audio/narration", async () => {
   return {
     ...actual,
     speakPrompt: vi.fn(),
+    speakText: vi.fn(),
+    narrationDurationMs: vi.fn(() => null),
     stopSpeaking: vi.fn(),
     playSuccessChime: vi.fn(),
     playRetryChime: vi.fn(),
   };
 });
-import { speakPrompt } from "../audio/narration";
+import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
+import { praiseFor } from "../game/story";
 
 const item: Activity = {
   id: "t1", type: "ten_frame_build", target: 7, frames: 1,
@@ -56,6 +59,8 @@ describe("ActivityPlayer", () => {
     clearRenderers();
     registerRenderer("ten_frame_build", StubRenderer);
     vi.mocked(speakPrompt).mockClear();
+    vi.mocked(speakText).mockClear();
+    vi.mocked(narrationDurationMs).mockReset().mockReturnValue(null);
   });
 
   afterEach(() => {
@@ -198,6 +203,90 @@ describe("ActivityPlayer", () => {
     expect(screen.queryByTestId("audio-speak-btn")).not.toBeInTheDocument();
     expect(screen.getByTestId("story-ask")).toHaveTextContent("I'm hungry! Put 7 berries in my basket.");
     expect(speakPrompt).not.toHaveBeenCalled();
+  });
+
+  describe("spoken praise", () => {
+    function renderAudioPlayer(onComplete = vi.fn()) {
+      render(
+        <ActivityPlayer
+          activity={item}
+          reducedMotion
+          audioEnabled
+          calmMode={false}
+          onComplete={onComplete}
+        />,
+      );
+      return onComplete;
+    }
+
+    it("says the process praise as the celebration opens, first-try wording on a clean win", () => {
+      renderAudioPlayer();
+      expect(speakText).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByText("right"));
+
+      expect(speakText).toHaveBeenCalledTimes(1);
+      expect(speakText).toHaveBeenCalledWith(praiseFor(item, true));
+    });
+
+    it("says the retry wording when the win followed a miss", () => {
+      renderAudioPlayer();
+      fireEvent.click(screen.getByText("wrong"));
+      vi.mocked(speakText).mockClear();
+
+      fireEvent.click(screen.getByText("right"));
+
+      expect(speakText).toHaveBeenCalledWith(praiseFor(item, false));
+    });
+
+    it("keeps the beat up until the praise clip has finished, plus a breath", () => {
+      vi.mocked(narrationDurationMs).mockReturnValue(4000);
+      const onComplete = renderAudioPlayer();
+      fireEvent.click(screen.getByText("right"));
+
+      act(() => {
+        vi.advanceTimersByTime(4399);
+      });
+      expect(onComplete).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("never holds the beat longer than eight seconds", () => {
+      vi.mocked(narrationDurationMs).mockReturnValue(60_000);
+      const onComplete = renderAudioPlayer();
+      fireEvent.click(screen.getByText("right"));
+
+      act(() => {
+        vi.advanceTimersByTime(8000);
+      });
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("uses the normal beat when the praise length is unknown (on-device voice)", () => {
+      const onComplete = renderAudioPlayer();
+      fireEvent.click(screen.getByText("right"));
+
+      act(() => {
+        vi.advanceTimersByTime(CELEBRATE_MS);
+      });
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("says nothing with audio off", () => {
+      const onComplete = renderPlayer();
+      fireEvent.click(screen.getByText("right"));
+      act(() => {
+        vi.advanceTimersByTime(CELEBRATE_MS);
+      });
+
+      expect(speakText).not.toHaveBeenCalled();
+      expect(narrationDurationMs).not.toHaveBeenCalled();
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

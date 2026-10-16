@@ -53,6 +53,14 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
+      workbox: {
+        // The default globs (app shell) plus the Kokoro narration sprite and its
+        // manifest, so narration plays offline. Both encodings are listed because
+        // the browser, not the service worker, picks which one it can decode; the
+        // WebM is ~38 MiB and the MP3 ~55 MiB, over workbox's 2 MiB default cap.
+        globPatterns: ["**/*.{js,css,html}", "audio/narration.{json,webm,mp3}"],
+        maximumFileSizeToCacheInBytes: 64 * 1024 * 1024,
+      },
       includeAssets: ["favicon.ico", "apple-touch-icon.png", "a11y/fonts/atkinson-regular.woff2"],
       manifest: {
         name: "Mathlings",

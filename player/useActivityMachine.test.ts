@@ -35,6 +35,7 @@ function setup(opts?: {
   audioEnabled?: boolean;
   reducedMotion?: boolean;
   calmMode?: boolean;
+  beatHoldMs?: (firstTry: boolean) => number;
   onComplete?: (grade: Grade, firstTry: boolean) => void;
 }) {
   const onComplete = opts?.onComplete ?? vi.fn();
@@ -44,6 +45,7 @@ function setup(opts?: {
       audioEnabled: opts?.audioEnabled ?? true,
       reducedMotion: opts?.reducedMotion ?? false,
       calmMode: opts?.calmMode ?? false,
+      beatHoldMs: opts?.beatHoldMs,
       onComplete,
     }),
   );
@@ -206,5 +208,55 @@ describe("useActivityMachine", () => {
       vi.advanceTimersByTime(CELEBRATE_MS * 2);
     });
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("a longer spoken-praise hold extends the beat past CELEBRATE_MS, then advances once", () => {
+    const beatHoldMs = vi.fn((firstTry: boolean) => (firstTry ? 3000 : 0));
+    const { result, onComplete } = setup({ beatHoldMs });
+
+    act(() => result.current.commit(correct));
+    expect(beatHoldMs).toHaveBeenCalledWith(true);
+
+    act(() => {
+      vi.advanceTimersByTime(2999);
+    });
+    expect(result.current.phase.name).toBe("celebrating");
+    expect(onComplete).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(result.current.phase.name).toBe("advancing");
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("a hold shorter than the normal beat never shortens it", () => {
+    const { result } = setup({ beatHoldMs: () => 200 });
+
+    act(() => result.current.commit(correct));
+    act(() => {
+      vi.advanceTimersByTime(CELEBRATE_MS - 1);
+    });
+    expect(result.current.phase.name).toBe("celebrating");
+  });
+
+  it("the hold is asked about the real first-try outcome (a win after a miss is not first-try)", () => {
+    const beatHoldMs = vi.fn(() => 0);
+    const { result } = setup({ beatHoldMs });
+
+    act(() => result.current.commit(wrong));
+    act(() => result.current.commit(correct));
+
+    expect(beatHoldMs).toHaveBeenCalledWith(false);
+  });
+
+  it("tap-to-continue still cuts a held beat short", () => {
+    const { result, onComplete } = setup({ beatHoldMs: () => 6000 });
+
+    act(() => result.current.commit(correct));
+    act(() => result.current.skipBeat());
+
+    expect(result.current.phase.name).toBe("advancing");
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });
