@@ -1,0 +1,3 @@
+[
+  {"package": "Foundation", "step": "dev tools + scripts + plan", "status": "done", "gate": "npm ci; vitest 509 passed; tsc clean", "evidence": "commit 44ea149"}
+]

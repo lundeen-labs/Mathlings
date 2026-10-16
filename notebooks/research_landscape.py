@@ -245,5 +245,103 @@ def _(con, mo):
     return
 
 
+@app.cell
+def _(Path, con, json, mo, pd):
+    _status_path = Path(mo.notebook_dir()).parent / "docs/plans/2026-10-15-roadmap-status.json"
+    _steps = json.loads(_status_path.read_text(encoding="utf-8"))
+    con.register("status_frame", pd.DataFrame(_steps))
+    con.execute("CREATE OR REPLACE TABLE roadmap_status AS SELECT * FROM status_frame")
+    con.unregister("status_frame")
+    roadmap = con.execute("SELECT * FROM roadmap_status").df()
+    mo.md(
+        """
+---
+# Build plan: from research to shipped code (2026-10-15)
+
+**Problem.** The research ranked what to build; this section tracks building it. Five work
+packages ran in parallel git worktrees, each followed by an adversarial reviewer that tried to
+break it and fixed what it found. Plan: `docs/plans/2026-10-15-research-roadmap.md`.
+"""
+    )
+    return (roadmap,)
+
+
+@app.cell
+def _(mo):
+    diagram_pick = mo.ui.radio(
+        options={
+            "What runs on every push": "pipeline",
+            "How the packages were built": "workflow",
+            "CPA ladder (concrete, pictorial, abstract)": "cpa",
+            "Narration pipeline (extract, render, load)": "narration",
+        },
+        value="What runs on every push",
+        label="Diagram",
+    )
+    diagram_pick
+    return (diagram_pick,)
+
+
+@app.cell
+def _(diagram_pick, mo):
+    _diagrams = {
+        "pipeline": """flowchart LR
+  push([git push]) --> ci{{ci.yml}}
+  ci --> tc[typecheck] & unit[vitest] & lint[Biome a11y lint] & knip[Knip]
+  ci --> build[vite build + CSP]
+  build --> budget[bundle budget] & e2e[Playwright + axe<br/>keyboard play, zero third-party requests,<br/>visual snapshots] & lh[Lighthouse CI]
+  push --> gd{{godot.yml}} --> gut[GUT + TS parity]
+  push --> dep{{Dependabot weekly}}""",
+        "workflow": """flowchart TD
+  F[Foundation] --> W1[WP1 pipelines] & W2[WP2 CPA + hint overlay] & W3[WP3 sandbox, co-play, placement] & W4[WP4 Kokoro narration] & W5[WP5 Godot parity + CI]
+  W1 --> R1[adversarial review + fix]
+  W2 --> R2[adversarial review + fix]
+  W3 --> R3[adversarial review + fix]
+  W4 --> R4[adversarial review + fix]
+  W5 --> R5[adversarial review + fix]
+  R1 & R2 & R3 & R4 & R5 --> M[merge] --> V[full gate + browser check] --> P[push]""",
+        "cpa": """stateDiagram-v2
+  [*] --> Concrete: authored level
+  Concrete --> Pictorial: mastery above 70%
+  Pictorial --> Abstract: mastery above 70%
+  Abstract --> Pictorial: 2 misses
+  Pictorial --> Concrete: 2 misses or Show me with blocks
+  Abstract --> Concrete: 4 misses""",
+        "narration": """flowchart LR
+  gen[content + story + hints] -->|extract| lines[lines.json]
+  lines -->|Kokoro-82M on GPU| wav[per-line WAV]
+  wav -->|ffmpeg| sprite[narration.webm + .mp3 + manifest]
+  sprite --> howler[Howler sprite]
+  howler -->|line missing| ws[Web Speech, on-device voices only]""",
+    }
+    mo.mermaid(_diagrams[diagram_pick.value])
+    return
+
+
+@app.cell
+def _(alt, mo, roadmap):
+    _shape = alt.Scale(domain=["done", "blocked", "needs-decision"], range=["circle", "cross", "triangle-up"])
+    _color = alt.Scale(domain=["done", "blocked", "needs-decision"], range=["#E69F00", "#0072B2", "#CC79A7"])
+    _chart = (
+        alt.Chart(roadmap)
+        .mark_point(size=220, filled=True)
+        .encode(
+            y=alt.Y("package:N", title="Work package"),
+            x=alt.X("step:N", title="Step", sort=None),
+            color=alt.Color("status:N", scale=_color, title="Status"),
+            shape=alt.Shape("status:N", scale=_shape, title="Status"),
+            tooltip=["package", "step", "status", "gate", "evidence"],
+        )
+        .properties(width=760, height=220, title="Every step of every package: orange circle = done and its gate is green")
+    )
+    _done = int((roadmap["status"] == "done").sum())
+    mo.vstack([
+        mo.md(f"**{_done} of {len(roadmap)} steps done ({round(100 * _done / max(len(roadmap), 1))}%).** Hover a point for the gate that closed it and the measured evidence."),
+        mo.ui.altair_chart(_chart),
+        mo.ui.table(roadmap, page_size=40, selection=None),
+    ])
+    return
+
+
 if __name__ == "__main__":
     app.run()
