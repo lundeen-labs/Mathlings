@@ -236,12 +236,11 @@ interface SceneStageProps {
 /**
  * The drawn stage. Reads `version` so a scene mutation re-runs the draw callbacks
  * (the keys/positions come straight from the live scene). `useTick` keeps the
- * canvas pumping so in-flight tween positions (advanced by the hook's rAF loop on
- * the scene entities) are reflected even between React re-renders.
+ * canvas pumping so positions changed between React re-renders are reflected.
  */
 function SceneStage({ scene, version, pointerHandlers }: SceneStageProps) {
-  // Subscribe to the Pixi ticker purely to keep the canvas live for tweened
-  // positions; the draw callbacks below read the current entity `pos` each frame.
+  // Subscribe to the Pixi ticker purely to keep the canvas live; the draw callbacks
+  // below read the current entity `pos` each frame.
   useTick(() => {});
 
   const rect: Rect = { x: 0, y: 0, w: 0, h: 0 };
@@ -319,9 +318,8 @@ export default function PixiBackend({
   scene,
   version,
   pointerHandlers,
-  // reducedMotion / calmMode are part of the contract but consumed by the hook's
-  // rAF tween loop (which animates entity `pos` on the scene); the canvas merely
-  // reflects whatever positions the scene currently holds, so they aren't read here.
+  // reducedMotion / calmMode are part of the contract; the canvas merely reflects
+  // whatever positions the scene currently holds, so they aren't read here.
   width = DEFAULT_W,
   height = DEFAULT_H,
 }: PixiBackendProps) {

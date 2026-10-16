@@ -61,6 +61,13 @@ export interface SnapTarget {
    * `radius`.
    */
   size?: { w: number; h: number };
+  /**
+   * Draw this snap AS another snap (its id): a second drop target laid over a drawn
+   * zone, such as dropping a ten on the Ones zone to break it into ones. The stage
+   * draws no art of its own for it and glows the named snap when it is the drop
+   * candidate; its accessible region and label are still there.
+   */
+  drawnAs?: string;
 }
 
 /**

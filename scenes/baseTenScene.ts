@@ -14,10 +14,18 @@
  * and we relocate that rod into the TENS zone so the committed value is conserved
  * across the regroup (10 ones → 1 ten, value unchanged).
  *
+ * A ten can also be BROKEN back into ten ones: drop it on the Ones zone (a third,
+ * undrawn snap {@link BREAK_ZONE} lies over it and accepts tens). When the Ones zone
+ * is empty, {@link settleBreakZone} replaces the ten with ten ones resting in the Ones
+ * zone (each with a home in the tray, so it can be sent back); otherwise the ten goes
+ * back to the Tens zone. The regroup above then waits for the child to drop a one into
+ * a full Ones zone again, so a broken ten stays broken until they rebuild it.
+ *
  * Answer derivation: `{ kind: "compose", tens, ones }` where
- *   tens = rods sitting in the tens zone, ones = units sitting in the ones zone.
+ *   tens = rods sitting in the tens zone (and a ten waiting in the break zone),
+ *   ones = units sitting in the ones zone, with ten ones carried as a ten.
  * `gradeAnswer` marks correct when `tens * 10 + ones === activity.value`, so the
- * regroup must keep `tens*10 + ones` invariant (see {@link regroupOnesZone}).
+ * regroup and the break both keep `tens*10 + ones` invariant.
  *
  * Pattern note (matches tenFrameScene): (1) narrow the activity union with a guard
  * that throws on the wrong type; (2) build the SnapTargets from the renderer's
@@ -31,8 +39,11 @@ import {
   type Scene,
   type Entity,
   type SnapTarget,
+  arrangeOccupants,
+  bump,
   createScene,
   moveEntityToSnap,
+  tapEntity,
 } from "../interaction/scene";
 import { collapseGroupOfTen } from "../interaction/snap";
 import { asBaseTen, MAX_PLACE, UNIT, ROD_W, ROD_H, PAD } from "../manipulatives/baseTenLayout";
@@ -47,6 +58,8 @@ const STICK_W = Math.round(ROD_W * 0.55);
 /** Ids the deriveAnswer + regroup logic key on (kept in one place so they can't drift). */
 export const TENS_ZONE = "tens-zone";
 export const ONES_ZONE = "ones-zone";
+/** The undrawn snap over the Ones zone that takes a ten to break it into ones. */
+export const BREAK_ZONE = "break-ten";
 
 /**
  * Max rods the tens zone can hold. A canonical two-digit decomposition tops out at
@@ -109,7 +122,53 @@ function buildZones(): SnapTarget[] {
       accepts: ["unit"],
       a11yLabel: "ones zone",
     },
+    {
+      // Last in reading order, so tap-to-place sends a ten to the Tens zone first.
+      id: BREAK_ZONE,
+      pos: { x: onesX, y: zoneY },
+      radius: zoneRadius(ONES_W),
+      size: { w: ONES_W, h: ZONE_H },
+      capacity: 1,
+      occupants: [],
+      accepts: ["rod"],
+      a11yLabel: "ones zone, to break a ten into ten ones",
+      drawnAs: ONES_ZONE,
+    },
   ];
+}
+
+/** Rows of tray homes for ones: the ten supplied ones, then ten spare homes for ones broken out of a ten. */
+const UNIT_HOMES = 20;
+
+/** Where the tray's ones live (scene px centres), in tray order: ten supplied, then ten spare. */
+export function unitHomes(): Array<{ x: number; y: number }> {
+  const perRow = trayPerRow();
+  const top = unitRowTop();
+  return Array.from({ length: UNIT_HOMES }, (_, i) => ({
+    x: UNIT / 2 + (i % perRow) * TRAY_PITCH,
+    y: top + Math.floor(i / perRow) * (UNIT + 12),
+  }));
+}
+
+/** The area the tray's homes cover, so the stage leaves room for the spare row. */
+export function unitHomesBounds(): { x: number; y: number; w: number; h: number } {
+  const homes = unitHomes();
+  const x0 = Math.min(...homes.map((p) => p.x)) - UNIT / 2;
+  const y0 = Math.min(...homes.map((p) => p.y)) - UNIT / 2;
+  const x1 = Math.max(...homes.map((p) => p.x)) + UNIT / 2;
+  const y1 = Math.max(...homes.map((p) => p.y)) + UNIT / 2;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+function trayPerRow(): number {
+  return Math.max(1, Math.floor((BUILD_W - UNIT) / TRAY_PITCH));
+}
+
+/** Centre y of the first row of ones, below the rows of tens. */
+function unitRowTop(): number {
+  const trayTop = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
+  // rod y is a centre: the last rod row ends half a rod below it
+  return trayTop + (Math.ceil(MAX_PLACE / trayPerRow()) - 1) * (ROD_H + 12) + ROD_H / 2 + 16 + UNIT / 2;
 }
 
 /**
@@ -122,7 +181,6 @@ function buildZones(): SnapTarget[] {
  * tabIndexOrder keeps a stable forward Tab order: rods first, then units.
  */
 function buildTray(tier: SceneTier): Entity[] {
-  const width = BUILD_W;
   const rodShape = { type: "rect" as const, w: tier === "pictorial" ? STICK_W : ROD_W, h: ROD_H };
   const unitSide = markSize(UNIT, tier);
   const trayTop = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
@@ -130,7 +188,7 @@ function buildTray(tier: SceneTier): Entity[] {
 
   const rodSupply = MAX_PLACE; // 9
   const unitSupply = 10; // exactly one group-of-ten worth
-  const perRow = Math.max(1, Math.floor((width - UNIT) / TRAY_PITCH));
+  const perRow = trayPerRow();
 
   let tab = 0;
   // Rods row(s).
@@ -149,15 +207,12 @@ function buildTray(tier: SceneTier): Entity[] {
     });
   }
   // Units row(s), placed below the rods.
-  // rod y is a centre: the last rod row ends half a rod below it
-  const unitTop = trayTop + (Math.ceil(rodSupply / perRow) - 1) * (ROD_H + 12) + ROD_H / 2 + 16 + UNIT / 2;
+  const homes = unitHomes();
   for (let i = 0; i < unitSupply; i++) {
-    const row = Math.floor(i / perRow);
-    const col = i % perRow;
     pieces.push({
       id: `unit-src-${i}`,
       kind: "unit",
-      pos: { x: UNIT / 2 + col * TRAY_PITCH, y: unitTop + row * (UNIT + 12) },
+      pos: { ...homes[i] },
       shape: { type: "rect", w: unitSide, h: unitSide },
       draggable: true,
       occupies: null,
@@ -175,11 +230,65 @@ function buildTray(tier: SceneTier): Entity[] {
  * exact place-value decomposition the child built.
  */
 function countZones(s: Scene): { tens: number; ones: number } {
-  const tensZone = s.snaps.find((sn) => sn.id === TENS_ZONE);
+  const occupied = (id: string) => s.snaps.find((sn) => sn.id === id)?.occupants.length ?? 0;
+  // A ten waiting in the break zone is still a ten; ten ones are carried as a ten.
+  const ones = occupied(ONES_ZONE);
+  return { tens: occupied(TENS_ZONE) + occupied(BREAK_ZONE) + Math.floor(ones / 10), ones: ones % 10 };
+}
+
+let brokenSeq = 0;
+
+/**
+ * Act on a ten dropped on the Ones zone (it sits in {@link BREAK_ZONE}). With the Ones
+ * zone empty and ten free homes in the tray, the ten is replaced by ten ones resting in
+ * the Ones zone, each given a free tray home so a tap can send it back; the value is
+ * unchanged (one ten = ten ones). Otherwise the ten goes back to the Tens zone (or, if
+ * that is full, to its tray spot). Returns what happened, or null when the break zone is
+ * empty.
+ */
+export function settleBreakZone(s: Scene, tier: SceneTier): "broken" | "returned" | null {
+  const breakZone = s.snaps.find((sn) => sn.id === BREAK_ZONE);
   const onesZone = s.snaps.find((sn) => sn.id === ONES_ZONE);
-  const tens = tensZone?.occupants.length ?? 0;
-  const ones = onesZone?.occupants.length ?? 0;
-  return { tens, ones };
+  const rodId = breakZone?.occupants[0];
+  if (breakZone === undefined || onesZone === undefined || rodId === undefined) return null;
+  const rod = s.entities.get(rodId);
+  if (rod === undefined) {
+    breakZone.occupants = [];
+    return null;
+  }
+  const taken = [...s.entities.values()]
+    .filter((e) => e.kind === "unit")
+    .map((e) => ({ x: e.data?._originX, y: e.data?._originY }));
+  const free = unitHomes().filter((h) => !taken.some((t) => t.x === h.x && t.y === h.y));
+  if (onesZone.occupants.length > 0 || free.length < 10) {
+    const tens = s.snaps.find((sn) => sn.id === TENS_ZONE);
+    if (tens !== undefined && tens.occupants.length < tens.capacity) moveEntityToSnap(s, rodId, TENS_ZONE);
+    else tapEntity(s, rodId);
+    return "returned";
+  }
+  breakZone.occupants = [];
+  s.entities.delete(rodId);
+  const side = markSize(UNIT, tier);
+  let tab = Math.max(0, ...[...s.entities.values()].map((e) => e.tabIndexOrder)) + 1;
+  const batch = brokenSeq++;
+  for (let i = 0; i < 10; i++) {
+    const id = `unit-split-${batch}-${i}`;
+    s.entities.set(id, {
+      id,
+      kind: "unit",
+      pos: { x: onesZone.pos.x, y: onesZone.pos.y },
+      shape: { type: "rect", w: side, h: side },
+      draggable: true,
+      occupies: ONES_ZONE,
+      a11yLabel: `one cube ${i + 1} from a ten`,
+      tabIndexOrder: tab++,
+      data: { _originX: free[i].x, _originY: free[i].y },
+    });
+    onesZone.occupants.push(id);
+  }
+  arrangeOccupants(s, onesZone);
+  bump(s);
+  return "broken";
 }
 
 /**
@@ -239,10 +348,9 @@ export function buildBaseTenScene(activity: Activity, cpaLevel: CpaLevel): Scene
   for (const piece of tray) entities.set(piece.id, piece);
 
   const deriveAnswer = (s: Scene): Answer => {
-    // Defensive: collapse a full ones zone before reading, so a commit immediately
-    // after the tenth drop still reports the carried value (the runtime also
-    // regroups on each placement via the adapter, but reading is the source of truth).
-    regroupOnesZone(s);
+    // Reads without changing the board: ten ones count as a ten (a commit right after
+    // the tenth drop, or after a ten was broken, reports the carried value), and a ten
+    // waiting in the break zone counts as a ten.
     const { tens, ones } = countZones(s);
     return { kind: "compose", tens, ones };
   };

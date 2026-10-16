@@ -152,8 +152,9 @@ export function redirectTapToHomePan(scene: Scene, ev: SceneEvent): boolean {
 /**
  * In a lesson, ten ones that join into a ten are used up (the supply is exactly
  * one group of ten). In free play the child keeps building, so after a regroup the
- * tray is refilled with ten fresh ones at the original tray spots. Returns true
- * when a regroup happened (the caller re-renders).
+ * tray is refilled with fresh ones at the original tray spots that are free (a spot
+ * still held by a one, such as a one broken out of a ten and sent home, is skipped).
+ * Returns true when a regroup happened (the caller re-renders).
  *
  * The regroup only runs while the Tens zone has room. Once it holds ten towers
  * (100), the new ten would have nowhere to go and would be stranded in the Ones
@@ -165,7 +166,11 @@ export function regroupAndRefill(scene: Scene, onesHomes: { x: number; y: number
   if (tens === undefined || tens.occupants.length >= tens.capacity) return false;
   if (!regroupOnesZone(scene)) return false;
   let tab = Math.max(0, ...[...scene.entities.values()].map((e) => e.tabIndexOrder)) + 1;
+  const taken = [...scene.entities.values()]
+    .filter((e) => e.kind === "unit")
+    .map((e) => ({ x: e.data?._originX, y: e.data?._originY }));
   onesHomes.forEach((home, i) => {
+    if (taken.some((t) => t.x === home.x && t.y === home.y)) return;
     const id = `unit-free-${batch}-${i}`;
     scene.entities.set(id, {
       id,
