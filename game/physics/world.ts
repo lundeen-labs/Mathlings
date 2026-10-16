@@ -563,7 +563,16 @@ function stepMotion(world: World, b: Body): void {
         land(world, b, m);
         return;
       }
+      const bx = b.x;
+      const by = b.y;
       clampToBoard(world, b, { x: m.tx, y: m.ty });
+      if (b.x !== bx || b.y !== by) {
+        // The board edge cut the arc: re-aim from here so it still lands exactly at step
+        // `steps`, moving continuously, instead of snapping onto the slot at touchdown.
+        const v = launchVelocity({ x: b.x, y: b.y }, { x: m.tx, y: m.ty }, m.steps - m.elapsed);
+        b.vx = v.x;
+        b.vy = v.y;
+      }
       return;
     }
     case "spring": {

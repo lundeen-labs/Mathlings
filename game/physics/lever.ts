@@ -79,7 +79,17 @@ export function stepLever(lever: Lever, left: number, right: number): boolean {
   lever.speed += (torque / INERTIA) * DT;
   lever.angle += lever.speed * DT;
   if (lever.angle > MAX_TILT || lever.angle < -MAX_TILT) {
-    lever.angle = Math.max(-MAX_TILT, Math.min(MAX_TILT, lever.angle));
+    const stop = Math.sign(lever.angle) * MAX_TILT;
+    lever.angle = stop;
+    // Resting contact: the load pushes the beam into the stop and it arrives no faster than
+    // two steps of that push (plus the settle speed) would make it. Without this the
+    // reflected speed converges to a small non-zero value and the beam never sleeps.
+    const push = WEIGHT_TORQUE * (right - left) * Math.cos(stop) - RESTORE * Math.sin(stop);
+    if (rest === stop && Math.abs(lever.speed) <= (2 * Math.abs(push) * DT) / INERTIA + SETTLE_SPEED) {
+      lever.speed = 0;
+      lever.asleep = true;
+      return false;
+    }
     lever.speed = -lever.speed * STOP_RESTITUTION;
   }
   if (Math.abs(lever.angle - rest) < SETTLE_ANGLE && Math.abs(lever.speed) < SETTLE_SPEED) {

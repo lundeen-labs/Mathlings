@@ -212,6 +212,21 @@ describe("drag: no tunnelling and never off the board, however fast the pointer"
     expect(path.at(-1)).toEqual(slot);
   });
 
+  it("a drop into a slot on the board's top edge moves continuously all the way in (no snap at touchdown)", () => {
+    const world = createWorld({ bounds: BOARD });
+    addBody(world, "p", { x: 20, y: 380 }, HALF);
+    const slot = { x: 580, y: HALF.h };
+    drop(world, "p", slot);
+    const path = runUntilAsleep(world, "p");
+    for (const p of path) expect(p.y).toBeGreaterThanOrEqual(HALF.h);
+    // The board edge cuts the arc; the flight re-aims from there, so the landing step moves
+    // the piece about as far vertically as the steps before it, never a snap onto the slot
+    // (before the re-aim, this landing step jumped 19 px).
+    const landing = path.findIndex((p) => p.x === slot.x && p.y === slot.y);
+    expect(Math.abs(path[landing].y - path[landing - 1].y)).toBeLessThan(1);
+    expect(path.at(-1)).toEqual(slot);
+  });
+
   it("stretches along its speed and leans into the drag, then relaxes when dropped", () => {
     const world = createWorld({ bounds: BOARD });
     addBody(world, "p", { x: 100, y: 200 }, HALF);
@@ -304,6 +319,15 @@ describe("lever: the seesaw tilts from real torque, wobbles and settles", () => 
     const { lever, angles } = settle(0, 9, 0);
     for (const a of angles) expect(a).toBeLessThanOrEqual(MAX_TILT);
     expect(lever.angle).toBe(MAX_TILT);
+  });
+
+  it("a beam pressed onto its end stop by any load falls asleep there (the frame loop can stop)", () => {
+    for (const diff of [4, 5, 7, 10]) {
+      const { lever } = settle(0, diff, 0);
+      expect(lever.asleep).toBe(true);
+      expect(lever.angle).toBe(MAX_TILT);
+      expect(lever.speed).toBe(0);
+    }
   });
 
   it("the pans hang from the beam ends: the heavy pan drops, the light pan rises", () => {
