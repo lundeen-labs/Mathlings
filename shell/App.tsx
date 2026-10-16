@@ -170,13 +170,19 @@ export default function App() {
   }, []);
 
   // The warm-up ran to its end: seed the passed gates' prerequisites (the only
-  // mastery write it makes), mark placement done, go to the map.
+  // mastery write it makes), mark placement done, go to the map. A failed seed is
+  // logged and skipped, never a dead "Go to the map" button: the child always
+  // reaches the map, and an unseeded learner just starts at the prior.
   const finishPlacement = useCallback(
     async (passedGates: SkillId[]) => {
       const db = dbRef.current;
       if (db) {
-        const seeded = await seedPlacement(db, passedGates);
-        setMastery((m) => ({ ...m, ...seeded }));
+        try {
+          const seeded = await seedPlacement(db, passedGates);
+          setMastery((m) => ({ ...m, ...seeded }));
+        } catch (err) {
+          console.error("Placement seeding failed; continuing to the map unseeded:", err);
+        }
       }
       persistSettings({ ...settings, placementDone: true });
       setView("home");

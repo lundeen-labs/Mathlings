@@ -94,6 +94,23 @@ describe("sandbox boards", () => {
     expect(s.snaps.find((z) => z.id === TENS_ZONE)!.occupants).toHaveLength(1);
   });
 
+  it("towers and blocks: with ten towers already in Tens, ten more ones stay as ones (never a ten stranded in Ones)", () => {
+    const s = buildSandboxScene("base_ten");
+    const homes = onesTrayHomes(s);
+    for (let i = 0; i < 9; i++) tapEntity(s, `rod-src-${i}`);
+    for (let i = 0; i < 10; i++) tapEntity(s, `unit-src-${i}`);
+    expect(regroupAndRefill(s, homes, 0)).toBe(true);
+    expect(sandboxCaption("base_ten", s)).toBe("10 tens and 0 ones is 100");
+    for (let i = 0; i < 10; i++) tapEntity(s, `unit-free-0-${i}`);
+    // the Tens zone is full: no regroup, no refill, the ten ones stay where the child put them
+    expect(regroupAndRefill(s, homes, 1)).toBe(false);
+    expect(ids(s, "unit-free-1-")).toHaveLength(0);
+    const ones = s.snaps.find((z) => z.id === ONES_ZONE)!.occupants;
+    expect(ones.every((id) => s.entities.get(id)!.kind === "unit")).toBe(true);
+    expect(baseTenCounts(s)).toEqual({ tens: 10, ones: 10 });
+    expect(sandboxCaption("base_ten", s)).toBe("10 tens and 10 ones is 110");
+  });
+
   it("frog's log: 0 to 20; the caption names the pad the frog is on", () => {
     const s = buildSandboxScene("number_line");
     expect(s.snaps).toHaveLength(21);

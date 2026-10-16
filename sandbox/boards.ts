@@ -154,8 +154,15 @@ export function redirectTapToHomePan(scene: Scene, ev: SceneEvent): boolean {
  * one group of ten). In free play the child keeps building, so after a regroup the
  * tray is refilled with ten fresh ones at the original tray spots. Returns true
  * when a regroup happened (the caller re-renders).
+ *
+ * The regroup only runs while the Tens zone has room. Once it holds ten towers
+ * (100), the new ten would have nowhere to go and would be stranded in the Ones
+ * zone, where it counts as one block ("10 tens and 1 one is 101" on a board worth
+ * 110). So a full Tens zone leaves the ten ones in place: "10 tens and 10 ones is 110".
  */
 export function regroupAndRefill(scene: Scene, onesHomes: { x: number; y: number }[], batch: number): boolean {
+  const tens = scene.snaps.find((s) => s.id === TENS_ZONE);
+  if (tens === undefined || tens.occupants.length >= tens.capacity) return false;
   if (!regroupOnesZone(scene)) return false;
   let tab = Math.max(0, ...[...scene.entities.values()].map((e) => e.tabIndexOrder)) + 1;
   onesHomes.forEach((home, i) => {

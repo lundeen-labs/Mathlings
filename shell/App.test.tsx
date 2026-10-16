@@ -40,6 +40,40 @@ function piece(id: string) {
 }
 
 /**
+ * Play the warm-up from its intro: gates 1 (counting) and 2 (adding) all right,
+ * then a miss on gate 3 (place value), which ends it. Leaves the end screen up.
+ */
+async function passTwoGatesThenMiss(user: User) {
+  await user.click(await screen.findByTestId("placement-start"));
+
+  const next = async () => user.click(await screen.findByTestId("placement-next"));
+  const berries = async (n: number) => {
+    for (let i = 0; i < n; i++) {
+      piece(`counter-${i}`).focus();
+      await user.keyboard("{Enter}{Enter}");
+    }
+    await user.click(screen.getByTestId("tenframe-done"));
+  };
+
+  // Gate 1 (counting): 3 berries, hop the frog to 4, 5 berries — all right.
+  await berries(3);
+  await next();
+  piece("marker").focus();
+  await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
+  await user.click(screen.getByTestId("numberline-done"));
+  await next();
+  await berries(5);
+  await next();
+  // Gate 2 (adding): 5 + 3 = 8 — right.
+  await user.click(screen.getByTestId("pad-8"));
+  await user.click(screen.getByTestId("fact-done"));
+  await next();
+  // Gate 3 (place value): build 23 — Done with an empty board, a miss. The warm-up ends.
+  await user.click(screen.getByTestId("baseten-done"));
+  await next();
+}
+
+/**
  * Shell smoke/integration: navigation between the ungated views (home / collection /
  * free play), the first-launch warm-up, and the parental-gate-guarded grown-up area.
  */
@@ -82,33 +116,7 @@ describe("App shell", () => {
   it("finishing the warm-up seeds the passed gates' prerequisites at 0.6 and writes nothing else", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByTestId("placement-start"));
-
-    const next = async () => user.click(await screen.findByTestId("placement-next"));
-    const berries = async (n: number) => {
-      for (let i = 0; i < n; i++) {
-        piece(`counter-${i}`).focus();
-        await user.keyboard("{Enter}{Enter}");
-      }
-      await user.click(screen.getByTestId("tenframe-done"));
-    };
-
-    // Gate 1 (counting): 3 berries, hop the frog to 4, 5 berries — all right.
-    await berries(3);
-    await next();
-    piece("marker").focus();
-    await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
-    await user.click(screen.getByTestId("numberline-done"));
-    await next();
-    await berries(5);
-    await next();
-    // Gate 2 (adding): 5 + 3 = 8 — right.
-    await user.click(screen.getByTestId("pad-8"));
-    await user.click(screen.getByTestId("fact-done"));
-    await next();
-    // Gate 3 (place value): build 23 — Done with an empty board, a miss. The warm-up ends.
-    await user.click(screen.getByTestId("baseten-done"));
-    await next();
+    await passTwoGatesThenMiss(user);
     await user.click(await screen.findByTestId("placement-finish"));
     await screen.findByTestId("world-map");
 
@@ -125,6 +133,22 @@ describe("App shell", () => {
     expect((snap.settings?.[0].value as { placementDone: boolean }).placementDone).toBe(true);
     // Seeded, not mastered: the meadow still reads 0 of 3.
     expect(screen.getByTestId("region-number_meadow").textContent).toMatch(/0 \/ 3/);
+  });
+
+  it("a seeding failure never traps the child: Go to the map still reaches the map", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await passTwoGatesThenMiss(user);
+    // Every mastery read inside seedPlacement now fails (as a broken or full store would).
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(globalThis.IDBObjectStore.prototype, "get").mockImplementation(() => {
+      throw new DOMException("store unavailable", "UnknownError");
+    });
+    await user.click(await screen.findByTestId("placement-finish"));
+    expect(await screen.findByTestId("world-map")).toBeInTheDocument();
+    expect(error).toHaveBeenCalled();
+    vi.restoreAllMocks();
+    expect((await snapshot()).mastery).toEqual([]);
   });
 
   it("free play writes nothing to IndexedDB: play every board, clear, go back", async () => {
