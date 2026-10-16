@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import {
   askedCount,
   completeActivityByKeyboard,
+  openWarmUp,
   openWorldMap,
   passGate,
   placeByKeyboard,
@@ -59,6 +60,28 @@ test.describe("accessibility: axe, WCAG 2.1 A and AA", () => {
     await passGate(page);
     await page.getByTestId("parent-open-settings").click();
     await expect(page.getByTestId("settings")).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test("the warm-up intro on first launch", async ({ page }) => {
+    await openWarmUp(page);
+    await expectNoViolations(page);
+  });
+
+  test("a warm-up item", async ({ page }) => {
+    await openWarmUp(page);
+    await page.getByTestId("placement-start").click();
+    await expect(page.getByTestId("placement-board")).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test("the free-play picker and a free-play board", async ({ page }) => {
+    await openWorldMap(page);
+    await page.getByTestId("open-sandbox").click();
+    await expect(page.getByTestId("sandbox-picker")).toBeVisible();
+    await expectNoViolations(page);
+    await page.getByTestId("sandbox-pick-base_ten").click();
+    await expect(page.getByTestId("sandbox")).toBeVisible();
     await expectNoViolations(page);
   });
 

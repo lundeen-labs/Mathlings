@@ -4,7 +4,7 @@ import { narrationWorkbox } from "./workbox";
 describe("narrationWorkbox", () => {
   it("precaches only the app shell while audio is off, so installs never download the sprite", () => {
     const options = narrationWorkbox(false);
-    expect(options.globPatterns).toEqual(["**/*.{js,css,html}"]);
+    expect(options.globPatterns).toEqual(["**/*.{js,css,html,woff2}"]);
     expect(options.runtimeCaching).toBeUndefined();
     expect(options.maximumFileSizeToCacheInBytes).toBeUndefined();
   });

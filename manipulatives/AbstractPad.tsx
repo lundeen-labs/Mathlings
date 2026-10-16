@@ -160,10 +160,17 @@ export default function AbstractPad({
         {entry === "" ? "" : `Your number: ${entry}`}
       </div>
 
-      <div
-        role="group"
+      <fieldset
         aria-label="Number pad"
-        style={{ display: "grid", gridTemplateColumns: `repeat(3, ${KEY}px)`, gap: 12 }}
+        style={{
+          margin: 0,
+          padding: 0,
+          border: 0,
+          minWidth: 0,
+          display: "grid",
+          gridTemplateColumns: `repeat(3, ${KEY}px)`,
+          gap: 12,
+        }}
       >
         {PAD_ROWS.flat().map((digit) => (
           <button
@@ -212,7 +219,7 @@ export default function AbstractPad({
         >
           <span aria-hidden="true">⌫</span>
         </button>
-      </div>
+      </fieldset>
 
       <DoneButton testId="abstract-done" onClick={commit} disabled={celebrating || entry === ""} />
     </div>

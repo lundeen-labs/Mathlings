@@ -1,8 +1,20 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Open the app and wait for the world map (the home screen) to be on screen. */
-export async function openWorldMap(page: Page): Promise<void> {
+/** Open the app on a first launch and wait for the silent warm-up to be on screen. */
+export async function openWarmUp(page: Page): Promise<void> {
   await page.goto("/");
+  await expect(page.getByTestId("placement")).toBeVisible();
+}
+
+/**
+ * Open the app and wait for the world map (the home screen). A fresh browser context is a
+ * first launch, which opens the warm-up, so it is skipped the way a child or parent would:
+ * with its Skip button. It is pressed from the keyboard so the pointer never rests on a
+ * region card (Pip follows hover, which would make the map's snapshot depend on layout).
+ */
+export async function openWorldMap(page: Page): Promise<void> {
+  await openWarmUp(page);
+  await page.getByTestId("placement-skip").press("Enter");
   await expect(page.getByTestId("world-map")).toBeVisible();
 }
 

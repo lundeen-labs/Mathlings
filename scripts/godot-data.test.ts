@@ -83,9 +83,11 @@ function exportSources(): string[] {
   const visit = (file: string): void => {
     if (seen.has(file)) return;
     seen.add(file);
-    const importPattern = /(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g;
+    // `import type` / `export type` are erased at build time, so they cannot change the exported data.
+    const importPattern = /(?:^[ \t]*(import|export)\s+(type\s+)?[^;]*?from|\bimport\s*\()\s*["'](\.[^"']+)["']/gm;
     for (const match of readFileSync(file, "utf8").matchAll(importPattern)) {
-      const target = resolveImport(file, match[1]);
+      if (match[2] !== undefined) continue;
+      const target = resolveImport(file, match[3]);
       if (target !== null) visit(target);
     }
   };

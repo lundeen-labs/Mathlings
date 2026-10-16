@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, useRef } from "react";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
 import { isMastered, type BktState } from "../mastery/bkt";
@@ -170,7 +170,12 @@ function ProgressBar({ mastered, total, color }: { mastered: number; total: numb
 }
 
 /** Vector Mascot Pip component. */
-function Mascot({ x, y, isHopping }: { x: number; y: number; isHopping: boolean }) {
+/**
+ * Pip stands on the path just below the active region's card, so the card's title and
+ * progress stay readable. `belowCenter` is the card's half height in px (cards are centred
+ * on their coordinate), measured from the card itself because locked cards are taller.
+ */
+function Mascot({ x, y, belowCenter, isHopping }: { x: number; y: number; belowCenter: number; isHopping: boolean }) {
   return (
     <div
       className={`absolute pointer-events-none transition-all duration-500 ease-in-out ${
@@ -182,7 +187,7 @@ function Mascot({ x, y, isHopping }: { x: number; y: number; isHopping: boolean 
         width: 72,
         height: 72,
         marginLeft: -36, // center horizontally on coordinate
-        marginTop: -105, // offset so it stands nicely on top of the island bubble
+        marginTop: belowCenter - 8, // feet on the path, head overlapping only the card's bottom border
         zIndex: 30,
         filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.18))",
       }}
@@ -227,6 +232,8 @@ export default function WorldMapView({
   const [isHopping, setIsHopping] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const hopTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [cardHalfHeight, setCardHalfHeight] = useState(120);
 
   // Detect window width dynamically for responsive path coordinates
   useEffect(() => {
@@ -256,6 +263,12 @@ export default function WorldMapView({
   // Use correct coordinates depending on aspect ratio / device class
   const activeCoords = isMobile ? MOBILE_COORDS : DESKTOP_COORDS;
   const mascotPos = activeCoords[activeRegion] || activeCoords.number_meadow;
+
+  // offsetHeight ignores the float and scale transforms, so this is the card's laid-out size.
+  useLayoutEffect(() => {
+    const card = cardRefs.current[activeRegion];
+    if (card) setCardHalfHeight(card.offsetHeight / 2);
+  }, [activeRegion]);
 
   return (
     <div
@@ -381,7 +394,7 @@ export default function WorldMapView({
         </svg>
 
         {/* Mascot */}
-        <Mascot x={mascotPos.x} y={mascotPos.y} isHopping={isHopping} />
+        <Mascot x={mascotPos.x} y={mascotPos.y} belowCenter={cardHalfHeight} isHopping={isHopping} />
 
         {/* Region biome islands */}
         {REGIONS.map((region) => {
@@ -398,6 +411,9 @@ export default function WorldMapView({
           return (
             <button
               key={region.id}
+              ref={(el) => {
+                cardRefs.current[region.id] = el;
+              }}
               type="button"
               data-testid={`region-${region.id}`}
               aria-label={

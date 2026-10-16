@@ -23,11 +23,6 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "howler",
-    "@types/howler",
     "tailwindcss"
-  ],
-  "ignoreBinaries": [
-    "python"
   ]
 }

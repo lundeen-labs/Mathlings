@@ -1,13 +1,16 @@
 // Bundle budget gate: gzip every built JS and CSS asset, print a table and fail the build
 // when a chunk or the JS total grows past its budget.
 //
-// Budgets are the sizes measured on 2026-10-15 plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
+// Budgets are measured sizes plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
 // accidental import of a heavy library fails here instead of reaching a child's tablet.
+// Re-baselined 2026-10-15 after the research roadmap merged (CPA pictorial and abstract tiers, free play,
+// play-together cards, the warm-up, and the lazy Howler narration chunk); the first baseline is in the history.
 //   measured (gzip, level 9)            budget (+15%)
-//   index-*.js                110,981 B   127,600 B  (the app: React, Zod, idb, the game)
+//   index-*.js                122,816 B   141,240 B  (the app: React, Zod, idb, the game)
+//   howler-*.js                 9,982 B    11,480 B  (narration sprite player, loaded on first speech)
 //   workbox-window.*.js         2,357 B     2,710 B  (service-worker registration)
-//   index-*.css                 6,646 B     7,640 B  (Tailwind output)
-//   total JS                  113,338 B   130,300 B
+//   index-*.css                 6,897 B     7,930 B  (Tailwind output)
+//   total JS                  135,155 B   155,430 B
 // Raising a budget is a deliberate edit to this file, reviewed like any other change.
 //
 // Run after `vite build`:  node scripts/check-bundle-budget.mjs   (npm run budget)
@@ -19,17 +22,18 @@ import { gzipSync } from "node:zlib";
 
 const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
 
-const TOTAL_JS_BUDGET = 130_300;
+const TOTAL_JS_BUDGET = 155_430;
 
 /** Per-chunk gzip budgets, matched by file-name pattern. First match wins. */
 const CHUNK_BUDGETS = [
-  { pattern: /^index-.*\.js$/, budget: 127_600, label: "app entry" },
+  { pattern: /^index-.*\.js$/, budget: 141_240, label: "app entry" },
+  { pattern: /^howler-.*\.js$/, budget: 11_480, label: "narration player" },
   { pattern: /^workbox-window.*\.js$/, budget: 2_710, label: "service-worker registration" },
-  { pattern: /\.css$/, budget: 7_640, label: "stylesheet" },
+  { pattern: /\.css$/, budget: 7_930, label: "stylesheet" },
 ];
 
 /** A chunk with no named budget (a new lazy chunk) may not be larger than the app entry. */
-const UNNAMED_JS_BUDGET = 127_600;
+const UNNAMED_JS_BUDGET = 141_240;
 
 function formatBytes(bytes) {
   return `${bytes.toLocaleString("en-US")} B`;

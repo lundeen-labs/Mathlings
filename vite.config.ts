@@ -57,7 +57,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       // Narration sprite caching follows the audio kill switch (see the module).
       workbox: narrationWorkbox(AUDIO_FEATURE_ENABLED),
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "a11y/fonts/atkinson-regular.woff2"],
+      includeAssets: ["favicon.ico", "apple-touch-icon.png"],
       manifest: {
         name: "Mathlings",
         short_name: "Mathlings",

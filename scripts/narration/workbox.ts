@@ -17,8 +17,8 @@ import type { VitePWAOptions } from "vite-plugin-pwa";
 
 type WorkboxOptions = NonNullable<VitePWAOptions["workbox"]>;
 
-/** The app shell globs vite-plugin-pwa uses by default. */
-const APP_SHELL_GLOBS = ["**/*.{js,css,html}"];
+/** The app shell: vite-plugin-pwa's default globs plus the hashed Atkinson font, so the dyslexia font works offline. */
+const APP_SHELL_GLOBS = ["**/*.{js,css,html,woff2}"];
 
 /** Workbox refuses to precache a file over 2 MiB unless told otherwise. */
 const SPRITE_CAP_BYTES = 64 * 1024 * 1024;
