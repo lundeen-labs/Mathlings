@@ -28,6 +28,7 @@ import type { Activity, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
+import { markSize, sceneTier, type SceneTier } from "./tier";
 
 /** Counter radius — fits comfortably inside a {@link CELL}px cell with margin. */
 const COUNTER_R = Math.round(CELL * 0.4); // ~22px for the default 56px cell
@@ -83,10 +84,11 @@ function buildCells(frames: 1 | 2): SnapTarget[] {
  * (the kernel records `_homeX/_homeY` on {@link import("../interaction/scene").beginDrag}).
  * Counters are laid out in rows the same width as the frame.
  */
-function buildTray(frames: 1 | 2, supply: number): Entity[] {
+function buildTray(frames: 1 | 2, supply: number, tier: SceneTier): Entity[] {
   const { width, height } = canvasSize(frames);
   const perRow = Math.max(1, Math.floor((width - COUNTER_R) / TRAY_PITCH));
   const trayTop = height + TRAY_GAP;
+  const r = markSize(COUNTER_R, tier);
   const counters: Entity[] = [];
   for (let i = 0; i < supply; i++) {
     const row = Math.floor(i / perRow);
@@ -98,7 +100,7 @@ function buildTray(frames: 1 | 2, supply: number): Entity[] {
         x: COUNTER_R + col * TRAY_PITCH,
         y: trayTop + row * (COUNTER_R * 2 + 12),
       },
-      shape: { type: "circle", r: COUNTER_R },
+      shape: { type: "circle", r },
       draggable: true,
       occupies: null,
       a11yLabel: `counter ${i + 1}`,
@@ -112,27 +114,20 @@ function buildTray(frames: 1 | 2, supply: number): Entity[] {
 /**
  * Compose the ten-frame scene for an activity at a CPA level.
  *
- * cpaLevel branching: `concrete` is the full draggable-counter runtime (the
- * primary path and the only one the engine currently emits at K-2 entry). The
- * param is accepted and threaded for all levels so the adapter can pass it down,
- * but the pictorial/abstract VISUAL variants are a follow-up (see TODO below) —
- * we deliberately render the same draggable scene rather than fake a finished
- * pictorial/abstract surface.
- *
- * TODO(cpa): pictorial → render cells pre-filled with non-draggable drawn dots up
- * to `target` (a "count what's shown" read, no tray); abstract → a single numeral
- * read-out with a keypad commit. Both are additive: a different entity/snap build
- * keyed on `cpaLevel`, same `deriveAnswer` contract. Tracked for the CPA pass.
+ * Tiers: `concrete` lays out berry-sized counters; `pictorial` lays out the same
+ * cells, the same tray and the same drag/tap moves with counters shrunk to dot
+ * marks (the Stage draws them as plain dots). The answer rule is identical at both
+ * tiers. `abstract` is answered on the AbstractPad (the sentence "5 + 2 = ?"), so
+ * the renderer never builds a scene for it and {@link sceneTier} rejects it here.
  */
 export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   const spec = asTenFrameBuild(activity);
-  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
-  void cpaLevel;
+  const tier = sceneTier(cpaLevel);
 
   const snaps = buildCells(spec.frames);
   // One counter per cell so the supply never limits the child.
   const supply = spec.frames * CELLS_PER_FRAME;
-  const counters = buildTray(spec.frames, supply);
+  const counters = buildTray(spec.frames, supply, tier);
 
   const entities = new Map<string, Entity>();
   for (const c of counters) entities.set(c.id, c);
