@@ -2,6 +2,7 @@ class_name Skills
 extends RefCounted
 ## The K-2 skill graph and the world-map regions — ported 1:1 from the web build
 ## (mastery/dag.ts, rewards/catalog.ts) so both builds lock and unlock identically.
+## test/test_parity.gd checks this file against godot/data/skills.json (npm run godot:data).
 
 const DAG := {
 	"number_sense.count": [],
@@ -13,6 +14,14 @@ const DAG := {
 	"place_value.two_digit": ["place_value.teen"],
 	"equality.relation": ["fluency.add_within_20"],
 }
+
+## Gateway skills: the hard checkpoints the web build marks in its DAG (SkillNode.gateway).
+const GATEWAYS := [
+	"number_sense.count",
+	"fluency.add_within_20",
+	"place_value.two_digit",
+	"equality.relation",
+]
 
 const REGIONS := [
 	{"id": "number_meadow", "name": "Number Meadow", "icon": "🌸",
@@ -32,6 +41,10 @@ const MASTERY_THRESHOLD := 0.95
 
 static func prerequisites(skill: String) -> Array:
 	return DAG.get(skill, [])
+
+
+static func is_gateway(skill: String) -> bool:
+	return skill in GATEWAYS
 
 
 static func mastered_set(mastery: Dictionary) -> Dictionary:

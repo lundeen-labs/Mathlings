@@ -1,8 +1,8 @@
 class_name Story
 extends RefCounted
 ## Story framing (Pip asks for a favour) and PROCESS praise (names what the child
-## did, never who they are) — the same copy as the web build (game/story.ts), and
-## the answer key + grading for every activity type.
+## did, never who they are) — the same copy as the web build (game/story.ts; test/test_parity.gd
+## compares every line with godot/data/story.json), and the answer key + grading for every activity type.
 
 
 static func _plural(n: int, one: String, many: String) -> String:
@@ -16,13 +16,13 @@ static func ask(a: Dictionary) -> String:
 		"make_ten":
 			return "%d %s in the basket. Add more to fill it up to 10!" % [a.addend, _plural(a.addend, "berry is", "berries are")]
 		"number_line_jump":
-			return "Help my frog friend hop to %d! Move it along the log." % a.target
+			return "Help me hop to %d! Drag me along the log." % a.target
 		"base_ten_compose":
 			return "Let's build %d! Use towers of ten and single blocks." % a.value
 		"balance_equation":
 			return "Make the seesaw even! Put stones on the empty side."
 		"compare_quantity":
-			return "Which pile has more berries? Or are they the same?"
+			return "Which pile has more? Or are they the same?"
 		"fact_recall":
 			return "Can you help me? What is %d %s %d?" % [a.a, "plus" if a.op == "+" else "minus", a.b]
 	return ""
@@ -36,7 +36,7 @@ static func praise(a: Dictionary, first_try: bool) -> String:
 		"make_ten":
 			return lead + "%d and %d make 10!" % [a.addend, 10 - a.addend]
 		"number_line_jump":
-			return lead + "You hopped my friend to %d!" % a.target
+			return lead + "You hopped me to %d!" % a.target
 		"base_ten_compose":
 			var tens: int = a.value / 10
 			var ones: int = a.value % 10
