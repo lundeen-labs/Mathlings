@@ -2,7 +2,8 @@
  * Sage the Jaguar: the storyteller in reading glasses (spec: "Prowls through jungle libraries,
  * acts out character voices ... dramatic poses, book interactions"). She holds a storybook,
  * adjusts her glasses and swishes her tail when idle, opens the book to show how, bows like a
- * storyteller, and pounces for a mastered skill.
+ * storyteller, prowls low and stalks to call a child back after a quiet spell, and pounces for a
+ * mastered skill.
  */
 
 import { PALETTE } from "../../palette";
@@ -233,16 +234,25 @@ const clips: Rig["clips"] = {
     },
     { faces: faces([0, face("closed", "soft")], [3200, rest]), pose: 1800 },
   ),
-  // 30 s without a touch: ears perk, a big tail swish and a paw wave.
+  // 30 s without a touch: the playful prowl from the spec. She crouches low and stalks two slow
+  // steps one way and back, eyes peering over her glasses and tail low and twitching, then pops up
+  // with ears perked and a paw wave.
   attention: clip(
     2000,
     {
-      earL: { sy: [k(0, 1), k(200, 1.25, "back"), k(1600, 1.25), k(2000, 1, "inOut")] },
-      earR: { sy: [k(0, 1), k(200, 1.25, "back"), k(1600, 1.25), k(2000, 1, "inOut")] },
-      tail: { r: swing(0, 1900, 3, 20) },
-      armR: { r: [k(0, 0), k(400, -130, "back"), ...swing(400, 1600, 3, 14, -130).slice(1), k(2000, 0, "inOut")] },
+      root: {
+        x: [k(0, 0), k(350, -12, "inOut"), k(700, -12), k(1050, 10, "inOut"), k(1250, 10), k(1500, 0, "inOut")],
+        y: [k(0, 0), k(200, 7, "out"), k(350, 5, "inOut"), k(525, 7, "inOut"), k(700, 5, "inOut"), k(875, 7, "inOut"), k(1050, 5, "inOut"), k(1250, 7), k(1450, -6, "out"), k(1650, 0, "bounce")],
+        sy: [k(0, 1), k(200, 0.94, "out"), k(1250, 0.94), k(1450, 1.05, "out"), k(1700, 1, "inOut")],
+      },
+      head: { y: [k(0, 0), k(200, 5, "inOut"), k(1250, 5), k(1450, 0, "out")], r: [k(0, 0), k(350, -5, "inOut"), k(700, -5), k(1050, 5, "inOut"), k(1250, 5), k(1450, 0, "inOut")] },
+      pupils: { y: [k(0, 0), k(200, -3, "inOut"), k(1250, -3), k(1400, 0)], x: [k(0, 0), k(350, -3, "inOut"), k(700, -3), k(1050, 3, "inOut"), k(1250, 3), k(1400, 0)] },
+      tail: { r: [k(0, 0), k(250, 18, "inOut"), ...swing(250, 1250, 4, 6, 18).slice(1), k(1500, 0, "inOut"), ...swing(1500, 1950, 1, 14).slice(1)] },
+      earL: { sy: [k(0, 1), k(1300, 1), k(1450, 1.25, "back"), k(1800, 1.25), k(2000, 1, "inOut")] },
+      earR: { sy: [k(0, 1), k(1300, 1), k(1450, 1.25, "back"), k(1800, 1.25), k(2000, 1, "inOut")] },
+      armR: { r: [k(0, 0), k(1300, 0), k(1500, -130, "back"), ...swing(1500, 1850, 1, 14, -130).slice(1), k(2000, 0, "inOut")] },
     },
-    { faces: faces([0, face("wide", "o")], [500, face("open", "grin")]), pose: 700 },
+    { faces: faces([0, face("look", "smile")], [1300, face("wide", "o")], [1500, face("open", "grin")]), pose: 1550 },
   ),
 };
 

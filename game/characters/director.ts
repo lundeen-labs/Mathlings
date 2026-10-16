@@ -138,12 +138,20 @@ export interface UseCharacterDirectorOptions extends DirectorOptions {
   clock?: Clock;
 }
 
-/** How often the director checks for a finished state or the attention wait (4 times a second). */
-const TICK_EVERY_MS = 250;
+/**
+ * Touches closer together than this collapse into one: the attention wait is 30 s, so a finer
+ * record changes nothing, and a drag would otherwise re-render the screen on every pointer move.
+ */
+const TOUCH_EVERY_MS = 250;
 
 /**
  * React binding of {@link directorReducer}. `signal(event)` reports what the child did; the
  * returned `state` and `pulse` feed straight into `<Character>`.
+ *
+ * The director looks at the clock on every frame but dispatches only when something is due (a
+ * state's time is up, or the attention wait has passed), so a queued state such as the
+ * demonstration after the welcome follows on the very next frame and the `<Character>` never
+ * shows a stray idle beat between them or has its next state cut short.
  */
 export function useCharacterDirector(opts: UseCharacterDirectorOptions = {}): CharacterDirector {
   const contextClock = useContext(ClockContext);
@@ -157,18 +165,31 @@ export function useCharacterDirector(opts: UseCharacterDirectorOptions = {}): Ch
     clock,
     (c: Clock) => createDirectorState(c.now()),
   );
+  const stateRef = useRef(s);
+  stateRef.current = s;
 
-  useEffect(() => {
-    let last = Number.NEGATIVE_INFINITY;
-    return clock.subscribe((now) => {
-      if (now - last < TICK_EVERY_MS) return;
-      last = now;
-      dispatch({ event: { type: "idleTick" }, now });
-    });
-  }, [clock]);
+  useEffect(
+    () =>
+      clock.subscribe((now) => {
+        const cur = stateRef.current;
+        const attentionAfter = optionsRef.current.attentionAfterMs ?? ATTENTION_AFTER_MS;
+        const due = cur.state === "idle" ? now - cur.lastTouchAt >= attentionAfter : now >= cur.until;
+        if (due) dispatch({ event: { type: "idleTick" }, now });
+      }),
+    [clock],
+  );
 
-  const signalRef = useRef((event: DirectorEvent) => dispatch({ event, now: clock.now() }));
-  signalRef.current = (event: DirectorEvent) => dispatch({ event, now: clock.now() });
+  const lastTouch = useRef(Number.NEGATIVE_INFINITY);
+  const send = (event: DirectorEvent) => {
+    const now = clock.now();
+    if (event.type === "touch") {
+      if (now - lastTouch.current < TOUCH_EVERY_MS) return;
+      lastTouch.current = now;
+    }
+    dispatch({ event, now });
+  };
+  const signalRef = useRef(send);
+  signalRef.current = send;
   const stable = useRef((event: DirectorEvent) => signalRef.current(event));
 
   return { state: s.state, pulse: s.pulse, signal: stable.current };

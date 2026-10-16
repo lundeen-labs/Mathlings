@@ -88,9 +88,12 @@ function Art({ face: f, uid }: ArtProps) {
           <Shine cx={68} cy={88} rx={12} ry={6} />
           <circle cx={112} cy={86} r={3} fill={SPOT} />
           <circle cx={86} cy={84} r={2.5} fill={SPOT} />
-          <Part id="throat" at={[100, 120]}>
-            <ellipse cx={100} cy={124} rx={15} ry={7} fill={BELLY} {...thin} />
-          </Part>
+          {/* The throat sac sits under a closed mouth; an open grin or song would show it as a ring. */}
+          {(f.mouth === "smile" || f.mouth === "soft" || f.mouth === "flat" || f.mouth === "o") && (
+            <Part id="throat" at={[100, 120]}>
+              <ellipse cx={100} cy={124} rx={15} ry={7} fill={BELLY} {...thin} />
+            </Part>
+          )}
           <Cheek cx={62} cy={106} r={8} />
           <Cheek cx={138} cy={106} r={8} />
           <circle cx={93} cy={92} r={1.8} fill={INK} />
@@ -100,8 +103,8 @@ function Art({ face: f, uid }: ArtProps) {
             <path d="M 100,108 Q 130,112 156,124" fill="none" stroke={INK} strokeWidth={11} strokeLinecap="round" />
             <path d="M 100,108 Q 130,112 156,124" fill="none" stroke={PALETTE.coral} strokeWidth={5.5} strokeLinecap="round" />
           </Part>
-          <Eye cx={73} cy={71} r={14} face={f} uid={uid} name="l" lid={SKIN} />
-          <Eye cx={127} cy={71} r={14} face={f} uid={uid} name="r" lid={SKIN} />
+          <Eye cx={73} cy={71} r={14} face={f} uid={uid} name="l" lid={SKIN} arcBack={SKIN} />
+          <Eye cx={127} cy={71} r={14} face={f} uid={uid} name="r" lid={SKIN} arcBack={SKIN} />
         </Part>
         <Note />
         </Part>

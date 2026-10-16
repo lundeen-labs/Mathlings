@@ -172,4 +172,32 @@ describe("rigs", () => {
       expect(a.signature.length).toBeGreaterThan(5);
     }
   });
+
+  it("keeps Rhythm's happy and closed eyes visible on his eye bumps (a skin disc behind each arc)", () => {
+    for (const state of ["celebrate1", "support"] as const) {
+      const { clock, container, unmount } = renderAt(<Character animal="rhythm" state={state} size={120} />);
+      act(() => clock.advance(1000));
+      const head = container.querySelector('[data-part="head"]') as Element;
+      const backs = [...head.children].filter((el) => el.tagName.toLowerCase() === "g" && el.querySelector(":scope > circle") && el.querySelector(":scope > path"));
+      expect(backs).toHaveLength(2);
+      unmount();
+    }
+  });
+
+  it("hides Rhythm's throat sac behind an open grin, so it never shows as a ring", () => {
+    const { clock, container } = renderAt(<Character animal="rhythm" state="celebrate1" size={120} />);
+    act(() => clock.advance(600));
+    expect(container.querySelector('[data-part="throat"]')).toBeNull();
+  });
+
+  it("Sage prowls: the attention state stalks side to side low to the ground", () => {
+    const { clock, container } = renderAt(<Character animal="sage" state="attention" size={120} />);
+    const root = () => container.querySelector('[data-part="root"]')?.getAttribute("transform") ?? "";
+    act(() => clock.advance(400));
+    const left = root();
+    act(() => clock.advance(650));
+    const right = root();
+    expect(left).toMatch(/^translate\(8[0-9.]* /);
+    expect(right).toMatch(/^translate\(1[01][0-9.]* /);
+  });
 });

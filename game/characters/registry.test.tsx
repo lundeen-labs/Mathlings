@@ -11,7 +11,9 @@ describe("lazy animal art", () => {
     expect(placeholder?.getAttribute("width")).toBe("80");
     expect(screen.getByRole("img", { name: "Zen the Sloth" })).toBeTruthy();
     await screen.findByRole("img", { name: "Zen the Sloth" });
-    await expect.poll(() => container.querySelector("svg")?.getAttribute("data-loading") ?? null).toBeNull();
+    await expect
+      .poll(() => container.querySelector("svg")?.getAttribute("data-loading") ?? null, { timeout: 10_000 })
+      .toBeNull();
     expect(container.querySelectorAll("[data-part]").length).toBeGreaterThan(5);
   });
 

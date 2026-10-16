@@ -77,33 +77,45 @@ export interface EyeProps {
   gaze?: readonly [number, number];
   /** Colour of the happy and closed eye arcs, for an eye drawn on a dark patch. */
   arc?: string;
+  /**
+   * Skin colour painted behind the happy and closed arcs. A frog's eye sits on a bump that the head
+   * outline crosses; without this backing the arcs merge with that outline and the eyes vanish.
+   */
+  arcBack?: string;
 }
 
 /**
  * A big, glossy cartoon eye. Open eyes have a dark iris with two highlights and a lid that the
  * blink closes; happy eyes are upturned arcs; closed eyes are calm downturned arcs.
  */
-export function Eye({ cx, cy, r, face, uid, name, lid, gaze = [0, 0], arc = INK }: EyeProps) {
+export function Eye({ cx, cy, r, face, uid, name, lid, gaze = [0, 0], arc = INK, arcBack }: EyeProps) {
+  const back = arcBack ? <circle cx={cx} cy={cy} r={r + SW * 0.5} fill={arcBack} /> : null;
   if (face.eyes === "happy") {
     return (
-      <path
-        d={`M ${cx - r * 0.78},${cy + r * 0.25} Q ${cx},${cy - r * 0.95} ${cx + r * 0.78},${cy + r * 0.25}`}
-        fill="none"
-        {...line}
-        stroke={arc}
-        strokeWidth={SW * 1.05}
-      />
+      <g>
+        {back}
+        <path
+          d={`M ${cx - r * 0.78},${cy + r * 0.25} Q ${cx},${cy - r * 0.95} ${cx + r * 0.78},${cy + r * 0.25}`}
+          fill="none"
+          {...line}
+          stroke={arc}
+          strokeWidth={SW * 1.05}
+        />
+      </g>
     );
   }
   if (face.eyes === "closed") {
     return (
-      <path
-        d={`M ${cx - r * 0.78},${cy - r * 0.05} Q ${cx},${cy + r * 0.7} ${cx + r * 0.78},${cy - r * 0.05}`}
-        fill="none"
-        {...line}
-        stroke={arc}
-        strokeWidth={SW * 1.05}
-      />
+      <g>
+        {back}
+        <path
+          d={`M ${cx - r * 0.78},${cy - r * 0.05} Q ${cx},${cy + r * 0.7} ${cx + r * 0.78},${cy - r * 0.05}`}
+          fill="none"
+          {...line}
+          stroke={arc}
+          strokeWidth={SW * 1.05}
+        />
+      </g>
     );
   }
   const wide = face.eyes === "wide";

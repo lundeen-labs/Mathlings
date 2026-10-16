@@ -195,4 +195,44 @@ describe("useCharacterDirector", () => {
     expect(result.current.state).toBe("idle");
     document.documentElement.removeAttribute("data-calm");
   });
+
+  it("starts the queued demonstration on the first frame after the welcome, with no idle beat", () => {
+    const clock = createManualClock(0);
+    const frame = 1000 / 60;
+    const { result } = renderHook(() => useCharacterDirector({ clock }));
+    act(() => clock.advance(frame * 7)); // the welcome starts part-way through the clock's life
+    const openedAt = clock.now();
+    act(() => result.current.signal({ type: "open" }));
+    act(() => result.current.signal({ type: "firstItem" }));
+    let switchedAt = Number.NaN;
+    while (Number.isNaN(switchedAt) && clock.now() < openedAt + 3000) {
+      act(() => clock.advance(frame));
+      expect(result.current.state).not.toBe("idle");
+      if (result.current.state === "demonstrate") switchedAt = clock.now();
+    }
+    // A <Character> plays its own welcome for exactly 2000 ms; the demonstration must arrive
+    // within one frame of that, or the character would stand idle in between.
+    expect(switchedAt - (openedAt + 2000)).toBeGreaterThanOrEqual(0);
+    expect(switchedAt - (openedAt + 2000)).toBeLessThan(frame + 0.001);
+  });
+
+  it("collapses a burst of touches into one render but still resets the attention wait", () => {
+    const clock = createManualClock(0);
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders++;
+      return useCharacterDirector({ clock });
+    });
+    act(() => clock.advance(20_000));
+    const before = renders;
+    act(() => {
+      for (let i = 0; i < 60; i++) result.current.signal({ type: "touch" });
+    });
+    expect(renders - before).toBeLessThanOrEqual(1);
+    // The touch at 20 s moved the attention moment to 50 s.
+    act(() => clock.advance(29_000));
+    expect(result.current.state).toBe("idle");
+    act(() => clock.advance(1_100));
+    expect(result.current.state).toBe("attention");
+  });
 });
