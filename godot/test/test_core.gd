@@ -11,7 +11,7 @@ func test_dag_and_locks() -> void:
 	var m := {}
 	assert_true(Skills.region_unlocked("number_meadow", m), "the meadow is open on day one")
 	assert_false(Skills.region_unlocked("fact_forest", m), "the forest waits for cardinality")
-	assert_eq(Skills.blocking_region_name("fact_forest", m), "Number Meadow")
+	assert_eq(Skills.blocking_region_name("fact_forest", m), "Banana Grove")
 	m["number_sense.count"] = 0.96
 	m["number_sense.cardinality"] = 0.96
 	assert_true(Skills.region_unlocked("fact_forest", m))

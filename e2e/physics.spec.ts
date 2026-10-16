@@ -5,14 +5,19 @@ import { openWorldMap } from "./helpers";
 // end. These tests turn motion ON so the fixed-step world actually flies, bounces and settles.
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-/** Count requestAnimationFrame calls, so a test can see the frame loop stop when nothing moves. */
+/**
+ * Count the physics world's requestAnimationFrame calls, so a test can see its frame loop stop when
+ * nothing moves. Only the physics step counts (its callback is the one that drains the world's
+ * `landings`): the jungle animals on screen breathe on their own shared clock, the spec's endless
+ * 2-second idle breath, which rightly keeps asking for frames while an animal is shown.
+ */
 async function countFrames(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const w = window as unknown as { __frames: number; requestAnimationFrame: typeof requestAnimationFrame };
     const original = w.requestAnimationFrame.bind(window);
     w.__frames = 0;
     w.requestAnimationFrame = (cb) => {
-      w.__frames += 1;
+      if (String(cb).includes("landings")) w.__frames += 1;
       return original(cb);
     };
   });
@@ -29,9 +34,11 @@ test.describe("physics with motion on", () => {
   test("a dragged berry falls into its cell, settles exactly on it, and the frame loop stops", async ({ page }) => {
     await countFrames(page);
     await openWorldMap(page);
-    // The map's islands bob, so the region is opened from the keyboard rather than clicked.
+    // Newton walks to a hovered station, so the region is opened from the keyboard rather than clicked.
     await page.getByTestId("region-number_meadow").press("Enter");
     await expect(page.getByTestId("board")).toBeVisible();
+    // With motion on the screen slides in; aim the drag once it has arrived.
+    await page.getByTestId("screen").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
     const piece = page.getByTestId("entity-node").first();
     const cell = page.locator("[data-snap-id]").first();
@@ -55,6 +62,8 @@ test.describe("physics with motion on", () => {
         return Math.hypot(p.x + p.width / 2 - (c.x + c.width / 2), p.y + p.height / 2 - (c.y + c.height / 2));
       })
       .toBeLessThan(0.5);
+    // The counter really sees the physics loop: the fall and bounce took frames.
+    expect(await page.evaluate(() => (window as unknown as { __frames: number }).__frames)).toBeGreaterThan(0);
     // Asleep: once the landing puff has faded the board asks for no frames while nothing moves.
     await expect.poll(() => framesOver(page, 500), { timeout: 8000 }).toBe(0);
   });
@@ -70,6 +79,7 @@ test.describe("physics with motion on", () => {
     await expect(page.getByTestId("sandbox-caption")).toContainText("right 6");
     await expect(page.getByTestId("sandbox-beam")).toHaveAttribute("data-angle", "15");
     await expect.poll(() => page.getByTestId("sandbox-beam").getAttribute("transform")).toBe("rotate(15.000 180 96)");
+    expect(await page.evaluate(() => (window as unknown as { __frames: number }).__frames)).toBeGreaterThan(0);
     // Before the resting-contact fix the beam rattled on the stop forever at 60 frames a second.
     await expect.poll(() => framesOver(page, 500), { timeout: 8000 }).toBe(0);
   });

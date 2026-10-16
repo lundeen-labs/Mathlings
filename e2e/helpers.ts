@@ -10,7 +10,7 @@ export async function openWarmUp(page: Page): Promise<void> {
  * Open the app and wait for the world map (the home screen). A fresh browser context is a
  * first launch, which opens the warm-up, so it is skipped the way a child or parent would:
  * with its Skip button. It is pressed from the keyboard so the pointer never rests on a
- * region card (Pip follows hover, which would make the map's snapshot depend on layout).
+ * station (Newton walks to the hovered station, which would make the map's snapshot depend on layout).
  */
 export async function openWorldMap(page: Page): Promise<void> {
   await openWarmUp(page);
@@ -19,7 +19,7 @@ export async function openWorldMap(page: Page): Promise<void> {
 }
 
 /**
- * Start Number Meadow. A fresh browser context has an empty IndexedDB, and the session
+ * Start Banana Grove (region id number_meadow). A fresh browser context has an empty IndexedDB, and the session
  * picks its first item deterministically from the content (no randomness), so every run
  * opens the same first activity: a ten-frame ("Put N berries in my basket").
  */

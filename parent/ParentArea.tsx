@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { jungleButton } from "../game/environment/ui";
 
 export interface ParentAreaProps {
   /** Trigger a JSON snapshot export (write). The shell owns the actual write. */
@@ -8,42 +9,6 @@ export interface ParentAreaProps {
   /** Leave the parent area. */
   onBack: () => void;
 }
-
-const panelStyle: React.CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "stretch",
-  gap: 20,
-  maxWidth: 480,
-  margin: "0 auto",
-  padding: 24,
-  borderRadius: 16,
-  border: "3px solid var(--color-ink, #1f2937)",
-  background: "var(--color-bg, #ffffff)",
-  color: "var(--color-ink, #1f2937)",
-};
-
-const buttonBase: React.CSSProperties = {
-  minHeight: 56,
-  padding: "12px 24px",
-  fontSize: 20,
-  fontWeight: 700,
-  borderRadius: 12,
-  border: "3px solid var(--color-ink, #1f2937)",
-  cursor: "pointer",
-};
-
-const primaryStyle: React.CSSProperties = {
-  ...buttonBase,
-  background: "var(--color-correct, #0072B2)",
-  color: "var(--color-bg, #ffffff)",
-};
-
-const secondaryStyle: React.CSSProperties = {
-  ...buttonBase,
-  background: "var(--color-bg, #ffffff)",
-  color: "var(--color-ink, #1f2937)",
-};
 
 /**
  * Parent area (spec §210/§211). Because Mathlings has no accounts, a versioned JSON
@@ -56,21 +21,19 @@ export default function ParentArea({ onExport, onRestoreFile, onBack }: ParentAr
   const restoreRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div data-testid="parent-area" style={panelStyle}>
-      <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, textAlign: "center" }}>
-        Grown-up area
-      </h2>
+    <div data-testid="parent-area" className="jg-plaque mx-auto flex w-full max-w-lg flex-col items-stretch gap-5 px-6 py-5">
+      <h2 className="m-0 text-center text-2xl font-black">Grown-up area</h2>
 
-      <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5 }}>
-        No accounts — this file is your backup. Back it up now and then so you don&apos;t lose your
-        Mathlings.
+      <p className="m-0 text-base leading-relaxed">
+        No accounts — this file is your backup. Back it up now and then so your child&apos;s jungle friendships and
+        progress are never lost.
       </p>
 
-      <button type="button" data-testid="export-btn" onClick={() => onExport()} style={primaryStyle}>
+      <button type="button" data-testid="export-btn" data-wiggle="" onClick={() => onExport()} className={jungleButton.primary}>
         Export progress
       </button>
 
-      <label style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 16, fontWeight: 700 }}>
+      <label className="flex flex-col gap-2 text-base font-black">
         Restore from a backup file
         <input
           ref={restoreRef}
@@ -83,12 +46,12 @@ export default function ParentArea({ onExport, onRestoreFile, onBack }: ParentAr
             // Allow re-selecting the same file later (change won't fire otherwise).
             if (restoreRef.current) restoreRef.current.value = "";
           }}
-          style={{ fontSize: 16 }}
+          className="rounded-2xl border-[3px] border-dashed border-jg-ink bg-white p-3 text-base font-bold"
         />
       </label>
 
-      <button type="button" data-testid="parent-back" onClick={onBack} style={secondaryStyle}>
-        Back
+      <button type="button" data-testid="parent-back" data-wiggle="" onClick={onBack} className={jungleButton.secondary}>
+        Back to the map
       </button>
     </div>
   );

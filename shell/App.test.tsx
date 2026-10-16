@@ -78,7 +78,7 @@ async function passTwoGatesThenMiss(user: User) {
  * free play), the first-launch warm-up, and the parental-gate-guarded grown-up area.
  */
 describe("App shell", () => {
-  it("first launch opens Pip's warm-up before the world map", async () => {
+  it("first launch opens Newton's warm-up before the world map", async () => {
     render(<App />);
     expect(await screen.findByTestId("placement")).toBeInTheDocument();
     expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
@@ -198,7 +198,7 @@ describe("App shell", () => {
 
     await user.click(screen.getByTestId("open-collection"));
     expect(await screen.findByTestId("collection")).toBeInTheDocument();
-    expect(screen.getByTestId("collection-count").textContent).toMatch(/0 of 8/);
+    expect(screen.getByTestId("collection-count").textContent).toMatch(/0 of 10 friends met/);
 
     await user.click(screen.getByTestId("collection-back"));
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();

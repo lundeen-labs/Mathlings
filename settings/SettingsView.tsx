@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { Character } from "../game/characters";
+import { jungleButton } from "../game/environment/ui";
 import type { Settings } from "./settings";
 
 export interface SettingsViewProps {
@@ -7,6 +8,7 @@ export interface SettingsViewProps {
   onBack: () => void;
   /** Show the Sound toggle. False while the audio feature is switched off. */
   soundAvailable?: boolean;
+  reducedMotion?: boolean;
 }
 
 interface ToggleRowProps {
@@ -15,46 +17,31 @@ interface ToggleRowProps {
   description: string;
   on: boolean;
   onToggle: () => void;
+  /** A friend beside the row (Zen the Sloth for calm mode). */
+  friend?: React.ReactNode;
 }
 
-const rowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 16,
-  padding: "12px 16px",
-  borderRadius: 16,
-  border: "2px solid var(--color-ink, #1f2937)",
-  background: "var(--color-bg, #ffffff)",
-  color: "var(--color-ink, #1f2937)",
-};
-
-function ToggleRow({ testid, label, description, on, onToggle }: ToggleRowProps) {
+function ToggleRow({ testid, label, description, on, onToggle, friend }: ToggleRowProps) {
   return (
-    <div style={rowStyle}>
-      <div style={{ textAlign: "left" }}>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>{label}</div>
-        <div style={{ fontSize: 15, opacity: 0.8 }}>{description}</div>
+    <div className="jg-plaque flex items-center justify-between gap-4 px-4 py-3">
+      {friend}
+      <div className="min-w-0 flex-1 text-left">
+        <div className="text-[22px] font-black">{label}</div>
+        <div className="text-[15px] font-bold">{description}</div>
       </div>
       <button
         type="button"
         role="switch"
         data-testid={testid}
+        data-wiggle=""
         aria-checked={on}
         aria-label={label}
         onClick={onToggle}
-        style={{
-          minWidth: 88,
-          minHeight: 44,
-          borderRadius: 999,
-          border: "2px solid var(--color-ink, #1f2937)",
-          background: on ? "var(--color-correct, #16a34a)" : "#e5e7eb",
-          color: on ? "#ffffff" : "var(--color-ink, #1f2937)",
-          fontSize: 18,
-          fontWeight: 700,
-          cursor: "pointer",
-        }}
+        className={`jg-btn min-h-11 min-w-[92px] cursor-pointer rounded-full border-[3px] border-jg-ink px-3 text-lg font-black text-jg-ink ${
+          on ? "bg-jg-golden" : "bg-white"
+        }`}
       >
+        {/* The word and the tick carry on or off; the colour only repeats them. */}
         <span aria-hidden="true">{on ? "✓ On" : "Off"}</span>
       </button>
     </div>
@@ -64,37 +51,25 @@ function ToggleRow({ testid, label, description, on, onToggle }: ToggleRowProps)
 /**
  * Presentational settings panel. Owns no state and no persistence: every toggle
  * calls `onChange` with the full next `Settings` object, and the parent (shell)
- * persists + re-renders. Three switches (calm mode, reduce motion, sound) plus a
- * Back/Done control.
+ * persists + re-renders. Switches for calm mode (Zen the Sloth sits beside it),
+ * reduce motion, sound and unlocking every station, plus a Done control.
  */
-export default function SettingsView({
-  settings,
-  onChange,
-  onBack,
-  soundAvailable = true,
-}: SettingsViewProps) {
+export default function SettingsView({ settings, onChange, onBack, soundAvailable = true, reducedMotion }: SettingsViewProps) {
   return (
-    <section
-      data-testid="settings"
-      aria-label="Settings"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 16,
-        maxWidth: 560,
-        margin: "0 auto",
-        padding: 16,
-        color: "var(--color-ink, #1f2937)",
-      }}
-    >
-      <h1 style={{ fontSize: 28, fontWeight: 800, margin: 0 }}>Settings</h1>
+    <section data-testid="settings" aria-label="Settings" className="mx-auto flex max-w-xl flex-col gap-4 text-jg-ink">
+      <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">Settings</h1>
 
       <ToggleRow
         testid="toggle-calm"
         label="Calm mode"
-        description="Softer colors and fewer things on screen."
+        description="Softer colours, fewer things on screen, and Zen the Sloth keeps you company."
         on={settings.calmMode}
         onToggle={() => onChange({ ...settings, calmMode: !settings.calmMode })}
+        friend={
+          <span aria-hidden="true" className="-my-2 block shrink-0">
+            <Character animal="zen" state="idle" size={72} calm reducedMotion={reducedMotion} />
+          </span>
+        }
       />
 
       <ToggleRow
@@ -123,23 +98,7 @@ export default function SettingsView({
         onToggle={() => onChange({ ...settings, bypassLocks: !settings.bypassLocks })}
       />
 
-      <button
-        type="button"
-        data-testid="settings-back"
-        onClick={onBack}
-        style={{
-          alignSelf: "flex-start",
-          minHeight: 44,
-          padding: "10px 24px",
-          borderRadius: 16,
-          border: "2px solid var(--color-ink, #1f2937)",
-          background: "var(--color-bg, #ffffff)",
-          color: "var(--color-ink, #1f2937)",
-          fontSize: 20,
-          fontWeight: 700,
-          cursor: "pointer",
-        }}
-      >
+      <button type="button" data-testid="settings-back" data-wiggle="" onClick={onBack} className={`${jungleButton.primary} self-start`}>
         Done
       </button>
     </section>

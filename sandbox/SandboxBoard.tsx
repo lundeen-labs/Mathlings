@@ -1,7 +1,8 @@
 /**
  * One free-play board on the shared {@link Stage}. The same pieces, drag, tap and
  * keyboard moves as the lessons, minus everything that judges: no Done button, no
- * grading, no hints, no Pip "thinking" face. A polite live caption counts what is
+ * grading, no hints, no "thinking" face. Palette the Toucan, the artist who hosts
+ * free play, reacts to the child's hands. A polite live caption counts what is
  * on the board after every move.
  *
  * Nothing here can write: the component is given no database and no session, and
@@ -14,7 +15,8 @@ import { useInteraction } from "../interaction/useInteraction";
 import { onSceneEvent, type SceneEvent } from "../interaction/scene";
 import Stage from "../game/Stage";
 import type { LeverView, StageLever } from "../game/usePhysics";
-import Companion from "../game/Companion";
+import type { CharacterState } from "../game/characters";
+import { HostSpeech } from "../game/environment/ui";
 import { INITIAL_COMPANION, REACTION_MS, isTransient, reduceCompanion } from "../game/mood";
 import { CELLS_PER_FRAME, CELL, GAP, PAD, ROWS, canvasSize, cellLayout } from "../manipulatives/layout";
 import { AXIS_Y, canvasSize as lineSize, tickX } from "../manipulatives/numberLineLayout";
@@ -148,13 +150,19 @@ function seesawDecor(left: number, right: number, view: LeverView | null) {
 export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxBoardProps) {
   const activity = SANDBOX_ACTIVITIES[kind];
 
-  // Pip reacts to the child's hands (watch, munch, shrug) and is otherwise relaxed;
-  // there is no lifecycle here, so Pip never "thinks" at the child.
+  // Palette reacts to the child's hands and is otherwise relaxed; there is no lifecycle
+  // here, so Palette never "thinks" at the child. A piece landing in a place gets the
+  // small celebration, a piece going home a gentle encouragement (the spec's states).
   const [pip, pipDispatch] = useReducer(reduceCompanion, INITIAL_COMPANION);
   useEffect(() => {
     if (!isTransient(pip.mood)) return;
     const id = setTimeout(() => pipDispatch({ type: "settle" }), REACTION_MS);
     return () => clearTimeout(id);
+  }, [pip.mood, pip.pulse]);
+  const [host, setHost] = useState<{ state: CharacterState; pulse: number }>({ state: "welcome", pulse: 0 });
+  useEffect(() => {
+    if (pip.pulse === 0 || !isTransient(pip.mood)) return;
+    setHost({ state: pip.mood === "munch" ? "celebrate1" : "encourage", pulse: pip.pulse });
   }, [pip.mood, pip.pulse]);
 
   const sceneRef = useRef<ReturnType<typeof buildSandboxScene> | null>(null);
@@ -229,12 +237,21 @@ export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxB
 
   return (
     <div data-testid={`sandbox-board-${kind}`} className="flex flex-col gap-4">
-      <Companion mood={pip.mood} pulse={pip.pulse}>
+      <HostSpeech
+        animal="palette"
+        state={host.state}
+        pulse={host.pulse}
+        bubbleKey={0}
+        size={104}
+        reducedMotion={reducedMotion}
+        calm={calmMode}
+        testid="companion"
+      >
         <p className="m-0 text-2xl font-black leading-snug">
           Free play! Build anything you like. There is no wrong way here.
         </p>
-      </Companion>
-      <div className="rounded-3xl border-3 border-[#56B4E9] bg-white p-4 sm:p-6">
+      </HostSpeech>
+      <div className="jg-plaque p-4 sm:p-6">
         <Stage
           interaction={interaction}
           activity={activity}
@@ -251,7 +268,7 @@ export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxB
         data-testid="sandbox-caption"
         aria-live="polite"
         aria-atomic="true"
-        className="m-0 block rounded-2xl border-3 border-[#0072B2] bg-white px-5 py-3 text-center text-2xl font-black text-[#1f2937]"
+        className="jg-plaque m-0 block px-5 py-3 text-center text-2xl font-black"
       >
         <span aria-hidden="true">🔢 </span>
         {caption}

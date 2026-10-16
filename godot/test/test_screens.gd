@@ -71,7 +71,7 @@ func test_map_locks_explain_instead_of_dead_end() -> void:
 	watch_signals(m)
 	m._on_card("fact_forest")
 	assert_signal_not_emitted(m, "region_chosen")
-	assert_eq(m.notice.text, "Fact Forest opens when you finish Number Meadow. Keep going!")
+	assert_eq(m.notice.text, "Lily Pond opens when you finish Banana Grove. Keep going!")
 	m._on_card("number_meadow")
 	assert_signal_emitted_with_parameters(m, "region_chosen", ["number_meadow"])
 	assert_string_contains(str(m.cards["fact_forest"].get("accessibility_name")), "locked")

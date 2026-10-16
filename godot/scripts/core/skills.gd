@@ -24,14 +24,14 @@ const GATEWAYS := [
 ]
 
 const REGIONS := [
-	{"id": "number_meadow", "name": "Number Meadow", "icon": "🌸",
+	{"id": "number_meadow", "name": "Banana Grove", "icon": "🌸",
 		"skills": ["number_sense.count", "number_sense.cardinality", "number_sense.compare"],
 		"color": Color("#E69F00")},
-	{"id": "fact_forest", "name": "Fact Forest", "icon": "🌲",
+	{"id": "fact_forest", "name": "Lily Pond", "icon": "🌲",
 		"skills": ["fluency.make_ten", "fluency.add_within_20"], "color": Color("#009E73")},
-	{"id": "place_valley", "name": "Place Valley", "icon": "⛰️",
+	{"id": "place_valley", "name": "Tower Cliffs", "icon": "⛰️",
 		"skills": ["place_value.teen", "place_value.two_digit"], "color": Color("#CC79A7")},
-	{"id": "balance_bay", "name": "Balance Bay", "icon": "⚖️",
+	{"id": "balance_bay", "name": "Seesaw River", "icon": "⚖️",
 		"skills": ["equality.relation"], "color": Color("#0072B2")},
 ]
 

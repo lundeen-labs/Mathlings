@@ -1,5 +1,6 @@
 /**
- * The first-launch warm-up — Pip plays a few items with a new child before the
+ * The first-launch warm-up — Newton the Elephant, the jungle's host and math mentor,
+ * plays a few items with a new child before the
  * world map, silently. The board is the real registered renderer for each item
  * (the same ten-frame, number line, number pad, blocks and seesaw the child will
  * meet later), but the chrome around it is deliberately NOT the ActivityPlayer's:
@@ -16,7 +17,8 @@ import { useMemo, useState } from "react";
 import type { Activity, SkillId } from "../core/types";
 import { getRenderer } from "../player/registry";
 import { gradeAnswer, type Answer } from "../player/kernel";
-import Companion from "../game/Companion";
+import type { CharacterState } from "../game/characters";
+import { HostSpeech, jungleButton } from "../game/environment/ui";
 import { storyFor } from "../game/story";
 import {
   INITIAL_PLACEMENT,
@@ -38,10 +40,9 @@ export interface PlacementViewProps {
 
 type Stage = "intro" | "item" | "ack" | "end";
 
-const bigButton =
-  "flex min-h-14 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-2xl border-3 px-6 text-xl font-black transition-transform duration-100 hover:scale-105 active:translate-y-0.5";
-const primaryButton = `${bigButton} border-[#00456b] bg-[#0072B2] text-white`;
-const secondaryButton = `${bigButton} border-[#1f2937] bg-white text-[#1f2937]`;
+const primaryButton = `${jungleButton.primary} min-w-44`;
+const secondaryButton = `${jungleButton.secondary} min-w-44`;
+const TITLE = "Warm-up with Newton";
 
 export default function PlacementView({ reducedMotion, calmMode, onFinish, onSkip }: PlacementViewProps) {
   const plan = useMemo(() => placementPlan(), []);
@@ -70,7 +71,7 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
   };
 
   const skip = (
-    <button type="button" data-testid="placement-skip" onClick={onSkip} className={secondaryButton}>
+    <button type="button" data-testid="placement-skip" data-wiggle="" onClick={onSkip} className={secondaryButton}>
       <span aria-hidden="true">⏭️</span>
       Skip warm-up
     </button>
@@ -78,15 +79,15 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
 
   if (stage === "intro") {
     return (
-      <section data-testid="placement" aria-label="Warm-up with Pip" className="mx-auto flex max-w-3xl flex-col gap-6">
-        <h1 className="m-0 text-3xl font-black">Warm-up with Pip</h1>
-        <Companion mood="cheer" pulse={0}>
+      <section data-testid="placement" aria-label={TITLE} className="mx-auto flex max-w-3xl flex-col gap-6">
+        <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">{TITLE}</h1>
+        <HostSpeech animal="newton" state="welcome" size={140} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
           <p className="m-0 text-2xl font-black leading-snug">
-            Hi, I&apos;m Pip! Let&apos;s play a few warm-up games together. Show me how you do them.
+            Hello, I&apos;m Newton! Let&apos;s play a few warm-up games together in the jungle. Show me how you do them.
           </p>
-        </Companion>
+        </HostSpeech>
         <div className="flex flex-wrap justify-center gap-4">
-          <button type="button" data-testid="placement-start" onClick={() => setStage("item")} className={primaryButton}>
+          <button type="button" data-testid="placement-start" data-wiggle="" onClick={() => setStage("item")} className={primaryButton}>
             <span aria-hidden="true">▶</span>
             Let&apos;s play
           </button>
@@ -98,17 +99,18 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
 
   if (stage === "end" || !item) {
     return (
-      <section data-testid="placement" aria-label="Warm-up with Pip" className="mx-auto flex max-w-3xl flex-col gap-6">
-        <h1 className="m-0 text-3xl font-black">Warm-up with Pip</h1>
-        <Companion mood="cheer" pulse={shown}>
+      <section data-testid="placement" aria-label={TITLE} className="mx-auto flex max-w-3xl flex-col gap-6">
+        <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">{TITLE}</h1>
+        <HostSpeech animal="newton" state="celebrate2" pulse={shown} size={140} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
           <p data-testid="placement-end" className="m-0 text-2xl font-black leading-snug">
-            Thanks for playing with me! Let&apos;s go and explore the map.
+            Thanks for playing with me! Let&apos;s go and explore the jungle map.
           </p>
-        </Companion>
+        </HostSpeech>
         <div className="flex justify-center">
           <button
             type="button"
             data-testid="placement-finish"
+            data-wiggle=""
             onClick={() => onFinish(state.passed)}
             className={primaryButton}
           >
@@ -122,15 +124,18 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
 
   const story = storyFor(item);
   const acknowledging = stage === "ack";
+  // The spec's states: a demonstration as the first game starts, the same small nod for every
+  // answer (the warm-up never shows whether an answer was right), and the breathing idle between.
+  const hostState: CharacterState = acknowledging ? "celebrate1" : shown === 0 ? "demonstrate" : "idle";
 
   return (
-    <section data-testid="placement" aria-label="Warm-up with Pip" className="mx-auto flex max-w-4xl flex-col gap-4">
+    <section data-testid="placement" aria-label={TITLE} className="mx-auto flex max-w-4xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0 text-2xl font-black">Warm-up with Pip</h1>
+        <h1 className="jg-plaque m-0 px-6 py-1 text-2xl font-black">{TITLE}</h1>
         {skip}
       </div>
 
-      <Companion mood={acknowledging ? "cheer" : "idle"} pulse={shown}>
+      <HostSpeech animal="newton" state={hostState} pulse={shown} size={112} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
         {acknowledging ? (
           <output data-testid="placement-ack" aria-live="polite" className="m-0 block text-2xl font-black leading-snug">
             {warmupAck(shown)}
@@ -143,11 +148,11 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
             {story.ask}
           </p>
         )}
-      </Companion>
+      </HostSpeech>
 
       {acknowledging && (
         <div className="flex justify-center">
-          <button type="button" data-testid="placement-next" onClick={next} className={primaryButton}>
+          <button type="button" data-testid="placement-next" data-wiggle="" onClick={next} className={primaryButton}>
             Next
             <span aria-hidden="true">→</span>
           </button>
@@ -157,7 +162,7 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
       <div
         data-testid="placement-board"
         inert={acknowledging}
-        className="rounded-3xl border-3 border-[#56B4E9] bg-white p-4 sm:p-6"
+        className="jg-plaque p-4 sm:p-6"
       >
         {Renderer ? (
           <Renderer

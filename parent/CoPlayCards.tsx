@@ -1,11 +1,13 @@
 /**
- * The grown-up hub's "Play together" section: one card per world-map region, in
- * map order, each a short everyday maths conversation (see `coplay.ts`). Each card
+ * The grown-up hub's "Play together" section, hosted by Sage the Jaguar: one card per
+ * journey-map station, in map order, each headed by the station's guide and holding a short
+ * everyday maths conversation (see `coplay.ts`). Each card
  * is an `<article>` headed by the region and the activity, with its parts under
  * visible labels, so a screen reader can move card by card and part by part.
  */
 
 import { useId } from "react";
+import { Character } from "../game/characters";
 import { REGIONS } from "../rewards/catalog";
 import { coplayCardFor } from "./coplay";
 
@@ -24,10 +26,10 @@ export default function CoPlayCards() {
       aria-labelledby={`${uid}-title`}
       className="mx-auto flex w-full max-w-3xl flex-col gap-4"
     >
-      <h2 id={`${uid}-title`} className="m-0 text-2xl font-black">
+      <h2 id={`${uid}-title`} className="jg-plaque m-0 self-center px-6 py-1 text-2xl font-black">
         Play together
       </h2>
-      <p className="m-0 text-base leading-relaxed">
+      <p className="jg-plaque m-0 px-5 py-3 text-base leading-relaxed">
         A one or two minute maths chat for each part of the map, with things you already have at home.
         Say what your child did (&ldquo;you counted each one&rdquo;) rather than how clever they are.
       </p>
@@ -41,10 +43,15 @@ export default function CoPlayCards() {
               <article
                 data-testid={`coplay-card-${region.id}`}
                 aria-labelledby={titleId}
-                className="flex flex-col gap-3 rounded-3xl border-3 border-[#0072B2] bg-white p-5 text-[#1f2937]"
+                className="jg-plaque flex flex-col gap-3 p-5"
               >
-                <h3 id={titleId} className="m-0 text-xl font-black">
-                  {region.name}: {card.title}
+                <h3 id={titleId} className="m-0 flex items-center gap-3 text-xl font-black">
+                  <span aria-hidden="true" className="-my-3 block shrink-0">
+                    <Character animal={region.guide} state="idle" size={60} />
+                  </span>
+                  <span>
+                    {region.name}: {card.title}
+                  </span>
                 </h3>
                 <dl className="m-0 flex flex-col gap-2">
                   {PARTS.map((part) => (

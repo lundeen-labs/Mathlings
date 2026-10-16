@@ -1,0 +1,63 @@
+/**
+ * The friendship moment: shown when a skill is mastered. The station's guide plays its biggest
+ * celebration (the spec's level 3, with confetti) while Journey the Butterfly flutters beside it,
+ * and the words say which friendship grew and what the child did to grow it (process praise: the
+ * practising, never "you're so clever").
+ */
+
+import { ANIMALS, Character } from "../game/characters";
+import { HeartIcon } from "../game/environment/ui";
+import type { Mathling } from "./catalog";
+import { FRIENDS, friendshipHearts, guideForMathling, PRACTICE } from "./friends";
+
+export interface FriendshipMomentProps {
+  /** The Mathlings (one per skill) just earned; the first one's guide celebrates. */
+  earned: readonly Mathling[];
+  /** Everything owned now, including `earned`. */
+  owned: ReadonlySet<string>;
+  reducedMotion?: boolean;
+  calmMode?: boolean;
+}
+
+function concept(m: Mathling): string {
+  return PRACTICE[m.id] ?? m.concept.toLowerCase();
+}
+
+/** The two sentences of the moment, also used by the tests. */
+export function friendshipWords(earned: readonly Mathling[], owned: ReadonlySet<string>): { headline: string; praise: string } {
+  const first = earned[0];
+  const animal = guideForMathling(first);
+  const friend = FRIENDS.find((f) => f.animal === animal);
+  const hearts = friend ? friendshipHearts(friend, owned) : 1;
+  const name = ANIMALS[animal].name;
+  const headline = hearts <= 1 ? `${name} is your friend now!` : `You and ${name} are even closer friends!`;
+  const practised = earned.map(concept).join(" and ");
+  return { headline, praise: `You kept practising ${practised} until you knew it.` };
+}
+
+export function FriendshipMoment({ earned, owned, reducedMotion, calmMode }: FriendshipMomentProps) {
+  if (earned.length === 0) return null;
+  const animal = guideForMathling(earned[0]);
+  const { headline, praise } = friendshipWords(earned, owned);
+  return (
+    <output
+      data-testid="celebration"
+      data-animal={animal}
+      className="jg-pop jg-plaque relative z-10 mx-auto mb-4 flex max-w-3xl items-center gap-4 px-4 py-3"
+    >
+      <span aria-hidden="true" className="relative block shrink-0" style={{ width: 120, height: 120 }}>
+        <Character animal={animal} state="celebrate3" size={120} reducedMotion={reducedMotion} calm={calmMode} />
+        <span className="absolute -right-6 -top-4 block">
+          <Character animal="journey" state="celebrate3" size={64} reducedMotion={reducedMotion} calm={calmMode} />
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="flex items-center gap-2 text-2xl font-black leading-tight">
+          <HeartIcon filled size={28} />
+          {headline}
+        </span>
+        <span className="text-lg font-bold leading-snug">{praise}</span>
+      </span>
+    </output>
+  );
+}

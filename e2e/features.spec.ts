@@ -51,7 +51,7 @@ test.describe("play-together cards", () => {
     await passGate(page);
     const cards = page.getByTestId("coplay");
     await expect(cards).toBeVisible();
-    for (const region of ["Number Meadow", "Fact Forest", "Place Valley", "Balance Bay"]) {
+    for (const region of ["Banana Grove", "Lily Pond", "Tower Cliffs", "Seesaw River"]) {
       await expect(cards).toContainText(region);
     }
   });

@@ -63,7 +63,8 @@
     font-size: var(--text-base);
     line-height: 1.5;
     color: var(--color-ink);
-    background-color: var(--color-bg);
+    /* Jungle floor mint: what shows past the end of the fixed jungle backdrop on long screens. */
+    background-color: var(--color-jg-mint);
   }
 
   html,
@@ -125,103 +126,110 @@
 }
 
 /* ------------------------------------------------------------------ *
- * World-map scene animations (home screen)
- * Respects prefers-reduced-motion via the base layer kill-switch above.
+ * Jungle world (game/environment, worldmap, rewards, the shell's screens).
+ * Tyler's ages 3-5 and 6-9 animation preferences: slide-in (and slide-and-bounce)
+ * view transitions, soft pop-ups, softly pulsing primary buttons, wiggle on tap,
+ * sparkles, progress bars that fill with sparkles. The backdrop's own cycles
+ * (leaf sway, sunbeams, butterflies, bubbling) are written by
+ * game/environment/frames.ts. Every animation here is cut by the reduced-motion
+ * switches above and switched off by calm mode below.
  * ------------------------------------------------------------------ */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+.jg-btn {
+  box-shadow: 0 5px 0 rgba(43, 35, 64, 0.28);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+  touch-action: manipulation;
 }
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-4deg); }
-  75% { transform: rotate(4deg); }
-}
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4); }
-  70% { box-shadow: 0 0 0 12px rgba(46, 125, 50, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
-}
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.jg-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(43, 35, 64, 0.28); }
+.jg-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43, 35, 64, 0.28); }
+.jg-btn:focus-visible,
+.jg-station:focus-visible,
+.jg-friend:focus-visible {
+  outline: 4px solid var(--color-jg-ink);
+  outline-offset: 4px;
 }
 
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-wiggle { animation: wiggle 2s ease-in-out infinite; }
-.animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
-.animate-gradient { 
-  background-size: 200% 200%;
-  animation: gradient-shift 8s ease infinite;
+@keyframes jg-pulse {
+  0%, 100% { box-shadow: 0 5px 0 rgba(43, 35, 64, 0.28), 0 0 0 0 rgba(255, 201, 60, 0.55); }
+  50% { box-shadow: 0 5px 0 rgba(43, 35, 64, 0.28), 0 0 0 12px rgba(255, 201, 60, 0); }
+}
+.jg-pulse { animation: jg-pulse 2.6s ease-in-out infinite; }
+
+@keyframes jg-wiggle {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -6deg; }
+  45% { rotate: 5deg; }
+  70% { rotate: -3deg; }
+  88% { rotate: 1.5deg; }
+}
+.jg-wiggling { animation: jg-wiggle 460ms ease-in-out; }
+
+@keyframes jg-pop {
+  0% { scale: 0.7; opacity: 0; }
+  60% { scale: 1.05; opacity: 1; }
+  100% { scale: 1; }
+}
+.jg-pop { animation: jg-pop 440ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 0% 100%; }
+
+@keyframes jg-view-in {
+  0% { translate: 56px 0; opacity: 0; }
+  65% { translate: -8px 0; opacity: 1; }
+  100% { translate: 0 0; }
+}
+.jg-view-in { animation: jg-view-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes jg-card-in {
+  0% { translate: 0 36px; opacity: 0; }
+  60% { translate: 0 -6px; opacity: 1; }
+  80% { translate: 0 2px; }
+  100% { translate: 0 0; }
+}
+.jg-card-in { animation: jg-card-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+
+/* The speech bubble's tail points at the host animal on its left. */
+.jg-speech::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  bottom: 18px;
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  border-left: 3px solid var(--color-jg-ink);
+  border-bottom: 3px solid var(--color-jg-ink);
+  transform: rotate(45deg) skew(8deg, 8deg);
+  border-bottom-left-radius: 4px;
 }
 
-/* ------------------------------------------------------------------ *
- * Mathlings World Map Path & Mascot Animations
- * ------------------------------------------------------------------ */
-@keyframes crawl {
-  to {
-    stroke-dashoffset: -20;
-  }
-}
-.animate-crawl {
-  stroke-dasharray: 8, 8;
-  animation: crawl 1.5s linear infinite;
+.jg-fill { transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* A plaque that keeps words readable over the jungle. */
+.jg-plaque {
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid var(--color-jg-ink);
+  border-radius: 28px;
+  box-shadow: 0 6px 0 rgba(43, 35, 64, 0.2);
+  color: var(--color-jg-ink);
 }
 
-@keyframes mascot-idle {
-  0%, 100% {
-    transform: scale(1) translateY(0);
-  }
-  50% {
-    transform: scale(1.04, 0.96) translateY(-2px);
-  }
-}
-.animate-mascot-idle {
-  animation: mascot-idle 1.8s ease-in-out infinite;
-  transform-origin: bottom center;
-}
+html[data-calm="true"] .jg-pulse,
+html[data-calm="true"] .jg-wiggling,
+html[data-calm="true"] .jg-pop,
+html[data-calm="true"] .jg-view-in,
+html[data-calm="true"] .jg-card-in,
+html[data-calm="true"] .jg-twinkle,
+html[data-calm="true"] .jg-fill { animation: none; transition: none; }
 
-@keyframes mascot-hop {
-  0%, 100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  30% {
-    transform: translateY(-28px) scale(0.9, 1.1);
-  }
-  50% {
-    transform: translateY(-32px) scale(1, 1);
-  }
-  70% {
-    transform: translateY(-24px) scale(1.1, 0.9);
-  }
+/* Still screens show every entrance at its resting place at once (the kill switch above
+   shortens animations but would keep a staggered delay). */
+html[data-reduce-motion="true"] .jg-card-in,
+html[data-reduce-motion="true"] .jg-view-in,
+html[data-reduce-motion="true"] .jg-pop,
+html[data-calm="true"] .jg-card-in { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .jg-card-in,
+  .jg-view-in,
+  .jg-pop { animation: none; }
 }
-.animate-mascot-hop {
-  animation: mascot-hop 0.6s ease-in-out;
-  transform-origin: bottom center;
-}
-
-@keyframes float-island-1 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-@keyframes float-island-2 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-@keyframes float-island-3 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes float-island-4 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-.animate-island-1 { animation: float-island-1 4.5s ease-in-out infinite; }
-.animate-island-2 { animation: float-island-2 5.5s ease-in-out infinite; }
-.animate-island-3 { animation: float-island-3 4.8s ease-in-out infinite; }
-.animate-island-4 { animation: float-island-4 5.2s ease-in-out infinite; }
 
 /* ------------------------------------------------------------------ *
  * Game feel — the play stage + Pip the companion (game/).

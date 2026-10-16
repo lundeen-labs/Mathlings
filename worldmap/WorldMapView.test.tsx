@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { ClockContext, createManualClock } from "../game/characters/clock";
 import userEvent from "@testing-library/user-event";
-import WorldMapView from "./WorldMapView";
+import WorldMapView, { startStation } from "./WorldMapView";
 import { REGIONS } from "../rewards/catalog";
 import type { MasteryState } from "../mastery/select";
 import { MASTERY_THRESHOLD } from "../core/constants";
@@ -22,7 +23,7 @@ function renderMap(mastery: MasteryState, overrides = {}) {
 }
 
 describe("WorldMapView", () => {
-  it("shows '1 / 3' for Number Meadow when only number_sense.count is mastered", () => {
+  it("shows '1 / 3' for Banana Grove when only number_sense.count is mastered", () => {
     renderMap({
       "number_sense.count": known,
       "number_sense.cardinality": unknown,
@@ -30,7 +31,9 @@ describe("WorldMapView", () => {
     });
     const card = screen.getByTestId("region-number_meadow");
     expect(within(card).getByText("1 / 3")).toBeInTheDocument();
-    expect(card).toHaveTextContent(/Number Meadow/);
+    expect(card).toHaveTextContent(/Banana Grove/);
+    expect(card).toHaveTextContent(/with Beaker/);
+    expect(within(card).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
   });
 
   it("tapping an open region card calls onStartRegion with that region id once", async () => {
@@ -46,13 +49,15 @@ describe("WorldMapView", () => {
     const { onStartRegion } = renderMap({});
     const forest = screen.getByTestId("region-fact_forest");
     expect(forest).toHaveAttribute("aria-disabled", "true");
-    expect(forest).toHaveAccessibleName("Fact Forest, locked: finish Number Meadow first");
-    expect(screen.getByTestId("lock-badge-fact_forest")).toHaveTextContent("After Number Meadow");
+    expect(forest).toHaveAccessibleName("Lily Pond, locked: finish Banana Grove first");
+    expect(screen.getByTestId("lock-badge-fact_forest")).toHaveTextContent("After Banana Grove");
+    // The padlock is a drawn shape beside the words, not a colour.
+    expect(screen.getByTestId("lock-badge-fact_forest").querySelector("svg")).not.toBeNull();
     expect(screen.queryByTestId("lock-badge-number_meadow")).not.toBeInTheDocument();
     await user.click(forest);
     expect(onStartRegion).not.toHaveBeenCalled();
     expect(screen.getByTestId("locked-notice")).toHaveTextContent(
-      "Fact Forest opens when you finish Number Meadow. Keep going!",
+      "Lily Pond opens when you finish Banana Grove. Keep going!",
     );
   });
 
@@ -80,7 +85,7 @@ describe("WorldMapView", () => {
     const { onOpenCollection, onOpenSettings } = renderMap({});
 
     const collection = screen.getByTestId("open-collection");
-    expect(collection).toHaveAccessibleName(/collection/i);
+    expect(collection).toHaveAccessibleName("Jungle Friends");
     await user.click(collection);
     expect(onOpenCollection).toHaveBeenCalledTimes(1);
 
@@ -116,5 +121,73 @@ describe("WorldMapView", () => {
     expect(btn).toHaveAttribute("data-testid", "open-sandbox");
     await user.click(btn);
     expect(onOpenSandbox).toHaveBeenCalledTimes(1);
+  });
+
+  it("every station shows its jungle guide from the cast", () => {
+    renderMap({});
+    const guides: Record<string, string> = { number_meadow: "beaker", fact_forest: "rhythm", place_valley: "atlas", balance_bay: "pixel" };
+    for (const [id, animal] of Object.entries(guides)) {
+      const card = screen.getByTestId(`region-${id}`);
+      expect(card.querySelector(`[data-testid="character"][data-animal="${animal}"]`)).not.toBeNull();
+    }
+    expect(screen.getByTestId("map-host").querySelector('[data-animal="newton"]')).not.toBeNull();
+  });
+
+  it("Newton starts at the first open station that is not finished", () => {
+    expect(startStation({})).toBe("number_meadow");
+    expect(
+      startStation({
+        "number_sense.count": known,
+        "number_sense.cardinality": known,
+        "number_sense.compare": known,
+      }),
+    ).toBe("fact_forest");
+    expect(startStation({}, true)).toBe("number_meadow");
+  });
+
+  it("Newton hops along the trail to the station the child points at, then greets them", () => {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <WorldMapView mastery={{}} onStartRegion={vi.fn()} onOpenCollection={vi.fn()} onOpenSettings={vi.fn()} />
+      </ClockContext.Provider>,
+    );
+    const host = screen.getByTestId("map-host");
+    expect(host).toHaveAttribute("data-station", "number_meadow");
+    const before = host.style.left;
+    fireEvent.mouseEnter(screen.getByTestId("region-place_valley"));
+    expect(host).toHaveAttribute("data-station", "place_valley");
+    expect(host).toHaveAttribute("data-walking", "true");
+    act(() => clock.advance(300));
+    const midway = host.style.left;
+    expect(midway).not.toBe(before);
+    act(() => {
+      for (let t = 0; t < 3000; t += 50) clock.advance(50);
+    });
+    expect(host).toHaveAttribute("data-walking", "false");
+    expect(host.querySelector('[data-testid="character"]')).toHaveAttribute("data-state", "welcome");
+    expect(host.style.left).not.toBe(midway);
+  });
+
+  it("with reduced motion Newton is at the chosen station at once, no walk", () => {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <WorldMapView mastery={{}} reducedMotion onStartRegion={vi.fn()} onOpenCollection={vi.fn()} onOpenSettings={vi.fn()} />
+      </ClockContext.Provider>,
+    );
+    expect(screen.getByTestId("world-map")).toHaveAttribute("data-still", "true");
+    const host = screen.getByTestId("map-host");
+    const before = host.style.left;
+    fireEvent.focus(screen.getByTestId("region-balance_bay"));
+    expect(host).toHaveAttribute("data-walking", "false");
+    expect(host).toHaveAttribute("data-station", "balance_bay");
+    expect(host.style.left).not.toBe(before);
+  });
+
+  it("calm mode shows Zen the Sloth and holds the jungle still", () => {
+    renderMap({}, { calmMode: true });
+    expect(screen.getByTestId("calm-zen").querySelector('[data-animal="zen"]')).not.toBeNull();
+    expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
   });
 });

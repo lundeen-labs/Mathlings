@@ -66,9 +66,13 @@ async function answer(user: ReturnType<typeof userEvent.setup>, right: boolean):
 }
 
 describe("PlacementView — the silent warm-up", () => {
-  it("opens with Pip's hello, a Let's play button and a big Skip warm-up button", () => {
+  it("opens with Newton's welcome, a Let's play button and a big Skip warm-up button", () => {
     setup();
-    expect(screen.getByRole("heading", { name: "Warm-up with Pip" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Warm-up with Newton" })).toBeInTheDocument();
+    const host = screen.getByTestId("companion");
+    expect(host).toHaveAttribute("data-animal", "newton");
+    expect(host).toHaveAttribute("data-state", "welcome");
+    expect(host).toHaveTextContent("Hello, I'm Newton!");
     expect(screen.getByTestId("placement-start")).toHaveTextContent("Let's play");
     expect(screen.getByTestId("placement-skip")).toHaveTextContent("Skip warm-up");
     expect(screen.getByTestId("placement-skip").className).toMatch(/min-h-14/);
@@ -135,7 +139,9 @@ describe("PlacementView — the silent warm-up", () => {
     const afterWrong = screen.getByTestId("placement-ack").textContent;
     expect(afterRight).toBe(WARMUP_ACKS[0]);
     expect(afterWrong).toBe(WARMUP_ACKS[1]);
-    // Everything outside the (stub) board: Pip's words, the buttons, the heading.
+    // Newton gives the same small nod for a right and a wrong answer.
+    expect(screen.getByTestId("companion")).toHaveAttribute("data-state", "celebrate1");
+    // Everything outside the (stub) board: Newton's words, the buttons, the heading.
     const page = (screen.getByTestId("placement").textContent ?? "").replace(
       screen.getByTestId("placement-board").textContent ?? "",
       "",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
@@ -19,6 +19,9 @@ import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../
 import SettingsView from "../settings/SettingsView";
 import WorldMapView from "../worldmap/WorldMapView";
 import CollectionView from "../rewards/CollectionView";
+import { FriendshipMoment } from "../rewards/FriendshipMoment";
+import { JungleBackdrop, type JungleVariant, REGION_VARIANT } from "../game/environment";
+import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
 import ParentalGate from "../parent/ParentalGate";
 import ParentArea from "../parent/ParentArea";
 import CoPlayCards from "../parent/CoPlayCards";
@@ -43,6 +46,34 @@ registerRenderer("fact_recall", FactRecall);
 type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "parent" | "settings";
 
 /**
+ * Every screen but the map (which draws its own, to steer the parallax camera) stands in front of
+ * the jungle backdrop, and slides in with a little bounce when it opens (Tyler's slide-in and
+ * slide-and-bounce preferences; still under reduced motion and calm mode).
+ */
+function Screen({
+  view,
+  variant = "journey",
+  calm,
+  reducedMotion,
+  children,
+}: {
+  view: string;
+  variant?: JungleVariant;
+  calm: boolean;
+  reducedMotion: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <main className="relative min-h-[100dvh] px-4 py-6 sm:px-8">
+      <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} />
+      <div key={view} data-testid="screen" data-view={view} className="jg-view-in relative z-10">
+        {children}
+      </div>
+    </main>
+  );
+}
+
+/**
  * App shell — a dep-free view-state machine over one shared IndexedDB connection.
  *   [first launch only] placement (Pip's silent warm-up, or Skip) → home
  *   home (world map) → activity (a region's items) → back to map
@@ -65,6 +96,8 @@ export default function App() {
   const [gateOpen, setGateOpen] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [celebration, setCelebration] = useState<Mathling[]>([]);
+  const [regionId, setRegionId] = useState<string | null>(null);
+  useTapWiggle();
 
   // Boot: open the DB once, load settings + mastery + collection for the home screen.
   useEffect(() => {
@@ -123,6 +156,7 @@ export default function App() {
     if (!db) return;
     const s = await createSession(db, regionId, undefined, settings.bypassLocks);
     sessionRef.current = s;
+    setRegionId(regionId);
     setActivity(s.current());
     setCelebration([]);
     setView("activity");
@@ -223,15 +257,23 @@ export default function App() {
     setSettings(await loadSettings(db));
   }, []);
 
+  const calm = settings.calmMode;
+
   if (!ready) {
-    return <main className="p-8 text-base">Loading…</main>;
+    return (
+      <Screen view="loading" calm={calm} reducedMotion={reducedMotion}>
+        <p className="jg-plaque mx-auto mt-24 max-w-xs px-6 py-4 text-center text-xl font-black">Loading…</p>
+      </Screen>
+    );
   }
 
   // The parental gate overlays any grown-up destination (settings + backup).
   if (gateOpen) {
     return (
-      <main className="p-8">
+      <Screen view="gate" calm={calm} reducedMotion={reducedMotion}>
         <ParentalGate
+          reducedMotion={reducedMotion}
+          calmMode={calm}
           onPass={() => {
             setGateOpen(false);
             setView("parent");
@@ -241,113 +283,122 @@ export default function App() {
             setView("home");
           }}
         />
-      </main>
+      </Screen>
     );
   }
 
   if (view === "placement") {
     return (
-      <main className="p-8">
-        <PlacementView
-          reducedMotion={reducedMotion}
-          calmMode={settings.calmMode}
-          onFinish={finishPlacement}
-          onSkip={skipPlacement}
-        />
-      </main>
+      <Screen view="placement" calm={calm} reducedMotion={reducedMotion}>
+        <PlacementView reducedMotion={reducedMotion} calmMode={calm} onFinish={finishPlacement} onSkip={skipPlacement} />
+      </Screen>
     );
   }
 
   if (view === "sandbox") {
     // Free play gets no db and no session: nothing it does can be saved.
     return (
-      <main className="p-8">
-        <SandboxView reducedMotion={reducedMotion} calmMode={settings.calmMode} onExit={goHome} />
-      </main>
+      <Screen view="sandbox" variant="grove" calm={calm} reducedMotion={reducedMotion}>
+        <SandboxView reducedMotion={reducedMotion} calmMode={calm} onExit={goHome} />
+      </Screen>
     );
   }
 
   if (view === "collection") {
     return (
-      <main className="p-8">
-        <CollectionView owned={owned} onBack={goHome} />
-      </main>
+      <Screen view="collection" calm={calm} reducedMotion={reducedMotion}>
+        <CollectionView owned={owned} onBack={goHome} reducedMotion={reducedMotion} calmMode={calm} />
+      </Screen>
     );
   }
 
   if (view === "settings") {
     return (
-      <main className="p-8">
+      <Screen view="settings" variant="cliffs" calm={calm} reducedMotion={reducedMotion}>
         <SettingsView
           settings={settings}
           onChange={persistSettings}
           onBack={() => setView("parent")}
           soundAvailable={AUDIO_FEATURE_ENABLED}
+          reducedMotion={reducedMotion}
         />
-      </main>
+      </Screen>
     );
   }
 
   if (view === "parent") {
     return (
-      <main className="p-8">
-        <section data-testid="parent-hub" className="flex flex-col items-center gap-6">
-          <h1 className="m-0 text-3xl font-black">Grown-ups</h1>
+      <Screen view="parent" variant="cliffs" calm={calm} reducedMotion={reducedMotion}>
+        <section data-testid="parent-hub" className="mx-auto flex max-w-3xl flex-col items-stretch gap-6">
+          <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">Grown-ups</h1>
+          <HostSpeech animal="sage" state="welcome" size={120} reducedMotion={reducedMotion} calm={calm} testid="parent-host">
+            <p className="m-0 text-xl font-bold leading-snug">
+              Hello! I&apos;m Sage. Here are little maths games to play together at home, your settings, and a way to
+              back up progress.
+            </p>
+          </HostSpeech>
           <button
             type="button"
             data-testid="parent-open-settings"
+            data-wiggle=""
             onClick={() => setView("settings")}
-            className="min-h-14 min-w-44 cursor-pointer rounded-2xl border-3 border-[#1f2937] bg-white px-6 text-xl font-black text-[#1f2937]"
+            className={`${jungleButton.primary} self-center`}
           >
             Settings
           </button>
           <CoPlayCards />
           <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} />
         </section>
-      </main>
+      </Screen>
     );
   }
 
   if (view === "activity") {
+    const variant = (regionId && REGION_VARIANT[regionId]) || "journey";
     if (!activity) {
       return (
-        <main className="p-8 text-base">
-          <output className="block">
-            <span aria-hidden="true">🎉 </span>Nothing to practice here right now — come back
-            later and there’ll be more to review!
-          </output>
-          <button type="button" onClick={goHome}>
-            Back to the map
-          </button>
-        </main>
+        <Screen view="activity-empty" variant={variant} calm={calm} reducedMotion={reducedMotion}>
+          <div className="mx-auto flex max-w-2xl flex-col items-center gap-6">
+            <HostSpeech animal="newton" state="celebrate1" reducedMotion={reducedMotion} calm={calm}>
+              <output className="block text-xl font-bold leading-snug">
+                Nothing to practise here right now. Come back later and there will be more to review!
+              </output>
+            </HostSpeech>
+            <button type="button" data-wiggle="" onClick={goHome} className={jungleButton.primary}>
+              Back to the map
+            </button>
+          </div>
+        </Screen>
       );
     }
     return (
-      <main className="p-8">
-        <button type="button" data-testid="activity-back" onClick={goHome}>
+      <Screen view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion}>
+        <button
+          type="button"
+          data-testid="activity-back"
+          data-wiggle=""
+          onClick={goHome}
+          className={`${jungleButton.secondary} mb-4`}
+        >
           <span aria-hidden="true">← </span>Map
         </button>
-        {celebration.length > 0 && (
-          <output data-testid="celebration" style={{ display: "block", color: "var(--color-correct)" }}>
-            <span aria-hidden="true">✨ </span>You earned {celebration.map((m) => m.name).join(", ")}!
-          </output>
-        )}
+        <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
         <ActivityPlayer
           key={activity.id}
           activity={activity}
           reducedMotion={reducedMotion}
           audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
-          calmMode={settings.calmMode}
+          calmMode={calm}
           skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
           onComplete={handleComplete}
         />
-      </main>
+      </Screen>
     );
   }
 
-  // view === "home"
+  // view === "home": the journey map draws its own backdrop, so it can steer the parallax camera.
   return (
-    <main className="p-8">
+    <main className="relative">
       <WorldMapView
         mastery={mastery}
         onStartRegion={startRegion}
@@ -355,6 +406,8 @@ export default function App() {
         onOpenSandbox={() => setView("sandbox")}
         onOpenSettings={() => setGateOpen(true)}
         bypassLocks={settings.bypassLocks}
+        reducedMotion={reducedMotion}
+        calmMode={calm}
       />
     </main>
   );

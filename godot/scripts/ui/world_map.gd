@@ -94,7 +94,7 @@ func _on_card(id: String) -> void:
 		region_chosen.emit(id)
 	else:
 		var waiting := Skills.blocking_region_name(id, Game.mastery)
-		notice.text = "%s opens when you finish %s. Keep going!" % [Skills.region(id).name, waiting if waiting != "" else "the meadow"]
+		notice.text = "%s opens when you finish %s. Keep going!" % [Skills.region(id).name, waiting if waiting != "" else "the grove"]
 		cards[id].wiggle()
 
 

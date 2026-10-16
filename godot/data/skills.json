@@ -74,7 +74,7 @@
   "regions": [
     {
       "region_id": "number_meadow",
-      "region_name": "Number Meadow",
+      "region_name": "Banana Grove",
       "skill_ids": [
         "number_sense.count",
         "number_sense.cardinality",
@@ -83,7 +83,7 @@
     },
     {
       "region_id": "fact_forest",
-      "region_name": "Fact Forest",
+      "region_name": "Lily Pond",
       "skill_ids": [
         "fluency.make_ten",
         "fluency.add_within_20"
@@ -91,7 +91,7 @@
     },
     {
       "region_id": "place_valley",
-      "region_name": "Place Valley",
+      "region_name": "Tower Cliffs",
       "skill_ids": [
         "place_value.teen",
         "place_value.two_digit"
@@ -99,7 +99,7 @@
     },
     {
       "region_id": "balance_bay",
-      "region_name": "Balance Bay",
+      "region_name": "Seesaw River",
       "skill_ids": [
         "equality.relation"
       ]
