@@ -4,7 +4,8 @@ import { ActivityPlayer } from "./ActivityPlayer";
 import { registerRenderer, clearRenderers } from "./registry";
 import type { RendererProps } from "./kernel";
 import type { Activity } from "../core/types";
-import { CELEBRATE_MS } from "../core/constants";
+import { STATE_DURATION_MS } from "../game/characters";
+import { ClockContext, createManualClock } from "../game/characters/clock";
 import TenFrame from "../manipulatives/TenFrame";
 import NumberLine from "../manipulatives/NumberLine";
 
@@ -24,18 +25,25 @@ vi.mock("../audio/narration", async () => {
 });
 import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
 import { praiseFor } from "../game/story";
+import { ECHO_BUBBLE_MS, celebrationState } from "./ActivityPlayer";
 
 const item: Activity = {
   id: "t1", type: "ten_frame_build", target: 7, frames: 1,
   skills: ["number_sense.count"], cpa: "concrete", promptAudio: "a",
 };
 
-// A stub renderer with two buttons that commit a right / wrong answer.
-function StubRenderer({ onAnswer }: RendererProps) {
+/** The beat after a first-try win (the guide's level 2 celebration) and after a miss (level 1). */
+const FIRST_TRY_BEAT = STATE_DURATION_MS.celebrate2;
+const RETRY_BEAT = STATE_DURATION_MS.celebrate1;
+
+// A stub renderer with two buttons that commit a right / wrong answer, and that shows what the
+// player tells it about the guide's demonstration and the size of the celebration.
+function StubRenderer({ onAnswer, demonstrating, bigCelebration }: RendererProps) {
   return (
     <>
       <button type="button" onClick={() => onAnswer({ kind: "count", value: 7 })}>right</button>
       <button type="button" onClick={() => onAnswer({ kind: "count", value: 4 })}>wrong</button>
+      <span data-testid="stub-flags" data-demonstrating={String(Boolean(demonstrating))} data-big={String(Boolean(bigCelebration))} />
     </>
   );
 }
@@ -76,8 +84,11 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("beat-continue")).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    // Only after the celebration timer elapses does the advance fire.
-    act(() => { vi.advanceTimersByTime(CELEBRATE_MS); });
+    // Only after the celebration timer elapses does the advance fire: the guide's level 2
+    // celebration, 2.5 s, for a first try.
+    act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT - 1); });
+    expect(onComplete).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
   });
@@ -92,7 +103,7 @@ describe("ActivityPlayer", () => {
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
 
     // The timer that was still pending must not fire a second time.
-    act(() => { vi.advanceTimersByTime(CELEBRATE_MS); });
+    act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
@@ -100,7 +111,7 @@ describe("ActivityPlayer", () => {
     const onComplete = renderPlayer();
     fireEvent.click(screen.getByText("right"));
     expect(screen.getByText(/You did it/)).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(CELEBRATE_MS); });
+    act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
   });
 
@@ -119,7 +130,8 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("beat-continue")).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    act(() => { vi.advanceTimersByTime(CELEBRATE_MS); });
+    // A win after a hint is the level 1 celebration: 1.5 s.
+    act(() => { vi.advanceTimersByTime(RETRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
     // A miss before success is a slip — BKT must NOT treat this as known.
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false);
@@ -135,7 +147,7 @@ describe("ActivityPlayer", () => {
     expect(board).toHaveAttribute("data-celebrating", "true");
     // Even a stray commit mid-beat cannot answer again: still exactly one advance.
     fireEvent.click(screen.getByText("wrong"));
-    act(() => { vi.advanceTimersByTime(CELEBRATE_MS); });
+    act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
   });
@@ -143,16 +155,7 @@ describe("ActivityPlayer", () => {
   it("shows the specific process praise for what the child did", () => {
     renderPlayer();
     fireEvent.click(screen.getByText("right"));
-    expect(screen.getByTestId("beat-praise")).toHaveTextContent("You put in 7 berries, one at a time!");
-  });
-
-  it("Pip asks for the favour and reacts: cheers through the celebration, thinks during a hint", () => {
-    renderPlayer();
-    expect(screen.getByTestId("companion")).toHaveAttribute("data-mood", "idle");
-    fireEvent.click(screen.getByText("wrong"));
-    expect(screen.getByTestId("companion")).toHaveAttribute("data-mood", "think");
-    fireEvent.click(screen.getByText("right"));
-    expect(screen.getByTestId("companion")).toHaveAttribute("data-mood", "cheer");
+    expect(screen.getByTestId("beat-praise")).toHaveTextContent("Wow! You put in 7 bananas, one at a time!");
   });
 
   it("puts the hint ABOVE the board (in view), not below it", () => {
@@ -178,7 +181,7 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("renderer-missing")).toBeInTheDocument();
   });
 
-  it("renders instruction bar and speaker button, and narrates on demand", () => {
+  it("with audio on, the prompt is narrated on mount and Echo's Say it again speaks it again", () => {
     render(
       <ActivityPlayer
         activity={item}
@@ -188,21 +191,30 @@ describe("ActivityPlayer", () => {
         onComplete={vi.fn()}
       />,
     );
-    expect(screen.getByTestId("audio-speak-btn")).toBeInTheDocument();
-    expect(screen.getByTestId("story-ask")).toHaveTextContent("I'm hungry! Put 7 berries in my basket.");
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!");
     // Narrated once on mount (audioEnabled).
     expect(speakPrompt).toHaveBeenCalled();
 
     const before = vi.mocked(speakPrompt).mock.calls.length;
-    fireEvent.click(screen.getByTestId("audio-speak-btn"));
+    fireEvent.click(screen.getByTestId("read-again"));
     expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before + 1);
   });
 
-  it("with audio off: no speaker button, no narration, prompt text still shown", () => {
+  it("with audio off: no narration, and Echo shows the prompt again in a speech bubble", () => {
     renderPlayer();
-    expect(screen.queryByTestId("audio-speak-btn")).not.toBeInTheDocument();
-    expect(screen.getByTestId("story-ask")).toHaveTextContent("I'm hungry! Put 7 berries in my basket.");
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!");
+    expect(screen.queryByTestId("echo-bubble")).not.toBeInTheDocument();
+
+    const reader = screen.getByTestId("read-again");
+    expect(reader).toHaveAccessibleName("Say it again");
+    fireEvent.click(reader);
+    const bubble = screen.getByTestId("echo-bubble");
+    expect(bubble).toHaveAttribute("role", "status");
+    expect(bubble).toHaveTextContent("Echo says: Ooh, bananas! Put 7 bananas in my basket!");
     expect(speakPrompt).not.toHaveBeenCalled();
+
+    act(() => { vi.advanceTimersByTime(ECHO_BUBBLE_MS); });
+    expect(screen.queryByTestId("echo-bubble")).not.toBeInTheDocument();
   });
 
   describe("spoken praise", () => {
@@ -266,12 +278,12 @@ describe("ActivityPlayer", () => {
       expect(onComplete).toHaveBeenCalledTimes(1);
     });
 
-    it("uses the normal beat when the praise length is unknown (on-device voice)", () => {
+    it("uses the guide's celebration length when the praise length is unknown (on-device voice)", () => {
       const onComplete = renderAudioPlayer();
       fireEvent.click(screen.getByText("right"));
 
       act(() => {
-        vi.advanceTimersByTime(CELEBRATE_MS);
+        vi.advanceTimersByTime(FIRST_TRY_BEAT);
       });
       expect(onComplete).toHaveBeenCalledTimes(1);
     });
@@ -280,7 +292,7 @@ describe("ActivityPlayer", () => {
       const onComplete = renderPlayer();
       fireEvent.click(screen.getByText("right"));
       act(() => {
-        vi.advanceTimersByTime(CELEBRATE_MS);
+        vi.advanceTimersByTime(FIRST_TRY_BEAT);
       });
 
       expect(speakText).not.toHaveBeenCalled();
@@ -410,7 +422,7 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.getByTestId("hint-panel")).toHaveTextContent("Start at 3. Hop to the target.");
   });
 
-  it("the companion's ask follows the tier on screen", () => {
+  it("the guide's ask follows the tier on screen", () => {
     play(line, 0.9);
     expect(screen.getByTestId("story-ask")).toHaveTextContent("What number goes in the box?");
   });
@@ -421,5 +433,140 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "narrowed");
     const rings = screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"));
     expect(rings).toEqual(["cell-0", "cell-1", "cell-2", "cell-3", "cell-4", "cell-5", "cell-6"]);
+  });
+});
+
+describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", StubRenderer);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  function play(opts: { firstOfSession?: boolean; masteredBy?: (firstTry: boolean) => boolean; onComplete?: () => void } = {}) {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <ActivityPlayer
+          activity={item}
+          reducedMotion
+          audioEnabled={false}
+          calmMode={false}
+          firstOfSession={opts.firstOfSession}
+          masteredBy={opts.masteredBy}
+          onComplete={opts.onComplete ?? vi.fn()}
+        />
+      </ClockContext.Provider>,
+    );
+    return clock;
+  }
+
+  const section = () => screen.getByRole("region", { name: "activity" });
+  const guideState = () => section().getAttribute("data-guide-state");
+
+  it("the region's guide hosts: Beaker the Monkey welcomes the child to Banana Grove", () => {
+    play();
+    expect(section()).toHaveAttribute("data-guide", "beaker");
+    expect(section()).toHaveAttribute("data-region", "number_meadow");
+    expect(screen.getByTestId("guide")).toHaveAttribute("data-animal", "beaker");
+    expect(section()).toHaveTextContent("Banana Grove");
+    expect(guideState()).toBe("welcome");
+  });
+
+  it("the first item of a session: welcome for 2 s, then the 3 s demonstration on the board, then idle", () => {
+    const clock = play({ firstOfSession: true });
+    expect(guideState()).toBe("welcome");
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "false");
+    act(() => clock.advance(STATE_DURATION_MS.welcome));
+    expect(guideState()).toBe("demonstrate");
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "true");
+    act(() => clock.advance(STATE_DURATION_MS.demonstrate));
+    expect(guideState()).toBe("idle");
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "false");
+  });
+
+  it("a later item opens with the welcome only", () => {
+    const clock = play({ firstOfSession: false });
+    act(() => clock.advance(STATE_DURATION_MS.welcome));
+    expect(guideState()).toBe("idle");
+  });
+
+  it("misses climb the support states: encourage, then the hint gesture with Newton, then Zen's breath", () => {
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    expect(guideState()).toBe("encourage");
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-animal", "newton");
+    expect(screen.queryByTestId("zen-support")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("wrong"));
+    expect(guideState()).toBe("hint");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(guideState()).toBe("support");
+    expect(screen.getByTestId("zen-support")).toHaveTextContent("slow breath");
+  });
+
+  it("a first-try win is the medium celebration; a win after a hint is the small one", () => {
+    play();
+    fireEvent.click(screen.getByText("right"));
+    expect(guideState()).toBe("celebrate2");
+    expect(screen.queryByTestId("journey")).not.toBeInTheDocument();
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "false");
+  });
+
+  it("after a miss the win is celebrate1 and lasts 1.5 s", () => {
+    const onComplete = vi.fn();
+    play({ onComplete });
+    fireEvent.click(screen.getByText("wrong"));
+    fireEvent.click(screen.getByText("right"));
+    expect(guideState()).toBe("celebrate1");
+    act(() => { vi.advanceTimersByTime(STATE_DURATION_MS.celebrate1 - 1); });
+    expect(onComplete).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("a win that masters the skill: the big celebration, confetti on the board, Journey flies in, 3.5 s beat", () => {
+    const onComplete = vi.fn();
+    const masteredBy = vi.fn(() => true);
+    play({ masteredBy, onComplete });
+    fireEvent.click(screen.getByText("right"));
+    expect(masteredBy).toHaveBeenCalledWith(true);
+    expect(guideState()).toBe("celebrate3");
+    expect(screen.getByTestId("journey")).toHaveAttribute("data-animal", "journey");
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "true");
+    act(() => { vi.advanceTimersByTime(STATE_DURATION_MS.celebrate3 - 1); });
+    expect(onComplete).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+  });
+
+  it("mastery only counts on a first try (the session records a slip as not-known)", () => {
+    expect(celebrationState(true, true)).toBe("celebrate3");
+    expect(celebrationState(false, true)).toBe("celebrate1");
+    expect(celebrationState(true, false)).toBe("celebrate2");
+  });
+
+  it("30 s with no touch brings the attention state; Echo's button glows only when motion is allowed", () => {
+    const clock = play();
+    act(() => clock.advance(STATE_DURATION_MS.welcome));
+    act(() => clock.advance(30_000));
+    expect(guideState()).toBe("attention");
+    // reduced motion is on in this render, so the read-again button does not pulse
+    expect(screen.getByTestId("read-again").className).not.toMatch(/soft-pulse/);
+  });
+
+  it("a touch anywhere on the activity restarts the 30 s wait", () => {
+    const clock = play();
+    act(() => clock.advance(STATE_DURATION_MS.welcome));
+    act(() => clock.advance(20_000));
+    fireEvent.pointerDown(screen.getByText("right"));
+    act(() => clock.advance(20_000));
+    expect(guideState()).toBe("idle");
+    act(() => clock.advance(10_000));
+    expect(guideState()).toBe("attention");
   });
 });

@@ -6,39 +6,44 @@ import { openWorldMap } from "./helpers";
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
 /**
- * Count the physics world's requestAnimationFrame calls, so a test can see its frame loop stop when
- * nothing moves. Only the physics step counts (its callback is the one that drains the world's
- * `landings`): the jungle animals on screen breathe on their own shared clock, the spec's endless
- * 2-second idle breath, which rightly keeps asking for frames while an animal is shown.
+ * Record every state the board's physics frame loop reports (`data-physics` on the stage: "moving"
+ * while the fixed-step world asks for frames, "asleep" once it has stopped). The jungle guide on
+ * the same screen breathes on its own frame loop the whole time (the spec's continuous 2 s idle
+ * breath), so the physics loop is watched through the attribute it writes, not through a count of
+ * every requestAnimationFrame on the page.
  */
-async function countFrames(page: Page): Promise<void> {
+async function recordPhysics(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const w = window as unknown as { __frames: number; requestAnimationFrame: typeof requestAnimationFrame };
-    const original = w.requestAnimationFrame.bind(window);
-    w.__frames = 0;
-    w.requestAnimationFrame = (cb) => {
-      if (String(cb).includes("landings")) w.__frames += 1;
-      return original(cb);
-    };
+    const w = window as unknown as { __physics: string[] };
+    w.__physics = [];
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const value = (r.target as Element).getAttribute("data-physics");
+        if (value !== null) w.__physics.push(value);
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-physics"] });
   });
 }
 
-/** Frames requested over `ms` of idle time. */
-async function framesOver(page: Page, ms: number): Promise<number> {
-  const before = await page.evaluate(() => (window as unknown as { __frames: number }).__frames);
-  await page.waitForTimeout(ms);
-  return (await page.evaluate(() => (window as unknown as { __frames: number }).__frames)) - before;
+const physicsStates = (page: Page) => page.evaluate(() => (window as unknown as { __physics: string[] }).__physics);
+
+/** The physics loop ran during the move, and has now stopped with the landing sparkle faded. */
+async function expectLoopRanThenStopped(page: Page): Promise<void> {
+  const stage = page.getByTestId("dom-mirror");
+  await expect(stage).toHaveAttribute("data-physics", "asleep", { timeout: 8000 });
+  await expect(stage).toHaveAttribute("data-particles", "idle", { timeout: 8000 });
+  const states = await physicsStates(page);
+  expect(states).toContain("moving");
+  expect(states.at(-1)).toBe("asleep");
 }
 
 test.describe("physics with motion on", () => {
-  test("a dragged berry falls into its cell, settles exactly on it, and the frame loop stops", async ({ page }) => {
-    await countFrames(page);
+  test("a dragged banana falls into its cell, settles exactly on it, and the physics frame loop stops", async ({ page }) => {
+    await recordPhysics(page);
     await openWorldMap(page);
-    // Newton walks to a hovered station, so the region is opened from the keyboard rather than clicked.
+    // The map's islands bob, so the region is opened from the keyboard rather than clicked.
     await page.getByTestId("region-number_meadow").press("Enter");
     await expect(page.getByTestId("board")).toBeVisible();
-    // With motion on the screen slides in; aim the drag once it has arrived.
-    await page.getByTestId("screen").evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
     const piece = page.getByTestId("entity-node").first();
     const cell = page.locator("[data-snap-id]").first();
@@ -47,7 +52,7 @@ test.describe("physics with motion on", () => {
     if (!from || !to) throw new Error("piece or cell has no box");
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
-    // Release a little above the cell: the berry falls the rest of the way.
+    // Release a little above the cell: the banana falls the rest of the way.
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2 - 30, { steps: 12 });
     await page.mouse.up();
 
@@ -62,14 +67,12 @@ test.describe("physics with motion on", () => {
         return Math.hypot(p.x + p.width / 2 - (c.x + c.width / 2), p.y + p.height / 2 - (c.y + c.height / 2));
       })
       .toBeLessThan(0.5);
-    // The counter really sees the physics loop: the fall and bounce took frames.
-    expect(await page.evaluate(() => (window as unknown as { __frames: number }).__frames)).toBeGreaterThan(0);
-    // Asleep: once the landing puff has faded the board asks for no frames while nothing moves.
-    await expect.poll(() => framesOver(page, 500), { timeout: 8000 }).toBe(0);
+    // Asleep: once the landing sparkle has faded the board's own loops ask for no more frames.
+    await expectLoopRanThenStopped(page);
   });
 
-  test("a seesaw loaded past its end stop in a rush rests on the stop and stops asking for frames", async ({ page }) => {
-    await countFrames(page);
+  test("a seesaw loaded past its end stop in a rush rests on the stop and its frame loop stops", async ({ page }) => {
+    await recordPhysics(page);
     await openWorldMap(page);
     await page.getByTestId("open-sandbox").click();
     await page.getByTestId("sandbox-pick-balance").click();
@@ -79,8 +82,7 @@ test.describe("physics with motion on", () => {
     await expect(page.getByTestId("sandbox-caption")).toContainText("right 6");
     await expect(page.getByTestId("sandbox-beam")).toHaveAttribute("data-angle", "15");
     await expect.poll(() => page.getByTestId("sandbox-beam").getAttribute("transform")).toBe("rotate(15.000 180 96)");
-    expect(await page.evaluate(() => (window as unknown as { __frames: number }).__frames)).toBeGreaterThan(0);
     // Before the resting-contact fix the beam rattled on the stop forever at 60 frames a second.
-    await expect.poll(() => framesOver(page, 500), { timeout: 8000 }).toBe(0);
+    await expectLoopRanThenStopped(page);
   });
 });

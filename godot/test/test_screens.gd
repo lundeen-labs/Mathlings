@@ -15,7 +15,7 @@ func test_activity_flow_miss_then_right() -> void:
 	s.region_id = "number_meadow"
 	s.load_activity({"id": "ten_frame_build:3", "type": "ten_frame_build", "target": 3, "frames": 1, "skills": ["number_sense.count"]})
 	await wait_process_frames(2)
-	assert_eq(s.bubble_label.text, "I'm hungry! Put 3 berries in my basket.")
+	assert_eq(s.bubble_label.text, "Ooh, bananas! Put 3 bananas in my basket!")
 	s.submit()  # nothing placed: a miss
 	assert_true(s.hint_shown, "hint shows")
 	assert_eq(s.pip.mood, "think")
@@ -27,7 +27,7 @@ func test_activity_flow_miss_then_right() -> void:
 	assert_true(s.celebrating)
 	assert_true(s.overlay.visible)
 	assert_eq(s.praise_title.text, "You worked it out!")
-	assert_eq(s.praise_label.text, "You kept trying! You put in 3 berries, one at a time!")
+	assert_eq(s.praise_label.text, "You kept trying! You put in 3 bananas, one at a time!")
 	assert_eq(s.pip.mood, "cheer")
 	assert_false(s.board.interactive, "the board is inert through the beat")
 	assert_lt(Game.mastery["number_sense.count"], Mastery.P_INIT, "miss-then-right recorded as a slip")
@@ -47,7 +47,7 @@ func test_first_try_celebration() -> void:
 		s.board.tap(p)
 	s.submit()
 	assert_eq(s.praise_title.text, "Yes! You did it.")
-	assert_eq(s.praise_label.text, "8 and 2 make 10!")
+	assert_eq(s.praise_label.text, "Hop, hop, hooray! 8 and 2 make 10!")
 	assert_gt(Game.mastery["fluency.make_ten"], Mastery.P_INIT)
 
 

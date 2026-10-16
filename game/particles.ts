@@ -1,10 +1,13 @@
 /**
- * A tiny, deterministic particle system — the "pop" when a piece lands and the
- * burst when an answer is right. Pure data + a pure `step`, so it is unit-tested
- * without a canvas and replays identically (no Math.random: a seeded LCG drives
- * the spread). The stage draws the live particles on an `aria-hidden` 2D canvas;
- * under reduced motion or calm mode the stage never emits, so nothing moves.
+ * A tiny, deterministic particle system: the sparkle when a piece lands and the confetti burst when
+ * an answer is right, the two effects Tyler's ages 3-5 animation preferences name ("sparkles and
+ * soft glows", "confetti bursts"). Pure data + a pure `step`, so it is unit-tested without a canvas
+ * and replays identically (no Math.random: a seeded LCG drives the spread). Every colour is from the
+ * jungle palette. The stage draws the live particles on an `aria-hidden` 2D canvas; under reduced
+ * motion or calm mode the stage never emits, so nothing moves.
  */
+
+import { PALETTE } from "./palette";
 
 export interface Particle {
   x: number;
@@ -17,7 +20,10 @@ export interface Particle {
   maxLife: number;
   size: number;
   color: string;
-  shape: "dot" | "star";
+  shape: "dot" | "star" | "strip" | "sparkle";
+  /** Spin (radians) for strips and sparkles; advances with `spin` per second. */
+  angle: number;
+  spin: number;
 }
 
 export interface Emitter {
@@ -26,8 +32,20 @@ export interface Emitter {
   seed: number;
 }
 
-/** Okabe-Ito accents (deuteranopia-safe) used for confetti; never red/green as meaning. */
-export const CONFETTI = ["#E69F00", "#56B4E9", "#F0E442", "#0072B2", "#CC79A7", "#009E73"];
+/** Confetti colours: the bright half of the jungle palette. Colour carries no meaning here. */
+export const CONFETTI = [
+  PALETTE.orange,
+  PALETTE.sky,
+  PALETTE.lemon,
+  PALETTE.purple,
+  PALETTE.coral,
+  PALETTE.aqua,
+  PALETTE.golden,
+  PALETTE.turquoise,
+];
+
+/** Sparkle colours: warm light, as soft glows. */
+export const SPARKLE = [PALETTE.lemon, PALETTE.golden, "#FFFFFF", PALETTE.peach];
 
 /** Downward acceleration (scene px / s²). */
 const GRAVITY = 900;
@@ -51,34 +69,41 @@ export interface BurstOpts {
   life: [number, number];
   size: [number, number];
   colors: readonly string[];
-  shape?: Particle["shape"];
+  /** One shape, or `mix` for confetti: strips, stars and dots in turn. */
+  shape?: Particle["shape"] | "mix";
   /** Launch cone: centre angle (radians, 0 = right, -π/2 = up) and spread. */
   angle?: number;
   spread?: number;
 }
 
-/** A small puff for a piece landing in its slot. */
+/** A small sparkle for a piece landing in its slot: twinkling four-point stars. */
 export const LAND_PUFF: BurstOpts = {
-  count: 10,
-  speed: [120, 260],
-  life: [260, 480],
-  size: [3, 6],
-  colors: ["#F0E442", "#56B4E9", "#FFFFFF"],
+  count: 9,
+  speed: [110, 230],
+  life: [320, 560],
+  size: [3.5, 7],
+  colors: SPARKLE,
+  shape: "sparkle",
   angle: -Math.PI / 2,
   spread: Math.PI * 2,
 };
 
-/** The big celebration — stars thrown up and falling back like confetti. */
+/** The celebration: paper strips and stars thrown up and fluttering back down. */
 export const CELEBRATION: BurstOpts = {
   count: 70,
   speed: [380, 760],
-  life: [900, 1500],
+  life: [1000, 1700],
   size: [5, 10],
   colors: CONFETTI,
-  shape: "star",
+  shape: "mix",
   angle: -Math.PI / 2,
   spread: Math.PI * 0.9,
 };
+
+/** The big one, for a mastered skill: more confetti, thrown higher, staying up longer. */
+export const BIG_CELEBRATION: BurstOpts = { ...CELEBRATION, count: 110, speed: [460, 900], life: [1400, 2400] };
+
+const MIX: readonly Particle["shape"][] = ["strip", "star", "strip", "dot"];
 
 /** Add `opts.count` particles at (x, y). Respects {@link MAX_PARTICLES}. */
 export function burst(e: Emitter, x: number, y: number, opts: BurstOpts): void {
@@ -99,7 +124,9 @@ export function burst(e: Emitter, x: number, y: number, opts: BurstOpts): void {
       maxLife: life,
       size: opts.size[0] + rand(e) * (opts.size[1] - opts.size[0]),
       color: opts.colors[Math.floor(rand(e) * opts.colors.length) % opts.colors.length],
-      shape: opts.shape ?? "dot",
+      shape: opts.shape === "mix" ? MIX[i % MIX.length] : (opts.shape ?? "dot"),
+      angle: rand(e) * Math.PI * 2,
+      spin: (rand(e) - 0.5) * 14,
     });
   }
 }
@@ -111,8 +138,10 @@ export function stepEmitter(e: Emitter, dtMs: number): number {
   for (const p of e.particles) {
     const life = p.life - dtMs;
     if (life <= 0) continue;
-    const vy = p.vy + GRAVITY * dt;
-    next.push({ ...p, life, vx: p.vx * 0.99, vy, x: p.x + p.vx * dt, y: p.y + vy * dt });
+    // Paper strips feel the air: they fall slower than stars, so confetti flutters.
+    const drag = p.shape === "strip" ? 0.965 : 0.99;
+    const vy = Math.min(p.vy + GRAVITY * dt, p.shape === "strip" ? 220 : 900);
+    next.push({ ...p, life, vx: p.vx * drag, vy, x: p.x + p.vx * dt, y: p.y + vy * dt, angle: p.angle + p.spin * dt });
   }
   e.particles = next;
   return next.length;
@@ -124,7 +153,28 @@ export function drawParticles(ctx: CanvasRenderingContext2D, e: Emitter): void {
     ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
     ctx.fillStyle = p.color;
     ctx.beginPath();
-    if (p.shape === "star") {
+    if (p.shape === "strip") {
+      // A paper strip: a short rectangle that turns as it falls (the cosine makes it flip).
+      const w = p.size * 1.6;
+      const h = p.size * 0.7 * Math.abs(Math.cos(p.angle * 1.3)) + 1;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.rect(-w / 2, -h / 2, w, h);
+      ctx.restore();
+    } else if (p.shape === "sparkle") {
+      // A four-point twinkle.
+      const r = p.size;
+      for (let k = 0; k < 8; k++) {
+        const rr = k % 2 === 0 ? r : r * 0.3;
+        const a = (Math.PI / 4) * k + p.angle * 0.2;
+        const px = p.x + Math.cos(a) * rr;
+        const py = p.y + Math.sin(a) * rr;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    } else if (p.shape === "star") {
       const r = p.size;
       for (let k = 0; k < 10; k++) {
         const rr = k % 2 === 0 ? r : r * 0.45;

@@ -21,11 +21,11 @@ function makeActivity(left: Expr, right: Expr, missing: "left" | "right"): Activ
 // left = 3 + 4 (= 7), right = 7, missing = "right" -> child builds 7 weights.
 const ACTIVITY = makeActivity({ left: 3, op: "+", right: 4 }, 7, "right");
 
-/** Draggable weight buttons in the DOM mirror, in tab order. */
+/** Draggable stone buttons in the DOM mirror, in tab order. */
 function weightNodes(): HTMLElement[] {
   return screen
     .getAllByTestId("entity-node")
-    .filter((n) => n.getAttribute("aria-label")?.startsWith("weight"));
+    .filter((n) => n.getAttribute("aria-label")?.startsWith("stone"));
 }
 
 /**
@@ -65,7 +65,7 @@ describe("BalanceScale (direct-manipulation, DOM mirror path)", () => {
     const weights = weightNodes();
     expect(weights.length).toBeGreaterThanOrEqual(7);
     for (const w of weights) {
-      expect(w.getAttribute("aria-label")).toMatch(/weight/i);
+      expect(w.getAttribute("aria-label")).toMatch(/^stone \d+$/);
     }
   });
 

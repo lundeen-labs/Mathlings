@@ -1,12 +1,14 @@
 /**
  * Ten-frame manipulative — the reference adapter. It builds the ten-frame
  * {@link Scene} ({@link buildTenFrameScene}), binds it with {@link useInteraction},
- * and plays it on the shared {@link Stage}: the child drags (or taps) berries into
- * the basket's ten cells. All gesture, keyboard and answer logic lives in the
- * runtime + stage; this component only supplies the decor and the Done button.
+ * and plays it on the shared {@link Stage}: in Banana Grove the child drags (or taps)
+ * bananas into the ten pockets of Beaker's woven basket; a teen number on Tower Cliffs
+ * fills Atlas's wooden crates with nuts, one crate per ten. All gesture, keyboard and
+ * answer logic lives in the runtime + stage; this component only supplies the decor
+ * and the Done button.
  *
  * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
- *   concrete  — berries into a basket;
+ *   concrete  — bananas into a basket (nuts into crates for teen numbers);
  *   pictorial — the same cells and moves drawn as dots in an ink-outlined frame;
  *   abstract  — the sentence only ("5 + 2 = ?") on the {@link AbstractPad}.
  * The board is keyed on the tier, so a tier change (progression, a fallback after
@@ -21,9 +23,13 @@ import { useInteraction } from "../interaction/useInteraction";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
 import type { SceneTier } from "../scenes/tier";
 import { canvasSize, cellLayout, CELL, CELLS_PER_FRAME, GAP, PAD, ROWS } from "./layout";
+import { PALETTE } from "../game/palette";
+
+const INK = PALETTE.ink;
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
+import { BasketFrame, CrateFrame } from "../game/boards";
 
 export interface TenFrameProps extends RendererProps {
   /** Kept for API compatibility; the stage is always the DOM/SVG path. */
@@ -44,6 +50,8 @@ function TenFrameBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  bigCelebration,
+  demonstrating,
   onAnswer,
   onSceneEvent,
   hintHighlight,
@@ -66,31 +74,35 @@ function TenFrameBoard({
         reducedMotion={reducedMotion}
         calmMode={calmMode}
         celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
         tier={tier}
         hintHighlight={hintHighlight}
         label={
           pictorial
-            ? "Ten-frame with ten spaces, and dots to put in it"
-            : "Berry basket with ten spaces, and berries to put in it"
+            ? frames === 2
+              ? "Two ten-frames with ten spaces each, and dots to put in them"
+              : "Ten-frame with ten spaces, and dots to put in it"
+            : frames === 2
+              ? "Two nut crates with ten spaces each, and nuts to put in them"
+              : "Banana basket with ten spaces, and bananas to put in it"
         }
         decor={
           <g>
             {/* one frame per ten, so a teen number reads as "a full ten and some more" */}
             {Array.from({ length: frames }, (_, f) => {
-              const top = cellLayout(f * CELLS_PER_FRAME).y - PAD / 2 - 2;
-              return (
-                <rect
-                  key={f}
-                  x={2}
-                  y={top}
-                  width={width - 4}
-                  height={ROWS * CELL + (ROWS - 1) * GAP + PAD + 4}
-                  rx={pictorial ? 6 : 18}
-                  fill={pictorial ? "#ffffff" : "#c98b4b"}
-                  stroke={pictorial ? "#1f2937" : "#6b4f1d"}
-                  strokeWidth={pictorial ? 2.5 : 4}
-                />
-              );
+              const box = {
+                x: 2,
+                y: cellLayout(f * CELLS_PER_FRAME).y - PAD / 2 - 2,
+                w: width - 4,
+                h: ROWS * CELL + (ROWS - 1) * GAP + PAD + 4,
+              };
+              if (pictorial) {
+                return (
+                  <rect key={f} {...box} width={box.w} height={box.h} rx={6} fill="#ffffff" stroke={INK} strokeWidth={2.5} />
+                );
+              }
+              return frames === 2 ? <CrateFrame key={f} {...box} /> : <BasketFrame key={f} {...box} />;
             })}
           </g>
         }

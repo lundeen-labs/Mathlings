@@ -13,6 +13,7 @@ import Counters from "../manipulatives/Counters";
 import MakeTen from "../manipulatives/MakeTen";
 import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Session } from "./session";
+import { wouldMaster } from "./masteryPreview";
 import { openMathlingsDB, getCollection, type MathlingsDB } from "../persistence/db";
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
@@ -98,6 +99,8 @@ export default function App() {
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
   useTapWiggle();
+  // Items served in this session: the first one opens with the guide's demonstration.
+  const [served, setServed] = useState(0);
 
   // Boot: open the DB once, load settings + mastery + collection for the home screen.
   useEffect(() => {
@@ -159,6 +162,7 @@ export default function App() {
     setRegionId(regionId);
     setActivity(s.current());
     setCelebration([]);
+    setServed(0);
     setView("activity");
   }, [settings.bypassLocks]);
 
@@ -182,6 +186,7 @@ export default function App() {
       // so the mastery signal is whether they got it on the first try. A miss-then-
       // correct is a slip → BKT sees correct:false and the skill stays in rotation.
       const earned = await s.submit({ correct: firstTry });
+      setServed((n) => n + 1);
       setCelebration(earned); // empty array clears any prior banner
       setMastery({ ...s.mastery() });
       setOwned(new Set(s.owned()));
@@ -390,6 +395,8 @@ export default function App() {
           audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
           calmMode={calm}
           skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
+          firstOfSession={served === 0}
+          masteredBy={(firstTry) => wouldMaster(activity, sessionRef.current?.mastery() ?? mastery, firstTry)}
           onComplete={handleComplete}
         />
       </Screen>

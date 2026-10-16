@@ -21,8 +21,7 @@ export interface CorrectionPanelProps {
  * Diagnostic-feedback panel shown on a wrong answer (spec §8). Presentational:
  * an icon + caption (color **and** icon — never color alone, spec §11) plus a
  * replay button. Speaks the correction on mount when audio is on, via the
- * injected `onSpeak`. Not yet wired into `ActivityPlayer` — that's a later
- * integration step; this task builds and unit-tests it in isolation.
+ * injected `onSpeak`. `ActivityPlayer` shows it with Newton's hint, above the board.
  */
 export function CorrectionPanel({
   correction,
@@ -41,19 +40,19 @@ export function CorrectionPanel({
       role="status"
       data-feedback="correction"
       data-cpa-hint={correction.cpaHint}
-      className="flex items-center gap-3 rounded-2xl border-3 border-amber-400 bg-amber-50 px-4 py-3"
+      className="flex items-center gap-3 rounded-[24px] border-[3px] border-jg-ink bg-[#FFF3E6] px-4 py-3 text-jg-ink"
     >
       <span aria-hidden="true" className="text-3xl">
         {correction.icon}
       </span>
-      <p className="m-0 flex-1 text-lg font-bold text-amber-950">{correction.caption}</p>
+      <p className="m-0 flex-1 text-lg font-bold">{correction.caption}</p>
       {onReplay && (
         <button
           type="button"
           data-testid="correction-replay"
           aria-label="Hear it again"
           onClick={onReplay}
-          className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 border-amber-500 bg-amber-200 text-2xl text-amber-900 transition-transform duration-150 hover:scale-105 active:scale-95"
+          className="flex min-h-12 min-w-12 items-center justify-center rounded-xl border-[3px] border-jg-ink bg-jg-peach text-2xl text-jg-ink transition-transform duration-150 hover:scale-105 active:scale-95"
         >
           <span aria-hidden="true">🔊</span>
         </button>

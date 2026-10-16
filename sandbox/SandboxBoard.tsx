@@ -10,14 +10,12 @@
  * the parent's job (Clear remounts the board with a fresh scene).
  */
 
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useInteraction } from "../interaction/useInteraction";
 import { onSceneEvent, type SceneEvent } from "../interaction/scene";
 import Stage from "../game/Stage";
 import type { LeverView, StageLever } from "../game/usePhysics";
-import type { CharacterState } from "../game/characters";
-import { HostSpeech } from "../game/environment/ui";
-import { INITIAL_COMPANION, REACTION_MS, isTransient, reduceCompanion } from "../game/mood";
+import Companion from "../game/Companion";
 import { CELLS_PER_FRAME, CELL, GAP, PAD, ROWS, canvasSize, cellLayout } from "../manipulatives/layout";
 import { AXIS_Y, canvasSize as lineSize, tickX } from "../manipulatives/numberLineLayout";
 import {
@@ -150,26 +148,10 @@ function seesawDecor(left: number, right: number, view: LeverView | null) {
 export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxBoardProps) {
   const activity = SANDBOX_ACTIVITIES[kind];
 
-  // Palette reacts to the child's hands and is otherwise relaxed; there is no lifecycle
-  // here, so Palette never "thinks" at the child. A piece landing in a place gets the
-  // small celebration, a piece going home a gentle encouragement (the spec's states).
-  const [pip, pipDispatch] = useReducer(reduceCompanion, INITIAL_COMPANION);
-  useEffect(() => {
-    if (!isTransient(pip.mood)) return;
-    const id = setTimeout(() => pipDispatch({ type: "settle" }), REACTION_MS);
-    return () => clearTimeout(id);
-  }, [pip.mood, pip.pulse]);
-  const [host, setHost] = useState<{ state: CharacterState; pulse: number }>({ state: "welcome", pulse: 0 });
-  useEffect(() => {
-    if (pip.pulse === 0 || !isTransient(pip.mood)) return;
-    setHost({ state: pip.mood === "munch" ? "celebrate1" : "encourage", pulse: pip.pulse });
-  }, [pip.mood, pip.pulse]);
-
   const sceneRef = useRef<ReturnType<typeof buildSandboxScene> | null>(null);
   const onEvent = useCallback(
     (ev: SceneEvent) => {
       if (kind === "balance" && sceneRef.current) redirectTapToHomePan(sceneRef.current, ev);
-      pipDispatch({ type: "scene", ev });
     },
     [kind],
   );
@@ -237,20 +219,11 @@ export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxB
 
   return (
     <div data-testid={`sandbox-board-${kind}`} className="flex flex-col gap-4">
-      <HostSpeech
-        animal="palette"
-        state={host.state}
-        pulse={host.pulse}
-        bubbleKey={0}
-        size={104}
-        reducedMotion={reducedMotion}
-        calm={calmMode}
-        testid="companion"
-      >
+      <Companion animal="palette" reducedMotion={reducedMotion} calm={calmMode}>
         <p className="m-0 text-2xl font-black leading-snug">
           Free play! Build anything you like. There is no wrong way here.
         </p>
-      </HostSpeech>
+      </Companion>
       <div className="jg-plaque p-4 sm:p-6">
         <Stage
           interaction={interaction}

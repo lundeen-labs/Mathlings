@@ -1,21 +1,171 @@
 /**
- * The look of every piece and slot — hand-built SVG, no image assets. Each skin is
- * a distinct SHAPE as well as a colour (Okabe-Ito, deuteranopia-safe), so nothing
- * is told apart by hue alone: berries are round with a leaf, blocks are cubes,
- * towers are ten stacked cubes (the "ten" is visible, not implied), the frog has
- * eyes, stones are flat ovals.
+ * The look of every piece and slot: hand-built SVG in the jungle style the characters use (one ink
+ * outline weight, soft palette fills, a glossy highlight), no image assets. The props come from
+ * Tyler's BrainBuddies spec and the jungle the regions are set in:
  *
- * The pictorial tier draws the same pieces as plain marks on white, in ink line:
- * a dot for a counter or stone (a locked pre-fill is a light dot with a dashed
- * ring), a stick with ten notches for a ten, a small square for a one, a ringed pin
- * for the number-line marker. Slots become thin ink outlines and number-line ticks
- * become tick marks — a drawing of the same scene, not a new one.
+ *   banana   Banana Grove: Beaker counts bananas into a woven basket
+ *   coconut  Lily Pond: coconuts on Rhythm's bamboo raft (make ten)
+ *   nut      Tower Cliffs: nuts are the ones (and fill the teen crates)
+ *   bamboo   Tower Cliffs: a bamboo stick of ten segments is a ten (the ten is visible, not implied)
+ *   frog     Rhythm the Frog himself hops along the lily pads (number line)
+ *   stone    Seesaw River: smooth river stones on the log seesaw
+ *
+ * Each skin is a distinct SHAPE as well as a colour, so nothing is told apart by hue alone.
+ *
+ * The pictorial tier draws the same pieces as simple marks in ink line: a dot for a banana,
+ * coconut or stone (a locked pre-fill is a white dot with a dashed ring), a stick with ten notches
+ * for a ten, a small square for a one, a ringed pin for Rhythm. Slots become thin ink outlines and
+ * lily pads become tick marks: a drawing of the same scene, not a new one.
  */
 
+import type { ReactNode } from "react";
+import { Character } from "./characters";
 import type { SnapTarget } from "../interaction/scene";
+import type { BoardTheme } from "./guides";
+import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
 
-const INK = "#1f2937";
+const INK = PALETTE.ink;
+/** Outline width in the 100-unit piece drawings (about 2.2 px on a 44 px banana). */
+const OUT = 5;
+
+/** River stones are the one prop drawn in grey (not a palette colour), because stones are grey. */
+const STONE = "#B7C0CB";
+const STONE_SHADE = "#8F9AA8";
+/** The ripe brown of a banana's tip. */
+const BANANA_TIP = "#5B3A1E";
+/** The darker husk fibres on a coconut. */
+const HUSK = "#5A3A20";
+
+function Gloss({ cx, cy, rx, ry, rotate = -30 }: { cx: number; cy: number; rx: number; ry: number; rotate?: number }) {
+  return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#FFFFFF" opacity={0.55} transform={`rotate(${rotate} ${cx} ${cy})`} />;
+}
+
+function Banana({ locked }: { locked: boolean }) {
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      {/* the crescent, lying along a diagonal like a banana set down on a table */}
+      <path
+        d="M 8 56 C 10 90, 62 100, 86 68 C 95 56, 97 38, 89 20 C 82 38, 72 50, 56 56 C 40 62, 24 62, 8 56 Z"
+        fill={locked ? "#FFF8C4" : PALETTE.lemon}
+        stroke={INK}
+        strokeWidth={OUT}
+        strokeDasharray={locked ? "9 6" : undefined}
+      />
+      {/* the shaded ridge along the outer curve */}
+      <path d="M 22 74 C 42 84, 70 78, 84 60" fill="none" stroke={PALETTE.golden} strokeWidth={7} opacity={locked ? 0.5 : 1} />
+      {/* stem and tip */}
+      <path d="M 86 28 L 89 12 L 97 14 L 94 30 Z" fill={PALETTE.bark} stroke={INK} strokeWidth={OUT * 0.8} />
+      <circle cx={13} cy={61} r={4.5} fill={BANANA_TIP} />
+      <Gloss cx={42} cy={70} rx={10} ry={3.5} rotate={10} />
+    </g>
+  );
+}
+
+function Coconut({ locked }: { locked: boolean }) {
+  return (
+    <g strokeLinecap="round">
+      <circle
+        cx={50}
+        cy={53}
+        r={40}
+        fill={locked ? "#D8B898" : PALETTE.bark}
+        stroke={INK}
+        strokeWidth={OUT}
+        strokeDasharray={locked ? "10 7" : undefined}
+      />
+      {/* husk fibres */}
+      <g stroke={HUSK} strokeWidth={3} opacity={locked ? 0.45 : 0.85}>
+        <path d="M 22 46 l 9 4" />
+        <path d="M 26 66 l 9 -2" />
+        <path d="M 44 80 l 6 -6" />
+        <path d="M 66 76 l 4 -8" />
+        <path d="M 76 56 l -8 2" />
+        <path d="M 70 34 l -6 6" />
+      </g>
+      {/* the three "eyes" that make a coconut a coconut */}
+      <g fill={INK} opacity={locked ? 0.55 : 1}>
+        <ellipse cx={42} cy={30} rx={4.6} ry={3.6} />
+        <ellipse cx={56} cy={28} rx={4.6} ry={3.6} />
+        <ellipse cx={49} cy={40} rx={4.2} ry={3.4} />
+      </g>
+      <Gloss cx={32} cy={38} rx={9} ry={5} />
+    </g>
+  );
+}
+
+function Nut() {
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      {/* an acorn: a round nut under a hatched cap with a little stem */}
+      <path d="M 20 46 C 20 76, 40 94, 50 96 C 60 94, 80 76, 80 46 Z" fill={PALETTE.orange} stroke={INK} strokeWidth={OUT} />
+      <path d="M 10 46 C 10 18, 90 18, 90 46 C 90 54, 10 54, 10 46 Z" fill={PALETTE.bark} stroke={INK} strokeWidth={OUT} />
+      <g stroke={PALETTE.peach} strokeWidth={3} opacity={0.75}>
+        <path d="M 28 28 L 36 46" />
+        <path d="M 46 24 L 52 46" />
+        <path d="M 64 26 L 70 44" />
+      </g>
+      <path d="M 50 22 L 55 6" stroke={INK} strokeWidth={OUT} />
+      <Gloss cx={36} cy={66} rx={7} ry={12} rotate={-10} />
+    </g>
+  );
+}
+
+function Bamboo({ w, h }: { w: number; h: number }) {
+  // Drawn in piece pixels (the stick is long and thin, so a square viewBox would squash it).
+  const seg = (h - 2) / 10;
+  const x = 1.5;
+  const sw = w - 3;
+  return (
+    <g strokeLinecap="round">
+      <rect x={x} y={1} width={sw} height={h - 2} rx={sw / 2.4} fill={PALETTE.mint} stroke={INK} strokeWidth={2.2} />
+      {/* ten segments with a node ring between each pair: the ten ones are still countable */}
+      {Array.from({ length: 9 }, (_, i) => {
+        const y = 1 + (i + 1) * seg;
+        return (
+          <g key={i}>
+            <line x1={x + 1} y1={y} x2={x + sw - 1} y2={y} stroke={PALETTE.teal} strokeWidth={3} />
+            <line x1={x + 1} y1={y - 1.8} x2={x + sw - 1} y2={y - 1.8} stroke={INK} strokeWidth={1.1} opacity={0.55} />
+          </g>
+        );
+      })}
+      {/* a highlight down one side for roundness */}
+      <rect x={x + sw * 0.18} y={4} width={sw * 0.18} height={h - 8} rx={sw * 0.09} fill="#FFFFFF" opacity={0.55} />
+      {/* a leaf at the top */}
+      <path d={`M ${w / 2} 5 q ${w * 0.9} -8 ${w * 1.15} 4 q ${-w * 0.6} 7 ${-w * 1.15} -4 z`} fill={PALETTE.canopy} stroke={INK} strokeWidth={1.4} />
+    </g>
+  );
+}
+
+function Stone() {
+  return (
+    <g>
+      <path
+        d="M 8 58 C 6 32, 30 16, 54 16 C 82 16, 96 36, 92 58 C 88 82, 66 90, 48 90 C 24 90, 10 80, 8 58 Z"
+        fill={STONE}
+        stroke={INK}
+        strokeWidth={OUT * 1.2}
+      />
+      <path d="M 18 68 C 30 84, 66 88, 86 66" fill="none" stroke={STONE_SHADE} strokeWidth={8} strokeLinecap="round" />
+      <g fill={STONE_SHADE}>
+        <circle cx={64} cy={42} r={3.6} />
+        <circle cx={72} cy={54} r={2.6} />
+        <circle cx={40} cy={58} r={3} />
+      </g>
+      <Gloss cx={32} cy={36} rx={13} ry={6} rotate={-20} />
+    </g>
+  );
+}
+
+/** Rhythm the Frog as the number-line piece: the real character rig, sitting on his lily pad. */
+function Frog({ w, h }: { w: number; h: number }) {
+  const size = Math.round(Math.max(w, h) * 2.2);
+  return (
+    <g transform={`translate(${((w - size) / 2).toFixed(1)} ${(h - size * 0.86).toFixed(1)})`}>
+      <Character animal="rhythm" state="idle" size={size} />
+    </g>
+  );
+}
 
 export function PieceArt({
   skin,
@@ -31,110 +181,92 @@ export function PieceArt({
   caption?: string;
 }) {
   const r = Math.min(w, h) / 2;
-  return (
+  const square = (children: ReactNode) => (
+    <svg
+      width={w}
+      height={h}
+      viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+      style={{ overflow: "visible", display: "block" }}
+    >
+      {children}
+    </svg>
+  );
+  const pixels = (children: ReactNode) => (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" style={{ overflow: "visible", display: "block" }}>
-      {skin === "berry" && (
-        <g>
-          <circle
-            cx={w / 2}
-            cy={h / 2 + 1}
-            r={r - 1.5}
-            fill={locked ? "#56B4E9" : "#0072B2"}
-            stroke={INK}
-            strokeWidth={2}
-            strokeDasharray={locked ? "4 3" : undefined}
-          />
-          <ellipse cx={w / 2 - r * 0.35} cy={h / 2 - r * 0.3} rx={r * 0.28} ry={r * 0.18} fill="#ffffff" opacity={0.75} />
-          {!locked && (
-            <path
-              d={`M ${w / 2} ${h / 2 - r + 3} q ${r * 0.5} ${-r * 0.55} ${r * 0.85} ${-r * 0.2} q ${-r * 0.45} ${r * 0.35} ${-r * 0.85} ${r * 0.2} z`}
-              fill="#009E73"
-              stroke={INK}
-              strokeWidth={1.2}
-            />
-          )}
-          {/* three-point crown — the blueberry's blossom end */}
-          <path
-            d={`M ${w / 2 - 4} ${h / 2 + r * 0.45} l 4 -3 l 4 3`}
-            stroke={INK}
-            strokeWidth={1.4}
-            fill="none"
-            strokeLinecap="round"
-          />
-        </g>
-      )}
-      {skin === "block" && (
-        <g>
-          <rect x={1} y={1} width={w - 2} height={h - 2} rx={4} fill="#E69F00" stroke={INK} strokeWidth={2} />
-          <rect x={4} y={4} width={w - 8} height={(h - 8) * 0.35} rx={2} fill="#ffffff" opacity={0.35} />
-        </g>
-      )}
-      {skin === "tower" && (
-        <g>
-          {Array.from({ length: 10 }, (_, i) => {
-            const seg = (h - 2) / 10;
-            return (
-              <rect
-                key={i}
-                x={1}
-                y={1 + i * seg}
-                width={w - 2}
-                height={seg}
-                rx={2}
-                fill="#CC79A7"
-                stroke={INK}
-                strokeWidth={1.5}
-              />
-            );
-          })}
-        </g>
-      )}
-      {skin === "frog" && (
-        <g>
-          <ellipse cx={w / 2} cy={h / 2 + 3} rx={r} ry={r * 0.8} fill="#009E73" stroke={INK} strokeWidth={2} />
-          <circle cx={w / 2 - r * 0.45} cy={h / 2 - r * 0.45} r={r * 0.32} fill="#ffffff" stroke={INK} strokeWidth={1.5} />
-          <circle cx={w / 2 + r * 0.45} cy={h / 2 - r * 0.45} r={r * 0.32} fill="#ffffff" stroke={INK} strokeWidth={1.5} />
-          <circle cx={w / 2 - r * 0.45} cy={h / 2 - r * 0.4} r={r * 0.13} fill={INK} />
-          <circle cx={w / 2 + r * 0.45} cy={h / 2 - r * 0.4} r={r * 0.13} fill={INK} />
-          <path d={`M ${w / 2 - r * 0.4} ${h / 2 + r * 0.25} q ${r * 0.4} ${r * 0.35} ${r * 0.8} 0`} stroke={INK} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-        </g>
-      )}
-      {skin === "stone" && (
-        <g>
-          <ellipse cx={w / 2} cy={h / 2 + 1} rx={r - 1} ry={(r - 1) * 0.82} fill="#8E9AAF" stroke={INK} strokeWidth={2} />
-          <ellipse cx={w / 2 - r * 0.3} cy={h / 2 - r * 0.25} rx={r * 0.3} ry={r * 0.15} fill="#ffffff" opacity={0.45} />
-        </g>
-      )}
-      {skin === "dot" && (
+      {children}
+    </svg>
+  );
+  let art: ReactNode;
+  switch (skin) {
+    case "banana":
+      art = square(<Banana locked={locked} />);
+      break;
+    case "coconut":
+      art = square(<Coconut locked={locked} />);
+      break;
+    case "nut":
+      art = square(<Nut />);
+      break;
+    case "stone":
+      art = square(<Stone />);
+      break;
+    case "bamboo":
+      art = pixels(<Bamboo w={w} h={h} />);
+      break;
+    case "frog":
+      art = pixels(<Frog w={w} h={h} />);
+      break;
+    case "dot":
+      art = pixels(
         <circle
           cx={w / 2}
           cy={h / 2}
           r={r - 1.5}
-          fill={locked ? "#56B4E9" : "#0072B2"}
+          fill={locked ? "#FFFFFF" : PALETTE.sky}
           stroke={INK}
-          strokeWidth={2}
+          strokeWidth={2.5}
           strokeDasharray={locked ? "4 3" : undefined}
-        />
-      )}
-      {skin === "stick" && (
+        />,
+      );
+      break;
+    case "stick":
+      art = pixels(
         <g>
-          <rect x={1} y={1} width={w - 2} height={h - 2} rx={2} fill="#ffffff" stroke={INK} strokeWidth={2} />
-          {/* nine notches split the stick into ten ones — the ten is still countable */}
+          <rect x={1} y={1} width={w - 2} height={h - 2} rx={2} fill="#FFFFFF" stroke={INK} strokeWidth={2} />
+          {/* nine notches split the stick into ten ones: the ten is still countable */}
           {Array.from({ length: 9 }, (_, i) => {
             const y = 1 + ((i + 1) * (h - 2)) / 10;
             return <line key={i} x1={1} y1={y} x2={w - 1} y2={y} stroke={INK} strokeWidth={1.2} />;
           })}
-        </g>
-      )}
-      {skin === "square" && <rect x={1} y={1} width={w - 2} height={h - 2} rx={1} fill="#ffffff" stroke={INK} strokeWidth={2} />}
-      {skin === "pin" && (
+        </g>,
+      );
+      break;
+    case "square":
+      art = pixels(<rect x={1} y={1} width={w - 2} height={h - 2} rx={1} fill="#FFFFFF" stroke={INK} strokeWidth={2} />);
+      break;
+    case "pin":
+      art = pixels(
         <g>
-          <circle cx={w / 2} cy={h / 2} r={r - 1.5} fill="#E69F00" stroke={INK} strokeWidth={2.5} />
+          <circle cx={w / 2} cy={h / 2} r={r - 1.5} fill={PALETTE.orange} stroke={INK} strokeWidth={2.5} />
           <circle cx={w / 2} cy={h / 2} r={Math.max(2, r * 0.3)} fill={INK} />
-        </g>
-      )}
-      {skin === "plain" && <circle cx={w / 2} cy={h / 2} r={r - 1} fill="#56B4E9" stroke={INK} strokeWidth={2} />}
-      {caption !== undefined && (
+        </g>,
+      );
+      break;
+    case "plain":
+      art = pixels(<circle cx={w / 2} cy={h / 2} r={r - 1} fill={PALETTE.sky} stroke={INK} strokeWidth={2} />);
+      break;
+    default: {
+      const _exhaustive: never = skin;
+      art = _exhaustive;
+    }
+  }
+  if (caption === undefined) return <>{art}</>;
+  return (
+    <span style={{ position: "relative", display: "block", width: w, height: h }}>
+      {art}
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         <text
           x={w / 2}
           y={h / 2 + 1}
@@ -142,88 +274,203 @@ export function PieceArt({
           dominantBaseline="middle"
           fontSize={Math.max(10, r * 0.9)}
           fontWeight={800}
-          fill="#ffffff"
-          stroke={INK}
-          strokeWidth={0.6}
+          fill={INK}
+          stroke="#FFFFFF"
+          strokeWidth={3}
+          paintOrder="stroke"
         >
           {caption}
         </text>
-      )}
-    </svg>
+      </svg>
+    </span>
   );
 }
 
-/** A drop slot, drawn in scene coordinates inside the stage's SVG layer. */
-export function SnapArt({
-  snap,
-  box,
-  hot,
-  caption,
-  pictorial = false,
-}: {
+/** A small drawn prop for a caption or the guide's speech bubble (decorative). */
+export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }) {
+  const thin = skin === "bamboo" || skin === "stick";
+  return (
+    <span
+      aria-hidden="true"
+      data-prop={skin}
+      style={{ display: "inline-flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
+    >
+      {skin === "frog" ? (
+        <Character animal="rhythm" state="idle" size={size} />
+      ) : (
+        <PieceArt skin={skin} w={thin ? Math.round(size * 0.3) : size} h={size} />
+      )}
+    </span>
+  );
+}
+
+interface SnapArtProps {
   snap: SnapTarget;
   box: { w: number; h: number };
   hot: boolean;
   caption?: string;
   /** Draw the slot as a plain ink outline (the pictorial tier) instead of story art. */
   pictorial?: boolean;
-}) {
+  /** Which place the board is, so the slot is drawn as that place's container. */
+  theme?: BoardTheme;
+}
+
+/** The warm glow and dashed ring around a slot a piece is about to drop into (a pattern, not colour alone). */
+function HotRing({ x, y, w, h, rx }: { x: number; y: number; w: number; h: number; rx: number }) {
+  return (
+    <g data-hot-ring="">
+      <rect x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx={rx + 5} fill={PALETTE.lemon} opacity={0.7} />
+      <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={rx + 3} fill="none" stroke={INK} strokeWidth={2.4} strokeDasharray="6 4" />
+    </g>
+  );
+}
+
+/** The outline of a lily pad centred on (x, y): a flat round leaf with a wedge cut toward the right. */
+function lilyPath(x: number, y: number, rx: number, ry: number): string {
+  const a = (16 * Math.PI) / 180;
+  const p1 = `${(x + rx * Math.cos(-a)).toFixed(2)} ${(y + ry * Math.sin(-a)).toFixed(2)}`;
+  const p2 = `${(x + rx * Math.cos(a)).toFixed(2)} ${(y + ry * Math.sin(a)).toFixed(2)}`;
+  return `M ${x + 2} ${y} L ${p1} A ${rx} ${ry} 0 1 0 ${p2} Z`;
+}
+
+/** A lily pad on the log, and its number under the log. */
+function LilyPad({ x, y, hot, filled, caption }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string }) {
+  return (
+    <g className={hot ? "slot-hot" : undefined}>
+      {hot && <ellipse cx={x} cy={y} rx={22} ry={11} fill={PALETTE.lemon} opacity={0.9} />}
+      <path
+        d={lilyPath(x, y, 17, 8)}
+        fill={filled ? PALETTE.turquoise : PALETTE.mint}
+        stroke={hot ? INK : PALETTE.canopy}
+        strokeWidth={hot ? 3 : 2}
+        strokeDasharray={hot ? "5 3" : undefined}
+        strokeLinejoin="round"
+      />
+      <path d={`M ${x - 11} ${y + 1} Q ${x - 4} ${y - 3} ${x + 3} ${y}`} fill="none" stroke={PALETTE.canopy} strokeWidth={1.4} opacity={0.6} />
+      {caption !== undefined && (
+        <text
+          x={x}
+          y={y + 42}
+          textAnchor="middle"
+          fontSize={19}
+          fontWeight={900}
+          fill={INK}
+          stroke="#FFFFFF"
+          strokeWidth={4}
+          paintOrder="stroke"
+        >
+          {caption}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** A drop slot, drawn in scene coordinates inside the stage's SVG layer. */
+export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "basket" }: SnapArtProps) {
   const { x, y } = snap.pos;
   const filled = snap.occupants.length > 0;
   if (pictorial) return <PictorialSnapArt snap={snap} box={box} hot={hot} caption={caption} />;
-  const stroke = hot ? "#E69F00" : filled ? "#6b4f1d" : "#a08a5c";
-  const strokeWidth = hot ? 4 : 2.5;
 
-  if (snap.accepts.includes("marker")) {
-    // a lily pad on the log, with its number under it
-    return (
-      <g className={hot ? "slot-hot" : undefined}>
-        <ellipse cx={x} cy={y + 2} rx={17} ry={7} fill={filled ? "#7fd1b5" : "#bfe8d8"} stroke={hot ? "#E69F00" : "#2d6a55"} strokeWidth={hot ? 3.5 : 1.8} />
-        {caption !== undefined && (
-          <text x={x} y={y + 30} textAnchor="middle" fontSize={17} fontWeight={800} fill={INK}>
-            {caption}
-          </text>
-        )}
-      </g>
-    );
-  }
+  if (snap.accepts.includes("marker")) return <LilyPad x={x} y={y} hot={hot} filled={filled} caption={caption} />;
+
+  const left = x - box.w / 2;
+  const top = y - box.h / 2;
 
   if (snap.capacity > 1) {
+    const label =
+      caption === undefined ? null : (
+        <text x={x} y={top - 10} textAnchor="middle" fontSize={20} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+          {caption}
+        </text>
+      );
+    if (theme === "river") {
+      // The space above the woven pan where the stones pile: a soft dashed outline, so the pan
+      // itself stays the thing the child sees.
+      return (
+        <g className={hot ? "slot-hot" : undefined}>
+          {hot && <HotRing x={left} y={top} w={box.w} h={box.h} rx={18} />}
+          <rect
+            x={left}
+            y={top}
+            width={box.w}
+            height={box.h}
+            rx={18}
+            fill="#FFFFFF"
+            fillOpacity={0.35}
+            stroke={INK}
+            strokeOpacity={0.45}
+            strokeWidth={2}
+            strokeDasharray="8 7"
+          />
+          {label}
+        </g>
+      );
+    }
+    // Tower Cliffs: the tens rest on a bamboo mat, the ones in a wooden nut bowl.
+    const bowl = box.w < 120;
     return (
       <g className={hot ? "slot-hot" : undefined}>
+        {hot && <HotRing x={left} y={top} w={box.w} h={box.h} rx={18} />}
         <rect
-          x={x - box.w / 2}
-          y={y - box.h / 2}
+          x={left}
+          y={top}
           width={box.w}
           height={box.h}
-          rx={16}
-          fill={hot ? "#fff3d6" : "#fbf4e4"}
-          stroke={stroke}
-          strokeWidth={strokeWidth}
-          strokeDasharray={filled ? undefined : "8 6"}
+          rx={18}
+          fill={bowl ? "#FBE7CF" : "#F2FBF5"}
+          stroke={PALETTE.bark}
+          strokeWidth={3}
+          strokeDasharray={filled ? undefined : "10 7"}
         />
-        {caption !== undefined && (
-          <text x={x} y={y - box.h / 2 - 8} textAnchor="middle" fontSize={16} fontWeight={800} fill={INK}>
-            {caption}
-          </text>
+        {bowl ? (
+          <path
+            d={`M ${left + 8} ${top + box.h - 34} Q ${x} ${top + box.h + 4} ${left + box.w - 8} ${top + box.h - 34}`}
+            fill="none"
+            stroke={PALETTE.bark}
+            strokeWidth={3}
+            opacity={0.35}
+          />
+        ) : (
+          <g stroke={PALETTE.turquoise} strokeWidth={2} opacity={0.35}>
+            {Array.from({ length: Math.max(0, Math.floor((box.w - 16) / 26)) }, (_, i) => (
+              <line key={i} x1={left + 20 + i * 26} y1={top + 8} x2={left + 20 + i * 26} y2={top + box.h - 8} />
+            ))}
+          </g>
         )}
+        {label}
       </g>
     );
   }
 
+  // One cell: a woven pocket in Beaker's basket, a crate box on Tower Cliffs, a shell cup on the raft.
+  const inset = 3;
+  const cx = left + inset;
+  const cy = top + inset;
+  const cw = box.w - inset * 2;
+  const ch = box.h - inset * 2;
+  const cell =
+    theme === "crate"
+      ? { fill: "#FBE3C6", rx: 8 }
+      : theme === "raft"
+        ? { fill: "#FFF1DD", rx: Math.min(cw, ch) / 2 }
+        : { fill: "#FFF4D6", rx: 14 };
   return (
     <g className={hot ? "slot-hot" : undefined}>
+      {hot && <HotRing x={cx} y={cy} w={cw} h={ch} rx={cell.rx} />}
       <rect
-        x={x - box.w / 2 + 2}
-        y={y - box.h / 2 + 2}
-        width={box.w - 4}
-        height={box.h - 4}
-        rx={12}
-        fill={hot ? "#fff3d6" : "#f6ead0"}
-        stroke={stroke}
-        strokeWidth={strokeWidth}
+        x={cx}
+        y={cy}
+        width={cw}
+        height={ch}
+        rx={cell.rx}
+        fill={cell.fill}
+        stroke={PALETTE.bark}
+        strokeWidth={2.6}
         strokeDasharray={filled ? undefined : "6 5"}
       />
+      {/* a soft inner shadow so the pocket reads as a hollow */}
+      <rect x={cx + 5} y={cy + ch * 0.58} width={cw - 10} height={ch * 0.28} rx={Math.min(cell.rx, 10)} fill={PALETTE.bark} opacity={0.08} />
       {caption !== undefined && (
         <text x={x} y={y + box.h / 2 + 16} textAnchor="middle" fontSize={14} fontWeight={800} fill={INK}>
           {caption}
@@ -247,13 +494,13 @@ function PictorialSnapArt({
 }) {
   const { x, y } = snap.pos;
   const filled = snap.occupants.length > 0;
-  const stroke = hot ? "#E69F00" : INK;
   const strokeWidth = hot ? 4 : 2;
 
   if (snap.accepts.includes("marker")) {
     return (
       <g className={hot ? "slot-hot" : undefined}>
-        <line x1={x} y1={y - 12} x2={x} y2={y + 12} stroke={stroke} strokeWidth={hot ? 4 : 2.5} strokeLinecap="round" />
+        {hot && <circle cx={x} cy={y} r={14} fill={PALETTE.lemon} opacity={0.85} />}
+        <line x1={x} y1={y - 12} x2={x} y2={y + 12} stroke={INK} strokeWidth={hot ? 4 : 2.5} strokeLinecap="round" />
         {caption !== undefined && (
           <text x={x} y={y + 30} textAnchor="middle" fontSize={17} fontWeight={800} fill={INK}>
             {caption}
@@ -272,8 +519,8 @@ function PictorialSnapArt({
         width={box.w - (zone ? 0 : 4)}
         height={box.h - (zone ? 0 : 4)}
         rx={zone ? 8 : 4}
-        fill="#ffffff"
-        stroke={stroke}
+        fill={hot ? "#FFFBD6" : "#ffffff"}
+        stroke={INK}
         strokeWidth={strokeWidth}
         strokeDasharray={filled ? undefined : "6 5"}
       />

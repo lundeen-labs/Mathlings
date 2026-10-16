@@ -21,7 +21,7 @@ function makeActivity(addend: number): Activity {
 function counterNodes(): HTMLElement[] {
   return screen
     .getAllByTestId("entity-node")
-    .filter((n) => n.getAttribute("aria-label")?.startsWith("counter"));
+    .filter((n) => n.getAttribute("aria-label")?.startsWith("coconut"));
 }
 
 /**
@@ -69,7 +69,7 @@ describe("MakeTen (direct-manipulation, DOM mirror path)", () => {
     // No locked pre-fill appears as a draggable entity node (only tray counters do).
     const draggableLabels = screen.getAllByTestId("entity-node").map((n) => n.getAttribute("aria-label"));
     for (const label of draggableLabels) {
-      expect(label).toMatch(/^counter/);
+      expect(label).toMatch(/^coconut \d+$/);
     }
   });
 

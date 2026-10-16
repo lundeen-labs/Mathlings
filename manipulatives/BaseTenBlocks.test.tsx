@@ -48,13 +48,13 @@ async function drag(
 async function placeRods(user: ReturnType<typeof userEvent.setup>, n: number): Promise<void> {
   // Re-query each iteration and take the first STILL-FREE rod (a placed piece keeps
   // its "ten rod" label, so we must skip already-placed ones).
-  for (let i = 0; i < n; i++) await drag(user, freeNodes("ten rod")[0]);
+  for (let i = 0; i < n; i++) await drag(user, freeNodes("bamboo stick of ten")[0]);
 }
 
 async function placeUnits(user: ReturnType<typeof userEvent.setup>, n: number): Promise<void> {
   // Re-query each iteration: a group-of-ten collapse deletes unit nodes mid-loop,
   // and a placed unit keeps its "one cube" label — so always grab the first FREE one.
-  for (let i = 0; i < n; i++) await drag(user, freeNodes("one cube")[0]);
+  for (let i = 0; i < n; i++) await drag(user, freeNodes("nut")[0]);
 }
 
 describe("BaseTenBlocks (direct-manipulation, DOM mirror path)", () => {
@@ -65,8 +65,8 @@ describe("BaseTenBlocks (direct-manipulation, DOM mirror path)", () => {
     expect(screen.getByTestId("dom-mirror")).toBeInTheDocument();
     expect(screen.getByTestId("snap-tens-zone")).toBeInTheDocument();
     expect(screen.getByTestId("snap-ones-zone")).toBeInTheDocument();
-    expect(nodesLabelled("ten rod").length).toBe(9);
-    expect(nodesLabelled("one cube").length).toBe(10);
+    expect(nodesLabelled("bamboo stick of ten").length).toBe(9);
+    expect(nodesLabelled("nut").length).toBe(10);
   });
 
   it("commits the composed value when Done is pressed (3 tens + 4 ones = 34)", async () => {
@@ -117,13 +117,13 @@ describe("BaseTenBlocks (direct-manipulation, DOM mirror path)", () => {
     );
 
     // Before: 10 unit cubes in the tray.
-    expect(nodesLabelled("one cube").length).toBe(10);
+    expect(nodesLabelled("nut").length).toBe(10);
 
     await placeUnits(user, 10);
 
     // After the collapse: the 10 unit cubes are consumed, and the carried rod now
     // occupies the tens zone (collapseGroupOfTen output, relocated to tens).
-    expect(nodesLabelled("one cube").length).toBe(0);
+    expect(nodesLabelled("nut").length).toBe(0);
     const tensZone = screen.getByTestId("snap-tens-zone");
     expect(tensZone.getAttribute("aria-label")).toMatch(/filled/i);
   });

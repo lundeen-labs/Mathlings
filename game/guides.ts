@@ -1,0 +1,121 @@
+/**
+ * Who hosts each activity: the jungle cast from Tyler's BrainBuddies spec, mapped onto Mathlings'
+ * four regions by `docs/plans/2026-10-16-jungle-revamp.md` ("The cast").
+ *
+ * | region id      | jungle name   | guide                | what lives there                         |
+ * |----------------|---------------|----------------------|------------------------------------------|
+ * | number_meadow  | Banana Grove  | Beaker the Monkey    | counting bananas, comparing bunches, hops |
+ * | fact_forest    | Lily Pond     | Rhythm the Frog      | make ten with coconuts, adding within 20  |
+ * | place_valley   | Tower Cliffs  | Atlas the Gorilla    | bamboo tens and nut ones, teen crates     |
+ * | balance_bay    | Seesaw River  | Pixel the Chameleon  | the log seesaw with river stones          |
+ *
+ * Around every activity: Newton the Elephant gives the hint ladder, Echo the Parrot reads the
+ * prompt again, Zen the Sloth offers a slow breath on a third miss and Journey the Butterfly flies
+ * in when a skill is mastered.
+ *
+ * The region an activity belongs to comes from its skill (the same skill-to-region table the
+ * world map and the session use), so the guide is always the one whose region the child entered.
+ */
+
+import type { Activity } from "../core/types";
+import type { AnimalId } from "./characters";
+import { REGIONS } from "../rewards/catalog";
+
+export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay";
+
+export interface JungleRegion {
+  id: JungleRegionId;
+  /** The jungle name the child sees. */
+  name: string;
+  /** The region's host. */
+  guide: AnimalId;
+}
+
+export const JUNGLE_REGIONS: Record<JungleRegionId, JungleRegion> = {
+  number_meadow: { id: "number_meadow", name: "Banana Grove", guide: "beaker" },
+  fact_forest: { id: "fact_forest", name: "Lily Pond", guide: "rhythm" },
+  place_valley: { id: "place_valley", name: "Tower Cliffs", guide: "atlas" },
+  balance_bay: { id: "balance_bay", name: "Seesaw River", guide: "pixel" },
+};
+
+/** The patient teacher who gives every hint (spec: "Wise Elephant ... patient teacher"). */
+export const HINT_GUIDE: AnimalId = "newton";
+/** Reads the prompt again (spec: "Echo the Parrot ... repeats words clearly"). */
+export const READER: AnimalId = "echo";
+/** Offers a slow breath after a third miss (spec: "Zen the Sloth ... breathing techniques, patience"). */
+export const CALMER: AnimalId = "zen";
+/** Flies in when a skill is mastered (spec: "celebrates learning milestones as personal growth"). */
+export const MILESTONE: AnimalId = "journey";
+
+function isJungleRegion(id: string): id is JungleRegionId {
+  return Object.hasOwn(JUNGLE_REGIONS, id);
+}
+
+/**
+ * Where an activity lives by its type alone (teen ten-frames are in Tower Cliffs): the same table
+ * the content's skill tags follow. The story copy is chosen by it, so the Godot build can mirror it.
+ */
+export function regionByType(activity: Activity): JungleRegionId {
+  switch (activity.type) {
+    case "ten_frame_build":
+      return activity.target > 10 ? "place_valley" : "number_meadow";
+    case "number_line_jump":
+    case "compare_quantity":
+      return "number_meadow";
+    case "make_ten":
+    case "fact_recall":
+      return "fact_forest";
+    case "base_ten_compose":
+      return "place_valley";
+    case "balance_equation":
+      return "balance_bay";
+    default: {
+      const _exhaustive: never = activity;
+      return _exhaustive;
+    }
+  }
+}
+
+/** The region an activity belongs to: its first skill's region, else the content table by type. */
+export function regionOf(activity: Activity): JungleRegionId {
+  for (const skill of activity.skills) {
+    const region = REGIONS.find((r) => r.skills.includes(skill));
+    if (region !== undefined && isJungleRegion(region.id)) return region.id;
+  }
+  return regionByType(activity);
+}
+
+/** The guide who hosts this activity. */
+export function guideFor(activity: Activity): AnimalId {
+  return JUNGLE_REGIONS[regionOf(activity)].guide;
+}
+
+/** Which board an activity is played on, so its slots and frame are drawn as that place. */
+export type BoardTheme = "basket" | "crate" | "raft" | "pond" | "cliff" | "river";
+
+/**
+ * The board for an activity: Beaker's woven banana basket, Atlas's nut crates (teen ten-frames),
+ * Rhythm's coconut raft, the lily pads on the pond log, the bamboo and nut mats on Tower Cliffs, and
+ * the log seesaw on Seesaw River.
+ */
+export function boardThemeFor(activity: Activity): BoardTheme {
+  switch (activity.type) {
+    case "ten_frame_build":
+      return activity.target > 10 ? "crate" : "basket";
+    case "make_ten":
+      return "raft";
+    case "number_line_jump":
+      return "pond";
+    case "base_ten_compose":
+      return "cliff";
+    case "balance_equation":
+      return "river";
+    case "compare_quantity":
+    case "fact_recall":
+      return "basket";
+    default: {
+      const _exhaustive: never = activity;
+      return _exhaustive;
+    }
+  }
+}

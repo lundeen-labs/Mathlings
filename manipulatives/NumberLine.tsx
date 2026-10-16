@@ -1,10 +1,11 @@
 /**
- * Number line — Pip's frog friend sits on a lily pad on a floating log; the child
- * drags it along the log to the target number (the marker is axis-constrained and
- * clicks onto the nearest pad). Plays on the shared {@link Stage}.
+ * Number line: Rhythm the Frog sits on a lily pad on a floating log over the pond; the
+ * child drags him along the log to the target number (the marker is axis-constrained
+ * and he hops onto the nearest pad, one ballistic hop per pad). Plays on the shared
+ * {@link Stage}.
  *
  * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
- *   concrete  — the frog on lily pads along a log over water;
+ *   concrete  — Rhythm on lily pads along a log over water;
  *   pictorial — a plain line with tick marks and a plain marker, the same moves,
  *               and one hop arc per number drawn from `start` to wherever the
  *               marker sits (see {@link hopArcs}), so the jump is drawn as it is made;
@@ -21,8 +22,10 @@ import { asNumberLine, canvasSize, tickX, AXIS_Y } from "./numberLineLayout";
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
+import { PondLog } from "../game/boards";
+import { PALETTE } from "../game/palette";
 
-const INK = "#1f2937";
+const INK = PALETTE.ink;
 /** Height of a hop arc's peak above the axis (scene px). */
 const HOP_RISE = 34;
 
@@ -70,6 +73,8 @@ function NumberLineBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  bigCelebration,
+  demonstrating,
   onAnswer,
   onSceneEvent,
   hintHighlight,
@@ -118,10 +123,7 @@ function NumberLineBoard({
       </g>
     </g>
   ) : (
-    <g>
-      <rect x={0} y={AXIS_Y - 40} width={width} height={height - AXIS_Y + 40} rx={14} fill="#cfe9f7" />
-      <rect x={x0} y={AXIS_Y + 6} width={x1 - x0} height={16} rx={8} fill="#a0703f" stroke="#5c3d1e" strokeWidth={3} />
-    </g>
+    <PondLog x0={x0} x1={x1} y={AXIS_Y} width={width} />
   );
 
   return (
@@ -132,12 +134,14 @@ function NumberLineBoard({
         reducedMotion={reducedMotion}
         calmMode={calmMode}
         celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
         tier={tier}
         hintHighlight={hintHighlight}
         label={
           pictorial
             ? `Number line from 0 to ${max}, and a marker to move`
-            : `Log with lily pads numbered 0 to ${max}, and a frog to move`
+            : `Log with lily pads numbered 0 to ${max}, and Rhythm the frog to move`
         }
         snapCaption={(snap) => snap.id.replace(/^tick-/, "")}
         decor={decor}

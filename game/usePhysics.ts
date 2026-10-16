@@ -256,6 +256,9 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
       write();
       if (countGhosts() !== before) setFrame((f) => f + 1);
       if (!worldAsleep(world) && !world.instant) raf.current = requestAnimationFrame(tick);
+      // Say on the board whether the physics frame loop is running, so a test (and a curious
+      // grown-up in devtools) can see it stop once everything has come to rest.
+      optsRef.current.root.current?.setAttribute("data-physics", raf.current === null ? "asleep" : "moving");
     },
     [clock, world, write, countGhosts],
   );
@@ -269,6 +272,7 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     if (raf.current !== null || typeof requestAnimationFrame === "undefined") return;
     if (worldAsleep(world)) return;
     raf.current = requestAnimationFrame(tick);
+    optsRef.current.root.current?.setAttribute("data-physics", "moving");
   }, [world, tick]);
 
   useEffect(

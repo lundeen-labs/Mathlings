@@ -26,15 +26,15 @@ export const CORRECTIONS: Record<string, Correction> = {
   // ---- ten_frame_build ----
   "tenframe.off-by-one": {
     tag: "tenframe.off-by-one",
-    speech: "So close! Let's count the dots one more time, together.",
-    caption: "So close — let's recount the dots.",
+    speech: "So close! Let's count them one more time, together.",
+    caption: "So close — let's count them again.",
     icon: "🔢",
     cpaHint: "stay",
   },
   "tenframe.frame-confusion": {
     tag: "tenframe.frame-confusion",
-    speech: "Check how many tens you filled. Each full frame is ten dots.",
-    caption: "Count the full frames — each one is ten.",
+    speech: "Check how many tens you filled. Ten full spaces make one ten.",
+    caption: "Count the full tens — ten spaces make one ten.",
     icon: "🔟",
     cpaHint: "drop-to-concrete",
   },
@@ -56,7 +56,7 @@ export const CORRECTIONS: Record<string, Correction> = {
   },
   "maketen.off-by-one": {
     tag: "maketen.off-by-one",
-    speech: "Almost! Count the empty spaces in the frame one more time.",
+    speech: "Almost! Count the empty spaces one more time.",
     caption: "Almost — recount the empty spaces.",
     icon: "🔢",
     cpaHint: "stay",
@@ -65,14 +65,14 @@ export const CORRECTIONS: Record<string, Correction> = {
   // ---- compare_quantity ----
   "compare.chose-fewer": {
     tag: "compare.chose-fewer",
-    speech: "Look again — which group has MORE? More means a bigger pile.",
-    caption: "Which group has MORE? Find the bigger pile.",
+    speech: "Look again — which bunch has MORE? More means a bigger bunch.",
+    caption: "Which bunch has MORE? Find the bigger bunch.",
     icon: "⚖️",
     cpaHint: "drop-to-concrete",
   },
   "compare.false-equal": {
     tag: "compare.false-equal",
-    speech: "These groups are different sizes. Line them up and see which is longer.",
+    speech: "These bunches are different sizes. Line them up and see which is longer.",
     caption: "Different sizes — line them up to compare.",
     icon: "📏",
     cpaHint: "stay",
@@ -118,22 +118,22 @@ export const CORRECTIONS: Record<string, Correction> = {
   // ---- base_ten_compose ----
   "baseten.tens-ones-swapped": {
     tag: "baseten.tens-ones-swapped",
-    speech: "The tens and ones got swapped. The tens go first — they're the big rods.",
-    caption: "Tens and ones swapped — tens (the rods) go first.",
+    speech: "The tens and ones got swapped. The tens go first — they're the long sticks.",
+    caption: "Tens and ones swapped — tens (the long sticks) go first.",
     icon: "🔀",
     cpaHint: "drop-to-concrete",
   },
   "baseten.miscounted-ones": {
     tag: "baseten.miscounted-ones",
-    speech: "The tens are right! Count the single ones blocks one more time.",
-    caption: "Tens are right — recount the ones blocks.",
+    speech: "The tens are right! Count the singles one more time.",
+    caption: "Tens are right — recount the singles.",
     icon: "🟦",
     cpaHint: "stay",
   },
   "baseten.miscounted-tens": {
     tag: "baseten.miscounted-tens",
-    speech: "Count the ten-rods again — each rod is a group of ten.",
-    caption: "Recount the ten-rods — each rod is ten.",
+    speech: "Count the long sticks again — each one is a group of ten.",
+    caption: "Recount the long sticks — each one is ten.",
     icon: "🟩",
     cpaHint: "stay",
   },
@@ -171,8 +171,8 @@ export const CORRECTIONS: Record<string, Correction> = {
   // ---- balance_equation ----
   "equality.operator-on-equals": {
     tag: "equality.operator-on-equals",
-    speech: "The equals sign means BOTH sides match. Make the scale balance, don't just add it up.",
-    caption: "Equals means both sides match — balance the scale.",
+    speech: "The equals sign means BOTH sides match. Make both sides level, don't just add it up.",
+    caption: "Equals means both sides match — make them level.",
     icon: "⚖️",
     cpaHint: "drop-to-concrete",
   },

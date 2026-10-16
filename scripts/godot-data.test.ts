@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
 import { SKILL_DAG } from "../mastery/dag";
+import { FIRST_TRY_CHEER } from "../game/story";
 import { buildGodotData, buildSkillsExport, buildStoryExport, serializeGodotData } from "./godot-data";
 
 const dataDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "godot", "data");
@@ -47,8 +48,12 @@ describe("godot data export", () => {
     for (const record of activities) {
       expect(record.story_ask).not.toBe("");
       expect(record.first_try_praise).not.toBe("");
-      // The retry line leads with the persistence, then repeats the first-try line.
-      expect(record.retry_praise).toBe(`You kept trying! ${record.first_try_praise}`);
+      // The retry line leads with the persistence, the first-try line with the guide's cheer, and
+      // both then name the same work.
+      expect(record.retry_praise.startsWith("You kept trying! ")).toBe(true);
+      const work = record.retry_praise.slice("You kept trying! ".length);
+      const cheer = Object.values(FIRST_TRY_CHEER).find((c) => record.first_try_praise === `${c} ${work}`);
+      expect(cheer, record.activity_id).toBeDefined();
     }
   });
 

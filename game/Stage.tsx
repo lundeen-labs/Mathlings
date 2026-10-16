@@ -45,13 +45,17 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { Activity, HintHighlight } from "../core/types";
 import type { SceneTier } from "../scenes/tier";
 import type { UseInteractionResult } from "../interaction/useInteraction";
-import { entityAt, firstOpenSnap, onSceneEvent, type Entity, type SnapTarget } from "../interaction/scene";
+import { entityAt, firstOpenSnap, onSceneEvent, type Entity, type Scene, type SnapTarget } from "../interaction/scene";
 import { resolveSnap } from "../interaction/snap";
 import type { PointerSample, PointerType } from "../interaction/pointer";
 import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBackend";
-import { burst, createEmitter, drawParticles, stepEmitter, CELEBRATION, LAND_PUFF } from "./particles";
-import { skinFor } from "./story";
+import { burst, createEmitter, drawParticles, stepEmitter, BIG_CELEBRATION, CELEBRATION, LAND_PUFF } from "./particles";
+import { pieceLabel, skinFor } from "./story";
 import { PieceArt, SnapArt } from "./art";
+import { boardThemeFor } from "./guides";
+import { PALETTE } from "./palette";
+import { STATE_DURATION_MS } from "./characters";
+import "./jungle.css";
 import { artTransform, pieceShadow, pieceTransform, usePhysics, type LeverView, type StageLever } from "./usePhysics";
 
 const MIN_HIT = 44;
@@ -59,7 +63,7 @@ const PAD = 14;
 const MAX_SCALE = 2;
 /** Gap between a highlighted slot's edge and its hint ring (scene px). */
 const RING_GAP = 7;
-const INK = "#1f2937";
+const INK = PALETTE.ink;
 
 export interface Bounds {
   x: number;
@@ -73,7 +77,7 @@ export interface StageProps {
   activity: Activity;
   reducedMotion: boolean;
   calmMode?: boolean;
-  /** Accessible name of the play area ("Ten-frame basket and berries"). */
+  /** Accessible name of the play area ("Banana basket with ten spaces, and bananas to put in it"). */
   label: string;
   /**
    * SVG drawn in scene coordinates UNDER the slots and pieces (frames, beams, logs). A
@@ -92,6 +96,14 @@ export interface StageProps {
   pieceCaption?: (entity: Entity) => string | undefined;
   /** True through the celebration beat: confetti + every placed piece dances. */
   celebrating?: boolean;
+  /** A skill was just mastered: the celebration throws the big confetti burst. */
+  bigCelebration?: boolean;
+  /**
+   * The guide is demonstrating (the spec's 3 s "shows how to interact"): a see-through copy of a
+   * free piece is carried to the first open slot and back. It is drawn only, never placed, and goes
+   * away the moment the child touches the board.
+   */
+  demonstrating?: boolean;
   /** Optional explicit live-region message (else derived from the last move). */
   liveMessage?: string;
   /** CPA tier to draw: story pieces (`concrete`, the default) or plain marks (`pictorial`). */
@@ -185,6 +197,28 @@ export function sceneBounds(
   return { x: x0 - PAD, y: y0 - PAD, w: x1 - x0 + PAD * 2, h: y1 - y0 + PAD * 2 };
 }
 
+/**
+ * What the guide's demonstration carries: the first free piece and where it would go (its first
+ * open slot), or, for Rhythm on the number line, one lily pad along. Null when nothing can move.
+ */
+export function demoMove(scene: Scene): { entity: Entity; to: { x: number; y: number } } | null {
+  const pieces = [...scene.entities.values()]
+    .filter((e) => e.draggable && !e.data?.locked)
+    .sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
+  for (const entity of pieces) {
+    if (entity.constraint?.type === "axis") {
+      const at = scene.snaps.findIndex((s) => s.id === entity.occupies);
+      const next = scene.snaps[at + 1] ?? scene.snaps[at - 1];
+      if (next !== undefined) return { entity, to: next.pos };
+      continue;
+    }
+    if (entity.occupies !== null) continue;
+    const snap = firstOpenSnap(scene, entity);
+    if (snap !== null) return { entity, to: snap.pos };
+  }
+  return null;
+}
+
 function asPointerType(t: string): PointerType {
   return t === "pen" || t === "touch" ? t : "mouse";
 }
@@ -200,6 +234,8 @@ export default function Stage({
   snapCaption,
   pieceCaption,
   celebrating = false,
+  bigCelebration = false,
+  demonstrating = false,
   liveMessage,
   tier = "concrete",
   hintHighlight,
@@ -208,6 +244,12 @@ export default function Stage({
 }: StageProps) {
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
+  const theme = boardThemeFor(activity);
+  /** A piece's name in its story's words ("banana 3", "Rhythm the frog"). */
+  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinFor(activity, e.kind, tier));
+  const nameRef = useRef(nameOf);
+  nameRef.current = nameOf;
+  const [demoDismissed, setDemoDismissed] = useState(false);
 
   // ---- fitted scale -------------------------------------------------------
   const bounds = useMemo(
@@ -259,6 +301,7 @@ export default function Stage({
   );
 
   const onPointerDown = (ev: React.PointerEvent) => {
+    setDemoDismissed(true);
     if (celebrating || activePointer.current !== null) return;
     if (ev.button !== undefined && ev.button > 0) return;
     const s = toSample(ev, "down");
@@ -313,8 +356,10 @@ export default function Stage({
         drawParticles(ctx, emitter.current);
       }
       raf.current = alive > 0 ? requestAnimationFrame(tick) : null;
+      if (raf.current === null) outerRef.current?.setAttribute("data-particles", "idle");
     };
     raf.current = requestAnimationFrame(tick);
+    outerRef.current?.setAttribute("data-particles", "live");
   }, [scale, bounds]);
   useEffect(
     () => () => {
@@ -343,11 +388,12 @@ export default function Stage({
       onSceneEvent(scene, (ev) => {
         if (ev.type !== "drop") return;
         const entity = scene.entities.get(ev.entityId);
+        const name = entity === undefined ? "piece" : nameRef.current(entity);
         if (ev.snapId !== null) {
           const snap = scene.snaps.find((s) => s.id === ev.snapId);
-          setAutoMessage(`${entity?.a11yLabel ?? "piece"} placed in ${snap?.a11yLabel ?? "a slot"}`);
+          setAutoMessage(`${name} placed in ${snap?.a11yLabel ?? "a slot"}`);
         } else {
-          setAutoMessage(`${entity?.a11yLabel ?? "piece"} back in the tray`);
+          setAutoMessage(`${name} back in the tray`);
         }
       }),
     [scene],
@@ -358,12 +404,14 @@ export default function Stage({
     if (!celebrating || !motion) return;
     const cx = bounds.x + bounds.w / 2;
     const y = bounds.y + bounds.h * 0.75;
-    burst(emitter.current, cx - bounds.w * 0.3, y, CELEBRATION);
-    burst(emitter.current, cx + bounds.w * 0.3, y, CELEBRATION);
+    const opts = bigCelebration ? BIG_CELEBRATION : CELEBRATION;
+    burst(emitter.current, cx - bounds.w * 0.3, y, opts);
+    burst(emitter.current, cx + bounds.w * 0.3, y, opts);
+    if (bigCelebration) burst(emitter.current, cx, bounds.y + bounds.h * 0.4, opts);
     runParticles();
     // every placed piece jumps, one after another
     celebrate([...scene.entities.values()].filter((e) => e.occupies !== null).map((e) => e.id));
-  }, [celebrating, motion, bounds, runParticles, celebrate, scene]);
+  }, [celebrating, bigCelebration, motion, bounds, runParticles, celebrate, scene]);
 
   // ---- keyboard pick-up / aim / drop -------------------------------------
   const [heldId, setHeldId] = useState<string | null>(null);
@@ -400,7 +448,7 @@ export default function Stage({
       if (sid !== null) {
         setAimSnap(sid);
         const snap = scene.snaps.find((s) => s.id === sid);
-        setAutoMessage(`${entity.a11yLabel} aimed at ${snap?.a11yLabel ?? sid}`);
+        setAutoMessage(`${nameOf(entity)} aimed at ${snap?.a11yLabel ?? sid}`);
       }
       return;
     }
@@ -408,7 +456,7 @@ export default function Stage({
       ev.preventDefault();
       setHeldId(null);
       setAimSnap(null);
-      setAutoMessage(`${entity.a11yLabel} put down`);
+      setAutoMessage(`${nameOf(entity)} put down`);
       return;
     }
     if (ev.key === "Enter" || ev.key === " ") {
@@ -416,14 +464,14 @@ export default function Stage({
       if (heldId !== entity.id) {
         setHeldId(entity.id);
         setAimSnap(null);
-        setAutoMessage(`${entity.a11yLabel} picked up`);
+        setAutoMessage(`${nameOf(entity)} picked up`);
         return;
       }
       if (aimSnap !== null) {
         domProps.onMoveToSnap(entity.id, aimSnap);
       } else if (entity.constraint?.type === "axis") {
         // The frog only moves along the log: keep holding it and say how to aim.
-        setAutoMessage(`${entity.a11yLabel}: use the arrow keys to choose a number`);
+        setAutoMessage(`${nameOf(entity)}: use the arrow keys to choose a number`);
         return;
       } else if (entity.occupies === null && firstOpenSnap(scene, entity) === null) {
         setAutoMessage("No empty spaces left");
@@ -457,6 +505,61 @@ export default function Stage({
   const ringIds = new Set(highlightedSnapIds(hintHighlight, scene.snaps, snapAliases));
 
   const origin = { x: bounds.x, y: bounds.y };
+  const demo = demonstrating && !demoDismissed && !celebrating ? demoMove(scene) : null;
+
+  /**
+   * The demonstration: a see-through copy of the piece lifts, travels to its slot and comes back
+   * (a CSS animation the length of the spec's 3 s demonstration). With motion off it is a still
+   * picture instead: the copy waiting at the slot and a dashed path back to the piece.
+   */
+  const renderDemo = ({ entity, to }: NonNullable<ReturnType<typeof demoMove>>) => {
+    const { w, h } = extent(entity);
+    const dx = to.x - entity.pos.x;
+    const dy = to.y - entity.pos.y;
+    const art = <PieceArt skin={skinFor(activity, entity.kind, tier)} w={w} h={h} />;
+    return (
+      <div aria-hidden="true" data-testid="demo-ghost" data-motion={motion ? "on" : "off"} style={{ pointerEvents: "none" }}>
+        {!motion && (
+          <svg
+            aria-hidden="true"
+            width={bounds.w}
+            height={bounds.h}
+            viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`}
+            style={{ position: "absolute", inset: 0, overflow: "visible", zIndex: 34 }}
+          >
+            <path
+              d={`M ${entity.pos.x} ${entity.pos.y} Q ${(entity.pos.x + to.x) / 2} ${Math.min(entity.pos.y, to.y) - 40} ${to.x} ${to.y}`}
+              fill="none"
+              stroke={INK}
+              strokeWidth={3}
+              strokeDasharray="7 6"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+        <span
+          className={motion ? "demo-carry" : undefined}
+          style={
+            {
+              position: "absolute",
+              left: (motion ? entity.pos.x : to.x) - origin.x - w / 2,
+              top: (motion ? entity.pos.y : to.y) - origin.y - h / 2,
+              width: w,
+              height: h,
+              opacity: motion ? undefined : 0.6,
+              zIndex: 35,
+              "--demo-dx": `${dx}px`,
+              "--demo-dy": `${dy}px`,
+              animationDuration: `${STATE_DURATION_MS.demonstrate}ms`,
+            } as React.CSSProperties
+          }
+        >
+          {art}
+        </span>
+      </div>
+    );
+  };
+
   const renderPiece = (entity: Entity, interactive: boolean) => {
     const { w, h } = extent(entity);
     const box = { w: Math.max(w, MIN_HIT), h: Math.max(h, MIN_HIT) };
@@ -505,6 +608,7 @@ export default function Stage({
       );
     }
     const where = entity.occupies !== null ? "placed" : "free";
+    const name = nameOf(entity);
     return (
       <button
         key={entity.id}
@@ -512,7 +616,7 @@ export default function Stage({
         type="button"
         data-testid="entity-node"
         data-entity-id={entity.id}
-        aria-label={entity.a11yLabel}
+        aria-label={name}
         aria-pressed={heldId === entity.id}
         onKeyDown={(ev) => onKeyDown(entity, ev)}
         // Screen-reader / switch activation fires a click with detail 0 (real mouse
@@ -522,12 +626,12 @@ export default function Stage({
         }}
         style={{
           ...style,
-          outline: heldId === entity.id ? "4px solid #0072B2" : undefined,
+          outline: heldId === entity.id ? `4px solid ${PALETTE.teal}` : undefined,
         }}
       >
         {art}
         <span className="sr-only">
-          {entity.a11yLabel}, {where}
+          {name}, {where}
           {heldId === entity.id ? ", held" : ""}
         </span>
       </button>
@@ -588,6 +692,9 @@ export default function Stage({
       role="group"
       aria-label={label}
       data-tier={tier}
+      data-theme={theme}
+      data-physics="asleep"
+      data-particles="idle"
       className={celebrating ? "stage stage-celebrating" : "stage"}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -633,6 +740,7 @@ export default function Stage({
                 hot={hot.has(snap.id)}
                 caption={snapCaption?.(snap)}
                 pictorial={tier === "pictorial"}
+                theme={theme}
               />
             );
             return part === null ? (
@@ -667,7 +775,7 @@ export default function Stage({
                     data-pulse={motion ? "true" : "false"}
                     className={motion ? "hint-ring-pulse" : undefined}
                   >
-                    <rect x={x} y={y} width={rw} height={rh} rx={14} fill="none" stroke="#E69F00" strokeWidth={6} />
+                    <rect x={x} y={y} width={rw} height={rh} rx={14} fill="none" stroke={PALETTE.orange} strokeWidth={6} />
                     <rect
                       x={x + 5}
                       y={y + 5}
@@ -718,6 +826,7 @@ export default function Stage({
         {fixed.map((e) => renderPiece(e, false))}
         {draggables.map((e) => renderPiece(e, !celebrating))}
         {physics.ghosts().map(renderGhost)}
+        {demo !== null && renderDemo(demo)}
 
         {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: the canvas only draws decorative particles; it has no tabindex and takes no focus, so hiding it from assistive tech is correct. */}
         <canvas
