@@ -17,7 +17,7 @@ import { Character } from "../characters";
 import { usePoseOnly } from "../characters/motionGate";
 import { PALETTE } from "../palette";
 import { environmentCss } from "./frames";
-import { layerStyle, useParallaxCamera } from "./parallax";
+import { useParallaxCamera } from "./parallax";
 import { BananaPlant, Bamboo, Butterfly, Fern, Flower, HangingLeaf, INK, LilyPad, outline, Rock } from "./props";
 import { seeded } from "./shapes";
 
@@ -57,11 +57,21 @@ const GLOW: Record<JungleVariant, string> = {
   river: PALETTE.sky,
 };
 
+const LAYER_BOX: CSSProperties = { position: "absolute", inset: 0 };
+const LAYER_SVG: CSSProperties = { display: "block", width: "100%", height: "100%", overflow: "visible" };
+
+/**
+ * One depth of the jungle, drawn as its own `<svg>` in its own compositor layer. Moving the camera
+ * only slides these boxes (no repaint), and a leaf swaying in one layer repaints that layer alone
+ * instead of the whole jungle. The SVG overflows its box so a slid layer never shows a bare edge.
+ */
 function Layer({ depth, children }: { depth: number; children: ReactNode }) {
   return (
-    <g className="jg-layer" style={layerStyle(depth)} data-depth={depth}>
-      {children}
-    </g>
+    <div className="jg-layer" style={LAYER_BOX} data-depth={depth}>
+      <svg style={LAYER_SVG} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+        {children}
+      </svg>
+    </div>
   );
 }
 
@@ -364,7 +374,7 @@ export function JungleBackdrop({ variant = "journey", calm = false, reducedMotio
       }}
     >
       <style>{environmentCss()}</style>
-      <svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
+      <svg style={{ ...LAYER_BOX, ...LAYER_SVG }} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
         <defs>
           <linearGradient id="jg-sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={PALETTE.lemon} stopOpacity={0.55} />
@@ -389,45 +399,45 @@ export function JungleBackdrop({ variant = "journey", calm = false, reducedMotio
         <rect x={0} y={0} width={W} height={H} fill="#FFFFFF" />
         <rect x={0} y={0} width={W} height={H} fill="url(#jg-sky)" />
         <rect x={0} y={0} width={W} height={H} fill="url(#jg-glow)" />
-        <Layer depth={0.15}>
-          <FarForest />
-        </Layer>
-        <Layer depth={0.25}>
-          <Sunbeams />
-        </Layer>
-        <Layer depth={0.45}>
-          <Trunk x={250} w={58} tone={0.55} />
-          <Trunk x={W - 260} w={52} tone={0.55} flip />
-          <Trunk x={70} w={96} />
-          <Trunk x={W - 60} w={104} flip />
-          <Vine x={190} len={430} swayDelay={-500} />
-          <Vine x={360} len={300} swayDelay={-2600} />
-          <Vine x={W - 200} len={470} swayDelay={-1400} />
-          <Vine x={W - 380} len={280} swayDelay={-3900} />
-        </Layer>
-        <Layer depth={0.6}>
-          <SceneProps variant={variant} />
-        </Layer>
-        {!calm && (
-          <Layer depth={0.5}>
-            <Motes />
-          </Layer>
-        )}
-        {!calm && (
-          <Layer depth={0.55}>
-            <Butterfly x={470} y={330} scale={0.9} wing={PALETTE.coral} spot={PALETTE.lemon} />
-            <Butterfly x={1120} y={250} scale={0.75} wing={PALETTE.purple} spot={PALETTE.aqua} flightDelay={-6000} flapDelay={-300} />
-            <Butterfly x={1260} y={560} scale={0.6} wing={PALETTE.orange} spot={PALETTE.lavender} flightDelay={-11000} flapDelay={-150} />
-          </Layer>
-        )}
-        <Layer depth={0.75}>
-          <Canopy />
-        </Layer>
-        <Layer depth={1}>
-          <NearPlants calm={calm} />
-        </Layer>
-        {calm && <rect x={0} y={0} width={W} height={H} fill="#FFFFFF" opacity={0.22} />}
       </svg>
+      <Layer depth={0.15}>
+        <FarForest />
+      </Layer>
+      <Layer depth={0.25}>
+        <Sunbeams />
+      </Layer>
+      <Layer depth={0.45}>
+        <Trunk x={250} w={58} tone={0.55} />
+        <Trunk x={W - 260} w={52} tone={0.55} flip />
+        <Trunk x={70} w={96} />
+        <Trunk x={W - 60} w={104} flip />
+        <Vine x={190} len={430} swayDelay={-500} />
+        <Vine x={360} len={300} swayDelay={-2600} />
+        <Vine x={W - 200} len={470} swayDelay={-1400} />
+        <Vine x={W - 380} len={280} swayDelay={-3900} />
+      </Layer>
+      <Layer depth={0.6}>
+        <SceneProps variant={variant} />
+      </Layer>
+      {!calm && (
+        <Layer depth={0.5}>
+          <Motes />
+        </Layer>
+      )}
+      {!calm && (
+        <Layer depth={0.55}>
+          <Butterfly x={470} y={330} scale={0.9} wing={PALETTE.coral} spot={PALETTE.lemon} />
+          <Butterfly x={1120} y={250} scale={0.75} wing={PALETTE.purple} spot={PALETTE.aqua} flightDelay={-6000} flapDelay={-300} />
+          <Butterfly x={1260} y={560} scale={0.6} wing={PALETTE.orange} spot={PALETTE.lavender} flightDelay={-11000} flapDelay={-150} />
+        </Layer>
+      )}
+      <Layer depth={0.75}>
+        <Canopy />
+      </Layer>
+      <Layer depth={1}>
+        <NearPlants calm={calm} />
+      </Layer>
+      {calm && <div style={{ ...LAYER_BOX, background: "rgba(255, 255, 255, 0.22)" }} />}
       {calm && (
         <div data-testid="calm-zen" style={{ position: "absolute", top: 0, right: "7%" }}>
           <Character animal="zen" state="idle" size={132} calm />

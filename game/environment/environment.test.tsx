@@ -12,7 +12,7 @@ import {
   VINE_LAB_FRAMES,
 } from "./frames";
 import { JungleBackdrop, REGION_VARIANT } from "./JungleBackdrop";
-import { layerOffset, PARALLAX_REACH } from "./parallax";
+import { layerOffset, layerTransform, PARALLAX_REACH } from "./parallax";
 import { seeded } from "./shapes";
 
 /** The keyframe stops of one @keyframes rule, as written. */
@@ -126,6 +126,27 @@ describe("JungleBackdrop", () => {
     expect(backdrop.querySelectorAll(".jg-wing")).toHaveLength(0);
     expect(backdrop.querySelectorAll(".jg-mote")).toHaveLength(0);
     expect(screen.getByTestId("calm-zen").querySelector('[data-animal="zen"]')).not.toBeNull();
+  });
+
+  it("moves the camera by sliding each layer box, not by a property every jungle element inherits", () => {
+    render(<JungleBackdrop focus={{ x: 1, y: 0.5 }} />);
+    const backdrop = screen.getByTestId("jungle-backdrop");
+    expect(backdrop.style.getPropertyValue("--jg-cam-x")).toBe("");
+    const layers = [...backdrop.querySelectorAll<HTMLElement>("[data-depth]")];
+    for (const layer of layers) {
+      // Each depth is its own box with its own SVG, so a swaying leaf repaints only its layer.
+      expect(layer.tagName).toBe("DIV");
+      expect(layer.querySelector(":scope > svg")).not.toBeNull();
+      expect(layer.style.transform).toBe(layerTransform(Number(layer.dataset.depth), 1, 0));
+    }
+    expect(layerTransform(1, 1, 0)).toBe(`translate(${-PARALLAX_REACH.x}px, 0px)`);
+  });
+
+  it("keeps the camera centred when still", () => {
+    render(<JungleBackdrop calm focus={{ x: 1, y: 1 }} />);
+    for (const layer of screen.getByTestId("jungle-backdrop").querySelectorAll<HTMLElement>("[data-depth]")) {
+      expect(layer.style.transform).toBe(layerTransform(Number(layer.dataset.depth), 0, 0));
+    }
   });
 
   it("scatters things the same way on every load", () => {

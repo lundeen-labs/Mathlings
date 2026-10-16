@@ -59,6 +59,9 @@ describe("WorldMapView", () => {
     expect(screen.getByTestId("locked-notice")).toHaveTextContent(
       "Lily Pond opens when you finish Banana Grove. Keep going!",
     );
+    // It is laid over the map, so it never pushes the map or the buttons below it off the screen.
+    expect(screen.getByTestId("journey")).toContainElement(screen.getByTestId("locked-notice"));
+    expect(screen.getByTestId("locked-notice").parentElement?.className).toMatch(/(^| )(absolute|fixed)( |$)/);
   });
 
   it("a region opens once its prerequisite is mastered, and the grown-up bypass opens everything", async () => {

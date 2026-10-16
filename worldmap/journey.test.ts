@@ -27,6 +27,12 @@ describe("the journey trail", () => {
     });
   }
 
+  it("leaves room under every landscape sign for Newton at the map's 1280 by 800 width", () => {
+    // The map is 883 px wide on a 1280 by 800 screen (see WorldMapView); Newton is 84 px tall.
+    const newtonUnits = (84 / 883) * LANDSCAPE.width;
+    expect(LANDSCAPE.signLift).toBeGreaterThan(newtonUnits);
+  });
+
   it("clamps to its ends", () => {
     const trail = buildTrail(LANDSCAPE.controls);
     expect(pointAt(trail, -50)).toMatchObject(LANDSCAPE.controls[0]);

@@ -64,7 +64,7 @@ function Screen({
   children: ReactNode;
 }) {
   return (
-    <main className="relative min-h-[100dvh] px-4 py-6 sm:px-8">
+    <main className="relative min-h-[100dvh] px-4 py-4 sm:px-8">
       <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} />
       <div key={view} data-testid="screen" data-view={view} className="jg-view-in relative z-10">
         {children}
@@ -378,7 +378,7 @@ export default function App() {
           data-testid="activity-back"
           data-wiggle=""
           onClick={goHome}
-          className={`${jungleButton.secondary} mb-4`}
+          className={`${jungleButton.secondary} mb-3`}
         >
           <span aria-hidden="true">← </span>Map
         </button>

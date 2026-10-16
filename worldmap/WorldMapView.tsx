@@ -216,13 +216,15 @@ interface StationProps {
   open: boolean;
   waitingOn: string | null;
   focused: boolean;
+  /** Reduced motion or calm mode: the focused sign changes size at once instead of growing. */
+  still: boolean;
   calm: boolean;
   reducedMotion: boolean;
   onChoose: () => void;
   onFocusStation: () => void;
 }
 
-function Station({ region, index, layout, mastered, open, waitingOn, focused, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
+function Station({ region, index, layout, mastered, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
   const total = region.skills.length;
   const complete = mastered >= total && total > 0;
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow;
@@ -243,7 +245,7 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, ca
     top: pctY(layout, stop.y - layout.signLift),
     width: compact ? "47%" : "clamp(150px, 19.5%, 214px)",
     transform: `translate(-50%, -100%)${focused ? " scale(1.04)" : ""}`,
-    transition: "transform 260ms cubic-bezier(.34,1.56,.64,1)",
+    transition: still ? "none" : "transform 260ms cubic-bezier(.34,1.56,.64,1)",
     "--i": index,
   } as CSSProperties;
 
@@ -382,6 +384,7 @@ export default function WorldMapView({
               open={open}
               waitingOn={waitingOn}
               focused={active === region.id}
+              still={still}
               calm={calmMode}
               reducedMotion={reducedMotion}
               onFocusStation={() => setActive(region.id)}
@@ -397,20 +400,31 @@ export default function WorldMapView({
             />
           );
         })}
+        {lockedNotice && (
+          // Laid over the pond (or pinned to the bottom of a phone screen) so it never pushes the map
+          // or the buttons below it out of view.
+          <div
+            className={`pointer-events-none z-40 flex justify-center px-3 ${layout.name === "portrait" ? "fixed inset-x-0 bottom-4" : "absolute inset-x-0"}`}
+            style={layout.name === "portrait" ? undefined : { top: pctY(layout, layout.props.pond.y - 34) }}
+          >
+            <output
+              key={lockedNotice}
+              data-testid="locked-notice"
+              className="jg-pop jg-plaque pointer-events-auto m-0 flex max-w-xl items-center gap-2 px-5 py-3 text-lg font-black"
+            >
+              <LockIcon size={26} />
+              {lockedNotice}
+            </output>
+          </div>
+        )}
       </div>
 
-      {lockedNotice && (
-        <output key={lockedNotice} data-testid="locked-notice" className="jg-pop jg-plaque relative z-20 m-0 flex items-center gap-2 px-5 py-3 text-lg font-black">
-          <LockIcon size={26} />
-          {lockedNotice}
-        </output>
-      )}
 
       <nav aria-label="More" className="relative z-20 flex flex-wrap justify-center gap-3">
         {onOpenSandbox && (
           <button type="button" data-testid="open-sandbox" data-wiggle="" onClick={onOpenSandbox} className={`${jungleButton.secondary} pl-2`}>
             <span aria-hidden="true" className="-my-2 block">
-              <Character animal="palette" state="idle" size={50} calm={calmMode} reducedMotion={reducedMotion} />
+              <Character animal="palette" state="idle" size={50} calm={calmMode} reducedMotion />
             </span>
             Free play
           </button>
@@ -424,7 +438,7 @@ export default function WorldMapView({
           style={{ background: PALETTE.peach }}
         >
           <span aria-hidden="true" className="-my-2 block">
-            <Character animal="journey" state="idle" size={50} calm={calmMode} reducedMotion={reducedMotion} />
+            <Character animal="journey" state="idle" size={50} calm={calmMode} reducedMotion />
           </span>
           Jungle Friends
         </button>
@@ -438,7 +452,7 @@ export default function WorldMapView({
           style={{ background: PALETTE.lavender }}
         >
           <span aria-hidden="true" className="-my-2 block">
-            <Character animal="sage" state="idle" size={50} calm={calmMode} reducedMotion={reducedMotion} />
+            <Character animal="sage" state="idle" size={50} calm={calmMode} reducedMotion />
           </span>
           Grown-ups
         </button>

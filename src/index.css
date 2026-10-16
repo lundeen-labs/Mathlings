@@ -217,7 +217,8 @@ html[data-calm="true"] .jg-pop,
 html[data-calm="true"] .jg-view-in,
 html[data-calm="true"] .jg-card-in,
 html[data-calm="true"] .jg-twinkle,
-html[data-calm="true"] .jg-fill { animation: none; transition: none; }
+html[data-calm="true"] .jg-fill,
+html[data-calm="true"] .jg-btn { animation: none; transition: none; }
 
 /* Still screens show every entrance at its resting place at once (the kill switch above
    shortens animations but would keep a staggered delay). */

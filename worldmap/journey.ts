@@ -49,16 +49,18 @@ export const LANDSCAPE: JourneyLayout = {
   controls: [
     { x: 24, y: 572 },
     { x: 190, y: 528 },
-    { x: 292, y: 440 },
-    { x: 392, y: 352 },
-    { x: 503, y: 312 },
-    { x: 612, y: 352 },
-    { x: 716, y: 440 },
+    { x: 292, y: 448 },
+    { x: 392, y: 366 },
+    { x: 503, y: 326 },
+    { x: 612, y: 366 },
+    { x: 716, y: 448 },
     { x: 826, y: 528 },
     { x: 985, y: 566 },
   ],
   stops: { number_meadow: 1, fact_forest: 3, place_valley: 5, balance_bay: 7 },
-  signLift: 92,
+  // Room under each sign for Newton: he is 84 px tall, which is 95 scene units on a 1280 by 800
+  // screen and 92 on an iPad held sideways, so his cap stays clear of the sign at his station.
+  signLift: 104,
   props: {
     barkTree: { x: 40, y: 560, scale: 0.52 },
     vineLab: { x: 126, y: 14, scale: 0.6 },

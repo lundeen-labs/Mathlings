@@ -7,7 +7,7 @@
 
 import { type RefObject, useEffect } from "react";
 
-/** How far, in scene units, the nearest layer slides at the edge of the screen. */
+/** How far, in CSS pixels, the nearest layer slides at the edge of the screen. */
 export const PARALLAX_REACH = { x: 28, y: 12 } as const;
 
 /** A layer's offset for a camera at (cx, cy), each in [-1, 1]. Depth 0 is the sky, 1 the foreground. */
@@ -19,20 +19,25 @@ export function layerOffset(depth: number, cx: number, cy: number): { x: number;
   };
 }
 
-/** The CSS a layer of the given depth carries: it reads the camera from two custom properties. */
-export function layerStyle(depth: number): { transform: string } {
-  return {
-    transform: `translate(calc(var(--jg-cam-x, 0) * ${-depth * PARALLAX_REACH.x}px), calc(var(--jg-cam-y, 0) * ${-depth * PARALLAX_REACH.y}px))`,
-  };
-}
-
-function setCamera(el: HTMLElement, cx: number, cy: number) {
-  el.style.setProperty("--jg-cam-x", String(Math.round(cx * 1000) / 1000));
-  el.style.setProperty("--jg-cam-y", String(Math.round(cy * 1000) / 1000));
+/** A layer's transform for a camera at (cx, cy). */
+export function layerTransform(depth: number, cx: number, cy: number): string {
+  const o = layerOffset(depth, cx, cy);
+  return `translate(${o.x}px, ${o.y}px)`;
 }
 
 /**
- * Drive the camera custom properties on `ref`. With a `focus` (each coordinate in [0, 1] across
+ * Point the camera: write each layer's own transform. The transform goes straight onto the layer
+ * boxes (not a custom property on the backdrop, which every element of the jungle would inherit),
+ * so a camera move restyles a handful of composited boxes and repaints nothing.
+ */
+function setCamera(el: HTMLElement, cx: number, cy: number) {
+  for (const layer of el.querySelectorAll<HTMLElement>("[data-depth]")) {
+    layer.style.transform = layerTransform(Number(layer.dataset.depth), cx, cy);
+  }
+}
+
+/**
+ * Drive the camera of the layers inside `ref`. With a `focus` (each coordinate in [0, 1] across
  * the screen) the camera looks there; otherwise it follows the pointer. Still screens keep it at
  * the centre.
  */

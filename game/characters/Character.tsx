@@ -38,6 +38,15 @@ interface Joint {
   el: SVGGElement;
   px: number;
   py: number;
+  /** What was last written, so an unchanged part is not touched (no style or paint work for it). */
+  transform?: string;
+  opacity?: string;
+}
+
+function setTransform(joint: Joint, value: string) {
+  if (joint.transform === value) return;
+  joint.transform = value;
+  joint.el.setAttribute("transform", value);
 }
 
 const REST = { x: 0, y: 0, r: 0, sx: 1, sy: 1, o: 1 };
@@ -56,12 +65,18 @@ const CONFETTI_COLOURS = [
 function writeJoint(id: string, joint: Joint, pose: Pose, blink: number) {
   if (id === "lid") {
     const b = Math.round(blink * 1000) / 1000;
-    joint.el.setAttribute("transform", `translate(${joint.px} ${joint.py}) scale(1 ${b}) translate(${-joint.px} ${-joint.py})`);
+    setTransform(joint, `translate(${joint.px} ${joint.py}) scale(1 ${b}) translate(${-joint.px} ${-joint.py})`);
     return;
   }
   const p = pose[id] ?? REST;
-  joint.el.setAttribute("transform", toTransform(p, joint.px, joint.py));
-  if (p.o !== 1 || joint.el.hasAttribute("opacity")) joint.el.setAttribute("opacity", String(Math.round(p.o * 1000) / 1000));
+  setTransform(joint, toTransform(p, joint.px, joint.py));
+  if (p.o !== 1 || joint.opacity !== undefined || joint.el.hasAttribute("opacity")) {
+    const o = String(Math.round(p.o * 1000) / 1000);
+    if (joint.opacity !== o) {
+      joint.opacity = o;
+      joint.el.setAttribute("opacity", o);
+    }
+  }
 }
 
 function Confetti() {

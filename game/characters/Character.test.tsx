@@ -54,6 +54,17 @@ describe("Character", () => {
     expect(transforms(container)).not.toBe(before);
   });
 
+  it("only writes the parts that changed, so a still pose costs no work frame after frame", () => {
+    const { clock, container } = renderAt(<Character animal="newton" state="idle" size={64} reducedMotion />);
+    const parts = [...container.querySelectorAll("[data-part]")].filter((el) => el.getAttribute("data-part") !== "lid");
+    const writes = parts.map((el) => vi.spyOn(el, "setAttribute"));
+    act(() => {
+      // Long enough for blinks: a blink re-poses the eyelids only.
+      for (let t = 0; t < 8000; t += 50) clock.advance(50);
+    });
+    for (const spy of writes) expect(spy).not.toHaveBeenCalledWith("transform", expect.anything());
+  });
+
   it("is decorative by default and a labelled image when given a label", () => {
     const { container, rerender } = renderAt(<Character animal="newton" state="idle" size={64} />);
     const svg = container.querySelector("svg");

@@ -137,7 +137,7 @@ export function environmentCss(): string {
     ".jg-ripple { transform-box: fill-box; transform-origin: center; animation: jg-ripple 3.2s ease-out infinite; }",
     ".jg-flow { animation: jg-flow 6s linear infinite; }",
     ".jg-twinkle { transform-box: fill-box; transform-origin: center; animation: jg-twinkle 1.8s ease-in-out infinite; }",
-    ".jg-layer { transition: transform 900ms cubic-bezier(.22,.9,.3,1); }",
+    ".jg-layer { transition: transform 900ms cubic-bezier(.22,.9,.3,1); will-change: transform; }",
     '[data-still="true"] .jg-sway, [data-still="true"] .jg-beam, [data-still="true"] .jg-wing, [data-still="true"] .jg-flight, [data-still="true"] .jg-bubble, [data-still="true"] .jg-mote, [data-still="true"] .jg-ripple, [data-still="true"] .jg-flow, [data-still="true"] .jg-twinkle, [data-still="true"] [class*="jg-bark-"], [data-still="true"] [class*="jg-lab-"] { animation: none; }',
     '[data-still="true"] .jg-layer { transition: none; }',
   ].join("\n");
