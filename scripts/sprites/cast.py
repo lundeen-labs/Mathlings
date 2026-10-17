@@ -182,19 +182,21 @@ def frame_prompt(a: str, phrase: str) -> str:
 
 
 # The jungle environment, as the spec's "Core Jungle Environment Prompts" list it.
-BACKGROUND = ("Lush tropical rainforest background for children's educational app, dense green canopy, filtered sunlight beams, "
-              "mossy tree trunks, tropical plants, educational-friendly jungle scene, soft lighting, child-safe atmosphere, "
-              "in the style of a modern preschool kids YouTube cartoon background, glossy airbrushed 2.5D look, smooth "
-              "simplified rounded shapes, soft gradient shading, bright saturated cheerful colors, clean soft outlines, "
-              "open clearing in the middle")
+# Repainted on 2026-10-17 in the same words as the journey map, so the map, every activity's scene and
+# the animals read as one world (the first set was a detailed painterly rainforest next to chibi animals).
+BACKGROUND = ("A jungle clearing for a preschool kids game, seen at a gentle three-quarter angle, lush rounded jungle "
+              "plants, ferns and big glossy leaves around the edges, a soft leafy canopy along the top, warm sunlight, "
+              "a calm open space in the middle. Glossy airbrushed 2.5D cartoon look exactly like a modern preschool kids "
+              "YouTube cartoon, smooth soft gradient shading, clean soft dark brown outlines on every object, bright "
+              "saturated candy colors, simplified rounded shapes, no text, no animals, no characters, no people")
 
 # One base background per scene: the spec's prompt, plus the place each map station is named for.
 SCENES = {
     "journey": "",
-    "grove": ", banana trees with bunches of yellow bananas around the clearing",
-    "pond": ", a calm jungle pond with green lily pads and pink water lilies in the clearing",
-    "cliffs": ", gentle mossy rock cliffs with tall green bamboo stalks around the clearing",
-    "river": ", a gentle shallow jungle river with smooth stepping stones through the clearing",
+    "grove": ", short banana trees with big yellow banana bunches around the clearing and a sandy path",
+    "pond": ", a round lily pond with green lily pads and pink water lilies in the clearing",
+    "cliffs": ", rocky cliffs with tall green bamboo around the clearing",
+    "river": ", a blue jungle river with grey stepping stones through the clearing",
 }
 
 # The spec's four sunbeam phases ("Ambient Light Filtering (4 sprites needed)"), drawn on each scene.
@@ -230,3 +232,59 @@ OVERLAYS = {
                   "active bubbling with bubbles rising just above the beakers, full chemical reaction in progress",
                   "returning to gentle bubbling, completing reaction cycle"]),
 }
+
+# The journey map, painted as ONE scene in the cast's own style (Tyler, 2026-10-17: "make the whole
+# environment like the activities are actually part of the environment itself ... make all the elements
+# look universal"). It is drawn over a layout sketch (scripts/sprites/map_sketch.py) so each place lands
+# exactly where the app puts its station on the trail.
+MAP = ("Turn this rough layout sketch into a finished illustrated jungle world map for a preschool kids game, seen from "
+       "above at a gentle three-quarter angle. Keep every place exactly where it is in the sketch: the winding light "
+       "sandy dirt path with a soft worn edge, a banana grove of short banana trees with big yellow banana bunches "
+       "around the path at the lower left, a round lily pond with green lily pads and pink water lilies, a rocky cliff "
+       "with tall green bamboo, and a blue jungle river with grey stepping stones where the path crosses it. Lush "
+       "rounded jungle plants, ferns and big glossy leaves fill the rest, a soft leafy canopy along the top edge, warm "
+       "sunlight. Glossy airbrushed 2.5D cartoon look exactly like a modern preschool kids YouTube cartoon, smooth soft "
+       "gradient shading, clean soft dark brown outlines on every object, bright saturated candy colors, simplified "
+       "rounded shapes, no text, no letters, no signs, no animals, no characters, no people")
+
+
+
+# ---- The world, designed (concept art brief, 2026-10-17) -------------------------------------------------
+# Tyler asked for a storybook adventure map "like Dora the Explorer or Adapted Mind": every place is a
+# scene the child goes to, and each guide lives IN its place (Rhythm on a lily pad in the pond, Beaker in
+# his banana grove). The world is painted first, freely; the app then reads where each place's stage is
+# from the chosen painting (worldmap/journey.ts), instead of the painting being squeezed onto a sketch.
+# Each place has an empty STAGE in the middle (a platform, a giant lily pad, a ledge, a seesaw log) where
+# the animated guide sprite stands, so the animal belongs to the scenery.
+WORLD_STYLE = ("Glossy airbrushed 2.5D cartoon look exactly like a modern preschool kids YouTube cartoon, smooth soft "
+               "gradient shading, clean soft dark brown outlines on every object, bright saturated candy colors, simplified "
+               "rounded chunky shapes, warm sunny light. Absolutely no words, labels, letters or writing anywhere in the picture, no signs, no animals, no characters, no people")
+PLACES = {
+    "number_meadow": "Banana Grove: a sunny round clearing ringed by tall banana trees heavy with bright yellow banana bunches, "
+                     "with an empty round wooden platform stage in the middle of the clearing",
+    "fact_forest": "Lily Pond: a large round blue pond with one giant empty green lily pad in its centre, smaller lily pads, "
+                   "pink water lilies and cattails at the edge",
+    "place_valley": "Tower Cliffs: tall stacked rounded sandstone cliffs with an empty flat grassy ledge halfway up, and tall "
+                    "green bamboo stalks beside them",
+    "balance_bay": "Seesaw River: a sparkling blue river with round grey stepping stones and an empty wooden log seesaw "
+                   "balanced on a mossy rock beside the water",
+}
+WORLD_MAP = {
+    "landscape": ("A storybook adventure map of a jungle for a preschool kids game, like the map in a kids explorer cartoon, "
+                  "seen from above at a gentle tilt. A wide winding sandy path enters at the bottom left, visits four big "
+                  "clearly separate places and leaves at the right edge. Bottom left: " + PLACES["number_meadow"] + ". Top left: "
+                  + PLACES["fact_forest"] + ". Top right: " + PLACES["place_valley"] + ". Bottom right: " + PLACES["balance_bay"]
+                  + ". Between the places: lush rounded jungle plants, ferns, flowers, big glossy leaves and a few palm trees, "
+                  "a leafy canopy framing the top corners. " + WORLD_STYLE),
+    "portrait": ("A tall storybook adventure map of a jungle for a preschool kids game, like the map in a kids explorer cartoon, "
+                 "seen from above at a gentle tilt. A wide winding sandy path enters at the bottom and zigzags up through four big "
+                 "clearly separate places, one above the other. Bottom: " + PLACES["number_meadow"] + ". Above it: "
+                 + PLACES["fact_forest"] + ". Above that: " + PLACES["place_valley"] + ". Top: " + PLACES["balance_bay"]
+                 + ". Between the places: lush rounded jungle plants, ferns, flowers and big glossy leaves. " + WORLD_STYLE),
+}
+# The scene behind each activity: a close-up of the same place, the stage on the left where the guide stands,
+# and a calm open middle where the board sits.
+WORLD_SCENE = {rid: ("A close-up storybook scene of one place in a jungle for a preschool kids game, eye level. " + place
+                     + ". The empty stage is on the left third of the picture; the middle and right are a calm open soft "
+                     "space with gentle plants at the edges. " + WORLD_STYLE)
+               for rid, place in PLACES.items()}

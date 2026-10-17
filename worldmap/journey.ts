@@ -1,10 +1,12 @@
 /**
- * The jungle journey map's geometry: one winding trail through the four stations, as a smooth
- * curve sampled into short straight steps with their running length. The trail drawn on screen and
- * the trail Newton walks are the same list of points, so he never steps off the path.
+ * The jungle journey map's geometry, measured on the painted world map (concept art of 2026-10-17,
+ * `public/sprites/jungle/map_<layout>.webp`): one unit is one pixel of the painting. Each place has a
+ * STAGE, the spot painted for its guide to stand on (Beaker's wooden platform in the banana grove,
+ * Rhythm's giant lily pad, Atlas's grassy ledge, Pixel's mossy rock by the seesaw). The trail is the
+ * painted sandy path, sampled into short straight steps with their running length, so Newton walks
+ * on the path itself; each place's stop is the point of the path nearest it.
  *
- * Two layouts: a landscape scene (1000 by 600 units) for tablets and computers, and a tall one
- * (600 by 2100, scrolled) for phones held upright.
+ * Two layouts: a wide painting for tablets and computers, and a tall one (scrolled) for phones.
  */
 
 export interface Point {
@@ -24,14 +26,18 @@ export interface Trail {
 
 export interface JourneyLayout {
   name: "landscape" | "portrait";
+  /** Which painting it is drawn on (`public/sprites/jungle/map_<art>.webp`). */
+  art: "landscape" | "portrait";
   width: number;
   height: number;
   /** The control points the trail passes through, in order. */
   controls: Point[];
-  /** For each region id, the index in `controls` where its station stands on the trail. */
+  /** For each region id, the index in `controls` of the path point nearest its place (where Newton waits). */
   stops: Record<string, number>;
-  /** Scene units between a station's trail stop and the bottom of its sign. */
-  signLift: number;
+  /** For each region id, where its guide's feet rest on the painted stage. */
+  stages: Record<string, Point>;
+  /** A guide's height as a share of the map's width (bigger on the phone map, which is narrower). */
+  guideShare: number;
   /** Where the props stand. */
   props: {
     /** Where the locked-station notice sits (the open clearing in the middle of the map). */
@@ -41,49 +47,35 @@ export interface JourneyLayout {
 
 export const LANDSCAPE: JourneyLayout = {
   name: "landscape",
-  width: 1000,
-  height: 600,
+  art: "landscape",
+  width: 1664,
+  height: 928,
+  // the painted sandy path, from the bottom edge up to the foot of the cliffs
   controls: [
-    { x: 24, y: 572 },
-    { x: 190, y: 528 },
-    { x: 292, y: 448 },
-    { x: 392, y: 366 },
-    { x: 503, y: 326 },
-    { x: 612, y: 366 },
-    { x: 716, y: 448 },
-    { x: 826, y: 528 },
-    { x: 985, y: 566 },
+    { x: 575, y: 928 },
+    { x: 640, y: 820 },
+    { x: 700, y: 700 },
+    { x: 760, y: 570 },
+    { x: 800, y: 470 },
+    { x: 840, y: 380 },
+    { x: 870, y: 300 },
+    { x: 905, y: 235 },
   ],
-  stops: { number_meadow: 1, fact_forest: 3, place_valley: 5, balance_bay: 7 },
-  // Room under each sign for Newton: he is 84 px tall, which is 95 scene units on a 1280 by 800
-  // screen and 92 on an iPad held sideways, so his cap stays clear of the sign at his station.
-  signLift: 104,
+  stops: { number_meadow: 1, balance_bay: 3, fact_forest: 5, place_valley: 7 },
+  stages: {
+    number_meadow: { x: 380, y: 708 },
+    fact_forest: { x: 440, y: 268 },
+    place_valley: { x: 1150, y: 272 },
+    balance_bay: { x: 1462, y: 684 },
+  },
+  guideShare: 0.1,
   props: {
-    noticeY: 436,
+    noticeY: 470,
   },
 };
 
-export const PORTRAIT: JourneyLayout = {
-  name: "portrait",
-  width: 600,
-  height: 2100,
-  controls: [
-    { x: 300, y: 2088 },
-    { x: 165, y: 1990 },
-    { x: 300, y: 1770 },
-    { x: 435, y: 1530 },
-    { x: 300, y: 1310 },
-    { x: 165, y: 1070 },
-    { x: 300, y: 850 },
-    { x: 435, y: 610 },
-    { x: 560, y: 450 },
-  ],
-  stops: { number_meadow: 1, fact_forest: 3, place_valley: 5, balance_bay: 7 },
-  signLift: 150,
-  props: {
-    noticeY: 1826,
-  },
-};
+// Until the tall painting is chosen, phones show the wide one.
+export const PORTRAIT: JourneyLayout = { ...LANDSCAPE, name: "portrait" };
 
 /** Catmull-Rom between p1 and p2 (p0 and p3 are the neighbours), at t in [0, 1]. */
 function catmull(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {

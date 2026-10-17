@@ -16,15 +16,14 @@ import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import { ClockContext } from "../game/characters/clock";
 import { usePoseOnly } from "../game/characters/motionGate";
-import { JungleBackdrop } from "../game/environment";
-import { HeartIcon, jungleButton, LockIcon, SparkleBar, StarIcon } from "../game/environment/ui";
+import { HeartIcon, jungleButton, LockIcon, StarIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { type BktState, isMastered } from "../mastery/bkt";
 import { isUnlocked, prerequisitesOf } from "../mastery/dag";
 import { type MasteryState, masteredSet } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
 import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, PORTRAIT, pointAt, type Trail, walkFrame } from "./journey";
-import { JourneyScene } from "./JourneyScene";
+import { JourneyScene, MapBackdrop } from "./JourneyScene";
 
 export interface WorldMapViewProps {
   mastery: MasteryState;
@@ -123,6 +122,7 @@ function TrailHost({
   trail,
   target,
   station,
+  size,
   still,
   calm,
   reducedMotion,
@@ -131,6 +131,7 @@ function TrailHost({
   trail: Trail;
   target: number;
   station: string;
+  size: number;
   still: boolean;
   calm: boolean;
   reducedMotion: boolean;
@@ -201,24 +202,37 @@ function TrailHost({
       data-walking={walking ? "true" : "false"}
       aria-hidden="true"
       className="pointer-events-none absolute z-20"
-      style={{ width: 84, height: 84, marginLeft: -42, marginTop: -80 }}
+      style={{ width: size, height: size, marginLeft: -size / 2, marginTop: -size * 0.95 }}
     >
+      <span className="absolute block" style={GROUND_SHADOW} />
       <div ref={body} style={{ transformOrigin: "50% 95%" }}>
-        <Character animal="newton" state={greet.state} pulse={greet.pulse} size={84} calm={calm} reducedMotion={reducedMotion} />
+        <Character animal="newton" state={greet.state} pulse={greet.pulse} size={size} calm={calm} reducedMotion={reducedMotion} />
       </div>
     </div>
   );
 }
 
+/** The soft shadow a guide casts on its painted stage, so it stands in the world instead of floating. */
+const GROUND_SHADOW: CSSProperties = {
+  left: "16%",
+  right: "16%",
+  bottom: -3,
+  height: "14%",
+  borderRadius: "50%",
+  background: "radial-gradient(closest-side, rgba(20, 40, 20, 0.5), rgba(20, 40, 20, 0))",
+};
+
 interface StationProps {
   region: Region;
   index: number;
   layout: JourneyLayout;
+  /** The guide's height on screen, in CSS px (a share of the map's drawn width). */
+  guideSize: number;
   mastered: number;
   open: boolean;
   waitingOn: string | null;
   focused: boolean;
-  /** Reduced motion or calm mode: the focused sign changes size at once instead of growing. */
+  /** Reduced motion or calm mode: the focused place changes size at once instead of growing. */
   still: boolean;
   calm: boolean;
   reducedMotion: boolean;
@@ -226,14 +240,19 @@ interface StationProps {
   onFocusStation: () => void;
 }
 
-function Station({ region, index, layout, mastered, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
+/**
+ * One place on the map, like a storybook adventure map: the region's guide stands on the stage
+ * painted for it (Rhythm on the giant lily pad, Beaker on the grove's platform), with a small
+ * banner over its head naming the place and how far the child has come. The whole place is the
+ * button. A locked place keeps its guide, faded, with a padlock on the banner.
+ */
+function Station({ region, index, layout, guideSize, mastered, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
   const total = region.skills.length;
   const complete = mastered >= total && total > 0;
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow;
-  const compact = layout.name === "portrait";
-  const stop = layout.controls[layout.stops[region.id] ?? 1];
+  const stage = layout.stages[region.id];
   const guide = ANIMALS[region.guide];
-  // The guide waves each time the child comes to the station.
+  // The guide waves each time the child comes to the place.
   const [pulse, setPulse] = useState(0);
   const wasFocused = useRef(focused);
   useEffect(() => {
@@ -243,10 +262,10 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, st
   const guideState: CharacterState = focused && pulse > 0 ? "welcome" : "idle";
 
   const style = {
-    left: pctX(layout, stop.x),
-    top: pctY(layout, stop.y - layout.signLift),
-    width: compact ? "47%" : "clamp(150px, 19.5%, 214px)",
-    transform: `translate(-50%, -100%)${focused ? " scale(1.04)" : ""}`,
+    left: pctX(layout, stage.x),
+    top: pctY(layout, stage.y),
+    transform: `translate(-50%, -100%)${focused ? " scale(1.06)" : ""}`,
+    transformOrigin: "50% 100%",
     transition: still ? "none" : "transform 260ms cubic-bezier(.34,1.56,.64,1)",
     "--i": index,
   } as CSSProperties;
@@ -269,60 +288,45 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, st
       onMouseEnter={onFocusStation}
       onTouchStart={onFocusStation}
       onFocus={onFocusStation}
-      className={`jg-station jg-card-in absolute flex cursor-pointer flex-col items-center p-0 text-left ${focused ? "z-30" : "z-10"}`}
+      className={`jg-station jg-card-in absolute flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 ${focused ? "z-30" : "z-10"}`}
       style={style}
     >
-      <span aria-hidden="true" className="relative z-10 -mb-3 block" style={{ width: 80, height: 80, filter: open ? undefined : "saturate(0.35)" }}>
-        <Character animal={region.guide} state={guideState} pulse={pulse} size={80} calm={calm} reducedMotion={reducedMotion} />
-      </span>
+      {/* the banner over the guide's head */}
       <span
-        className={`relative flex w-full flex-col overflow-hidden rounded-[22px] border-[3px] border-jg-ink bg-white text-jg-ink ${focused && open ? "jg-pulse" : ""}`}
-        style={{ boxShadow: "0 6px 0 rgba(43,35,64,0.25)" }}
+        className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-jg-ink px-3 py-0.5 text-[0.95rem] font-black text-jg-ink ${focused && open ? "jg-pulse" : ""}`}
+        style={{ background: open ? look.colour : PALETTE.lavender, boxShadow: "0 4px 0 rgba(43,35,64,0.3)" }}
       >
-        {!open && (
-          // Vines across the locked sign: decoration; the padlock and the words say it is closed.
-          <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M -4,34 Q 16,56 7,104" fill="none" stroke={PALETTE.canopy} strokeWidth={4} vectorEffect="non-scaling-stroke" />
-            <path d="M 104,30 Q 84,58 93,104" fill="none" stroke={PALETTE.canopy} strokeWidth={4} vectorEffect="non-scaling-stroke" />
-          </svg>
-        )}
+        {open ? complete ? <StarIcon size={16} /> : <HeartIcon filled={mastered > 0} size={16} /> : <LockIcon size={16} />}
+        {region.name}
         <span
-          className={`relative block px-3 pb-1 pt-1.5 font-black leading-tight ${compact ? "text-base" : "text-[1.15rem]"}`}
-          style={{ background: look.colour, borderBottom: `3px solid ${PALETTE.ink}` }}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={mastered}
+          aria-label={`${mastered} of ${total} mastered`}
+          className="rounded-full border-2 border-jg-ink bg-white px-1.5 text-[0.8rem] leading-5"
         >
-          {region.name}
+          {mastered} / {total}
         </span>
-        <span className="relative flex flex-col gap-1.5 px-3 pb-3 pt-1.5">
-          <span id={`practise-${region.id}`} className={`relative block font-bold leading-tight ${compact ? "text-[0.8rem]" : "text-[0.85rem]"}`}>
-            {look.practise} with {guide.name}
-          </span>
-          {open ? (
-            <>
-              <SparkleBar value={mastered} total={total} colour={look.colour} label={`${mastered} of ${total} mastered`} />
-              <span className="flex items-center justify-between gap-2 text-[0.85rem] font-black">
-                <span className="flex items-center gap-1">
-                  {complete ? <StarIcon size={18} /> : <HeartIcon filled={mastered > 0} size={18} />}
-                  {compact ? null : complete ? "All done!" : "Mastered"}
-                </span>
-                <span className="shrink-0 whitespace-nowrap rounded-full border-2 border-jg-ink bg-jg-lemon px-2 py-0.5">
-                  {mastered} / {total}
-                </span>
-              </span>
-            </>
-          ) : (
-            <>
-              <span
-                data-testid={`lock-badge-${region.id}`}
-                className="relative flex items-center gap-1.5 rounded-2xl border-2 border-jg-ink bg-jg-lavender px-2 py-1 text-[0.85rem] font-black leading-tight"
-              >
-                <LockIcon size={20} />
-                {waitingOn ? `After ${waitingOn}` : "Locked"}
-              </span>
-              <span className="relative self-end rounded-full border-2 border-jg-ink bg-white px-2 py-0.5 text-[0.85rem] font-black">
-                {mastered} / {total}
-              </span>
-            </>
-          )}
+      </span>
+      {!open && (
+        // A locked place says, in words beside the padlock, what opens it.
+        <span
+          data-testid={`lock-badge-${region.id}`}
+          className="relative mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-jg-ink bg-white px-2 text-[0.8rem] font-black text-jg-ink"
+        >
+          <LockIcon size={14} />
+          {waitingOn ? `After ${waitingOn}` : "Locked"}
+        </span>
+      )}
+      <span id={`practise-${region.id}`} className="sr-only">
+        {look.practise} with {guide.name}
+      </span>
+      {/* the guide on its stage */}
+      <span aria-hidden="true" className="relative mt-1 block" style={{ width: guideSize, height: guideSize }}>
+        <span className="absolute block" style={GROUND_SHADOW} />
+        <span className="relative block" style={{ opacity: open ? 1 : 0.75, filter: open ? undefined : "saturate(0.45)" }}>
+          <Character animal={region.guide} state={guideState} pulse={pulse} size={guideSize} calm={calm} reducedMotion={reducedMotion} />
         </span>
       </span>
     </button>
@@ -351,8 +355,22 @@ export default function WorldMapView({
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   const stopIndex = layout.stops[active] ?? 1;
+  // Guides are drawn at a share of the map's width, so they stand at the same size on their stages
+  // on every screen.
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const [mapWidth, setMapWidth] = useState(900);
+  useLayoutEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const measure = () => setMapWidth(el.clientWidth || 900);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const guideSize = Math.max(56, Math.round(mapWidth * layout.guideShare));
   const target = lengthAtControl(trail, stopIndex);
-  const focusPoint = layout.controls[stopIndex];
 
   return (
     <div
@@ -360,7 +378,7 @@ export default function WorldMapView({
       data-still={still ? "true" : "false"}
       className="relative flex min-h-[100dvh] w-full select-none flex-col items-center gap-3 px-3 py-4"
     >
-      <JungleBackdrop variant="journey" calm={calmMode} reducedMotion={reducedMotion} focus={{ x: focusPoint.x / layout.width, y: 0.5 }} />
+      <MapBackdrop layout={layout} calm={calmMode} reducedMotion={reducedMotion} />
 
       <header className="jg-plaque relative z-10 flex flex-col items-center px-7 py-2 text-center">
         <h1 className="m-0 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">Mathlings Jungle</h1>
@@ -368,17 +386,18 @@ export default function WorldMapView({
       </header>
 
       <div
+        ref={mapRef}
         data-testid="journey"
         data-layout={layout.name}
         className={`relative z-10 my-auto ${layout.name === "portrait" ? "mt-12" : ""}`}
         style={{
           width:
-            layout.name === "portrait" ? "100%" : `min(100%, max(640px, calc((100dvh - 270px) * ${layout.width / layout.height})))`,
+            layout.name === "portrait" ? "100%" : `min(100%, max(640px, calc((100dvh - 200px) * ${layout.width / layout.height})))`,
           aspectRatio: `${layout.width} / ${layout.height}`,
         }}
       >
-        <JourneyScene layout={layout} trail={trail} />
-        <TrailHost layout={layout} trail={trail} target={target} station={active} still={still} calm={calmMode} reducedMotion={reducedMotion} />
+        <JourneyScene layout={layout} />
+        <TrailHost layout={layout} trail={trail} target={target} station={active} size={guideSize} still={still} calm={calmMode} reducedMotion={reducedMotion} />
         {REGIONS.map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
           const waitingOn = open ? null : blockingRegion(region.skills, mastery);
@@ -388,6 +407,7 @@ export default function WorldMapView({
               region={region}
               index={index}
               layout={layout}
+              guideSize={guideSize}
               mastered={regionProgress(mastery, region.skills)}
               open={open}
               waitingOn={waitingOn}

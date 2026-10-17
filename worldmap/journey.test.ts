@@ -4,15 +4,17 @@ import { buildTrail, LANDSCAPE, lengthAtControl, PORTRAIT, pointAt, WALK, walkFr
 
 describe("the journey trail", () => {
   for (const layout of [LANDSCAPE, PORTRAIT]) {
-    it(`${layout.name}: passes exactly through every station, in map order, inside the scene`, () => {
+    // The painted world is a hub: the path runs up the middle and the places sit on both sides of it,
+    // so each place has its own stop on the path, but not in unlock order along it.
+    it(`${layout.name}: passes exactly through every place's own stop, inside the scene`, () => {
       const trail = buildTrail(layout.controls);
-      let last = -1;
+      const used = new Set<number>();
       for (const region of REGIONS) {
         const index = layout.stops[region.id];
         expect(index, region.id).toBeDefined();
+        expect(used.has(index), region.id).toBe(false);
+        used.add(index);
         const s = lengthAtControl(trail, index);
-        expect(s).toBeGreaterThan(last);
-        last = s;
         const p = pointAt(trail, s);
         expect(p.x).toBeCloseTo(layout.controls[index].x, 6);
         expect(p.y).toBeCloseTo(layout.controls[index].y, 6);
@@ -27,10 +29,19 @@ describe("the journey trail", () => {
     });
   }
 
-  it("leaves room under every landscape sign for Newton at the map's 1280 by 800 width", () => {
-    // The map is 883 px wide on a 1280 by 800 screen (see WorldMapView); Newton is 84 px tall.
-    const newtonUnits = (84 / 883) * LANDSCAPE.width;
-    expect(LANDSCAPE.signLift).toBeGreaterThan(newtonUnits);
+  it("gives every place a stage inside the painting, apart from Newton's stop on the path", () => {
+    for (const layout of [LANDSCAPE, PORTRAIT]) {
+      for (const region of REGIONS) {
+        const stage = layout.stages[region.id];
+        expect(stage.x).toBeGreaterThan(0);
+        expect(stage.x).toBeLessThan(layout.width);
+        expect(stage.y).toBeGreaterThan(0);
+        expect(stage.y).toBeLessThan(layout.height);
+        const stop = layout.controls[layout.stops[region.id]];
+        // the guide and Newton never stand on the same spot
+        expect(Math.hypot(stage.x - stop.x, stage.y - stop.y)).toBeGreaterThan(layout.width * layout.guideShare);
+      }
+    }
   });
 
   it("clamps to its ends", () => {

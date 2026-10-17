@@ -166,7 +166,7 @@ def keep(files: list[Path], dest_dir: Path, stem: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["base", "frames", "background", "overlay"])
+    ap.add_argument("what", choices=["base", "frames", "background", "overlay", "map", "world", "scene"])
     ap.add_argument("id", nargs="?")
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--base", type=int, default=0)
@@ -209,7 +209,7 @@ def main() -> None:
         # `id` is the scene (journey, grove, pond, cliffs, river). Without --base: candidates.
         # With --base N: the spec's 4 sunbeam phases drawn on candidate N.
         scene = a.id
-        dest = RAW / "background" / scene
+        dest = RAW / "background" / scene / FRAMES
         if not a.base:
             for s in range(a.seeds):
                 t = time.time()
@@ -221,6 +221,31 @@ def main() -> None:
                 keep(edit_image(ref, f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
                                 f"jg/sun_{scene}{i}", False, BG_EDIT), dest, f"sunbeams_{i:02d}")
                 print(f"{scene} sunbeams {i}", flush=True)
+    elif a.what == "map":
+        # `id` is the layout (landscape, portrait); candidates are painted over its sketch.
+        from map_sketch import CANVAS
+        dest = RAW / "map"
+        for s in range(a.seeds):
+            stem = f"{a.id}_{s + a.seed_offset}"
+            if (dest / f"{stem}.raw.png").exists():
+                continue
+            t = time.time()
+            keep(edit_image(dest / f"sketch_{a.id}.png", cast.MAP, 4000 + s + a.seed_offset, f"jg/map_{stem}", False,
+                            CANVAS[a.id]), dest, stem)
+            print(f"map {stem}: {time.time() - t:.0f}s", flush=True)
+    elif a.what in ("world", "scene"):
+        # Concept art: `world landscape|portrait` paints the adventure map; `scene <region id>` paints the
+        # activity backdrop for one place. Candidates land in sprites-raw/world/.
+        dest = RAW / "world"
+        prompt = cast.WORLD_MAP[a.id] if a.what == "world" else cast.WORLD_SCENE[a.id]
+        w, h = (928, 1664) if a.id == "portrait" else (1664, 928)
+        for s in range(a.seeds):
+            stem = f"{a.what}_{a.id}_{s + a.seed_offset}"
+            if (dest / f"{stem}.raw.png").exists():
+                continue
+            t = time.time()
+            keep(text_to_image(prompt, 5000 + s + a.seed_offset, w, h, f"jg/{stem}", False), dest, stem)
+            print(f"{stem}: {time.time() - t:.0f}s", flush=True)
     elif a.what == "overlay":
         # Bases and frames land in the v2 folder (the isolated chibi props). Leaves, butterfly and bark
         # numbers need only a base: pack.py makes their frames.

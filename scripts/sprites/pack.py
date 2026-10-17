@@ -235,7 +235,7 @@ def pack_overlay(name: str) -> None:
 
 
 def pack_background(scene: str) -> None:
-    src = RAW / "background" / scene
+    src = RAW / "background" / scene / FRAMES
     dest = OUT / "jungle"
     dest.mkdir(parents=True, exist_ok=True)
     total = 0
