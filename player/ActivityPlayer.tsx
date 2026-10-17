@@ -474,8 +474,9 @@ export function ActivityPlayer({
           <div aria-hidden="true" className="shrink-0" style={{ width: narrow ? 72 : 104, height: narrow ? 72 : 104 }}>
             <Character
               animal={HINT_GUIDE}
-              state={hintMisses >= 2 ? "hint" : "encourage"}
-              pulse={hintMisses}
+              // The host acts out the encouragement; Newton presents the hint card and stays calm, so
+              // two companions never play the same reaction side by side.
+              state="idle"
               size={narrow ? 72 : 104}
               reducedMotion={reducedMotion}
               calm={calmMode}

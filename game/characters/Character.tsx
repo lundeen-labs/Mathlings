@@ -15,7 +15,7 @@ import { ClockContext } from "./clock";
 import { CONFETTI_STILL_MS, confettiAt, starPath } from "./confetti";
 import { usePoseOnly } from "./motionGate";
 import { prefetchAnimal, useShownUrl } from "./registry";
-import { frameUrl, type SpriteFrame, spriteAt } from "./sprites";
+import { frameUrl, type SpriteFrame, spriteAt, staggerMs } from "./sprites";
 import { type AnimalId, type CharacterState, STATE_DURATION_MS } from "./types";
 
 export interface CharacterProps {
@@ -106,12 +106,12 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
       current.current = "idle";
     }
     const t = now - since.current;
-    const next = spriteAt(current.current, t, now - born.current, stillRef.current);
+    const next = spriteAt(current.current, t, now - born.current, stillRef.current, staggerMs(animal));
     setFrame((prev) => (prev.sequence === next.sequence && prev.n === next.n && prev.confetti === next.confetti ? prev : next));
     setShown(current.current);
     if (next.confetti && !stillRef.current) setConfettiT(Math.floor(t / STEP_MS) * STEP_MS);
     if (ended) onEnd.current?.(ended);
-  }, []);
+  }, [animal]);
 
   // Start the state (again, when `pulse` changes) before the browser paints.
   useLayoutEffect(() => {

@@ -55,17 +55,20 @@ export default function Companion({
   return (
     <div className="flex items-end gap-2 sm:gap-4" data-testid={testId} data-animal={animal} data-state={playing}>
       <div aria-hidden="true" className="relative shrink-0" style={{ width: size, height: size }}>
-        {/* a tuft of jungle grass to stand on */}
-        <svg
+        {/* A soft contact shadow to stand on. Some animals bring their own base in the art (Rhythm's
+            lily pad), so the ground is a neutral blur rather than a drawn pad of its own. */}
+        <div
           aria-hidden="true"
-          width={size}
-          height={size * 0.22}
-          viewBox="0 0 100 22"
-          style={{ position: "absolute", left: 0, bottom: -size * 0.04 }}
-        >
-          <ellipse cx={50} cy={14} rx={44} ry={7} fill={PALETTE.mint} />
-          <path d="M 14 14 q 2 -10 6 -12 M 22 14 q 1 -8 -2 -11 M 78 14 q -1 -9 3 -12 M 86 14 q 0 -7 4 -9" stroke={PALETTE.canopy} strokeWidth={2.4} strokeLinecap="round" fill="none" />
-        </svg>
+          style={{
+            position: "absolute",
+            left: "12%",
+            right: "12%",
+            bottom: -size * 0.02,
+            height: size * 0.1,
+            borderRadius: "50%",
+            background: "radial-gradient(closest-side, rgba(43, 35, 64, 0.28), rgba(43, 35, 64, 0))",
+          }}
+        />
         <div style={{ position: "relative" }}>
           <Character
             animal={animal}

@@ -56,6 +56,16 @@ export function blinking(ms: number): boolean {
   return false;
 }
 
+/**
+ * A fixed per-animal delay for its blinks and gestures, so a screen of animals does not blink or
+ * wave on the same frame. Derived from the id (not a random draw), so every run is reproducible.
+ */
+export function staggerMs(animal: string): number {
+  let h = 0;
+  for (const ch of animal) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+  return (h % 9) * 700;
+}
+
 /** The URL of one frame. `n` counts from 1, as the files do. */
 export function frameUrl(animal: AnimalId, sequence: Sequence, n: number): string {
   return `${import.meta.env.BASE_URL}sprites/${animal}/${sequence}_${String(n).padStart(2, "0")}.webp`;
@@ -89,12 +99,12 @@ export interface SpriteFrame {
  * cycles its 4 breathing frames over the 2 s loop, with the personality gesture every 9 s and the
  * blink frame in place for 180 ms every 3.2 to 3.9 s.
  */
-export function spriteAt(state: CharacterState, t: number, age: number, still: boolean): SpriteFrame {
+export function spriteAt(state: CharacterState, t: number, age: number, still: boolean, stagger = 0): SpriteFrame {
   const q = quantise(t);
   if (state === "idle") {
-    if (blinking(quantise(age))) return { sequence: "blink", n: 1, confetti: false };
+    if (blinking(quantise(age + stagger))) return { sequence: "blink", n: 1, confetti: false };
     if (still) return { sequence: "idle", n: 1, confetti: false };
-    const phase = q - GESTURE_FIRST_MS;
+    const phase = q - GESTURE_FIRST_MS - stagger;
     if (phase >= 0) {
       const within = phase % GESTURE_EVERY_MS;
       if (within < GESTURE_MS) {

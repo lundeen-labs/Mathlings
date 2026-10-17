@@ -29,6 +29,7 @@ import type { Entity, Scene, SceneEvent } from "../interaction/scene";
 import { onSceneEvent } from "../interaction/scene";
 import { advanceTo, createClock, type Clock } from "./physics/clock";
 import { createLever, leverEquilibrium, panOffset, type Lever, type LeverSide } from "./physics/lever";
+
 import {
   addBody,
   addLever,
@@ -55,6 +56,28 @@ import {
   type Pose,
   type World,
 } from "./physics/world";
+
+/** How far a dragged piece is drawn toward the open slot it is over (0 = none, 1 = onto it). */
+const MAGNET_PULL = 0.35;
+
+/**
+ * Where a dragged piece is drawn: under the finger, leaning a third of the way into the open slot
+ * it is inside the capture radius of, so the child feels "it will go there" before letting go.
+ */
+function magnetised(scene: Scene, e: Entity): { x: number; y: number } {
+  let best: Scene["snaps"][number] | null = null;
+  let bestD = Infinity;
+  for (const s of scene.snaps) {
+    if (!s.accepts.includes(e.kind) || s.occupants.length >= s.capacity) continue;
+    const d = Math.hypot(s.pos.x - e.pos.x, s.pos.y - e.pos.y);
+    if (d <= s.radius && d < bestD) {
+      best = s;
+      bestD = d;
+    }
+  }
+  if (best === null) return e.pos;
+  return { x: e.pos.x + (best.pos.x - e.pos.x) * MAGNET_PULL, y: e.pos.y + (best.pos.y - e.pos.y) * MAGNET_PULL };
+}
 
 /** A seesaw on the board: where it pivots, how long its arms are, and which pan snap is which side. */
 export interface StageLever {
@@ -391,7 +414,7 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
       const b = world.bodies.get(e.id);
       if (b === undefined) continue;
       if (b.motion.kind === "follow") {
-        setAnchor(world, e.id, e.pos);
+        setAnchor(world, e.id, magnetised(scene, e));
         continue;
       }
       const end = restTarget(b);

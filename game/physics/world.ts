@@ -115,8 +115,8 @@ export interface World {
 
 // ---- tuning (scene px, seconds) --------------------------------------------
 /** The drag spring: stiff enough to keep up with a finger, soft enough to feel weighty. */
-const FOLLOW_K = 700;
-const FOLLOW_C = 2 * 0.55 * Math.sqrt(FOLLOW_K);
+const FOLLOW_K = 1400;
+const FOLLOW_C = 2 * 0.8 * Math.sqrt(FOLLOW_K);
 /** The flight home to the tray: a looser spring with an upward kick, so it arcs and overshoots a little. */
 const HOME_K = 170;
 const HOME_C = 2 * 0.5 * Math.sqrt(HOME_K);

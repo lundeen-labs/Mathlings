@@ -61,6 +61,8 @@ import { artTransform, pieceShadow, pieceTransform, usePhysics, type LeverView, 
 const MIN_HIT = 44;
 const PAD = 14;
 const MAX_SCALE = 2;
+/** When the celebration's second confetti burst goes off. */
+const ENCORE_MS = 1100;
 /** Gap between a highlighted slot's edge and its hint ring (scene px). */
 const RING_GAP = 7;
 const INK = PALETTE.ink;
@@ -412,6 +414,12 @@ export default function Stage({
     runParticles();
     // every placed piece jumps, one after another
     celebrate([...scene.entities.values()].filter((e) => e.occupies !== null).map((e) => e.id));
+    // A second, gentler burst once the first has fallen, so the beat keeps moving to its end.
+    const again = setTimeout(() => {
+      burst(emitter.current, cx, bounds.y + bounds.h * 0.55, CELEBRATION);
+      runParticles();
+    }, ENCORE_MS);
+    return () => clearTimeout(again);
   }, [celebrating, bigCelebration, motion, bounds, runParticles, celebrate, scene]);
 
   // ---- keyboard pick-up / aim / drop -------------------------------------
