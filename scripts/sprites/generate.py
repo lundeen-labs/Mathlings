@@ -1,0 +1,221 @@
+"""Render the jungle sprite frames on this PC through a local ComfyUI (no cloud, no account).
+
+Models (all Apache-2.0 or MIT, run on the local GPU):
+  - Qwen-Image 2512 + Lightning 4-step LoRA: draws each animal's base picture and the jungle background.
+  - Qwen-Image-Edit 2511 Lightning: draws every "Same <animal> ..." frame from the base picture, which is
+    the spec's consistency method (each frame edits the same reference instead of starting over).
+  - BiRefNet: cuts each frame out to a transparent background.
+
+Usage (ComfyUI running on 127.0.0.1:8188):
+  python scripts/sprites/generate.py base beaker --seeds 4        # candidate base pictures
+  python scripts/sprites/generate.py frames beaker --base 2       # every sequence from base candidate 2
+  python scripts/sprites/generate.py frames beaker --base 2 --only idle,welcome
+  python scripts/sprites/generate.py background grove --seeds 3 / --base 1
+  python scripts/sprites/generate.py overlay leaves --seeds 3 / --base 1
+
+Raw output lands in E:/tmp/sprites-raw/<id>/, never in the repo; `pack.py` aligns and exports WebP.
+"""
+
+import argparse
+import json
+import shutil
+import sys
+import time
+import urllib.request
+import uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import cast  # noqa: E402
+
+HOST = "http://127.0.0.1:8188"
+COMFY_IN = Path(r"E:\ComfyUI\input")
+COMFY_OUT = Path(r"E:\ComfyUI\output")
+RAW = Path(r"E:\tmp\sprites-raw")
+SIDE = int(__import__("os").environ.get("SPRITE_SIDE", "1024"))
+NEG = "photo, realistic, fur strands, hairy texture, painterly, watercolor, sketch, flat vector, text, watermark, frame, border, blurry, extra limbs, deformed, scary"
+
+
+def post(graph: dict) -> list[Path]:
+    body = json.dumps({"prompt": graph, "client_id": str(uuid.uuid4())}).encode()
+    req = urllib.request.Request(f"{HOST}/prompt", body, {"Content-Type": "application/json"})
+    pid = json.load(urllib.request.urlopen(req))["prompt_id"]
+    failures = 0
+    while True:
+        try:
+            hist = json.load(urllib.request.urlopen(f"{HOST}/history/{pid}"))
+            failures = 0
+        except OSError:
+            # Windows runs out of ephemeral ports when polled too fast, so a few failures are
+            # waited out; 60 in a row (5 minutes) means ComfyUI itself is gone, so fail loudly
+            # instead of polling a dead server forever (it hung 1.5 h on 2026-10-17).
+            failures += 1
+            if failures >= 60:
+                raise RuntimeError(f"ComfyUI at {HOST} stopped answering while prompt {pid} was running")
+            time.sleep(5)
+            continue
+        if pid in hist:
+            h = hist[pid]
+            if h.get("status", {}).get("status_str") == "error":
+                raise RuntimeError(json.dumps(h["status"])[:2000])
+            files = []
+            for out in h["outputs"].values():
+                for im in out.get("images", []):
+                    files.append(COMFY_OUT / im.get("subfolder", "") / im["filename"])
+            return files
+        time.sleep(2.0)
+
+
+def loaders(edit: bool) -> dict:
+    g = {
+        "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "type": "qwen_image"}},
+        "vae": {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
+        "bgm": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}},
+    }
+    if edit:
+        g["unet"] = {"class_type": "UNETLoader", "inputs": {
+            "unet_name": "qwen_image_edit_2511_fp8_e4m3fn_scaled_lightning_comfyui_4steps_v1.0.safetensors", "weight_dtype": "default"}}
+        g["msa"] = {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["unet", 0], "shift": 3.1}}
+    else:
+        g["unet"] = {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_image_2512_fp8_e4m3fn.safetensors", "weight_dtype": "default"}}
+        g["lora"] = {"class_type": "LoraLoaderModelOnly", "inputs": {
+            "model": ["unet", 0], "lora_name": "Qwen-Image-Lightning-4steps-V2.0-bf16.safetensors", "strength_model": 1.0}}
+        g["msa"] = {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["lora", 0], "shift": 3.1}}
+    return g
+
+
+def tail(g: dict, prefix: str, cutout: bool) -> dict:
+    g["dec"] = {"class_type": "VAEDecode", "inputs": {"samples": ["ks", 0], "vae": ["vae", 0]}}
+    if cutout:
+        g["mask"] = {"class_type": "RemoveBackground", "inputs": {"bg_removal_model": ["bgm", 0], "image": ["dec", 0]}}
+        # JoinImageWithAlpha treats its mask as transparency, so the foreground mask is inverted first.
+        g["inv"] = {"class_type": "InvertMask", "inputs": {"mask": ["mask", 0]}}
+        g["rgba"] = {"class_type": "JoinImageWithAlpha", "inputs": {"image": ["dec", 0], "alpha": ["inv", 0]}}
+        g["save"] = {"class_type": "SaveImage", "inputs": {"images": ["rgba", 0], "filename_prefix": prefix + "_cut"}}
+    g["saveraw"] = {"class_type": "SaveImage", "inputs": {"images": ["dec", 0], "filename_prefix": prefix + "_raw"}}
+    return g
+
+
+def text_to_image(prompt: str, seed: int, w: int, h: int, prefix: str, cutout: bool) -> list[Path]:
+    g = loaders(edit=False)
+    g["pos"] = {"class_type": "CLIPTextEncode", "inputs": {"clip": ["clip", 0], "text": prompt}}
+    g["neg"] = {"class_type": "CLIPTextEncode", "inputs": {"clip": ["clip", 0], "text": NEG}}
+    g["lat"] = {"class_type": "EmptySD3LatentImage", "inputs": {"width": w, "height": h, "batch_size": 1}}
+    g["ks"] = {"class_type": "KSampler", "inputs": {"model": ["msa", 0], "positive": ["pos", 0], "negative": ["neg", 0],
+               "latent_image": ["lat", 0], "seed": seed, "steps": 4, "cfg": 1.0, "sampler_name": "euler",
+               "scheduler": "simple", "denoise": 1.0}}
+    return post(tail(g, prefix, cutout))
+
+
+def padded(ref: Path, margin: float = 0.12) -> "Image.Image":
+    """The reference shrunk onto a white square with a margin, so an edit that drifts slightly larger
+    still keeps the whole character (feet, ears, tail) inside the picture; pack.py re-registers scale."""
+    from PIL import Image
+    im = Image.open(ref).convert("RGB")
+    side = im.width
+    inner = int(side * (1 - 2 * margin))
+    out = Image.new("RGB", (side, side), "white")
+    out.paste(im.resize((inner, inner), Image.LANCZOS), ((side - inner) // 2, side - inner - int(side * margin * 0.5)))
+    return out
+
+
+def edit_image(ref: Path, prompt: str, seed: int, prefix: str, cutout: bool) -> list[Path]:
+    name = f"ref_{ref.parent.name}_{ref.name}"
+    padded(ref).save(COMFY_IN / name)
+    g = loaders(edit=True)
+    g["img"] = {"class_type": "LoadImage", "inputs": {"image": name}}
+    g["pos"] = {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["clip", 0], "prompt": prompt, "vae": ["vae", 0], "image1": ["small", 0]}}
+    g["neg"] = {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["clip", 0], "prompt": "", "vae": ["vae", 0], "image1": ["small", 0]}}
+    # Frames are drawn at 768 px (the app shows them at 400 px), about twice as fast as 1024 px.
+    g["small"] = {"class_type": "ImageScale", "inputs": {"image": ["img", 0], "upscale_method": "lanczos", "width": SIDE, "height": SIDE, "crop": "disabled"}}
+    g["lat"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["small", 0], "vae": ["vae", 0]}}
+    g["ks"] = {"class_type": "KSampler", "inputs": {"model": ["msa", 0], "positive": ["pos", 0], "negative": ["neg", 0],
+               "latent_image": ["lat", 0], "seed": seed, "steps": 4, "cfg": 1.0, "sampler_name": "euler",
+               "scheduler": "simple", "denoise": 1.0}}
+    return post(tail(g, prefix, cutout))
+
+
+def black(path: Path) -> bool:
+    """True when the sampler returned an all-black picture: 41 frames did on 2026-10-17 while ComfyUI was
+    failing, and BiRefNet then cuts them to an empty, fully transparent sprite."""
+    from PIL import Image
+    return max(Image.open(path).convert("L").getextrema()) < 8
+
+
+def keep(files: list[Path], dest_dir: Path, stem: str) -> None:
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        kind = "cut" if "_cut_" in f.name else "raw"
+        shutil.copy2(f, dest_dir / f"{stem}.{kind}.png")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["base", "frames", "background", "overlay"])
+    ap.add_argument("id", nargs="?")
+    ap.add_argument("--seeds", type=int, default=4)
+    ap.add_argument("--base", type=int, default=0)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--seed-offset", type=int, default=0, help="re-roll frames that came out off-model")
+    a = ap.parse_args()
+
+    if a.what == "base":
+        for s in range(a.seeds):
+            t = time.time()
+            keep(text_to_image(cast.base_prompt(a.id), 1000 + s, 1024, 1024, f"jg/{a.id}_base{s}", True), RAW / a.id, f"base{s}")
+            print(f"{a.id} base {s}: {time.time() - t:.0f}s", flush=True)
+    elif a.what == "frames":
+        ref = RAW / a.id / f"base{a.base}.raw.png"
+        seqs = cast.sequences(a.id)
+        only = [x for x in a.only.split(",") if x]
+        for name, phrases in seqs.items():
+            if only and name not in only:
+                continue
+            for i, phrase in enumerate(phrases, 1):
+                stem = f"{a.id}_{name}_{i:02d}"
+                if (RAW / a.id / f"{stem}.cut.png").exists():
+                    continue
+                t = time.time()
+                for retry in range(3):
+                    keep(edit_image(ref, cast.frame_prompt(a.id, phrase), 7 + i + a.seed_offset + 1000 * retry,
+                                    f"jg/{stem}", True), RAW / a.id, stem)
+                    if not black(RAW / a.id / f"{stem}.raw.png"):
+                        break
+                    print(f"{stem}: black frame, redrawing on a new seed", flush=True)
+                else:
+                    for kind in ("raw", "cut"):
+                        (RAW / a.id / f"{stem}.{kind}.png").unlink(missing_ok=True)
+                    raise RuntimeError(f"{stem} came out black 3 times; the GPU or model is unhealthy")
+                print(f"{stem}: {time.time() - t:.0f}s", flush=True)
+    elif a.what == "background":
+        # `id` is the scene (journey, grove, pond, cliffs, river). Without --base: candidates.
+        # With --base N: the spec's 4 sunbeam phases drawn on candidate N.
+        scene = a.id
+        dest = RAW / "background" / scene
+        if not a.base:
+            for s in range(a.seeds):
+                t = time.time()
+                keep(text_to_image(cast.BACKGROUND + cast.SCENES[scene], 2000 + s, 1664, 928, f"jg/bg_{scene}{s}", False), dest, f"bg{s}")
+                print(f"{scene} background {s}: {time.time() - t:.0f}s", flush=True)
+        else:
+            ref = dest / f"bg{a.base - 1}.raw.png"
+            for i, phrase in enumerate(cast.SUNBEAMS, 1):
+                keep(edit_image(ref, f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
+                                f"jg/sun_{scene}{i}", False), dest, f"sunbeams_{i:02d}")
+                print(f"{scene} sunbeams {i}", flush=True)
+    elif a.what == "overlay":
+        desc, phrases = cast.OVERLAYS[a.id]
+        if not a.base:
+            for s in range(a.seeds):
+                keep(text_to_image(f"{desc}, {phrases[0]}", 3000 + s, 1024, 1024, f"jg/{a.id}_base{s}", True), RAW / a.id, f"base{s}")
+        else:
+            ref = RAW / a.id / f"base{a.base - 1}.raw.png"
+            noun = a.id.rstrip("s")
+            for i, phrase in enumerate(phrases, 1):
+                keep(edit_image(ref, f"Same {noun}{'s' if a.id == 'leaves' else ''}, exactly the same design and colors, {phrase}, "
+                                "same size and place, plain pure white background", 11 + i, f"jg/{a.id}_{i:02d}", True),
+                     RAW / a.id, f"{a.id}_{i:02d}")
+
+
+if __name__ == "__main__":
+    main()
