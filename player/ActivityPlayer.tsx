@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CELEBRATE_MS_CALM } from "../core/constants";
 import type { Activity } from "../core/types";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
@@ -102,6 +103,8 @@ export interface ActivityPlayerProps {
    * for the guide's celebration length before `advancing`), so the feedback is seen
    * before the next activity swaps in: the fix for the "flashcard feel" bug.
    */
+  /** Fired as the celebration opens, so the answer is recorded even if the child leaves mid-beat. */
+  onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
 }
 
@@ -233,6 +236,7 @@ export function ActivityPlayer({
   skillMastery,
   firstOfSession = false,
   masteredBy,
+  onAnswered,
   onComplete,
 }: ActivityPlayerProps) {
   const [speaking, setSpeaking] = useState(false);
@@ -264,19 +268,34 @@ export function ActivityPlayer({
     },
     [activity, audioEnabled],
   );
-  const beatMs = useCallback((firstTry: boolean) => STATE_DURATION_MS[celebrationFor(firstTry)], [celebrationFor]);
-  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onComplete });
+  // The beat lasts the guide's celebration; with motion off there is no animation to wait for, so
+  // it is the short calm beat.
+  const beatMs = useCallback(
+    (firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(firstTry)] : CELEBRATE_MS_CALM),
+    [celebrationFor, motion],
+  );
+  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete });
   const Renderer = getRenderer(activity.type);
   const { phase } = machine;
 
   // ---- the character director: lifecycle -> the spec's animation states ----
   const director = useCharacterDirector();
   const { signal } = director;
+  // The guide waves hello once per session, not again on every item.
   const firstRef = useRef(firstOfSession);
   useEffect(() => {
-    signal({ type: "open" });
-    if (firstRef.current) signal({ type: "firstItem" });
+    if (firstRef.current) {
+      signal({ type: "open" });
+      signal({ type: "firstItem" });
+    }
   }, [signal]);
+
+  // A new item: keyboard focus moves to its question, so a screen reader reads it and the next
+  // Tab starts on this item's board instead of the top of the page.
+  const askRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (!firstRef.current) askRef.current?.focus({ preventScroll: true });
+  }, []);
 
   const missesSignalled = useRef(0);
   useEffect(() => {
@@ -416,6 +435,8 @@ export function ActivityPlayer({
                 <PropIcon skin={concreteProp} size={44} />
               </span>
               <p
+                ref={askRef}
+                tabIndex={-1}
                 data-testid="story-ask"
                 data-speaking={speaking ? "true" : undefined}
                 className="m-0 text-xl font-black leading-snug sm:text-2xl"

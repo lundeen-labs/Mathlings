@@ -5,6 +5,8 @@ import { registerRenderer, clearRenderers } from "./registry";
 import type { RendererProps } from "./kernel";
 import type { Activity } from "../core/types";
 import { STATE_DURATION_MS } from "../game/characters";
+import { CELEBRATE_MS_CALM } from "../core/constants";
+import { CONTINUE_ARM_MS } from "./feedback/FeedbackBeat";
 import { ClockContext, createManualClock } from "../game/characters/clock";
 import TenFrame from "../manipulatives/TenFrame";
 import NumberLine from "../manipulatives/NumberLine";
@@ -48,11 +50,11 @@ function StubRenderer({ onAnswer, demonstrating, bigCelebration }: RendererProps
   );
 }
 
-function renderPlayer(onComplete = vi.fn()) {
+function renderPlayer(onComplete = vi.fn(), reducedMotion = true) {
   render(
     <ActivityPlayer
       activity={item}
-      reducedMotion
+      reducedMotion={reducedMotion}
       audioEnabled={false}
       calmMode={false}
       onComplete={onComplete}
@@ -66,6 +68,8 @@ describe("ActivityPlayer", () => {
     vi.useFakeTimers();
     clearRenderers();
     registerRenderer("ten_frame_build", StubRenderer);
+    // Earlier keyboard tests leave the last input as the keyboard, which holds the beat open.
+    fireEvent.pointerDown(document.body);
     vi.mocked(speakPrompt).mockClear();
     vi.mocked(speakText).mockClear();
     vi.mocked(narrationDurationMs).mockReset().mockReturnValue(null);
@@ -77,7 +81,7 @@ describe("ActivityPlayer", () => {
   });
 
   it("holds the celebration beat — onComplete fires only AFTER the beat timer, exactly once (the flashcard-feel fix)", () => {
-    const onComplete = renderPlayer();
+    const onComplete = renderPlayer(vi.fn(), false);
     fireEvent.click(screen.getByText("right"));
 
     // The beat is visible and onComplete has NOT fired yet (the whole bug fix).
@@ -93,11 +97,48 @@ describe("ActivityPlayer", () => {
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
   });
 
+  it("with motion off the beat is the short calm beat", () => {
+    const onComplete = renderPlayer();
+    fireEvent.click(screen.getByText("right"));
+    act(() => { vi.advanceTimersByTime(CELEBRATE_MS_CALM - 1); });
+    expect(onComplete).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("records the answer as the celebration opens, before the beat ends", () => {
+    const onAnswered = vi.fn();
+    render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onAnswered={onAnswered} onComplete={vi.fn()} />);
+    fireEvent.click(screen.getByText("right"));
+    expect(onAnswered).toHaveBeenCalledTimes(1);
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+  });
+
+  it("a double tap on Done does not skip the celebration: Keep going arms after a moment", () => {
+    const onComplete = renderPlayer(vi.fn(), false);
+    fireEvent.click(screen.getByText("right"));
+    fireEvent.click(screen.getByTestId("beat-continue"));
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByTestId("beat-continue")).toBeInTheDocument();
+  });
+
+  it("on the keyboard the beat waits for Keep going instead of timing out", () => {
+    const onComplete = renderPlayer(vi.fn(), false);
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    fireEvent.click(screen.getByText("right"));
+    act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT * 4); });
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("beat-continue"));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(document.body);
+  });
+
   it("tap-to-continue advances immediately and onComplete fires exactly once", () => {
     const onComplete = renderPlayer();
     fireEvent.click(screen.getByText("right"));
 
     expect(onComplete).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(CONTINUE_ARM_MS); });
     fireEvent.click(screen.getByTestId("beat-continue"));
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
@@ -441,6 +482,8 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     vi.useFakeTimers();
     clearRenderers();
     registerRenderer("ten_frame_build", StubRenderer);
+    // Earlier keyboard tests leave the last input as the keyboard, which holds the beat open.
+    fireEvent.pointerDown(document.body);
   });
 
   afterEach(() => {
@@ -448,13 +491,13 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     vi.useRealTimers();
   });
 
-  function play(opts: { firstOfSession?: boolean; masteredBy?: (firstTry: boolean) => boolean; onComplete?: () => void } = {}) {
+  function play(opts: { firstOfSession?: boolean; masteredBy?: (firstTry: boolean) => boolean; onComplete?: () => void; reducedMotion?: boolean } = {}) {
     const clock = createManualClock(0);
     render(
       <ClockContext.Provider value={clock}>
         <ActivityPlayer
           activity={item}
-          reducedMotion
+          reducedMotion={opts.reducedMotion ?? true}
           audioEnabled={false}
           calmMode={false}
           firstOfSession={opts.firstOfSession}
@@ -470,7 +513,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
   const guideState = () => section().getAttribute("data-guide-state");
 
   it("the region's guide hosts: Beaker the Monkey welcomes the child to Banana Grove", () => {
-    play();
+    play({ firstOfSession: true });
     expect(section()).toHaveAttribute("data-guide", "beaker");
     expect(section()).toHaveAttribute("data-region", "number_meadow");
     expect(screen.getByTestId("guide")).toHaveAttribute("data-animal", "beaker");
@@ -490,9 +533,8 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "false");
   });
 
-  it("a later item opens with the welcome only", () => {
-    const clock = play({ firstOfSession: false });
-    act(() => clock.advance(STATE_DURATION_MS.welcome));
+  it("a later item opens without the welcome wave (the guide waves once per session)", () => {
+    play({ firstOfSession: false });
     expect(guideState()).toBe("idle");
   });
 
@@ -519,7 +561,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
 
   it("after a miss the win is celebrate1 and lasts 1.5 s", () => {
     const onComplete = vi.fn();
-    play({ onComplete });
+    play({ onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("wrong"));
     fireEvent.click(screen.getByText("right"));
     expect(guideState()).toBe("celebrate1");
@@ -532,7 +574,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
   it("a win that masters the skill: the big celebration, confetti on the board, Journey flies in, 3.5 s beat", () => {
     const onComplete = vi.fn();
     const masteredBy = vi.fn(() => true);
-    play({ masteredBy, onComplete });
+    play({ masteredBy, onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("right"));
     expect(masteredBy).toHaveBeenCalledWith(true);
     expect(guideState()).toBe("celebrate3");

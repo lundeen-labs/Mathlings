@@ -3,6 +3,7 @@ import { CELEBRATE_MS, CELEBRATE_MS_CALM } from "../core/constants";
 import type { Activity } from "../core/types";
 import { playRetryChime, playSuccessChime } from "../audio/narration";
 import { gradeAnswer, type Answer, type Grade } from "./kernel";
+import { lastInputWasKeyboard } from "./lastInput";
 import { initialPhase, reduceActivity, type ActivityPhase } from "./lifecycle";
 
 /**
@@ -49,9 +50,11 @@ export function useActivityMachine(args: {
    * or calm mode).
    */
   beatMs?: (firstTry: boolean) => number;
+  /** Called once as the celebration opens, so the answer is saved even if the child leaves mid-beat. */
+  onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
 }): ActivityMachine {
-  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, onComplete } = args;
+  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, onAnswered, onComplete } = args;
 
   const [phase, dispatch] = useReducer(reduceActivity, undefined, initialPhase);
 
@@ -59,6 +62,8 @@ export function useActivityMachine(args: {
   // a fresh closure each render — onComplete must fire exactly once per advance.
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onAnsweredRef = useRef(onAnswered);
+  onAnsweredRef.current = onAnswered;
   const beatHoldRef = useRef(beatHoldMs);
   beatHoldRef.current = beatHoldMs;
   const beatLengthRef = useRef(beatLength);
@@ -78,6 +83,9 @@ export function useActivityMachine(args: {
   // away from `celebrating` and tears this timer down).
   useEffect(() => {
     if (phase.name !== "celebrating") return;
+    onAnsweredRef.current?.(phase.grade, phase.firstTry);
+    // On the keyboard the beat waits for "Keep going" (no time limit on reading the praise).
+    if (lastInputWasKeyboard()) return;
     const baseMs =
       beatLengthRef.current?.(phase.firstTry) ?? (reducedMotion || calmMode ? CELEBRATE_MS_CALM : CELEBRATE_MS);
     const beatMs = Math.max(baseMs, beatHoldRef.current?.(phase.firstTry) ?? 0);

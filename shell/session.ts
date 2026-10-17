@@ -1,8 +1,10 @@
 import type { IDBPDatabase } from "idb";
 import type { Activity, SkillId } from "../core/types";
 import { CONTENT } from "../content/index";
-import { initBkt, updateBkt } from "../mastery/bkt";
-import { selectNextItem, predictSuccess, type MasteryState } from "../mastery/select";
+import { BKT_DEFAULTS } from "../core/constants";
+import { type BktParams, initBkt, isMastered, updateBkt } from "../mastery/bkt";
+import { gatedPKnown, rangeShown, recordSolved, rungCost, skillLadders, solvedFromAttempts } from "../mastery/evidence";
+import { selectNextItem, predictSuccess, masteredSet, type MasteryState } from "../mastery/select";
 import { retrievability, isDueForReview } from "../mastery/retention";
 import { initFact, reviewFact, factRetrievability, type FactState } from "../mastery/facts";
 import { fromAttempts, updateElo, expectedSuccess, type EloModel } from "../mastery/calibration";
@@ -23,6 +25,18 @@ import { REGIONS, newlyEarned, type Mathling } from "../rewards/index";
  *  review effective) instead of front-loading or starving either. */
 const REVIEW_CADENCE = 4;
 
+/** Items not served again until this many others have come between. */
+const RECENT_WINDOW = 3;
+
+/**
+ * BKT's guess rate per kind of item: a three-way compare is a 1-in-3 guess, while a number pad or
+ * a board the child builds has a large answer space, so a lucky right answer is rare.
+ */
+export function bktParamsFor(type: Activity["type"]): BktParams {
+  if (type === "compare_quantity") return { ...BKT_DEFAULTS, pGuess: 1 / 3 };
+  return { ...BKT_DEFAULTS, pGuess: 0.1 };
+}
+
 export interface Session {
   /** The activity the learner should see now, or null if nothing is playable. */
   current(): Activity | null;
@@ -34,6 +48,8 @@ export interface Session {
   submit(grade: { correct: boolean }): Promise<Mathling[]>;
   /** Live read of per-skill mastery (for shell UI / debugging). */
   mastery(): Readonly<MasteryState>;
+  /** Whether answering the current activity right on the first try would master one of its skills. */
+  wouldMaster(correct: boolean): boolean;
   /** Live read of collected Mathling ids. */
   owned(): ReadonlySet<string>;
   /** Close the IndexedDB connection (call on unmount / before deleteDB in tests). */
@@ -46,9 +62,9 @@ export interface Session {
  *   - NEW learning: a DAG-fringe item at the [0.75,0.85] success band (selectNextItem).
  *   - REVIEW: a once-mastered skill whose retention has decayed below the review
  *     bar, or a fact whose spaced-repetition slot is due.
- * The loop only returns `null` when there is genuinely nothing left to learn AND
- * nothing due to review — so a learner who has "finished" a region keeps getting
- * spaced review instead of dead-ending. An optional `regionId` scopes the pool to
+ * When nothing is learnable or due, it serves stretch practice from the region's
+ * mastered skills, so a learner who has "finished" a region keeps playing instead
+ * of dead-ending; it returns `null` only for a region with no playable items. An optional `regionId` scopes the pool to
  * one world-map cluster; an injectable `now` clock makes the time-based review
  * logic deterministic in tests.
  */
@@ -74,7 +90,10 @@ export async function createSession(
   // Online difficulty/ability model, reconstructed from the attempts trace (the
   // trace is the single source of truth; no separate persistence). Updated live
   // on each submit so selection uses observed item difficulty within a session.
-  let elo: EloModel = fromAttempts(await getAllAttempts(database));
+  const attempts = await getAllAttempts(database);
+  let elo: EloModel = fromAttempts(attempts);
+  // Which items of each skill were answered right on the first try (the range behind mastery).
+  const solved = solvedFromAttempts(attempts);
 
   const collectionRows = await database.getAll("collection");
   const owned = new Set<string>(collectionRows.map((c) => c.id));
@@ -89,14 +108,30 @@ export async function createSession(
       ? CONTENT.filter((c) => c.skills.some((s) => regionSkills.has(s)))
       : CONTENT;
 
-  let lastId: string | null = null;
+  const ladders = skillLadders(CONTENT);
+  const recent: string[] = [];
   let sinceReview = 0;
+
+  /** BKT's update for one skill, held under the threshold until its range is shown. */
+  function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
+    const before = mastery[skill] ?? initBkt();
+    const after = updateBkt(before, correct, bktParamsFor(item.type));
+    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders)) };
+  }
+
+  /** The solved sets as they would be after `item` is answered (right or not). */
+  function solvedAfter(item: Activity, correct: boolean): typeof solved {
+    if (!correct) return solved;
+    const copy: typeof solved = new Map([...solved].map(([k, v]) => [k, new Set(v)]));
+    recordSolved(copy, item.id, item.skills);
+    return copy;
+  }
 
   /** Staleness of a candidate as a review item (lower = more urgent), or null if
    *  it is not review-eligible right now. Facts are due by their DSR schedule;
    *  non-fact items are due when a mastered skill they exercise has decayed. */
   function reviewScore(c: Activity, nowMs: number): number | null {
-    if (c.id === lastId) return null;
+    if (recent.includes(c.id)) return null;
     if (c.type === "fact_recall") {
       const fs = factStates.get(c.id);
       if (fs && fs.reps > 0 && fs.dueAt <= nowMs) return factRetrievability(fs, nowMs);
@@ -130,15 +165,26 @@ export async function createSession(
     return best;
   }
 
+  /**
+   * Practice past mastery, so a finished region never dead-ends: the items of its mastered skills
+   * not yet answered right, easiest first, then the rest in turn. It never gates or unlocks anything.
+   */
+  function pickStretch(): Activity | null {
+    const mastered = masteredSet(mastery);
+    const open = basePool.filter((c) => !recent.includes(c.id) && c.skills.every((s) => mastered.has(s)));
+    return open.find((c) => !c.skills.every((s) => solved.get(s)?.has(c.id))) ?? open[0] ?? null;
+  }
+
   function pick(): Activity | null {
     const nowMs = now();
-    const pool = lastId ? basePool.filter((c) => c.id !== lastId) : basePool;
+    const pool = basePool.filter((c) => !recent.includes(c.id));
     const newItem = selectNextItem(
       pool,
       mastery,
       undefined,
       (a) => expectedSuccess(elo, a.id),
       bypassLocks,
+      (a) => rungCost(a, solved, ladders),
     );
     const reviewItem = pickReview(nowMs);
 
@@ -152,7 +198,8 @@ export async function createSession(
       sinceReview += 1;
       return newItem;
     }
-    return reviewItem; // null only when nothing is learnable AND nothing is due
+    // Nothing learnable or due: keep practising the region's mastered skills.
+    return reviewItem ?? pickStretch();
   }
 
   let current = pick();
@@ -162,6 +209,12 @@ export async function createSession(
     mastery: () => mastery,
     owned: () => owned,
     close: () => database.close(),
+    wouldMaster(correct) {
+      if (!current || !correct) return false;
+      const item = current;
+      const after = solvedAfter(item, true);
+      return item.skills.some((s) => !isMastered(mastery[s] ?? initBkt()) && isMastered(nextState(s, item, true, after)));
+    },
     async submit(grade) {
       if (!current) return [];
       const answered = current;
@@ -172,8 +225,9 @@ export async function createSession(
       const preds = answered.skills.map((s) => predictSuccess(mastery[s] ?? initBkt()));
       const predicted = preds.reduce((a, b) => a + b, 0) / preds.length;
 
+      const solvedNow = solvedAfter(answered, grade.correct);
       for (const skill of answered.skills) {
-        const next = updateBkt(mastery[skill] ?? initBkt(), grade.correct);
+        const next = nextState(skill, answered, grade.correct, solvedNow);
         mastery[skill] = next;
         lastSeen[skill] = nowMs;
         await putMastery(database, skill, next, nowMs);
@@ -199,7 +253,9 @@ export async function createSession(
       // Advance the online Elo model with this outcome (Birdbrain-style).
       elo = updateElo(elo, answered.id, grade.correct);
 
-      lastId = answered.id;
+      if (grade.correct) recordSolved(solved, answered.id, answered.skills);
+      recent.push(answered.id);
+      if (recent.length > RECENT_WINDOW) recent.shift();
 
       // Award any Mathlings whose skill just crossed the mastery threshold.
       const fresh = newlyEarned(mastery, owned);

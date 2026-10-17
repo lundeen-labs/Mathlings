@@ -13,7 +13,6 @@ import Counters from "../manipulatives/Counters";
 import MakeTen from "../manipulatives/MakeTen";
 import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Session } from "./session";
-import { wouldMaster } from "./masteryPreview";
 import { openMathlingsDB, getCollection, type MathlingsDB } from "../persistence/db";
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
@@ -166,26 +165,46 @@ export default function App() {
     setView("activity");
   }, [settings.bypassLocks]);
 
+  // The answer is recorded as the celebration opens (so leaving mid-beat keeps it), and the next
+  // item is shown when the beat ends. Whether it masters a skill is read before it is recorded.
+  const pendingRef = useRef<{ id: string; mastered: boolean; earned: Promise<Mathling[]> } | null>(null);
+
   const goHome = useCallback(() => {
     const s = sessionRef.current;
     if (s) {
-      setMastery({ ...s.mastery() });
-      setOwned(new Set(s.owned()));
+      const refresh = () => {
+        setMastery({ ...s.mastery() });
+        setOwned(new Set(s.owned()));
+      };
+      refresh();
+      // An answer recorded during the beat the child just left: show its effect once it is saved.
+      pendingRef.current?.earned.then(refresh, refresh);
     }
+    pendingRef.current = null;
     sessionRef.current = null;
     setActivity(null);
     setCelebration([]);
     setView("home");
   }, []);
 
-  const handleComplete = useCallback(async (_grade: Grade, firstTry: boolean) => {
+  const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
+    const s = sessionRef.current;
+    const item = s?.current();
+    if (!s || !item || pendingRef.current?.id === item.id) return;
+    // The child always lands on the correct answer (retry-until-right, spec §8),
+    // so the mastery signal is whether they got it on the first try. A miss-then-
+    // correct is a slip → BKT sees correct:false and the skill stays in rotation.
+    const mastered = s.wouldMaster(firstTry);
+    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry }) };
+  }, []);
+
+  const handleComplete = useCallback(async (grade: Grade, firstTry: boolean) => {
     const s = sessionRef.current;
     if (!s) return;
     try {
-      // The child always lands on the correct answer (retry-until-right, spec §8),
-      // so the mastery signal is whether they got it on the first try. A miss-then-
-      // correct is a slip → BKT sees correct:false and the skill stays in rotation.
-      const earned = await s.submit({ correct: firstTry });
+      if (!pendingRef.current) handleAnswered(grade, firstTry);
+      const earned = (await pendingRef.current?.earned) ?? [];
+      pendingRef.current = null;
       setServed((n) => n + 1);
       setCelebration(earned); // empty array clears any prior banner
       setMastery({ ...s.mastery() });
@@ -396,7 +415,12 @@ export default function App() {
           calmMode={calm}
           skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
           firstOfSession={served === 0}
-          masteredBy={(firstTry) => wouldMaster(activity, sessionRef.current?.mastery() ?? mastery, firstTry)}
+          masteredBy={(firstTry) => {
+            const pending = pendingRef.current;
+            if (pending?.id === activity.id) return firstTry && pending.mastered;
+            return sessionRef.current?.wouldMaster(firstTry) ?? false;
+          }}
+          onAnswered={handleAnswered}
           onComplete={handleComplete}
         />
       </Screen>

@@ -1,4 +1,10 @@
 import { useEffect, useRef } from "react";
+
+/**
+ * "Keep going" sits where Done was, so the second tap of a double-tap (or a held Enter's repeat)
+ * would land on it and skip the celebration. It ignores activation this soon after appearing.
+ */
+export const CONTINUE_ARM_MS = 600;
 import type { Grade } from "../kernel";
 
 export interface FeedbackBeatProps {
@@ -28,9 +34,13 @@ export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onCont
   const quiet = reducedMotion || calmMode;
   // The board goes inert under the card, so move focus here (never lose it to <body>).
   const continueRef = useRef<HTMLButtonElement>(null);
+  const shownAt = useRef(performance.now());
   useEffect(() => {
     continueRef.current?.focus({ preventScroll: true });
   }, []);
+  const proceed = () => {
+    if (performance.now() - shownAt.current >= CONTINUE_ARM_MS) onContinue();
+  };
   const message = firstTry ? "Yes! You did it." : "You worked it out!";
 
   return (
@@ -63,7 +73,7 @@ export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onCont
         ref={continueRef}
         data-testid="beat-continue"
         aria-label="Keep going"
-        onClick={onContinue}
+        onClick={proceed}
         className="flex min-h-14 min-w-40 cursor-pointer items-center justify-center rounded-2xl border-[3px] border-jg-ink bg-jg-aqua px-8 text-xl font-black text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]"
       >
         Keep going
