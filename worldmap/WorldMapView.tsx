@@ -258,7 +258,7 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, st
       aria-label={
         open
           ? `${region.name}, ${mastered} of ${total} mastered`
-          : `${region.name}, locked${waitingOn ? `: finish ${waitingOn} first` : ""}`
+          : `${region.name}, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`
       }
       aria-disabled={open ? undefined : true}
       data-locked={open ? undefined : "true"}
@@ -394,7 +394,7 @@ export default function WorldMapView({
                   setLockedNotice(null);
                   onStartRegion(region.id);
                 } else {
-                  setLockedNotice(`${region.name} opens when you finish ${waitingOn ?? "the grove"}. Keep going!`);
+                  setLockedNotice(`${region.name} opens after a little more practice in ${waitingOn ?? "the grove"}. Keep going!`);
                 }
               }}
             />

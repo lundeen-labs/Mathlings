@@ -470,10 +470,21 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
 
   it("the narrowed hint's highlight reaches the stage: the cells to fill get the hint ring", () => {
     play(item);
+    // One berry placed (a real attempt), then three wrong Dones climb to the narrowed rung.
+    const berry = screen.getAllByTestId("entity-node")[0];
+    fireEvent.keyDown(berry, { key: "Enter" });
+    fireEvent.keyDown(berry, { key: "Enter" });
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getByTestId("tenframe-done"));
     expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "narrowed");
     const rings = screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"));
     expect(rings).toEqual(["cell-0", "cell-1", "cell-2", "cell-3", "cell-4", "cell-5", "cell-6"]);
+  });
+
+  it("Done on an untouched board opens a nudge instead of grading a miss", () => {
+    play(item);
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByTestId("tenframe-done"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+    expect(screen.queryByText(/So close/)).not.toBeInTheDocument();
   });
 });
 

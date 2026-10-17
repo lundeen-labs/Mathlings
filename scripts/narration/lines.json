@@ -8,22 +8,8 @@
       ]
     },
     {
-      "id": "n1a02a80a09f48a",
-      "text": "1 more makes ten. Fill the empty space.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n141d6b35d08017",
       "text": "2 are already there. How many more fill it to ten?",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1971c62f35d1e3",
-      "text": "2 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
@@ -36,22 +22,8 @@
       ]
     },
     {
-      "id": "n0596412d589df3",
-      "text": "3 more make ten. Fill the empty spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n05f49d8c95f7d1",
       "text": "4 are already there. How many more fill it to ten?",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n18057c7afef5e1",
-      "text": "4 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
@@ -64,22 +36,8 @@
       ]
     },
     {
-      "id": "n07656c0594e19b",
-      "text": "5 more make ten. Fill the empty spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0807628d218025",
       "text": "6 are already there. How many more fill it to ten?",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n03242c8ad18687",
-      "text": "6 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
@@ -92,13 +50,6 @@
       ]
     },
     {
-      "id": "n0c76d7c2ecdff0",
-      "text": "7 more make ten. Fill the empty spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0cc99c006f255d",
       "text": "8 are already there. How many more fill it to ten?",
       "kinds": [
@@ -106,22 +57,8 @@
       ]
     },
     {
-      "id": "n194dff53d73f9b",
-      "text": "8 more make ten. Fill the empty spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n00bcfc0ac84673",
       "text": "9 are already there. How many more fill it to ten?",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11d08dd3894c96",
-      "text": "9 more make ten. Fill the empty spaces.",
       "kinds": [
         "hint"
       ]
@@ -824,6 +761,244 @@
       "text": "Count the long sticks again — each one is a group of ten.",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n1c3bc0d654122c",
+      "text": "Count the side that shows 1 + 1. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16679e64fab4ab",
+      "text": "Count the side that shows 1 + 2. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n171edd55b6b685",
+      "text": "Count the side that shows 1 + 3. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0177d43c13da18",
+      "text": "Count the side that shows 1 + 4. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05ff1cfb360ce4",
+      "text": "Count the side that shows 1 + 5. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16a091b3a91767",
+      "text": "Count the side that shows 10. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n026c22c812a881",
+      "text": "Count the side that shows 2 + 1. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n110fc00b9f32ac",
+      "text": "Count the side that shows 2 + 2. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n109f199608ed89",
+      "text": "Count the side that shows 2 + 3. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n002c41c95b0850",
+      "text": "Count the side that shows 2 + 4. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cedd5cd5c7ced",
+      "text": "Count the side that shows 2 + 5. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04abcd8bf9545a",
+      "text": "Count the side that shows 2. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1eeb371df49ce3",
+      "text": "Count the side that shows 3 + 1. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1efaebcabfae56",
+      "text": "Count the side that shows 3 + 2. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14dbf4fcb26048",
+      "text": "Count the side that shows 3 + 3. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10324fc681675d",
+      "text": "Count the side that shows 3 + 4. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08d5e0f6928bad",
+      "text": "Count the side that shows 3 + 5. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n168bfa16049f6e",
+      "text": "Count the side that shows 3. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cabea9bf1afdb",
+      "text": "Count the side that shows 4 + 1. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05c5c453b63448",
+      "text": "Count the side that shows 4 + 2. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14bf9a041e417c",
+      "text": "Count the side that shows 4 + 3. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a3276f7aa1e28",
+      "text": "Count the side that shows 4 + 4. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18faa878cc4c30",
+      "text": "Count the side that shows 4 + 5. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07ed6db310aa3f",
+      "text": "Count the side that shows 4. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ffbe74a77121c",
+      "text": "Count the side that shows 5 + 1. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07c9e4f826c44c",
+      "text": "Count the side that shows 5 + 2. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n009f6897f9bfe9",
+      "text": "Count the side that shows 5 + 3. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03a111e5fb9460",
+      "text": "Count the side that shows 5 + 4. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ab0cd510492a3",
+      "text": "Count the side that shows 5 + 5. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18d718d4cb714f",
+      "text": "Count the side that shows 5. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f6f974861b105",
+      "text": "Count the side that shows 6. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f04361db7f0f2",
+      "text": "Count the side that shows 7. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e5ac8447b7e96",
+      "text": "Count the side that shows 8. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0547febcf64dfd",
+      "text": "Count the side that shows 9. Then build the glowing empty side until it is the same.",
+      "kinds": [
+        "hint"
       ]
     },
     {
@@ -4110,8 +4285,638 @@
       ]
     },
     {
+      "id": "n1956882948c04c",
+      "text": "Look at 11. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e8f6e51b76cbe",
+      "text": "Look at 12. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18cc4c048aac49",
+      "text": "Look at 13. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n105851474794a0",
+      "text": "Look at 14. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00bf4a44da6e0c",
+      "text": "Look at 15. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n121945f53a693b",
+      "text": "Look at 16. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d9e2a1f6249a8",
+      "text": "Look at 17. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1fa1f7199ba787",
+      "text": "Look at 18. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fdd2a04356735",
+      "text": "Look at 19. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e8379ac84a18a",
+      "text": "Look at 20. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d9f832ea4130f",
+      "text": "Look at 21. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f6b19ce4252d6",
+      "text": "Look at 22. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e8489709a3844",
+      "text": "Look at 23. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0087f566d9577a",
+      "text": "Look at 24. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d1916f6ece6de",
+      "text": "Look at 25. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b84e6b29a9307",
+      "text": "Look at 26. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09a42c90c09f8a",
+      "text": "Look at 27. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n171d063cc43657",
+      "text": "Look at 28. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e152a5184aa5c",
+      "text": "Look at 29. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cd6b745f982cb",
+      "text": "Look at 30. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1617356ccb29a7",
+      "text": "Look at 31. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09241f70bceb84",
+      "text": "Look at 32. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n047759a9a515d7",
+      "text": "Look at 33. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c9ec20017aad8",
+      "text": "Look at 34. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e540d6f4c1738",
+      "text": "Look at 35. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07ca128382e9e4",
+      "text": "Look at 36. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a9e8591fa763f",
+      "text": "Look at 37. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c5b8db2c9f2a0",
+      "text": "Look at 38. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bab218548c341",
+      "text": "Look at 39. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0522a2908cfc3e",
+      "text": "Look at 40. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02fa57d14b237a",
+      "text": "Look at 41. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d21ab860ac43e",
+      "text": "Look at 42. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00dccc12595196",
+      "text": "Look at 43. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1dee6514d9ca1b",
+      "text": "Look at 44. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n050b726d24953d",
+      "text": "Look at 45. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18c830b16dc4a2",
+      "text": "Look at 46. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n075eb655b93580",
+      "text": "Look at 47. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0dbdaeeb0d16de",
+      "text": "Look at 48. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n070d12cffacab0",
+      "text": "Look at 49. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10446d1eff6a87",
+      "text": "Look at 50. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1268d4754b2e63",
+      "text": "Look at 51. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c9a208d048f89",
+      "text": "Look at 52. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ad2b53bf82fd6",
+      "text": "Look at 53. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d05357e0295a2",
+      "text": "Look at 54. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ecacd669aa5e9",
+      "text": "Look at 55. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n149658e48a1e5d",
+      "text": "Look at 56. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14c2a0de6c188d",
+      "text": "Look at 57. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f2947fe57dd1a",
+      "text": "Look at 58. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n007ba349bff6bf",
+      "text": "Look at 59. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0af868b2cc8d26",
+      "text": "Look at 60. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0228f2c4695993",
+      "text": "Look at 61. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05cc8042979142",
+      "text": "Look at 62. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15453147b4c57d",
+      "text": "Look at 63. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f987919d04453",
+      "text": "Look at 64. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c535f3d4e246d",
+      "text": "Look at 65. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13019cfec452e9",
+      "text": "Look at 66. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01caaada24b969",
+      "text": "Look at 67. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1476f44925a843",
+      "text": "Look at 68. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1041d46935f2be",
+      "text": "Look at 69. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n154a27442597f7",
+      "text": "Look at 70. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b5497315ac79e",
+      "text": "Look at 71. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04f73ccfb139fa",
+      "text": "Look at 72. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n014c079f0fe780",
+      "text": "Look at 73. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02f0871876dcc2",
+      "text": "Look at 74. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14c34ed9939414",
+      "text": "Look at 75. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cfee731bddbfd",
+      "text": "Look at 76. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b81ae78fec56f",
+      "text": "Look at 77. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d7182f6476aed",
+      "text": "Look at 78. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ca8d492cd1ea4",
+      "text": "Look at 79. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04b4490b3629f8",
+      "text": "Look at 80. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ccbf206a0a417",
+      "text": "Look at 81. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n047ccfc0fab5d4",
+      "text": "Look at 82. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n153422a2204758",
+      "text": "Look at 83. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1543ba39f342f5",
+      "text": "Look at 84. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1420c69c186a4e",
+      "text": "Look at 85. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11c8ba83e0df6c",
+      "text": "Look at 86. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n077851fb88c983",
+      "text": "Look at 87. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08d81bee1c46ea",
+      "text": "Look at 88. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n023aba13ab8daf",
+      "text": "Look at 89. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02be77f300b956",
+      "text": "Look at 90. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b385c540b0166",
+      "text": "Look at 91. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ed7062879362b",
+      "text": "Look at 92. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e37622f75ae49",
+      "text": "Look at 93. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16c12731c12ff0",
+      "text": "Look at 94. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f59afee50bf76",
+      "text": "Look at 95. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n185cf882a5977c",
+      "text": "Look at 96. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15fea25146d4ac",
+      "text": "Look at 97. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fa151415d9864",
+      "text": "Look at 98. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n168ec69fba64ff",
+      "text": "Look at 99. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n080b8ea8acf77a",
       "text": "Look at both bunches. Which one has more?",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1afde97ec079f5",
+      "text": "Look at the glowing empty spaces. Count them: each one needs one more.",
       "kinds": [
         "hint"
       ]
@@ -4184,244 +4989,6 @@
       "text": "Nice thinking! Both sides are 9. The seesaw is level!",
       "kinds": [
         "praise"
-      ]
-    },
-    {
-      "id": "n0567e7f7daa029",
-      "text": "One side equals 10. The missing side, 10, must also equal 10.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1eff9d80053a1a",
-      "text": "One side equals 10. The missing side, 5 + 5, must also equal 10.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12c03f027e8bfa",
-      "text": "One side equals 2. The missing side, 1 + 1, must also equal 2.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0d4c0ba654a891",
-      "text": "One side equals 2. The missing side, 2, must also equal 2.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d1eb8965f5b10",
-      "text": "One side equals 3. The missing side, 1 + 2, must also equal 3.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n17b3eb00fc9161",
-      "text": "One side equals 3. The missing side, 2 + 1, must also equal 3.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0bc7313a453042",
-      "text": "One side equals 3. The missing side, 3, must also equal 3.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0147cf4a939e5a",
-      "text": "One side equals 4. The missing side, 1 + 3, must also equal 4.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n18427e5f488fa0",
-      "text": "One side equals 4. The missing side, 2 + 2, must also equal 4.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f59cb2a4b7b7b",
-      "text": "One side equals 4. The missing side, 3 + 1, must also equal 4.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12076d099d290d",
-      "text": "One side equals 4. The missing side, 4, must also equal 4.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1fc80fb729a16a",
-      "text": "One side equals 5. The missing side, 1 + 4, must also equal 5.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n075cd690985807",
-      "text": "One side equals 5. The missing side, 2 + 3, must also equal 5.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0fc9aed941ccf5",
-      "text": "One side equals 5. The missing side, 3 + 2, must also equal 5.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12e98c6daf02b9",
-      "text": "One side equals 5. The missing side, 4 + 1, must also equal 5.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n15f90b627040c2",
-      "text": "One side equals 5. The missing side, 5, must also equal 5.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b6c4843d00b6c",
-      "text": "One side equals 6. The missing side, 1 + 5, must also equal 6.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n04426ba22fa630",
-      "text": "One side equals 6. The missing side, 2 + 4, must also equal 6.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14873311d2136d",
-      "text": "One side equals 6. The missing side, 3 + 3, must also equal 6.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1126240732ee13",
-      "text": "One side equals 6. The missing side, 4 + 2, must also equal 6.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1b29882ad59824",
-      "text": "One side equals 6. The missing side, 5 + 1, must also equal 6.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1a7beed470a377",
-      "text": "One side equals 6. The missing side, 6, must also equal 6.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1aab03b348ccdb",
-      "text": "One side equals 7. The missing side, 2 + 5, must also equal 7.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1659a0ce47e632",
-      "text": "One side equals 7. The missing side, 3 + 4, must also equal 7.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11d3d36cc053d4",
-      "text": "One side equals 7. The missing side, 4 + 3, must also equal 7.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1bc3cadf8b14de",
-      "text": "One side equals 7. The missing side, 5 + 2, must also equal 7.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1dd4b582696d8b",
-      "text": "One side equals 7. The missing side, 7, must also equal 7.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11f50b899b7389",
-      "text": "One side equals 8. The missing side, 3 + 5, must also equal 8.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b50e18e67410d",
-      "text": "One side equals 8. The missing side, 4 + 4, must also equal 8.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1720d75da54525",
-      "text": "One side equals 8. The missing side, 5 + 3, must also equal 8.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n023d1ba27165a7",
-      "text": "One side equals 8. The missing side, 8, must also equal 8.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0a9c0ee0caddaf",
-      "text": "One side equals 9. The missing side, 4 + 5, must also equal 9.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1a57a40f9f8073",
-      "text": "One side equals 9. The missing side, 5 + 4, must also equal 9.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n19930ca394de41",
-      "text": "One side equals 9. The missing side, 9, must also equal 9.",
-      "kinds": [
-        "hint"
       ]
     },
     {
@@ -12055,6 +12622,153 @@
       ]
     },
     {
+      "id": "n0af43e3dba85a5",
+      "text": "Watch: adding zero changes nothing, so 0 plus 0 is still 0. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17c333f9e20cda",
+      "text": "Watch: adding zero changes nothing, so 0 plus 1 is still 1. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1752dc24d18779",
+      "text": "Watch: adding zero changes nothing, so 0 plus 10 is still 10. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15c0de57ea1f45",
+      "text": "Watch: adding zero changes nothing, so 0 plus 2 is still 2. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0219b4d61af4df",
+      "text": "Watch: adding zero changes nothing, so 0 plus 3 is still 3. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16be6d7750b275",
+      "text": "Watch: adding zero changes nothing, so 0 plus 4 is still 4. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15ebd22b8f6f3b",
+      "text": "Watch: adding zero changes nothing, so 0 plus 5 is still 5. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e17aad34be183",
+      "text": "Watch: adding zero changes nothing, so 0 plus 6 is still 6. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1752b95388fea9",
+      "text": "Watch: adding zero changes nothing, so 0 plus 7 is still 7. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0afc4c17f6767c",
+      "text": "Watch: adding zero changes nothing, so 0 plus 8 is still 8. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0aed6a822b6fa2",
+      "text": "Watch: adding zero changes nothing, so 0 plus 9 is still 9. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e53d6cf24ad21",
+      "text": "Watch: adding zero changes nothing, so 1 plus 0 is still 1. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bca20e8dd9402",
+      "text": "Watch: adding zero changes nothing, so 10 plus 0 is still 10. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0804ed47e5c783",
+      "text": "Watch: adding zero changes nothing, so 2 plus 0 is still 2. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08418692b4555c",
+      "text": "Watch: adding zero changes nothing, so 3 plus 0 is still 3. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f9623dba333fa",
+      "text": "Watch: adding zero changes nothing, so 4 plus 0 is still 4. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11763fc16d2dfd",
+      "text": "Watch: adding zero changes nothing, so 5 plus 0 is still 5. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c7db2390c0ca0",
+      "text": "Watch: adding zero changes nothing, so 6 plus 0 is still 6. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11eb8122201b90",
+      "text": "Watch: adding zero changes nothing, so 7 plus 0 is still 7. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06bd5c018a91ca",
+      "text": "Watch: adding zero changes nothing, so 8 plus 0 is still 8. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d39ee05ae36c3",
+      "text": "Watch: adding zero changes nothing, so 9 plus 0 is still 9. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n006354968473ed",
       "text": "Watch: bunch A has 1, bunch B has 0. 1 is more than 0, so bunch A has more. Now you try.",
       "kinds": [
@@ -12342,27 +13056,6 @@
       ]
     },
     {
-      "id": "n0dc8a664c763a4",
-      "text": "Watch: start at 0 and count back 0 — that gives 0. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n058559714904f2",
-      "text": "Watch: start at 0 and count on 0 — that gives 0. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1afd234879dda9",
-      "text": "Watch: start at 1 and count back 0 — that gives 1. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1b6dace63ea926",
       "text": "Watch: start at 1 and count back 1 — that gives 0. Now you try.",
       "kinds": [
@@ -12370,22 +13063,8 @@
       ]
     },
     {
-      "id": "n06b96e0679949a",
-      "text": "Watch: start at 1 and count on 0 — that gives 1. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n021ebd75c62293",
       "text": "Watch: start at 1 and count on 1 — that gives 2. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n10019aeabfa47e",
-      "text": "Watch: start at 10 and count back 0 — that gives 10. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -12461,13 +13140,6 @@
       ]
     },
     {
-      "id": "n01ad341c02f58e",
-      "text": "Watch: start at 10 and count on 0 — that gives 10. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0c276ecec2ab58",
       "text": "Watch: start at 10 and count on 1 — that gives 11. Now you try.",
       "kinds": [
@@ -12533,13 +13205,6 @@
     {
       "id": "n013560d6e8d95f",
       "text": "Watch: start at 10 and count on 9 — that gives 19. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1438eb72508b4c",
-      "text": "Watch: start at 11 and count back 0 — that gives 11. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -12615,13 +13280,6 @@
       ]
     },
     {
-      "id": "n0a4912f085d881",
-      "text": "Watch: start at 12 and count back 0 — that gives 12. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1993d1dc6ab776",
       "text": "Watch: start at 12 and count back 1 — that gives 11. Now you try.",
       "kinds": [
@@ -12687,13 +13345,6 @@
     {
       "id": "n1757b02679607c",
       "text": "Watch: start at 12 and count back 9 — that gives 3. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0329e5c1ee9b12",
-      "text": "Watch: start at 13 and count back 0 — that gives 13. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -12769,13 +13420,6 @@
       ]
     },
     {
-      "id": "n1c2547de783f3a",
-      "text": "Watch: start at 14 and count back 0 — that gives 14. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n18a4af37e8714f",
       "text": "Watch: start at 14 and count back 1 — that gives 13. Now you try.",
       "kinds": [
@@ -12841,13 +13485,6 @@
     {
       "id": "n1a446e2246c927",
       "text": "Watch: start at 14 and count back 9 — that gives 5. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n05f7fce74a5a22",
-      "text": "Watch: start at 15 and count back 0 — that gives 15. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -12923,13 +13560,6 @@
       ]
     },
     {
-      "id": "n16340ff5261cd6",
-      "text": "Watch: start at 16 and count back 0 — that gives 16. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n19f0986eb9f809",
       "text": "Watch: start at 16 and count back 1 — that gives 15. Now you try.",
       "kinds": [
@@ -12995,13 +13625,6 @@
     {
       "id": "n0da6d7ca077096",
       "text": "Watch: start at 16 and count back 9 — that gives 7. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12c81099e7ccef",
-      "text": "Watch: start at 17 and count back 0 — that gives 17. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13077,13 +13700,6 @@
       ]
     },
     {
-      "id": "n0de0050478b6a5",
-      "text": "Watch: start at 18 and count back 0 — that gives 18. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1eb9f896dde983",
       "text": "Watch: start at 18 and count back 1 — that gives 17. Now you try.",
       "kinds": [
@@ -13149,13 +13765,6 @@
     {
       "id": "n1ecbe9d3c300ba",
       "text": "Watch: start at 18 and count back 9 — that gives 9. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0961aeb4c9965d",
-      "text": "Watch: start at 19 and count back 0 — that gives 19. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13231,13 +13840,6 @@
       ]
     },
     {
-      "id": "n12a7f05a9b03a4",
-      "text": "Watch: start at 2 and count back 0 — that gives 2. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n10aeb13dee8cd7",
       "text": "Watch: start at 2 and count back 1 — that gives 1. Now you try.",
       "kinds": [
@@ -13252,13 +13854,6 @@
       ]
     },
     {
-      "id": "n0afda73551dc9c",
-      "text": "Watch: start at 2 and count on 0 — that gives 2. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n10e110fa533a5f",
       "text": "Watch: start at 2 and count on 1 — that gives 3. Now you try.",
       "kinds": [
@@ -13268,13 +13863,6 @@
     {
       "id": "n1cbcefc61c314c",
       "text": "Watch: start at 2 and count on 2 — that gives 4. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0c6848e8f8e390",
-      "text": "Watch: start at 20 and count back 0 — that gives 20. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13350,13 +13938,6 @@
       ]
     },
     {
-      "id": "n01fcd03620672a",
-      "text": "Watch: start at 3 and count back 0 — that gives 3. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1d5118126cab53",
       "text": "Watch: start at 3 and count back 1 — that gives 2. Now you try.",
       "kinds": [
@@ -13378,13 +13959,6 @@
       ]
     },
     {
-      "id": "n150957825be848",
-      "text": "Watch: start at 3 and count on 0 — that gives 3. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1a92fbf8e320c5",
       "text": "Watch: start at 3 and count on 1 — that gives 4. Now you try.",
       "kinds": [
@@ -13401,13 +13975,6 @@
     {
       "id": "n0b25da1670a904",
       "text": "Watch: start at 3 and count on 3 — that gives 6. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n05a57c689c0b51",
-      "text": "Watch: start at 4 and count back 0 — that gives 4. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13441,13 +14008,6 @@
       ]
     },
     {
-      "id": "n012e82572bd3f0",
-      "text": "Watch: start at 4 and count on 0 — that gives 4. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1ceed436fdc460",
       "text": "Watch: start at 4 and count on 1 — that gives 5. Now you try.",
       "kinds": [
@@ -13471,13 +14031,6 @@
     {
       "id": "n04fdb311b2788c",
       "text": "Watch: start at 4 and count on 4 — that gives 8. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0ce8224dd5c313",
-      "text": "Watch: start at 5 and count back 0 — that gives 5. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13518,13 +14071,6 @@
       ]
     },
     {
-      "id": "n1243ecda179aeb",
-      "text": "Watch: start at 5 and count on 0 — that gives 5. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n10ec93dfb260e3",
       "text": "Watch: start at 5 and count on 1 — that gives 6. Now you try.",
       "kinds": [
@@ -13555,13 +14101,6 @@
     {
       "id": "n15266263b1f039",
       "text": "Watch: start at 5 and count on 5 — that gives 10. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1a55c5657fdd41",
-      "text": "Watch: start at 6 and count back 0 — that gives 6. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13609,13 +14148,6 @@
       ]
     },
     {
-      "id": "n070596262da222",
-      "text": "Watch: start at 6 and count on 0 — that gives 6. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n08d2aa207b2707",
       "text": "Watch: start at 6 and count on 1 — that gives 7. Now you try.",
       "kinds": [
@@ -13653,13 +14185,6 @@
     {
       "id": "n0844fc5b21fdc9",
       "text": "Watch: start at 6 and count on 6 — that gives 12. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d725f7f0321cc",
-      "text": "Watch: start at 7 and count back 0 — that gives 7. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13714,13 +14239,6 @@
       ]
     },
     {
-      "id": "n1acbd0cc9acdd3",
-      "text": "Watch: start at 7 and count on 0 — that gives 7. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0de897bd205ae8",
       "text": "Watch: start at 7 and count on 1 — that gives 8. Now you try.",
       "kinds": [
@@ -13765,13 +14283,6 @@
     {
       "id": "n05b62beb6a4b6d",
       "text": "Watch: start at 7 and count on 7 — that gives 14. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14f03fbb627539",
-      "text": "Watch: start at 8 and count back 0 — that gives 8. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13833,13 +14344,6 @@
       ]
     },
     {
-      "id": "n1fd577d35f223b",
-      "text": "Watch: start at 8 and count on 0 — that gives 8. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n093e1d3fea46d7",
       "text": "Watch: start at 8 and count on 1 — that gives 9. Now you try.",
       "kinds": [
@@ -13891,13 +14395,6 @@
     {
       "id": "n00e832a06e77ad",
       "text": "Watch: start at 8 and count on 8 — that gives 16. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f316bff515266",
-      "text": "Watch: start at 9 and count back 0 — that gives 9. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -13966,13 +14463,6 @@
       ]
     },
     {
-      "id": "n1418e1bc92f630",
-      "text": "Watch: start at 9 and count on 0 — that gives 9. Now you try.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0647779a95ce85",
       "text": "Watch: start at 9 and count on 1 — that gives 10. Now you try.",
       "kinds": [
@@ -14031,6 +14521,153 @@
     {
       "id": "n152e0595d12e16",
       "text": "Watch: start at 9 and count on 9 — that gives 18. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f50b9c19d899a",
+      "text": "Watch: taking away zero changes nothing, so 0 minus 0 is still 0. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1fd1ad06d4c86d",
+      "text": "Watch: taking away zero changes nothing, so 1 minus 0 is still 1. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0802923c4c344d",
+      "text": "Watch: taking away zero changes nothing, so 10 minus 0 is still 10. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02596494c888fc",
+      "text": "Watch: taking away zero changes nothing, so 11 minus 0 is still 11. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08d8c783fe171e",
+      "text": "Watch: taking away zero changes nothing, so 12 minus 0 is still 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b9f581ced0bc8",
+      "text": "Watch: taking away zero changes nothing, so 13 minus 0 is still 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cdec46094984b",
+      "text": "Watch: taking away zero changes nothing, so 14 minus 0 is still 14. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f225c56924f6b",
+      "text": "Watch: taking away zero changes nothing, so 15 minus 0 is still 15. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ce40ecc8276f8",
+      "text": "Watch: taking away zero changes nothing, so 16 minus 0 is still 16. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0541332be909dc",
+      "text": "Watch: taking away zero changes nothing, so 17 minus 0 is still 17. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n037446a55f1024",
+      "text": "Watch: taking away zero changes nothing, so 18 minus 0 is still 18. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0081bb18a4fa62",
+      "text": "Watch: taking away zero changes nothing, so 19 minus 0 is still 19. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02a1908e2359ca",
+      "text": "Watch: taking away zero changes nothing, so 2 minus 0 is still 2. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0892840676a611",
+      "text": "Watch: taking away zero changes nothing, so 20 minus 0 is still 20. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05ee1f19b0e338",
+      "text": "Watch: taking away zero changes nothing, so 3 minus 0 is still 3. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n127cba6b1c0061",
+      "text": "Watch: taking away zero changes nothing, so 4 minus 0 is still 4. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1249815f14e56d",
+      "text": "Watch: taking away zero changes nothing, so 5 minus 0 is still 5. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1eeba0daaccc5f",
+      "text": "Watch: taking away zero changes nothing, so 6 minus 0 is still 6. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c78fb3a7e00b0",
+      "text": "Watch: taking away zero changes nothing, so 7 minus 0 is still 7. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17546cce72a3d7",
+      "text": "Watch: taking away zero changes nothing, so 8 minus 0 is still 8. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0177ea727093ea",
+      "text": "Watch: taking away zero changes nothing, so 9 minus 0 is still 9. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -19951,69 +20588,6 @@
       ]
     },
     {
-      "id": "n1e2745f1011775",
-      "text": "You need 1 ten and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f4ea1885ae599",
-      "text": "You need 1 ten and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1edb3cac061344",
-      "text": "You need 1 ten and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n07330d159bf810",
-      "text": "You need 1 ten and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n170d59c5a84789",
-      "text": "You need 1 ten and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n099e83d30fb29b",
-      "text": "You need 1 ten and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n127355924cdcd0",
-      "text": "You need 1 ten and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n035929e2c6f18c",
-      "text": "You need 1 ten and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0411f10fc5faa7",
-      "text": "You need 1 ten and 9 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n195e446ea2d437",
       "text": "You need 1. Fill 1 space.",
       "kinds": [
@@ -20091,76 +20665,6 @@
       ]
     },
     {
-      "id": "n058d4f1be4028c",
-      "text": "You need 2 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0bcc5d6888d885",
-      "text": "You need 2 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n190bfbea330c59",
-      "text": "You need 2 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0049a4d95a1dc2",
-      "text": "You need 2 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1adca9266cd839",
-      "text": "You need 2 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n03a0037fb3dcbf",
-      "text": "You need 2 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12dfde6e6b906c",
-      "text": "You need 2 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n15fe53176ab1df",
-      "text": "You need 2 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n073355e75d2f2e",
-      "text": "You need 2 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11d96f623080c8",
-      "text": "You need 2 tens and 9 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1fb84304ab042b",
       "text": "You need 2. Fill 2 spaces.",
       "kinds": [
@@ -20175,148 +20679,8 @@
       ]
     },
     {
-      "id": "n0d3a83623a2e01",
-      "text": "You need 3 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n189be5b6a8ab97",
-      "text": "You need 3 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0932548f79b54b",
-      "text": "You need 3 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1412a27e517cb7",
-      "text": "You need 3 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1c1942d71908c7",
-      "text": "You need 3 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n18eef134c58dfa",
-      "text": "You need 3 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n001da39d6df520",
-      "text": "You need 3 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n187c339906d790",
-      "text": "You need 3 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14bb716e1c8999",
-      "text": "You need 3 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0bd63955e42fa5",
-      "text": "You need 3 tens and 9 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0334d08d33f3dd",
       "text": "You need 3. Fill 3 spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n17af372f6b847d",
-      "text": "You need 4 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f07a58e6e7983",
-      "text": "You need 4 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n072bd59d40eb70",
-      "text": "You need 4 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0272eddd2e762f",
-      "text": "You need 4 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14ba649374196f",
-      "text": "You need 4 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14cc5f7fc9d86c",
-      "text": "You need 4 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n164da5463c6159",
-      "text": "You need 4 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n00a532587b6d26",
-      "text": "You need 4 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n13a7ef02438f41",
-      "text": "You need 4 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f64958faea071",
-      "text": "You need 4 tens and 9 ones.",
       "kinds": [
         "hint"
       ]
@@ -20329,148 +20693,8 @@
       ]
     },
     {
-      "id": "n06991af857d6c2",
-      "text": "You need 5 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1ebe1efeb485e3",
-      "text": "You need 5 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1ee171b6e6b244",
-      "text": "You need 5 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f35d3b19c7126",
-      "text": "You need 5 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b1654b9fe3c22",
-      "text": "You need 5 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14c520d542a430",
-      "text": "You need 5 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n008401ae28ce19",
-      "text": "You need 5 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b293318400006",
-      "text": "You need 5 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0a86780e22843e",
-      "text": "You need 5 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b797202a147a9",
-      "text": "You need 5 tens and 9 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n134779c748aeda",
       "text": "You need 5. Fill 5 spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0a39fab6a85cf3",
-      "text": "You need 6 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n18154a77207534",
-      "text": "You need 6 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n175558a76684be",
-      "text": "You need 6 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d19158052f80a",
-      "text": "You need 6 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n011c61c66f75ef",
-      "text": "You need 6 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0379b4ef225fd1",
-      "text": "You need 6 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d7cb307fed6c5",
-      "text": "You need 6 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n198b74fa7b1140",
-      "text": "You need 6 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0d723db37da61b",
-      "text": "You need 6 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n003db0c6826112",
-      "text": "You need 6 tens and 9 ones.",
       "kinds": [
         "hint"
       ]
@@ -20483,76 +20707,6 @@
       ]
     },
     {
-      "id": "n01c0a7e8929541",
-      "text": "You need 7 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1021bd637d2583",
-      "text": "You need 7 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f17834cf25699",
-      "text": "You need 7 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n17eca121e0c586",
-      "text": "You need 7 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1197256b20daf6",
-      "text": "You need 7 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n136b23918d7d18",
-      "text": "You need 7 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n040855e5c6f56d",
-      "text": "You need 7 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14db2023545ba9",
-      "text": "You need 7 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n01d113a5921df9",
-      "text": "You need 7 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1ad20882908c9a",
-      "text": "You need 7 tens and 9 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0642b4598b326d",
       "text": "You need 7. Fill 7 spaces.",
       "kinds": [
@@ -20560,148 +20714,8 @@
       ]
     },
     {
-      "id": "n1c93c3466a3ae2",
-      "text": "You need 8 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1d73d5d5c30aa5",
-      "text": "You need 8 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0e4cb5975b65ea",
-      "text": "You need 8 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0f874c17218a8e",
-      "text": "You need 8 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f5cfa108af908",
-      "text": "You need 8 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n093074338ffe04",
-      "text": "You need 8 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1df7ffb9caf694",
-      "text": "You need 8 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12280fb4ebb858",
-      "text": "You need 8 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n177fb82708990f",
-      "text": "You need 8 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n05b8c00181f84f",
-      "text": "You need 8 tens and 9 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0ffe04ee0e62ad",
       "text": "You need 8. Fill 8 spaces.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0e93a5f3504cf4",
-      "text": "You need 9 tens and 0 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0ba670b21f0c0d",
-      "text": "You need 9 tens and 1 one.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n13c6eff990e099",
-      "text": "You need 9 tens and 2 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0e422aca24baa1",
-      "text": "You need 9 tens and 3 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n193c35d56e5d38",
-      "text": "You need 9 tens and 4 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0536f41744445b",
-      "text": "You need 9 tens and 5 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0450a9673a26c8",
-      "text": "You need 9 tens and 6 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0d5ea55f71cd9a",
-      "text": "You need 9 tens and 7 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0d3e7dd3c8dfad",
-      "text": "You need 9 tens and 8 ones.",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1c11aa358f13d4",
-      "text": "You need 9 tens and 9 ones.",
       "kinds": [
         "hint"
       ]

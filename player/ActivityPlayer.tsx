@@ -498,7 +498,7 @@ export function ActivityPlayer({
             {hintMisses >= 3 && (
               <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />
             )}
-            {cpaLevel !== "concrete" && (
+            {cpaLevel !== "concrete" && (isSpatialActivity(activity) || activity.type === "fact_recall") && (
               <button
                 type="button"
                 data-testid="drop-to-concrete"
@@ -531,6 +531,7 @@ export function ActivityPlayer({
               bigCelebration={bigCelebration}
               demonstrating={director.state === "demonstrate"}
               onAnswer={machine.commit}
+              onUntouchedDone={machine.requestHint}
               onSceneEvent={touch}
               cpaLevel={cpaLevel}
               hintHighlight={hint?.highlight}

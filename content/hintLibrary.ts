@@ -176,8 +176,8 @@ function makeTen(addend: number): Record<HintStep, ResolvedHint> {
     ),
     narrowed: rung(
       "narrowed",
-      `${complement} more make${complement === 1 ? "s" : ""} ten. Fill the empty ${complement === 1 ? "space" : "spaces"}.`,
-      `Fill ${complement} more — the glowing empty ${complement === 1 ? "space" : "spaces"}.`,
+      "Look at the glowing empty spaces. Count them: each one needs one more.",
+      "Count the glowing empty spaces. Each needs one more.",
       { highlight: { kind: "pulse-cells", cells: range(addend, 10) } }
     ),
     worked: rung(
@@ -262,8 +262,8 @@ function baseTenCompose(value: number): Record<HintStep, ResolvedHint> {
     ),
     narrowed: rung(
       "narrowed",
-      `You need ${tens} ten${tens === 1 ? "" : "s"} and ${ones} one${ones === 1 ? "" : "s"}.`,
-      `Drag in ${counted(tens, "long stick", "long sticks")} and ${counted(ones, "single", "singles")}.`,
+      `Look at ${value}. Its first digit tells how many long sticks. Its last digit tells how many singles.`,
+      "First digit: long sticks. Last digit: singles.",
       { highlight: { kind: "pulse-snap", snapId: "place-value-mat" } }
     ),
     worked: rung(
@@ -329,6 +329,8 @@ function factRecall(a: number, op: Op, b: number): Record<HintStep, ResolvedHint
   const bigger = Math.max(a, b);
   const smaller = Math.min(a, b);
   const word = opWord(op);
+  // A zero operand has no counting to show ("count on 0 more: ."), so it gets its own example.
+  const zero = op === "+" ? smaller === 0 : b === 0;
   const strategy =
     op === "+"
       ? "Start at the bigger number and count on."
@@ -356,7 +358,23 @@ function factRecall(a: number, op: Op, b: number): Record<HintStep, ResolvedHint
             `Start at ${a} and take away ${b}, one at a time.`,
             `Begin at ${a}, count back ${b}.`
           ),
-    worked: rung(
+    worked: zero
+      ? rung(
+          "worked",
+          `Watch: ${op === "+" ? "adding" : "taking away"} zero changes nothing, so ${a} ${word} ${b} is still ${result}. Now you try.`,
+          `${a} ${op} ${b} = ${result}. Now you try!`,
+          {
+            workedExample: {
+              steps: [
+                `${op === "+" ? "Adding" : "Taking away"} zero changes nothing.`,
+                `${op === "+" && a === 0 ? b : a} stays ${result}.`,
+                `So ${a} ${word} ${b} is ${result}.`,
+                "Now you try.",
+              ],
+            },
+          }
+        )
+      : rung(
       "worked",
       `Watch: ${op === "+" ? `start at ${bigger} and count on ${smaller}` : `start at ${a} and count back ${b}`} — that gives ${result}. Now you try.`,
       `${a} ${op} ${b} = ${result}. Now you try!`,
@@ -395,7 +413,6 @@ function balanceEquation(
   const knownVal = evalExpr(known);
   const answer = evalExpr(missing === "left" ? left : right);
   const knownText = exprText(known);
-  const missingText = exprText(missing === "left" ? left : right);
   return {
     nudge: rung(
       "nudge",
@@ -409,8 +426,8 @@ function balanceEquation(
     ),
     narrowed: rung(
       "narrowed",
-      `One side equals ${knownVal}. The missing side, ${missingText}, must also equal ${knownVal}.`,
-      `The other side is ${knownVal}. Make ${missingText} equal ${knownVal}.`,
+      `Count the side that shows ${knownText}. Then build the glowing empty side until it is the same.`,
+      "Count the full side. Build the glowing side to match it.",
       { highlight: { kind: "pulse-snap", snapId: `balance-${missing}` } }
     ),
     worked: rung(

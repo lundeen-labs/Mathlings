@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+/** Wrong answers in a row before the gate rests, and how long it rests. */
+export const GATE_TRIES = 3;
+export const GATE_REST_MS = 30_000;
 import { HostSpeech, jungleButton } from "../game/environment/ui";
 import { checkGate, makeGateChallenge } from "./gate";
 
@@ -14,24 +18,35 @@ export interface ParentalGateProps {
 /**
  * Parental gate (spec §203). Sage the Jaguar, who hosts the grown-ups' area, asks for a grown-up
  * and shows a single-digit multiplication problem; a correct answer calls `onPass`, a wrong one
- * surfaces a gentle retry message (aria-live) and keeps the same challenge so the adult can fix a
- * typo. Cancel calls `onCancel`. The challenge is generated once, lazily, so re-renders never
- * reshuffle the question mid-attempt.
+ * surfaces a gentle retry message (aria-live) and asks a new question, so a child cannot reach the
+ * answer by trying numbers in turn; after three wrong answers in a row the gate rests for 30 s.
+ * Cancel calls `onCancel`. Re-renders never reshuffle the question mid-attempt.
  *
  * This view owns no app state beyond the local challenge + input — navigation,
  * persistence, and what lies behind the gate are all the shell's responsibility.
  */
 export default function ParentalGate({ onPass, onCancel, reducedMotion, calmMode }: ParentalGateProps) {
-  const [challenge] = useState(() => makeGateChallenge());
+  const [challenge, setChallenge] = useState(() => makeGateChallenge());
   const [input, setInput] = useState("");
   const [showError, setShowError] = useState(false);
+  const [misses, setMisses] = useState(0);
+  const resting = misses >= GATE_TRIES;
+
+  useEffect(() => {
+    if (!resting) return;
+    const id = setTimeout(() => setMisses(0), GATE_REST_MS);
+    return () => clearTimeout(id);
+  }, [resting]);
 
   function submit() {
+    if (resting) return;
     if (checkGate(challenge, input)) {
       onPass();
     } else {
       setShowError(true);
       setInput("");
+      setMisses((n) => n + 1);
+      setChallenge(makeGateChallenge());
     }
   }
 
@@ -63,12 +78,12 @@ export default function ParentalGate({ onPass, onCancel, reducedMotion, calmMode
           {showError ? (
             <output data-testid="gate-error" aria-live="polite" className="m-0 block text-base font-black text-jg-ink">
               <span aria-hidden="true">↻ </span>
-              Not quite — please try again.
+              {resting ? "Too many tries. Please wait half a minute, then try the new question." : "Not quite — here is a new question."}
             </output>
           ) : null}
 
           <div className="flex flex-wrap justify-center gap-4">
-            <button type="submit" data-testid="gate-submit" data-wiggle="" className={jungleButton.primary}>
+            <button type="submit" data-testid="gate-submit" data-wiggle="" disabled={resting} className={jungleButton.primary}>
               Submit
             </button>
             <button type="button" data-testid="gate-cancel" data-wiggle="" onClick={onCancel} className={jungleButton.secondary}>

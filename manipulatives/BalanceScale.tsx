@@ -84,6 +84,7 @@ function BalanceBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  onUntouchedDone,
   bigCelebration,
   demonstrating,
   onAnswer,
@@ -274,7 +275,7 @@ function BalanceBoard({
           <span aria-hidden="true">{STATE_ICON[state]}</span>
           {state}
         </p>
-        <DoneButton testId="balance-done" onClick={interaction.commit} disabled={celebrating} />
+        <DoneButton testId="balance-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
       </div>
     </>
   );

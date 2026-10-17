@@ -44,6 +44,11 @@ export interface RendererProps {
    * and celebrates — confetti, placed pieces dance — instead of vanishing.
    */
   celebrating?: boolean;
+  /**
+   * Done pressed before the child moved anything. The player answers with a hint instead of
+   * grading an empty board as a miss. Without it (the warm-up), an untouched board commits as usual.
+   */
+  onUntouchedDone?: () => void;
   /** Every pickup / drop on the board, for the guide to notice (each one counts as a touch). */
   onSceneEvent?: (ev: SceneEvent) => void;
   /**

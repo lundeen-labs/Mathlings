@@ -55,6 +55,7 @@ function BaseTenBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  onUntouchedDone,
   bigCelebration,
   demonstrating,
   onAnswer,
@@ -112,7 +113,7 @@ function BaseTenBoard({
         snapCaption={(snap) => (snap.id === TENS_ZONE ? "Tens" : snap.id === ONES_ZONE ? "Ones" : undefined)}
         decorBounds={unitHomesBounds()}
       />
-      <DoneButton testId="baseten-done" onClick={interaction.commit} disabled={celebrating} />
+      <DoneButton testId="baseten-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
     </>
   );
 }

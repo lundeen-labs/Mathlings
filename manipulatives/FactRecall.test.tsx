@@ -64,3 +64,21 @@ describe("FactRecall", () => {
     expect(screen.getByTestId("answer-display")).toHaveTextContent("12");
   });
 });
+
+describe("FactRecall tiers", () => {
+  const fact: Activity = { id: "fact:3+2", type: "fact_recall", fact: [3, "+", 2], skills: ["fluency.add_within_20"], cpa: "pictorial", promptAudio: "a" };
+
+  it("draws the fact as dots to count at the pictorial tier, and coconuts at concrete", () => {
+    const { unmount } = render(<FactRecall activity={fact} reducedMotion onAnswer={() => {}} />);
+    expect(screen.getByTestId("fact-picture")).toHaveAttribute("data-level", "pictorial");
+    expect(screen.getByRole("img", { name: "3 and 2 more, to count together" })).toBeInTheDocument();
+    unmount();
+    render(<FactRecall activity={fact} reducedMotion cpaLevel="concrete" onAnswer={() => {}} />);
+    expect(screen.getByTestId("fact-picture")).toHaveAttribute("data-level", "concrete");
+  });
+
+  it("shows only the equation at the abstract tier", () => {
+    render(<FactRecall activity={fact} reducedMotion cpaLevel="abstract" onAnswer={() => {}} />);
+    expect(screen.queryByTestId("fact-picture")).not.toBeInTheDocument();
+  });
+});

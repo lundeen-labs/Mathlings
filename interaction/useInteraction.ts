@@ -46,6 +46,11 @@ export interface UseInteractionResult {
   pixiProps: PixiBackendProps;
   /** Derive the answer from the scene and hand it up. */
   commit: () => void;
+  /**
+   * Whether the child has changed the board yet. Done waits for it, so tapping Done on an untouched
+   * board is not graded as a miss ("So close!") when nothing was tried.
+   */
+  touched: boolean;
   pointerHandlers: PointerHandlers;
   /** Tap-to-place an entity (free → first open snap; placed → back to its origin). */
   tap: (entityId: string) => void;
@@ -76,6 +81,7 @@ export function useInteraction(
   }, []);
   const getSnapshot = useCallback(() => scene.version, [scene]);
   const version = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const builtAt = useRef(scene.version);
 
   const notify = useCallback(() => {
     for (const l of listeners.current) l();
@@ -218,5 +224,5 @@ export function useInteraction(
     [scene, version, pointerHandlers, opts.reducedMotion, opts.calmMode],
   );
 
-  return { scene, version, domProps, pixiProps, commit, pointerHandlers, tap };
+  return { scene, version, domProps, pixiProps, commit, touched: version !== builtAt.current, pointerHandlers, tap };
 }

@@ -30,8 +30,57 @@ export interface FactRecallProps extends RendererProps {
  * required (pre-readers tap). A backspace clears the last digit. Done commits
  * the entered number as a `count` answer for the kernel to grade.
  */
-export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
+/**
+ * The concrete and pictorial tiers: the fact drawn as things to count above the equation. Adding
+ * shows the two groups side by side; taking away shows the first group with the taken ones crossed
+ * out. Concrete draws big coconuts, pictorial small dots. Rows of five, so a group reads at a glance.
+ */
+function FactPicture({ a, op, b, level }: { a: number; op: "+" | "-"; b: number; level: "concrete" | "pictorial" }) {
+  const r = level === "concrete" ? 13 : 8;
+  const gap = r * 2 + 6;
+  const group = (count: number, x0: number, crossFrom: number, key: string) =>
+    Array.from({ length: count }, (_, i) => {
+      const cx = x0 + (i % 5) * gap + r + 2;
+      const cy = Math.floor(i / 5) * gap + r + 2;
+      const crossed = i >= crossFrom;
+      return (
+        <g key={`${key}${i}`} opacity={crossed ? 0.45 : 1}>
+          <circle cx={cx} cy={cy} r={r} fill={level === "concrete" ? PALETTE.bark : PALETTE.sky} stroke={INK} strokeWidth={2.5} />
+          {crossed && <path d={`M${cx - r} ${cy - r}L${cx + r} ${cy + r}`} stroke={INK} strokeWidth={3} strokeLinecap="round" />}
+        </g>
+      );
+    });
+  const width = (n: number) => Math.min(5, Math.max(1, n)) * gap;
+  const rows = (n: number) => Math.max(1, Math.ceil(n / 5));
+  const adding = op === "+";
+  const plusW = 34;
+  const total = adding ? width(a) + plusW + width(b) : width(a);
+  const label = adding ? `${a} and ${b} more, to count together` : `${a}, with ${b} crossed out`;
+  return (
+    <svg
+      data-testid="fact-picture"
+      data-level={level}
+      role="img"
+      aria-label={label}
+      width={total + 4}
+      height={Math.max(rows(a), adding ? rows(b) : 0) * gap + 4}
+    >
+      {group(a, 0, adding ? a : a - b, "a")}
+      {adding && (
+        <>
+          <text x={width(a) + plusW / 2} y={r + 10} textAnchor="middle" fontSize={28} fontWeight={900} fill={INK}>
+            +
+          </text>
+          {group(b, width(a) + plusW, b, "b")}
+        </>
+      )}
+    </svg>
+  );
+}
+
+export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallProps) {
   const spec = asFactRecall(activity);
+  const level = cpaLevel ?? spec.cpa;
   const [a, op, b] = spec.fact;
   const [input, setInput] = useState("");
 
@@ -59,6 +108,8 @@ export default function FactRecall({ activity, onAnswer }: FactRecallProps) {
       data-testid="fact-recall"
       style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}
     >
+      {level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} />}
+
       {/* Equation display */}
       <div
         data-testid="equation"

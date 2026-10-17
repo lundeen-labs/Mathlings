@@ -50,6 +50,7 @@ function TenFrameBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  onUntouchedDone,
   bigCelebration,
   demonstrating,
   onAnswer,
@@ -108,7 +109,7 @@ function TenFrameBoard({
         }
         decorBounds={{ x: 0, y: 0, w: width, h: height }}
       />
-      <DoneButton testId="tenframe-done" onClick={interaction.commit} disabled={celebrating} />
+      <DoneButton testId="tenframe-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
     </>
   );
 }

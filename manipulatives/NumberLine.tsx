@@ -73,6 +73,7 @@ function NumberLineBoard({
   reducedMotion,
   calmMode,
   celebrating,
+  onUntouchedDone,
   bigCelebration,
   demonstrating,
   onAnswer,
@@ -151,7 +152,7 @@ function NumberLineBoard({
             : { x: 0, y: AXIS_Y - 40, w: width, h: height - AXIS_Y + 40 }
         }
       />
-      <DoneButton testId="numberline-done" onClick={interaction.commit} disabled={celebrating} />
+      <DoneButton testId="numberline-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
     </>
   );
 }

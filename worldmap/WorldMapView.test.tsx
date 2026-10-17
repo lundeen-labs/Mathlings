@@ -49,7 +49,7 @@ describe("WorldMapView", () => {
     const { onStartRegion } = renderMap({});
     const forest = screen.getByTestId("region-fact_forest");
     expect(forest).toHaveAttribute("aria-disabled", "true");
-    expect(forest).toHaveAccessibleName("Lily Pond, locked: finish Banana Grove first");
+    expect(forest).toHaveAccessibleName("Lily Pond, locked: practise more in Banana Grove first");
     expect(screen.getByTestId("lock-badge-fact_forest")).toHaveTextContent("After Banana Grove");
     // The padlock is a drawn shape beside the words, not a colour.
     expect(screen.getByTestId("lock-badge-fact_forest").querySelector("svg")).not.toBeNull();
@@ -57,7 +57,7 @@ describe("WorldMapView", () => {
     await user.click(forest);
     expect(onStartRegion).not.toHaveBeenCalled();
     expect(screen.getByTestId("locked-notice")).toHaveTextContent(
-      "Lily Pond opens when you finish Banana Grove. Keep going!",
+      "Lily Pond opens after a little more practice in Banana Grove. Keep going!",
     );
     // It is laid over the map, so it never pushes the map or the buttons below it off the screen.
     expect(screen.getByTestId("journey")).toContainElement(screen.getByTestId("locked-notice"));

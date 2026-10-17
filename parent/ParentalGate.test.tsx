@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import ParentalGate from "./ParentalGate";
+import ParentalGate, { GATE_REST_MS, GATE_TRIES } from "./ParentalGate";
 
 /** Read the rendered "What is a × b?" prompt and return the correct product string. */
 function correctAnswerFromDom(): string {
@@ -47,15 +47,14 @@ describe("ParentalGate", () => {
     const onPass = vi.fn();
     render(<ParentalGate onPass={onPass} onCancel={vi.fn()} />);
 
-    const correct = correctAnswerFromDom();
     const input = screen.getByTestId("gate-input");
 
-    await user.type(input, String(Number(correct) + 1));
+    await user.type(input, "0");
     await user.click(screen.getByTestId("gate-submit"));
     expect(onPass).not.toHaveBeenCalled();
 
-    // Challenge is kept the same after a miss; input is cleared, so retype the right answer.
-    await user.type(input, correct);
+    // A miss brings a new question (so answers cannot be tried in turn); answer the new one.
+    await user.type(input, correctAnswerFromDom());
     await user.click(screen.getByTestId("gate-submit"));
     expect(onPass).toHaveBeenCalledTimes(1);
   });
@@ -68,5 +67,24 @@ describe("ParentalGate", () => {
     await user.click(screen.getByTestId("gate-cancel"));
 
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("rests after three wrong answers in a row, then accepts the next right answer", () => {
+    vi.useFakeTimers();
+    const onPass = vi.fn();
+    render(<ParentalGate onPass={onPass} onCancel={vi.fn()} />);
+    const input = screen.getByTestId("gate-input");
+    for (let i = 0; i < GATE_TRIES; i++) {
+      fireEvent.change(input, { target: { value: "0" } });
+      fireEvent.click(screen.getByTestId("gate-submit"));
+    }
+    expect(screen.getByTestId("gate-submit")).toBeDisabled();
+    expect(screen.getByTestId("gate-error")).toHaveTextContent("wait half a minute");
+    act(() => { vi.advanceTimersByTime(GATE_REST_MS); });
+    expect(screen.getByTestId("gate-submit")).not.toBeDisabled();
+    fireEvent.change(input, { target: { value: correctAnswerFromDom() } });
+    fireEvent.click(screen.getByTestId("gate-submit"));
+    expect(onPass).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 });
