@@ -425,7 +425,7 @@ export function ActivityPlayer({
     >
       {/* The region's guide asks for the favour: the instruction, in big text, in a speech bubble. */}
       <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 sm:max-w-3xl">
           <Companion
             animal={guide}
             state={director.state}
@@ -531,10 +531,16 @@ export function ActivityPlayer({
         </div>
       )}
 
-      <div className="relative flex items-end gap-2">
-        {/* The guide stands on its place's stage, beside the board, like a host in its own world. */}
+      <div className="relative">
+        {/* The guide stands on its place's stage (the scene's platform, lily pad, ledge or seesaw sits
+            under the board), just left of the pieces, like a host in its own world. */}
         {!narrow && (
-          <div aria-hidden="true" data-testid="stage-guide" className="relative shrink-0 self-end" style={{ width: STAGE_GUIDE_SIZE, height: STAGE_GUIDE_SIZE }}>
+          <div
+            aria-hidden="true"
+            data-testid="stage-guide"
+            className="pointer-events-none absolute z-10"
+            style={{ width: STAGE_GUIDE_SIZE, height: STAGE_GUIDE_SIZE, bottom: 8, left: `max(0px, calc(50% - 24vw - ${STAGE_GUIDE_SIZE / 2}px))` }}
+          >
             <div
               style={{
                 position: "absolute",
@@ -555,7 +561,7 @@ export function ActivityPlayer({
           inert={celebrating}
           // No frame: the pieces sit straight on the place's stage in the scene, over a soft glow that
           // keeps them and their captions clear against the painting.
-          className={`relative min-w-0 flex-1 ${nudging ? "board-nudge" : ""}`}
+          className={`relative ${nudging ? "board-nudge" : ""}`}
           style={{ background: "radial-gradient(ellipse 60% 62% at 50% 50%, rgba(255,255,255,0.78), rgba(255,255,255,0.5) 62%, rgba(255,255,255,0) 100%)" }}
         >
           <div className="relative p-4 sm:px-6 sm:py-3">
