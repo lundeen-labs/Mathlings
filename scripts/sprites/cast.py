@@ -115,7 +115,7 @@ def sequences(a: str) -> dict[str, list[str]]:
                        f"{g['nod']} with a happy grin, frame 3 of 4", "settling back happily, frame 4 of 4"],
         "celebrate2": ["crouching slightly with excitement, celebration frame 1 of 6", f"beginning {g['cheer']}, frame 2 of 6",
                        f"{g['cheer']} at its peak, frame 3 of 6", f"still {g['cheer']}, very happy, frame 4 of 6",
-                       "coming back down with a big grin, frame 5 of 6", "back in natural position, beaming, frame 6 of 6"],
+                       "coming back down with a big grin, frame 5 of 6", "in its natural pose again, beaming at the viewer, frame 6 of 6"],
         "celebrate3": ["gasping with delight, eyes sparkling, big celebration frame 1 of 8", "crouching to spring, frame 2 of 8",
                        f"beginning {g['big']}, frame 3 of 8", f"{g['big']}, frame 4 of 8", f"{g['big']} at the peak, frame 5 of 8",
                        f"finishing {g['big']}, frame 6 of 8", "landing with arms wide and a huge smile, frame 7 of 8",
@@ -132,7 +132,7 @@ def sequences(a: str) -> dict[str, list[str]]:
                     "giving a warm reassuring smile, frame 7 of 8", "calm and ready together, frame 8 of 8"],
         "attention": [f"{g['wave']} playfully to get attention, frame 1 of 4", f"{g['wave']} higher, frame 2 of 4",
                       "leaning toward the viewer with a playful grin, frame 3 of 4",
-                      "back to natural position, smiling, frame 4 of 4"],
+                      "returning to its natural pose, smiling at the viewer, frame 4 of 4"],
     }
 
 
