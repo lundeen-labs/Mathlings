@@ -114,3 +114,21 @@ describe("buildMakeTenScene", () => {
     expect(() => buildMakeTenScene(makeActivity(2), "abstract")).toThrow(/AbstractPad/);
   });
 });
+
+describe("the make-ten tray", () => {
+  it("never stacks one counter on another, for every addend and tier", () => {
+    for (let addend = 0; addend <= 9; addend++) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const pieces = [...buildMakeTenScene(makeActivity(addend), tier).entities.values()].filter((e) => e.draggable);
+        for (let i = 0; i < pieces.length; i++) {
+          for (let j = i + 1; j < pieces.length; j++) {
+            const a = pieces[i];
+            const b = pieces[j];
+            const r = a.shape.type === "circle" ? a.shape.r : 0;
+            expect(Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y), `make_ten:${addend} ${tier} ${a.id}/${b.id}`).toBeGreaterThanOrEqual(2 * r);
+          }
+        }
+      }
+    }
+  });
+});

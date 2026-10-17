@@ -25,6 +25,14 @@ import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
 
+/**
+ * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
+ * scale (`--board-scale`, set by the Stage), so on a phone a 14 px scene label would shrink to 7 px.
+ */
+function readable(scenePx: number): string {
+  return `max(${scenePx}px, calc(16px / var(--board-scale, 1)))`;
+}
+
 const INK = PALETTE.ink;
 /** Outline width in the 100-unit piece drawings (about 2.2 px on a 44 px banana). */
 const OUT = 5;
@@ -352,7 +360,7 @@ function LilyPad({ x, y, hot, filled, caption }: { x: number; y: number; hot: bo
           x={x}
           y={y + 42}
           textAnchor="middle"
-          fontSize={19}
+          style={{ fontSize: readable(19) }}
           fontWeight={900}
           fill={INK}
           stroke="#FFFFFF"
@@ -380,7 +388,7 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
   if (snap.capacity > 1) {
     const label =
       caption === undefined ? null : (
-        <text x={x} y={top - 10} textAnchor="middle" fontSize={20} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+        <text x={x} y={top - 10} textAnchor="middle" style={{ fontSize: readable(20) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
           {caption}
         </text>
       );
@@ -472,7 +480,7 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
       {/* a soft inner shadow so the pocket reads as a hollow */}
       <rect x={cx + 5} y={cy + ch * 0.58} width={cw - 10} height={ch * 0.28} rx={Math.min(cell.rx, 10)} fill={PALETTE.bark} opacity={0.08} />
       {caption !== undefined && (
-        <text x={x} y={y + box.h / 2 + 16} textAnchor="middle" fontSize={14} fontWeight={800} fill={INK}>
+        <text x={x} y={y + box.h / 2 + 16} textAnchor="middle" style={{ fontSize: readable(14) }} fontWeight={800} fill={INK}>
           {caption}
         </text>
       )}
@@ -502,7 +510,7 @@ function PictorialSnapArt({
         {hot && <circle cx={x} cy={y} r={14} fill={PALETTE.lemon} opacity={0.85} />}
         <line x1={x} y1={y - 12} x2={x} y2={y + 12} stroke={INK} strokeWidth={hot ? 4 : 2.5} strokeLinecap="round" />
         {caption !== undefined && (
-          <text x={x} y={y + 30} textAnchor="middle" fontSize={17} fontWeight={800} fill={INK}>
+          <text x={x} y={y + 30} textAnchor="middle" style={{ fontSize: readable(17) }} fontWeight={800} fill={INK}>
             {caption}
           </text>
         )}
@@ -529,7 +537,7 @@ function PictorialSnapArt({
           x={x}
           y={zone ? y - box.h / 2 - 8 : y + box.h / 2 + 16}
           textAnchor="middle"
-          fontSize={zone ? 16 : 14}
+          style={{ fontSize: readable(zone ? 16 : 14) }}
           fontWeight={800}
           fill={INK}
         >

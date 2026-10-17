@@ -25,7 +25,7 @@ function nodesLabelled(prefix: string): HTMLElement[] {
 
 /** Source pieces still in the tray (occupancy text "free", not yet placed in a zone). */
 function freeNodes(prefix: string): HTMLElement[] {
-  return nodesLabelled(prefix).filter((n) => /,\s*free/.test(n.textContent ?? ""));
+  return nodesLabelled(prefix).filter((n) => /^free/.test(n.querySelector("[id$='-where']")?.textContent ?? ""));
 }
 
 /**

@@ -247,14 +247,18 @@ describe("ActivityPlayer", () => {
     expect(screen.queryByTestId("echo-bubble")).not.toBeInTheDocument();
 
     const reader = screen.getByTestId("read-again");
-    expect(reader).toHaveAccessibleName("Say it again");
+    // No sound to offer, so the button promises none.
+    expect(reader).toHaveAccessibleName("Show it again");
     fireEvent.click(reader);
     const bubble = screen.getByTestId("echo-bubble");
     expect(bubble).toHaveAttribute("role", "status");
     expect(bubble).toHaveTextContent("Echo says: Ooh, bananas! Put 7 bananas in my basket!");
     expect(speakPrompt).not.toHaveBeenCalled();
 
-    act(() => { vi.advanceTimersByTime(ECHO_BUBBLE_MS); });
+    // No time limit on reading it: it stays until Echo is pressed again.
+    act(() => { vi.advanceTimersByTime(ECHO_BUBBLE_MS * 3); });
+    expect(screen.getByTestId("echo-bubble")).toBeInTheDocument();
+    fireEvent.click(reader);
     expect(screen.queryByTestId("echo-bubble")).not.toBeInTheDocument();
   });
 

@@ -38,6 +38,14 @@
 }
 .slide-in { animation: slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+/* The hint area grows open over a third of a second, so the board below eases down instead of
+   jumping a hundred pixels in one frame under the child's finger. */
+@keyframes hint-grow {
+  0% { max-height: 0; opacity: 0; }
+  100% { max-height: 640px; opacity: 1; }
+}
+.hint-grow { animation: hint-grow 360ms cubic-bezier(0.22, 1, 0.36, 1) both; overflow: hidden; }
+
 /* Journey the Butterfly flutters in across the board for a mastered skill (3.5 s, the level 3
    celebration), loops up over the praise card and settles beside it. */
 @keyframes journey-flight {
@@ -76,6 +84,7 @@
 html[data-calm="true"] .demo-carry,
 html[data-calm="true"] .bubble-pop,
 html[data-calm="true"] .slide-in,
+html[data-calm="true"] .hint-grow,
 html[data-calm="true"] .journey-flight,
 html[data-calm="true"] .zen-breath,
 html[data-calm="true"] .soft-pulse,

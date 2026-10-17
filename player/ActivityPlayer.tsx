@@ -26,7 +26,7 @@ import "../game/jungle.css";
 const PRAISE_BREATH_MS = 400;
 /** The celebration never holds longer than this, however long the praise clip. */
 const PRAISE_HOLD_CAP_MS = 8000;
-/** How long Echo's speech bubble stays up after "Say it again". */
+/** How long Echo's speech bubble stays up after "Say it again" (with audio on; off, it stays). */
 export const ECHO_BUBBLE_MS = 5000;
 /**
  * The guide's size above the board on a tablet or desktop (CSS px). Sized so the whole board,
@@ -116,12 +116,15 @@ export function celebrationState(firstTry: boolean, mastered: boolean): Celebrat
 
 /**
  * Echo the Parrot on the read-again control. Pressing it makes Echo talk and shows the prompt again
- * in Echo's own speech bubble (a live region, so a screen reader reads it too); with audio on, the
- * prompt is also spoken. While the host is trying to catch the child's eye, the button glows softly.
+ * in Echo's own speech bubble (a live region, so a screen reader reads it too). With audio on the
+ * button says "Say it again", speaks the prompt and the bubble closes after it; with audio off it
+ * says "Show it again" (it promises no sound) and the bubble stays until pressed again, so nobody
+ * is timed out of reading it. While the host is trying to catch the child's eye, the button glows.
  */
 function ReadAgain({
   ask,
   onRead,
+  speaks,
   attention,
   motion,
   reducedMotion,
@@ -129,6 +132,7 @@ function ReadAgain({
 }: {
   ask: string;
   onRead: () => void;
+  speaks: boolean;
   attention: boolean;
   motion: boolean;
   reducedMotion: boolean;
@@ -137,17 +141,18 @@ function ReadAgain({
   const [said, setSaid] = useState(0);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    if (!open) return;
+    if (!open || !speaks) return;
     const id = setTimeout(() => setOpen(false), ECHO_BUBBLE_MS);
     return () => clearTimeout(id);
-  }, [open, said]);
+  }, [open, said, speaks]);
   return (
     <div className="relative flex shrink-0 flex-col items-end self-end sm:self-stretch" data-testid="reader" data-animal={READER}>
       <button
         type="button"
         data-testid="read-again"
+        aria-expanded={speaks ? undefined : open}
         onClick={() => {
-          setOpen(true);
+          setOpen((was) => (speaks ? true : !was));
           setSaid((n) => n + 1);
           onRead();
         }}
@@ -163,7 +168,7 @@ function ReadAgain({
             calm={calm}
           />
         </span>
-        Say it again
+        {speaks ? "Say it again" : "Show it again"}
       </button>
       {open && (
         // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content; this live region is Echo's speech bubble.
@@ -424,12 +429,12 @@ export function ActivityPlayer({
             bubbleClassName={motion ? "bubble-pop" : undefined}
           >
             {/* The region's name rides on the bubble's top edge, like a sign, so it costs no line. */}
-            <p
+            <h1
               data-testid="region-name"
               className="absolute -top-[25px] left-0 m-0 rounded-full border-[3px] border-jg-ink bg-white px-3 text-xs font-black uppercase leading-5 tracking-wider text-jg-canopy"
             >
               {JUNGLE_REGIONS[region].name}
-            </p>
+            </h1>
             <div className="flex items-center gap-3">
               <span className="hidden sm:block">
                 <PropIcon skin={concreteProp} size={44} />
@@ -449,6 +454,7 @@ export function ActivityPlayer({
         <ReadAgain
           ask={story.ask}
           onRead={readAgain}
+          speaks={audioEnabled}
           attention={director.state === "attention"}
           motion={motion}
           reducedMotion={reducedMotion}
@@ -462,7 +468,8 @@ export function ActivityPlayer({
         <div
           data-testid="hint-area"
           data-animal={HINT_GUIDE}
-          className={`${motion ? "slide-in " : ""}flex items-start gap-3`}
+          // Opens by growing (not in one frame), so the board eases down instead of jumping under a finger.
+          className={`${motion ? "hint-grow " : ""}flex items-start gap-3`}
         >
           <div aria-hidden="true" className="shrink-0" style={{ width: narrow ? 72 : 104, height: narrow ? 72 : 104 }}>
             <Character

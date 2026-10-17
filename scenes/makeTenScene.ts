@@ -111,14 +111,18 @@ function buildTray(emptyCells: SnapTarget[], tier: SceneTier): Entity[] {
   const { height } = canvasSize(1);
   const r = markSize(COUNTER_R, tier);
   const trayTop = height + TRAY_GAP;
+  // Empty cells in both rows of the frame share x positions, so a counter for a bottom-row cell
+  // sits on a second tray row instead of on top of the counter for the cell above it.
+  const topRowY = Math.min(...emptyCells.map((c) => c.pos.y));
   const counters: Entity[] = [];
   for (let i = 0; i < emptyCells.length; i++) {
+    const secondRow = emptyCells[i].pos.y > topRowY;
     counters.push({
       id: `counter-${i}`,
       kind: "counter",
       pos: {
         x: emptyCells[i].pos.x, // directly under its target empty cell
-        y: trayTop,
+        y: trayTop + (secondRow ? 2 * r + 10 : 0),
       },
       shape: { type: "circle", r },
       draggable: true,

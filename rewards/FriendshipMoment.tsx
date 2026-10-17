@@ -5,6 +5,7 @@
  * practising, never "you're so clever").
  */
 
+import { useEffect, useState } from "react";
 import { ANIMALS, Character } from "../game/characters";
 import { HeartIcon } from "../game/environment/ui";
 import type { Mathling } from "./catalog";
@@ -35,15 +36,26 @@ export function friendshipWords(earned: readonly Mathling[], owned: ReadonlySet<
   return { headline, praise: `You kept practising ${practised} until you knew it.` };
 }
 
+/** How long the new-friend card stays over the top of the screen before it tucks away. */
+export const FRIENDSHIP_SHOW_MS = 4500;
+
 export function FriendshipMoment({ earned, owned, reducedMotion, calmMode }: FriendshipMomentProps) {
-  if (earned.length === 0) return null;
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    setShown(true);
+    if (earned.length === 0) return;
+    const id = setTimeout(() => setShown(false), FRIENDSHIP_SHOW_MS);
+    return () => clearTimeout(id);
+  }, [earned]);
+  if (earned.length === 0 || !shown) return null;
   const animal = guideForMathling(earned[0]);
   const { headline, praise } = friendshipWords(earned, owned);
   return (
     <output
       data-testid="celebration"
       data-animal={animal}
-      className="jg-pop jg-plaque relative z-10 mx-auto mb-4 flex max-w-3xl items-center gap-4 px-4 py-3"
+      // Floats over the top of the screen instead of pushing the board down under the child's finger.
+      className="jg-pop jg-plaque pointer-events-none fixed inset-x-4 top-3 z-40 mx-auto flex max-w-3xl items-center gap-4 px-4 py-3"
     >
       <span aria-hidden="true" className="relative block shrink-0" style={{ width: 120, height: 120 }}>
         <Character animal={animal} state="celebrate3" size={120} reducedMotion={reducedMotion} calm={calmMode} />

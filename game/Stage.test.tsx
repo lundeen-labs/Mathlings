@@ -403,6 +403,6 @@ describe("Stage — the region's board", () => {
     render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} />);
     const first = screen.getAllByTestId("entity-node")[0];
     expect(first).toHaveAccessibleName("banana 1");
-    expect(first).toHaveTextContent("banana 1, free");
+    expect(first).toHaveAccessibleDescription("free");
   });
 });

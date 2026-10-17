@@ -37,7 +37,7 @@ function ToggleRow({ testid, label, description, on, onToggle, friend }: ToggleR
         aria-checked={on}
         aria-label={label}
         onClick={onToggle}
-        className={`jg-btn min-h-11 min-w-[92px] cursor-pointer rounded-full border-[3px] border-jg-ink px-3 text-lg font-black text-jg-ink ${
+        className={`jg-btn min-h-14 min-w-[92px] cursor-pointer rounded-full border-[3px] border-jg-ink px-3 text-lg font-black text-jg-ink ${
           on ? "bg-jg-golden" : "bg-white"
         }`}
       >

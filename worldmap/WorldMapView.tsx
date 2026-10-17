@@ -260,6 +260,7 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, st
           ? `${region.name}, ${mastered} of ${total} mastered`
           : `${region.name}, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`
       }
+      aria-describedby={`practise-${region.id}`}
       aria-disabled={open ? undefined : true}
       data-locked={open ? undefined : "true"}
       onClick={onChoose}
@@ -290,7 +291,7 @@ function Station({ region, index, layout, mastered, open, waitingOn, focused, st
           {region.name}
         </span>
         <span className="relative flex flex-col gap-1.5 px-3 pb-3 pt-1.5">
-          <span className={`relative block font-bold leading-tight ${compact ? "text-[0.8rem]" : "text-[0.85rem]"}`}>
+          <span id={`practise-${region.id}`} className={`relative block font-bold leading-tight ${compact ? "text-[0.8rem]" : "text-[0.85rem]"}`}>
             {look.practise} with {guide.name}
           </span>
           {open ? (

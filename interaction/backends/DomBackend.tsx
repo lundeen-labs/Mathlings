@@ -26,7 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DomBackendProps } from "./backend";
 import type { Entity, SnapTarget } from "../scene";
 
-const MIN_HIT = 44; // px — minimum accessible target
+const MIN_HIT = 56; // px — minimum touch target for small hands
 
 /** Half-extent of an entity's shape in each axis (for centering its box). */
 function halfExtent(e: Entity): { hw: number; hh: number } {

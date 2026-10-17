@@ -269,7 +269,8 @@ export default function Stage({
       if (!w) return;
       const byWidth = w / bounds.w;
       const vh = typeof window !== "undefined" ? window.innerHeight : 0;
-      const byHeight = vh > 0 ? (vh * 0.58) / bounds.h : Infinity;
+      // Half the window for the board leaves room for the prompt and Done on a 1024 x 768 tablet.
+      const byHeight = vh > 0 ? (vh * 0.5) / bounds.h : Infinity;
       setScale(Math.max(0.4, Math.min(MAX_SCALE, byWidth, byHeight)));
     };
     fit();
@@ -617,6 +618,7 @@ export default function Stage({
         data-testid="entity-node"
         data-entity-id={entity.id}
         aria-label={name}
+        aria-describedby={`${entity.id}-where`}
         aria-pressed={heldId === entity.id}
         onKeyDown={(ev) => onKeyDown(entity, ev)}
         // Screen-reader / switch activation fires a click with detail 0 (real mouse
@@ -630,8 +632,9 @@ export default function Stage({
         }}
       >
         {art}
-        <span className="sr-only">
-          {name}, {where}
+        {/* Where the piece is, read with its name every time focus reaches it. */}
+        <span id={`${entity.id}-where`} hidden>
+          {where}
           {heldId === entity.id ? ", held" : ""}
         </span>
       </button>
@@ -719,6 +722,8 @@ export default function Stage({
           height: bounds.h,
           transform: `scale(${scale})`,
           transformOrigin: "0 0",
+          // Board captions read this to stay at least 16 px on screen (see `readable` in art.tsx).
+          ["--board-scale" as string]: scale,
         }}
       >
         <svg
