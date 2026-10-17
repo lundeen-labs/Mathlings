@@ -199,29 +199,37 @@ SUNBEAMS = [
     "the same sunbeams returning to normal intensity, completing light cycle",
 ]
 
+# The playtest audit of 2026-10-17 found the overlays drawn as detailed painterly scenes next to the
+# glossy chibi cast, cut off at the canvas edge (leaves, the pour) and shipped on opaque backgrounds
+# (vine lab, bark tree). Each is now one isolated prop with white space all round, in the cast's style.
+# Leaves, butterfly and bark numbers draw only their base here: pack.py makes their frames (a sway, a
+# wing flap, digits carved in code) so the loop can never change composition or misspell a number.
+PROP_STYLE = ("glossy chibi cartoon style like the animals, thick soft dark outline, bright candy colors, smooth airbrushed "
+              "shading, one isolated object with nothing else, no trees, no ground, no scenery, the whole object inside "
+              "the picture with white space on every side, plain pure white background")
 OVERLAYS = {
-    "leaves": ("A cluster of tropical jungle leaves hanging down from the top edge, detailed leaf textures, glossy airbrushed preschool cartoon style with soft gradient shading and clean soft outlines, "
-               "plain pure white background",
+    "leaves": (f"A small cluster of five big rounded tropical leaves hanging from a short curling vine, {PROP_STYLE}",
                ["swaying gently left, soft breeze effect", "swaying slightly more left, continuing gentle breeze motion",
                 "at maximum left sway position, gentle breeze peak", "swaying back toward center, returning from left position",
                 "swaying gently right, opposite direction breeze", "returning to center position, completing sway cycle"]),
-    "butterfly": ("A colorful tropical butterfly seen from the front, detailed wing patterns, glossy airbrushed preschool cartoon style with soft gradient shading and clean soft outlines, "
-                  "plain pure white background",
+    "butterfly": (f"A small cute cartoon butterfly seen from the front with a round sky blue body, big orange and yellow "
+                  f"wings with round spots and two curly antennae, {PROP_STYLE}",
                   ["with wings spread wide", "with wings at 45-degree up angle, wing flap motion",
                    "with wings nearly closed upward, mid-flap position", "with wings completely closed upward, flap peak",
                    "with wings opening downward, beginning down-stroke", "with wings at 45-degree down angle, continuing down-stroke",
                    "with wings spread wide downward, down-stroke complete", "returning to neutral wing position, completing flight cycle"]),
     # "Science Monkey Props: Vine Laboratory Setup (4 sprites)"
-    "vinelab": ("Jungle vines hanging from a tree branch, educational prop, glossy airbrushed preschool cartoon style with soft gradient shading and clean soft outlines, plain pure white background",
-                ["empty vines ready for science equipment", "small glass beakers beginning to appear on the vines, science equipment materializing",
-                 "beakers more visible, laboratory taking shape in jungle setting",
-                 "complete vine laboratory with beakers, test tubes and a magnifying glass, fully established science station"]),
+    "vinelab": (f"A short horizontal tree branch with three green vines hanging down from it, educational prop, {PROP_STYLE}",
+                ["empty vines ready for science equipment", "two small glass beakers hanging on the vines",
+                 "three glass beakers and a test tube hanging on the vines",
+                 "glass beakers, test tubes and a magnifying glass hanging on the vines, a complete science station"]),
     # "Tree-Mounted Beakers with Bubbling (4 sprites)"
-    "bubbling": ("Glass beakers mounted on a tree branch, jungle science laboratory, glossy airbrushed preschool cartoon style with soft gradient shading and clean soft outlines, plain pure white background",
+    "bubbling": (f"Two round glass beakers with colorful liquid standing side by side on a short wooden shelf, {PROP_STYLE}",
                  ["clear liquid inside", "small bubbles starting to form, gentle chemical reaction",
-                  "active bubbling, full chemical reaction in progress", "returning to gentle bubbling, completing reaction cycle"]),
+                  "active bubbling with bubbles rising just above the beakers, full chemical reaction in progress",
+                  "returning to gentle bubbling, completing reaction cycle"]),
     # "Math Elephant Props: Carved Bark Numbers Appearing (5 sprites)"
-    "barknumbers": ("Ancient tree trunk with smooth bark surface, jungle math station, glossy airbrushed preschool cartoon style with soft gradient shading and clean soft outlines, plain pure white background",
+    "barknumbers": (f"A short thick cartoon tree stump with a smooth light brown bark front and a few leaves on top, {PROP_STYLE}",
                     ["no markings visible", "faint number 1 beginning to appear carved in the bark", "number 1 more visible, carving becoming clearer",
                      "clear number 1 and a faint 2 beginning, progression sequence", "numbers 1, 2, 3 clearly carved and visible, complete math display"]),
 }

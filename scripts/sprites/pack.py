@@ -165,19 +165,99 @@ def place_head(im, s, fx, ftop, bhx, bhtop, bcx, bfeet) -> Image.Image:
     return canvas
 
 
+# Overlay loops made in code from one drawn base, so the composition can never change between frames:
+# the leaf cluster swings about the top of its vine, the butterfly's wings close and open about its body.
+LEAF_SWAY_DEG = (-2.0, -4.0, -6.0, -3.0, 3.0, 0.0)
+WING_OPEN = (1.0, 0.72, 0.42, 0.16, 0.42, 0.72, 1.0, 0.88)
+# The bark numbers' five steps: how strongly each of "1", "2", "3" is carved (0 = not yet).
+CARVING = ((0, 0, 0), (0.35, 0, 0), (0.75, 0, 0), (1, 0.35, 0), (1, 1, 1))
+FONT = Path(__file__).parent / "fonts" / "atkinson-bold.woff"
+
+
+def chosen_base(src: Path) -> Image.Image:
+    pick = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
+    return clean(Image.open(src / f"base{pick}.cut.png").convert("RGBA"))
+
+
+def sway(base: Image.Image, deg: float) -> Image.Image:
+    """The leaf cluster turned about the top centre of its drawing (where the vine hangs from)."""
+    box = base.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
+    pivot = ((box[0] + box[2]) / 2, box[1])
+    return base.rotate(deg, resample=Image.BICUBIC, center=pivot)
+
+
+def flap(base: Image.Image, open_: float) -> Image.Image:
+    """The butterfly with its wings closed to `open_` of their width, about the body's centre line."""
+    box = base.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
+    cx = (box[0] + box[2]) / 2
+    w = max(1, round(base.width * open_))
+    squeezed = base.resize((w, base.height), Image.LANCZOS)
+    out = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    out.paste(squeezed, (round(cx - cx * open_), 0), squeezed)
+    return out
+
+
+def carve(base: Image.Image, strengths: tuple[float, float, float]) -> Image.Image:
+    """The stump with the digits 1, 2 and 3 carved into its bark: a dark cut with a pale lower lip,
+    each at its own strength, set in code so the numbers are exact and read the same in every frame."""
+    from PIL import ImageDraw, ImageFont
+
+    out = base.copy()
+    box = base.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
+    w, h = box[2] - box[0], box[3] - box[1]
+    size = round(w * 0.2)
+    font = ImageFont.truetype(str(FONT), size)
+    y = box[1] + round(h * 0.52)
+    for k, (digit, strength) in enumerate(zip("123", strengths)):
+        if strength <= 0:
+            continue
+        x = box[0] + round(w * (0.28 + 0.22 * k))
+        layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        d.text((x + 2, y + 3), digit, font=font, fill=(214, 170, 120, round(200 * strength)), anchor="mm")
+        d.text((x, y), digit, font=font, fill=(74, 46, 26, round(255 * strength)), anchor="mm")
+        out.alpha_composite(layer)
+    return out
+
+
+def feather(im: Image.Image, share: float = 0.04) -> Image.Image:
+    """Fade the alpha to nothing over the outer `share` of each edge, so no frame can end in a hard seam."""
+    a = np.asarray(im.getchannel("A"), dtype=np.float32)
+    h, w = a.shape
+    ramp_x = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / max(1, w * share), 0, 1)
+    ramp_y = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / max(1, h * share), 0, 1)
+    a *= ramp_y[:, None] * ramp_x[None, :]
+    out = im.copy()
+    out.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return out
+
+
 def pack_overlay(name: str) -> None:
-    src = RAW / name
+    src = RAW / name / FRAMES
     dest = OUT / "jungle"
     dest.mkdir(parents=True, exist_ok=True)
-    frames = sorted(src.glob(f"{name}_*.cut.png"))
-    first = clean(Image.open(frames[0]).convert("RGBA"))
-    bbox = first.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
-    pad = 40
-    box = (max(0, bbox[0] - pad), max(0, bbox[1] - pad), min(first.width, bbox[2] + pad), min(first.height, bbox[3] + pad))
-    for f in frames:
-        im = clean(Image.open(f).convert("RGBA")).crop(box)
+    count = len(cast.OVERLAYS[name][1])
+    if name == "leaves":
+        base = chosen_base(src)
+        frames = [sway(base, d) for d in LEAF_SWAY_DEG]
+    elif name == "butterfly":
+        base = chosen_base(src)
+        frames = [flap(base, o) for o in WING_OPEN]
+    elif name == "barknumbers":
+        base = chosen_base(src)
+        frames = [carve(base, c) for c in CARVING]
+    else:
+        frames = [clean(Image.open(src / f"{name}_{i:02d}.cut.png").convert("RGBA")) for i in range(1, count + 1)]
+    assert len(frames) == count, f"{name}: {len(frames)} frames, the app plays {count}"
+    # One crop for every frame (the union of their drawings plus a margin), so the prop never jumps.
+    boxes = [f.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox() for f in frames]
+    pad = 24
+    box = (max(0, min(b[0] for b in boxes) - pad), max(0, min(b[1] for b in boxes) - pad),
+           min(frames[0].width, max(b[2] for b in boxes) + pad), min(frames[0].height, max(b[3] for b in boxes) + pad))
+    for i, im in enumerate(frames, 1):
+        im = feather(im.crop(box))
         im.thumbnail((512, 512), Image.LANCZOS)
-        im.save(dest / f"{f.name.split('.')[0]}.webp", "WEBP", quality=82, method=6)
+        im.save(dest / f"{name}_{i:02d}.webp", "WEBP", quality=82, method=6)
     print(f"{name}: {len(frames)} frames")
 
 

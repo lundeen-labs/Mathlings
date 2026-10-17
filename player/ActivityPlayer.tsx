@@ -398,7 +398,14 @@ export function ActivityPlayer({
   const onPad = cpaLevel === "abstract" && isSpatialActivity(activity);
   const rung = phase.name === "hinting" ? selectHint(activity, phase.step) : null;
   const hint = rung !== null && onPad ? abstractHint(activity, rung) : rung;
-  const correction = phase.name === "hinting" && !onPad ? correctionFor(phase.misconceptionTag) : undefined;
+  // Newton names a misconception once: the same mistake again gets the next hint rung on its own
+  // instead of the identical "So close" line a second time.
+  const tagNow = phase.name === "hinting" ? phase.misconceptionTag : undefined;
+  const missNow = phase.name === "hinting" ? phase.missCount : 0;
+  const tagSeen = useRef<{ miss: number; tag: string | undefined; before: string | undefined }>({ miss: 0, tag: undefined, before: undefined });
+  if (missNow > tagSeen.current.miss) tagSeen.current = { miss: missNow, tag: tagNow, before: tagSeen.current.tag };
+  const repeated = tagNow !== undefined && tagSeen.current.before === tagNow;
+  const correction = phase.name === "hinting" && !onPad && !repeated ? correctionFor(phase.misconceptionTag) : undefined;
   const speak = audioEnabled ? speakText : undefined;
   const hintMisses = phase.name === "hinting" ? phase.missCount : 0;
   const concreteProp = storyFor(activity).prop;

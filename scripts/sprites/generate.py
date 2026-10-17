@@ -222,19 +222,22 @@ def main() -> None:
                                 f"jg/sun_{scene}{i}", False, BG_EDIT), dest, f"sunbeams_{i:02d}")
                 print(f"{scene} sunbeams {i}", flush=True)
     elif a.what == "overlay":
+        # Bases and frames land in the v2 folder (the isolated chibi props). Leaves, butterfly and bark
+        # numbers need only a base: pack.py makes their frames.
         desc, phrases = cast.OVERLAYS[a.id]
+        out = RAW / a.id / FRAMES
         if not a.base:
             for s in range(a.seeds):
-                keep(text_to_image(f"{desc}, {phrases[0]}", 3000 + s, 1024, 1024, f"jg/{a.id}_base{s}", True), RAW / a.id, f"base{s}")
+                keep(text_to_image(desc, 3000 + s + a.seed_offset, 1024, 1024, f"jg/{a.id}_base{s}", True), out, f"base{s}")
         else:
-            ref = RAW / a.id / f"base{a.base - 1}.raw.png"
-            noun = a.id.rstrip("s")
+            ref = out / f"base{a.base - 1}.raw.png"
             for i, phrase in enumerate(phrases, 1):
-                if (RAW / a.id / f"{a.id}_{i:02d}.cut.png").exists():  # delete a frame to re-roll just that one
+                if (out / f"{a.id}_{i:02d}.cut.png").exists():  # move a frame aside to re-roll just that one
                     continue
-                keep(edit_image(ref, f"Same {noun}{'s' if a.id == 'leaves' else ''}, exactly the same design and colors, {phrase}, "
-                                "same size and place, plain pure white background", 11 + i + a.seed_offset, f"jg/{a.id}_{i:02d}", True),
-                     RAW / a.id, f"{a.id}_{i:02d}")
+                keep(edit_image(ref, f"Same picture, exactly the same object design, colors, outline and art style, now {phrase}. "
+                                "Same size and place, the whole object inside the picture, plain pure white background, no text",
+                                11 + i + a.seed_offset, f"jg/{a.id}_{i:02d}", True),
+                     out, f"{a.id}_{i:02d}")
 
 
 if __name__ == "__main__":

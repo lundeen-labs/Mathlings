@@ -484,6 +484,19 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(rings).toEqual(["cell-0", "cell-1", "cell-2", "cell-3", "cell-4", "cell-5", "cell-6"]);
   });
 
+  it("names a misconception once: the same mistake again moves on to the next hint without repeating it", () => {
+    play({ ...item, target: 2 });
+    const berry = screen.getAllByTestId("entity-node")[0];
+    fireEvent.keyDown(berry, { key: "Enter" });
+    fireEvent.keyDown(berry, { key: "Enter" });
+    fireEvent.click(screen.getByTestId("tenframe-done"));
+    const correction = () => document.querySelector('[data-feedback="correction"]');
+    expect(correction()).toHaveTextContent("So close");
+    fireEvent.click(screen.getByTestId("tenframe-done"));
+    expect(correction()).toBeNull();
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "strategy");
+  });
+
   it("Done on an untouched board opens a nudge instead of grading a miss", () => {
     play(item);
     for (let i = 0; i < 4; i++) fireEvent.click(screen.getByTestId("tenframe-done"));
