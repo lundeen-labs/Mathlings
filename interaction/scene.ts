@@ -91,6 +91,11 @@ export interface Scene {
   deriveAnswer: (s: Scene) => Answer;
   /** Event subscribers (see {@link onSceneEvent}). Created by {@link createScene}. */
   listeners?: Set<SceneListener>;
+  /**
+   * The smallest hit box, in scene px. A stage drawn smaller than its scene sets this so every
+   * piece still takes a 56 px press on screen (56 divided by its drawn scale). Default MIN_HIT.
+   */
+  hitMin?: number;
 }
 
 /**
@@ -334,27 +339,35 @@ export function moveEntityToSnap(s: Scene, entityId: string, snapId: string): vo
 /** Minimum touch target (scene px) — matches the 44px box the stage draws per piece. */
 export const MIN_HIT = 44;
 
-function hitShape(p: Vec2, entity: Entity): boolean {
+function hitShape(p: Vec2, entity: Entity, min: number): boolean {
   if (entity.shape.type === "circle") {
-    return pointInCircle(p, entity.pos, Math.max(entity.shape.r, MIN_HIT / 2));
+    return pointInCircle(p, entity.pos, Math.max(entity.shape.r, min / 2));
   }
   // rect: pos is the center, so build a top-left rect from half-extents.
   const r: Rect = {
-    x: entity.pos.x - Math.max(entity.shape.w, MIN_HIT) / 2,
-    y: entity.pos.y - Math.max(entity.shape.h, MIN_HIT) / 2,
-    w: Math.max(entity.shape.w, MIN_HIT),
-    h: Math.max(entity.shape.h, MIN_HIT),
+    x: entity.pos.x - Math.max(entity.shape.w, min) / 2,
+    y: entity.pos.y - Math.max(entity.shape.h, min) / 2,
+    w: Math.max(entity.shape.w, min),
+    h: Math.max(entity.shape.h, min),
   };
   return pointInRect(p, r);
 }
 
-/** Hit-test the topmost draggable entity under a point (highest tabIndexOrder wins). */
+/**
+ * Hit-test the draggable entity under a point. Hit boxes grown to the minimum size can overlap on
+ * a crowded tray, so the piece whose centre is nearest wins (then the highest tabIndexOrder).
+ */
 export function entityAt(s: Scene, p: Vec2): Entity | null {
-  const ordered = [...s.entities.values()]
-    .filter((e) => e.draggable)
-    .sort((a, b) => b.tabIndexOrder - a.tabIndexOrder);
-  for (const e of ordered) {
-    if (hitShape(p, e)) return e;
+  const min = s.hitMin ?? MIN_HIT;
+  let best: Entity | null = null;
+  let bestD = Infinity;
+  for (const e of s.entities.values()) {
+    if (!e.draggable || !hitShape(p, e, min)) continue;
+    const d = (p.x - e.pos.x) ** 2 + (p.y - e.pos.y) ** 2;
+    if (d < bestD || (d === bestD && best !== null && e.tabIndexOrder > best.tabIndexOrder)) {
+      best = e;
+      bestD = d;
+    }
   }
-  return null;
+  return best;
 }

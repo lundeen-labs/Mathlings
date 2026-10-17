@@ -4,8 +4,12 @@ Each frame was drawn by editing the animal's base picture, so the character can 
 between frames. Played in sequence that drift reads as jitter, so every frame is registered to the
 base: its feet line (the lowest opaque row) and the horizontal centre of its lower body are moved
 onto the base's, and one scale per animal (the base's height filling 80% of the square) is applied
-to every frame. The result is a 400 px square WebP with transparency, twice the largest size the app
-draws, so it stays sharp on a tablet.
+to every frame. The result is a 264 px square WebP with transparency, twice the largest size the app
+draws (132 px), so it stays sharp on a tablet.
+
+The idle breathing loop is not drawn by the model at all: its four frames are the base picture itself,
+stretched upward from the feet by 0, 1.2, 2.2 and 1.2%, so the breath can never change the pose or
+drop a prop (it did for five animals before 2026-10-17).
 
 Usage:
   python scripts/sprites/pack.py animal beaker
@@ -22,10 +26,13 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import cast  # noqa: E402
+from generate import FRAMES, REF_FILL  # noqa: E402
 
 RAW = Path(r"E:\tmp\sprites-raw")
 OUT = Path(__file__).resolve().parents[2] / "public" / "sprites"
-SIZE = 400
+SIZE = 264
+# The idle loop: the base stretched upward from its feet line by these amounts, one per frame.
+BREATH = (0.0, 0.012, 0.022, 0.012)
 FILL = 0.80  # the base picture's height as a share of the square
 FEET = 0.93  # where the feet line sits, from the top
 
@@ -77,7 +84,6 @@ def head(im: Image.Image) -> tuple[float, float, float]:
 
 def pack_animal(animal: str) -> None:
     src = RAW / animal
-    bases = sorted(src.glob("base*.cut.png"))
     chosen = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
     base = clean(Image.open(src / f"base{chosen}.cut.png").convert("RGBA"))
     bcx, bfeet, bh = anchor(base)
@@ -86,21 +92,65 @@ def pack_animal(animal: str) -> None:
     dest = OUT / animal
     dest.mkdir(parents=True, exist_ok=True)
     total = 0
+    problems: list[str] = []
     for seq, phrases in cast.sequences(animal).items():
         for i in range(1, len(phrases) + 1):
-            f = src / f"{animal}_{seq}_{i:02d}.cut.png"
-            im = clean(Image.open(f).convert("RGBA"))
-            fx, ftop, fw = head(im)
-            # Registration on the head: an edit can redraw the whole picture a little larger or smaller
-            # and shifted, so each frame is rescaled until its head is the base's width and moved so its
-            # head sits where the base's head sits. A ratio outside 80-125% means the head turned or an
-            # arm crossed the band, which is the pose itself, so only the position is corrected then.
-            k = hw / fw if 0.8 < hw / fw < 1.25 else 1.0
-            out = place_head(im, scale * k, fx, ftop, hx * scale, htop * scale, bcx * scale, bfeet * scale)
             p = dest / f"{seq}_{i:02d}.webp"
+            if seq == "idle":
+                out = breathe(base, scale, bcx, bfeet, BREATH[(i - 1) % len(BREATH)])
+            else:
+                f = src / FRAMES / f"{animal}_{seq}_{i:02d}.cut.png"
+                im = clean(Image.open(f).convert("RGBA"))
+                problems += [f"{f.name}: {why}" for why in faults(im)]
+                fx, ftop, fw = head(im)
+                # Registration on the head: an edit can redraw the whole picture a little larger or
+                # smaller and shifted, so each frame is rescaled until its head is the base's width and
+                # moved so its head sits where the base's head sits. The frame is drawn from the base
+                # shrunk onto a smaller canvas, so the expected ratio is the base side over the drawn
+                # base's side; a head more than 20% off it means the head turned or an arm crossed the
+                # band, which is the pose itself, so only the expected ratio is applied then.
+                expect = base.width / (im.width * REF_FILL)
+                k = hw / fw if 0.8 < (hw / fw) / expect < 1.25 else expect
+                out = place_head(im, scale * k, fx, ftop, hx * scale, htop * scale, bcx * scale, bfeet * scale)
             out.save(p, "WEBP", quality=82, method=6)
             total += p.stat().st_size
     print(f"{animal}: {total // 1024} KB")
+    for line in problems:
+        print(f"  RE-ROLL {line}")
+
+
+def breathe(base: Image.Image, scale: float, bcx: float, bfeet: float, stretch: float) -> Image.Image:
+    """The base laid out like every frame, stretched upward from its feet line by `stretch`."""
+    w, h = base.size
+    small = base.resize((max(1, round(w * scale)), max(1, round(h * scale * (1 + stretch)))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    canvas.paste(small, (round(SIZE / 2 - bcx * scale), round(SIZE * FEET - bfeet * scale * (1 + stretch))), small)
+    return canvas
+
+
+def faults(im: Image.Image) -> list[str]:
+    """What is wrong with a raw frame that registration cannot fix, so it must be drawn again: the
+    body touching the canvas edge (cut off), or a white cut-out remnant over 400 px."""
+    a = np.asarray(im.getchannel("A")) > 128
+    out = []
+    if a[-1].sum() > 20:
+        out.append("cut off at the bottom")
+    if a[:, 0].sum() > 20 or a[:, -1].sum() > 20 or a[0].sum() > 20:
+        out.append("touches a side or the top")
+    rgb = np.asarray(im.convert("RGB")).astype(int)
+    white = a & (rgb.min(axis=2) > 235)
+    if white.sum() > 400:
+        from scipy import ndimage
+
+        # A remnant of the white background touches the transparent area directly; white that belongs
+        # to the character (Beaker's coat, eye highlights) sits inside its dark outline.
+        edge = ndimage.binary_dilation(~a, iterations=2)
+        lab, n = ndimage.label(white)
+        sizes = np.bincount(lab.ravel())
+        touching = np.unique(lab[edge & white])
+        if any(sizes[k] > 400 for k in touching if k):
+            out.append("white cut-out remnant")
+    return out
 
 
 def place_head(im, s, fx, ftop, bhx, bhtop, bcx, bfeet) -> Image.Image:

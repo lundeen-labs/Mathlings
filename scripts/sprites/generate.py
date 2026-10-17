@@ -108,15 +108,25 @@ def text_to_image(prompt: str, seed: int, w: int, h: int, prefix: str, cutout: b
     return post(tail(g, prefix, cutout))
 
 
-def padded(ref: Path, margin: float = 0.12) -> "Image.Image":
-    """The reference shrunk onto a white square with a margin, so an edit that drifts slightly larger
+# Frames drawn with the wide-margin reference below land in this folder under each animal, beside
+# (never over) the earlier set, so pack.py always reads one consistent set.
+FRAMES = "v2"
+
+# The reference fills this share of the square edit canvas, centred with an equal white margin all
+# round. With 76% sat near the bottom (6% below the feet), the edit model drew the animal larger and
+# cut its feet off at the canvas edge in 95 of 610 frames (playtest audit, 2026-10-17).
+REF_FILL = 0.64
+
+
+def padded(ref: Path) -> "Image.Image":
+    """The reference shrunk onto a white square with a wide margin, so an edit that drifts larger
     still keeps the whole character (feet, ears, tail) inside the picture; pack.py re-registers scale."""
     from PIL import Image
     im = Image.open(ref).convert("RGB")
     side = im.width
-    inner = int(side * (1 - 2 * margin))
+    inner = int(side * REF_FILL)
     out = Image.new("RGB", (side, side), "white")
-    out.paste(im.resize((inner, inner), Image.LANCZOS), ((side - inner) // 2, side - inner - int(side * margin * 0.5)))
+    out.paste(im.resize((inner, inner), Image.LANCZOS), ((side - inner) // 2, (side - inner) // 2))
     return out
 
 
@@ -176,20 +186,23 @@ def main() -> None:
         for name, phrases in seqs.items():
             if only and name not in only:
                 continue
+            if name == "idle":
+                continue  # the breathing loop is made from the base picture itself (pack.py)
+            out = RAW / a.id / FRAMES
             for i, phrase in enumerate(phrases, 1):
                 stem = f"{a.id}_{name}_{i:02d}"
-                if (RAW / a.id / f"{stem}.cut.png").exists():
+                if (out / f"{stem}.cut.png").exists():
                     continue
                 t = time.time()
                 for retry in range(3):
                     keep(edit_image(ref, cast.frame_prompt(a.id, phrase), 7 + i + a.seed_offset + 1000 * retry,
-                                    f"jg/{stem}", True), RAW / a.id, stem)
-                    if not black(RAW / a.id / f"{stem}.raw.png"):
+                                    f"jg/{stem}", True), out, stem)
+                    if not black(out / f"{stem}.raw.png"):
                         break
                     print(f"{stem}: black frame, redrawing on a new seed", flush=True)
                 else:
                     for kind in ("raw", "cut"):
-                        (RAW / a.id / f"{stem}.{kind}.png").unlink(missing_ok=True)
+                        (out / f"{stem}.{kind}.png").unlink(missing_ok=True)
                     raise RuntimeError(f"{stem} came out black 3 times; the GPU or model is unhealthy")
                 print(f"{stem}: {time.time() - t:.0f}s", flush=True)
     elif a.what == "background":

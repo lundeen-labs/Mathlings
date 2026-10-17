@@ -58,7 +58,10 @@ import { STATE_DURATION_MS } from "./characters";
 import "./jungle.css";
 import { artTransform, pieceShadow, pieceTransform, usePhysics, type LeverView, type StageLever } from "./usePhysics";
 
+/** Scene-px floor for layout bounds. */
 const MIN_HIT = 44;
+/** Every piece takes at least this big a press on screen, in CSS px, whatever the board's scale. */
+const MIN_HIT_PX = 56;
 const PAD = 14;
 const MAX_SCALE = 2;
 /** When the celebration's second confetti burst goes off. */
@@ -281,6 +284,11 @@ export default function Stage({
     ro.observe(el);
     return () => ro.disconnect();
   }, [bounds]);
+
+  // Hit boxes are sized in scene px, so a board drawn at 60% needs bigger ones to stay 56 px on
+  // screen. Never under 56 scene px either: that is the CSS floor every button already has.
+  const hitMin = Math.max(MIN_HIT_PX, MIN_HIT_PX / scale);
+  scene.hitMin = hitMin;
 
   // ---- pointer → scene ----------------------------------------------------
   const activePointer = useRef<number | null>(null);
@@ -571,7 +579,7 @@ export default function Stage({
 
   const renderPiece = (entity: Entity, interactive: boolean) => {
     const { w, h } = extent(entity);
-    const box = { w: Math.max(w, MIN_HIT), h: Math.max(h, MIN_HIT) };
+    const box = { w: Math.max(w, hitMin), h: Math.max(h, hitMin) };
     const lifted = pressedId === entity.id || heldId === entity.id;
     const skin = skinFor(activity, entity.kind, tier);
     const caption = pieceCaption?.(entity);
@@ -641,8 +649,8 @@ export default function Stage({
       >
         {art}
         {/* Where the piece is, read with its name every time focus reaches it. */}
-        <span id={`${entity.id}-where`} hidden>
-          {where}
+        <span id={`${entity.id}-where`} className="sr-only">
+          {name}, {where}
           {heldId === entity.id ? ", held" : ""}
         </span>
       </button>
@@ -653,7 +661,7 @@ export default function Stage({
   const renderGhost = (g: ReturnType<typeof physics.ghosts>[number]) => {
     const w = g.shape.type === "circle" ? g.shape.r * 2 : g.shape.w;
     const h = g.shape.type === "circle" ? g.shape.r * 2 : g.shape.h;
-    const box = { w: Math.max(w, MIN_HIT), h: Math.max(h, MIN_HIT) };
+    const box = { w: Math.max(w, hitMin), h: Math.max(h, hitMin) };
     const pose = physics.pose(g.id);
     if (pose === null) return null;
     return (

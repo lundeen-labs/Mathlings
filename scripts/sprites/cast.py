@@ -143,11 +143,20 @@ def base_prompt(a: str) -> str:
 # What each animal must keep, named exactly. A generic "outfit" dressed Sage in jackets and shirts (9 of
 # 32 re-rolls on 2026-10-17), and Palette lost its toucan beak in 4 of 5, so the identifying parts are spelled out.
 BARE = "bare body with no clothes, hats or accessories"
+# The props each animal is drawn with stay in every frame: the playtest audit of 2026-10-17 found Pixel,
+# Palette, Echo and Zen dropping their branch and Rhythm its lily pad between frames, Palette drawn with a
+# narrow black crow's beak in 20 of 61 frames, and Atlas the gorilla given a curly monkey tail in 6.
 KEEP = {
     "beaker": "white lab coat, goggles on its head and no other clothes",
     "newton": f"dark purple graduation cap with a golden tassel and an otherwise {BARE}",
     "sage": "round reading glasses, storybook and a bare spotted body with no clothes or hats",
-    "palette": f"very big curved orange toucan beak with paint dots and a {BARE}",
+    "palette": "very big curved bright orange toucan beak covered in colorful paint splatter dots with a black tip "
+               f"(the same big orange beak in every view, also from the front), the short branch it perches on and a {BARE}",
+    "echo": f"short branch it perches on and a {BARE}",
+    "pixel": f"curled tail, the short branch it stands on and a {BARE}",
+    "zen": f"short branch it hangs from by one arm and a {BARE}",
+    "rhythm": f"green lily pad it sits on and a {BARE}",
+    "atlas": f"tailless gorilla body (gorillas have no tail) and a {BARE}",
 }
 
 
@@ -161,7 +170,8 @@ def frame_prompt(a: str, phrase: str) -> str:
     keep = KEEP.get(a, BARE)
     return (f"Same {noun} with exactly the same design, colors, {keep} and art style, {action}. "
             "Front view, still facing the viewer. Keep the character the same size and in the same place in the "
-            "picture, keep the same glossy chibi cartoon style, outline and shading, plain pure white background, "
+            "picture, with the whole body inside the picture and empty white space below the feet, "
+            "keep the same glossy chibi cartoon style, outline and shading, plain pure white background, "
             "no text, no letters, no captions, no extra objects.")
 
 

@@ -66,7 +66,7 @@ describe("physics on the stage: the scene changes at once, the drawing travels",
     await user.keyboard("{Enter}{Enter}");
     // grading and the accessible labels see only the final placed state
     expect(screen.getByTestId("snap-cell-0")).toHaveAttribute("aria-label", "cell 1: filled, 1 of 1");
-    expect(node("counter-0")).toHaveAccessibleDescription("placed");
+    expect(node("counter-0")).toHaveAccessibleDescription("banana 1, placed");
     // the drawing is still on its way (it starts from the tray, not from the cell)
     expect(node("counter-0").style.transform).not.toBe(atRest);
     expect(inTray).not.toBe(atRest);
@@ -82,9 +82,9 @@ describe("physics on the stage: the scene changes at once, the drawing travels",
     const at = (p: { x: number; y: number }) => ({ clientX: p.x - b.x, clientY: p.y - b.y });
     const from = at(s.entities.get("counter-0")!.pos);
     const to = at(s.snaps.find((sn) => sn.id === "cell-7")!.pos);
-    // where a berry rests in cell 8: its 44 px box centred on the cell
+    // where a berry rests in cell 8: its 56 px box (the touch floor) centred on the cell
     const cell = s.snaps.find((sn) => sn.id === "cell-7")!.pos;
-    const expected = `translate(${cell.x - b.x - 22}px, ${cell.y - b.y - 22}px) scale(1)`;
+    const expected = `translate(${cell.x - b.x - 28}px, ${cell.y - b.y - 28}px) scale(1)`;
 
     render(<TenFrame activity={tf} reducedMotion={false} onAnswer={vi.fn()} />);
     const stage = screen.getByTestId("dom-mirror");
