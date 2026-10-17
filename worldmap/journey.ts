@@ -74,8 +74,37 @@ export const LANDSCAPE: JourneyLayout = {
   },
 };
 
-// Until the tall painting is chosen, phones show the wide one.
-export const PORTRAIT: JourneyLayout = { ...LANDSCAPE, name: "portrait" };
+export const PORTRAIT: JourneyLayout = {
+  name: "portrait",
+  art: "portrait",
+  width: 928,
+  height: 1664,
+  // the painted path, from the bottom edge through the grove, round the pond and up to the river
+  controls: [
+    { x: 470, y: 1664 },
+    { x: 460, y: 1480 },
+    { x: 470, y: 1120 },
+    { x: 420, y: 1010 },
+    { x: 220, y: 900 },
+    { x: 170, y: 760 },
+    { x: 330, y: 650 },
+    { x: 560, y: 580 },
+    { x: 650, y: 460 },
+    { x: 610, y: 330 },
+    { x: 560, y: 290 },
+  ],
+  stops: { number_meadow: 2, fact_forest: 4, place_valley: 8, balance_bay: 10 },
+  stages: {
+    number_meadow: { x: 465, y: 1372 },
+    fact_forest: { x: 520, y: 842 },
+    place_valley: { x: 390, y: 458 },
+    balance_bay: { x: 860, y: 258 },
+  },
+  guideShare: 0.2,
+  props: {
+    noticeY: 1200,
+  },
+};
 
 /** Catmull-Rom between p1 and p2 (p0 and p3 are the neighbours), at t in [0, 1]. */
 function catmull(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {

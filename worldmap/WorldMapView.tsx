@@ -260,6 +260,7 @@ function Station({ region, index, layout, guideSize, mastered, open, waitingOn, 
     wasFocused.current = focused;
   }, [focused]);
   const guideState: CharacterState = focused && pulse > 0 ? "welcome" : "idle";
+  const edge = stage.x > layout.width * 0.8 ? "right" : stage.x < layout.width * 0.2 ? "left" : "middle";
 
   const style = {
     left: pctX(layout, stage.x),
@@ -291,39 +292,44 @@ function Station({ region, index, layout, guideSize, mastered, open, waitingOn, 
       className={`jg-station jg-card-in absolute flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 ${focused ? "z-30" : "z-10"}`}
       style={style}
     >
-      {/* the banner over the guide's head */}
+      {/* the banner over the guide's head, kept inside the map when the place is near its edge */}
       <span
-        className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-jg-ink px-3 py-0.5 text-[0.95rem] font-black text-jg-ink ${focused && open ? "jg-pulse" : ""}`}
-        style={{ background: open ? look.colour : PALETTE.lavender, boxShadow: "0 4px 0 rgba(43,35,64,0.3)" }}
+        className={`absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
+        style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }}
       >
-        {open ? complete ? <StarIcon size={16} /> : <HeartIcon filled={mastered > 0} size={16} /> : <LockIcon size={16} />}
-        {region.name}
         <span
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={mastered}
-          aria-label={`${mastered} of ${total} mastered`}
-          className="rounded-full border-2 border-jg-ink bg-white px-1.5 text-[0.8rem] leading-5"
+          className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-jg-ink px-3 py-0.5 text-[0.95rem] font-black text-jg-ink ${focused && open ? "jg-pulse" : ""}`}
+          style={{ background: open ? look.colour : PALETTE.lavender, boxShadow: "0 4px 0 rgba(43,35,64,0.3)" }}
         >
-          {mastered} / {total}
+          {open ? complete ? <StarIcon size={16} /> : <HeartIcon filled={mastered > 0} size={16} /> : <LockIcon size={16} />}
+          {region.name}
+          <span
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={mastered}
+            aria-label={`${mastered} of ${total} mastered`}
+            className="rounded-full border-2 border-jg-ink bg-white px-1.5 text-[0.8rem] leading-5"
+          >
+            {mastered} / {total}
+          </span>
         </span>
+        {!open && (
+          // A locked place says, in words beside the padlock, what opens it.
+          <span
+            data-testid={`lock-badge-${region.id}`}
+            className="relative mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-jg-ink bg-white px-2 text-[0.8rem] font-black text-jg-ink"
+          >
+            <LockIcon size={14} />
+            {waitingOn ? `After ${waitingOn}` : "Locked"}
+          </span>
+        )}
       </span>
-      {!open && (
-        // A locked place says, in words beside the padlock, what opens it.
-        <span
-          data-testid={`lock-badge-${region.id}`}
-          className="relative mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-jg-ink bg-white px-2 text-[0.8rem] font-black text-jg-ink"
-        >
-          <LockIcon size={14} />
-          {waitingOn ? `After ${waitingOn}` : "Locked"}
-        </span>
-      )}
       <span id={`practise-${region.id}`} className="sr-only">
         {look.practise} with {guide.name}
       </span>
       {/* the guide on its stage */}
-      <span aria-hidden="true" className="relative mt-1 block" style={{ width: guideSize, height: guideSize }}>
+      <span aria-hidden="true" className="relative block" style={{ width: guideSize, height: guideSize }}>
         <span className="absolute block" style={GROUND_SHADOW} />
         <span className="relative block" style={{ opacity: open ? 1 : 0.75, filter: open ? undefined : "saturate(0.45)" }}>
           <Character animal={region.guide} state={guideState} pulse={pulse} size={guideSize} calm={calm} reducedMotion={reducedMotion} />
@@ -376,7 +382,7 @@ export default function WorldMapView({
     <div
       data-testid="world-map"
       data-still={still ? "true" : "false"}
-      className="relative flex min-h-[100dvh] w-full select-none flex-col items-center gap-3 px-3 py-4"
+      className="relative flex min-h-[100dvh] w-full select-none flex-col items-center gap-3 overflow-x-hidden px-3 py-4"
     >
       <MapBackdrop layout={layout} calm={calmMode} reducedMotion={reducedMotion} />
 
