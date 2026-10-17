@@ -377,7 +377,7 @@ export default function WorldMapView({
           aspectRatio: `${layout.width} / ${layout.height}`,
         }}
       >
-        <JourneyScene layout={layout} trail={trail} reducedMotion={reducedMotion} calm={calmMode} />
+        <JourneyScene layout={layout} trail={trail} />
         <TrailHost layout={layout} trail={trail} target={target} station={active} still={still} calm={calmMode} reducedMotion={reducedMotion} />
         {REGIONS.map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);

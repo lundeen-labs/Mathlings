@@ -160,6 +160,11 @@ KEEP = {
 }
 
 
+# How the frame is seen. Asked for a front view, the toucan turned its beak toward the viewer and the
+# model drew it as a narrow black crow's beak (6 of 56 frames on 2026-10-17); its base is three-quarter.
+VIEW = {"palette": "Same three-quarter side view as the picture with the big orange beak pointing to the right, eyes looking at the viewer"}
+
+
 def frame_prompt(a: str, phrase: str) -> str:
     noun = CAST[a][0].split()[-1].lower()
     # The "frame N of M" counters keep the spec's sequence wording readable in this file, but an image
@@ -168,8 +173,9 @@ def frame_prompt(a: str, phrase: str) -> str:
     # Naming an "outfit" makes the edit model dress animals that have none (Pixel gained shirts, hats
     # and overalls in 16 of 61 frames on 2026-10-17), so every animal is told exactly what it wears.
     keep = KEEP.get(a, BARE)
+    view = VIEW.get(a, "Front view, still facing the viewer")
     return (f"Same {noun} with exactly the same design, colors, {keep} and art style, {action}. "
-            "Front view, still facing the viewer. Keep the character the same size and in the same place in the "
+            f"{view}. Keep the character the same size and in the same place in the "
             "picture, with the whole body inside the picture and empty white space below the feet, "
             "keep the same glossy chibi cartoon style, outline and shading, plain pure white background, "
             "no text, no letters, no captions, no extra objects.")
@@ -201,9 +207,9 @@ SUNBEAMS = [
 
 # The playtest audit of 2026-10-17 found the overlays drawn as detailed painterly scenes next to the
 # glossy chibi cast, cut off at the canvas edge (leaves, the pour) and shipped on opaque backgrounds
-# (vine lab, bark tree). Each is now one isolated prop with white space all round, in the cast's style.
-# Leaves, butterfly and bark numbers draw only their base here: pack.py makes their frames (a sway, a
-# wing flap, digits carved in code) so the loop can never change composition or misspell a number.
+# (vine lab, bark tree; both removed from the game later that day). Each is now one isolated prop with
+# white space all round, in the cast's style. Leaves and butterfly draw only their base here: pack.py
+# makes their frames (a sway, a wing flap) so the loop can never change composition.
 PROP_STYLE = ("glossy chibi cartoon style like the animals, thick soft dark outline, bright candy colors, smooth airbrushed "
               "shading, one isolated object with nothing else, no trees, no ground, no scenery, the whole object inside "
               "the picture with white space on every side, plain pure white background")
@@ -218,18 +224,9 @@ OVERLAYS = {
                    "with wings nearly closed upward, mid-flap position", "with wings completely closed upward, flap peak",
                    "with wings opening downward, beginning down-stroke", "with wings at 45-degree down angle, continuing down-stroke",
                    "with wings spread wide downward, down-stroke complete", "returning to neutral wing position, completing flight cycle"]),
-    # "Science Monkey Props: Vine Laboratory Setup (4 sprites)"
-    "vinelab": (f"A short horizontal tree branch with three green vines hanging down from it, educational prop, {PROP_STYLE}",
-                ["empty vines ready for science equipment", "two small glass beakers hanging on the vines",
-                 "three glass beakers and a test tube hanging on the vines",
-                 "glass beakers, test tubes and a magnifying glass hanging on the vines, a complete science station"]),
     # "Tree-Mounted Beakers with Bubbling (4 sprites)"
     "bubbling": (f"Two round glass beakers with colorful liquid standing side by side on a short wooden shelf, {PROP_STYLE}",
                  ["clear liquid inside", "small bubbles starting to form, gentle chemical reaction",
                   "active bubbling with bubbles rising just above the beakers, full chemical reaction in progress",
                   "returning to gentle bubbling, completing reaction cycle"]),
-    # "Math Elephant Props: Carved Bark Numbers Appearing (5 sprites)"
-    "barknumbers": (f"A short thick cartoon tree stump with a smooth light brown bark front and a few leaves on top, {PROP_STYLE}",
-                    ["no markings visible", "faint number 1 beginning to appear carved in the bark", "number 1 more visible, carving becoming clearer",
-                     "clear number 1 and a faint 2 beginning, progression sequence", "numbers 1, 2, 3 clearly carved and visible, complete math display"]),
 }

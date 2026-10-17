@@ -130,7 +130,7 @@ def breathe(base: Image.Image, scale: float, bcx: float, bfeet: float, stretch: 
 
 def faults(im: Image.Image) -> list[str]:
     """What is wrong with a raw frame that registration cannot fix, so it must be drawn again: the
-    body touching the canvas edge (cut off), or a white cut-out remnant over 400 px."""
+    body touching the canvas edge (cut off), or a white cut-out remnant over 1,500 px."""
     a = np.asarray(im.getchannel("A")) > 128
     out = []
     if a[-1].sum() > 20:
@@ -139,7 +139,7 @@ def faults(im: Image.Image) -> list[str]:
         out.append("touches a side or the top")
     rgb = np.asarray(im.convert("RGB")).astype(int)
     white = a & (rgb.min(axis=2) > 235)
-    if white.sum() > 400:
+    if white.sum() > 1500:
         from scipy import ndimage
 
         # A remnant of the white background touches the transparent area directly; white that belongs
@@ -148,7 +148,9 @@ def faults(im: Image.Image) -> list[str]:
         lab, n = ndimage.label(white)
         sizes = np.bincount(lab.ravel())
         touching = np.unique(lab[edge & white])
-        if any(sizes[k] > 400 for k in touching if k):
+        # The thin white rim some frames draw round the outline measures up to about 1,000 px; the
+        # remnants the audit found were 1,880 to 11,695 px.
+        if any(sizes[k] > 1500 for k in touching if k):
             out.append("white cut-out remnant")
     return out
 
@@ -169,9 +171,6 @@ def place_head(im, s, fx, ftop, bhx, bhtop, bcx, bfeet) -> Image.Image:
 # the leaf cluster swings about the top of its vine, the butterfly's wings close and open about its body.
 LEAF_SWAY_DEG = (-2.0, -4.0, -6.0, -3.0, 3.0, 0.0)
 WING_OPEN = (1.0, 0.72, 0.42, 0.16, 0.42, 0.72, 1.0, 0.88)
-# The bark numbers' five steps: how strongly each of "1", "2", "3" is carved (0 = not yet).
-CARVING = ((0, 0, 0), (0.35, 0, 0), (0.75, 0, 0), (1, 0.35, 0), (1, 1, 1))
-FONT = Path(__file__).parent / "fonts" / "atkinson-bold.woff"
 
 
 def chosen_base(src: Path) -> Image.Image:
@@ -194,29 +193,6 @@ def flap(base: Image.Image, open_: float) -> Image.Image:
     squeezed = base.resize((w, base.height), Image.LANCZOS)
     out = Image.new("RGBA", base.size, (0, 0, 0, 0))
     out.paste(squeezed, (round(cx - cx * open_), 0), squeezed)
-    return out
-
-
-def carve(base: Image.Image, strengths: tuple[float, float, float]) -> Image.Image:
-    """The stump with the digits 1, 2 and 3 carved into its bark: a dark cut with a pale lower lip,
-    each at its own strength, set in code so the numbers are exact and read the same in every frame."""
-    from PIL import ImageDraw, ImageFont
-
-    out = base.copy()
-    box = base.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
-    w, h = box[2] - box[0], box[3] - box[1]
-    size = round(w * 0.2)
-    font = ImageFont.truetype(str(FONT), size)
-    y = box[1] + round(h * 0.52)
-    for k, (digit, strength) in enumerate(zip("123", strengths)):
-        if strength <= 0:
-            continue
-        x = box[0] + round(w * (0.28 + 0.22 * k))
-        layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        d.text((x + 2, y + 3), digit, font=font, fill=(214, 170, 120, round(200 * strength)), anchor="mm")
-        d.text((x, y), digit, font=font, fill=(74, 46, 26, round(255 * strength)), anchor="mm")
-        out.alpha_composite(layer)
     return out
 
 
@@ -243,9 +219,6 @@ def pack_overlay(name: str) -> None:
     elif name == "butterfly":
         base = chosen_base(src)
         frames = [flap(base, o) for o in WING_OPEN]
-    elif name == "barknumbers":
-        base = chosen_base(src)
-        frames = [carve(base, c) for c in CARVING]
     else:
         frames = [clean(Image.open(src / f"{name}_{i:02d}.cut.png").convert("RGBA")) for i in range(1, count + 1)]
     assert len(frames) == count, f"{name}: {len(frames)} frames, the app plays {count}"

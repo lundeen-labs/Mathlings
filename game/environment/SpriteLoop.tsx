@@ -1,6 +1,6 @@
 /**
  * `<SpriteLoop>`: one of the jungle's illustrated frame sequences from Tyler's spec (leaf sway 6
- * frames, butterfly flap 8, sunbeams 4, vine lab 4, bubbling beakers 4, carved bark numbers 5),
+ * frames, butterfly flap 8, sunbeams 4, bubbling beakers 4),
  * played frame by frame on the shared character clock. A looping sequence cycles for ever; a
  * one-shot sequence plays once and holds its last frame. When motion is off it holds one frame.
  *
@@ -14,9 +14,7 @@ import { prefetch, useShownUrl } from "../characters/registry";
 export const JUNGLE_SEQUENCES = {
   leaves: { frames: 6, ms: 6000, loop: true },
   butterfly: { frames: 8, ms: 720, loop: true },
-  vinelab: { frames: 4, ms: 2400, loop: false },
   bubbling: { frames: 4, ms: 2400, loop: true },
-  barknumbers: { frames: 5, ms: 3000, loop: false },
 } as const;
 
 export type JungleSequence = keyof typeof JUNGLE_SEQUENCES;

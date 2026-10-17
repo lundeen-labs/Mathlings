@@ -7,9 +7,8 @@
  *   returning), 2 s each.
  * - Hanging leaves in the two top corners play the spec's 6-frame sway.
  * - Butterflies play the spec's 8-frame wing flap while they drift across the clearing.
- * - Each scene carries its animal's props from the spec: Beaker's vine laboratory setting up
- *   (4 frames, once) and his bubbling beakers (4 frames, looping) in Banana Grove. Newton's carved
- *   bark numbers (5 frames, once) stand on the journey map's trail, in `worldmap/JourneyScene.tsx`.
+ * - Banana Grove carries Beaker's bubbling beakers (4 frames, looping). The vine-lab and
+ *   carved-number trees were removed on 2026-10-17: they did not match the rest of the scenery.
  *
  * Layers slide with their depth when the camera moves (parallax). Reduced motion or calm mode holds
  * every sequence on one frame; calm mode also leaves the butterflies out and shows Zen the Sloth
@@ -130,7 +129,6 @@ export function JungleBackdrop({ variant = "journey", calm = false, reducedMotio
       </Layer>
       {variant === "grove" && (
         <Layer depth={0.6}>
-          <SpriteLoop name="vinelab" still={still} style={{ position: "absolute", left: "4%", top: "4%", width: "17%", height: "auto" }} testid="jungle-vinelab" />
           <SpriteLoop name="bubbling" still={still} style={{ position: "absolute", right: "5%", top: "38%", width: "13%", height: "auto" }} testid="jungle-bubbling" />
         </Layer>
       )}

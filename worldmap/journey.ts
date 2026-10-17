@@ -34,8 +34,6 @@ export interface JourneyLayout {
   signLift: number;
   /** Where the props stand. */
   props: {
-    barkTree: Point & { scale: number };
-    vineLab: Point & { scale: number };
     /** Where the locked-station notice sits (the open clearing in the middle of the map). */
     noticeY: number;
   };
@@ -61,8 +59,6 @@ export const LANDSCAPE: JourneyLayout = {
   // screen and 92 on an iPad held sideways, so his cap stays clear of the sign at his station.
   signLift: 104,
   props: {
-    barkTree: { x: 40, y: 560, scale: 0.52 },
-    vineLab: { x: 126, y: 14, scale: 0.6 },
     noticeY: 436,
   },
 };
@@ -85,8 +81,6 @@ export const PORTRAIT: JourneyLayout = {
   stops: { number_meadow: 1, fact_forest: 3, place_valley: 5, balance_bay: 7 },
   signLift: 150,
   props: {
-    barkTree: { x: 520, y: 2090, scale: 0.5 },
-    vineLab: { x: 140, y: 24, scale: 0.55 },
     noticeY: 1826,
   },
 };

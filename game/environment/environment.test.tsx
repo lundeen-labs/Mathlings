@@ -15,13 +15,11 @@ function renderAt(node: ReactNode) {
 }
 
 describe("the spec's jungle sprite sequences", () => {
-  it("keep the spec's frame counts: 4 sunbeam, 6 leaf, 8 butterfly, 4 vine lab, 4 bubbling, 5 bark numbers", () => {
+  it("keep the spec's frame counts: 4 sunbeam, 6 leaf, 8 butterfly, 4 bubbling", () => {
     expect(SUNBEAM_FRAMES).toBe(4);
     expect(JUNGLE_SEQUENCES.leaves.frames).toBe(6);
     expect(JUNGLE_SEQUENCES.butterfly.frames).toBe(8);
-    expect(JUNGLE_SEQUENCES.vinelab.frames).toBe(4);
     expect(JUNGLE_SEQUENCES.bubbling.frames).toBe(4);
-    expect(JUNGLE_SEQUENCES.barknumbers.frames).toBe(5);
   });
 
   it("steps a loop through every frame and back to frame 1", () => {
@@ -86,12 +84,12 @@ describe("JungleBackdrop", () => {
     expect(frames).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("has a scene for each map region, with Beaker's lab in Banana Grove", () => {
+  it("has a scene for each map region, with Beaker's bubbling beakers in Banana Grove", () => {
     expect(REGION_VARIANT).toEqual({ number_meadow: "grove", fact_forest: "pond", place_valley: "cliffs", balance_bay: "river" });
     for (const variant of ["grove", "pond", "cliffs", "river"] as const) {
       const { unmount } = renderAt(<JungleBackdrop variant={variant} />);
       expect(screen.getByTestId("jungle-scene").getAttribute("src")).toContain(`${variant}_01.webp`);
-      expect(screen.queryByTestId("jungle-vinelab") !== null).toBe(variant === "grove");
+      expect(screen.queryByTestId("jungle-bubbling") !== null).toBe(variant === "grove");
       unmount();
     }
   });
