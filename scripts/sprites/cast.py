@@ -140,7 +140,15 @@ def base_prompt(a: str) -> str:
     return f"A {CAST[a][1]}, {STYLE}"
 
 
-CLOTHED = {"beaker", "newton", "sage"}  # lab coat and goggles, graduation cap, reading glasses
+# What each animal must keep, named exactly. A generic "outfit" dressed Sage in jackets and shirts (9 of
+# 32 re-rolls on 2026-10-17), and Palette lost its toucan beak in 4 of 5, so the identifying parts are spelled out.
+BARE = "bare body with no clothes, hats or accessories"
+KEEP = {
+    "beaker": "white lab coat, goggles on its head and no other clothes",
+    "newton": f"dark purple graduation cap with a golden tassel and an otherwise {BARE}",
+    "sage": "round reading glasses, storybook and a bare spotted body with no clothes or hats",
+    "palette": f"very big curved orange toucan beak with paint dots and a {BARE}",
+}
 
 
 def frame_prompt(a: str, phrase: str) -> str:
@@ -149,8 +157,8 @@ def frame_prompt(a: str, phrase: str) -> str:
     # model draws them as lettering, so they are dropped from what is sent.
     action = re.sub(r",?\s*(?:[a-z ]+ )?(?:frame|position) \d+ of \d+", "", phrase).strip(" ,")
     # Naming an "outfit" makes the edit model dress animals that have none (Pixel gained shirts, hats
-    # and overalls in 16 of 61 frames on 2026-10-17), so only the clothed animals are told to keep one.
-    keep = "outfit" if a in CLOTHED else "bare body with no clothes, hats or accessories"
+    # and overalls in 16 of 61 frames on 2026-10-17), so every animal is told exactly what it wears.
+    keep = KEEP.get(a, BARE)
     return (f"Same {noun} with exactly the same design, colors, {keep} and art style, {action}. "
             "Front view, still facing the viewer. Keep the character the same size and in the same place in the "
             "picture, keep the same glossy chibi cartoon style, outline and shading, plain pure white background, "

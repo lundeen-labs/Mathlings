@@ -57,3 +57,5 @@ notebooks/__marimo__/
 # Rendered narration sprite (93 MiB). Rebuild with `npm run narration:build`; narration.json stays tracked
 public/audio/narration.webm
 public/audio/narration.mp3
+
+__pycache__/

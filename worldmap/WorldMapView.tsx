@@ -369,7 +369,7 @@ export default function WorldMapView({
           aspectRatio: `${layout.width} / ${layout.height}`,
         }}
       >
-        <JourneyScene layout={layout} trail={trail} />
+        <JourneyScene layout={layout} trail={trail} reducedMotion={reducedMotion} calm={calmMode} />
         <TrailHost layout={layout} trail={trail} target={target} station={active} still={still} calm={calmMode} reducedMotion={reducedMotion} />
         {REGIONS.map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
@@ -401,11 +401,11 @@ export default function WorldMapView({
           );
         })}
         {lockedNotice && (
-          // Laid over the pond (or pinned to the bottom of a phone screen) so it never pushes the map
+          // Laid over the clearing (or pinned to the bottom of a phone screen) so it never pushes the map
           // or the buttons below it out of view.
           <div
             className={`pointer-events-none z-40 flex justify-center px-3 ${layout.name === "portrait" ? "fixed inset-x-0 bottom-4" : "absolute inset-x-0"}`}
-            style={layout.name === "portrait" ? undefined : { top: pctY(layout, layout.props.pond.y - 34) }}
+            style={layout.name === "portrait" ? undefined : { top: pctY(layout, layout.props.noticeY) }}
           >
             <output
               key={lockedNotice}

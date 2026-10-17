@@ -33,6 +33,7 @@ COMFY_IN = Path(r"E:\ComfyUI\input")
 COMFY_OUT = Path(r"E:\ComfyUI\output")
 RAW = Path(r"E:\tmp\sprites-raw")
 SIDE = int(__import__("os").environ.get("SPRITE_SIDE", "1024"))
+BG_EDIT = (1376, 768)  # the 1664x928 backgrounds' shape (179%), in multiples of 16
 NEG = "photo, realistic, fur strands, hairy texture, painterly, watercolor, sketch, flat vector, text, watermark, frame, border, blurry, extra limbs, deformed, scary"
 
 
@@ -119,15 +120,19 @@ def padded(ref: Path, margin: float = 0.12) -> "Image.Image":
     return out
 
 
-def edit_image(ref: Path, prompt: str, seed: int, prefix: str, cutout: bool) -> list[Path]:
+def edit_image(ref: Path, prompt: str, seed: int, prefix: str, cutout: bool, size: tuple[int, int] | None = None) -> list[Path]:
+    """`size` keeps a wide picture wide: without it the reference is padded onto a square, which suits a
+    character but squashed the 1664x928 backgrounds to 768x768 (56% of their width) on 2026-10-17."""
+    from PIL import Image
     name = f"ref_{ref.parent.name}_{ref.name}"
-    padded(ref).save(COMFY_IN / name)
+    w, h = size or (SIDE, SIDE)
+    (Image.open(ref).convert("RGB").resize(size, Image.LANCZOS) if size else padded(ref)).save(COMFY_IN / name)
     g = loaders(edit=True)
     g["img"] = {"class_type": "LoadImage", "inputs": {"image": name}}
     g["pos"] = {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["clip", 0], "prompt": prompt, "vae": ["vae", 0], "image1": ["small", 0]}}
     g["neg"] = {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["clip", 0], "prompt": "", "vae": ["vae", 0], "image1": ["small", 0]}}
     # Frames are drawn at 768 px (the app shows them at 400 px), about twice as fast as 1024 px.
-    g["small"] = {"class_type": "ImageScale", "inputs": {"image": ["img", 0], "upscale_method": "lanczos", "width": SIDE, "height": SIDE, "crop": "disabled"}}
+    g["small"] = {"class_type": "ImageScale", "inputs": {"image": ["img", 0], "upscale_method": "lanczos", "width": w, "height": h, "crop": "disabled"}}
     g["lat"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["small", 0], "vae": ["vae", 0]}}
     g["ks"] = {"class_type": "KSampler", "inputs": {"model": ["msa", 0], "positive": ["pos", 0], "negative": ["neg", 0],
                "latent_image": ["lat", 0], "seed": seed, "steps": 4, "cfg": 1.0, "sampler_name": "euler",
@@ -201,7 +206,7 @@ def main() -> None:
             ref = dest / f"bg{a.base - 1}.raw.png"
             for i, phrase in enumerate(cast.SUNBEAMS, 1):
                 keep(edit_image(ref, f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
-                                f"jg/sun_{scene}{i}", False), dest, f"sunbeams_{i:02d}")
+                                f"jg/sun_{scene}{i}", False, BG_EDIT), dest, f"sunbeams_{i:02d}")
                 print(f"{scene} sunbeams {i}", flush=True)
     elif a.what == "overlay":
         desc, phrases = cast.OVERLAYS[a.id]
@@ -212,8 +217,10 @@ def main() -> None:
             ref = RAW / a.id / f"base{a.base - 1}.raw.png"
             noun = a.id.rstrip("s")
             for i, phrase in enumerate(phrases, 1):
+                if (RAW / a.id / f"{a.id}_{i:02d}.cut.png").exists():  # delete a frame to re-roll just that one
+                    continue
                 keep(edit_image(ref, f"Same {noun}{'s' if a.id == 'leaves' else ''}, exactly the same design and colors, {phrase}, "
-                                "same size and place, plain pure white background", 11 + i, f"jg/{a.id}_{i:02d}", True),
+                                "same size and place, plain pure white background", 11 + i + a.seed_offset, f"jg/{a.id}_{i:02d}", True),
                      RAW / a.id, f"{a.id}_{i:02d}")
 
 

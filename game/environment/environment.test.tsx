@@ -1,73 +1,51 @@
-import { render, screen } from "@testing-library/react";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import { act, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  BARK_NUMBER_FRAMES,
-  BUBBLING_FRAMES,
-  BUTTERFLY_WING_FRAMES,
-  environmentCss,
-  LEAF_SWAY_FRAMES,
-  loopKeyframes,
-  onceKeyframes,
-  SUNBEAM_PHASES,
-  VINE_LAB_FRAMES,
-} from "./frames";
-import { JungleBackdrop, REGION_VARIANT } from "./JungleBackdrop";
+import { ClockContext, createManualClock } from "../characters/clock";
+import { JUNGLE_VARIANTS, JungleBackdrop, REGION_VARIANT, SUNBEAM_FRAMES, sceneUrl } from "./JungleBackdrop";
 import { layerOffset, layerTransform, PARALLAX_REACH } from "./parallax";
-import { seeded } from "./shapes";
+import { JUNGLE_SEQUENCES, jungleFrameUrl, sequenceFrame } from "./SpriteLoop";
 
-/** The keyframe stops of one @keyframes rule, as written. */
-function stops(css: string, name: string): string[] {
-  const rule = css.match(new RegExp(`@keyframes ${name} \\{(.*?)\\} \\}`))?.[1] ?? "";
-  return [...rule.matchAll(/([\d.]+%) \{/g)].map((m) => m[1]);
+function renderAt(node: ReactNode) {
+  const clock = createManualClock(0);
+  const utils = render(<ClockContext.Provider value={clock}>{node}</ClockContext.Provider>);
+  return { clock, ...utils };
 }
 
-describe("the spec's frame cycles", () => {
-  it("keep the spec's frame counts: 6 leaf, 4 sunbeam, 8 wing, 4 bubbling, 5 bark, 4 vine lab", () => {
-    expect(LEAF_SWAY_FRAMES).toHaveLength(6);
-    expect(SUNBEAM_PHASES).toHaveLength(4);
-    expect(BUTTERFLY_WING_FRAMES).toHaveLength(8);
-    expect(BUBBLING_FRAMES).toHaveLength(4);
-    expect(BARK_NUMBER_FRAMES).toHaveLength(5);
-    expect(VINE_LAB_FRAMES).toHaveLength(4);
+describe("the spec's jungle sprite sequences", () => {
+  it("keep the spec's frame counts: 4 sunbeam, 6 leaf, 8 butterfly, 4 vine lab, 4 bubbling, 5 bark numbers", () => {
+    expect(SUNBEAM_FRAMES).toBe(4);
+    expect(JUNGLE_SEQUENCES.leaves.frames).toBe(6);
+    expect(JUNGLE_SEQUENCES.butterfly.frames).toBe(8);
+    expect(JUNGLE_SEQUENCES.vinelab.frames).toBe(4);
+    expect(JUNGLE_SEQUENCES.bubbling.frames).toBe(4);
+    expect(JUNGLE_SEQUENCES.barknumbers.frames).toBe(5);
   });
 
-  it("follows the spec's story in each cycle", () => {
-    // Leaves: left, more left, maximum left, back toward centre, right, centre.
-    const [f1, f2, f3, f4, f5, f6] = LEAF_SWAY_FRAMES;
-    expect(f1).toBeLessThan(0);
-    expect(f2).toBeLessThan(f1);
-    expect(f3).toBe(Math.min(...LEAF_SWAY_FRAMES));
-    expect(f4).toBeGreaterThan(f3);
-    expect(f5).toBeGreaterThan(0);
-    expect(f6).toBe(0);
-    // Sunbeams: the third phase is the peak, the fourth returns toward normal.
-    expect(SUNBEAM_PHASES[2]).toBe(Math.max(...SUNBEAM_PHASES));
-    expect(SUNBEAM_PHASES[3]).toBeLessThan(SUNBEAM_PHASES[2]);
-    // Wings: spread, closing to shut at frame 4, spread again at frame 7.
-    expect(BUTTERFLY_WING_FRAMES[0]).toBe(1);
-    expect(BUTTERFLY_WING_FRAMES[3]).toBe(Math.min(...BUTTERFLY_WING_FRAMES));
-    expect(BUTTERFLY_WING_FRAMES[6]).toBe(1);
-    // Bark numbers: nothing, then 1, then 1 and a faint 2, then 1, 2, 3 all carved.
-    expect(BARK_NUMBER_FRAMES[0]).toEqual([0, 0, 0]);
-    expect(BARK_NUMBER_FRAMES[4]).toEqual([1, 1, 1]);
-    expect(VINE_LAB_FRAMES[3]).toEqual([1, 1]);
+  it("steps a loop through every frame and back to frame 1", () => {
+    const seen = [0, 1000, 2000, 3000, 4000, 5000, 6000].map((t) => sequenceFrame(6, 6000, true, t, false, 1));
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 1]);
   });
 
-  it("writes one keyframe stop per frame, closing loops on frame 1", () => {
-    const css = environmentCss();
-    expect(stops(css, "jg-leaf-sway")).toEqual(["0%", "16.67%", "33.33%", "50%", "66.67%", "83.33%", "100%"]);
-    expect(stops(css, "jg-sunbeam")).toEqual(["0%", "25%", "50%", "75%", "100%"]);
-    expect(stops(css, "jg-wing")).toHaveLength(9);
-    expect(stops(css, "jg-bark-1")).toEqual(["0%", "25%", "50%", "75%", "100%"]);
-    expect(loopKeyframes("x", ["a: 1;", "a: 2;"])).toBe("@keyframes x { 0% { a: 1; } 50% { a: 2; } 100% { a: 1; } }");
-    expect(onceKeyframes("y", ["a: 1;", "a: 2;"])).toBe("@keyframes y { 0% { a: 1; } 100% { a: 2; } }");
+  it("plays a one-shot sequence once and holds its last frame", () => {
+    expect(sequenceFrame(5, 3000, false, 0, false, 5)).toBe(1);
+    expect(sequenceFrame(5, 3000, false, 2999, false, 5)).toBe(5);
+    expect(sequenceFrame(5, 3000, false, 60_000, false, 5)).toBe(5);
   });
 
-  it("stops every environment animation on a still screen", () => {
-    const css = environmentCss();
-    for (const cls of ["jg-sway", "jg-beam", "jg-wing", "jg-flight", "jg-bubble", "jg-mote", "jg-ripple", "jg-flow", "jg-twinkle"]) {
-      expect(css, cls).toMatch(new RegExp(`\\[data-still="true"\\] \\.${cls}[,\\s]`));
-    }
+  it("holds one frame when motion is off", () => {
+    for (const t of [0, 1234, 9999]) expect(sequenceFrame(8, 720, true, t, true, 1)).toBe(1);
+  });
+
+  it("ships every frame file", () => {
+    const pub = resolve(__dirname, "../../public");
+    const urls = [
+      ...JUNGLE_VARIANTS.flatMap((v) => Array.from({ length: SUNBEAM_FRAMES }, (_, i) => sceneUrl(v, i + 1))),
+      ...Object.entries(JUNGLE_SEQUENCES).flatMap(([name, s]) => Array.from({ length: s.frames }, (_, i) => jungleFrameUrl(name, i + 1))),
+    ];
+    expect(urls.filter((u) => !existsSync(resolve(pub, u.replace(/^\//, ""))))).toEqual([]);
   });
 });
 
@@ -86,72 +64,67 @@ describe("JungleBackdrop", () => {
     document.documentElement.removeAttribute("data-reduce-motion");
   });
 
-  it("draws the spec's layers, far to near, and is hidden from screen readers", () => {
-    render(<JungleBackdrop />);
+  it("layers the illustrated scene, butterflies and leaves, and is hidden from screen readers", () => {
+    renderAt(<JungleBackdrop />);
     const backdrop = screen.getByTestId("jungle-backdrop");
     expect(backdrop).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("jungle-scene").getAttribute("src")).toMatch(/sprites\/jungle\/journey_01\.webp$/);
+    expect(screen.getAllByTestId("jungle-butterfly")).toHaveLength(2);
+    expect(screen.getByTestId("jungle-leaves").getAttribute("src")).toMatch(/leaves_0[1-6]\.webp$/);
     const depths = [...backdrop.querySelectorAll("[data-depth]")].map((el) => Number(el.getAttribute("data-depth")));
-    expect(depths.length).toBeGreaterThanOrEqual(6);
     expect(depths[0]).toBe(Math.min(...depths));
-    expect(depths[depths.length - 1]).toBe(1);
-    expect(backdrop.querySelectorAll(".jg-sway").length).toBeGreaterThan(10);
-    expect(backdrop.querySelectorAll(".jg-beam")).toHaveLength(5);
-    expect(backdrop.querySelectorAll(".jg-wing")).toHaveLength(6);
-    expect(backdrop.querySelectorAll(".jg-mote").length).toBeGreaterThan(10);
     expect(backdrop).toHaveAttribute("data-still", "false");
   });
 
-  it("has a scene for each map region", () => {
+  it("steps the scene through the 4 sunbeam frames, 2 s each", () => {
+    const { clock } = renderAt(<JungleBackdrop variant="pond" />);
+    const frames: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      frames.push(screen.getByTestId("jungle-scene").getAttribute("data-frame") ?? "");
+      act(() => clock.advance(2000));
+    }
+    expect(frames).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("has a scene for each map region, with Beaker's lab in Banana Grove", () => {
     expect(REGION_VARIANT).toEqual({ number_meadow: "grove", fact_forest: "pond", place_valley: "cliffs", balance_bay: "river" });
     for (const variant of ["grove", "pond", "cliffs", "river"] as const) {
-      const { unmount } = render(<JungleBackdrop variant={variant} />);
-      expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-variant", variant);
+      const { unmount } = renderAt(<JungleBackdrop variant={variant} />);
+      expect(screen.getByTestId("jungle-scene").getAttribute("src")).toContain(`${variant}_01.webp`);
+      expect(screen.queryByTestId("jungle-vinelab") !== null).toBe(variant === "grove");
       unmount();
     }
   });
 
   it("holds still under reduced motion, from the prop or the in-app switch", () => {
-    const { unmount } = render(<JungleBackdrop reducedMotion />);
+    const { clock, unmount } = renderAt(<JungleBackdrop reducedMotion />);
     expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
+    act(() => clock.advance(5000));
+    expect(screen.getByTestId("jungle-scene")).toHaveAttribute("data-frame", "1");
     unmount();
     document.documentElement.setAttribute("data-reduce-motion", "true");
-    render(<JungleBackdrop />);
+    renderAt(<JungleBackdrop />);
     expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
   });
 
-  it("calm mode holds still, leaves out the butterflies and motes, and shows Zen", () => {
-    render(<JungleBackdrop calm />);
-    const backdrop = screen.getByTestId("jungle-backdrop");
-    expect(backdrop).toHaveAttribute("data-still", "true");
-    expect(backdrop.querySelectorAll(".jg-wing")).toHaveLength(0);
-    expect(backdrop.querySelectorAll(".jg-mote")).toHaveLength(0);
+  it("calm mode holds still, leaves out the butterflies, and shows Zen", () => {
+    renderAt(<JungleBackdrop calm />);
+    expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
+    expect(screen.queryAllByTestId("jungle-butterfly")).toHaveLength(0);
     expect(screen.getByTestId("calm-zen").querySelector('[data-animal="zen"]')).not.toBeNull();
   });
 
-  it("moves the camera by sliding each layer box, not by a property every jungle element inherits", () => {
-    render(<JungleBackdrop focus={{ x: 1, y: 0.5 }} />);
-    const backdrop = screen.getByTestId("jungle-backdrop");
-    expect(backdrop.style.getPropertyValue("--jg-cam-x")).toBe("");
-    const layers = [...backdrop.querySelectorAll<HTMLElement>("[data-depth]")];
-    for (const layer of layers) {
-      // Each depth is its own box with its own SVG, so a swaying leaf repaints only its layer.
-      expect(layer.tagName).toBe("DIV");
-      expect(layer.querySelector(":scope > svg")).not.toBeNull();
+  it("moves the camera by sliding each layer box", () => {
+    renderAt(<JungleBackdrop focus={{ x: 1, y: 0.5 }} />);
+    for (const layer of screen.getByTestId("jungle-backdrop").querySelectorAll<HTMLElement>("[data-depth]")) {
       expect(layer.style.transform).toBe(layerTransform(Number(layer.dataset.depth), 1, 0));
     }
-    expect(layerTransform(1, 1, 0)).toBe(`translate(${-PARALLAX_REACH.x}px, 0px)`);
   });
 
   it("keeps the camera centred when still", () => {
-    render(<JungleBackdrop calm focus={{ x: 1, y: 1 }} />);
+    renderAt(<JungleBackdrop calm focus={{ x: 1, y: 1 }} />);
     for (const layer of screen.getByTestId("jungle-backdrop").querySelectorAll<HTMLElement>("[data-depth]")) {
       expect(layer.style.transform).toBe(layerTransform(Number(layer.dataset.depth), 0, 0));
     }
-  });
-
-  it("scatters things the same way on every load", () => {
-    const a = seeded(7);
-    const b = seeded(7);
-    expect([a(), a(), a()]).toEqual([b(), b(), b()]);
   });
 });

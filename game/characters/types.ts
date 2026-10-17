@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-import type { BasePose, Clip, Face } from "./clip";
-
 export type AnimalId = "newton" | "beaker" | "rhythm" | "atlas" | "pixel" | "palette" | "zen" | "echo" | "sage" | "journey";
 
 export type CharacterState =
@@ -38,27 +35,3 @@ export const IDLE_LOOP_MS = 2000;
 export const ACTIVE_STATES = Object.keys(STATE_DURATION_MS) as Exclude<CharacterState, "idle">[];
 
 export const ALL_STATES: readonly CharacterState[] = ["idle", ...ACTIVE_STATES];
-
-export interface ArtProps {
-  /** The current expression. */
-  face: Face;
-  /** A unique prefix for clip-path and gradient ids, so many characters can share one page. */
-  uid: string;
-  /** Body colour override (Pixel the Chameleon changes colour at runtime). */
-  tint?: string;
-}
-
-/** One animal: its art (layered SVG parts) and the clip it plays in every state. */
-export interface Rig {
-  id: AnimalId;
-  /** Art coordinates. Every animal is drawn on a 200 by 200 board standing on y = 186. */
-  viewBox: string;
-  Art: (props: ArtProps) => ReactNode;
-  clips: Record<CharacterState, Clip>;
-  /** The occasional personality gesture played over the idle breath (monkey scratches, elephant sways). */
-  gesture: Clip;
-  /** The resting expression. */
-  face: Face;
-  /** Resting values that differ from the defaults, e.g. a prop that is hidden until a state shows it. */
-  base?: BasePose;
-}

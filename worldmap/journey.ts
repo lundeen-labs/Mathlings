@@ -36,9 +36,8 @@ export interface JourneyLayout {
   props: {
     barkTree: Point & { scale: number };
     vineLab: Point & { scale: number };
-    pond: Point & { rx: number };
-    bamboo: Point & { scale: number };
-    river: { d: string };
+    /** Where the locked-station notice sits (the open clearing in the middle of the map). */
+    noticeY: number;
   };
 }
 
@@ -64,9 +63,7 @@ export const LANDSCAPE: JourneyLayout = {
   props: {
     barkTree: { x: 40, y: 560, scale: 0.52 },
     vineLab: { x: 126, y: 14, scale: 0.6 },
-    pond: { x: 505, y: 470, rx: 120 },
-    bamboo: { x: 742, y: 300, scale: 0.55 },
-    river: { d: "M 1000,0 C 940,120 990,260 930,360 C 880,450 960,520 920,600 L 1000,600 Z" },
+    noticeY: 436,
   },
 };
 
@@ -90,9 +87,7 @@ export const PORTRAIT: JourneyLayout = {
   props: {
     barkTree: { x: 520, y: 2090, scale: 0.5 },
     vineLab: { x: 140, y: 24, scale: 0.55 },
-    pond: { x: 450, y: 1860, rx: 100 },
-    bamboo: { x: 90, y: 520, scale: 0.5 },
-    river: { d: "M 600,0 C 560,150 600,300 570,450 C 550,560 600,620 600,700 Z" },
+    noticeY: 1826,
   },
 };
 

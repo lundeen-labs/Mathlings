@@ -1,17 +1,17 @@
 /**
- * The jungle world around the activities: the layered parallax backdrop from Tyler's spec, its
- * frame cycles, and the set pieces the screens and the journey map are built from.
+ * The jungle world around the activities: the illustrated backdrop from Tyler's spec with its
+ * frame-by-frame sprite overlays, and the parallax camera that slides its layers.
  */
 
 export {
-  BARK_NUMBER_FRAMES,
-  BUBBLING_FRAMES,
-  BUTTERFLY_WING_FRAMES,
-  environmentCss,
-  LEAF_SWAY_FRAMES,
-  SUNBEAM_PHASES,
-  VINE_LAB_FRAMES,
-} from "./frames";
-export { JungleBackdrop, type JungleBackdropProps, type JungleVariant, REGION_VARIANT } from "./JungleBackdrop";
+  JUNGLE_VARIANTS,
+  JungleBackdrop,
+  type JungleBackdropProps,
+  type JungleVariant,
+  REGION_VARIANT,
+  SUNBEAM_FRAMES,
+  SUNBEAM_MS,
+  sceneUrl,
+} from "./JungleBackdrop";
 export { layerOffset, PARALLAX_REACH, useParallaxCamera } from "./parallax";
-export { BananaPlant, Bamboo, Butterfly, CarvedBarkTree, Flower, LilyPad, Rock, Sparkle, VineLab } from "./props";
+export { JUNGLE_SEQUENCES, jungleFrameUrl, SpriteLoop, sequenceFrame } from "./SpriteLoop";
