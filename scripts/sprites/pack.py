@@ -14,7 +14,7 @@ drop a prop (it did for five animals before 2026-10-17).
 Usage:
   python scripts/sprites/pack.py animal beaker
   python scripts/sprites/pack.py background grove   # the scene's 4 sunbeam frames
-  python scripts/sprites/pack.py overlay leaves
+  python scripts/sprites/pack.py world grove scene_number_meadow_1   # a designed scene's 4 light frames
 """
 
 import argparse
@@ -167,73 +167,6 @@ def place_head(im, s, fx, ftop, bhx, bhtop, bcx, bfeet) -> Image.Image:
     return canvas
 
 
-# Overlay loops made in code from one drawn base, so the composition can never change between frames:
-# the leaf cluster swings about the top of its vine, the butterfly's wings close and open about its body.
-LEAF_SWAY_DEG = (-2.0, -4.0, -6.0, -3.0, 3.0, 0.0)
-WING_OPEN = (1.0, 0.72, 0.42, 0.16, 0.42, 0.72, 1.0, 0.88)
-
-
-def chosen_base(src: Path) -> Image.Image:
-    pick = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
-    return clean(Image.open(src / f"base{pick}.cut.png").convert("RGBA"))
-
-
-def sway(base: Image.Image, deg: float) -> Image.Image:
-    """The leaf cluster turned about the top centre of its drawing (where the vine hangs from)."""
-    box = base.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
-    pivot = ((box[0] + box[2]) / 2, box[1])
-    return base.rotate(deg, resample=Image.BICUBIC, center=pivot)
-
-
-def flap(base: Image.Image, open_: float) -> Image.Image:
-    """The butterfly with its wings closed to `open_` of their width, about the body's centre line."""
-    box = base.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox()
-    cx = (box[0] + box[2]) / 2
-    w = max(1, round(base.width * open_))
-    squeezed = base.resize((w, base.height), Image.LANCZOS)
-    out = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    out.paste(squeezed, (round(cx - cx * open_), 0), squeezed)
-    return out
-
-
-def feather(im: Image.Image, share: float = 0.04) -> Image.Image:
-    """Fade the alpha to nothing over the outer `share` of each edge, so no frame can end in a hard seam."""
-    a = np.asarray(im.getchannel("A"), dtype=np.float32)
-    h, w = a.shape
-    ramp_x = np.clip(np.minimum(np.arange(w), np.arange(w)[::-1]) / max(1, w * share), 0, 1)
-    ramp_y = np.clip(np.minimum(np.arange(h), np.arange(h)[::-1]) / max(1, h * share), 0, 1)
-    a *= ramp_y[:, None] * ramp_x[None, :]
-    out = im.copy()
-    out.putalpha(Image.fromarray(a.astype(np.uint8)))
-    return out
-
-
-def pack_overlay(name: str) -> None:
-    src = RAW / name / FRAMES
-    dest = OUT / "jungle"
-    dest.mkdir(parents=True, exist_ok=True)
-    count = len(cast.OVERLAYS[name][1])
-    if name == "leaves":
-        base = chosen_base(src)
-        frames = [sway(base, d) for d in LEAF_SWAY_DEG]
-    elif name == "butterfly":
-        base = chosen_base(src)
-        frames = [flap(base, o) for o in WING_OPEN]
-    else:
-        frames = [clean(Image.open(src / f"{name}_{i:02d}.cut.png").convert("RGBA")) for i in range(1, count + 1)]
-    assert len(frames) == count, f"{name}: {len(frames)} frames, the app plays {count}"
-    # One crop for every frame (the union of their drawings plus a margin), so the prop never jumps.
-    boxes = [f.getchannel("A").point(lambda v: 255 if v > 16 else 0).getbbox() for f in frames]
-    pad = 24
-    box = (max(0, min(b[0] for b in boxes) - pad), max(0, min(b[1] for b in boxes) - pad),
-           min(frames[0].width, max(b[2] for b in boxes) + pad), min(frames[0].height, max(b[3] for b in boxes) + pad))
-    for i, im in enumerate(frames, 1):
-        im = feather(im.crop(box))
-        im.thumbnail((512, 512), Image.LANCZOS)
-        im.save(dest / f"{name}_{i:02d}.webp", "WEBP", quality=82, method=6)
-    print(f"{name}: {len(frames)} frames")
-
-
 def pack_background(scene: str) -> None:
     src = RAW / "background" / scene / FRAMES
     dest = OUT / "jungle"
@@ -250,9 +183,33 @@ def pack_background(scene: str) -> None:
     print(f"{scene}: 4 sunbeam frames, {total // 1024} KB")
 
 
+# The 4 sunbeam phases made in code from one painting (normal, brighter, peak, returning), so the light
+# can change while the composition never does.
+LIGHT = (1.0, 1.04, 1.08, 1.04)
+
+
+def pack_world(variant: str, painting: str) -> None:
+    """One of the designed world paintings (sprites-raw/world/<painting>.raw.png) as the 4 light frames of
+    a jungle scene: `journey` (every screen off the map) or a region's place (grove, pond, cliffs, river)."""
+    from PIL import ImageEnhance
+
+    im = Image.open(RAW / "world" / f"{painting}.raw.png").convert("RGB")
+    dest = OUT / "jungle"
+    total = 0
+    for i, k in enumerate(LIGHT, 1):
+        p = dest / f"{variant}_{i:02d}.webp"
+        ImageEnhance.Brightness(im).enhance(k).save(p, "WEBP", quality=78, method=6)
+        total += p.stat().st_size
+    print(f"{variant}: 4 light frames from {painting}, {total // 1024} KB")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "overlay", "background"])
+    ap.add_argument("what", choices=["animal", "background", "world"])
     ap.add_argument("id")
+    ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
     a = ap.parse_args()
-    {"animal": pack_animal, "overlay": pack_overlay, "background": pack_background}[a.what](a.id)
+    if a.what == "world":
+        pack_world(a.id, a.painting)
+    else:
+        {"animal": pack_animal, "background": pack_background}[a.what](a.id)

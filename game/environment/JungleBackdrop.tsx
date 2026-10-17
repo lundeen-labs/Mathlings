@@ -1,18 +1,15 @@
 /**
- * `<JungleBackdrop>`: the jungle from Tyler's spec ("Core Jungle Environment Prompts") behind every
- * screen, built the way the spec builds it: one illustrated base background per scene, with
- * illustrated overlay sprites cycled frame by frame on top.
+ * `<JungleBackdrop>`: the place a screen happens in, from the designed world (concept art of
+ * 2026-10-17): each map region plays in a close-up painting of its own place (Banana Grove's stage
+ * under the banana trees, Rhythm's lily pond, Atlas's cliffs, Pixel's river), and every other screen
+ * in the painted world map itself, all in the animals' own glossy cartoon style. The painting steps
+ * through the spec's 4 sunbeam phases (normal, brighter, peak, returning), made in code from the one
+ * painting, 2 s each. The separately drawn leaves, butterflies and props were removed: they were a
+ * different art style laid over the scene, and the world is one painting now.
  *
- * - The base background steps through the spec's 4 sunbeam phases (normal, brighter, peak,
- *   returning), 2 s each.
- * - Hanging leaves in the two top corners play the spec's 6-frame sway.
- * - Butterflies play the spec's 8-frame wing flap while they drift across the clearing.
- * - Banana Grove carries Beaker's bubbling beakers (4 frames, looping). The vine-lab and
- *   carved-number trees were removed on 2026-10-17: they did not match the rest of the scenery.
- *
- * Layers slide with their depth when the camera moves (parallax). Reduced motion or calm mode holds
- * every sequence on one frame; calm mode also leaves the butterflies out and shows Zen the Sloth
- * hanging from the canopy. Purely decorative (`aria-hidden`).
+ * The scene slides a little when the camera moves (parallax). Reduced motion or calm mode holds the
+ * light still; calm mode also softens the scene and shows Zen the Sloth hanging from the canopy.
+ * Purely decorative (`aria-hidden`).
  */
 
 import { type CSSProperties, type ReactNode, useRef } from "react";
@@ -20,7 +17,7 @@ import { Character } from "../characters";
 import { usePoseOnly } from "../characters/motionGate";
 import { PALETTE } from "../palette";
 import { useParallaxCamera } from "./parallax";
-import { SpriteLoop, useLoopSrc, useSequenceFrame } from "./SpriteLoop";
+import { useLoopSrc, useSequenceFrame } from "./SpriteLoop";
 
 /** The scenes: the journey map's open jungle, and one per map station. */
 export type JungleVariant = "journey" | "grove" | "pond" | "cliffs" | "river";
@@ -86,19 +83,8 @@ function Scene({ variant, still }: { variant: JungleVariant; still: boolean }) {
   );
 }
 
-/** A butterfly flapping its 8 frames while it drifts on a slow loop across the clearing. */
-function Drifter({ x, y, size, offset, still }: { x: string; y: string; size: number; offset: number; still: boolean }) {
-  return (
-    <div className={still ? undefined : "jg-drift"} style={{ position: "absolute", left: x, top: y, width: size, animationDelay: `${-offset}ms` }}>
-      <SpriteLoop name="butterfly" still={still} offset={offset} style={{ width: size, height: "auto" }} testid="jungle-butterfly" />
-    </div>
-  );
-}
-
-const DRIFT_CSS =
-  "@keyframes jg-drift { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(70px, -30px); } 50% { transform: translate(130px, 10px); } 75% { transform: translate(50px, 34px); } }" +
-  " .jg-drift { animation: jg-drift 16s ease-in-out infinite; }" +
-  " .jg-layer { transition: transform 900ms cubic-bezier(.22,.9,.3,1); will-change: transform; }" +
+const LAYER_CSS =
+  ".jg-layer { transition: transform 900ms cubic-bezier(.22,.9,.3,1); will-change: transform; }" +
   ' [data-still="true"] .jg-layer { transition: none; }';
 
 export function JungleBackdrop({ variant = "journey", calm = false, reducedMotion = false, focus = null, mode = "fixed" }: JungleBackdropProps) {
@@ -123,29 +109,9 @@ export function JungleBackdrop({ variant = "journey", calm = false, reducedMotio
         background: PALETTE.canopy,
       }}
     >
-      <style>{DRIFT_CSS}</style>
+      <style>{LAYER_CSS}</style>
       <Layer depth={0.2}>
         <Scene variant={variant} still={still} />
-      </Layer>
-      {variant === "grove" && (
-        <Layer depth={0.6}>
-          <SpriteLoop name="bubbling" still={still} style={{ position: "absolute", right: "5%", top: "38%", width: "13%", height: "auto" }} testid="jungle-bubbling" />
-        </Layer>
-      )}
-      {!calm && (
-        <Layer depth={0.55}>
-          <Drifter x="28%" y="30%" size={70} offset={0} still={still} />
-          <Drifter x="66%" y="22%" size={56} offset={6000} still={still} />
-        </Layer>
-      )}
-      <Layer depth={0.85}>
-        <SpriteLoop name="leaves" still={still} style={{ position: "absolute", left: "-2%", top: "-2%", width: "30%", height: "auto" }} testid="jungle-leaves" />
-        <SpriteLoop
-          name="leaves"
-          still={still}
-          offset={2500}
-          style={{ position: "absolute", right: "-2%", top: "-2%", width: "26%", height: "auto", transform: "scaleX(-1)" }}
-        />
       </Layer>
       {calm && <div style={{ ...FILL, background: "rgba(255, 255, 255, 0.22)" }} />}
       {calm && (

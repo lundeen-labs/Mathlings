@@ -36,6 +36,11 @@ export interface CompanionProps {
   /** Extra classes on the bubble (an entrance animation). */
   bubbleClassName?: string;
   testId?: string;
+  /**
+   * False when the speaker is drawn elsewhere on screen (on an activity, the guide stands on its stage
+   * beside the board): only the speech bubble is shown here, its tail pointing down toward the guide.
+   */
+  showCharacter?: boolean;
 }
 
 export default function Companion({
@@ -50,10 +55,12 @@ export default function Companion({
   children,
   bubbleClassName,
   testId = "companion",
+  showCharacter = true,
 }: CompanionProps) {
   const playing: CharacterState = state ?? (mood === "cheer" ? "celebrate2" : "idle");
   return (
     <div className="flex items-end gap-2 sm:gap-4" data-testid={testId} data-animal={animal} data-state={playing}>
+      {showCharacter && (
       <div aria-hidden="true" className="relative shrink-0" style={{ width: size, height: size }}>
         {/* A soft contact shadow to stand on. Some animals bring their own base in the art (Rhythm's
             lily pad), so the ground is a neutral blur rather than a drawn pad of its own. */}
@@ -81,6 +88,7 @@ export default function Companion({
           />
         </div>
       </div>
+      )}
       {children !== undefined && (
         <div
           className={`relative mb-3 flex-1 rounded-[28px] border-[3px] border-jg-ink bg-white px-5 py-3 text-jg-ink ${bubbleClassName ?? ""}`}
@@ -89,7 +97,11 @@ export default function Companion({
           {/* the bubble's tail, pointing at the speaker */}
           <span
             aria-hidden="true"
-            className="absolute -left-[11px] bottom-6 h-5 w-5 rotate-45 border-b-[3px] border-l-[3px] border-jg-ink bg-white"
+            className={
+              showCharacter
+                ? "absolute -left-[11px] bottom-6 h-5 w-5 rotate-45 border-b-[3px] border-l-[3px] border-jg-ink bg-white"
+                : "absolute -bottom-[11px] left-10 h-5 w-5 -rotate-45 border-b-[3px] border-l-[3px] border-jg-ink bg-white"
+            }
           />
           <div className="relative">{children}</div>
         </div>

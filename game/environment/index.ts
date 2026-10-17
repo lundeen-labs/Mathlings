@@ -1,6 +1,6 @@
 /**
- * The jungle world around the activities: the illustrated backdrop from Tyler's spec with its
- * frame-by-frame sprite overlays, and the parallax camera that slides its layers.
+ * The jungle world around the activities: each place's painted scene with its light cycle, and the
+ * parallax camera that slides it.
  */
 
 export {
@@ -14,4 +14,4 @@ export {
   sceneUrl,
 } from "./JungleBackdrop";
 export { layerOffset, PARALLAX_REACH, useParallaxCamera } from "./parallax";
-export { JUNGLE_SEQUENCES, jungleFrameUrl, SpriteLoop, sequenceFrame } from "./SpriteLoop";
+export { jungleFrameUrl, sequenceFrame } from "./SpriteLoop";

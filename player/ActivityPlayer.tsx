@@ -12,7 +12,6 @@ import { effectiveLevel } from "./cpa";
 import { correctionFor } from "../content/misconceptions";
 import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "../audio/narration";
 import Companion from "../game/Companion";
-import JungleBackdrop from "../game/JungleBackdrop";
 import { PropIcon } from "../game/art";
 import { Character, STATE_DURATION_MS, useCharacterDirector } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
@@ -33,6 +32,8 @@ export const ECHO_BUBBLE_MS = 5000;
  * Done button included, fits a 1280 x 800 laptop and a 1180 x 820 iPad without scrolling.
  */
 const GUIDE_SIZE = 104;
+/** The guide standing on its stage beside the board, on a wide screen. */
+const STAGE_GUIDE_SIZE = 168;
 
 /**
  * True on a narrow screen (a phone held upright), where the guide and Newton are drawn smaller so the
@@ -430,6 +431,8 @@ export function ActivityPlayer({
             state={director.state}
             pulse={director.pulse}
             size={narrow ? 92 : GUIDE_SIZE}
+            // On a wide screen the guide stands on its stage beside the board instead (below).
+            showCharacter={narrow}
             reducedMotion={reducedMotion}
             calm={calmMode}
             testId="guide"
@@ -528,15 +531,33 @@ export function ActivityPlayer({
         </div>
       )}
 
-      <div className="relative">
+      <div className="relative flex items-end gap-2">
+        {/* The guide stands on its place's stage, beside the board, like a host in its own world. */}
+        {!narrow && (
+          <div aria-hidden="true" data-testid="stage-guide" className="relative shrink-0 self-end" style={{ width: STAGE_GUIDE_SIZE, height: STAGE_GUIDE_SIZE }}>
+            <div
+              style={{
+                position: "absolute",
+                left: "14%",
+                right: "14%",
+                bottom: -4,
+                height: 18,
+                borderRadius: "50%",
+                background: "radial-gradient(closest-side, rgba(20, 40, 20, 0.45), rgba(20, 40, 20, 0))",
+              }}
+            />
+            <Character animal={guide} state={director.state} pulse={director.pulse} size={STAGE_GUIDE_SIZE} reducedMotion={reducedMotion} calm={calmMode} />
+          </div>
+        )}
         <div
           data-testid="board"
           data-celebrating={celebrating ? "true" : undefined}
           inert={celebrating}
-          className={`relative overflow-hidden rounded-[32px] border-4 border-jg-ink ${nudging ? "board-nudge" : ""}`}
-          style={{ boxShadow: "0 8px 0 var(--color-jg-ink)" }}
+          // No frame: the pieces sit straight on the place's stage in the scene, over a soft glow that
+          // keeps them and their captions clear against the painting.
+          className={`relative min-w-0 flex-1 ${nudging ? "board-nudge" : ""}`}
+          style={{ background: "radial-gradient(ellipse 60% 62% at 50% 50%, rgba(255,255,255,0.78), rgba(255,255,255,0.5) 62%, rgba(255,255,255,0) 100%)" }}
         >
-          <JungleBackdrop region={region} motion={motion} />
           <div className="relative p-4 sm:px-6 sm:py-3">
             <Renderer
               activity={activity}

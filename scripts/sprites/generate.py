@@ -11,7 +11,8 @@ Usage (ComfyUI running on 127.0.0.1:8188):
   python scripts/sprites/generate.py frames beaker --base 2       # every sequence from base candidate 2
   python scripts/sprites/generate.py frames beaker --base 2 --only idle,welcome
   python scripts/sprites/generate.py background grove --seeds 3 / --base 1
-  python scripts/sprites/generate.py overlay leaves --seeds 3 / --base 1
+  python scripts/sprites/generate.py world landscape --seeds 6       # the designed adventure map
+  python scripts/sprites/generate.py scene fact_forest --seeds 3      # one place's activity scene
 
 Raw output lands in E:/tmp/sprites-raw/<id>/, never in the repo; `pack.py` aligns and exports WebP.
 """
@@ -166,7 +167,7 @@ def keep(files: list[Path], dest_dir: Path, stem: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["base", "frames", "background", "overlay", "map", "world", "scene"])
+    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene"])
     ap.add_argument("id", nargs="?")
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--base", type=int, default=0)
@@ -221,18 +222,6 @@ def main() -> None:
                 keep(edit_image(ref, f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
                                 f"jg/sun_{scene}{i}", False, BG_EDIT), dest, f"sunbeams_{i:02d}")
                 print(f"{scene} sunbeams {i}", flush=True)
-    elif a.what == "map":
-        # `id` is the layout (landscape, portrait); candidates are painted over its sketch.
-        from map_sketch import CANVAS
-        dest = RAW / "map"
-        for s in range(a.seeds):
-            stem = f"{a.id}_{s + a.seed_offset}"
-            if (dest / f"{stem}.raw.png").exists():
-                continue
-            t = time.time()
-            keep(edit_image(dest / f"sketch_{a.id}.png", cast.MAP, 4000 + s + a.seed_offset, f"jg/map_{stem}", False,
-                            CANVAS[a.id]), dest, stem)
-            print(f"map {stem}: {time.time() - t:.0f}s", flush=True)
     elif a.what in ("world", "scene"):
         # Concept art: `world landscape|portrait` paints the adventure map; `scene <region id>` paints the
         # activity backdrop for one place. Candidates land in sprites-raw/world/.
@@ -246,23 +235,6 @@ def main() -> None:
             t = time.time()
             keep(text_to_image(prompt, 5000 + s + a.seed_offset, w, h, f"jg/{stem}", False), dest, stem)
             print(f"{stem}: {time.time() - t:.0f}s", flush=True)
-    elif a.what == "overlay":
-        # Bases and frames land in the v2 folder (the isolated chibi props). Leaves, butterfly and bark
-        # numbers need only a base: pack.py makes their frames.
-        desc, phrases = cast.OVERLAYS[a.id]
-        out = RAW / a.id / FRAMES
-        if not a.base:
-            for s in range(a.seeds):
-                keep(text_to_image(desc, 3000 + s + a.seed_offset, 1024, 1024, f"jg/{a.id}_base{s}", True), out, f"base{s}")
-        else:
-            ref = out / f"base{a.base - 1}.raw.png"
-            for i, phrase in enumerate(phrases, 1):
-                if (out / f"{a.id}_{i:02d}.cut.png").exists():  # move a frame aside to re-roll just that one
-                    continue
-                keep(edit_image(ref, f"Same picture, exactly the same object design, colors, outline and art style, now {phrase}. "
-                                "Same size and place, the whole object inside the picture, plain pure white background, no text",
-                                11 + i + a.seed_offset, f"jg/{a.id}_{i:02d}", True),
-                     out, f"{a.id}_{i:02d}")
 
 
 if __name__ == "__main__":

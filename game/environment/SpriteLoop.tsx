@@ -1,23 +1,14 @@
 /**
- * `<SpriteLoop>`: one of the jungle's illustrated frame sequences from Tyler's spec (leaf sway 6
- * frames, butterfly flap 8, sunbeams 4, bubbling beakers 4),
- * played frame by frame on the shared character clock. A looping sequence cycles for ever; a
- * one-shot sequence plays once and holds its last frame. When motion is off it holds one frame.
+ * Frame sequences of the jungle's paintings (the scenes' 4 sunbeam phases), played on the shared
+ * character clock. A looping sequence cycles for ever; a one-shot sequence plays once and holds its
+ * last frame. When motion is off it holds one frame.
  *
- * Frames live at `public/sprites/jungle/<name>_NN.webp` and are rendered by `scripts/sprites/`.
+ * Frames live at `public/sprites/jungle/<name>_NN.webp` and are made by `scripts/sprites/pack.py`.
  */
 
-import { type CSSProperties, useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ClockContext } from "../characters/clock";
 import { prefetch, useShownUrl } from "../characters/registry";
-
-export const JUNGLE_SEQUENCES = {
-  leaves: { frames: 6, ms: 6000, loop: true },
-  butterfly: { frames: 8, ms: 720, loop: true },
-  bubbling: { frames: 4, ms: 2400, loop: true },
-} as const;
-
-export type JungleSequence = keyof typeof JUNGLE_SEQUENCES;
 
 export function jungleFrameUrl(name: string, n: number): string {
   return `${import.meta.env.BASE_URL}sprites/jungle/${name}_${String(n).padStart(2, "0")}.webp`;
@@ -59,35 +50,4 @@ export function useSequenceFrame(frames: number, ms: number, loop: boolean, stil
     return clock.subscribe(update);
   }, [clock, frames, ms, loop, still, stillFrame, start]);
   return n;
-}
-
-export interface SpriteLoopProps {
-  name: JungleSequence;
-  still: boolean;
-  /** Start this many ms into the cycle, so several copies do not move in step. */
-  offset?: number;
-  style?: CSSProperties;
-  className?: string;
-  testid?: string;
-}
-
-export function SpriteLoop({ name, still, offset = 0, style, className, testid }: SpriteLoopProps) {
-  const seq = JUNGLE_SEQUENCES[name];
-  // A one-shot set piece rests on its finished look; a loop rests on its first frame.
-  const rest = seq.loop ? 1 : seq.frames;
-  const n = useSequenceFrame(seq.frames, seq.ms, seq.loop, still, rest, -offset);
-  const src = useLoopSrc(name, seq.frames, n, still);
-  if (!src) return null;
-  return (
-    <img
-      src={src}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      data-testid={testid}
-      data-frame={n}
-      className={className}
-      style={{ display: "block", pointerEvents: "none", userSelect: "none", ...style }}
-    />
-  );
 }

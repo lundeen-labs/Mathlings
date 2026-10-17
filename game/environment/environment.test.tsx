@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ClockContext, createManualClock } from "../characters/clock";
 import { JUNGLE_VARIANTS, JungleBackdrop, REGION_VARIANT, SUNBEAM_FRAMES, sceneUrl } from "./JungleBackdrop";
 import { layerOffset, layerTransform, PARALLAX_REACH } from "./parallax";
-import { JUNGLE_SEQUENCES, jungleFrameUrl, sequenceFrame } from "./SpriteLoop";
+import { sequenceFrame } from "./SpriteLoop";
 
 function renderAt(node: ReactNode) {
   const clock = createManualClock(0);
@@ -15,11 +15,8 @@ function renderAt(node: ReactNode) {
 }
 
 describe("the spec's jungle sprite sequences", () => {
-  it("keep the spec's frame counts: 4 sunbeam, 6 leaf, 8 butterfly, 4 bubbling", () => {
+  it("keeps the spec's 4 sunbeam phases", () => {
     expect(SUNBEAM_FRAMES).toBe(4);
-    expect(JUNGLE_SEQUENCES.leaves.frames).toBe(6);
-    expect(JUNGLE_SEQUENCES.butterfly.frames).toBe(8);
-    expect(JUNGLE_SEQUENCES.bubbling.frames).toBe(4);
   });
 
   it("steps a loop through every frame and back to frame 1", () => {
@@ -41,7 +38,8 @@ describe("the spec's jungle sprite sequences", () => {
     const pub = resolve(__dirname, "../../public");
     const urls = [
       ...JUNGLE_VARIANTS.flatMap((v) => Array.from({ length: SUNBEAM_FRAMES }, (_, i) => sceneUrl(v, i + 1))),
-      ...Object.entries(JUNGLE_SEQUENCES).flatMap(([name, s]) => Array.from({ length: s.frames }, (_, i) => jungleFrameUrl(name, i + 1))),
+      "/sprites/jungle/map_landscape.webp",
+      "/sprites/jungle/map_portrait.webp",
     ];
     expect(urls.filter((u) => !existsSync(resolve(pub, u.replace(/^\//, ""))))).toEqual([]);
   });
@@ -62,15 +60,12 @@ describe("JungleBackdrop", () => {
     document.documentElement.removeAttribute("data-reduce-motion");
   });
 
-  it("layers the illustrated scene, butterflies and leaves, and is hidden from screen readers", () => {
+  it("shows one painted scene, with nothing drawn in another style over it, hidden from screen readers", () => {
     renderAt(<JungleBackdrop />);
     const backdrop = screen.getByTestId("jungle-backdrop");
     expect(backdrop).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByTestId("jungle-scene").getAttribute("src")).toMatch(/sprites\/jungle\/journey_01\.webp$/);
-    expect(screen.getAllByTestId("jungle-butterfly")).toHaveLength(2);
-    expect(screen.getByTestId("jungle-leaves").getAttribute("src")).toMatch(/leaves_0[1-6]\.webp$/);
-    const depths = [...backdrop.querySelectorAll("[data-depth]")].map((el) => Number(el.getAttribute("data-depth")));
-    expect(depths[0]).toBe(Math.min(...depths));
+    expect(backdrop.querySelectorAll("img")).toHaveLength(1);
     expect(backdrop).toHaveAttribute("data-still", "false");
   });
 
@@ -84,12 +79,11 @@ describe("JungleBackdrop", () => {
     expect(frames).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("has a scene for each map region, with Beaker's bubbling beakers in Banana Grove", () => {
+  it("has a scene for each map region", () => {
     expect(REGION_VARIANT).toEqual({ number_meadow: "grove", fact_forest: "pond", place_valley: "cliffs", balance_bay: "river" });
     for (const variant of ["grove", "pond", "cliffs", "river"] as const) {
       const { unmount } = renderAt(<JungleBackdrop variant={variant} />);
       expect(screen.getByTestId("jungle-scene").getAttribute("src")).toContain(`${variant}_01.webp`);
-      expect(screen.queryByTestId("jungle-bubbling") !== null).toBe(variant === "grove");
       unmount();
     }
   });
@@ -105,10 +99,9 @@ describe("JungleBackdrop", () => {
     expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
   });
 
-  it("calm mode holds still, leaves out the butterflies, and shows Zen", () => {
+  it("calm mode holds still and shows Zen", () => {
     renderAt(<JungleBackdrop calm />);
     expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
-    expect(screen.queryAllByTestId("jungle-butterfly")).toHaveLength(0);
     expect(screen.getByTestId("calm-zen").querySelector('[data-animal="zen"]')).not.toBeNull();
   });
 

@@ -207,47 +207,6 @@ SUNBEAMS = [
     "the same sunbeams returning to normal intensity, completing light cycle",
 ]
 
-# The playtest audit of 2026-10-17 found the overlays drawn as detailed painterly scenes next to the
-# glossy chibi cast, cut off at the canvas edge (leaves, the pour) and shipped on opaque backgrounds
-# (vine lab, bark tree; both removed from the game later that day). Each is now one isolated prop with
-# white space all round, in the cast's style. Leaves and butterfly draw only their base here: pack.py
-# makes their frames (a sway, a wing flap) so the loop can never change composition.
-PROP_STYLE = ("glossy chibi cartoon style like the animals, thick soft dark outline, bright candy colors, smooth airbrushed "
-              "shading, one isolated object with nothing else, no trees, no ground, no scenery, the whole object inside "
-              "the picture with white space on every side, plain pure white background")
-OVERLAYS = {
-    "leaves": (f"A small cluster of five big rounded tropical leaves hanging from a short curling vine, {PROP_STYLE}",
-               ["swaying gently left, soft breeze effect", "swaying slightly more left, continuing gentle breeze motion",
-                "at maximum left sway position, gentle breeze peak", "swaying back toward center, returning from left position",
-                "swaying gently right, opposite direction breeze", "returning to center position, completing sway cycle"]),
-    "butterfly": (f"A small cute cartoon butterfly seen from the front with a round sky blue body, big orange and yellow "
-                  f"wings with round spots and two curly antennae, {PROP_STYLE}",
-                  ["with wings spread wide", "with wings at 45-degree up angle, wing flap motion",
-                   "with wings nearly closed upward, mid-flap position", "with wings completely closed upward, flap peak",
-                   "with wings opening downward, beginning down-stroke", "with wings at 45-degree down angle, continuing down-stroke",
-                   "with wings spread wide downward, down-stroke complete", "returning to neutral wing position, completing flight cycle"]),
-    # "Tree-Mounted Beakers with Bubbling (4 sprites)"
-    "bubbling": (f"Two round glass beakers with colorful liquid standing side by side on a short wooden shelf, {PROP_STYLE}",
-                 ["clear liquid inside", "small bubbles starting to form, gentle chemical reaction",
-                  "active bubbling with bubbles rising just above the beakers, full chemical reaction in progress",
-                  "returning to gentle bubbling, completing reaction cycle"]),
-}
-
-# The journey map, painted as ONE scene in the cast's own style (Tyler, 2026-10-17: "make the whole
-# environment like the activities are actually part of the environment itself ... make all the elements
-# look universal"). It is drawn over a layout sketch (scripts/sprites/map_sketch.py) so each place lands
-# exactly where the app puts its station on the trail.
-MAP = ("Turn this rough layout sketch into a finished illustrated jungle world map for a preschool kids game, seen from "
-       "above at a gentle three-quarter angle. Keep every place exactly where it is in the sketch: the winding light "
-       "sandy dirt path with a soft worn edge, a banana grove of short banana trees with big yellow banana bunches "
-       "around the path at the lower left, a round lily pond with green lily pads and pink water lilies, a rocky cliff "
-       "with tall green bamboo, and a blue jungle river with grey stepping stones where the path crosses it. Lush "
-       "rounded jungle plants, ferns and big glossy leaves fill the rest, a soft leafy canopy along the top edge, warm "
-       "sunlight. Glossy airbrushed 2.5D cartoon look exactly like a modern preschool kids YouTube cartoon, smooth soft "
-       "gradient shading, clean soft dark brown outlines on every object, bright saturated candy colors, simplified "
-       "rounded shapes, no text, no letters, no signs, no animals, no characters, no people")
-
-
 
 # ---- The world, designed (concept art brief, 2026-10-17) -------------------------------------------------
 # Tyler asked for a storybook adventure map "like Dora the Explorer or Adapted Mind": every place is a
