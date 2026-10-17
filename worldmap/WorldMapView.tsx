@@ -37,6 +37,8 @@ export interface WorldMapViewProps {
   bypassLocks?: boolean;
   reducedMotion?: boolean;
   calmMode?: boolean;
+  /** The station the child just came back from: keyboard focus returns to it instead of the page top. */
+  returnTo?: string | null;
 }
 
 /**
@@ -336,7 +338,12 @@ export default function WorldMapView({
   bypassLocks = false,
   reducedMotion = false,
   calmMode = false,
+  returnTo = null,
 }: WorldMapViewProps) {
+  // Back from a region: focus its station again, so a keyboard player keeps their place.
+  useEffect(() => {
+    if (returnTo) document.querySelector<HTMLElement>(`[data-testid="region-${returnTo}"]`)?.focus({ preventScroll: true });
+  }, [returnTo]);
   const layout = useLayout();
   const trail = useMemo(() => buildTrail(layout.controls), [layout]);
   const still = usePoseOnly(reducedMotion, calmMode);

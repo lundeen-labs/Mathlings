@@ -295,11 +295,11 @@ export function ActivityPlayer({
     }
   }, [signal]);
 
-  // A new item: keyboard focus moves to its question, so a screen reader reads it and the next
-  // Tab starts on this item's board instead of the top of the page.
+  // A new item (the first one too): keyboard focus moves to its question, so a screen reader reads
+  // it and the next Tab starts on this item's board instead of the top of the page.
   const askRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (!firstRef.current) askRef.current?.focus({ preventScroll: true });
+    askRef.current?.focus({ preventScroll: true });
   }, []);
 
   const missesSignalled = useRef(0);
