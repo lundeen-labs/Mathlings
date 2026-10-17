@@ -107,11 +107,21 @@ def pack_animal(animal: str) -> None:
                 # smaller and shifted, so each frame is rescaled until its head is the base's width and
                 # moved so its head sits where the base's head sits. The frame is drawn from the base
                 # shrunk onto a smaller canvas, so the expected ratio is the base side over the drawn
-                # base's side; a head more than 20% off it means the head turned or an arm crossed the
-                # band, which is the pose itself, so only the expected ratio is applied then.
+                # base's side. The edit model draws a frame up to about 1.4 times larger than its
+                # reference (Atlas's heads measured 1.33 times on 2026-10-17), so the measured head is
+                # trusted anywhere from 0.55 to 1.4 of that; only a head far outside it (turned away, an
+                # arm across the band) falls back to the expected ratio.
                 expect = base.width / (im.width * REF_FILL)
-                k = hw / fw if 0.8 < (hw / fw) / expect < 1.25 else expect
+                k = hw / fw if 0.55 < (hw / fw) / expect < 1.4 else expect
                 out = place_head(im, scale * k, fx, ftop, hx * scale, htop * scale, bcx * scale, bfeet * scale)
+                # A head measured wrongly (a hand across it, a turn) leaves the animal visibly larger or
+                # smaller than in every other frame: such a frame is drawn again, not shipped.
+                try:
+                    drawn = head(out)[2] / (hw * scale)
+                except ValueError:
+                    drawn = 0.0
+                if not 0.8 < drawn < 1.25:
+                    problems.append(f"{f.name}: drawn at {drawn:.0%} of the base's size")
             out.save(p, "WEBP", quality=82, method=6)
             total += p.stat().st_size
     print(f"{animal}: {total // 1024} KB")

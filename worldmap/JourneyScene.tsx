@@ -58,7 +58,7 @@ export function MapBackdrop({ layout, calm = false, reducedMotion = false }: { l
         src={mapUrl(layout)}
         alt=""
         draggable={false}
-        style={{ position: "absolute", left: "-10%", top: "-10%", width: "120%", height: "120%", objectFit: "cover", filter: "blur(22px) saturate(1.1) brightness(0.92)" }}
+        style={{ position: "absolute", left: "-10%", top: "-10%", width: "120%", height: "120%", maxWidth: "none", objectFit: "cover", filter: "blur(22px) saturate(1.1) brightness(0.92)" }}
       />
       {calm && <div style={{ position: "absolute", inset: 0, background: "rgba(255, 255, 255, 0.22)" }} />}
       {calm && (
