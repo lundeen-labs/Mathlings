@@ -1,3 +1,5 @@
+import { rmSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -48,9 +50,28 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * While audio is switched off, the 95 MB narration sprite in `public/audio` is never requested,
+ * so it is removed from the build output instead of being uploaded with every deploy.
+ */
+function dropSilentAudio(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "mathlings-drop-silent-audio",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    writeBundle() {
+      if (!AUDIO_FEATURE_ENABLED) rmSync(resolve(outDir, "audio"), { recursive: true, force: true });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     contentSecurityPolicy(),
+    dropSilentAudio(),
     react(),
     tailwindcss(),
     VitePWA({

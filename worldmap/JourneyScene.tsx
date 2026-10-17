@@ -7,8 +7,8 @@
  */
 
 import { usePoseOnly } from "../game/characters/motionGate";
-import { JUNGLE_SEQUENCES, jungleFrameUrl } from "../game/environment";
-import { useSequenceFrame } from "../game/environment/SpriteLoop";
+import { JUNGLE_SEQUENCES } from "../game/environment";
+import { useLoopSrc, useSequenceFrame } from "../game/environment/SpriteLoop";
 import { PALETTE } from "../game/palette";
 import type { JourneyLayout, Trail } from "./journey";
 
@@ -18,7 +18,9 @@ const INK = PALETTE.ink;
 function PropFrames({ name, x, y, width, still }: { name: "barknumbers" | "vinelab"; x: number; y: number; width: number; still: boolean }) {
   const seq = JUNGLE_SEQUENCES[name];
   const n = useSequenceFrame(seq.frames, seq.ms, seq.loop, still, seq.frames);
-  return <image href={jungleFrameUrl(name, n)} x={x} y={y} width={width} height={width} data-testid={`journey-${name}`} data-frame={n} />;
+  const src = useLoopSrc(name, seq.frames, n, still);
+  if (!src) return null;
+  return <image href={src} x={x} y={y} width={width} height={width} data-testid={`journey-${name}`} data-frame={n} />;
 }
 
 export function JourneyScene({ layout, trail, reducedMotion, calm }: { layout: JourneyLayout; trail: Trail; reducedMotion?: boolean; calm?: boolean }) {

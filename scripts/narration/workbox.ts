@@ -17,8 +17,12 @@ import type { VitePWAOptions } from "vite-plugin-pwa";
 
 type WorkboxOptions = NonNullable<VitePWAOptions["workbox"]>;
 
-/** The app shell: vite-plugin-pwa's default globs plus the hashed Atkinson font, so the dyslexia font works offline. */
-const APP_SHELL_GLOBS = ["**/*.{js,css,html,woff2}"];
+/**
+ * The app shell: vite-plugin-pwa's default globs, the hashed Atkinson font (so the dyslexia font
+ * works offline) and every sprite frame (characters and jungle, about 10 MB, none over 150 KB), so
+ * the installed app draws its art offline from the first launch, not only in places already seen.
+ */
+const APP_SHELL_GLOBS = ["**/*.{js,css,html,woff2}", "sprites/**/*.webp"];
 
 /** Workbox refuses to precache a file over 2 MiB unless told otherwise. */
 const SPRITE_CAP_BYTES = 64 * 1024 * 1024;

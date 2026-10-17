@@ -21,7 +21,7 @@ import { Character } from "../characters";
 import { usePoseOnly } from "../characters/motionGate";
 import { PALETTE } from "../palette";
 import { useParallaxCamera } from "./parallax";
-import { SpriteLoop, useSequenceFrame } from "./SpriteLoop";
+import { SpriteLoop, useLoopSrc, useSequenceFrame } from "./SpriteLoop";
 
 /** The scenes: the journey map's open jungle, and one per map station. */
 export type JungleVariant = "journey" | "grove" | "pond" | "cliffs" | "river";
@@ -71,9 +71,12 @@ function Layer({ depth, children }: { depth: number; children: ReactNode }) {
 
 function Scene({ variant, still }: { variant: JungleVariant; still: boolean }) {
   const n = useSequenceFrame(SUNBEAM_FRAMES, SUNBEAM_MS, true, still, 1);
+  const src = useLoopSrc(variant, SUNBEAM_FRAMES, n, still);
+  if (!src) return null;
   return (
     <img
-      src={sceneUrl(variant, n)}
+      src={src}
+      fetchPriority="high"
       alt=""
       aria-hidden="true"
       draggable={false}

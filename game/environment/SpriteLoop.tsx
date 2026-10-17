@@ -9,6 +9,7 @@
 
 import { type CSSProperties, useContext, useEffect, useState } from "react";
 import { ClockContext } from "../characters/clock";
+import { prefetch, useShownUrl } from "../characters/registry";
 
 export const JUNGLE_SEQUENCES = {
   leaves: { frames: 6, ms: 6000, loop: true },
@@ -22,6 +23,22 @@ export type JungleSequence = keyof typeof JUNGLE_SEQUENCES;
 
 export function jungleFrameUrl(name: string, n: number): string {
   return `${import.meta.env.BASE_URL}sprites/jungle/${name}_${String(n).padStart(2, "0")}.webp`;
+}
+
+/** Every frame of a jungle sequence. */
+export function jungleFrames(name: string, frames: number): string[] {
+  return Array.from({ length: frames }, (_, i) => jungleFrameUrl(name, i + 1));
+}
+
+/**
+ * The frame to draw for a moving sequence: the first frame shows as soon as it is decoded, the
+ * others are decoded in the background, and a frame still on its way leaves the previous one up.
+ */
+export function useLoopSrc(name: string, frames: number, n: number, still: boolean): string | null {
+  useEffect(() => {
+    if (!still) prefetch(`jungle:${name}`, jungleFrames(name, frames));
+  }, [name, frames, still]);
+  return useShownUrl(jungleFrameUrl(name, n));
 }
 
 /** Which frame (from 1) a sequence shows `t` ms after it started. */
@@ -61,9 +78,11 @@ export function SpriteLoop({ name, still, offset = 0, style, className, testid }
   // A one-shot set piece rests on its finished look; a loop rests on its first frame.
   const rest = seq.loop ? 1 : seq.frames;
   const n = useSequenceFrame(seq.frames, seq.ms, seq.loop, still, rest, -offset);
+  const src = useLoopSrc(name, seq.frames, n, still);
+  if (!src) return null;
   return (
     <img
-      src={jungleFrameUrl(name, n)}
+      src={src}
       alt=""
       aria-hidden="true"
       draggable={false}

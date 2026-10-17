@@ -1,8 +1,9 @@
 /**
  * `<Character>`: one jungle companion, animated frame by frame from its illustrated sprite
  * sequences, as Tyler's BrainBuddies spec chose. Every step of the shared clock picks the frame
- * (`spriteAt`) and swaps the image only when the frame changes; all of an animal's frames are
- * decoded before it first appears, so a swap never flashes.
+ * (`spriteAt`) and swaps the image only when the frame changes. The character appears as soon as
+ * its first frame is decoded; a frame that is still on its way leaves the previous one on screen,
+ * so a swap never flashes, and an animated character decodes the rest of its frames when idle.
  *
  * Decorative by default (`aria-hidden`), because the words on screen carry every instruction.
  * Give it a `label` and it becomes one `role="img"` with that name.
@@ -13,7 +14,7 @@ import { PALETTE } from "../palette";
 import { ClockContext } from "./clock";
 import { CONFETTI_STILL_MS, confettiAt, starPath } from "./confetti";
 import { usePoseOnly } from "./motionGate";
-import { useSprites } from "./registry";
+import { prefetchAnimal, useShownUrl } from "./registry";
 import { frameUrl, type SpriteFrame, spriteAt } from "./sprites";
 import { type AnimalId, type CharacterState, STATE_DURATION_MS } from "./types";
 
@@ -113,7 +114,6 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   }, []);
 
   // Start the state (again, when `pulse` changes) before the browser paints.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pulse replays the same state on purpose
   useLayoutEffect(() => {
     current.current = state;
     since.current = clock.now();
@@ -121,14 +121,30 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   }, [state, pulse, clock, apply]);
 
   // A switch of reduced motion or calm mode re-poses at once.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: still is read through its ref
   useLayoutEffect(() => {
     apply(clock.now());
   }, [still, clock, apply]);
 
   useEffect(() => clock.subscribe(apply), [clock, apply]);
 
-  const src = frameUrl(animal, frame.sequence, frame.n);
+  useEffect(() => {
+    if (!still) prefetchAnimal(animal);
+  }, [animal, still]);
+
+  const src = useShownUrl(frameUrl(animal, frame.sequence, frame.n));
+  if (!src) {
+    // Its first frame is still on its way: hold the square so the layout never jumps.
+    return (
+      <div
+        style={{ width: size, height: size }}
+        data-testid="character"
+        data-animal={animal}
+        data-state={shown}
+        data-loading="true"
+        {...nameProps(label)}
+      />
+    );
+  }
   return (
     <div
       style={{ position: "relative", width: size, height: size }}
@@ -137,9 +153,7 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
       data-state={shown}
       data-frame={`${frame.sequence}_${String(frame.n).padStart(2, "0")}`}
       data-still={still ? "true" : "false"}
-      role={label ? "img" : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
+      {...nameProps(label)}
     >
       <img
         src={src}
@@ -170,25 +184,12 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   );
 }
 
-/**
- * A jungle companion in a given state. An animal's frames are decoded the first time it is used;
- * until then its square is held empty so the layout never jumps.
- */
+/** One named image, or decorative and hidden from assistive technology. */
+function nameProps(label: string | undefined) {
+  return label ? ({ role: "img", "aria-label": label } as const) : ({ "aria-hidden": true } as const);
+}
+
+/** A jungle companion in a given state. */
 export function Character(props: CharacterProps) {
-  const ready = useSprites(props.animal);
-  if (!ready) {
-    return (
-      <div
-        style={{ width: props.size, height: props.size }}
-        data-testid="character"
-        data-animal={props.animal}
-        data-state={props.state}
-        data-loading="true"
-        role={props.label ? "img" : undefined}
-        aria-label={props.label}
-        aria-hidden={props.label ? undefined : true}
-      />
-    );
-  }
   return <SpriteView key={props.animal} {...props} />;
 }

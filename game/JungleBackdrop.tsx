@@ -9,13 +9,14 @@
  * (aria-hidden, behind the pieces, no pointer events). When motion is off every frame holds.
  */
 
-import { REGION_VARIANT, SUNBEAM_FRAMES, SUNBEAM_MS, sceneUrl, SpriteLoop } from "./environment";
-import { useSequenceFrame } from "./environment/SpriteLoop";
+import { REGION_VARIANT, SUNBEAM_FRAMES, SUNBEAM_MS, SpriteLoop } from "./environment";
+import { useLoopSrc, useSequenceFrame } from "./environment/SpriteLoop";
 import type { JungleRegionId } from "./guides";
 
 export default function JungleBackdrop({ region, motion }: { region: JungleRegionId; motion: boolean }) {
   const still = !motion;
   const n = useSequenceFrame(SUNBEAM_FRAMES, SUNBEAM_MS, true, still, 1);
+  const src = useLoopSrc(REGION_VARIANT[region], SUNBEAM_FRAMES, n, still);
   return (
     <div
       aria-hidden="true"
@@ -23,13 +24,15 @@ export default function JungleBackdrop({ region, motion }: { region: JungleRegio
       data-region={region}
       style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}
     >
-      <img
-        src={sceneUrl(REGION_VARIANT[region], n)}
-        alt=""
-        draggable={false}
-        data-frame={n}
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-      />
+      {src && (
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          data-frame={n}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      )}
       <div
         style={{
           position: "absolute",
