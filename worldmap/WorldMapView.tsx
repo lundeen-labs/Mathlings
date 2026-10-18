@@ -29,6 +29,8 @@ export interface WorldMapViewProps {
   mastery: MasteryState;
   onStartRegion: (regionId: string) => void;
   onOpenCollection: () => void;
+  /** Open the field journal (story/JournalView.tsx). */
+  onOpenJournal?: () => void;
   onOpenSettings: () => void;
   /** Open free play (the no-fail sandbox). The button only shows when this is given. */
   onOpenSandbox?: () => void;
@@ -343,6 +345,7 @@ export default function WorldMapView({
   mastery,
   onStartRegion,
   onOpenCollection,
+  onOpenJournal,
   onOpenSettings,
   onOpenSandbox,
   bypassLocks = false,
@@ -383,7 +386,7 @@ export default function WorldMapView({
   const compact = layout.name === "portrait";
   const navIcon = compact ? 40 : 50;
   const navButton = compact
-    ? `${jungleButton.secondary} min-w-0 flex-1 flex-col gap-0 px-1 py-1 text-base leading-tight`
+    ? `${jungleButton.secondary} min-w-0 flex-1 flex-col gap-0 px-1 py-1 text-sm leading-tight`
     : `${jungleButton.secondary} pl-2`;
 
   return (
@@ -479,6 +482,21 @@ export default function WorldMapView({
           </span>
           Jungle Friends
         </button>
+        {onOpenJournal && (
+          <button
+            type="button"
+            data-testid="open-journal"
+            data-wiggle=""
+            onClick={onOpenJournal}
+            className={navButton}
+            style={{ background: PALETTE.mint }}
+          >
+            <span aria-hidden="true" className="-my-2 block">
+              <Character animal="echo" state="idle" size={navIcon} calm={calmMode} reducedMotion />
+            </span>
+            My Journal
+          </button>
+        )}
         <button
           type="button"
           data-testid="open-settings"

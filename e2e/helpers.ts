@@ -16,6 +16,10 @@ export async function openWorldMap(page: Page): Promise<void> {
   await openWarmUp(page);
   await page.getByTestId("placement-skip").press("Enter");
   await expect(page.getByTestId("world-map")).toBeVisible();
+  // Newton's prologue opens over the map on a first visit; "Later" closes it and it never returns.
+  await expect(page.getByTestId("story-moment")).toHaveAttribute("data-beat", "prologue");
+  await page.getByTestId("story-later").press("Enter");
+  await expect(page.getByTestId("story-moment")).toHaveCount(0);
 }
 
 /**

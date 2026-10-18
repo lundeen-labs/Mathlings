@@ -1,0 +1,74 @@
+/**
+ * A story moment on the map: Newton or a place's guide speaks a few short lines, then asks the
+ * child to do something (Dora's call and response: "Tap Banana Grove to help!"). The child answers
+ * with the big button, which goes straight to the place, or with "Later", which only closes the
+ * card. Either way the moment is marked seen and never comes back; nothing is lost by skipping it.
+ *
+ * A dialog over a dimmed map, with focus on the answer button, so a keyboard or switch user lands
+ * on the same choice a finger does. Words are short and every one can be narrated.
+ */
+
+import { useEffect, useRef } from "react";
+import { Character } from "../game/characters";
+import { jungleButton } from "../game/environment/ui";
+import type { Beat } from "./types";
+
+export interface StoryMomentProps {
+  beat: Beat;
+  /** `go`: the child took the ask (go to its place); otherwise they closed the card. */
+  onDone: (beat: Beat, go: boolean) => void;
+  reducedMotion?: boolean;
+  calmMode?: boolean;
+}
+
+export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = false }: StoryMomentProps) {
+  const answer = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    answer.current?.focus({ preventScroll: true });
+  }, [beat.key]);
+  const titleId = `story-${beat.key.replace(/[^a-z0-9]/gi, "-")}`;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(43, 35, 64, 0.35)" }}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        data-testid="story-moment"
+        data-beat={beat.key}
+        data-kind={beat.kind}
+        className="jg-pop jg-plaque flex w-full max-w-2xl flex-col items-center gap-4 px-5 py-5 sm:flex-row sm:items-end"
+      >
+        <span aria-hidden="true" className="-mb-2 block shrink-0">
+          <Character animal={beat.speaker} state="welcome" size={150} reducedMotion={reducedMotion} calm={calmMode} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div id={titleId} className="flex flex-col gap-1.5">
+            {beat.lines.map((line) => (
+              <p key={line} className="m-0 text-xl font-black leading-snug sm:text-2xl">
+                {line}
+              </p>
+            ))}
+          </div>
+          {beat.ask && <p className="m-0 text-lg font-bold">{beat.ask.say}</p>}
+          <div className="flex flex-wrap gap-3">
+            <button
+              ref={answer}
+              type="button"
+              data-testid="story-go"
+              data-wiggle=""
+              onClick={() => onDone(beat, Boolean(beat.ask?.placeId))}
+              className={jungleButton.primary}
+            >
+              {beat.ask?.button ?? "Yay!"}
+            </button>
+            {beat.ask && (
+              <button type="button" data-testid="story-later" data-wiggle="" onClick={() => onDone(beat, false)} className={jungleButton.secondary}>
+                Later
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

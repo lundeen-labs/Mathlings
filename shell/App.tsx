@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
@@ -13,7 +13,7 @@ import Counters from "../manipulatives/Counters";
 import MakeTen from "../manipulatives/MakeTen";
 import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Session } from "./session";
-import { openMathlingsDB, getCollection, type MathlingsDB } from "../persistence/db";
+import { openMathlingsDB, getCollection, getSetting, putSetting, type MathlingsDB } from "../persistence/db";
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
 import SettingsView from "../settings/SettingsView";
@@ -29,7 +29,14 @@ import PlacementView from "../placement/PlacementView";
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import SandboxView from "../sandbox/SandboxView";
 import type { MasteryState } from "../mastery/select";
+import { isDueForReview } from "../mastery/retention";
+import { nextBeat, storyState } from "../story/progress";
+import { StoryMoment } from "../story/StoryMoment";
+import JournalView from "../story/JournalView";
+import type { Beat } from "../story/types";
+import { regionUnlocked } from "../worldmap/WorldMapView";
 import type { Mathling } from "../rewards/index";
+import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
 import { AUDIO_FEATURE_ENABLED } from "../core/constants";
 
@@ -43,7 +50,10 @@ registerRenderer("compare_quantity", Counters);
 registerRenderer("make_ten", MakeTen);
 registerRenderer("fact_recall", FactRecall);
 
-type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "parent" | "settings";
+type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings";
+
+/** The settings-store key holding the story moments already shown (story/progress.ts beat keys). */
+const STORY_SEEN_KEY = "storySeen";
 
 /**
  * Every screen but the map (which draws its own, to steer the parallax camera) stands in front of
@@ -97,6 +107,9 @@ export default function App() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // Story moments already shown (saved on the device), and the mastered skills due for review at boot.
+  const [storySeen, setStorySeen] = useState<ReadonlySet<string>>(new Set());
+  const [dueReview, setDueReview] = useState<ReadonlySet<SkillId>>(new Set());
   useTapWiggle();
   // Items served in this session: the first one opens with the guide's demonstration.
   const [served, setServed] = useState(0);
@@ -111,6 +124,11 @@ export default function App() {
       const m: MasteryState = {};
       for (const row of masteryRows) m[row.skill] = { pKnown: row.pKnown };
       const collected = await getCollection(database);
+      const seen = await getSetting(database, STORY_SEEN_KEY);
+      const now = Date.now();
+      const due = new Set(
+        masteryRows.filter((r) => r.lastSeenAt !== undefined && isDueForReview({ pKnown: r.pKnown }, now - (r.lastSeenAt ?? now))).map((r) => r.skill),
+      );
       const attempts = await database.count("attempts");
       if (!live) {
         database.close();
@@ -120,6 +138,8 @@ export default function App() {
       setSettings(loadedSettings);
       setMastery(m);
       setOwned(new Set(collected.map((c) => c.id)));
+      if (Array.isArray(seen)) setStorySeen(new Set(seen.filter((k): k is string => typeof k === "string")));
+      setDueReview(due);
       if (
         needsPlacement({
           placementDone: loadedSettings.placementDone,
@@ -156,6 +176,16 @@ export default function App() {
     document.documentElement.setAttribute("data-motion", reducedMotion ? "reduce" : settings.playMotion ? "full" : "auto");
   }, [reducedMotion, settings.playMotion]);
 
+  const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
+  const story = useMemo(() => storyState({ pKnown, bypassLocks: settings.bypassLocks }), [pKnown, settings.bypassLocks]);
+  const beat = useMemo(
+    () =>
+      ready && view === "home" && !gateOpen
+        ? nextBeat({ pKnown, dueReview, bypassLocks: settings.bypassLocks, today: new Date().toISOString().slice(0, 10) }, storySeen)
+        : null,
+    [ready, view, gateOpen, pKnown, dueReview, settings.bypassLocks, storySeen],
+  );
+
   const startRegion = useCallback(async (regionId: string) => {
     const db = dbRef.current;
     if (!db) return;
@@ -189,6 +219,22 @@ export default function App() {
     setCelebration([]);
     setView("home");
   }, []);
+
+  // A story moment was answered or closed: it is seen for good. "Let's go!" walks straight into its
+  // place when that place is open (a review visit or the next place the guide pointed to).
+  const finishBeat = useCallback(
+    (done: Beat, go: boolean) => {
+      setStorySeen((prev) => {
+        const next = new Set(prev).add(done.key);
+        const db = dbRef.current;
+        if (db) void putSetting(db, STORY_SEEN_KEY, [...next]);
+        return next;
+      });
+      const target = go ? REGIONS.find((r) => r.id === done.ask?.placeId) : undefined;
+      if (target && regionUnlocked(target.skills, mastery, settings.bypassLocks)) void startRegion(target.id);
+    },
+    [mastery, settings.bypassLocks, startRegion],
+  );
 
   const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
     const s = sessionRef.current;
@@ -331,6 +377,14 @@ export default function App() {
     );
   }
 
+  if (view === "journal") {
+    return (
+      <Screen view="journal" calm={calm} reducedMotion={reducedMotion}>
+        <JournalView story={story} onBack={goHome} reducedMotion={reducedMotion} calmMode={calm} />
+      </Screen>
+    );
+  }
+
   if (view === "collection") {
     return (
       <Screen view="collection" calm={calm} reducedMotion={reducedMotion}>
@@ -375,7 +429,7 @@ export default function App() {
             Settings
           </button>
           <CoPlayCards />
-          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} />
+          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} />
         </section>
       </Screen>
     );
@@ -438,6 +492,7 @@ export default function App() {
         mastery={mastery}
         onStartRegion={startRegion}
         onOpenCollection={() => setView("collection")}
+        onOpenJournal={() => setView("journal")}
         onOpenSandbox={() => setView("sandbox")}
         onOpenSettings={() => setGateOpen(true)}
         bypassLocks={settings.bypassLocks}
@@ -445,6 +500,7 @@ export default function App() {
         calmMode={calm}
         returnTo={regionId}
       />
+      {beat && <StoryMoment beat={beat} onDone={finishBeat} reducedMotion={reducedMotion} calmMode={calm} />}
     </main>
   );
 }

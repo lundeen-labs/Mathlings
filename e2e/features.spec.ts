@@ -56,3 +56,26 @@ test.describe("play-together cards", () => {
     }
   });
 });
+
+test.describe("the story", () => {
+  test("Newton's prologue asks the child to help, and Let's go! walks straight into Banana Grove", async ({ page }) => {
+    await openWarmUp(page);
+    await page.getByTestId("placement-skip").press("Enter");
+    const moment = page.getByTestId("story-moment");
+    await expect(moment).toContainText("Hello, explorer!");
+    await expect(page.getByTestId("story-go")).toBeFocused();
+    await page.getByTestId("story-go").press("Enter");
+    await expect(page.getByTestId("board")).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("world-map")).toBeVisible();
+    await expect(page.getByTestId("story-moment")).toHaveCount(0);
+  });
+
+  test("the journal shows the jungle's places and the lands to come", async ({ page }) => {
+    await openWorldMap(page);
+    await page.getByTestId("open-journal").click();
+    await expect(page.getByTestId("journal-land-jungle")).toBeVisible();
+    await page.getByTestId("journal-tab-sky").click();
+    await expect(page.getByTestId("journal-land-sky")).toContainText("Coming soon");
+  });
+});
