@@ -4,61 +4,76 @@
  * sandy path, Banana Grove's banana trees, Lily Pond, Tower Cliffs' bamboo and Seesaw River with its
  * stepping stones are a single illustration in the animals' own glossy cartoon style, painted over a
  * layout sketch of the app's own trail (`scripts/sprites/map_sketch.py`), so each place sits exactly
- * where its station stands. Decorative only; the stations are buttons laid over it.
+ * where its station stands.
  *
- * `MapBackdrop` fills the screen around the map with a soft, blurred copy of the same painting, and
- * the map's own edges fade into it, so there is no frame or second jungle around the world. In calm
- * mode it softens and Zen the Sloth hangs from the canopy, as on every other screen.
+ * `MapBackdrop` is that painting filling the whole screen, alive (`LivingPainting`: rippling water,
+ * swaying leaves, drifting sun rays and pollen), placed by `mapPlacement` so the stations laid over
+ * it land on their stages. In calm mode it softens and holds still, and Zen the Sloth hangs from the
+ * canopy, as on every other screen. Decorative only; the stations are buttons laid over it.
  */
 
-import type { CSSProperties } from "react";
 import { Character } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
-import type { JourneyLayout } from "./journey";
+import { LivingPainting } from "../game/environment/LivingPainting";
+import type { JourneyLayout, PaintRect } from "./journey";
 
 export function mapUrl(layout: JourneyLayout): string {
-  return `${import.meta.env.BASE_URL}sprites/jungle/map_${layout.art}.webp`;
+  return `${import.meta.env.BASE_URL}sprites/jungle/map_${layout.art}_wide.webp`;
 }
 
-/** The map's edges fade out, so the painting melts into its blurred surroundings. */
-const FADE_EDGES: CSSProperties = {
-  WebkitMaskImage:
-    "linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent)",
-  maskImage:
-    "linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent)",
-  WebkitMaskComposite: "source-in",
-  maskComposite: "intersect",
-};
-
-export function JourneyScene({ layout }: { layout: JourneyLayout }) {
-  return (
-    <img
-      src={mapUrl(layout)}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      data-testid="journey-scene"
-      fetchPriority="high"
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", userSelect: "none", ...FADE_EDGES }}
-    />
-  );
+export function mapMaskUrl(layout: JourneyLayout): string {
+  return `${import.meta.env.BASE_URL}sprites/jungle/mask_map_${layout.art}.webp`;
 }
 
-/** The screen behind the map: the same painting, softly blurred, so the world has no edge. */
-export function MapBackdrop({ layout, calm = false, reducedMotion = false }: { layout: JourneyLayout; calm?: boolean; reducedMotion?: boolean }) {
+export function MapBackdrop({
+  layout,
+  rect,
+  calm = false,
+  reducedMotion = false,
+}: {
+  layout: JourneyLayout;
+  rect: PaintRect | null;
+  calm?: boolean;
+  reducedMotion?: boolean;
+}) {
   const still = usePoseOnly(reducedMotion, calm);
+  const pad = { x: layout.artPad.x / layout.width, y: layout.artPad.y / layout.height };
   return (
     <div
       aria-hidden="true"
       data-testid="jungle-backdrop"
       data-still={still ? "true" : "false"}
-      style={{ position: "fixed", inset: 0, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: "#3f8f4f" }}
+      style={{ position: "absolute", inset: 0, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: "#3f8f4f" }}
     >
-      <img
+      <LivingPainting
         src={mapUrl(layout)}
-        alt=""
-        draggable={false}
-        style={{ position: "absolute", left: "-10%", top: "-10%", width: "120%", height: "120%", maxWidth: "none", objectFit: "cover", filter: "blur(22px) saturate(1.1) brightness(0.92)" }}
+        maskSrc={mapMaskUrl(layout)}
+        rect={rect}
+        pad={pad}
+        aspect={layout.width / layout.height}
+        still={still}
+        calm={calm}
+        fallback={
+          <img
+            src={mapUrl(layout)}
+            alt=""
+            draggable={false}
+            data-testid="journey-scene"
+            fetchPriority="high"
+            style={
+              rect
+                ? {
+                    position: "absolute",
+                    left: rect.left - rect.width * pad.x,
+                    top: rect.top - rect.height * pad.y,
+                    width: rect.width * (1 + 2 * pad.x),
+                    height: rect.height * (1 + 2 * pad.y),
+                    maxWidth: "none",
+                  }
+                : { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }
+            }
+          />
+        }
       />
       {calm && <div style={{ position: "absolute", inset: 0, background: "rgba(255, 255, 255, 0.22)" }} />}
       {calm && (

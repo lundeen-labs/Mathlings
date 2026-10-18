@@ -22,8 +22,8 @@ import { type BktState, isMastered } from "../mastery/bkt";
 import { isUnlocked, prerequisitesOf } from "../mastery/dag";
 import { type MasteryState, masteredSet } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
-import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, PORTRAIT, pointAt, type Trail, walkFrame } from "./journey";
-import { JourneyScene, MapBackdrop } from "./JourneyScene";
+import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, mapPlacement, PORTRAIT, pointAt, type Trail, walkFrame } from "./journey";
+import { MapBackdrop } from "./JourneyScene";
 
 export interface WorldMapViewProps {
   mastery: MasteryState;
@@ -361,48 +361,51 @@ export default function WorldMapView({
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   const stopIndex = layout.stops[active] ?? 1;
-  // Guides are drawn at a share of the map's width, so they stand at the same size on their stages
-  // on every screen.
-  const mapRef = useRef<HTMLDivElement | null>(null);
-  const [mapWidth, setMapWidth] = useState(900);
+  // The painting fills the screen (`mapPlacement`); the stations are laid over the same rectangle, and
+  // guides are drawn at a share of the painting's width, so they stand on their stages on every screen.
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [view, setView] = useState({ w: 1280, h: 800 });
   useLayoutEffect(() => {
-    const el = mapRef.current;
+    const el = rootRef.current;
     if (!el) return;
-    const measure = () => setMapWidth(el.clientWidth || 900);
+    const measure = () => setView({ w: el.clientWidth || 1280, h: el.clientHeight || 800 });
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const guideSize = Math.max(56, Math.round(mapWidth * layout.guideShare));
+  const rect = useMemo(() => mapPlacement(layout, view.w, view.h), [layout, view.w, view.h]);
+  const guideSize = Math.max(56, Math.round(rect.width * layout.guideShare));
   const target = lengthAtControl(trail, stopIndex);
+  // On a phone the three buttons stand in one row, each friend above its word, so the map keeps the
+  // screen's height.
+  const compact = layout.name === "portrait";
+  const navIcon = compact ? 40 : 50;
+  const navButton = compact
+    ? `${jungleButton.secondary} min-w-0 flex-1 flex-col gap-0 px-1 py-1 text-base leading-tight`
+    : `${jungleButton.secondary} pl-2`;
 
   return (
     <div
+      ref={rootRef}
       data-testid="world-map"
       data-still={still ? "true" : "false"}
-      className="relative flex min-h-[100dvh] w-full select-none flex-col items-center gap-3 overflow-x-hidden px-3 py-4"
+      className="relative h-[100dvh] w-full select-none overflow-hidden"
     >
-      <MapBackdrop layout={layout} calm={calmMode} reducedMotion={reducedMotion} />
+      <MapBackdrop layout={layout} rect={rect} calm={calmMode} reducedMotion={reducedMotion} />
 
-      <header className="jg-plaque relative z-10 flex flex-col items-center px-7 py-2 text-center">
+      <header className="jg-plaque absolute top-3 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center whitespace-nowrap px-6 py-1.5 text-center">
         <h1 className="m-0 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">Mathlings Jungle</h1>
         <p className="m-0 text-base font-bold md:text-lg">Tap a place to play!</p>
       </header>
 
       <div
-        ref={mapRef}
         data-testid="journey"
         data-layout={layout.name}
-        className={`relative z-10 my-auto ${layout.name === "portrait" ? "mt-12" : ""}`}
-        style={{
-          width:
-            layout.name === "portrait" ? "100%" : `min(100%, max(640px, calc((100dvh - 200px) * ${layout.width / layout.height})))`,
-          aspectRatio: `${layout.width} / ${layout.height}`,
-        }}
+        className="absolute z-10"
+        style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       >
-        <JourneyScene layout={layout} />
         <TrailHost layout={layout} trail={trail} target={target} station={active} size={guideSize} still={still} calm={calmMode} reducedMotion={reducedMotion} />
         {REGIONS.map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
@@ -454,11 +457,11 @@ export default function WorldMapView({
       </div>
 
 
-      <nav aria-label="More" className="relative z-20 flex flex-wrap justify-center gap-3">
+      <nav aria-label="More" className={`absolute inset-x-3 bottom-3 z-20 flex justify-center ${compact ? "gap-2" : "flex-wrap gap-3"}`}>
         {onOpenSandbox && (
-          <button type="button" data-testid="open-sandbox" data-wiggle="" onClick={onOpenSandbox} className={`${jungleButton.secondary} pl-2`}>
+          <button type="button" data-testid="open-sandbox" data-wiggle="" onClick={onOpenSandbox} className={navButton}>
             <span aria-hidden="true" className="-my-2 block">
-              <Character animal="palette" state="idle" size={50} calm={calmMode} reducedMotion />
+              <Character animal="palette" state="idle" size={navIcon} calm={calmMode} reducedMotion />
             </span>
             Free play
           </button>
@@ -468,11 +471,11 @@ export default function WorldMapView({
           data-testid="open-collection"
           data-wiggle=""
           onClick={onOpenCollection}
-          className={`${jungleButton.secondary} pl-2`}
+          className={navButton}
           style={{ background: PALETTE.peach }}
         >
           <span aria-hidden="true" className="-my-2 block">
-            <Character animal="journey" state="idle" size={50} calm={calmMode} reducedMotion />
+            <Character animal="journey" state="idle" size={navIcon} calm={calmMode} reducedMotion />
           </span>
           Jungle Friends
         </button>
@@ -482,11 +485,11 @@ export default function WorldMapView({
           data-wiggle=""
           aria-label="Grown-ups"
           onClick={onOpenSettings}
-          className={`${jungleButton.secondary} pl-2`}
+          className={navButton}
           style={{ background: PALETTE.lavender }}
         >
           <span aria-hidden="true" className="-my-2 block">
-            <Character animal="sage" state="idle" size={50} calm={calmMode} reducedMotion />
+            <Character animal="sage" state="idle" size={navIcon} calm={calmMode} reducedMotion />
           </span>
           Grown-ups
         </button>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { REGIONS } from "../rewards/catalog";
-import { buildTrail, LANDSCAPE, lengthAtControl, PORTRAIT, pointAt, WALK, walkFrame } from "./journey";
+import { BANNER_PX, buildTrail, LANDSCAPE, lengthAtControl, MAP_INSETS, mapPlacement, PORTRAIT, pointAt, WALK, walkFrame } from "./journey";
 
 describe("the journey trail", () => {
   for (const layout of [LANDSCAPE, PORTRAIT]) {
@@ -74,5 +74,31 @@ describe("Newton's walk", () => {
     // The landscape trail runs left to right, so walking forward faces right and back faces left.
     expect(walkFrame(trail, from, to, 100).facing).toBe(1);
     expect(walkFrame(trail, to, from, 100).facing).toBe(-1);
+  });
+});
+
+describe("mapPlacement", () => {
+  const screens: [number, number][] = [[1896, 879], [1280, 860], [1024, 768], [2560, 1080], [1366, 1024]];
+  it.each(screens)("every guide and its stage is on a %ix%i screen, clear of the insets", (w, h) => {
+    const r = mapPlacement(LANDSCAPE, w, h);
+    const scale = r.width / LANDSCAPE.width;
+    const guide = LANDSCAPE.guideShare * r.width;
+    for (const stage of Object.values(LANDSCAPE.stages)) {
+      const x = r.left + stage.x * scale;
+      const y = r.top + stage.y * scale;
+      expect(x - guide / 2).toBeGreaterThanOrEqual(0);
+      expect(x + guide / 2).toBeLessThanOrEqual(w);
+      expect(y - guide - BANNER_PX).toBeGreaterThanOrEqual(MAP_INSETS.landscape.top - 0.5);
+      expect(y).toBeLessThanOrEqual(h - MAP_INSETS.landscape.bottom);
+    }
+  });
+
+  it("phones fit the tall map the same way", () => {
+    const r = mapPlacement(PORTRAIT, 390, 844);
+    const scale = r.width / PORTRAIT.width;
+    for (const stage of Object.values(PORTRAIT.stages)) {
+      expect(r.top + stage.y * scale).toBeLessThanOrEqual(844 - MAP_INSETS.portrait.bottom);
+      expect(r.left + stage.x * scale).toBeLessThanOrEqual(390);
+    }
   });
 });

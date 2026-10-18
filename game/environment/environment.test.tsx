@@ -38,8 +38,8 @@ describe("the spec's jungle sprite sequences", () => {
     const pub = resolve(__dirname, "../../public");
     const urls = [
       ...JUNGLE_VARIANTS.flatMap((v) => Array.from({ length: SUNBEAM_FRAMES }, (_, i) => sceneUrl(v, i + 1))),
-      "/sprites/jungle/map_landscape.webp",
-      "/sprites/jungle/map_portrait.webp",
+      ...["landscape", "portrait"].flatMap((a) => [`/sprites/jungle/map_${a}_wide.webp`, `/sprites/jungle/mask_map_${a}.webp`]),
+      ...JUNGLE_VARIANTS.map((v) => `/sprites/jungle/mask_${v}.webp`),
     ];
     expect(urls.filter((u) => !existsSync(resolve(pub, u.replace(/^\//, ""))))).toEqual([]);
   });

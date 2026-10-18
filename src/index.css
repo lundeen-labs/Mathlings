@@ -103,11 +103,12 @@
     touch-action: manipulation;
   }
 
-  /* Honor the OS reduced-motion request — kill animation/transition motion. */
+  /* Honor the OS reduced-motion request — kill animation/transition motion — unless a grown-up
+     turned on "Play animations" for this device (html[data-motion="full"], settings playMotion). */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
@@ -241,9 +242,9 @@ html[data-reduce-motion="true"] .jg-view-in,
 html[data-reduce-motion="true"] .jg-pop,
 html[data-calm="true"] .jg-card-in { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .jg-card-in,
-  .jg-view-in,
-  .jg-pop { animation: none; }
+  html:not([data-motion="full"]) .jg-card-in,
+  html:not([data-motion="full"]) .jg-view-in,
+  html:not([data-motion="full"]) .jg-pop { animation: none; }
 }
 
 /* ------------------------------------------------------------------ *

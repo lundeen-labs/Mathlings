@@ -15,6 +15,7 @@ Usage:
   python scripts/sprites/pack.py animal beaker
   python scripts/sprites/pack.py background grove   # the scene's 4 sunbeam frames
   python scripts/sprites/pack.py world grove scene_number_meadow_1   # a designed scene's 4 light frames
+  python scripts/sprites/pack.py masks all   # the motion masks the living painting animates
 """
 
 import argparse
@@ -213,13 +214,63 @@ def pack_world(variant: str, painting: str) -> None:
     print(f"{variant}: 4 light frames from {painting}, {total // 1024} KB")
 
 
+# Where each painting's guides stand (the map's stages from worldmap/journey.ts, the scenes' board
+# stage), as (x, y, radius) shares of the painting. Nothing sways there, so a guide never floats.
+STILL = {
+    "map_landscape": [(380 / 1664, 708 / 928, 0.09), (440 / 1664, 268 / 928, 0.09), (1150 / 1664, 272 / 928, 0.09), (1462 / 1664, 684 / 928, 0.09)],
+    "map_portrait": [(465 / 928, 1372 / 1664, 0.12), (520 / 928, 842 / 1664, 0.12), (390 / 928, 458 / 1664, 0.12), (860 / 928, 258 / 1664, 0.12)],
+}
+SCENE_STILL = [(0.5, 0.6, 0.3)]
+MASK_W = 512
+
+
+def pack_masks(name: str) -> None:
+    """The motion mask of one painting, read by game/environment/LivingPainting.tsx: red is water
+    (it ripples and glints), green is leaves (they sway, more in the canopy than near the ground).
+    Found by colour: saturated cyan-blue is water, saturated green is foliage; the stages are cleared."""
+    from PIL import ImageFilter
+
+    names = [p.stem.removesuffix("_01") for p in sorted((OUT / "jungle").glob("*_01.webp"))] + ["map_landscape", "map_portrait"]
+    # The map's file is painted past the painting by these margins (scripts/sprites/extend.py PAD).
+    pads = {"map_landscape": (576, 144), "map_portrait": (176, 320)}
+    for n in names if name == "all" else [name]:
+        src = OUT / "jungle" / (f"{n}_wide.webp" if n.startswith("map_") else f"{n}_01.webp")
+        im = Image.open(src).convert("RGB")
+        px, py = pads.get(n, (0, 0))
+        iw, ih = im.width - 2 * px, im.height - 2 * py  # the painting inside the file
+        h = round(im.height * MASK_W / im.width)
+        hsv = np.asarray(im.resize((MASK_W, h), Image.LANCZOS).convert("HSV")).astype(np.float32)
+        hue, sat, val = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+        water = (hue > 170) & (hue < 225) & (sat > 0.35) & (val > 0.35)
+        leaves = (hue > 65) & (hue < 165) & (sat > 0.3) & (val > 0.18)
+
+        def soft(a: np.ndarray, r: float) -> np.ndarray:
+            m = Image.fromarray(a.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(r))
+            return np.asarray(m).astype(np.float32) / 255
+
+        ys, xs = np.mgrid[0:h, 0:MASK_W]
+        u, v = xs / MASK_W, ys / h
+        clear = np.ones_like(u)
+        for cx, cy, r in STILL.get(n, SCENE_STILL):
+            cx, cy, r = (cx * iw + px) / im.width, (cy * ih + py) / im.height, r * iw / im.width
+            d = np.hypot((u - cx) * MASK_W / h, v - cy) / r
+            clear = np.minimum(clear, np.clip(d - 0.8, 0, 1) / 0.4)
+        sway = soft(leaves, 2) * (1 - 0.6 * v) * clear
+        rgb = np.stack([soft(water, 2.5), np.clip(sway, 0, 1), np.zeros_like(u)], -1)
+        out = OUT / "jungle" / f"mask_{n}.webp"
+        Image.fromarray((rgb * 255).astype(np.uint8)).save(out, "WEBP", quality=80, method=6)
+        print(f"mask_{n}: {MASK_W}x{h}, {out.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "background", "world"])
+    ap.add_argument("what", choices=["animal", "background", "world", "masks"])
     ap.add_argument("id")
     ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
     a = ap.parse_args()
-    if a.what == "world":
+    if a.what == "masks":
+        pack_masks(a.id)
+    elif a.what == "world":
         pack_world(a.id, a.painting)
     else:
         {"animal": pack_animal, "background": pack_background}[a.what](a.id)

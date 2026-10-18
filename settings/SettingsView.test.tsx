@@ -13,6 +13,17 @@ function renderView(overrides: Partial<Settings> = {}) {
 }
 
 describe("SettingsView", () => {
+  it("offers Play animations only on a device that asks for less motion", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn<(next: Settings) => void>();
+    const { unmount } = render(<SettingsView settings={DEFAULT_SETTINGS} onChange={onChange} onBack={vi.fn()} />);
+    expect(screen.queryByTestId("toggle-play-motion")).not.toBeInTheDocument();
+    unmount();
+    render(<SettingsView settings={DEFAULT_SETTINGS} onChange={onChange} onBack={vi.fn()} deviceReducesMotion />);
+    await user.click(screen.getByTestId("toggle-play-motion"));
+    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, playMotion: true });
+  });
+
   it("reflects aria-checked from props", () => {
     renderView({ calmMode: true, reducedMotion: false, audio: true, bypassLocks: false });
     expect(screen.getByTestId("toggle-calm")).toHaveAttribute("aria-checked", "true");
@@ -58,7 +69,7 @@ describe("SettingsView", () => {
     const user = userEvent.setup();
     const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false, bypassLocks: false });
     await user.click(screen.getByTestId("toggle-audio"));
-    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, bypassLocks: false, placementDone: false });
+    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, bypassLocks: false, placementDone: false, playMotion: false });
   });
 
   it("Back/Done calls onBack", async () => {

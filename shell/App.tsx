@@ -139,7 +139,7 @@ export default function App() {
     };
   }, []);
 
-  const reducedMotion = osReducedMotion || settings.reducedMotion;
+  const reducedMotion = (osReducedMotion && !settings.playMotion) || settings.reducedMotion;
 
   // Calm mode → data attribute consumed by the a11y CSS (html[data-calm="true"]).
   useEffect(() => {
@@ -151,7 +151,10 @@ export default function App() {
   // the in-app toggle was ignored at the map level (only the OS media query fired).
   useEffect(() => {
     document.documentElement.setAttribute("data-reduce-motion", reducedMotion ? "true" : "false");
-  }, [reducedMotion]);
+    // A grown-up chose to play animations although the device asks for less motion: the CSS and the
+    // characters stop reading the system request (game/characters/motionGate.ts).
+    document.documentElement.setAttribute("data-motion", reducedMotion ? "reduce" : settings.playMotion ? "full" : "auto");
+  }, [reducedMotion, settings.playMotion]);
 
   const startRegion = useCallback(async (regionId: string) => {
     const db = dbRef.current;
@@ -344,6 +347,7 @@ export default function App() {
           onChange={persistSettings}
           onBack={() => setView("parent")}
           soundAvailable={AUDIO_FEATURE_ENABLED}
+          deviceReducesMotion={osReducedMotion}
           reducedMotion={reducedMotion}
         />
       </Screen>

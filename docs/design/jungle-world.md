@@ -28,11 +28,19 @@ coordinate (`stages` in `worldmap/journey.ts`).
 ## The pieces
 
 - **Home map**: `public/sprites/jungle/map_landscape.webp` (1664 x 928, tablets and computers) and
-  `map_portrait.webp` (928 x 1664, phones, scrolled). Painted from `WORLD_MAP` by
+  `map_portrait.webp` (928 x 1664, phones). Painted from `WORLD_MAP` by
   `python scripts/sprites/generate.py world landscape|portrait`; chosen: `world_landscape_5`,
   `world_portrait_2`. Each guide stands on its stage with a soft ground shadow and a small banner
-  (place name, progress, a padlock when locked). The screen around the map is a blurred copy of the
-  same painting.
+  (place name, progress, a padlock when locked). The map fills the whole screen (`mapPlacement`
+  scales it so every guide fits between the title and the buttons): around the painting,
+  `map_<art>_wide.webp` carries more painted jungle (Qwen-Image-Edit outpainting by
+  `scripts/sprites/extend.py`, the original pasted back feathered so nothing moves), and past that
+  it mirrors. Nothing is blurred.
+- **Living painting**: every painting is animated on the GPU by one WebGL2 shader
+  (`game/environment/LivingPainting.tsx`): water ripples and glints, leaves sway, sun rays and
+  pollen drift. What moves comes from each painting's motion mask, `mask_<name>.webp` (red water,
+  green leaves, the stages cleared), made by `python scripts/sprites/pack.py masks all`. Reduced
+  motion and calm mode draw one still frame; without WebGL2 the 4 light frames play instead.
 - **Activity scenes**: `grove|pond|cliffs|river_01..04.webp`, a close-up of each place from
   `WORLD_SCENE`; chosen: `scene_number_meadow_1`, `scene_fact_forest_1`, `scene_place_valley_0`,
   `scene_balance_bay_1`. The board has no frame: its pieces sit on the place's stage over a soft glow,

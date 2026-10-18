@@ -8,6 +8,9 @@ import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
  * suppresses non-essential animation regardless of the OS setting. `audio`
  * gates narration / sound effects. `placementDone` records that the first-launch
  * warm-up (placement/) has run or been skipped, so it is offered exactly once.
+ * `playMotion` lets a grown-up play the animations on a device whose system asks
+ * for less motion (Windows with animation effects off, for one); the device's
+ * request stays the default, and the in-app Reduce motion switch still wins.
  */
 export interface Settings {
   calmMode: boolean;
@@ -15,6 +18,7 @@ export interface Settings {
   audio: boolean;
   bypassLocks: boolean;
   placementDone: boolean;
+  playMotion: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   audio: true,
   bypassLocks: false,
   placementDone: false,
+  playMotion: false,
 };
 
 /** The single settings key under the `settings` object store. */
@@ -37,6 +42,7 @@ export const settingsSchema = z.object({
   // "not done". The shell's first-launch rule (placement/placement.ts
   // `needsPlacement`) still treats any learner with mastery rows as placed.
   placementDone: z.boolean().catch(false),
+  playMotion: z.boolean().catch(false),
 });
 
 /**
@@ -55,7 +61,7 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
   if (raw && typeof raw === "object") {
     const r = raw as Record<string, unknown>;
     const result: Settings = { ...DEFAULT_SETTINGS };
-    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone"] as const) {
+    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone", "playMotion"] as const) {
       if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
     }
     return result;

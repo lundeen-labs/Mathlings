@@ -6,8 +6,12 @@
  * painted sandy path, sampled into short straight steps with their running length, so Newton walks
  * on the path itself; each place's stop is the point of the path nearest it.
  *
- * Two layouts: a wide painting for tablets and computers, and a tall one (scrolled) for phones.
+ * Two layouts: a wide painting for tablets and computers, and a tall one for phones.
  */
+
+import type { PaintRect } from "../game/environment/LivingPainting";
+
+export type { PaintRect };
 
 export interface Point {
   x: number;
@@ -30,6 +34,11 @@ export interface JourneyLayout {
   art: "landscape" | "portrait";
   width: number;
   height: number;
+  /**
+   * How far the map's image file (`map_<art>_wide.webp`, `scripts/sprites/extend.py`) is painted past
+   * this painting on each side, in painting pixels: real jungle, so the map can fill any screen shape.
+   */
+  artPad: { x: number; y: number };
   /** The control points the trail passes through, in order. */
   controls: Point[];
   /** For each region id, the index in `controls` of the path point nearest its place (where Newton waits). */
@@ -48,6 +57,7 @@ export interface JourneyLayout {
 export const LANDSCAPE: JourneyLayout = {
   name: "landscape",
   art: "landscape",
+  artPad: { x: 576, y: 144 },
   width: 1664,
   height: 928,
   // the painted sandy path, from the bottom edge up to the foot of the cliffs
@@ -77,6 +87,7 @@ export const LANDSCAPE: JourneyLayout = {
 export const PORTRAIT: JourneyLayout = {
   name: "portrait",
   art: "portrait",
+  artPad: { x: 176, y: 320 },
   width: 928,
   height: 1664,
   // the painted path, from the bottom edge through the grove, round the pond and up to the river
@@ -105,6 +116,45 @@ export const PORTRAIT: JourneyLayout = {
     noticeY: 1200,
   },
 };
+
+
+/** Screen room kept clear for the banner over the highest guide and for the buttons at the bottom. */
+export const MAP_INSETS = {
+  landscape: { top: 116, bottom: 84 },
+  portrait: { top: 108, bottom: 140 },
+} as const;
+
+/** The height of a station's banner (name, progress, lock badge) above its guide's head. */
+export const BANNER_PX = 72;
+
+/**
+ * The map fills the whole screen (Tyler, 2026-10-17: no blurred margins). The painting is scaled so
+ * the box around every guide and its stage is as large as the screen allows between the insets, and
+ * centred there. Around it the image file carries more painted jungle (`artPad`), and past that the
+ * picture continues as its mirror image, so there is never an empty or blurred margin on any screen.
+ */
+export function mapPlacement(layout: JourneyLayout, viewW: number, viewH: number): PaintRect {
+  const guide = layout.guideShare * layout.width;
+  const pts = Object.values(layout.stages);
+  // Newton waits at the path stop nearest the chosen place; he stays clear of the buttons too.
+  const stops = Object.values(layout.stops).map((i) => layout.controls[i]);
+  const x0 = Math.min(...pts.map((p) => p.x)) - guide * 0.6;
+  const x1 = Math.max(...pts.map((p) => p.x)) + guide * 0.6;
+  const y0 = Math.min(...pts.map((p) => p.y)) - guide;
+  const y1 = Math.max(...pts.map((p) => p.y + guide * 0.15), ...stops.map((p) => p.y + guide * 0.1));
+  const inset = MAP_INSETS[layout.name];
+  // The banner over the highest guide is a fixed height on screen, whatever the map's scale.
+  const roomH = Math.max(1, viewH - inset.top - inset.bottom - BANNER_PX);
+  const scale = Math.max(0.05, Math.min(viewW / (x1 - x0), roomH / (y1 - y0)));
+  const width = layout.width * scale;
+  const height = layout.height * scale;
+  return {
+    left: viewW / 2 - ((x0 + x1) / 2) * scale,
+    top: inset.top + BANNER_PX + roomH / 2 - ((y0 + y1) / 2) * scale,
+    width,
+    height,
+  };
+}
 
 /** Catmull-Rom between p1 and p2 (p0 and p3 are the neighbours), at t in [0, 1]. */
 function catmull(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {

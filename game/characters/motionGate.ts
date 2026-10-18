@@ -2,7 +2,9 @@
  * Whether characters may move. They stand still (pose changes only; blinks continue) when any of
  * these is on: the `reducedMotion` or `calm` prop, the operating system's reduced-motion setting,
  * the in-app reduce-motion switch (`html[data-reduce-motion="true"]`) or calm mode
- * (`html[data-calm="true"]`). A prop can add stillness but never removes a child's setting.
+ * (`html[data-calm="true"]`). A prop can add stillness but never removes a child's setting. The
+ * system request is set aside only when a grown-up turned on "Play animations"
+ * (`html[data-motion="full"]`, settings `playMotion`).
  */
 
 import { useEffect, useState } from "react";
@@ -14,20 +16,26 @@ function readHtmlFlags(): boolean {
   return html.getAttribute("data-reduce-motion") === "true" || html.getAttribute("data-calm") === "true";
 }
 
-function useHtmlStillness(): boolean {
-  const [still, setStill] = useState(readHtmlFlags);
+/** A grown-up turned on "Play animations" for a device whose system asks for less motion. */
+function readOverride(): boolean {
+  return typeof document !== "undefined" && document.documentElement.getAttribute("data-motion") === "full";
+}
+
+function useHtmlFlags(): { still: boolean; override: boolean } {
+  const read = () => ({ still: readHtmlFlags(), override: readOverride() });
+  const [flags, setFlags] = useState(read);
   useEffect(() => {
     if (typeof MutationObserver === "undefined") return;
-    setStill(readHtmlFlags());
-    const observer = new MutationObserver(() => setStill(readHtmlFlags()));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-reduce-motion", "data-calm"] });
+    setFlags(read());
+    const observer = new MutationObserver(() => setFlags(read()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-reduce-motion", "data-calm", "data-motion"] });
     return () => observer.disconnect();
   }, []);
-  return still;
+  return flags;
 }
 
 export function usePoseOnly(reducedMotion?: boolean, calm?: boolean): boolean {
   const os = useReducedMotion();
-  const html = useHtmlStillness();
-  return reducedMotion === true || calm === true || os || html;
+  const html = useHtmlFlags();
+  return reducedMotion === true || calm === true || (os && !html.override) || html.still;
 }
