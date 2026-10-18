@@ -30,12 +30,13 @@ import { needsPlacement, seedPlacement } from "../placement/placement";
 import SandboxView from "../sandbox/SandboxView";
 import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
-import { nextBeat, storyState } from "../story/progress";
+import { dueBeats, localDay, nextBeat, storyState } from "../story/progress";
 import { StoryMoment } from "../story/StoryMoment";
 import JournalView from "../story/JournalView";
 import type { Beat } from "../story/types";
 import { regionUnlocked } from "../worldmap/WorldMapView";
 import type { Mathling } from "../rewards/index";
+import { MATHLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
 import { AUDIO_FEATURE_ENABLED } from "../core/constants";
@@ -54,6 +55,28 @@ type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "jour
 
 /** The settings-store key holding the story moments already shown (story/progress.ts beat keys). */
 const STORY_SEEN_KEY = "storySeen";
+
+/**
+ * The story's saved memory: the moments already shown, and the mastered skills due for review.
+ * A learner from before the story existed (progress but no saved moments) is not greeted with a
+ * backlog of thank-yous: the moments already earned count as seen; the prologue still plays.
+ */
+async function loadStoryMemory(
+  db: IDBPDatabase<MathlingsDB>,
+  masteryRows: readonly { skill: SkillId; pKnown: number; lastSeenAt?: number }[],
+  ownedIds: readonly string[],
+): Promise<{ seen: Set<string>; due: Set<SkillId> }> {
+  const raw = await getSetting(db, STORY_SEEN_KEY);
+  const now = Date.now();
+  const due = new Set(
+    masteryRows.filter((r) => r.lastSeenAt !== undefined && isDueForReview({ pKnown: r.pKnown }, now - (r.lastSeenAt ?? now))).map((r) => r.skill),
+  );
+  if (Array.isArray(raw)) return { seen: new Set(raw.filter((k): k is string => typeof k === "string")), due };
+  const pKnown = Object.fromEntries(masteryRows.map((r) => [r.skill, r.pKnown]));
+  const earned = new Set(MATHLINGS.filter((m) => ownedIds.includes(m.id)).map((m) => m.skill));
+  const backlog = dueBeats({ pKnown, earned }).filter((b) => b.kind === "place_helped" || b.kind === "land_helped").map((b) => b.key);
+  return { seen: new Set(backlog), due };
+}
 
 /**
  * Every screen but the map (which draws its own, to steer the parallax camera) stands in front of
@@ -124,11 +147,7 @@ export default function App() {
       const m: MasteryState = {};
       for (const row of masteryRows) m[row.skill] = { pKnown: row.pKnown };
       const collected = await getCollection(database);
-      const seen = await getSetting(database, STORY_SEEN_KEY);
-      const now = Date.now();
-      const due = new Set(
-        masteryRows.filter((r) => r.lastSeenAt !== undefined && isDueForReview({ pKnown: r.pKnown }, now - (r.lastSeenAt ?? now))).map((r) => r.skill),
-      );
+      const { seen, due } = await loadStoryMemory(database, masteryRows, collected.map((c) => c.id));
       const attempts = await database.count("attempts");
       if (!live) {
         database.close();
@@ -138,7 +157,7 @@ export default function App() {
       setSettings(loadedSettings);
       setMastery(m);
       setOwned(new Set(collected.map((c) => c.id)));
-      if (Array.isArray(seen)) setStorySeen(new Set(seen.filter((k): k is string => typeof k === "string")));
+      setStorySeen(seen);
       setDueReview(due);
       if (
         needsPlacement({
@@ -177,13 +196,15 @@ export default function App() {
   }, [reducedMotion, settings.playMotion]);
 
   const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
-  const story = useMemo(() => storyState({ pKnown, bypassLocks: settings.bypassLocks }), [pKnown, settings.bypassLocks]);
+  // Skills whose Mathling is collected count as helped for good, even after a review slip.
+  const earned = useMemo(() => new Set(MATHLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
+  const story = useMemo(() => storyState({ pKnown, earned, bypassLocks: settings.bypassLocks }), [pKnown, earned, settings.bypassLocks]);
   const beat = useMemo(
     () =>
       ready && view === "home" && !gateOpen
-        ? nextBeat({ pKnown, dueReview, bypassLocks: settings.bypassLocks, today: new Date().toISOString().slice(0, 10) }, storySeen)
+        ? nextBeat({ pKnown, earned, dueReview, bypassLocks: settings.bypassLocks, today: localDay() }, storySeen)
         : null,
-    [ready, view, gateOpen, pKnown, dueReview, settings.bypassLocks, storySeen],
+    [ready, view, gateOpen, pKnown, earned, dueReview, settings.bypassLocks, storySeen],
   );
 
   const startRegion = useCallback(async (regionId: string) => {
@@ -224,16 +245,16 @@ export default function App() {
   // place when that place is open (a review visit or the next place the guide pointed to).
   const finishBeat = useCallback(
     (done: Beat, go: boolean) => {
-      setStorySeen((prev) => {
-        const next = new Set(prev).add(done.key);
-        const db = dbRef.current;
-        if (db) void putSetting(db, STORY_SEEN_KEY, [...next]);
-        return next;
-      });
+      // Old review-visit keys are dropped (only today's matters), so the list never grows day by day.
+      const next = new Set([...storySeen].filter((k) => !k.startsWith("visit_back:") || k === done.key));
+      next.add(done.key);
+      setStorySeen(next);
+      const db = dbRef.current;
+      if (db) void putSetting(db, STORY_SEEN_KEY, [...next]);
       const target = go ? REGIONS.find((r) => r.id === done.ask?.placeId) : undefined;
       if (target && regionUnlocked(target.skills, mastery, settings.bypassLocks)) void startRegion(target.id);
     },
-    [mastery, settings.bypassLocks, startRegion],
+    [mastery, settings.bypassLocks, startRegion, storySeen],
   );
 
   const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
@@ -328,6 +349,9 @@ export default function App() {
     const collected = await getCollection(db);
     setOwned(new Set(collected.map((c) => c.id)));
     setSettings(await loadSettings(db));
+    const { seen, due } = await loadStoryMemory(db, masteryRows, collected.map((c) => c.id));
+    setStorySeen(seen);
+    setDueReview(due);
   }, []);
 
   const calm = settings.calmMode;
@@ -488,6 +512,7 @@ export default function App() {
   // view === "home": the journey map draws its own backdrop, so it can steer the parallax camera.
   return (
     <main className="relative">
+      <div inert={beat !== null}>
       <WorldMapView
         mastery={mastery}
         onStartRegion={startRegion}
@@ -500,6 +525,7 @@ export default function App() {
         calmMode={calm}
         returnTo={regionId}
       />
+      </div>
       {beat && <StoryMoment beat={beat} onDone={finishBeat} reducedMotion={reducedMotion} calmMode={calm} />}
     </main>
   );

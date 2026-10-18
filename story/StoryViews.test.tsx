@@ -35,7 +35,7 @@ describe("JournalView", () => {
     const pKnown = Object.fromEntries(LANDS[0].places[0].skills.map((s) => [s, 0.99]));
     render(<JournalView story={storyState({ pKnown })} onBack={vi.fn()} reducedMotion />);
     expect(screen.getByTestId("journal-land-jungle")).toBeInTheDocument();
-    expect(screen.getByTestId("journal-count")).toHaveTextContent("1 stamps, 0 souvenirs");
+    expect(screen.getByTestId("journal-count")).toHaveTextContent("1 stamp, 0 souvenirs");
     expect(screen.getByTestId("journal-place-number_meadow")).toHaveAttribute("data-state", "helped");
     expect(screen.getByTestId("journal-place-number_meadow")).toHaveTextContent("Stamp!");
     expect(screen.getByTestId("journal-place-number_meadow")).toHaveTextContent(LANDS[0].places[0].guide.fact);

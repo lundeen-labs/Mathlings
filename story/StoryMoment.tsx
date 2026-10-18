@@ -23,13 +23,34 @@ export interface StoryMomentProps {
 
 export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = false }: StoryMomentProps) {
   const answer = useRef<HTMLButtonElement | null>(null);
+  const done = useRef(false);
+  const finish = (go: boolean) => {
+    if (done.current) return; // a double tap answers once
+    done.current = true;
+    onDone(beat, go);
+  };
+  // Focus the answer; give focus back to where it was (the station the child came back to) on close.
   useEffect(() => {
+    done.current = false;
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     answer.current?.focus({ preventScroll: true });
+    return () => before?.focus({ preventScroll: true });
   }, [beat.key]);
   const titleId = `story-${beat.key.replace(/[^a-z0-9]/gi, "-")}`;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(43, 35, 64, 0.35)" }}>
       <section
+        onKeyDown={(e) => {
+          if (e.key === "Escape") finish(false);
+          // Keep Tab inside the card: the map behind it is inert.
+          if (e.key === "Tab") {
+            const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
+            const at = items.indexOf(document.activeElement as HTMLButtonElement);
+            const next = items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length];
+            e.preventDefault();
+            next?.focus();
+          }
+        }}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -56,13 +77,13 @@ export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = fa
               type="button"
               data-testid="story-go"
               data-wiggle=""
-              onClick={() => onDone(beat, Boolean(beat.ask?.placeId))}
+              onClick={() => finish(Boolean(beat.ask?.placeId))}
               className={jungleButton.primary}
             >
               {beat.ask?.button ?? "Yay!"}
             </button>
             {beat.ask && (
-              <button type="button" data-testid="story-later" data-wiggle="" onClick={() => onDone(beat, false)} className={jungleButton.secondary}>
+              <button type="button" data-testid="story-later" data-wiggle="" onClick={() => finish(false)} className={jungleButton.secondary}>
                 Later
               </button>
             )}

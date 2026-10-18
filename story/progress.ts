@@ -30,6 +30,11 @@ export interface StoryInput {
   pKnown: Readonly<Record<SkillId, number>>;
   /** Mastered skills now due for review (mastery/retention.ts `isDueForReview`). */
   dueReview?: ReadonlySet<SkillId>;
+  /**
+   * Skills mastered at some point (their Mathling is in the collection). P(known) can dip below the
+   * mastery bar after one review slip; a stamp, once earned, is never taken back.
+   */
+  earned?: ReadonlySet<SkillId>;
   /** The grown-up's "unlock all" setting opens every place of an open land. */
   bypassLocks?: boolean;
   /** Today's date as YYYY-MM-DD, for the once-a-day review visit. */
@@ -66,6 +71,7 @@ export function placeState(land: Land, place: Place, mastered: ReadonlySet<Skill
 
 export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): StoryState {
   const mastered = masteredSkills(input.pKnown);
+  for (const s of input.earned ?? []) mastered.add(s);
   const places: Record<string, PlaceState> = {};
   const helpedLands: string[] = [];
   const stamps: string[] = [];
@@ -93,12 +99,18 @@ function nextOpenPlace(state: StoryState, lands: readonly Land[]): Place | undef
   return undefined;
 }
 
+/** The local calendar day, YYYY-MM-DD, for the once-a-day review visit. */
+export function localDay(date: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 /** Every story moment that is due now, in the order they should be shown. */
 export function dueBeats(input: StoryInput, lands: readonly Land[] = LANDS): Beat[] {
   const state = storyState(input, lands);
   const beats: Beat[] = [];
   const first = lands[0];
-  const firstPlace = first.places.find((p) => state.places[p.id] === "open") ?? first.places[0];
+  const firstPlace = nextOpenPlace(state, lands);
   beats.push({
     key: "prologue",
     kind: "prologue",
@@ -108,14 +120,15 @@ export function dueBeats(input: StoryInput, lands: readonly Land[] = LANDS): Bea
       "Hello, explorer! I'm Newton.",
       "A big storm blew the Mathlings out of the sky.",
       "They are hiding all over the jungle.",
-      `${firstPlace.guide.name.split(" ")[0]} needs help. Then a Mathling can come home!`,
+      firstPlace ? `${firstPlace.guide.name.split(" ")[0]} needs help. Then a Mathling can come home!` : "Every friend helps a Mathling come home!",
     ],
-    ask: { say: `Tap ${firstPlace.name} to help!`, button: "Let's go!", placeId: firstPlace.id },
+    ...(firstPlace ? { ask: { say: `Tap ${firstPlace.name} to help!`, button: "Let's go!", placeId: firstPlace.id } } : {}),
   });
 
   for (const land of lands) {
     if (land.status !== "open") continue;
-    if (land.order > first.order) {
+    const before = lands.find((l) => l.order === land.order - 1);
+    if (land.order > first.order && before && state.helpedLands.includes(before.id)) {
       beats.push({
         key: `arrive_land:${land.id}`,
         kind: "arrive_land",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SKILL_DAG } from "../mastery/dag";
 import { REGIONS } from "../rewards/catalog";
 import { LANDS } from "./lands";
-import { dueBeats, nextBeat, storyState } from "./progress";
+import { dueBeats, localDay, nextBeat, storyState } from "./progress";
 import { CHARTED_SKILLS } from "./skills";
 import { BANNED_CHILD_WORDS } from "./terms";
 
@@ -152,5 +152,31 @@ describe("story progress", () => {
     const state = storyState({ pKnown: {}, bypassLocks: true });
     expect(LANDS[0].places.every((p) => state.places[p.id] === "open")).toBe(true);
     expect(state.places.kelp_forest).toBe("charted");
+  });
+
+  it("keeps a stamp once earned, even when one review slip drops the skill under the bar", () => {
+    const skills = LANDS[0].places[0].skills;
+    const pKnown = { ...all(skills), [skills[0]]: 0.92 };
+    expect(storyState({ pKnown }).places.number_meadow).not.toBe("helped");
+    expect(storyState({ pKnown, earned: new Set(skills) }).places.number_meadow).toBe("helped");
+  });
+
+  it("uses the local calendar day for the once-a-day visit", () => {
+    expect(localDay(new Date(2026, 9, 18, 23, 30))).toBe("2026-10-18");
+    expect(localDay(new Date(2026, 0, 5, 0, 5))).toBe("2026-01-05");
+  });
+
+  it("says a new land's arrival only after the land before it is helped", () => {
+    const lands = LANDS.slice(0, 2).map((l) => ({ ...l, status: "open" as const }));
+    const reef = lands[1].places.flatMap((p) => p.skills);
+    expect(reef.length).toBeGreaterThan(0);
+    expect(dueBeats({ pKnown: {} }, lands).some((b) => b.kind === "arrive_land")).toBe(false);
+    expect(dueBeats({ pKnown: all(jungleSkills) }, lands).some((b) => b.key === "arrive_land:reef")).toBe(true);
+  });
+
+  it("never points the prologue at a place already helped", () => {
+    const beat = dueBeats({ pKnown: all(jungleSkills) })[0];
+    expect(beat.key).toBe("prologue");
+    expect(beat.ask).toBeUndefined();
   });
 });

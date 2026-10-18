@@ -94,7 +94,8 @@ export default function JournalView({ story, onBack, reducedMotion = false, calm
             My Journal
           </h1>
           <p data-testid="journal-count" className="m-0 text-lg font-bold">
-            {story.stamps.length} stamps, {story.souvenirs.length} {story.souvenirs.length === 1 ? "souvenir" : "souvenirs"}
+            {story.stamps.length} {story.stamps.length === 1 ? "stamp" : "stamps"}, {story.souvenirs.length}{" "}
+            {story.souvenirs.length === 1 ? "souvenir" : "souvenirs"}
           </p>
         </div>
         <span aria-hidden="true" className="hidden w-[118px] sm:block" />
