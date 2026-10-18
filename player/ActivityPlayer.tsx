@@ -559,10 +559,9 @@ export function ActivityPlayer({
           data-testid="board"
           data-celebrating={celebrating ? "true" : undefined}
           inert={celebrating}
-          // No frame: the pieces sit straight on the place's stage in the scene, over a soft glow that
-          // keeps them and their captions clear against the painting.
+          // No frame and no glow: the pieces sit straight on the place's stage in the scene, read by
+          // their own dark outlines (a white glow behind them washed the stage out into a pale box).
           className={`relative ${nudging ? "board-nudge" : ""}`}
-          style={{ background: "radial-gradient(ellipse 60% 62% at 50% 50%, rgba(255,255,255,0.78), rgba(255,255,255,0.5) 62%, rgba(255,255,255,0) 100%)" }}
         >
           <div className="relative p-4 sm:px-6 sm:py-3">
             <Renderer

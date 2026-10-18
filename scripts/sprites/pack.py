@@ -114,15 +114,27 @@ def pack_animal(animal: str) -> None:
                 # arm across the band) falls back to the expected ratio.
                 expect = base.width / (im.width * REF_FILL)
                 k = hw / fw if 0.55 < (hw / fw) / expect < 1.4 else expect
+
+                def tall(o: Image.Image) -> float:
+                    """The packed figure's height against the packed base's."""
+                    return anchor(o)[2] / (bh * scale)
+
                 out = place_head(im, scale * k, fx, ftop, hx * scale, htop * scale, bcx * scale, bfeet * scale)
-                # A head measured wrongly (a hand across it, a turn) leaves the animal visibly larger or
-                # smaller than in every other frame: such a frame is drawn again, not shipped.
-                try:
-                    drawn = head(out)[2] / (hw * scale)
-                except ValueError:
-                    drawn = 0.0
-                if not 0.8 < drawn < 1.25:
-                    problems.append(f"{f.name}: drawn at {drawn:.0%} of the base's size")
+                # Wings or a prop raised above the head fill the band the head is measured in, so the
+                # frame registers far too small or too large (Echo's spread wings packed at 30% of his
+                # height). Such a frame falls back to the expected scale, stood on the base's feet line:
+                # its head cannot be found, but its feet can, and its height says when to.
+                if not 0.75 < tall(out) < 1.35:
+                    acx, afeet, _ = anchor(im)
+                    big = Image.new("RGBA", (SIZE * 3, SIZE * 3), (0, 0, 0, 0))
+                    sm = im.resize((max(1, round(im.width * scale * expect)), max(1, round(im.height * scale * expect))), Image.LANCZOS)
+                    big.paste(sm, (round(SIZE + SIZE / 2 - acx * scale * expect), round(SIZE + SIZE * FEET - afeet * scale * expect)), sm)
+                    out = fit(big)
+                    k = expect
+                # The base's own height, measured on the packed frame, against the base's: a frame
+                # still far off (a head measured wrongly and no fallback possible) is drawn again.
+                if not 0.6 < tall(out) < 1.6:
+                    problems.append(f"{f.name}: drawn at {tall(out):.0%} of the base's height")
             out.save(p, "WEBP", quality=82, method=6)
             total += p.stat().st_size
     print(f"{animal}: {total // 1024} KB")
@@ -168,14 +180,48 @@ def faults(im: Image.Image) -> list[str]:
 
 def place_head(im, s, fx, ftop, bhx, bhtop, bcx, bfeet) -> Image.Image:
     """Scale by s, then put the frame's head (fx, ftop) on the base head's spot in the base layout
-    (the base is laid out with its lower-body centre at the middle and its feet on the FEET line)."""
+    (the base is laid out with its lower-body centre at the middle and its feet on the FEET line).
+    Drawn on a canvas three squares wide, so `fit` can see what would fall outside the square."""
     w, h = im.size
     small = im.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
-    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    ox = SIZE / 2 - bcx + bhx - fx * s
-    oy = SIZE * FEET - bfeet + bhtop - ftop * s
-    canvas.paste(small, (round(ox), round(oy)), small)  # paste clips negative offsets; alpha_composite refuses them
-    return canvas
+    big = Image.new("RGBA", (SIZE * 3, SIZE * 3), (0, 0, 0, 0))
+    ox = SIZE + SIZE / 2 - bcx + bhx - fx * s
+    oy = SIZE + SIZE * FEET - bfeet + bhtop - ftop * s
+    big.paste(small, (round(ox), round(oy)), small)
+    return fit(big)
+
+
+# The gap kept between a figure and the edge of its square, in pixels.
+MARGIN = 3
+
+
+def fit(big: Image.Image) -> Image.Image:
+    """The middle square of `big`. When the figure reaches past it (wings spread wide, a bamboo bundle
+    held over the head: Echo's and Atlas's celebrations were cut off on 2026-10-17), the whole figure
+    is shrunk about its feet until it fits, so it stays standing on the same spot."""
+    a = np.asarray(big.getchannel("A")) > 16
+    rows, cols = np.where(a.any(axis=1))[0], np.where(a.any(axis=0))[0]
+    if not len(rows):
+        return big.crop((SIZE, SIZE, 2 * SIZE, 2 * SIZE))
+    x0, x1, y0, y1 = cols.min() - SIZE, cols.max() - SIZE, rows.min() - SIZE, rows.max() - SIZE
+    fx, fy = SIZE / 2, SIZE * FEET
+    k = 1.0
+    if x0 < MARGIN:
+        k = min(k, (fx - MARGIN) / (fx - x0))
+    if x1 > SIZE - 1 - MARGIN:
+        k = min(k, (SIZE - 1 - MARGIN - fx) / (x1 - fx))
+    if y0 < MARGIN:
+        k = min(k, (fy - MARGIN) / (fy - y0))
+    if y1 > SIZE - 1 - MARGIN:
+        k = min(k, (SIZE - 1 - MARGIN - fy) / max(y1 - fy, 1e-6))
+    if k < 1.0:
+        n = round(SIZE * 3 * k)
+        small = big.resize((n, n), Image.LANCZOS)
+        cx, cy = SIZE + fx, SIZE + fy  # the feet point, in big's coordinates, stays put
+        out = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        out.paste(small, (round(cx - cx * k), round(cy - cy * k)), small)
+        big = out
+    return big.crop((SIZE, SIZE, 2 * SIZE, 2 * SIZE))
 
 
 def pack_background(scene: str) -> None:
