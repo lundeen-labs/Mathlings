@@ -165,12 +165,51 @@ function Stone() {
   );
 }
 
-/** Rhythm the Frog as the number-line piece: the real character rig, sitting on his lily pad. */
-function Frog({ w, h }: { w: number; h: number }) {
+/**
+ * A guide as the number-line piece (Rhythm on the lily pads, Beaker on the vine): the real
+ * character rig, standing on the piece's spot. The rig is an HTML image, so it is laid out as HTML
+ * over the piece's box (an image inside an SVG group is never drawn).
+ */
+function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker"; w: number; h: number }) {
   const size = Math.round(Math.max(w, h) * 2.2);
   return (
-    <g transform={`translate(${((w - size) / 2).toFixed(1)} ${(h - size * 0.86).toFixed(1)})`}>
-      <Character animal="rhythm" state="idle" size={size} />
+    <span aria-hidden="true" data-guide-piece={animal} style={{ position: "relative", display: "block", width: w, height: h }}>
+      <span style={{ position: "absolute", left: (w - size) / 2, top: h - size * 0.86, width: size, height: size, pointerEvents: "none" }}>
+        <Character animal={animal} state="idle" size={size} />
+      </span>
+    </span>
+  );
+}
+
+/** Monkey fur and face, matching Beaker's warm orange-brown. */
+const FUR = "#D9772F";
+const FACE = "#FCE0BE";
+
+/**
+ * A little barrel monkey (the toy: monkeys hooked arm in arm). Both arms reach up into a hook over
+ * the head, so a column of them reads as a chain; a round head, big shiny eyes, a smile.
+ */
+export function LittleMonkey({ locked = false }: { locked?: boolean }) {
+  return (
+    <g opacity={locked ? 0.6 : 1}>
+      {/* arms up, meeting in a hook */}
+      <path d="M 30 50 C 22 30, 30 8, 50 8 C 70 8, 78 30, 70 50" fill="none" stroke={INK} strokeWidth={13} strokeLinecap="round" />
+      <path d="M 30 50 C 22 30, 30 8, 50 8 C 70 8, 78 30, 70 50" fill="none" stroke={FUR} strokeWidth={8} strokeLinecap="round" />
+      {/* body */}
+      <ellipse cx={50} cy={78} rx={17} ry={16} fill={FUR} stroke={INK} strokeWidth={OUT} />
+      <ellipse cx={50} cy={81} rx={9} ry={9} fill={FACE} />
+      {/* ears */}
+      <circle cx={30} cy={50} r={8} fill={FACE} stroke={INK} strokeWidth={OUT} />
+      <circle cx={70} cy={50} r={8} fill={FACE} stroke={INK} strokeWidth={OUT} />
+      {/* head and face */}
+      <circle cx={50} cy={52} r={18} fill={FUR} stroke={INK} strokeWidth={OUT} />
+      <ellipse cx={50} cy={57} rx={13} ry={11} fill={FACE} />
+      <circle cx={44} cy={50} r={4.2} fill={INK} />
+      <circle cx={56} cy={50} r={4.2} fill={INK} />
+      <circle cx={45.4} cy={48.6} r={1.5} fill="#FFFFFF" />
+      <circle cx={57.4} cy={48.6} r={1.5} fill="#FFFFFF" />
+      <path d="M 44 60 Q 50 65 56 60" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+      <Gloss cx={43} cy={40} rx={7} ry={3.5} rotate={-25} />
     </g>
   );
 }
@@ -224,7 +263,13 @@ export function PieceArt({
       art = pixels(<Bamboo w={w} h={h} />);
       break;
     case "frog":
-      art = pixels(<Frog w={w} h={h} />);
+      art = <GuidePiece animal="rhythm" w={w} h={h} />;
+      break;
+    case "beaker":
+      art = <GuidePiece animal="beaker" w={w} h={h} />;
+      break;
+    case "monkey":
+      art = square(<LittleMonkey locked={locked} />);
       break;
     case "dot":
       art = pixels(
@@ -303,8 +348,8 @@ export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }
       data-prop={skin}
       style={{ display: "inline-flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
     >
-      {skin === "frog" ? (
-        <Character animal="rhythm" state="idle" size={size} />
+      {skin === "frog" || skin === "beaker" ? (
+        <Character animal={skin === "frog" ? "rhythm" : "beaker"} state="idle" size={size} />
       ) : (
         <PieceArt skin={skin} w={thin ? Math.round(size * 0.3) : size} h={size} />
       )}
@@ -329,6 +374,37 @@ function HotRing({ x, y, w, h, rx }: { x: number; y: number; w: number; h: numbe
     <g data-hot-ring="">
       <rect x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx={rx + 5} fill={PALETTE.lemon} opacity={0.7} />
       <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={rx + 3} fill="none" stroke={INK} strokeWidth={2.4} strokeDasharray="6 4" />
+    </g>
+  );
+}
+
+/** A knot of leaves on the vine where Beaker can land, and its number under the vine. */
+function VineKnot({ x, y, hot, caption }: { x: number; y: number; hot: boolean; caption?: string }) {
+  return (
+    <g className={hot ? "slot-hot" : undefined}>
+      {hot && <circle cx={x} cy={y} r={20} fill={PALETTE.lemon} opacity={0.75} />}
+      <path d={`M ${x - 13} ${y - 2} q 6 -12 13 -4 q 7 -8 13 4 q -6 9 -13 4 q -7 5 -13 -4 z`} fill="#6FBF4A" stroke={INK} strokeWidth={2} />
+      <circle cx={x} cy={y} r={3.5} fill={PALETTE.bark} />
+      {caption !== undefined && (
+        <text x={x} y={y + 32} textAnchor="middle" style={{ fontSize: readable(18) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+          {caption}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** A spring in the bed's edge, one per number, and its number under the bed. */
+function BedSpring({ x, y, hot, caption }: { x: number; y: number; hot: boolean; caption?: string }) {
+  return (
+    <g className={hot ? "slot-hot" : undefined}>
+      {hot && <circle cx={x} cy={y} r={18} fill={PALETTE.lemon} opacity={0.75} />}
+      <path d={`M ${x - 7} ${y - 8} l 14 4 l -14 4 l 14 4`} fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+      {caption !== undefined && (
+        <text x={x} y={y + 34} textAnchor="middle" style={{ fontSize: readable(18) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+          {caption}
+        </text>
+      )}
     </g>
   );
 }
@@ -380,7 +456,11 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
   const filled = snap.occupants.length > 0;
   if (pictorial) return <PictorialSnapArt snap={snap} box={box} hot={hot} caption={caption} />;
 
-  if (snap.accepts.includes("marker")) return <LilyPad x={x} y={y} hot={hot} filled={filled} caption={caption} />;
+  if (snap.accepts.includes("marker")) {
+    if (theme === "vines") return <VineKnot x={x} y={y} hot={hot} caption={caption} />;
+    if (theme === "bed") return <BedSpring x={x} y={y} hot={hot} caption={caption} />;
+    return <LilyPad x={x} y={y} hot={hot} filled={filled} caption={caption} />;
+  }
 
   const left = x - box.w / 2;
   const top = y - box.h / 2;
@@ -447,6 +527,21 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
           </g>
         )}
         {label}
+      </g>
+    );
+  }
+
+  if (theme === "chain") {
+    // Barrel of Monkeys: a ring on the branch's chain where the next monkey hooks on.
+    return (
+      <g className={hot ? "slot-hot" : undefined}>
+        {hot && <HotRing x={left + 6} y={top + 6} w={box.w - 12} h={box.h - 12} rx={box.w / 2} />}
+        <circle cx={x} cy={y} r={Math.min(box.w, box.h) / 2 - 8} fill="#FFF4D6" fillOpacity={0.55} stroke={PALETTE.bark} strokeWidth={2.6} strokeDasharray={filled ? undefined : "6 5"} />
+        {caption !== undefined && (
+          <text x={x} y={y + box.h / 2 + 16} textAnchor="middle" style={{ fontSize: readable(14) }} fontWeight={800} fill={INK}>
+            {caption}
+          </text>
+        )}
       </g>
     );
   }

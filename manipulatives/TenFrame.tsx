@@ -20,7 +20,7 @@
 
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import { buildTenFrameScene } from "../scenes/tenFrameScene";
+import { buildTenFrameScene, CHAIN, chainCellCenter, chainSize } from "../scenes/tenFrameScene";
 import type { SceneTier } from "../scenes/tier";
 import { canvasSize, cellLayout, CELL, CELLS_PER_FRAME, GAP, PAD, ROWS } from "./layout";
 import { PALETTE } from "../game/palette";
@@ -29,7 +29,7 @@ const INK = PALETTE.ink;
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
-import { BasketFrame, CrateFrame } from "../game/boards";
+import { BasketFrame, CrateFrame, MonkeyBranch } from "../game/boards";
 
 export interface TenFrameProps extends RendererProps {
   /** Kept for API compatibility; the stage is always the DOM/SVG path. */
@@ -66,6 +66,7 @@ function TenFrameBoard({
   const frames = activity.type === "ten_frame_build" ? activity.frames : 1;
   const { width, height } = canvasSize(frames);
   const pictorial = tier === "pictorial";
+  const chain = activity.type === "ten_frame_build" && activity.layout === "chain" && frames === 1;
 
   return (
     <>
@@ -80,7 +81,11 @@ function TenFrameBoard({
         tier={tier}
         hintHighlight={hintHighlight}
         label={
-          pictorial
+          chain
+            ? pictorial
+              ? "Two columns of five spaces, and dots to put in them"
+              : "A branch with two chains of five hooks, and little monkeys to hook on"
+            : pictorial
             ? frames === 2
               ? "Two ten-frames with ten spaces each, and dots to put in them"
               : "Ten-frame with ten spaces, and dots to put in it"
@@ -89,6 +94,18 @@ function TenFrameBoard({
               : "Banana basket with ten spaces, and bananas to put in it"
         }
         decor={
+          chain ? (
+            <g>
+              {pictorial ? (
+                [0, 1].map((c) => {
+                  const top = chainCellCenter(c * 5);
+                  return <rect key={c} x={top.x - CELL / 2 - 6} y={top.y - CELL / 2 - 6} width={CELL + 12} height={5 * CHAIN.link + 8} rx={6} fill="#ffffff" stroke={INK} strokeWidth={2.5} />;
+                })
+              ) : (
+                <MonkeyBranch x0={chainCellCenter(0).x - CELL / 2} x1={chainCellCenter(5).x + CELL / 2} y={CHAIN.top - 18} />
+              )}
+            </g>
+          ) : (
           <g>
             {/* one frame per ten, so a teen number reads as "a full ten and some more" */}
             {Array.from({ length: frames }, (_, f) => {
@@ -106,8 +123,9 @@ function TenFrameBoard({
               return frames === 2 ? <CrateFrame key={f} {...box} /> : <BasketFrame key={f} {...box} />;
             })}
           </g>
+          )
         }
-        decorBounds={{ x: 0, y: 0, w: width, h: height }}
+        decorBounds={chain ? { x: -60, y: 0, w: chainSize().width + 120, h: chainSize().height } : { x: 0, y: 0, w: width, h: height }}
       />
       <DoneButton testId="tenframe-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
     </>

@@ -18,7 +18,7 @@ const exprSchema = z.union([
 ]);
 
 export const activitySchema = z.discriminatedUnion("type", [
-  z.object({ ...base, type: z.literal("ten_frame_build"), target: z.number().int().min(0).max(20), frames: z.union([z.literal(1), z.literal(2)]) }).strict(),
+  z.object({ ...base, type: z.literal("ten_frame_build"), target: z.number().int().min(0).max(20), frames: z.union([z.literal(1), z.literal(2)]), layout: z.literal("chain").optional() }).strict(),
   z.object({ ...base, type: z.literal("number_line_jump"), start: z.number().int(), target: z.number().int(), step: z.number().int().optional() }).strict(),
   z.object({ ...base, type: z.literal("make_ten"), addend: z.number().int().min(1).max(9) }).strict(),
   z.object({ ...base, type: z.literal("base_ten_compose"), value: z.number().int().min(0).max(100) }).strict(),

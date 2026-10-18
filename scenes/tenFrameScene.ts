@@ -78,6 +78,62 @@ function buildCells(frames: 1 | 2): SnapTarget[] {
 }
 
 /**
+ * Barrel of Monkeys (`layout: "chain"`): the ten-frame stood on its side. Two chains of five links
+ * hang from a branch, so a placed monkey hooks under the one above it and the 5-and-5 structure of
+ * the ten-frame is kept (left chain first, top to bottom). The supply waits to the right.
+ */
+export const CHAIN = {
+  /** Distance between the two chains' centres. */
+  colGap: 96,
+  /** Height of one link (a monkey hooks onto the one above). */
+  link: 52,
+  /** Where the first link hangs below the branch. */
+  top: 46,
+  /** Left edge of the first chain's slots. */
+  left: 24,
+} as const;
+
+export function chainCellCenter(index: number): { x: number; y: number } {
+  const col = Math.floor(index / 5);
+  const row = index % 5;
+  return { x: CHAIN.left + CELL / 2 + col * CHAIN.colGap, y: CHAIN.top + CELL / 2 + row * CHAIN.link };
+}
+
+/** The chains' drawn width and height (the branch spans it). */
+export function chainSize(): { width: number; height: number } {
+  return { width: CHAIN.left * 2 + CELL + CHAIN.colGap, height: CHAIN.top + 5 * CHAIN.link + 16 };
+}
+
+function buildChainCells(): SnapTarget[] {
+  return Array.from({ length: CELLS_PER_FRAME }, (_, i) => ({
+    id: `cell-${i}`,
+    pos: chainCellCenter(i),
+    radius: CELL_SNAP_R,
+    capacity: 1,
+    occupants: [],
+    accepts: ["counter"],
+    a11yLabel: `link ${i + 1}`,
+    size: { w: CELL, h: CELL },
+  }));
+}
+
+/** The monkeys waiting beside the chains, in rows of five. */
+function buildChainTray(tier: SceneTier): Entity[] {
+  const { width } = chainSize();
+  const r = markSize(COUNTER_R, tier);
+  return Array.from({ length: CELLS_PER_FRAME }, (_, i) => ({
+    id: `counter-${i}`,
+    kind: "counter",
+    pos: { x: width + 30 + COUNTER_R + (i % 5) * TRAY_PITCH, y: CHAIN.top + CELL / 2 + Math.floor(i / 5) * (COUNTER_R * 2 + 18) },
+    shape: { type: "circle" as const, r },
+    draggable: true,
+    occupies: null,
+    a11yLabel: `counter ${i + 1}`,
+    tabIndexOrder: i,
+  }));
+}
+
+/**
  * Build the tray of draggable counters below the frame. We supply one counter per
  * cell (`frames*10`) so the child always has enough to reach any target without
  * running out, and a never-placed counter's drag-miss reverts to its tray "home"
@@ -124,10 +180,11 @@ export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scen
   const spec = asTenFrameBuild(activity);
   const tier = sceneTier(cpaLevel);
 
-  const snaps = buildCells(spec.frames);
+  const chain = spec.layout === "chain" && spec.frames === 1;
+  const snaps = chain ? buildChainCells() : buildCells(spec.frames);
   // One counter per cell so the supply never limits the child.
   const supply = spec.frames * CELLS_PER_FRAME;
-  const counters = buildTray(spec.frames, supply, tier);
+  const counters = chain ? buildChainTray(tier) : buildTray(spec.frames, supply, tier);
 
   const entities = new Map<string, Entity>();
   for (const c of counters) entities.set(c.id, c);

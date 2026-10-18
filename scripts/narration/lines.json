@@ -8,6 +8,34 @@
       ]
     },
     {
+      "id": "n0a99d9fb49ab2a",
+      "text": "10 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f6a6c7aff1dac",
+      "text": "10 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n080887253bf52b",
+      "text": "10 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ba6d8f42d7328",
+      "text": "10 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n141d6b35d08017",
       "text": "2 are already there. How many more fill it to ten?",
       "kinds": [
@@ -36,10 +64,66 @@
       ]
     },
     {
+      "id": "n0707cf6ac8ed97",
+      "text": "5 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0cccf26198a82c",
+      "text": "5 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n06e3c7480472ae",
+      "text": "5 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ff2d5d6a64b83",
+      "text": "5 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0807628d218025",
       "text": "6 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n0f7af9a2282e7e",
+      "text": "6 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1cdcbf06d4be18",
+      "text": "6 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n09f1300973dcec",
+      "text": "6 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b7c2fbdb073bc",
+      "text": "6 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -50,6 +134,34 @@
       ]
     },
     {
+      "id": "n087f2defc8f1a7",
+      "text": "7 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1686ceeec98230",
+      "text": "7 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0938b1c2086edd",
+      "text": "7 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e7552d3181022",
+      "text": "7 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0cc99c006f255d",
       "text": "8 are already there. How many more fill it to ten?",
       "kinds": [
@@ -57,10 +169,66 @@
       ]
     },
     {
+      "id": "n0c4d509ce88354",
+      "text": "8 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n17abbfcca910aa",
+      "text": "8 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n116eca7ea1415c",
+      "text": "8 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1102c040a0003e",
+      "text": "8 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n00bcfc0ac84673",
       "text": "9 are already there. How many more fill it to ten?",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n102fc18b2cb60c",
+      "text": "9 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1752cbf6921ca2",
+      "text": "9 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1a61bddf0459dd",
+      "text": "9 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n160e1893217af3",
+      "text": "9 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -1268,6 +1436,27 @@
       ]
     },
     {
+      "id": "n10713f0c4a01a9",
+      "text": "Hop from 5 toward 11. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1657be3f08dd6e",
+      "text": "Hop from 5 toward 12. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10330db07d2810",
+      "text": "Hop from 5 toward 13. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0baed924f94213",
       "text": "Hop from 5 toward 2. The glowing spots show the path.",
       "kinds": [
@@ -1317,6 +1506,34 @@
       ]
     },
     {
+      "id": "n1aed7adc38f48a",
+      "text": "Hop from 6 toward 11. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e1e87a2b79044",
+      "text": "Hop from 6 toward 12. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f8cbd78e5a11d",
+      "text": "Hop from 6 toward 13. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0500f621034246",
+      "text": "Hop from 6 toward 14. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0b49e7ca646620",
       "text": "Hop from 6 toward 2. The glowing spots show the path.",
       "kinds": [
@@ -1340,6 +1557,41 @@
     {
       "id": "n0233030a84d918",
       "text": "Hop from 6 toward 5. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bd47646460ccd",
+      "text": "Hop from 7 toward 11. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a85f239c9b25b",
+      "text": "Hop from 7 toward 12. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19443ab56c516e",
+      "text": "Hop from 7 toward 13. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d631a478a84a5",
+      "text": "Hop from 7 toward 14. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n121d65d377e7c5",
+      "text": "Hop from 7 toward 15. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
@@ -1373,6 +1625,48 @@
       ]
     },
     {
+      "id": "n177e6c0e1f1f71",
+      "text": "Hop from 8 toward 11. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bae65943f3a85",
+      "text": "Hop from 8 toward 12. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e762d4bfcecd2",
+      "text": "Hop from 8 toward 13. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01b06378917875",
+      "text": "Hop from 8 toward 14. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ca5fd80f7163a",
+      "text": "Hop from 8 toward 15. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0977bcb4c55571",
+      "text": "Hop from 8 toward 16. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n16caf1bc323eb6",
       "text": "Hop from 8 toward 4. The glowing spots show the path.",
       "kinds": [
@@ -1396,6 +1690,48 @@
     {
       "id": "n1a3a5ed45bcee6",
       "text": "Hop from 8 toward 7. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15493915785390",
+      "text": "Hop from 9 toward 12. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10ecd9a5633d1f",
+      "text": "Hop from 9 toward 13. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e32fffea5fb0b",
+      "text": "Hop from 9 toward 14. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n017d64ca9db785",
+      "text": "Hop from 9 toward 15. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13a04a4eeda3b3",
+      "text": "Hop from 9 toward 16. The glowing spots show the path.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04739901bfe51c",
+      "text": "Hop from 9 toward 17. The glowing spots show the path.",
       "kinds": [
         "hint"
       ]
@@ -3571,6 +3907,223 @@
       ]
     },
     {
+      "id": "n17f6556da6640c",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 11!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1650dd48c4891d",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 12!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b2ea59ac07c0c",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 13!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02ce4dc6ae11cd",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 14!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04643cc33888f0",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 15!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1da346cf54560c",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 16!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f505bb3faa581",
+      "text": "Hop, hop, hooray! You leaped Rhythm to lily pad 17!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05a596a0c00233",
+      "text": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n13ff6c93637c64",
+      "text": "Leap frog! I'm on lily pad 5. Leap 7 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n17205400ccda1c",
+      "text": "Leap frog! I'm on lily pad 5. Leap 8 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n13028f98e7af59",
+      "text": "Leap frog! I'm on lily pad 6. Leap 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n06eb9efbc0e3db",
+      "text": "Leap frog! I'm on lily pad 6. Leap 6 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1be3064aaaba9f",
+      "text": "Leap frog! I'm on lily pad 6. Leap 7 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n06ff9687eec8ff",
+      "text": "Leap frog! I'm on lily pad 6. Leap 8 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b1b67d8460161",
+      "text": "Leap frog! I'm on lily pad 7. Leap 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1737071c53e72a",
+      "text": "Leap frog! I'm on lily pad 7. Leap 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16c3441bf3a651",
+      "text": "Leap frog! I'm on lily pad 7. Leap 6 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n17ff8ffcec6b5f",
+      "text": "Leap frog! I'm on lily pad 7. Leap 7 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0fcb66be4d1cec",
+      "text": "Leap frog! I'm on lily pad 7. Leap 8 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n174adcd3764409",
+      "text": "Leap frog! I'm on lily pad 8. Leap 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n099ded9ab9ae77",
+      "text": "Leap frog! I'm on lily pad 8. Leap 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n17829cbcb7f5d7",
+      "text": "Leap frog! I'm on lily pad 8. Leap 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b2ea7be09fafe",
+      "text": "Leap frog! I'm on lily pad 8. Leap 6 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e06da1ac5a44e",
+      "text": "Leap frog! I'm on lily pad 8. Leap 7 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f067d586ed759",
+      "text": "Leap frog! I'm on lily pad 8. Leap 8 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1550eaedc3c412",
+      "text": "Leap frog! I'm on lily pad 9. Leap 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16854d6b21db35",
+      "text": "Leap frog! I'm on lily pad 9. Leap 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c2eb611218bfa",
+      "text": "Leap frog! I'm on lily pad 9. Leap 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n004af5b4ee44d0",
+      "text": "Leap frog! I'm on lily pad 9. Leap 6 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n09605e5f760908",
+      "text": "Leap frog! I'm on lily pad 9. Leap 7 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n043149d4e3653b",
+      "text": "Leap frog! I'm on lily pad 9. Leap 8 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1935c950be462e",
       "text": "Let's build 11 together. Bamboo sticks are tens and nuts are ones.",
       "kinds": [
@@ -4992,71 +5545,232 @@
       ]
     },
     {
-      "id": "n109b3d8dd1702c",
-      "text": "Ooh! Rhythm wants to hop to 1! Drag Rhythm along the lily pads.",
+      "id": "n0a12f1bd5252b2",
+      "text": "Ooh! A barrel of monkeys! Hook 10 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n19b8da990a80d1",
-      "text": "Ooh! Rhythm wants to hop to 10! Drag Rhythm along the lily pads.",
+      "id": "n0840c71c7b2d4d",
+      "text": "Ooh! A barrel of monkeys! Hook 3 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n12eb9a2c0ebf57",
-      "text": "Ooh! Rhythm wants to hop to 2! Drag Rhythm along the lily pads.",
+      "id": "n04a79fc9a17e57",
+      "text": "Ooh! A barrel of monkeys! Hook 4 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n00d466e2289bc8",
-      "text": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
+      "id": "n00984aff978aca",
+      "text": "Ooh! A barrel of monkeys! Hook 5 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1f58b906703fcf",
-      "text": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
+      "id": "n01fc28f93146c8",
+      "text": "Ooh! A barrel of monkeys! Hook 6 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1f509661cfbd05",
-      "text": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
+      "id": "n0631d0a037ee37",
+      "text": "Ooh! A barrel of monkeys! Hook 7 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1b961c2e6dec3c",
-      "text": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
+      "id": "n1f50dc20474ba9",
+      "text": "Ooh! A barrel of monkeys! Hook 8 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n14b608d656d1e9",
-      "text": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
+      "id": "n18f7796db4bcfb",
+      "text": "Ooh! A barrel of monkeys! Hook 9 monkeys onto the branch!",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n157f2660e225f6",
-      "text": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
+      "id": "n19881875bde536",
+      "text": "Ooh! I'm on vine 1. Swing 1 more! Where do I land?",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n165ea0d8d07d5e",
-      "text": "Ooh! Rhythm wants to hop to 9! Drag Rhythm along the lily pads.",
+      "id": "n12b2f7c457f866",
+      "text": "Ooh! I'm on vine 1. Swing 2 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n10afb0e10cad3a",
+      "text": "Ooh! I'm on vine 1. Swing 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1a391dac53508c",
+      "text": "Ooh! I'm on vine 1. Swing 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ceadc290a6a61",
+      "text": "Ooh! I'm on vine 1. Swing 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n10286b12f253db",
+      "text": "Ooh! I'm on vine 2. Swing 1 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0c8c09b5e649d1",
+      "text": "Ooh! I'm on vine 2. Swing 2 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1bc021e5cbefe6",
+      "text": "Ooh! I'm on vine 2. Swing 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1064a52739c2d0",
+      "text": "Ooh! I'm on vine 2. Swing 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0720879b563f36",
+      "text": "Ooh! I'm on vine 2. Swing 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12cf3644ae5bd3",
+      "text": "Ooh! I'm on vine 3. Swing 1 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n124e339876ec8a",
+      "text": "Ooh! I'm on vine 3. Swing 2 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16df42779cb96c",
+      "text": "Ooh! I'm on vine 3. Swing 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n05fde9af77ac1c",
+      "text": "Ooh! I'm on vine 3. Swing 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1fee68d930255c",
+      "text": "Ooh! I'm on vine 3. Swing 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n04d16e569dbc1e",
+      "text": "Ooh! I'm on vine 4. Swing 1 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1e1d9b6394e489",
+      "text": "Ooh! I'm on vine 4. Swing 2 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b7244e70a8d03",
+      "text": "Ooh! I'm on vine 4. Swing 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e43cc84ed4a00",
+      "text": "Ooh! I'm on vine 4. Swing 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19aa71104155a7",
+      "text": "Ooh! I'm on vine 4. Swing 5 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n07df23101040b0",
+      "text": "Ooh! I'm on vine 5. Swing 1 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0fabc4fc129679",
+      "text": "Ooh! I'm on vine 5. Swing 2 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n11eac2a367d96d",
+      "text": "Ooh! I'm on vine 5. Swing 3 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1ea2be9d30cdd7",
+      "text": "Ooh! I'm on vine 5. Swing 4 more! Where do I land?",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n153cdde433872a",
+      "text": "Ooh! I'm on vine 5. Swing 5 more! Where do I land?",
       "kinds": [
         "ask"
       ]
@@ -9675,6 +10389,13 @@
       ]
     },
     {
+      "id": "n0166bbb2fa01a5",
+      "text": "Start at 6 and count on, one hop at a time.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n10a3d0dfd1e322",
       "text": "Start at 6 and take away 0, one at a time.",
       "kinds": [
@@ -9838,6 +10559,13 @@
     {
       "id": "n18accae43707f0",
       "text": "Start at 7 and count on 7 more.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13b3dfabe63956",
+      "text": "Start at 7 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -10027,6 +10755,13 @@
     {
       "id": "n1660542613f375",
       "text": "Start at 8 and count on 8 more.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bd05e1834c521",
+      "text": "Start at 8 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -10237,6 +10972,13 @@
     {
       "id": "n1de08df43c977e",
       "text": "Start at 9 and count on 9 more.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11d22762a3a31f",
+      "text": "Start at 9 and count on, one hop at a time.",
       "kinds": [
         "hint"
       ]
@@ -12482,6 +13224,27 @@
       ]
     },
     {
+      "id": "n1f6287ff1a2b9e",
+      "text": "Watch: I start at 5 and count on until I land on 11. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01132dde64530a",
+      "text": "Watch: I start at 5 and count on until I land on 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1588192d98a152",
+      "text": "Watch: I start at 5 and count on until I land on 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a166744468810",
       "text": "Watch: I start at 5 and count on until I land on 6. Now you try.",
       "kinds": [
@@ -12538,6 +13301,34 @@
       ]
     },
     {
+      "id": "n140b5c11d2a9fd",
+      "text": "Watch: I start at 6 and count on until I land on 11. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01a1cb11d719ac",
+      "text": "Watch: I start at 6 and count on until I land on 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01cf96e27e213f",
+      "text": "Watch: I start at 6 and count on until I land on 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0741bf888f8223",
+      "text": "Watch: I start at 6 and count on until I land on 14. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0f98e173374e1a",
       "text": "Watch: I start at 7 and count back until I land on 3. Now you try.",
       "kinds": [
@@ -12561,6 +13352,41 @@
     {
       "id": "n1f2ad2ef536e8a",
       "text": "Watch: I start at 7 and count back until I land on 6. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n111acd0f2d3e00",
+      "text": "Watch: I start at 7 and count on until I land on 11. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1eac08deb108db",
+      "text": "Watch: I start at 7 and count on until I land on 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08f06e7690523d",
+      "text": "Watch: I start at 7 and count on until I land on 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c0878a634cf6c",
+      "text": "Watch: I start at 7 and count on until I land on 14. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bd357af27afbd",
+      "text": "Watch: I start at 7 and count on until I land on 15. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -12594,6 +13420,48 @@
       ]
     },
     {
+      "id": "n019b459e5d0356",
+      "text": "Watch: I start at 8 and count on until I land on 11. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c012366eacb9a",
+      "text": "Watch: I start at 8 and count on until I land on 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a35e75739967f",
+      "text": "Watch: I start at 8 and count on until I land on 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0adde61592b81b",
+      "text": "Watch: I start at 8 and count on until I land on 14. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a582764c437f6",
+      "text": "Watch: I start at 8 and count on until I land on 15. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0db32a05c7b8dc",
+      "text": "Watch: I start at 8 and count on until I land on 16. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n09b1b02c6b60b1",
       "text": "Watch: I start at 9 and count back until I land on 5. Now you try.",
       "kinds": [
@@ -12617,6 +13485,48 @@
     {
       "id": "n16ff740a75db47",
       "text": "Watch: I start at 9 and count back until I land on 8. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c049427b1ab96",
+      "text": "Watch: I start at 9 and count on until I land on 12. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d18fa2285b983",
+      "text": "Watch: I start at 9 and count on until I land on 13. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ab917aa096106",
+      "text": "Watch: I start at 9 and count on until I land on 14. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15c86a52a7177e",
+      "text": "Watch: I start at 9 and count on until I land on 15. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1de4a2dfb16cc6",
+      "text": "Watch: I start at 9 and count on until I land on 16. Now you try.",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n192809f6f5bc5f",
+      "text": "Watch: I start at 9 and count on until I land on 17. Now you try.",
       "kinds": [
         "hint"
       ]
@@ -16836,71 +17746,295 @@
       ]
     },
     {
-      "id": "n03204258063042",
-      "text": "Wow! You hopped Rhythm to 1!",
+      "id": "n1eb4ad606f163d",
+      "text": "Wheee! Swing me to 1! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0cd127bd0590bc",
+      "text": "Wheee! Swing me to 10! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n14bcb18b224cff",
+      "text": "Wheee! Swing me to 2! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1ed29ff7b77a70",
+      "text": "Wheee! Swing me to 3! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n126108592c725f",
+      "text": "Wheee! Swing me to 4! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0d3bc3ca452d5c",
+      "text": "Wheee! Swing me to 5! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e3eb6b5293d20",
+      "text": "Wheee! Swing me to 6! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0dc9249cb178f6",
+      "text": "Wheee! Swing me to 7! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n18327d9395686e",
+      "text": "Wheee! Swing me to 8! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0d5b1c589cccb6",
+      "text": "Wheee! Swing me to 9! Drag me along the vines.",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n11e16cf87b9108",
+      "text": "Wow! 10 take away 1 leaves 9 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n0afe899adb489f",
-      "text": "Wow! You hopped Rhythm to 10!",
+      "id": "n0ce5212de69fc7",
+      "text": "Wow! 10 take away 2 leaves 8 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n059cc62b23718e",
-      "text": "Wow! You hopped Rhythm to 2!",
+      "id": "n1b8c666de60d54",
+      "text": "Wow! 10 take away 3 leaves 7 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n199b31b17b73f6",
-      "text": "Wow! You hopped Rhythm to 3!",
+      "id": "n089e8dcf20f3c9",
+      "text": "Wow! 10 take away 4 leaves 6 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n0988e562979560",
-      "text": "Wow! You hopped Rhythm to 4!",
+      "id": "n0d81bb93f45d78",
+      "text": "Wow! 5 take away 1 leaves 4 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n1e5af3e2786f1e",
-      "text": "Wow! You hopped Rhythm to 5!",
+      "id": "n0172a7b88f6670",
+      "text": "Wow! 5 take away 2 leaves 3 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n1d4f56a5d90260",
-      "text": "Wow! You hopped Rhythm to 6!",
+      "id": "n13e16cbb5d688d",
+      "text": "Wow! 5 take away 3 leaves 2 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n1c8ad4739f666f",
-      "text": "Wow! You hopped Rhythm to 7!",
+      "id": "n104939266671b0",
+      "text": "Wow! 5 take away 4 leaves 1 monkey on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n164aa0d1f3a8b1",
-      "text": "Wow! You hopped Rhythm to 8!",
+      "id": "n0c10275dfa7ffb",
+      "text": "Wow! 6 take away 1 leaves 5 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n11b0dcb0a90a46",
-      "text": "Wow! You hopped Rhythm to 9!",
+      "id": "n06654753939a10",
+      "text": "Wow! 6 take away 2 leaves 4 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c353d8bcd8803",
+      "text": "Wow! 6 take away 3 leaves 3 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10eb13c11c2c90",
+      "text": "Wow! 6 take away 4 leaves 2 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04012229ba11f1",
+      "text": "Wow! 7 take away 1 leaves 6 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08efe1241c69f6",
+      "text": "Wow! 7 take away 2 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b351be79453b3",
+      "text": "Wow! 7 take away 3 leaves 4 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a8413c02eed6f",
+      "text": "Wow! 7 take away 4 leaves 3 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n090a1083d71c28",
+      "text": "Wow! 8 take away 1 leaves 7 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d68fff30b70bc",
+      "text": "Wow! 8 take away 2 leaves 6 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c00ca216825fa",
+      "text": "Wow! 8 take away 3 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n156f3d84e2cebc",
+      "text": "Wow! 8 take away 4 leaves 4 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e03fbb4a071a5",
+      "text": "Wow! 9 take away 1 leaves 8 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n16156475fd114a",
+      "text": "Wow! 9 take away 2 leaves 7 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b03c4a2e35178",
+      "text": "Wow! 9 take away 3 leaves 6 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b9c5af2ed40ac",
+      "text": "Wow! 9 take away 4 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b5cc5bb072694",
+      "text": "Wow! You hooked 10 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0da7f1388e16b5",
+      "text": "Wow! You hooked 3 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1679625b1777dd",
+      "text": "Wow! You hooked 4 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n196fed88cbe511",
+      "text": "Wow! You hooked 5 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0321b6d4989ca8",
+      "text": "Wow! You hooked 6 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0278a8e2ee334a",
+      "text": "Wow! You hooked 7 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0aeaf109611c29",
+      "text": "Wow! You hooked 8 monkeys, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1323e6485bee75",
+      "text": "Wow! You hooked 9 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
@@ -17258,6 +18392,76 @@
     {
       "id": "n06b18e1412a87e",
       "text": "Wow! You put in 9 bananas, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09b43b207a216c",
+      "text": "Wow! You swung me to 1, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n079c6c3e56a64f",
+      "text": "Wow! You swung me to 10, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05ab0eba84e6e8",
+      "text": "Wow! You swung me to 2, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f0f8d76ad44cd",
+      "text": "Wow! You swung me to 3, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n078884ea54be2d",
+      "text": "Wow! You swung me to 4, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00628632806351",
+      "text": "Wow! You swung me to 5, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f1973d545b06d",
+      "text": "Wow! You swung me to 6, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1bbd92a6131f71",
+      "text": "Wow! You swung me to 7, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09fb3453194826",
+      "text": "Wow! You swung me to 8, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1baef268237f21",
+      "text": "Wow! You swung me to 9, one vine at a time!",
       "kinds": [
         "praise"
       ]
@@ -17657,6 +18861,34 @@
     {
       "id": "n1f697c39c3023c",
       "text": "You kept trying! 10 - 9 = 1!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15d6981bea3817",
+      "text": "You kept trying! 10 take away 1 leaves 9 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1dadd79092f8e3",
+      "text": "You kept trying! 10 take away 2 leaves 8 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0df1b0c63a46b4",
+      "text": "You kept trying! 10 take away 3 leaves 7 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n121ad823f40287",
+      "text": "You kept trying! 10 take away 4 leaves 6 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
@@ -19104,6 +20336,34 @@
       ]
     },
     {
+      "id": "n08b5dbf266eabd",
+      "text": "You kept trying! 5 take away 1 leaves 4 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02a6aee977f695",
+      "text": "You kept trying! 5 take away 2 leaves 3 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n041524ed468dff",
+      "text": "You kept trying! 5 take away 3 leaves 2 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13d665f05b2446",
+      "text": "You kept trying! 5 take away 4 leaves 1 monkey on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1fa966af99ec61",
       "text": "You kept trying! 5 tens and 0 ones make 50!",
       "kinds": [
@@ -19302,6 +20562,34 @@
     {
       "id": "n15b490519ac792",
       "text": "You kept trying! 6 and 4 make 10!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1740bc58517a62",
+      "text": "You kept trying! 6 take away 1 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0684f4ac3d4de1",
+      "text": "You kept trying! 6 take away 2 leaves 4 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1744b87ac8b56f",
+      "text": "You kept trying! 6 take away 3 leaves 3 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n098504321eaf63",
+      "text": "You kept trying! 6 take away 4 leaves 2 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
@@ -19512,6 +20800,34 @@
     {
       "id": "n1a2aa7c75bee51",
       "text": "You kept trying! 7 and 3 make 10!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n004b9aa42d50a7",
+      "text": "You kept trying! 7 take away 1 leaves 6 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1956d05d78bb6f",
+      "text": "You kept trying! 7 take away 2 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n16eaab8c03f8f2",
+      "text": "You kept trying! 7 take away 3 leaves 4 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c8fba85b8f705",
+      "text": "You kept trying! 7 take away 4 leaves 3 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
@@ -19729,6 +21045,34 @@
     {
       "id": "n1d45c642382647",
       "text": "You kept trying! 8 and 2 make 10!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ef85db2f673fb",
+      "text": "You kept trying! 8 take away 1 leaves 7 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0262558d980c21",
+      "text": "You kept trying! 8 take away 2 leaves 6 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10fb62163dcc79",
+      "text": "You kept trying! 8 take away 3 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f39174bf3c6c9",
+      "text": "You kept trying! 8 take away 4 leaves 4 monkeys on the bed!",
       "kinds": [
         "praise"
       ]
@@ -19958,6 +21302,34 @@
       ]
     },
     {
+      "id": "n0316ac575b80d3",
+      "text": "You kept trying! 9 take away 1 leaves 8 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0893221c9b218a",
+      "text": "You kept trying! 9 take away 2 leaves 7 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n199180c204fbf7",
+      "text": "You kept trying! 9 take away 3 leaves 6 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09812f9a663e23",
+      "text": "You kept trying! 9 take away 4 leaves 5 monkeys on the bed!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0e7ce74a0ddab7",
       "text": "You kept trying! 9 tens and 0 ones make 90!",
       "kinds": [
@@ -20161,71 +21533,106 @@
       ]
     },
     {
-      "id": "n1ef77bb4755556",
-      "text": "You kept trying! You hopped Rhythm to 1!",
+      "id": "n08ab462c85c4e5",
+      "text": "You kept trying! You hooked 10 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n00603783c68d36",
-      "text": "You kept trying! You hopped Rhythm to 10!",
+      "id": "n08c3786e108ebe",
+      "text": "You kept trying! You hooked 3 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n1caa3997727072",
-      "text": "You kept trying! You hopped Rhythm to 2!",
+      "id": "n0ef7ba9f3633a8",
+      "text": "You kept trying! You hooked 4 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n0ae843ae1b9c29",
-      "text": "You kept trying! You hopped Rhythm to 3!",
+      "id": "n16a9aca314dcee",
+      "text": "You kept trying! You hooked 5 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n094e98056e7cf0",
-      "text": "You kept trying! You hopped Rhythm to 4!",
+      "id": "n04dbfffafdf291",
+      "text": "You kept trying! You hooked 6 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n04bd35f8abb564",
-      "text": "You kept trying! You hopped Rhythm to 5!",
+      "id": "n008c5447e00811",
+      "text": "You kept trying! You hooked 7 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n1db8e3179d2de3",
-      "text": "You kept trying! You hopped Rhythm to 6!",
+      "id": "n1b10c6794c5936",
+      "text": "You kept trying! You hooked 8 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n1bf44cb4781466",
-      "text": "You kept trying! You hopped Rhythm to 7!",
+      "id": "n145cf76fa4d164",
+      "text": "You kept trying! You hooked 9 monkeys, one at a time!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n0a14d3762d3534",
-      "text": "You kept trying! You hopped Rhythm to 8!",
+      "id": "n1f39fbfe76d90a",
+      "text": "You kept trying! You leaped Rhythm to lily pad 11!",
       "kinds": [
         "praise"
       ]
     },
     {
-      "id": "n16d9f73cef5382",
-      "text": "You kept trying! You hopped Rhythm to 9!",
+      "id": "n0c87ec948bd320",
+      "text": "You kept trying! You leaped Rhythm to lily pad 12!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03eb99640ba505",
+      "text": "You kept trying! You leaped Rhythm to lily pad 13!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13727dc6b93c8f",
+      "text": "You kept trying! You leaped Rhythm to lily pad 14!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09ac7b51eb3098",
+      "text": "You kept trying! You leaped Rhythm to lily pad 15!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1aa850e8e9d90f",
+      "text": "You kept trying! You leaped Rhythm to lily pad 16!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ab7929bc38d2b",
+      "text": "You kept trying! You leaped Rhythm to lily pad 17!",
       "kinds": [
         "praise"
       ]
@@ -20583,6 +21990,76 @@
     {
       "id": "n17f5718867c974",
       "text": "You kept trying! You put in 9 bananas, one at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ede66593212d8",
+      "text": "You kept trying! You swung me to 1, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n023817b8c09668",
+      "text": "You kept trying! You swung me to 10, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n107192e9c0092f",
+      "text": "You kept trying! You swung me to 2, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1304f5bd561924",
+      "text": "You kept trying! You swung me to 3, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n18a3224dd24d61",
+      "text": "You kept trying! You swung me to 4, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1accbd5c6c55ec",
+      "text": "You kept trying! You swung me to 5, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fd5dfafc16804",
+      "text": "You kept trying! You swung me to 6, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a8160fac2ef83",
+      "text": "You kept trying! You swung me to 7, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b943fb5db42fc",
+      "text": "You kept trying! You swung me to 8, one vine at a time!",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c13f9fe8cb1cb",
+      "text": "You kept trying! You swung me to 9, one vine at a time!",
       "kinds": [
         "praise"
       ]

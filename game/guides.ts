@@ -60,6 +60,8 @@ export function regionByType(activity: Activity): JungleRegionId {
     case "ten_frame_build":
       return activity.target > 10 ? "place_valley" : "number_meadow";
     case "number_line_jump":
+      // Leap Frog crosses ten at Lily Pond; the grove's vine and bed stay within 10.
+      return activity.target > 10 ? "fact_forest" : "number_meadow";
     case "compare_quantity":
       return "number_meadow";
     case "make_ten":
@@ -91,7 +93,21 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "crate" | "raft" | "pond" | "cliff" | "river";
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river";
+
+/**
+ * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
+ * must belong to its place): at Lily Pond, Leap Frog (Rhythm leaps lily pad to lily pad); in Banana
+ * Grove, Beaker swings vine to vine counting on, and counting back is Five Little Monkeys Jumping
+ * on the Bed (one falls off each hop back, and the bed shows how many are still jumping).
+ */
+export type NumberLineTheme = "pond" | "vines" | "bed";
+
+export function numberLineTheme(activity: Activity): NumberLineTheme {
+  if (activity.type !== "number_line_jump") return "pond";
+  if (regionOf(activity) === "fact_forest") return "pond";
+  return (activity.step ?? activity.target - activity.start) < 0 ? "bed" : "vines";
+}
 
 /**
  * The board for an activity: Beaker's woven banana basket, Atlas's nut crates (teen ten-frames),
@@ -101,11 +117,11 @@ export type BoardTheme = "basket" | "crate" | "raft" | "pond" | "cliff" | "river
 export function boardThemeFor(activity: Activity): BoardTheme {
   switch (activity.type) {
     case "ten_frame_build":
-      return activity.target > 10 ? "crate" : "basket";
+      return activity.target > 10 ? "crate" : activity.layout === "chain" ? "chain" : "basket";
     case "make_ten":
       return "raft";
     case "number_line_jump":
-      return "pond";
+      return numberLineTheme(activity);
     case "base_ten_compose":
       return "cliff";
     case "balance_equation":

@@ -83,7 +83,11 @@ describe("story framing + process praise", () => {
     // Beaker the Monkey, Banana Grove: excited
     expect(storyFor(tf).ask).toBe("Ooh, bananas! Put 7 bananas in my basket!");
     expect(storyFor(one).ask).toBe("Ooh, bananas! Put 1 banana in my basket!");
-    expect(storyFor(nl).ask).toBe("Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.");
+    expect(storyFor(nl).ask).toBe("Ooh! I'm on vine 2. Swing 4 more! Where do I land?");
+    const leap: Activity = { ...nl, start: 7, target: 13, step: 6, skills: ["fluency.add_within_20"] };
+    expect(storyFor(leap).ask).toBe("Leap frog! I'm on lily pad 7. Leap 6 more! Where do I land?");
+    const bed: Activity = { ...nl, start: 5, target: 4, step: -1 };
+    expect(storyFor(bed).ask).toBe("5 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?");
     expect(storyFor(cq).ask).toContain("Which bunch has more");
     // Rhythm the Frog, Lily Pond: rhythmic
     expect(storyFor(mt).ask).toBe("Plip, plop! 4 coconuts are on my raft. Add more to fill it up to 10!");
@@ -102,7 +106,8 @@ describe("story framing + process praise", () => {
     expect(praiseFor(bt, true)).toBe("Steady work! 3 tens and 4 ones make 34!");
     expect(praiseFor(bal, true)).toBe("Nice thinking! Both sides are 7. The seesaw is level!");
     expect(praiseFor(fr, true)).toBe("Hop, hop, hooray! 8 - 3 = 5!");
-    expect(praiseFor(nl, false)).toBe("You kept trying! You hopped Rhythm to 6!");
+    expect(praiseFor(nl, false)).toBe("You kept trying! You swung me to 6, one vine at a time!");
+    expect(praiseFor({ ...nl, start: 5, target: 4, step: -1 }, false)).toBe("You kept trying! 5 take away 1 leaves 4 monkeys on the bed!");
     for (const a of [tf, teen, mt, nl, bt, bal, fr, cq]) {
       for (const firstTry of [true, false]) {
         expect(praiseFor(a, firstTry)).not.toMatch(/smart|clever|genius|natural|brilliant|talented/i);
@@ -116,7 +121,8 @@ describe("story framing + process praise", () => {
     expect(skinFor(mt, "counter")).toBe("coconut");
     expect(skinFor(bt, "rod")).toBe("bamboo");
     expect(skinFor(bt, "unit")).toBe("nut");
-    expect(skinFor(nl, "marker")).toBe("frog");
+    expect(skinFor(nl, "marker")).toBe("beaker");
+    expect(skinFor({ ...nl, start: 7, target: 13, skills: ["fluency.add_within_20"] }, "marker")).toBe("frog");
     expect(skinFor(bal, "weight")).toBe("stone");
   });
 

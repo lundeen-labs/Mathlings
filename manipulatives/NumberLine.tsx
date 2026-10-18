@@ -1,11 +1,14 @@
 /**
- * Number line: Rhythm the Frog sits on a lily pad on a floating log over the pond; the
- * child drags him along the log to the target number (the marker is axis-constrained
- * and he hops onto the nearest pad, one ballistic hop per pad). Plays on the shared
- * {@link Stage}.
+ * Number line, played as the game of the place it belongs to (`numberLineTheme`):
+ *   Lily Pond     Leap Frog: Rhythm leaps lily pad to lily pad along a log over the pond;
+ *   Banana Grove  Beaker swings vine knot to vine knot (counting on), or, counting back, Five
+ *                 Little Monkeys Jumping on the Bed: the bed above the line holds as many monkeys
+ *                 as the marker's number and the ones that fell off sit beside it.
+ * The child drags the marker along the line to the target number (axis-constrained, one hop per
+ * number). Plays on the shared {@link Stage}.
  *
  * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
- *   concrete  — Rhythm on lily pads along a log over water;
+ *   concrete  — the place's game, as above;
  *   pictorial — a plain line with tick marks and a plain marker, the same moves,
  *               and one hop arc per number drawn from `start` to wherever the
  *               marker sits (see {@link hopArcs}), so the jump is drawn as it is made;
@@ -22,7 +25,9 @@ import { asNumberLine, canvasSize, tickX, AXIS_Y } from "./numberLineLayout";
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
-import { PondLog } from "../game/boards";
+import { MonkeyBed, PondLog, VineRope } from "../game/boards";
+import { numberLineTheme } from "../game/guides";
+import { usePoseOnly } from "../game/characters/motionGate";
 import { PALETTE } from "../game/palette";
 
 const INK = PALETTE.ink;
@@ -91,6 +96,11 @@ function NumberLineBoard({
   const x0 = tickX(0) - 26;
   const x1 = tickX(max) + 26;
   const pictorial = tier === "pictorial";
+  const theme = numberLineTheme(activity);
+  const still = usePoseOnly(reducedMotion, calmMode);
+  const at = markerTick(interaction.scene, start);
+  /** How far above the line the bed reaches (scene px), for the fitted board. */
+  const BED_RISE = 190;
 
   const decor = pictorial ? (
     <g>
@@ -123,9 +133,23 @@ function NumberLineBoard({
         })}
       </g>
     </g>
+  ) : theme === "vines" ? (
+    <VineRope x0={x0} x1={x1} y={AXIS_Y} />
+  ) : theme === "bed" ? (
+    <g>
+      <VineRope x0={x0} x1={x1} y={AXIS_Y} />
+      <MonkeyBed cx={width / 2} y={AXIS_Y - 112} onBed={Math.min(at, start)} fell={Math.max(0, start - at)} still={still} />
+    </g>
   ) : (
     <PondLog x0={x0} x1={x1} y={AXIS_Y} width={width} />
   );
+  const label = pictorial
+    ? `Number line from 0 to ${max}, and a marker to move`
+    : theme === "pond"
+      ? `Log with lily pads numbered 0 to ${max}, and Rhythm the frog to move`
+      : theme === "bed"
+        ? `A bed with ${Math.min(at, start)} little monkeys jumping on it, ${Math.max(0, start - at)} fell off. Vine knots numbered 0 to ${max}, and Beaker the monkey to move`
+        : `A vine with knots numbered 0 to ${max}, and Beaker the monkey to move`;
 
   return (
     <>
@@ -139,17 +163,15 @@ function NumberLineBoard({
         demonstrating={demonstrating}
         tier={tier}
         hintHighlight={hintHighlight}
-        label={
-          pictorial
-            ? `Number line from 0 to ${max}, and a marker to move`
-            : `Log with lily pads numbered 0 to ${max}, and Rhythm the frog to move`
-        }
+        label={label}
         snapCaption={(snap) => snap.id.replace(/^tick-/, "")}
         decor={decor}
         decorBounds={
           pictorial
             ? { x: 0, y: AXIS_Y - HOP_RISE - 20, w: width, h: height - AXIS_Y + HOP_RISE + 20 }
-            : { x: 0, y: AXIS_Y - 40, w: width, h: height - AXIS_Y + 40 }
+            : theme === "bed"
+              ? { x: 0, y: AXIS_Y - BED_RISE, w: width + 90, h: height - AXIS_Y + BED_RISE }
+              : { x: 0, y: AXIS_Y - 80, w: width, h: height - AXIS_Y + 80 }
         }
       />
       <DoneButton testId="numberline-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />

@@ -178,6 +178,14 @@
 }
 .jg-wiggling { animation: jg-wiggle 460ms ease-in-out; }
 
+/* Five Little Monkeys: the monkeys still on the bed bounce (stopped by reduce motion and calm mode). */
+@keyframes bed-bounce {
+  0%, 100% { translate: 0 0; }
+  45% { translate: 0 -9px; }
+}
+.bed-bounce { animation: bed-bounce 700ms ease-in-out infinite; }
+html[data-calm="true"] .bed-bounce { animation: none; }
+
 @keyframes jg-pop {
   0% { scale: 0.7; opacity: 0; }
   60% { scale: 1.05; opacity: 1; }

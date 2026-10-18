@@ -43,6 +43,21 @@
       "retry_praise": "You kept trying! You put in 3 bananas, one at a time!"
     },
     {
+      "activity_id": "ten_frame_build:chain-3",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.count"
+      ],
+      "parameters": {
+        "target": 3,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 3 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 3 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 3 monkeys, one at a time!"
+    },
+    {
       "activity_id": "ten_frame_build:4",
       "activity_type": "ten_frame_build",
       "skill_ids": [
@@ -55,6 +70,21 @@
       "story_ask": "Ooh, bananas! Put 4 bananas in my basket!",
       "first_try_praise": "Wow! You put in 4 bananas, one at a time!",
       "retry_praise": "You kept trying! You put in 4 bananas, one at a time!"
+    },
+    {
+      "activity_id": "ten_frame_build:chain-4",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.count"
+      ],
+      "parameters": {
+        "target": 4,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 4 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 4 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 4 monkeys, one at a time!"
     },
     {
       "activity_id": "ten_frame_build:5",
@@ -71,6 +101,21 @@
       "retry_praise": "You kept trying! You put in 5 bananas, one at a time!"
     },
     {
+      "activity_id": "ten_frame_build:chain-5",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.count"
+      ],
+      "parameters": {
+        "target": 5,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 5 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 5 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 5 monkeys, one at a time!"
+    },
+    {
       "activity_id": "ten_frame_build:6",
       "activity_type": "ten_frame_build",
       "skill_ids": [
@@ -83,6 +128,21 @@
       "story_ask": "Ooh, bananas! Put 6 bananas in my basket!",
       "first_try_praise": "Wow! You put in 6 bananas, one at a time!",
       "retry_praise": "You kept trying! You put in 6 bananas, one at a time!"
+    },
+    {
+      "activity_id": "ten_frame_build:chain-6",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.cardinality"
+      ],
+      "parameters": {
+        "target": 6,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 6 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 6 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 6 monkeys, one at a time!"
     },
     {
       "activity_id": "ten_frame_build:7",
@@ -99,6 +159,21 @@
       "retry_praise": "You kept trying! You put in 7 bananas, one at a time!"
     },
     {
+      "activity_id": "ten_frame_build:chain-7",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.cardinality"
+      ],
+      "parameters": {
+        "target": 7,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 7 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 7 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 7 monkeys, one at a time!"
+    },
+    {
       "activity_id": "ten_frame_build:8",
       "activity_type": "ten_frame_build",
       "skill_ids": [
@@ -111,6 +186,21 @@
       "story_ask": "Ooh, bananas! Put 8 bananas in my basket!",
       "first_try_praise": "Wow! You put in 8 bananas, one at a time!",
       "retry_praise": "You kept trying! You put in 8 bananas, one at a time!"
+    },
+    {
+      "activity_id": "ten_frame_build:chain-8",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.cardinality"
+      ],
+      "parameters": {
+        "target": 8,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 8 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 8 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 8 monkeys, one at a time!"
     },
     {
       "activity_id": "ten_frame_build:9",
@@ -127,6 +217,21 @@
       "retry_praise": "You kept trying! You put in 9 bananas, one at a time!"
     },
     {
+      "activity_id": "ten_frame_build:chain-9",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.cardinality"
+      ],
+      "parameters": {
+        "target": 9,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 9 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 9 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 9 monkeys, one at a time!"
+    },
+    {
       "activity_id": "ten_frame_build:10",
       "activity_type": "ten_frame_build",
       "skill_ids": [
@@ -139,6 +244,21 @@
       "story_ask": "Ooh, bananas! Put 10 bananas in my basket!",
       "first_try_praise": "Wow! You put in 10 bananas, one at a time!",
       "retry_praise": "You kept trying! You put in 10 bananas, one at a time!"
+    },
+    {
+      "activity_id": "ten_frame_build:chain-10",
+      "activity_type": "ten_frame_build",
+      "skill_ids": [
+        "number_sense.cardinality"
+      ],
+      "parameters": {
+        "target": 10,
+        "frames": 1,
+        "layout": "chain"
+      },
+      "story_ask": "Ooh! A barrel of monkeys! Hook 10 monkeys onto the branch!",
+      "first_try_praise": "Wow! You hooked 10 monkeys, one at a time!",
+      "retry_praise": "You kept trying! You hooked 10 monkeys, one at a time!"
     },
     {
       "activity_id": "ten_frame_build:11",
@@ -7564,9 +7684,9 @@
         "target": 1,
         "step": 1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 1! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 1!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 1!"
+      "story_ask": "Wheee! Swing me to 1! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 1, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 1, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-2",
@@ -7579,9 +7699,9 @@
         "target": 2,
         "step": 2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 2! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 2!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 2!"
+      "story_ask": "Wheee! Swing me to 2! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 2, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 2, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-3",
@@ -7594,9 +7714,9 @@
         "target": 3,
         "step": 3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 3!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 3!"
+      "story_ask": "Wheee! Swing me to 3! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 3, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 3, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-4",
@@ -7609,9 +7729,9 @@
         "target": 4,
         "step": 4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "Wheee! Swing me to 4! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 4, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 4, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-5",
@@ -7624,9 +7744,9 @@
         "target": 5,
         "step": 5
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "Wheee! Swing me to 5! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 5, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 5, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-6",
@@ -7639,9 +7759,9 @@
         "target": 6,
         "step": 6
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "Wheee! Swing me to 6! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 6, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 6, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-7",
@@ -7654,9 +7774,9 @@
         "target": 7,
         "step": 7
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "Wheee! Swing me to 7! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 7, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 7, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-8",
@@ -7669,9 +7789,9 @@
         "target": 8,
         "step": 8
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 8!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 8!"
+      "story_ask": "Wheee! Swing me to 8! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 8, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 8, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-9",
@@ -7684,9 +7804,9 @@
         "target": 9,
         "step": 9
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 9! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 9!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 9!"
+      "story_ask": "Wheee! Swing me to 9! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 9, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 9, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:0-10",
@@ -7699,9 +7819,9 @@
         "target": 10,
         "step": 10
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 10! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 10!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 10!"
+      "story_ask": "Wheee! Swing me to 10! Drag me along the vines.",
+      "first_try_praise": "Wow! You swung me to 10, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 10, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:1-2",
@@ -7714,9 +7834,9 @@
         "target": 2,
         "step": 1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 2! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 2!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 2!"
+      "story_ask": "Ooh! I'm on vine 1. Swing 1 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 2, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 2, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:1-3",
@@ -7729,9 +7849,9 @@
         "target": 3,
         "step": 2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 3!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 3!"
+      "story_ask": "Ooh! I'm on vine 1. Swing 2 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 3, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 3, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:1-4",
@@ -7744,9 +7864,9 @@
         "target": 4,
         "step": 3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "Ooh! I'm on vine 1. Swing 3 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 4, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 4, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:1-5",
@@ -7759,9 +7879,9 @@
         "target": 5,
         "step": 4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "Ooh! I'm on vine 1. Swing 4 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 5, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 5, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:1-6",
@@ -7774,9 +7894,9 @@
         "target": 6,
         "step": 5
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "Ooh! I'm on vine 1. Swing 5 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 6, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 6, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:2-3",
@@ -7789,9 +7909,9 @@
         "target": 3,
         "step": 1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 3!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 3!"
+      "story_ask": "Ooh! I'm on vine 2. Swing 1 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 3, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 3, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:2-4",
@@ -7804,9 +7924,9 @@
         "target": 4,
         "step": 2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "Ooh! I'm on vine 2. Swing 2 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 4, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 4, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:2-5",
@@ -7819,9 +7939,9 @@
         "target": 5,
         "step": 3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "Ooh! I'm on vine 2. Swing 3 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 5, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 5, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:2-6",
@@ -7834,9 +7954,9 @@
         "target": 6,
         "step": 4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "Ooh! I'm on vine 2. Swing 4 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 6, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 6, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:2-7",
@@ -7849,9 +7969,9 @@
         "target": 7,
         "step": 5
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "Ooh! I'm on vine 2. Swing 5 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 7, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 7, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:3-4",
@@ -7864,9 +7984,9 @@
         "target": 4,
         "step": 1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "Ooh! I'm on vine 3. Swing 1 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 4, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 4, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:3-5",
@@ -7879,9 +7999,9 @@
         "target": 5,
         "step": 2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "Ooh! I'm on vine 3. Swing 2 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 5, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 5, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:3-6",
@@ -7894,9 +8014,9 @@
         "target": 6,
         "step": 3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "Ooh! I'm on vine 3. Swing 3 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 6, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 6, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:3-7",
@@ -7909,9 +8029,9 @@
         "target": 7,
         "step": 4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "Ooh! I'm on vine 3. Swing 4 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 7, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 7, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:3-8",
@@ -7924,9 +8044,9 @@
         "target": 8,
         "step": 5
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 8!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 8!"
+      "story_ask": "Ooh! I'm on vine 3. Swing 5 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 8, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 8, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:4-5",
@@ -7939,9 +8059,9 @@
         "target": 5,
         "step": 1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "Ooh! I'm on vine 4. Swing 1 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 5, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 5, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:4-6",
@@ -7954,9 +8074,9 @@
         "target": 6,
         "step": 2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "Ooh! I'm on vine 4. Swing 2 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 6, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 6, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:4-7",
@@ -7969,9 +8089,9 @@
         "target": 7,
         "step": 3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "Ooh! I'm on vine 4. Swing 3 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 7, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 7, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:4-8",
@@ -7984,9 +8104,9 @@
         "target": 8,
         "step": 4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 8!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 8!"
+      "story_ask": "Ooh! I'm on vine 4. Swing 4 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 8, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 8, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:4-9",
@@ -7999,9 +8119,9 @@
         "target": 9,
         "step": 5
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 9! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 9!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 9!"
+      "story_ask": "Ooh! I'm on vine 4. Swing 5 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 9, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 9, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:5-6",
@@ -8014,9 +8134,9 @@
         "target": 6,
         "step": 1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "Ooh! I'm on vine 5. Swing 1 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 6, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 6, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:5-7",
@@ -8029,9 +8149,9 @@
         "target": 7,
         "step": 2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "Ooh! I'm on vine 5. Swing 2 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 7, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 7, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:5-8",
@@ -8044,9 +8164,9 @@
         "target": 8,
         "step": 3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 8!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 8!"
+      "story_ask": "Ooh! I'm on vine 5. Swing 3 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 8, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 8, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:5-9",
@@ -8059,9 +8179,9 @@
         "target": 9,
         "step": 4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 9! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 9!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 9!"
+      "story_ask": "Ooh! I'm on vine 5. Swing 4 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 9, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 9, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:5-10",
@@ -8074,9 +8194,9 @@
         "target": 10,
         "step": 5
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 10! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 10!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 10!"
+      "story_ask": "Ooh! I'm on vine 5. Swing 5 more! Where do I land?",
+      "first_try_praise": "Wow! You swung me to 10, one vine at a time!",
+      "retry_praise": "You kept trying! You swung me to 10, one vine at a time!"
     },
     {
       "activity_id": "number_line_jump:5-4",
@@ -8089,9 +8209,9 @@
         "target": 4,
         "step": -1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "5 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 5 take away 1 leaves 4 monkeys on the bed!",
+      "retry_praise": "You kept trying! 5 take away 1 leaves 4 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:5-3",
@@ -8104,9 +8224,9 @@
         "target": 3,
         "step": -2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 3!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 3!"
+      "story_ask": "5 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 5 take away 2 leaves 3 monkeys on the bed!",
+      "retry_praise": "You kept trying! 5 take away 2 leaves 3 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:5-2",
@@ -8119,9 +8239,9 @@
         "target": 2,
         "step": -3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 2! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 2!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 2!"
+      "story_ask": "5 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 5 take away 3 leaves 2 monkeys on the bed!",
+      "retry_praise": "You kept trying! 5 take away 3 leaves 2 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:5-1",
@@ -8134,9 +8254,9 @@
         "target": 1,
         "step": -4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 1! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 1!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 1!"
+      "story_ask": "5 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 5 take away 4 leaves 1 monkey on the bed!",
+      "retry_praise": "You kept trying! 5 take away 4 leaves 1 monkey on the bed!"
     },
     {
       "activity_id": "number_line_jump:6-5",
@@ -8149,9 +8269,9 @@
         "target": 5,
         "step": -1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "6 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 6 take away 1 leaves 5 monkeys on the bed!",
+      "retry_praise": "You kept trying! 6 take away 1 leaves 5 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:6-4",
@@ -8164,9 +8284,9 @@
         "target": 4,
         "step": -2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "6 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 6 take away 2 leaves 4 monkeys on the bed!",
+      "retry_praise": "You kept trying! 6 take away 2 leaves 4 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:6-3",
@@ -8179,9 +8299,9 @@
         "target": 3,
         "step": -3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 3!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 3!"
+      "story_ask": "6 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 6 take away 3 leaves 3 monkeys on the bed!",
+      "retry_praise": "You kept trying! 6 take away 3 leaves 3 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:6-2",
@@ -8194,9 +8314,9 @@
         "target": 2,
         "step": -4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 2! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 2!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 2!"
+      "story_ask": "6 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 6 take away 4 leaves 2 monkeys on the bed!",
+      "retry_praise": "You kept trying! 6 take away 4 leaves 2 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:7-6",
@@ -8209,9 +8329,9 @@
         "target": 6,
         "step": -1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "7 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 7 take away 1 leaves 6 monkeys on the bed!",
+      "retry_praise": "You kept trying! 7 take away 1 leaves 6 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:7-5",
@@ -8224,9 +8344,9 @@
         "target": 5,
         "step": -2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "7 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 7 take away 2 leaves 5 monkeys on the bed!",
+      "retry_praise": "You kept trying! 7 take away 2 leaves 5 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:7-4",
@@ -8239,9 +8359,9 @@
         "target": 4,
         "step": -3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "7 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 7 take away 3 leaves 4 monkeys on the bed!",
+      "retry_praise": "You kept trying! 7 take away 3 leaves 4 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:7-3",
@@ -8254,9 +8374,9 @@
         "target": 3,
         "step": -4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 3! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 3!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 3!"
+      "story_ask": "7 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 7 take away 4 leaves 3 monkeys on the bed!",
+      "retry_praise": "You kept trying! 7 take away 4 leaves 3 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:8-7",
@@ -8269,9 +8389,9 @@
         "target": 7,
         "step": -1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "8 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 8 take away 1 leaves 7 monkeys on the bed!",
+      "retry_praise": "You kept trying! 8 take away 1 leaves 7 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:8-6",
@@ -8284,9 +8404,9 @@
         "target": 6,
         "step": -2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "8 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 8 take away 2 leaves 6 monkeys on the bed!",
+      "retry_praise": "You kept trying! 8 take away 2 leaves 6 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:8-5",
@@ -8299,9 +8419,9 @@
         "target": 5,
         "step": -3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "8 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 8 take away 3 leaves 5 monkeys on the bed!",
+      "retry_praise": "You kept trying! 8 take away 3 leaves 5 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:8-4",
@@ -8314,9 +8434,9 @@
         "target": 4,
         "step": -4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 4! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 4!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 4!"
+      "story_ask": "8 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 8 take away 4 leaves 4 monkeys on the bed!",
+      "retry_praise": "You kept trying! 8 take away 4 leaves 4 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:9-8",
@@ -8329,9 +8449,9 @@
         "target": 8,
         "step": -1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 8!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 8!"
+      "story_ask": "9 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 9 take away 1 leaves 8 monkeys on the bed!",
+      "retry_praise": "You kept trying! 9 take away 1 leaves 8 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:9-7",
@@ -8344,9 +8464,9 @@
         "target": 7,
         "step": -2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "9 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 9 take away 2 leaves 7 monkeys on the bed!",
+      "retry_praise": "You kept trying! 9 take away 2 leaves 7 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:9-6",
@@ -8359,9 +8479,9 @@
         "target": 6,
         "step": -3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "9 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 9 take away 3 leaves 6 monkeys on the bed!",
+      "retry_praise": "You kept trying! 9 take away 3 leaves 6 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:9-5",
@@ -8374,9 +8494,9 @@
         "target": 5,
         "step": -4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 5! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 5!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 5!"
+      "story_ask": "9 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 9 take away 4 leaves 5 monkeys on the bed!",
+      "retry_praise": "You kept trying! 9 take away 4 leaves 5 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:10-9",
@@ -8389,9 +8509,9 @@
         "target": 9,
         "step": -1
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 9! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 9!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 9!"
+      "story_ask": "10 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 10 take away 1 leaves 9 monkeys on the bed!",
+      "retry_praise": "You kept trying! 10 take away 1 leaves 9 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:10-8",
@@ -8404,9 +8524,9 @@
         "target": 8,
         "step": -2
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 8! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 8!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 8!"
+      "story_ask": "10 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 10 take away 2 leaves 8 monkeys on the bed!",
+      "retry_praise": "You kept trying! 10 take away 2 leaves 8 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:10-7",
@@ -8419,9 +8539,9 @@
         "target": 7,
         "step": -3
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 7! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 7!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 7!"
+      "story_ask": "10 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 10 take away 3 leaves 7 monkeys on the bed!",
+      "retry_praise": "You kept trying! 10 take away 3 leaves 7 monkeys on the bed!"
     },
     {
       "activity_id": "number_line_jump:10-6",
@@ -8434,9 +8554,369 @@
         "target": 6,
         "step": -4
       },
-      "story_ask": "Ooh! Rhythm wants to hop to 6! Drag Rhythm along the lily pads.",
-      "first_try_praise": "Wow! You hopped Rhythm to 6!",
-      "retry_praise": "You kept trying! You hopped Rhythm to 6!"
+      "story_ask": "10 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
+      "first_try_praise": "Wow! 10 take away 4 leaves 6 monkeys on the bed!",
+      "retry_praise": "You kept trying! 10 take away 4 leaves 6 monkeys on the bed!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-5-11",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 5,
+        "target": 11,
+        "step": 6
+      },
+      "story_ask": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 11!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 11!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-5-12",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 5,
+        "target": 12,
+        "step": 7
+      },
+      "story_ask": "Leap frog! I'm on lily pad 5. Leap 7 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 12!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 12!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-5-13",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 5,
+        "target": 13,
+        "step": 8
+      },
+      "story_ask": "Leap frog! I'm on lily pad 5. Leap 8 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 13!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 13!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-6-11",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 6,
+        "target": 11,
+        "step": 5
+      },
+      "story_ask": "Leap frog! I'm on lily pad 6. Leap 5 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 11!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 11!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-6-12",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 6,
+        "target": 12,
+        "step": 6
+      },
+      "story_ask": "Leap frog! I'm on lily pad 6. Leap 6 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 12!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 12!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-6-13",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 6,
+        "target": 13,
+        "step": 7
+      },
+      "story_ask": "Leap frog! I'm on lily pad 6. Leap 7 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 13!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 13!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-6-14",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 6,
+        "target": 14,
+        "step": 8
+      },
+      "story_ask": "Leap frog! I'm on lily pad 6. Leap 8 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 14!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 14!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-7-11",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 7,
+        "target": 11,
+        "step": 4
+      },
+      "story_ask": "Leap frog! I'm on lily pad 7. Leap 4 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 11!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 11!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-7-12",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 7,
+        "target": 12,
+        "step": 5
+      },
+      "story_ask": "Leap frog! I'm on lily pad 7. Leap 5 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 12!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 12!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-7-13",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 7,
+        "target": 13,
+        "step": 6
+      },
+      "story_ask": "Leap frog! I'm on lily pad 7. Leap 6 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 13!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 13!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-7-14",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 7,
+        "target": 14,
+        "step": 7
+      },
+      "story_ask": "Leap frog! I'm on lily pad 7. Leap 7 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 14!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 14!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-7-15",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 7,
+        "target": 15,
+        "step": 8
+      },
+      "story_ask": "Leap frog! I'm on lily pad 7. Leap 8 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 15!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 15!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-8-11",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 8,
+        "target": 11,
+        "step": 3
+      },
+      "story_ask": "Leap frog! I'm on lily pad 8. Leap 3 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 11!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 11!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-8-12",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 8,
+        "target": 12,
+        "step": 4
+      },
+      "story_ask": "Leap frog! I'm on lily pad 8. Leap 4 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 12!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 12!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-8-13",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 8,
+        "target": 13,
+        "step": 5
+      },
+      "story_ask": "Leap frog! I'm on lily pad 8. Leap 5 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 13!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 13!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-8-14",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 8,
+        "target": 14,
+        "step": 6
+      },
+      "story_ask": "Leap frog! I'm on lily pad 8. Leap 6 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 14!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 14!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-8-15",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 8,
+        "target": 15,
+        "step": 7
+      },
+      "story_ask": "Leap frog! I'm on lily pad 8. Leap 7 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 15!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 15!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-8-16",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 8,
+        "target": 16,
+        "step": 8
+      },
+      "story_ask": "Leap frog! I'm on lily pad 8. Leap 8 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 16!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 16!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-9-12",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 9,
+        "target": 12,
+        "step": 3
+      },
+      "story_ask": "Leap frog! I'm on lily pad 9. Leap 3 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 12!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 12!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-9-13",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 9,
+        "target": 13,
+        "step": 4
+      },
+      "story_ask": "Leap frog! I'm on lily pad 9. Leap 4 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 13!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 13!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-9-14",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 9,
+        "target": 14,
+        "step": 5
+      },
+      "story_ask": "Leap frog! I'm on lily pad 9. Leap 5 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 14!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 14!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-9-15",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 9,
+        "target": 15,
+        "step": 6
+      },
+      "story_ask": "Leap frog! I'm on lily pad 9. Leap 6 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 15!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 15!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-9-16",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 9,
+        "target": 16,
+        "step": 7
+      },
+      "story_ask": "Leap frog! I'm on lily pad 9. Leap 7 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 16!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 16!"
+    },
+    {
+      "activity_id": "number_line_jump:leap-9-17",
+      "activity_type": "number_line_jump",
+      "skill_ids": [
+        "fluency.add_within_20"
+      ],
+      "parameters": {
+        "start": 9,
+        "target": 17,
+        "step": 8
+      },
+      "story_ask": "Leap frog! I'm on lily pad 9. Leap 8 more! Where do I land?",
+      "first_try_praise": "Hop, hop, hooray! You leaped Rhythm to lily pad 17!",
+      "retry_praise": "You kept trying! You leaped Rhythm to lily pad 17!"
     },
     {
       "activity_id": "compare:1v0",

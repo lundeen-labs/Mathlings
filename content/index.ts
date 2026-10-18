@@ -7,6 +7,7 @@ import {
   baseTenItems,
   balanceEquationItems,
   numberLineJumpItems,
+  leapFrogItems,
   compareQuantityItems,
 } from "./generators";
 import { PRODUCIBLE_TAGS } from "../player/diagnose";
@@ -94,6 +95,7 @@ function assembleContent(): Activity[] {
     ...baseTenItems(),
     ...balanceEquationItems(),
     ...numberLineJumpItems(),
+    ...leapFrogItems(),
     ...compareQuantityItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row

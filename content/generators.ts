@@ -33,6 +33,21 @@ export function tenFrameBuildItems(): Activity[] {
       promptAudio: `build.${target}`,
       misconceptionTags: PRODUCIBLE_TAGS.ten_frame_build,
     });
+    // Barrel of Monkeys, beside the banana basket at the same size: the same count, built as two
+    // chains of five monkeys hooked from a branch (Banana Grove's own game).
+    if (target >= 3 && target <= 10) {
+      items.push({
+        id: `ten_frame_build:chain-${target}`,
+        type: "ten_frame_build",
+        target,
+        frames: 1,
+        layout: "chain",
+        skills: target <= 5 ? ["number_sense.count"] : ["number_sense.cardinality"],
+        cpa: "concrete",
+        promptAudio: `chain.${target}`,
+        misconceptionTags: PRODUCIBLE_TAGS.ten_frame_build,
+      });
+    }
   }
   return items;
 }
@@ -137,6 +152,32 @@ export function numberLineJumpItems(): Activity[] {
         skills: ["number_sense.count"],
         cpa: "pictorial",
         promptAudio: `jump.${start}.${start - jump}`,
+        misconceptionTags: PRODUCIBLE_TAGS.number_line_jump,
+      });
+    }
+  }
+  return items;
+}
+
+/**
+ * Leap Frog at Lily Pond: Rhythm starts on a lily pad and leaps on past 10, counting on across the
+ * ten (start 5 to 9, totals 11 to 17), the bridge-through-ten strategy for adding within 20.
+ */
+export function leapFrogItems(): Activity[] {
+  const items: Activity[] = [];
+  for (let start = 5; start <= 9; start++) {
+    for (let step = 3; step <= 8; step++) {
+      const target = start + step;
+      if (target <= 10 || target > 17) continue;
+      items.push({
+        id: `number_line_jump:leap-${start}-${target}`,
+        type: "number_line_jump",
+        start,
+        target,
+        step,
+        skills: ["fluency.add_within_20"],
+        cpa: target <= 13 ? "concrete" : "pictorial",
+        promptAudio: `leap.${start}.${target}`,
         misconceptionTags: PRODUCIBLE_TAGS.number_line_jump,
       });
     }

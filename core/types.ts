@@ -14,7 +14,9 @@ export interface ActivityBase {
 }
 
 export type Activity =
-  | (ActivityBase & { type: "ten_frame_build"; target: number; frames: 1 | 2 })
+  // `layout: "chain"` is Barrel of Monkeys in Banana Grove: the ten-frame stood on its side, two
+  // chains of five monkeys hooked arm to arm from a branch (the same 5-and-5 structure, same grading).
+  | (ActivityBase & { type: "ten_frame_build"; target: number; frames: 1 | 2; layout?: "chain" })
   | (ActivityBase & { type: "number_line_jump"; start: number; target: number; step?: number })
   | (ActivityBase & { type: "make_ten"; addend: number })
   | (ActivityBase & { type: "base_ten_compose"; value: number })

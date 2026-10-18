@@ -58,7 +58,9 @@ describe("generators", () => {
 
   it("tenFrameBuildItems covers targets 1..20 with correct frame count", () => {
     const items = tenFrameBuildItems();
-    expect(items).toHaveLength(20);
+    // 20 basket and crate builds, plus Barrel of Monkeys chains for 3 to 10.
+    expect(items).toHaveLength(28);
+    expect(items.filter((i) => i.type === "ten_frame_build" && i.layout === "chain").map((i) => i.type === "ten_frame_build" && i.target)).toEqual([3, 4, 5, 6, 7, 8, 9, 10]);
     assertAllValid(items);
     assertUniqueIds(items);
     assertMisconceptionTags(items);

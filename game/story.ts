@@ -35,7 +35,7 @@ import {
   isSpatialActivity,
   type SpatialActivity,
 } from "../manipulatives/abstractSentence";
-import { type JungleRegionId, regionByType } from "./guides";
+import { type JungleRegionId, numberLineTheme, regionByType } from "./guides";
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -49,6 +49,8 @@ export type PieceSkin =
   | "nut"
   | "bamboo"
   | "frog"
+  | "beaker"
+  | "monkey"
   | "stone"
   | "dot"
   | "stick"
@@ -149,6 +151,14 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
           pieces: "nuts",
         };
       }
+      if (activity.layout === "chain") {
+        return {
+          ask: `Ooh! A barrel of monkeys! Hook ${n} ${plural(n, "monkey", "monkeys")} onto the branch!`,
+          icon: "🐒",
+          prop: "monkey",
+          pieces: "monkeys",
+        };
+      }
       return {
         ask: `Ooh, bananas! Put ${n} ${plural(n, "banana", "bananas")} in my basket!`,
         icon: "🍌",
@@ -163,13 +173,41 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
         prop: "coconut",
         pieces: "coconuts",
       };
-    case "number_line_jump":
-      return {
-        ask: `Ooh! Rhythm wants to hop to ${activity.target}! Drag Rhythm along the lily pads.`,
-        icon: "🐸",
-        prop: "frog",
-        pieces: "hops",
-      };
+    case "number_line_jump": {
+      const { start, target } = activity;
+      const step = target - start;
+      switch (numberLineTheme(activity)) {
+        case "bed": {
+          const fell = -step;
+          return {
+            ask: `${start} little monkeys jumping on the bed! ${fell} fell off and bumped ${fell === 1 ? "his head" : "their heads"}. Hop me back: how many are still jumping?`,
+            icon: "🐒",
+            prop: "monkey",
+            pieces: "monkeys",
+          };
+        }
+        case "vines":
+          return {
+            ask:
+              start === 0
+                ? `Wheee! Swing me to ${target}! Drag me along the vines.`
+                : `Ooh! I'm on vine ${start}. Swing ${step} more! Where do I land?`,
+            icon: "🐒",
+            prop: "beaker",
+            pieces: "swings",
+          };
+        default:
+          return {
+            ask:
+              target === 10 && start > 0
+                ? `Plip, plop! I'm on lily pad ${start}. Leap frog to lily pad 10!`
+                : `Leap frog! I'm on lily pad ${start}. Leap ${step} more! Where do I land?`,
+            icon: "🐸",
+            prop: "frog",
+            pieces: "leaps",
+          };
+      }
+    }
     case "base_ten_compose":
       return {
         ask: `Let's build ${activity.value} together. Bamboo sticks are tens and nuts are ones.`,
@@ -211,6 +249,7 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
 function counterSkin(activity: Activity): PieceSkin {
   if (activity.type === "make_ten") return "coconut";
   if (activity.type === "ten_frame_build" && activity.target > 10) return "nut";
+  if (activity.type === "ten_frame_build" && activity.layout === "chain") return "monkey";
   return "banana";
 }
 
@@ -229,7 +268,7 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
   if (kind === "counter") return counterSkin(activity);
   if (kind === "unit") return "nut";
   if (kind === "rod") return "bamboo";
-  if (kind === "marker") return "frog";
+  if (kind === "marker") return numberLineTheme(activity) === "pond" ? "frog" : "beaker";
   if (kind === "weight") return "stone";
   return "plain";
 }
@@ -241,6 +280,8 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   nut: "nut",
   bamboo: "bamboo stick of ten",
   frog: "Rhythm the frog",
+  beaker: "Beaker the monkey",
+  monkey: "little monkey",
   stone: "stone",
   dot: "dot",
   stick: "stick of ten",
@@ -300,12 +341,20 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
     case "ten_frame_build": {
       const n = activity.target;
       if (n > 10) return `${lead}You filled the crates with ${n} nuts, one at a time!`;
+      if (activity.layout === "chain") return `${lead}You hooked ${n} ${plural(n, "monkey", "monkeys")}, one at a time!`;
       return `${lead}You put in ${n} ${plural(n, "banana", "bananas")}, one at a time!`;
     }
     case "make_ten":
       return `${lead}${activity.addend} and ${10 - activity.addend} make 10!`;
     case "number_line_jump":
-      return `${lead}You hopped Rhythm to ${activity.target}!`;
+      switch (numberLineTheme(activity)) {
+        case "bed":
+          return `${lead}${activity.start} take away ${activity.start - activity.target} leaves ${activity.target} ${plural(activity.target, "monkey", "monkeys")} on the bed!`;
+        case "vines":
+          return `${lead}You swung me to ${activity.target}, one vine at a time!`;
+        default:
+          return `${lead}You leaped Rhythm to lily pad ${activity.target}!`;
+      }
     case "base_ten_compose": {
       const tens = Math.floor(activity.value / 10);
       const ones = activity.value % 10;

@@ -47,7 +47,10 @@ describe("the jungle guides", () => {
     expect(at({ type: "ten_frame_build", target: 6, frames: 1 })).toBe("basket");
     expect(at({ type: "ten_frame_build", target: 16, frames: 2 })).toBe("crate");
     expect(at({ type: "make_ten", addend: 4 })).toBe("raft");
-    expect(at({ type: "number_line_jump", start: 0, target: 5 })).toBe("pond");
+    expect(at({ type: "ten_frame_build", target: 6, frames: 1, layout: "chain" })).toBe("chain");
+    expect(at({ type: "number_line_jump", start: 0, target: 5 })).toBe("vines");
+    expect(at({ type: "number_line_jump", start: 6, target: 4, step: -2 })).toBe("bed");
+    expect(at({ type: "number_line_jump", start: 7, target: 13, step: 6 })).toBe("pond");
     expect(at({ type: "base_ten_compose", value: 34 })).toBe("cliff");
     expect(at({ type: "balance_equation", left: 2, right: 2, missing: "left" })).toBe("river");
   });

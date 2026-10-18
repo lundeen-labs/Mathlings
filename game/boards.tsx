@@ -7,6 +7,7 @@
  */
 
 import { PALETTE } from "./palette";
+import { LittleMonkey } from "./art";
 
 const INK = PALETTE.ink;
 /** Wicker and wood tones between the palette's peach and bark. */
@@ -134,6 +135,78 @@ export function PondLog({ x0, x1, y, width }: { x0: number; x1: number; y: numbe
         <g key={ex}>
           <ellipse cx={ex} cy={y + 13} rx={6} ry={9} fill={PALETTE.peach} stroke={INK} strokeWidth={2.5} />
           <ellipse cx={ex} cy={y + 13} rx={2.5} ry={4} fill="none" stroke={WOOD_DARK} strokeWidth={1.5} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Banana Grove's vine, slung between two banana-tree trunks: Beaker swings along it knot to knot. */
+export function VineRope({ x0, x1, y }: { x0: number; x1: number; y: number }) {
+  const sag = 7;
+  return (
+    <g data-board="vines">
+      {[x0 - 10, x1 + 10].map((tx) => (
+        <g key={tx}>
+          <rect x={tx - 9} y={y - 70} width={18} height={110} rx={8} fill="#C9A15B" stroke={INK} strokeWidth={3} />
+          <path d={`M ${tx} ${y - 66} c -30 -10 -44 6 -50 18 M ${tx} ${y - 66} c 30 -10 44 6 50 18`} stroke="#5FAE3E" strokeWidth={9} fill="none" strokeLinecap="round" />
+        </g>
+      ))}
+      <path d={`M ${x0 - 10} ${y - 2} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1 + 10} ${y - 2}`} fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+      <path d={`M ${x0 - 10} ${y - 2} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1 + 10} ${y - 2}`} fill="none" stroke="#4E9A35" strokeWidth={5} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Barrel of Monkeys: the branch the two monkey chains hang from, with a leafy end. */
+export function MonkeyBranch({ x0, x1, y }: { x0: number; x1: number; y: number }) {
+  return (
+    <g data-board="chain">
+      <path d={`M ${x0 - 16} ${y + 4} Q ${(x0 + x1) / 2} ${y - 8} ${x1 + 16} ${y}`} stroke={INK} strokeWidth={17} fill="none" strokeLinecap="round" />
+      <path d={`M ${x0 - 16} ${y + 4} Q ${(x0 + x1) / 2} ${y - 8} ${x1 + 16} ${y}`} stroke={PALETTE.bark} strokeWidth={12} fill="none" strokeLinecap="round" />
+      <path d={`M ${x1 + 10} ${y - 2} c 18 -20 40 -18 52 -6 c -16 6 -34 12 -52 6 z`} fill="#5FAE3E" stroke={INK} strokeWidth={2.5} />
+      <path d={`M ${x0 - 8} ${y} c -16 -16 -36 -14 -46 -4 c 14 6 30 10 46 4 z`} fill="#6FBF4A" stroke={INK} strokeWidth={2.5} />
+    </g>
+  );
+}
+
+/** How many little monkeys fit on the bed (the line never goes past 10 in Banana Grove). */
+const BED_MAX = 10;
+
+/**
+ * Five Little Monkeys Jumping on the Bed: the bed above the number line holds as many monkeys as the
+ * marker's number, and the ones that fell off sit on the floor beside it, so hopping back is seen as
+ * taking away. `still` holds the bouncing (reduced motion, calm mode).
+ */
+export function MonkeyBed({ cx, y, onBed, fell, still }: { cx: number; y: number; onBed: number; fell: number; still: boolean }) {
+  const pitch = 30;
+  const w = Math.max(5, Math.min(BED_MAX, onBed + fell)) * pitch + 40;
+  const left = cx - w / 2;
+  const top = y - 26;
+  return (
+    <g data-board="bed" data-on-bed={onBed} data-fell={fell}>
+      {/* headboard, mattress, quilt and legs */}
+      <rect x={left - 8} y={top - 40} width={18} height={76} rx={8} fill="#B07AD9" stroke={INK} strokeWidth={3} />
+      <rect x={left} y={top} width={w} height={26} rx={10} fill="#FFFFFF" stroke={INK} strokeWidth={3} />
+      <rect x={left + 24} y={top + 4} width={w - 30} height={18} rx={7} fill={PALETTE.sky} stroke={INK} strokeWidth={2} />
+      <rect x={left + 4} y={top + 4} width={18} height={14} rx={6} fill={PALETTE.peach} stroke={INK} strokeWidth={2} />
+      {[left + 10, left + w - 14].map((lx) => (
+        <rect key={lx} x={lx} y={top + 24} width={8} height={14} rx={3} fill="#8C5BB8" stroke={INK} strokeWidth={2} />
+      ))}
+      {Array.from({ length: Math.min(BED_MAX, onBed) }, (_, i) => (
+        <g key={`on-${i}`} transform={`translate(${left + 30 + i * pitch} ${top - 34})`}>
+          <g className={still ? undefined : "bed-bounce"} style={{ animationDelay: `${(i % 3) * 120}ms` }}>
+            <svg width={30} height={30} viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+              <LittleMonkey />
+            </svg>
+          </g>
+        </g>
+      ))}
+      {Array.from({ length: Math.min(BED_MAX, fell) }, (_, i) => (
+        <g key={`fell-${i}`} transform={`translate(${left + w + 14 + (i % 3) * 24} ${top + 8 - Math.floor(i / 3) * 22})`} opacity={0.9}>
+          <svg width={24} height={24} viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+            <LittleMonkey />
+          </svg>
         </g>
       ))}
     </g>
