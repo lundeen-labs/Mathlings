@@ -9,8 +9,10 @@
  */
 
 import { useEffect, useRef } from "react";
+import { speakText, stopSpeaking } from "../audio/narration";
 import { Character } from "../game/characters";
 import { jungleButton } from "../game/environment/ui";
+import { beatSpeech } from "./progress";
 import type { Beat } from "./types";
 
 export interface StoryMomentProps {
@@ -19,9 +21,11 @@ export interface StoryMomentProps {
   onDone: (beat: Beat, go: boolean) => void;
   reducedMotion?: boolean;
   calmMode?: boolean;
+  /** Say the moment aloud in the speaker's voice (its mouth moves with the words). */
+  audioEnabled?: boolean;
 }
 
-export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = false }: StoryMomentProps) {
+export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = false, audioEnabled = false }: StoryMomentProps) {
   const answer = useRef<HTMLButtonElement | null>(null);
   const done = useRef(false);
   const finish = (go: boolean) => {
@@ -52,6 +56,11 @@ export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = fa
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
+  useEffect(() => {
+    if (!audioEnabled) return;
+    void speakText(beatSpeech(beat), beat.speaker);
+    return () => stopSpeaking();
+  }, [audioEnabled, beat]);
   const titleId = `story-${beat.key.replace(/[^a-z0-9]/gi, "-")}`;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(43, 35, 64, 0.35)" }}>

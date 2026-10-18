@@ -27,7 +27,10 @@ function cyrb53(text: string): number {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0);
 }
 
-/** The id a line of text has in `narration.json`: `n` + 14 hex digits of its hash. */
-export function narrationLineId(text: string): string {
-  return `n${cyrb53(normalizeNarrationText(text)).toString(16).padStart(14, "0")}`;
+/**
+ * The id a line has in `narration.json`: `n` + 14 hex digits of its hash. Every animal speaks in its
+ * own voice, so the same words said by two animals are two clips: the speaker is part of the id.
+ */
+export function narrationLineId(text: string, speaker = "narrator"): string {
+  return `n${cyrb53(`${speaker}|${normalizeNarrationText(text)}`).toString(16).padStart(14, "0")}`;
 }

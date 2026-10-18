@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CELEBRATE_MS_CALM } from "../core/constants";
-import type { Activity } from "../core/types";
+import type { Activity, CpaLevel } from "../core/types";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
 import { useActivityMachine } from "./useActivityMachine";
@@ -263,16 +263,18 @@ export function ActivityPlayer({
     [],
   );
 
+  // The CPA level on screen, for the words spoken (set below, once it is known this render).
+  const levelRef = useRef<CpaLevel>(activity.cpa);
   // Spoken praise is heard in full: the celebration beat stays up for the praise
   // clip's length (plus a breath) when the sprite knows it. Unknown length (the
   // on-device voice fallback) leaves the normal beat.
   const beatHoldMs = useCallback(
     (firstTry: boolean) => {
       if (!audioEnabled) return 0;
-      const clipMs = narrationDurationMs(praiseFor(activity, firstTry));
+      const clipMs = narrationDurationMs(praiseFor(activity, firstTry, levelRef.current), guide);
       return clipMs === null ? 0 : Math.min(clipMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS);
     },
-    [activity, audioEnabled],
+    [activity, audioEnabled, guide],
   );
   // The beat lasts the guide's celebration; with motion off there is no animation to wait for, so
   // it is the short calm beat.
@@ -348,13 +350,13 @@ export function ActivityPlayer({
 
   // Say the process praise as the celebration beat opens (the text is on screen too).
   useEffect(() => {
-    if (audioEnabled && celebratingFirstTry !== null) void speakText(praiseFor(activity, celebratingFirstTry));
-  }, [activity, audioEnabled, celebratingFirstTry]);
+    if (audioEnabled && celebratingFirstTry !== null) void speakText(praiseFor(activity, celebratingFirstTry, levelRef.current), guide);
+  }, [activity, audioEnabled, celebratingFirstTry, guide]);
 
   // Narrate prompt on mount/load.
   useEffect(() => {
     if (audioEnabled) {
-      speakPrompt(activity);
+      speakPrompt(activity, levelRef.current, guide);
       setSpeaking(true);
       const timer = setTimeout(() => setSpeaking(false), 3000);
       return () => {
@@ -362,11 +364,12 @@ export function ActivityPlayer({
         stopSpeaking();
       };
     }
-  }, [activity, audioEnabled]);
+  }, [activity, audioEnabled, guide]);
 
+  // Echo the Parrot reads the question again, in his own voice.
   const readAgain = useCallback(() => {
     if (!audioEnabled) return;
-    speakPrompt(activity);
+    speakPrompt(activity, levelRef.current, READER);
     setSpeaking(true);
     setTimeout(() => setSpeaking(false), 3000);
   }, [activity, audioEnabled]);
@@ -389,6 +392,7 @@ export function ActivityPlayer({
   // Effective presentation level: authored start, nudged by mastery, dropped toward
   // concrete on repeated misses or on demand. Renderers branch their visual layer on it.
   const cpaLevel = effectiveLevel({ authored: activity.cpa, skillMastery, missCount, forcedConcrete });
+  levelRef.current = cpaLevel;
   // The ask follows what is on screen: story pieces, plain marks, or the sentence.
   const story = storyFor(activity, cpaLevel);
 
@@ -407,7 +411,8 @@ export function ActivityPlayer({
   if (missNow > tagSeen.current.miss) tagSeen.current = { miss: missNow, tag: tagNow, before: tagSeen.current.tag };
   const repeated = tagNow !== undefined && tagSeen.current.before === tagNow;
   const correction = phase.name === "hinting" && !onPad && !repeated ? correctionFor(phase.misconceptionTag) : undefined;
-  const speak = audioEnabled ? speakText : undefined;
+  // Newton gives every hint and correction, in his voice.
+  const speak = audioEnabled ? (text: string) => speakText(text, HINT_GUIDE) : undefined;
   const hintMisses = phase.name === "hinting" ? phase.missCount : 0;
   const concreteProp = storyFor(activity).prop;
 
@@ -501,7 +506,7 @@ export function ActivityPlayer({
                   correction={correction}
                   audioEnabled={audioEnabled}
                   onSpeak={speak}
-                  onReplay={audioEnabled ? () => void speakText(correction.speech) : undefined}
+                  onReplay={audioEnabled ? () => void speakText(correction.speech, HINT_GUIDE) : undefined}
                 />
               )}
               {hint && (
@@ -509,7 +514,7 @@ export function ActivityPlayer({
                   hint={hint}
                   audioEnabled={audioEnabled}
                   onSpeak={correction ? undefined : speak}
-                  onReplay={audioEnabled ? () => void speakText(hint.speech) : undefined}
+                  onReplay={audioEnabled ? () => void speakText(hint.speech, HINT_GUIDE) : undefined}
                 />
               )}
             </div>

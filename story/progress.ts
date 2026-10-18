@@ -192,3 +192,29 @@ export function dueBeats(input: StoryInput, lands: readonly Land[] = LANDS): Bea
 export function nextBeat(input: StoryInput, seen: ReadonlySet<string>, lands: readonly Land[] = LANDS): Beat | null {
   return dueBeats(input, lands).find((b) => !seen.has(b.key)) ?? null;
 }
+
+/** What a story moment says aloud: its lines, then its ask. */
+export function beatSpeech(beat: Beat): string {
+  return [...beat.lines, ...(beat.ask ? [beat.ask.say] : [])].join(" ");
+}
+
+/**
+ * Every story moment the open lands can show, for the narration renderer: each combination of
+ * helped places (with and without the grown-up's unlock), and a review visit to each place. The
+ * moments are built by the same `dueBeats`, so what is rendered is exactly what is said.
+ */
+export function allStoryBeats(lands: readonly Land[] = LANDS): Beat[] {
+  const open = lands.filter((l) => l.status === "open").flatMap((l) => l.places);
+  const byKey = new Map<string, Beat>();
+  for (let mask = 0; mask < 1 << open.length; mask++) {
+    const helped = open.filter((_, i) => mask & (1 << i));
+    const pKnown = Object.fromEntries(helped.flatMap((p) => p.skills.map((s) => [s, 0.99])));
+    for (const bypassLocks of [false, true]) {
+      for (const due of [null, ...open]) {
+        const input: StoryInput = { pKnown, bypassLocks, today: "day", ...(due ? { dueReview: new Set(due.skills) } : {}) };
+        for (const beat of dueBeats(input, lands)) byKey.set(`${beat.speaker}|${beatSpeech(beat)}`, beat);
+      }
+    }
+  }
+  return [...byKey.values()];
+}

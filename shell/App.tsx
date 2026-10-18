@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
@@ -32,7 +32,6 @@ import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
 import { dueBeats, localDay, nextBeat, storyState } from "../story/progress";
 import { StoryMoment } from "../story/StoryMoment";
-import JournalView from "../story/JournalView";
 import type { Beat } from "../story/types";
 import { regionUnlocked } from "../worldmap/WorldMapView";
 import type { Mathling } from "../rewards/index";
@@ -52,6 +51,9 @@ registerRenderer("make_ten", MakeTen);
 registerRenderer("fact_recall", FactRecall);
 
 type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings";
+
+/** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
+const JournalView = lazy(() => import("../story/JournalView"));
 
 /** The settings-store key holding the story moments already shown (story/progress.ts beat keys). */
 const STORY_SEEN_KEY = "storySeen";
@@ -404,7 +406,9 @@ export default function App() {
   if (view === "journal") {
     return (
       <Screen view="journal" calm={calm} reducedMotion={reducedMotion}>
-        <JournalView story={story} onBack={goHome} reducedMotion={reducedMotion} calmMode={calm} />
+        <Suspense fallback={null}>
+          <JournalView story={story} onBack={goHome} reducedMotion={reducedMotion} calmMode={calm} />
+        </Suspense>
       </Screen>
     );
   }
@@ -526,7 +530,9 @@ export default function App() {
         returnTo={regionId}
       />
       </div>
-      {beat && <StoryMoment beat={beat} onDone={finishBeat} reducedMotion={reducedMotion} calmMode={calm} />}
+      {beat && (
+        <StoryMoment beat={beat} onDone={finishBeat} reducedMotion={reducedMotion} calmMode={calm} audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio} />
+      )}
     </main>
   );
 }

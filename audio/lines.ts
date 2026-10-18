@@ -13,53 +13,69 @@
  * set is closed: a content change without a re-render fails `lines.test.ts`.
  */
 
-import type { Activity } from "../core/types";
+import type { Activity, CpaLevel } from "../core/types";
 import { CONTENT } from "../content/index";
 import { hintsFor } from "../content/hintLibrary";
 import { CORRECTIONS } from "../content/misconceptions";
+import { guideFor, HINT_GUIDE, READER } from "../game/guides";
 import { praiseFor, storyFor } from "../game/story";
+import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
+import { allStoryBeats, beatSpeech } from "../story/progress";
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
-type NarrationLineKind = "ask" | "praise" | "hint" | "correction";
+type NarrationLineKind = "ask" | "reread" | "praise" | "hint" | "correction" | "story";
 
 interface NarrationLine {
-  /** Stable id: a short hash of the normalised text (see `narrationLineId`). */
+  /** Stable id: a short hash of the speaker and the normalised text (see `narrationLineId`). */
   id: string;
   /** The text exactly as spoken, whitespace-normalised. */
   text: string;
+  /** Who says it: the voice it is rendered in and the face that lip-syncs it. */
+  speaker: string;
   /** Every source that can speak this text (a hint can repeat across items). */
   kinds: NarrationLineKind[];
 }
 
 const HINT_RUNGS = ["nudge", "strategy", "narrowed", "worked"] as const;
+const LEVELS: readonly CpaLevel[] = ["concrete", "pictorial", "abstract"];
 
-/** Every string the app can speak, deduplicated by id, in a stable order. */
+/** Every string the app can speak, with its speaker, deduplicated by id, in a stable order. */
 export function allNarrationLines(items: readonly Activity[] = CONTENT): NarrationLine[] {
   const byId = new Map<string, NarrationLine>();
 
-  const add = (raw: string, kind: NarrationLineKind): void => {
+  const add = (raw: string, speaker: string, kind: NarrationLineKind): void => {
     const text = normalizeNarrationText(raw);
     if (text === "") return;
-    const id = narrationLineId(text);
+    const id = narrationLineId(text, speaker);
     const existing = byId.get(id);
     if (existing === undefined) {
-      byId.set(id, { id, text, kinds: [kind] });
+      byId.set(id, { id, text, speaker, kinds: [kind] });
       return;
     }
-    if (existing.text !== text) {
+    if (existing.text !== text || existing.speaker !== speaker) {
       throw new Error(`Narration id collision: "${existing.text}" and "${text}" both hash to ${id}`);
     }
     if (!existing.kinds.includes(kind)) existing.kinds.push(kind);
   };
 
   for (const item of items) {
-    add(storyFor(item).ask, "ask");
-    add(praiseFor(item, true), "praise");
-    add(praiseFor(item, false), "praise");
+    const guide = guideFor(item);
+    // The ask as it is shown at every tier the item can be played at; Echo reads it again in his voice.
+    for (const level of isSpatialActivity(item) ? LEVELS : (["concrete"] as const)) {
+      const ask = storyFor(item, level).ask;
+      add(ask, guide, "ask");
+      add(ask, READER, "reread");
+      for (const firstTry of [true, false]) add(praiseFor(item, firstTry, level), guide, "praise");
+    }
     const hints = hintsFor(item);
-    for (const rung of HINT_RUNGS) add(hints[rung].speech, "hint");
+    for (const rung of HINT_RUNGS) {
+      add(hints[rung].speech, HINT_GUIDE, "hint");
+      // On the abstract pad the rung is re-said about the sentence.
+      if (isSpatialActivity(item)) add(abstractHint(item, hints[rung]).speech, HINT_GUIDE, "hint");
+    }
   }
-  for (const tag of Object.keys(CORRECTIONS).sort()) add(CORRECTIONS[tag].speech, "correction");
+  for (const tag of Object.keys(CORRECTIONS).sort()) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction");
+  for (const beat of allStoryBeats()) add(beatSpeech(beat), beat.speaker, "story");
 
-  return [...byId.values()].sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : 0));
+  return [...byId.values()].sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : a.speaker < b.speaker ? -1 : a.speaker > b.speaker ? 1 : 0));
 }

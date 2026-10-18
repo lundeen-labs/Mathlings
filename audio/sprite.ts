@@ -13,6 +13,7 @@
 
 import { z } from "zod";
 import type { Howl as HowlInstance } from "howler";
+import { type MouthCue, parseCues } from "./mouth";
 
 const SPRITE_BASENAME = "audio/narration";
 
@@ -33,7 +34,13 @@ interface LoadedSprite {
   howl: HowlInstance;
   manifest: SpriteManifest;
   objectUrl: string;
+  /** Each clip's mouth shapes for lip sync (`narration-mouth.json`); empty when it failed to load. */
+  mouths: Record<string, string>;
 }
+
+/** The clip playing now: its line id and Howler's sound id, for its position. */
+let playing: { id: string; sound: number; ended: boolean } | null = null;
+const parsedCues = new Map<string, MouthCue[]>();
 
 let status: SpriteStatus = "idle";
 let loaded: LoadedSprite | null = null;
@@ -69,10 +76,14 @@ async function loadSprite(): Promise<boolean> {
   let objectUrl: string | null = null;
   try {
     const encoding = pickEncoding();
-    const [manifestResponse, audioResponse, howlerModule] = await Promise.all([
+    const [manifestResponse, audioResponse, howlerModule, mouths] = await Promise.all([
       fetchOk(assetUrl(`${SPRITE_BASENAME}.json`)),
       fetchOk(assetUrl(`${SPRITE_BASENAME}.${encoding.extension}`)),
       import("howler"),
+      // Lip sync is extra: without it the voices still play and mouths use the talking rhythm.
+      fetchOk(assetUrl(`${SPRITE_BASENAME}-mouth.json`))
+        .then((r) => r.json() as Promise<Record<string, string>>)
+        .catch(() => ({}) as Record<string, string>),
     ]);
     const manifest = manifestSchema.parse(await manifestResponse.json());
     objectUrl = URL.createObjectURL(await audioResponse.blob());
@@ -91,7 +102,7 @@ async function loadSprite(): Promise<boolean> {
       });
     });
 
-    loaded = { howl, manifest, objectUrl };
+    loaded = { howl, manifest, objectUrl, mouths };
     status = "ready";
     return true;
   } catch {
@@ -137,13 +148,46 @@ export function spriteLineDurationMs(id: string): number | null {
 export function playSpriteLine(id: string): boolean {
   if (loaded === null || !Object.hasOwn(loaded.manifest, id)) return false;
   loaded.howl.stop();
-  loaded.howl.play(id);
+  const sound = loaded.howl.play(id);
+  const now = { id, sound, ended: false };
+  playing = now;
+  loaded.howl.once("end", () => {
+    now.ended = true;
+  }, sound);
   return true;
+}
+
+/**
+ * Milliseconds into the clip `id` that is playing now, read from the audio element itself; null
+ * when it is not the clip playing or it has finished.
+ */
+export function spritePositionMs(id: string): number | null {
+  if (loaded === null || playing === null || playing.id !== id || playing.ended) return null;
+  // Before the audio element has started, its position is still the clip's start: 0 ms in.
+  const seconds = loaded.howl.seek(playing.sound);
+  if (typeof seconds !== "number") return 0;
+  const [start, length] = loaded.manifest[id];
+  const ms = seconds * 1000 - start;
+  return ms > length ? null : Math.max(0, ms);
+}
+
+/** The clip's mouth shapes, or null when the sprite has none for it. */
+export function spriteMouthCues(id: string): MouthCue[] | null {
+  if (loaded === null) return null;
+  const compact = loaded.mouths[id];
+  if (compact === undefined) return null;
+  let cues = parsedCues.get(id);
+  if (cues === undefined) {
+    cues = parseCues(compact);
+    parsedCues.set(id, cues);
+  }
+  return cues;
 }
 
 /** Stop any clip that is playing. */
 export function stopSprite(): void {
   loaded?.howl.stop();
+  playing = null;
 }
 
 /** Drop the loaded sprite and its object URL (tests, and a hard reset). */

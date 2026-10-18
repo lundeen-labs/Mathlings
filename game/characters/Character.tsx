@@ -14,8 +14,9 @@ import { PALETTE } from "../palette";
 import { ClockContext } from "./clock";
 import { CONFETTI_STILL_MS, confettiAt, starPath } from "./confetti";
 import { usePoseOnly } from "./motionGate";
-import { prefetchAnimal, useShownUrl } from "./registry";
-import { frameUrl, type SpriteFrame, spriteAt, staggerMs } from "./sprites";
+import { prefetch, prefetchAnimal, useShownUrl } from "./registry";
+import { useMouth } from "../../audio/mouth";
+import { frameUrl, MOUTH_FRAMES, mouthUrl, type SpriteFrame, spriteAt, staggerMs } from "./sprites";
 import { type AnimalId, type CharacterState, STATE_DURATION_MS } from "./types";
 
 export interface CharacterProps {
@@ -129,9 +130,13 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
 
   useEffect(() => {
     if (!still) prefetchAnimal(animal);
+    // The talking frames are wanted even when the animal holds still: lip sync is speech, not motion.
+    else prefetch(`mouth:${animal}`, MOUTH_FRAMES.map((m) => mouthUrl(animal, m)));
   }, [animal, still]);
 
-  const src = useShownUrl(frameUrl(animal, frame.sequence, frame.n));
+  // While this animal speaks, it holds its resting pose and its mouth follows the words (lip sync).
+  const mouth = useMouth(animal);
+  const src = useShownUrl(mouth ? mouthUrl(animal, mouth) : frameUrl(animal, frame.sequence, frame.n));
   if (!src) {
     // Its first frame is still on its way: hold the square so the layout never jumps.
     return (
@@ -151,7 +156,8 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
       data-testid="character"
       data-animal={animal}
       data-state={shown}
-      data-frame={`${frame.sequence}_${String(frame.n).padStart(2, "0")}`}
+      data-frame={mouth ? `mouth_${mouth}` : `${frame.sequence}_${String(frame.n).padStart(2, "0")}`}
+      data-speaking={mouth ? "true" : undefined}
       data-still={still ? "true" : "false"}
       {...nameProps(label)}
     >

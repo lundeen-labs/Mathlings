@@ -71,12 +71,24 @@ export function frameUrl(animal: AnimalId, sequence: Sequence, n: number): strin
   return `${import.meta.env.BASE_URL}sprites/${animal}/${sequence}_${String(n).padStart(2, "0")}.webp`;
 }
 
+/**
+ * A talking frame: the animal's resting frame with the lip-sync mouth `shape` (Rhubarb's A to F;
+ * `scripts/sprites/pack.py mouths`). X, the mouth at rest, is the resting frame itself.
+ */
+export function mouthUrl(animal: AnimalId, shape: string): string {
+  if (shape === "X") return frameUrl(animal, "idle", 1);
+  return `${import.meta.env.BASE_URL}sprites/${animal}/mouth_${shape}.webp`;
+}
+
+export const MOUTH_FRAMES = ["A", "B", "C", "D", "E", "F"] as const;
+
 /** Every frame an animal uses, for preloading before it first appears. */
 export function allFrames(animal: AnimalId): string[] {
   const urls: string[] = [];
   for (const [seq, count] of Object.entries(SEQUENCE_FRAMES) as [Sequence, number][]) {
     for (let n = 1; n <= count; n++) urls.push(frameUrl(animal, seq, n));
   }
+  for (const shape of MOUTH_FRAMES) urls.push(mouthUrl(animal, shape));
   return urls;
 }
 

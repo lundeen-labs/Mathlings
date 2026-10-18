@@ -1,7 +1,17 @@
-import type { Activity } from "../core/types";
+import type { Activity, CpaLevel } from "../core/types";
+import { guideFor } from "../game/guides";
 import { storyFor } from "../game/story";
 import { narrationLineId } from "./lineId";
-import { loadNarrationSprite, playSpriteLine, spriteLineDurationMs, spriteStatus, stopSprite } from "./sprite";
+import { startMouth, stopMouth } from "./mouth";
+import {
+  loadNarrationSprite,
+  playSpriteLine,
+  spriteLineDurationMs,
+  spriteMouthCues,
+  spritePositionMs,
+  spriteStatus,
+  stopSprite,
+} from "./sprite";
 
 let audioCtx: AudioContext | null = null;
 
@@ -161,7 +171,7 @@ function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undef
  * the browser's Web Speech API, restricted to on-device voices. With no on-device
  * voice the app stays silent rather than send text to a remote synthesiser.
  */
-async function speakWithDeviceVoice(text: string, generation: number): Promise<void> {
+async function speakWithDeviceVoice(text: string, speaker: string, generation: number): Promise<void> {
   if (!speechSynthesisAvailable()) return;
   const voice = pickVoice(await onDeviceVoices());
   if (voice === undefined || generation !== speechGeneration) return;
@@ -172,6 +182,17 @@ async function speakWithDeviceVoice(text: string, generation: number): Promise<v
   // Kid-friendly speech properties.
   utterance.rate = 0.9; // Slightly slower, clear
   utterance.pitch = 1.15; // Slightly higher pitch, friendly
+  // No mouth cues for a device voice: the speaker talks on a steady rhythm until the line ends.
+  let startedAt = 0;
+  let done = false;
+  utterance.onstart = () => {
+    startedAt = performance.now();
+    startMouth(speaker, null, () => (done ? null : performance.now() - startedAt));
+  };
+  utterance.onend = () => {
+    done = true;
+    stopMouth();
+  };
   window.speechSynthesis.speak(utterance);
 }
 
@@ -182,13 +203,13 @@ async function speakWithDeviceVoice(text: string, generation: number): Promise<v
  * voice. Cancels anything already speaking first so the latest message wins. A
  * no-op where neither path is available (SSR/tests).
  */
-export async function speakText(text: string): Promise<void> {
+export async function speakText(text: string, speaker = "narrator"): Promise<void> {
   if (typeof window === "undefined" || !text) return;
 
   // Stop whatever is speaking so the newest line is the one heard.
   stopSpeaking();
   const generation = speechGeneration;
-  const id = narrationLineId(text);
+  const id = narrationLineId(text, speaker);
 
   if (spriteStatus() === "idle") void loadNarrationSprite();
   if (spriteStatus() === "loading") {
@@ -199,8 +220,11 @@ export async function speakText(text: string): Promise<void> {
     if (generation !== speechGeneration) return;
   }
 
-  if (spriteStatus() === "ready" && playSpriteLine(id)) return;
-  await speakWithDeviceVoice(text, generation);
+  if (spriteStatus() === "ready" && playSpriteLine(id)) {
+    startMouth(speaker, spriteMouthCues(id), () => spritePositionMs(id));
+    return;
+  }
+  await speakWithDeviceVoice(text, speaker, generation);
 }
 
 /**
@@ -208,18 +232,19 @@ export async function speakText(text: string): Promise<void> {
  * loaded or has no clip for it (the Web Speech fallback has no known length).
  * Lets the celebration beat stay up until the praise has been heard.
  */
-export function narrationDurationMs(text: string): number | null {
-  return spriteLineDurationMs(narrationLineId(text));
+export function narrationDurationMs(text: string, speaker = "narrator"): number | null {
+  return spriteLineDurationMs(narrationLineId(text, speaker));
 }
 
-/** Speaks the activity prompt out loud: Pip's ask, the same words shown on screen. */
-export function speakPrompt(activity: Activity): void {
-  void speakText(storyFor(activity).ask);
+/** Speaks the activity prompt out loud in its guide's voice: the same words shown on screen. */
+export function speakPrompt(activity: Activity, level: CpaLevel = "concrete", speaker: string = guideFor(activity)): void {
+  void speakText(storyFor(activity, level).ask, speaker);
 }
 
 /** Stop any current speech, from the sprite or the Web Speech fallback. */
 export function stopSpeaking(): void {
   speechGeneration += 1;
   stopSprite();
+  stopMouth();
   if (speechSynthesisAvailable()) window.speechSynthesis.cancel();
 }

@@ -1,0 +1,14 @@
+{
+  "_doc": "Each animal's voice (Kokoro-82M voice id, speaking speed, pitch shift in semitones), from the Voice Profile column of Tyler's BrainBuddies spec. render.py reads this; audio/voices.test.ts checks every animal has one.",
+  "newton":  { "voice": "bm_george",  "speed": 0.86, "pitch": -2.0, "profile": "Wise Elephant: deep, calm, methodical" },
+  "beaker":  { "voice": "af_bella",   "speed": 1.08, "pitch": 3.5,  "profile": "Curious Monkey: high-pitched, excited, rapid speech" },
+  "palette": { "voice": "af_aoede",   "speed": 1.0,  "pitch": 2.0,  "profile": "Creative Toucan: musical, varied pitch, artistic flair" },
+  "sage":    { "voice": "af_nicole",  "speed": 0.9,  "pitch": -0.5, "profile": "Story Jaguar: whispered, dramatic storytelling" },
+  "rhythm":  { "voice": "am_puck",    "speed": 1.0,  "pitch": 3.0,  "profile": "Musical Frog: cheerful, rhythmic, musical" },
+  "zen":     { "voice": "bf_emma",    "speed": 0.82, "pitch": -1.0, "profile": "Gentle Sloth: soft, soothing, zen-like" },
+  "echo":    { "voice": "af_sky",     "speed": 1.06, "pitch": 4.5,  "profile": "Bright Parrot: talkative, social, encouraging" },
+  "atlas":   { "voice": "am_onyx",    "speed": 0.88, "pitch": -3.0, "profile": "Strong Gorilla: deep, supportive, protective" },
+  "pixel":   { "voice": "af_kore",    "speed": 1.0,  "pitch": 1.0,  "profile": "Clever Chameleon: clever, adaptable, helpful" },
+  "journey": { "voice": "af_heart",   "speed": 0.95, "pitch": 2.0,  "profile": "Happy Butterfly: light, inspiring, transformative" },
+  "narrator":{ "voice": "af_heart",   "speed": 0.9,  "pitch": 0.0,  "profile": "Anything not said by an animal" }
+}

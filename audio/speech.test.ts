@@ -16,6 +16,8 @@ vi.mock("./sprite", () => ({
   playSpriteLine: sprite.play,
   stopSprite: sprite.stop,
   spriteLineDurationMs: sprite.duration,
+  spriteMouthCues: () => null,
+  spritePositionMs: () => 0,
 }));
 
 import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "./narration";
@@ -265,7 +267,8 @@ describe("speakText", () => {
     speakPrompt(activity);
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(storyFor(activity).ask));
+    // Banana Grove's guide asks, in his own voice.
+    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(storyFor(activity).ask, "beaker"));
   });
 });
 

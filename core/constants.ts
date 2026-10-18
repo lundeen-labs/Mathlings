@@ -1,11 +1,11 @@
 /**
- * Product-level audio kill switch (Tyler, 2026-10-14: "get rid of the audio for
- * now"). While false the app makes no sound at all — no narration, no chimes —
- * and hides every audio control (speaker button, hint/correction replay, the Sound
- * setting). The `audio/` module and the persisted `settings.audio` value are kept,
- * so turning audio back on is this one line.
+ * Product-level audio kill switch. Off from 2026-10-14 ("get rid of the audio for now"); back on
+ * 2026-10-18 (Tyler: "we need add audio for these animals ... when the animals talk the audio lines
+ * up with mouth movement"): every animal speaks in its own voice and lip-syncs (`audio/mouth.ts`).
+ * While false the app makes no sound at all and hides every audio control; the grown-up's Sound
+ * setting still mutes it per device.
  */
-export const AUDIO_FEATURE_ENABLED = false;
+export const AUDIO_FEATURE_ENABLED = true;
 
 export const MASTERY_THRESHOLD = 0.95;
 

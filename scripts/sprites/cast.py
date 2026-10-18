@@ -94,6 +94,17 @@ def sequences(a: str) -> dict[str, list[str]]:
             "the chest settles back to natural, completing breath cycle, idle breathing position 4 of 4",
         ]],
         "blink": [STILL + "the only change is that both eyes are gently closed in a blink"],
+        # The six mouth shapes of lip sync (Rhubarb Lip Sync's A to F, the Preston Blair set), drawn
+        # from the base picture with nothing else changing; pack.py composites only the mouth onto
+        # the base, so a talking face never shifts (scripts/sprites/pack.py `pack_mouths`).
+        "mouth": [STILL.replace("the same happy open smile, ", "") + p for p in [
+            "the only change is the mouth: lips gently pressed closed, as when saying the sound M",
+            "the only change is the mouth: slightly open with the teeth showing, as when saying the sound EE",
+            "the only change is the mouth: open, as when saying the sound EH",
+            "the only change is the mouth: wide open, as when saying the sound AH",
+            "the only change is the mouth: lips slightly rounded and open, as when saying the sound OH",
+            "the only change is the mouth: lips puckered into a small round shape, as when saying the sound OO",
+        ]],
         "gesture": [f"beginning {g['habit']}", g["habit"], f"still {g['habit']}, content", "returning to natural position"],
         "welcome": [
             "noticing the child's approach, head turning toward viewer, welcome gesture beginning, frame 1 of 6",

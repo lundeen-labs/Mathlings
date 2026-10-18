@@ -27,6 +27,7 @@ vi.mock("../audio/narration", async () => {
 });
 import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
 import { praiseFor } from "../game/story";
+import { guideFor } from "../game/guides";
 import { ECHO_BUBBLE_MS, celebrationState } from "./ActivityPlayer";
 
 const item: Activity = {
@@ -283,7 +284,7 @@ describe("ActivityPlayer", () => {
       fireEvent.click(screen.getByText("right"));
 
       expect(speakText).toHaveBeenCalledTimes(1);
-      expect(speakText).toHaveBeenCalledWith(praiseFor(item, true));
+      expect(speakText).toHaveBeenCalledWith(praiseFor(item, true), guideFor(item));
     });
 
     it("says the retry wording when the win followed a miss", () => {
@@ -293,7 +294,7 @@ describe("ActivityPlayer", () => {
 
       fireEvent.click(screen.getByText("right"));
 
-      expect(speakText).toHaveBeenCalledWith(praiseFor(item, false));
+      expect(speakText).toHaveBeenCalledWith(praiseFor(item, false), guideFor(item));
     });
 
     it("keeps the beat up until the praise clip has finished, plus a breath", () => {

@@ -4,7 +4,9 @@ import { resolve } from "node:path";
 import { CONTENT } from "../content/index";
 import { hintsFor } from "../content/hintLibrary";
 import { CORRECTIONS } from "../content/misconceptions";
+import { guideFor, HINT_GUIDE, READER } from "../game/guides";
 import { praiseFor, storyFor } from "../game/story";
+import { allStoryBeats, beatSpeech } from "../story/progress";
 import { allNarrationLines } from "./lines";
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
@@ -29,6 +31,11 @@ describe("narrationLineId", () => {
     expect(narrationLineId("Make 7.")).not.toBe(narrationLineId("Make 8."));
   });
 
+  it("separates the same words said by two animals (each has its own voice)", () => {
+    expect(narrationLineId("Hello!", "beaker")).not.toBe(narrationLineId("Hello!", "rhythm"));
+    expect(narrationLineId("Hello!", "beaker")).toBe(narrationLineId(" Hello! ", "beaker"));
+  });
+
   it("is a short, file-safe token", () => {
     expect(narrationLineId("anything")).toMatch(/^n[0-9a-f]{14}$/);
   });
@@ -42,25 +49,28 @@ describe("allNarrationLines", () => {
     expect(new Set(lines.map((line) => line.id)).size).toBe(lines.length);
     for (const line of lines) {
       expect(line.text).toBe(normalizeNarrationText(line.text));
-      expect(line.id).toBe(narrationLineId(line.text));
+      expect(line.id).toBe(narrationLineId(line.text, line.speaker));
       expect(line.kinds.length).toBeGreaterThan(0);
     }
   });
 
   it("covers everything a child can hear for every item the session serves", () => {
     const ids = new Set(lines.map((line) => line.id));
-    const heard = (text: string) => ids.has(narrationLineId(text));
+    const heard = (text: string, speaker: string) => ids.has(narrationLineId(text, speaker));
     for (const item of CONTENT) {
-      expect(heard(storyFor(item).ask), `ask for ${item.id}`).toBe(true);
-      expect(heard(praiseFor(item, true)), `first-try praise for ${item.id}`).toBe(true);
-      expect(heard(praiseFor(item, false)), `retry praise for ${item.id}`).toBe(true);
+      const guide = guideFor(item);
+      expect(heard(storyFor(item).ask, guide), `ask for ${item.id}`).toBe(true);
+      expect(heard(storyFor(item).ask, READER), `Echo's re-read for ${item.id}`).toBe(true);
+      expect(heard(praiseFor(item, true), guide), `first-try praise for ${item.id}`).toBe(true);
+      expect(heard(praiseFor(item, false), guide), `retry praise for ${item.id}`).toBe(true);
       for (const [rung, hint] of Object.entries(hintsFor(item))) {
-        expect(heard(hint.speech), `${rung} hint for ${item.id}`).toBe(true);
+        expect(heard(hint.speech, HINT_GUIDE), `${rung} hint for ${item.id}`).toBe(true);
       }
     }
     for (const correction of Object.values(CORRECTIONS)) {
-      expect(heard(correction.speech), `correction ${correction.tag}`).toBe(true);
+      expect(heard(correction.speech, HINT_GUIDE), `correction ${correction.tag}`).toBe(true);
     }
+    for (const beat of allStoryBeats()) expect(heard(beatSpeech(beat), beat.speaker), `story ${beat.key}`).toBe(true);
   });
 
   it("is deterministic, so a re-run writes an identical file", () => {
@@ -70,11 +80,13 @@ describe("allNarrationLines", () => {
   it("tags each line with the source that speaks it", () => {
     const first = CONTENT[0];
     const byId = new Map(lines.map((line) => [line.id, line]));
-    expect(byId.get(narrationLineId(storyFor(first).ask))?.kinds).toContain("ask");
-    expect(byId.get(narrationLineId(praiseFor(first, false)))?.kinds).toContain("praise");
-    expect(byId.get(narrationLineId(hintsFor(first).nudge.speech))?.kinds).toContain("hint");
+    const guide = guideFor(first);
+    expect(byId.get(narrationLineId(storyFor(first).ask, guide))?.kinds).toContain("ask");
+    expect(byId.get(narrationLineId(storyFor(first).ask, READER))?.kinds).toContain("reread");
+    expect(byId.get(narrationLineId(praiseFor(first, false), guide))?.kinds).toContain("praise");
+    expect(byId.get(narrationLineId(hintsFor(first).nudge.speech, HINT_GUIDE))?.kinds).toContain("hint");
     const [correction] = Object.values(CORRECTIONS);
-    expect(byId.get(narrationLineId(correction.speech))?.kinds).toContain("correction");
+    expect(byId.get(narrationLineId(correction.speech, HINT_GUIDE))?.kinds).toContain("correction");
   });
 
   it("accepts an explicit item list", () => {

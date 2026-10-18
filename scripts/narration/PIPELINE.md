@@ -1,7 +1,38 @@
 # Offline narration pipeline
 
-Narration stays behind `AUDIO_FEATURE_ENABLED` in `core/constants.ts` (off since 2026-10-14); turning it
-back on is that one line.
+Narration is behind `AUDIO_FEATURE_ENABLED` in `core/constants.ts` (off 2026-10-14, on again
+2026-10-18). Every animal speaks in its own voice, and its mouth moves with the words (lip sync).
+
+## Voices and lip sync
+
+| Animal | Kokoro voice | Speed | Pitch | Spec voice profile |
+|---|---|---|---|---|
+| Newton (elephant) | bm_george | 86% | -2 | deep, calm, methodical |
+| Beaker (monkey) | af_bella | 108% | +3.5 | high-pitched, excited, rapid |
+| Palette (toucan) | af_aoede | 100% | +2 | musical, varied pitch |
+| Sage (jaguar) | af_nicole | 90% | -0.5 | whispered, dramatic storyteller |
+| Rhythm (frog) | am_puck | 100% | +3 | cheerful, rhythmic, musical |
+| Zen (sloth) | bf_emma | 82% | -1 | soft, soothing |
+| Echo (parrot) | af_sky | 106% | +4.5 | talkative, social |
+| Atlas (gorilla) | am_onyx | 88% | -3 | deep, supportive, protective |
+| Pixel (chameleon) | af_kore | 100% | +1 | clever, adaptable, helpful |
+| Journey (butterfly) | af_heart | 95% | +2 | light, inspiring |
+
+The table lives in `scripts/narration/voices.json` (pitch in semitones, applied by ffmpeg's
+`rubberband` filter after Kokoro). Who says a line is part of its id (`narrationLineId(text, speaker)`):
+the place's guide asks and praises, Newton gives hints and corrections, Echo re-reads the question in
+his own voice, and story moments are said by their speaker.
+
+**Lip sync.** Every clip is analysed by [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync)
+1.13 (MIT; `E:/tools/rhubarb`, override `RHUBARB`) with its script, which writes the mouth shape for
+every moment of the clip (Preston Blair's A to F plus X at rest). They ship as
+`public/audio/narration-mouth.json` (`id -> "B0,D130,..."`). Each animal has six mouth frames
+(`sprites/<animal>/mouth_A..F.webp`), drawn from its base picture by Qwen-Image-Edit (the "mouth"
+sequence in `scripts/sprites/cast.py`) and packed by `python scripts/sprites/pack.py mouths <animal>`,
+which composites only the changed mouth onto the resting frame so nothing else on the face moves.
+While a clip plays, `audio/mouth.ts` reads the audio element's own position in the clip on every
+frame and the speaking animal shows the matching mouth, so the mouth stays on the sound even when
+playback starts late. A device voice (no cues) talks on a steady open-close rhythm.
 
 ## How a line is spoken
 

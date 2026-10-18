@@ -18,9 +18,11 @@ const howlState = vi.hoisted(() => ({
 vi.mock("howler", () => {
   class Howl {
     options: HowlOptions;
-    play = vi.fn();
+    play = vi.fn(() => 1);
     stop = vi.fn();
     unload = vi.fn();
+    once = vi.fn();
+    seek = vi.fn(() => 0);
     constructor(options: HowlOptions) {
       this.options = options;
       howlState.instances.push(this);
@@ -51,6 +53,7 @@ function response(body: string, ok = true, status = 200): Response {
 
 function stubNetwork(options: { manifestOk?: boolean; audioOk?: boolean; manifest?: unknown } = {}) {
   const fetchMock = vi.fn(async (url: string) => {
+    if (url.endsWith("-mouth.json")) return response(JSON.stringify({ n0000000000000a: "X0,B40,D120" }));
     if (url.endsWith(".json")) {
       return options.manifestOk === false
         ? response("", false, 404)
@@ -101,6 +104,7 @@ describe("narration sprite", () => {
 
     expect(spriteStatus()).toBe("ready");
     expect(fetchMock.mock.calls.map(([url]) => url).sort()).toEqual([
+      "/audio/narration-mouth.json",
       "/audio/narration.json",
       "/audio/narration.webm",
     ]);
@@ -123,7 +127,7 @@ describe("narration sprite", () => {
   it("shares one load between concurrent callers", async () => {
     const fetchMock = stubNetwork();
     await Promise.all([loadNarrationSprite(), loadNarrationSprite()]);
-    expect(fetchMock).toHaveBeenCalledTimes(2); // manifest + audio, once
+    expect(fetchMock).toHaveBeenCalledTimes(3); // manifest + audio + mouth cues, once
     expect(howlState.instances).toHaveLength(1);
   });
 
@@ -202,19 +206,19 @@ describe("narration sprite", () => {
       const fetchMock = stubNetwork();
       howlState.outcome = "error";
       expect(await loadNarrationSprite()).toBe(false);
-      expect(fetchMock).toHaveBeenCalledTimes(2); // manifest + audio
+      expect(fetchMock).toHaveBeenCalledTimes(3); // manifest + audio + mouth cues
 
       vi.advanceTimersByTime(29_000);
       expect(spriteStatus()).toBe("failed");
       expect(await loadNarrationSprite()).toBe(false);
-      expect(fetchMock).toHaveBeenCalledTimes(2); // no new request inside the delay
+      expect(fetchMock).toHaveBeenCalledTimes(3); // no new request inside the delay
 
       vi.advanceTimersByTime(2_000);
       expect(spriteStatus()).toBe("idle");
       howlState.outcome = "load";
       expect(await loadNarrationSprite()).toBe(true);
       expect(spriteStatus()).toBe("ready");
-      expect(fetchMock).toHaveBeenCalledTimes(4);
+      expect(fetchMock).toHaveBeenCalledTimes(6);
     } finally {
       vi.useRealTimers();
     }

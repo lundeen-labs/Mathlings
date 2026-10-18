@@ -95,6 +95,8 @@ def pack_animal(animal: str) -> None:
     total = 0
     problems: list[str] = []
     for seq, phrases in cast.sequences(animal).items():
+        if seq == "mouth":
+            continue  # packed by pack_mouths
         for i in range(1, len(phrases) + 1):
             p = dest / f"{seq}_{i:02d}.webp"
             if seq == "idle":
@@ -308,13 +310,96 @@ def pack_masks(name: str) -> None:
         print(f"mask_{n}: {MASK_W}x{h}, {out.stat().st_size // 1024} KB")
 
 
+# Lip sync's mouth shapes, in the order of the "mouth" sequence in cast.py (Rhubarb's A to F).
+MOUTHS = ("A", "B", "C", "D", "E", "F")
+
+
+def pack_mouths(animal: str) -> None:
+    """The six talking frames of an animal: its resting frame with only the mouth changed.
+
+    Each mouth drawing is registered to the base like any frame, then nudged a few pixels until its
+    face lies exactly on the base's face. Only the region that differs around the mouth is kept (the
+    largest changed area in the lower half of the head, grown a little and feathered) and laid onto
+    the base, so eyes, ears, body and outline never move while the animal talks.
+    """
+    from PIL import ImageFilter
+    from scipy import ndimage
+
+    src = RAW / animal
+    chosen = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
+    base = clean(Image.open(src / f"base{chosen}.cut.png").convert("RGBA"))
+    bcx, bfeet, bh = anchor(base)
+    hx, htop, hw = head(base)
+    scale = SIZE * FILL / bh
+    rest = breathe(base, scale, bcx, bfeet, 0.0)
+    rest_a = np.asarray(rest).astype(np.float32)
+    # The face box on the packed base: the head's width across, from a third of the way down.
+    fx, ftop, fw = hx * scale + SIZE / 2 - bcx * scale, htop * scale + SIZE * FEET - bfeet * scale, hw * scale
+    y0, y1 = int(ftop + fw * 0.25), int(min(SIZE, ftop + fw * 1.15))
+    x0, x1 = int(max(0, fx - fw * 0.55)), int(min(SIZE, fx + fw * 0.55))
+    dest = OUT / animal
+    total = 0
+    for i, shape in enumerate(MOUTHS, 1):
+        f = src / FRAMES / f"{animal}_mouth_{i:02d}.cut.png"
+        im = clean(Image.open(f).convert("RGBA"))
+        mx, mtop, mw = head(im)
+        expect = base.width / (im.width * REF_FILL)
+        k = hw / mw if 0.55 < (hw / mw) / expect < 1.4 else expect
+        moved = np.asarray(place_head(im, scale * k, mx, mtop, hx * scale, htop * scale, bcx * scale, bfeet * scale)).astype(np.float32)
+        # Fine alignment on the face box: the shift (within 8 px) that best matches the base.
+        best, shift = None, (0, 0)
+        ref = rest_a[y0:y1, x0:x1]
+        for dy in range(-8, 9):
+            for dx in range(-8, 9):
+                cand = np.roll(np.roll(moved, dy, axis=0), dx, axis=1)[y0:y1, x0:x1]
+                err = float(np.abs(cand - ref).mean())
+                if best is None or err < best:
+                    best, shift = err, (dy, dx)
+        moved = np.roll(np.roll(moved, shift[0], axis=0), shift[1], axis=1)
+        diff = np.abs(moved[..., :3] - rest_a[..., :3]).sum(-1) + np.abs(moved[..., 3] - rest_a[..., 3])
+        # Where the mouth is: the centre of the strongest change below the eyes. The edit can also
+        # recolour fur or redraw the eyes (Atlas's EH and AH did), so the patch is not "everything
+        # that changed": it is a feathered oval around the mouth, sized to the head, and nothing
+        # outside it ever comes from the edit.
+        my0 = int(ftop + fw * 0.45)
+        strong = np.zeros(diff.shape, bool)
+        strong[my0:y1, x0:x1] = diff[my0:y1, x0:x1] > 150
+        if strong.sum() > 30:
+            cy, cx = ndimage.center_of_mass(strong)
+        else:
+            cy, cx = ftop + fw * 0.8, fx
+        yy, xx = np.mgrid[0:SIZE, 0:SIZE]
+        rx, ry = fw * 0.26, fw * 0.2
+        d = np.hypot((xx - cx) / rx, (yy - cy) / ry)
+        soft = np.clip((1.15 - d) / 0.3, 0, 1)
+        keep = soft > 0
+        alpha = Image.fromarray((soft * 255).astype(np.uint8))
+        # Colour-match the patch to the resting face at its rim, so a recoloured edit leaves no oval.
+        rim = (soft > 0) & (soft < 0.6) & (moved[..., 3] > 200) & (rest_a[..., 3] > 200)
+        # Only rim pixels that already roughly agree count (a recoloured patch of fur would skew it),
+        # the median resists outliers, and the shift is capped so it can only nudge, never repaint.
+        close = rim & (np.abs(rest_a[..., :3] - moved[..., :3]).sum(-1) < 90)
+        if close.sum() > 20:
+            shift_rgb = np.clip(np.median(rest_a[..., :3][close] - moved[..., :3][close], axis=0), -20, 20)
+            moved[..., :3] = moved[..., :3] + shift_rgb
+        out = rest.copy()
+        out.paste(Image.fromarray(moved.clip(0, 255).astype(np.uint8), "RGBA"), (0, 0), alpha)
+        p = dest / f"mouth_{shape}.webp"
+        out.save(p, "WEBP", quality=82, method=6)
+        total += p.stat().st_size
+        print(f"  mouth_{shape}: shift {shift}, mouth area {int(keep.sum())} px")
+    print(f"{animal} mouths: {total // 1024} KB")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "background", "world", "masks"])
+    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths"])
     ap.add_argument("id")
     ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
     a = ap.parse_args()
-    if a.what == "masks":
+    if a.what == "mouths":
+        pack_mouths(a.id)
+    elif a.what == "masks":
         pack_masks(a.id)
     elif a.what == "world":
         pack_world(a.id, a.painting)
