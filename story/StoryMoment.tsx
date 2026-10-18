@@ -36,21 +36,27 @@ export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = fa
     answer.current?.focus({ preventScroll: true });
     return () => before?.focus({ preventScroll: true });
   }, [beat.key]);
+  // Escape closes the card; Tab stays inside it (the map behind it is inert).
+  const card = useRef<HTMLElement | null>(null);
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") finishRef.current(false);
+      if (e.key !== "Tab" || !card.current) return;
+      const items = [...card.current.querySelectorAll<HTMLButtonElement>("button")];
+      const at = items.indexOf(document.activeElement as HTMLButtonElement);
+      e.preventDefault();
+      items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
   const titleId = `story-${beat.key.replace(/[^a-z0-9]/gi, "-")}`;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(43, 35, 64, 0.35)" }}>
       <section
-        onKeyDown={(e) => {
-          if (e.key === "Escape") finish(false);
-          // Keep Tab inside the card: the map behind it is inert.
-          if (e.key === "Tab") {
-            const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button")];
-            const at = items.indexOf(document.activeElement as HTMLButtonElement);
-            const next = items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length];
-            e.preventDefault();
-            next?.focus();
-          }
-        }}
+        ref={card}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
