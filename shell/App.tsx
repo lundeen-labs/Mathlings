@@ -27,6 +27,7 @@ import { AUDIO_FEATURE_ENABLED } from "../core/constants";
 import { auth, firestore } from "../src/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
+import { progressDocSegments } from "./progressPath";
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
@@ -72,7 +73,7 @@ export default function App() {
 
   useEffect(() => {
     if (ready && uid) {
-      setDoc(doc(firestore, "users", uid, "progress"), {
+      setDoc(doc(firestore, ...progressDocSegments(uid)), {
         mastery,
         owned: Array.from(owned),
         settings
