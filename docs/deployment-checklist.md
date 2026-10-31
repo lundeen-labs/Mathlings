@@ -249,7 +249,7 @@ Legend: 🔴 blocker · 🟠 strongly recommended before public launch · 🟡 p
 - [ ] `CLAUDE.md` updated: milestone state, hosting target + URL, deploy command, new `docs/` artifacts,
       any dependency additions (PixiJS, Howler, vite-plugin-pwa, Playwright, axe).
 - [ ] Run the lifecycle audit and confirm gaps closed:
-      ▶ `node "C:\Users\tyler\.claude\scripts\audit_lifecycles.mjs" --project "E:\source\repos\Applications\Mathlings"`
+      ▶ `node "C:\Users\tyler\.claude\scripts\audit_lifecycles.mjs" --project "E:\source\repos\Apps\Mathlings"`
 - [ ] Domain `README.md`s reflect current responsibilities.
 - [ ] This checklist updated with any new gate discovered during the deploy.
 
