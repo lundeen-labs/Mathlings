@@ -163,9 +163,13 @@ function TrailHost({
 
   // A new trail (the phone turned) seats Newton straight on his station; a new target makes him
   // walk instead (the effect below), so the target is read here but deliberately not a dependency.
+  // The first time the map opens he walks in from the bottom of the trail to his station, so the
+  // child sees him follow the path; with reduced motion or calm mode he is simply there.
+  const entered = useRef(false);
   useLayoutEffect(() => {
-    at.current = target;
-    place(target, 0, 0, 1);
+    at.current = entered.current || still ? target : 0;
+    entered.current = true;
+    place(at.current, 0, 0, 1);
   }, [place]);
 
   useEffect(() => {
