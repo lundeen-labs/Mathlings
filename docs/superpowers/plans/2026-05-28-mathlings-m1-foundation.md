@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-05-28-mathlings-design.md` (§7 content model, §8 mastery, §14 persistence, §16 structure, §18 testing).
 
-**Conventions for every task:** run commands from the project root `E:\source\repos\Applications\Mathlings`. Tests are colocated (`*.test.ts` next to source). Commit after each task with a conventional-commit message.
+**Conventions for every task:** run commands from the project root `E:\source\repos\Apps\Mathlings`. Tests are colocated (`*.test.ts` next to source). Commit after each task with a conventional-commit message.
 
 ---
 

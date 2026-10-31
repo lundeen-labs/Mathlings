@@ -10,6 +10,8 @@
 
 **Continuous-learning engine (2026-06-01):** the engine no longer dead-ends at mastery. Added (all on-device, COPPA-clean): (1) a **first-try grade signal** — `ActivityPlayer` reports whether the child succeeded first-try; a miss-then-correct is a slip, so BKT no longer climbs to mastery regardless of struggle (was hardcoded `correct:true`); (2) an append-only **`attempts` response log** (IndexedDB **v2**, `byTs` + multiEntry `bySkill` indexes) — the trace the engine learns from; (3) a **forgetting model** (`mastery/retention.ts`, exp decay toward the prior, 14-day half-life) that resurfaces a once-mastered skill for spaced review without re-locking prerequisites; (4) a **DSR/FSRS-lite fact scheduler** (`mastery/facts.ts` — Difficulty/Stability/Retrievability with mean-reverting difficulty, replacing the retired SM-2, now actually wired into the loop); (5) an **interleaved, non-terminating session** (`shell/session.ts`) that mixes due reviews with new DAG-fringe learning and returns `null` only when nothing is learnable *and* nothing is due; (6) **online Elo calibration** (`mastery/calibration.ts`, Birdbrain-style per-item difficulty + per-learner ability, replayed from the trace) blended into item selection. Snapshot bumped to **v2** (carries attempts + `lastSeenAt` + DSR facts; v1 backups still import, SM-2 facts migrated). Full suite **177 tests green**, `tsc --noEmit` clean, build succeeds, live-verified in a real browser (world map → region → activity; IndexedDB confirmed at v2 with the new stores/indexes). Design grounded in the leaders (Duolingo Birdbrain/HLR, ALEKS KST, Anki FSRS) — see `docs/plans/` (plan: `~/.claude/plans/the-application-needs-continuous-floating-yao.md`). Deferred: full EM/empirical-Bayes BKT re-fit (single-learner data won't identify it), DKT, misconception-aware branching; formal Playwright + axe E2E; favicon + real Atkinson font file (M5 polish).
 
+**Game engine v2 + Godot port (2026-10-14):** the web app's play surface is now one accessible `game/Stage.tsx` (SVG pieces that are real buttons; drag, tap-to-place, keyboard) with Pip the companion (`game/Companion.tsx`, `game/mood.ts`), story framing + process praise (`game/story.ts`), particles (`game/particles.ts`) and locked map regions; audio is off behind `AUDIO_FEATURE_ENABLED` in `core/constants.ts`. 509 vitest tests. **A Godot 4.7.2 build lives in `godot/`** (GDScript, Compatibility renderer): all 7 activities, same skill graph/BKT/story copy, Pip, tweens + CPUParticles2D, locks, gated Grown-ups; 29 GUT tests (`bash godot/tools/verify.sh` = import + tests + windowed autoplay screenshots); exports `godot/builds/windows/Mathlings.exe` and `godot/builds/web/` (single-threaded PWA). Godot web export has no screen-reader support (AccessKit is desktop-only), so the React app stays the accessible browser build. See `godot/README.md`.
+
 ## Tech stack (exact-pinned)
 
 TypeScript (strict, ESM) · React 19.2.6 · Vite 7.3.3 · Tailwind v4.3.0 (CSS-first `@theme`) · PixiJS 8.18.1 + `@pixi/react` 8.0.5 + Howler.js 2.2.4 · `idb` 8.0.3 (IndexedDB) · Zod 3.25.76 · `vite-plugin-pwa` ^1.3.0 (manifest + service worker, M5) · Vitest 4.1.7 + happy-dom + `@testing-library/react` 16 · Playwright + axe (formal E2E suite still pending). Audio narration uses the platform **Web Speech + Web Audio APIs** (no shipped audio assets); Howler is the future audio-sprite path. Capacitor wrap planned post-v1 for App/Play stores.
@@ -26,7 +28,7 @@ npm run build               # tsc --noEmit && vite build
 npm test -- -t "name"       # run tests matching a name substring
 ```
 
-Windows note: from elsewhere, prefix with `npm --prefix "E:/source/repos/Applications/Mathlings" <script>`.
+Windows note: from elsewhere, prefix with `npm --prefix "E:/source/repos/Apps/Mathlings" <script>`.
 
 **Test setup:** Vitest config lives in `vite.config.ts` (single shared config, not a separate `vitest.config.ts`) — `happy-dom` env, `globals: true` (globals are available, but by repo convention every test file still imports `{ describe, it, expect, vi }` from `"vitest"` explicitly — match that), `vitest.setup.ts` wires `@testing-library/jest-dom` matchers + a default `window.matchMedia` stub (individual tests override it to drive `prefers-reduced-motion` / calm-mode). `fake-indexeddb` backs the `persistence/` tests; PixiJS-backed renderers test the DOM/keyboard path via a `testHarness` prop (and `PixiBackend` is `lazy()`-imported so tests never load `@pixi/react`). `e2e/` is excluded from the unit run (reserved for the Playwright suite). Test files are co-located with source (`*.test.ts[x]` next to the module). Full suite: **476 tests / 60 files**.
 
@@ -115,3 +117,27 @@ model recall is unreliable. **Reach for these connected MCP servers by default**
 ## Non-negotiables (from the research)
 
 No timers · no punitive streaks · no leaderboards · no loot/variable-ratio rewards · process praise, not ability praise · CPA (Concrete-Pictorial-Abstract) progression per concept · mastery-gated, never coverage-gated · COPPA-clean (no child PII, no third-party ads/analytics) · voice-first for pre-readers · accessibility-first (dyslexia fonts, color+icon, reduce-motion, calm mode).
+
+## Visualize every explanation
+
+Every explanation ships with an **interactive** visualization built in the same reply — controls
+Tyler can drag, step, scrub or toggle, with the picture recomputing live from them. Never a static
+image where a control would do. It is a **marimo notebook** reading from **DuckDB**, never an
+HTML artifact (standing, 2026-09-11): `mo.ui.slider` / `dropdown` / `range_slider` / `altair_chart`
+wired to cells that re-run, with the numbers landing in a DuckDB table or view so they can still be
+queried after the reply is gone. Okabe-Ito palette, never red/green for meaning. Skip it only when the reply carries no explanation
+(a yes/no, a single number, "committed and pushed").
+
+Sigma/summation notation and formulas get the same treatment: rendered with KaTeX/MathJax, terms
+expanded, index steppable, each term lighting up in the sum and the running total as he moves it.
+
+Every statistical analysis is visualized and **every data column gets its own graphic** — a
+small-multiples grid, each panel labelled with the column's full name, controls to re-bin/sort/
+filter/log-scale. The eight-number distribution rule still holds; the plot is in addition to it.
+
+Every symbol in a formula is defined in plain words beside it — glyph, full-word name, what it
+holds, units, current value — so the formula reads left to right in English.
+
+**Never publish an Artifact or write a standalone `.html` for analysis** — a page cannot be
+queried, re-run or joined to anything.
+Full rule: `~/.claude/CLAUDE.md` → *Visualize every explanation*.

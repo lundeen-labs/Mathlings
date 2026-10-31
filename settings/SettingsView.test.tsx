@@ -77,4 +77,13 @@ describe("SettingsView", () => {
     expect(screen.getByText("Sound")).toBeInTheDocument();
     expect(screen.getByText("Unlock all worlds")).toBeInTheDocument();
   });
+
+  it("hides the Sound toggle when sound is unavailable (audio feature off)", () => {
+    const onChange = vi.fn<(next: Settings) => void>();
+    render(
+      <SettingsView settings={DEFAULT_SETTINGS} onChange={onChange} onBack={() => {}} soundAvailable={false} />,
+    );
+    expect(screen.queryByTestId("toggle-audio")).not.toBeInTheDocument();
+    expect(screen.getByTestId("toggle-calm")).toBeInTheDocument();
+  });
 });

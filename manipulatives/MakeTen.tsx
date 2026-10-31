@@ -1,62 +1,51 @@
 /**
- * Make-ten manipulative — ported to the new `interaction/` runtime, structurally
- * identical to {@link import("./TenFrame").default}. A 2×5 ten-frame with the first
- * `addend` cells PRE-FILLED by locked counters; the child drags the COMPLEMENT of
- * new counters from the tray into the empty cells to make ten. All interaction
- * (drag, magnetic snap, keyboard placement, answer derivation) lives in the runtime
- * + the scene ({@link buildMakeTenScene}); this component owns none of it.
- *
- * Same adapter pattern the other ports use: build the scene at the effective CPA
- * level, bind it with {@link useInteraction}, always render the accessible DOM mirror,
- * render the lazy Pixi skin only outside the test harness, and a "Done" button commits
- * the derived {@link Answer} (the child-added count) up to the player.
+ * Make-ten — the basket starts with `addend` locked berries (dashed, lighter, not
+ * movable); the child adds the complement. Same stage + runtime as the ten-frame;
+ * the answer counts only the berries the child added (see makeTenScene).
  */
 
-import { Suspense, lazy } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import DomBackend from "../interaction/backends/DomBackend";
 import { buildMakeTenScene } from "../scenes/makeTenScene";
-
-// Lazy-import the Pixi backend (see TenFrame): the @pixi/react graph is only pulled
-// in when the WebGL skin renders. The DOM/test path (testHarness) never mounts it,
-// so the headless test environment never resolves react-reconciler.
-const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
+import { canvasSize } from "./layout";
+import Stage from "../game/Stage";
+import DoneButton from "../game/DoneButton";
 
 export interface MakeTenProps extends RendererProps {
-  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
+  /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
 export default function MakeTen({
   activity,
   reducedMotion,
+  calmMode,
+  celebrating,
   onAnswer,
+  onSceneEvent,
   cpaLevel,
-  testHarness,
 }: MakeTenProps) {
-  // Honor an explicit CPA level, else the activity's own.
   const level = cpaLevel ?? activity.cpa;
-
-  const { domProps, pixiProps, commit } = useInteraction(
-    () => buildMakeTenScene(activity, level),
-    onAnswer,
-    { reducedMotion },
-  );
+  const interaction = useInteraction(() => buildMakeTenScene(activity, level), onAnswer, {
+    reducedMotion,
+    calmMode,
+    onEvent: onSceneEvent,
+  });
+  const { width, height } = canvasSize(1);
 
   return (
-    <div data-testid="make-ten" style={{ position: "relative" }}>
-      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
-      <DomBackend {...domProps} />
-      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
-      {!testHarness && (
-        <Suspense fallback={null}>
-          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
-        </Suspense>
-      )}
-      <button type="button" data-testid="maketen-done" onClick={commit}>
-        Done
-      </button>
+    <div data-testid="make-ten">
+      <Stage
+        interaction={interaction}
+        activity={activity}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        celebrating={celebrating}
+        label="Berry basket with ten spaces, some already filled, and berries to add"
+        decor={<rect x={2} y={2} width={width - 4} height={height - 4} rx={18} fill="#c98b4b" stroke="#6b4f1d" strokeWidth={4} />}
+        decorBounds={{ x: 0, y: 0, w: width, h: height }}
+      />
+      <DoneButton testId="maketen-done" onClick={interaction.commit} disabled={celebrating} />
     </div>
   );
 }

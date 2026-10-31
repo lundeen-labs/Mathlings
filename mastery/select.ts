@@ -11,7 +11,7 @@ export function predictSuccess(state: BktState, params: BktParams = BKT_DEFAULTS
 }
 
 /** Skills the learner has mastered, derived from BKT state by P(known) >= threshold. */
-function masteredSet(mastery: MasteryState): Set<SkillId> {
+export function masteredSet(mastery: MasteryState): Set<SkillId> {
   const set = new Set<SkillId>();
   for (const skill of Object.keys(mastery) as SkillId[]) {
     if (isMastered(mastery[skill])) set.add(skill);

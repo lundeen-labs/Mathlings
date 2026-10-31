@@ -1,9 +1,12 @@
+import { useEffect, useRef } from "react";
 import type { Grade } from "../kernel";
 
 export interface FeedbackBeatProps {
   grade: Grade;
   /** First-try success vs. worked-out-after-misses — drives the process-praise copy. */
   firstTry: boolean;
+  /** The specific process praise for this item ("You put in 7 berries, one at a time!"). */
+  praise?: string;
   reducedMotion: boolean;
   calmMode: boolean;
   /** Tap-to-continue — cuts the celebration beat short (→ machine.skipBeat). */
@@ -11,26 +14,23 @@ export interface FeedbackBeatProps {
 }
 
 /**
- * The celebration beat — the moment that was previously never visible. Today the
- * old `ActivityPlayer` called `onComplete` synchronously on a correct answer, so
- * the next activity swapped in the same React tick and this acknowledgement never
- * rendered ("flashcard feel"). The machine now holds a `celebrating` phase long
- * enough for this to be seen; tap-to-continue can cut it short (never a forced wait).
+ * The celebration card, floating over the board while the board celebrates
+ * underneath it (confetti, pieces dancing, Pip jumping — all in the stage and the
+ * companion). The machine holds the `celebrating` phase long enough for this to be
+ * seen; tap-to-continue can cut it short (never a forced wait).
  *
  * Copy is **process praise** only (Dweck — praise effort/strategy, never ability):
- * a first-try success says "You did it.", a worked-out-after-misses success says
- * "You worked it out!". Feedback is color **and** icon (a green ✓), never color
- * alone (spec §11). Under reduced-motion or calm mode there is no animation — just
- * the static message; the real juice (particles/burst) is a later task and is
- * gated behind the `data-burst` flag here.
+ * a headline ("Yes! You did it." / "You worked it out!") plus a sentence that names
+ * what the child did. A ✓ icon AND words, never colour alone. Under reduced motion
+ * or calm mode the card simply appears (the pop is CSS, stopped by the kill-switch).
  */
-export function FeedbackBeat({
-  firstTry,
-  reducedMotion,
-  calmMode,
-  onContinue,
-}: FeedbackBeatProps) {
+export function FeedbackBeat({ firstTry, praise, reducedMotion, calmMode, onContinue }: FeedbackBeatProps) {
   const quiet = reducedMotion || calmMode;
+  // The board goes inert under the card, so move focus here (never lose it to <body>).
+  const continueRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    continueRef.current?.focus({ preventScroll: true });
+  }, []);
   const message = firstTry ? "Yes! You did it." : "You worked it out!";
 
   return (
@@ -38,23 +38,26 @@ export function FeedbackBeat({
       role="status"
       data-feedback="celebrating"
       data-burst={quiet ? "off" : "on"}
-      className="flex flex-col items-center justify-center gap-4 py-6"
+      className="praise-pop flex max-w-xl flex-col items-center justify-center gap-3 rounded-3xl border-4 border-amber-400 bg-white/95 px-8 py-5 shadow-2xl"
     >
-      <p
-        style={{ color: "var(--color-correct)" }}
-        className="text-2xl font-extrabold flex items-center gap-2 m-0"
-      >
-        <span aria-hidden="true" className="text-3xl">
+      <p className="m-0 flex items-center gap-3 text-3xl font-black" style={{ color: "var(--color-correct)" }}>
+        <span aria-hidden="true" className="text-4xl">
           ✓
         </span>
         {message}
       </p>
+      {praise !== undefined && (
+        <p data-testid="beat-praise" className="m-0 text-center text-xl font-bold text-amber-950">
+          {praise}
+        </p>
+      )}
       <button
         type="button"
+        ref={continueRef}
         data-testid="beat-continue"
         aria-label="Keep going"
         onClick={onContinue}
-        className="flex items-center justify-center min-w-40 min-h-14 px-8 rounded-2xl border-3 border-emerald-600 bg-emerald-400 text-emerald-950 text-xl font-black cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95"
+        className="flex min-h-14 min-w-40 cursor-pointer items-center justify-center rounded-2xl border-3 border-[#00456b] bg-[#0072B2] px-8 text-xl font-black text-white shadow-[0_5px_0_#00456b] transition-transform duration-100 hover:scale-105 active:translate-y-1"
       >
         Keep going
         <span aria-hidden="true" className="ml-2 text-2xl">

@@ -22,13 +22,18 @@ const worked: ResolvedHint = {
 
 describe("HintPanel", () => {
   it("renders the caption, icon, and a replay control", () => {
-    render(<HintPanel hint={nudge} audioEnabled={false} />);
+    render(<HintPanel hint={nudge} audioEnabled onReplay={() => {}} />);
     const panel = screen.getByTestId("hint-panel");
     expect(panel).toHaveAttribute("role", "status");
     expect(panel).toHaveAttribute("data-hint-step", "nudge");
     expect(screen.getByText(nudge.caption)).toBeInTheDocument();
     expect(screen.getByText("👀")).toBeInTheDocument();
     expect(screen.getByLabelText("Hear the hint")).toBeInTheDocument();
+  });
+
+  it("hides the replay control when no replay handler is wired (audio off)", () => {
+    render(<HintPanel hint={nudge} audioEnabled={false} />);
+    expect(screen.queryByLabelText("Hear the hint")).not.toBeInTheDocument();
   });
 
   it("calls onReplay when the replay button is pressed", () => {

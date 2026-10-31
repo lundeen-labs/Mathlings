@@ -64,7 +64,7 @@ Do not use speculative or out-of-date APIs. Verify details using libraries pinne
 
 Always run verification commands before reporting tasks complete. Use the following commands:
 
-* **Dev Server**: `npm run dev` (from parent Windows folder: `npm --prefix "E:/source/repos/Applications/Mathlings" run dev`)
+* **Dev Server**: `npm run dev` (from parent Windows folder: `npm --prefix "E:/source/repos/Apps/Mathlings" run dev`)
 * **Typecheck**: `npm run typecheck` (`tsc --noEmit`)
 * **Run Tests**: `npm test` or `npm test -- <path>` (e.g. `npm test -- mastery/`)
 * **Test Substring**: `npm test -- -t "<test-name>"`

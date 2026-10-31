@@ -203,3 +203,80 @@
 .animate-island-2 { animation: float-island-2 5.5s ease-in-out infinite; }
 .animate-island-3 { animation: float-island-3 4.8s ease-in-out infinite; }
 .animate-island-4 { animation: float-island-4 5.2s ease-in-out infinite; }
+
+/* ------------------------------------------------------------------ *
+ * Game feel — the play stage + Pip the companion (game/).
+ * Every keyframe below is stopped by the reduced-motion kill-switches at the
+ * top of this file (OS query + html[data-reduce-motion]); calm mode drops the
+ * celebratory ones too. The faces/poses still change, so meaning survives.
+ * ------------------------------------------------------------------ */
+.piece-art { display: block; transform-origin: 50% 85%; }
+@keyframes piece-land {
+  0% { transform: scale(1.25, 0.72); }
+  45% { transform: scale(0.9, 1.12); }
+  75% { transform: scale(1.04, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes piece-home {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-9deg); }
+  60% { transform: rotate(7deg); }
+}
+@keyframes piece-dance {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.08, 0.94); }
+  55% { transform: translateY(0) scale(1.1, 0.88); }
+}
+.piece-land { animation: piece-land 380ms ease-out; }
+.piece-home { animation: piece-home 360ms ease-in-out; }
+.piece-dance { animation: piece-dance 620ms ease-in-out 2; }
+
+@keyframes slot-hot { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.slot-hot { animation: slot-hot 700ms ease-in-out infinite; }
+
+@keyframes board-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  45% { transform: translateX(7px); }
+  70% { transform: translateX(-4px); }
+}
+.board-nudge { animation: board-nudge 420ms ease-in-out; }
+
+/* Pip */
+.pip { transform-origin: 50% 90%; }
+.pip-lids { transform: scaleY(0); transform-origin: 50% 0; transform-box: fill-box; }
+@keyframes pip-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+@keyframes pip-blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+@keyframes pip-munch {
+  0% { transform: scale(1, 1); } 25% { transform: scale(1.12, 0.86); }
+  50% { transform: scale(0.94, 1.08); } 75% { transform: scale(1.06, 0.94); } 100% { transform: scale(1, 1); }
+}
+@keyframes pip-shrug { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-7deg); } 70% { transform: rotate(5deg); } }
+@keyframes pip-think { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes pip-cheer {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.12, 0.85); }
+  45% { transform: translateY(-26px) scale(0.92, 1.1); }
+  75% { transform: translateY(0) scale(1.1, 0.9); }
+}
+.pip-idle, .pip-watch { animation: pip-breathe 2.6s ease-in-out infinite; }
+.pip-idle .pip-lids, .pip-watch .pip-lids, .pip-think .pip-lids { animation: pip-blink 4.2s linear infinite; }
+.pip-munch { animation: pip-munch 480ms ease-out; }
+.pip-shrug { animation: pip-shrug 480ms ease-in-out; }
+.pip-think { animation: pip-think 2.4s ease-in-out infinite; }
+.pip-cheer { animation: pip-cheer 700ms ease-in-out infinite; }
+
+@keyframes praise-pop {
+  0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); }
+}
+.praise-pop { animation: praise-pop 420ms cubic-bezier(.34,1.56,.64,1); }
+
+html[data-calm="true"] .pip,
+html[data-calm="true"] .pip-lids,
+html[data-calm="true"] .praise-pop,
+html[data-calm="true"] .piece-land,
+html[data-calm="true"] .piece-home,
+html[data-calm="true"] .piece-dance,
+html[data-calm="true"] .pip-cheer,
+html[data-calm="true"] .board-nudge,
+html[data-calm="true"] .slot-hot { animation: none; }

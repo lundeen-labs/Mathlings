@@ -118,13 +118,42 @@ describe("ActivityPlayer", () => {
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false);
   });
 
-  it("hides the renderer during the celebration beat so the child cannot re-answer", () => {
-    renderPlayer();
+  it("keeps the board on screen but inert through the celebration, so the child cannot re-answer", () => {
+    const onComplete = renderPlayer();
     fireEvent.click(screen.getByText("right"));
     expect(screen.getByTestId("beat-continue")).toBeInTheDocument();
-    // The answer buttons are gone while celebrating.
-    expect(screen.queryByText("right")).not.toBeInTheDocument();
-    expect(screen.queryByText("wrong")).not.toBeInTheDocument();
+    // What the child built stays visible and celebrates, but the board is inert.
+    const board = screen.getByTestId("board");
+    expect(board).toHaveAttribute("inert");
+    expect(board).toHaveAttribute("data-celebrating", "true");
+    // Even a stray commit mid-beat cannot answer again: still exactly one advance.
+    fireEvent.click(screen.getByText("wrong"));
+    act(() => { vi.advanceTimersByTime(CELEBRATE_MS); });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+  });
+
+  it("shows the specific process praise for what the child did", () => {
+    renderPlayer();
+    fireEvent.click(screen.getByText("right"));
+    expect(screen.getByTestId("beat-praise")).toHaveTextContent("You put in 7 berries, one at a time!");
+  });
+
+  it("Pip asks for the favour and reacts: cheers through the celebration, thinks during a hint", () => {
+    renderPlayer();
+    expect(screen.getByTestId("companion")).toHaveAttribute("data-mood", "idle");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("companion")).toHaveAttribute("data-mood", "think");
+    fireEvent.click(screen.getByText("right"));
+    expect(screen.getByTestId("companion")).toHaveAttribute("data-mood", "cheer");
+  });
+
+  it("puts the hint ABOVE the board (in view), not below it", () => {
+    renderPlayer();
+    fireEvent.click(screen.getByText("wrong"));
+    const hint = screen.getByTestId("hint-panel");
+    const board = screen.getByTestId("board");
+    expect(hint.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("renders a safe fallback for an unregistered activity type", () => {
@@ -153,12 +182,19 @@ describe("ActivityPlayer", () => {
       />,
     );
     expect(screen.getByTestId("audio-speak-btn")).toBeInTheDocument();
-    expect(screen.getByText("Put 7 dots on the ten-frame.")).toBeInTheDocument();
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("I'm hungry! Put 7 berries in my basket.");
     // Narrated once on mount (audioEnabled).
     expect(speakPrompt).toHaveBeenCalled();
 
     const before = vi.mocked(speakPrompt).mock.calls.length;
     fireEvent.click(screen.getByTestId("audio-speak-btn"));
     expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before + 1);
+  });
+
+  it("with audio off: no speaker button, no narration, prompt text still shown", () => {
+    renderPlayer();
+    expect(screen.queryByTestId("audio-speak-btn")).not.toBeInTheDocument();
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("I'm hungry! Put 7 berries in my basket.");
+    expect(speakPrompt).not.toHaveBeenCalled();
   });
 });

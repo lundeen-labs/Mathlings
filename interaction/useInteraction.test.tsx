@@ -100,7 +100,7 @@ describe("useInteraction — version subscription", () => {
 });
 
 describe("useInteraction — pointer → scene behaviors", () => {
-  it("a tap pointer sequence over an entity invokes tapEntity (bumps version, no snap)", () => {
+  it("a tap pointer sequence over a free entity tap-places it into the first open snap", () => {
     const onAnswer = vi.fn();
     const { result } = renderHook(() =>
       useInteraction(makeScene, onAnswer, { reducedMotion: true }),
@@ -110,9 +110,9 @@ describe("useInteraction — pointer → scene behaviors", () => {
       result.current.pointerHandlers.onPointerDown(sample({ phase: "down", pos: { x: 0, y: 0 }, timeStamp: 0 }));
       result.current.pointerHandlers.onPointerUp(sample({ phase: "up", pos: { x: 0, y: 0 }, timeStamp: 50 }));
     });
-    // tapEntity bumps version; entity stays free.
+    // Tap-to-place: one tap = one piece placed in the first open accepting snap.
     expect(result.current.version).toBeGreaterThan(before);
-    expect(result.current.scene.entities.get("e1")!.occupies).toBeNull();
+    expect(result.current.scene.entities.get("e1")!.occupies).toBe("s1");
   });
 
   it("a drag sequence past slop, released over a snap, lands the entity in the snap", () => {

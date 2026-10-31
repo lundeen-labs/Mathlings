@@ -1,0 +1,531 @@
+/**
+ * The Stage — Mathlings' play surface. ONE layer that is both what the child sees
+ * and what assistive tech uses, replacing the old pair of a Pixi canvas (visual)
+ * stacked under a transparent DOM mirror (accessible). That pair had two defects
+ * the play-test measured: the two layers disagreed on geometry (a 480×320 canvas
+ * vs. the DOM layout), and the opaque mirror buttons sat on top of the canvas and
+ * swallowed every drag. Here every piece is a real `<button>` drawn as an SVG
+ * creature-skin, so a pointer drag, a tap, a keyboard move and a screen reader all
+ * act on the same object at the same place.
+ *
+ * Input: the scene's own gesture pipeline (`pointerHandlers` from
+ * {@link useInteraction}) receives scene-space samples from pointer events on the
+ * stage root (pointer-captured, so a drag never escapes). A short tap places a free
+ * piece in the next open slot (tap-to-place) or sends a placed piece home.
+ * Keyboard: Tab to a piece, Enter to pick up, an Arrow to aim, Enter to drop
+ * (Enter without aiming = tap-to-place), Escape to put it down.
+ *
+ * Juice ("game feel") — all of it decorative, all of it off under reduced motion
+ * or calm mode: pieces lift and cast a shadow while held, glide and squash when
+ * they land, wobble home on a miss; the slot under a dragged piece glows; landing
+ * throws a small particle puff; the celebration throws confetti and makes every
+ * placed piece dance.
+ *
+ * Responsive: the scene is laid out in scene px and scaled to the card width (and
+ * capped to the viewport height), so a 56px cell is a ~100px target on a tablet.
+ */
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Activity } from "../core/types";
+import type { UseInteractionResult } from "../interaction/useInteraction";
+import { entityAt, firstOpenSnap, onSceneEvent, type Entity, type SnapTarget } from "../interaction/scene";
+import { resolveSnap } from "../interaction/snap";
+import type { PointerSample, PointerType } from "../interaction/pointer";
+import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBackend";
+import { burst, createEmitter, drawParticles, stepEmitter, CELEBRATION, LAND_PUFF } from "./particles";
+import { skinFor } from "./story";
+import { PieceArt, SnapArt } from "./art";
+
+const MIN_HIT = 44;
+const PAD = 14;
+const MAX_SCALE = 2;
+
+export interface Bounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface StageProps {
+  interaction: UseInteractionResult;
+  activity: Activity;
+  reducedMotion: boolean;
+  calmMode?: boolean;
+  /** Accessible name of the play area ("Ten-frame basket and berries"). */
+  label: string;
+  /** SVG drawn in scene coordinates UNDER the slots and pieces (frames, beams, logs). */
+  decor?: ReactNode;
+  /** Extra scene-space area the decor needs, unioned into the fitted bounds. */
+  decorBounds?: Bounds;
+  /** Visible caption for a slot (e.g. a number-line tick's number, "Tens"). */
+  snapCaption?: (snap: SnapTarget) => string | undefined;
+  /** Text drawn on a piece (e.g. a weight's value). */
+  pieceCaption?: (entity: Entity) => string | undefined;
+  /** True through the celebration beat: confetti + every placed piece dances. */
+  celebrating?: boolean;
+  /** Optional explicit live-region message (else derived from the last move). */
+  liveMessage?: string;
+}
+
+function extent(e: Entity): { w: number; h: number } {
+  return e.shape.type === "circle" ? { w: e.shape.r * 2, h: e.shape.r * 2 } : { w: e.shape.w, h: e.shape.h };
+}
+
+function snapBox(s: SnapTarget): { w: number; h: number } {
+  if (s.size) return s.size;
+  const d = Math.max(s.radius * 1.3, 24);
+  return { w: d, h: d };
+}
+
+/** Scene-space bounds of everything drawn, padded. Computed from the initial layout. */
+export function sceneBounds(
+  entities: Iterable<Entity>,
+  snaps: SnapTarget[],
+  extra?: Bounds,
+): Bounds {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  const add = (cx: number, cy: number, w: number, h: number) => {
+    x0 = Math.min(x0, cx - w / 2);
+    y0 = Math.min(y0, cy - h / 2);
+    x1 = Math.max(x1, cx + w / 2);
+    y1 = Math.max(y1, cy + h / 2);
+  };
+  for (const e of entities) {
+    const { w, h } = extent(e);
+    add(e.pos.x, e.pos.y, Math.max(w, MIN_HIT), Math.max(h, MIN_HIT));
+  }
+  for (const s of snaps) {
+    const { w, h } = snapBox(s);
+    add(s.pos.x, s.pos.y + (s.accepts.includes("marker") ? 14 : 0), w, h + 28);
+  }
+  if (extra) {
+    x0 = Math.min(x0, extra.x);
+    y0 = Math.min(y0, extra.y);
+    x1 = Math.max(x1, extra.x + extra.w);
+    y1 = Math.max(y1, extra.y + extra.h);
+  }
+  if (!Number.isFinite(x0)) return { x: 0, y: 0, w: 320, h: 200 };
+  return { x: x0 - PAD, y: y0 - PAD, w: x1 - x0 + PAD * 2, h: y1 - y0 + PAD * 2 };
+}
+
+function asPointerType(t: string): PointerType {
+  return t === "pen" || t === "touch" ? t : "mouse";
+}
+
+export default function Stage({
+  interaction,
+  activity,
+  reducedMotion,
+  calmMode = false,
+  label,
+  decor,
+  decorBounds,
+  snapCaption,
+  pieceCaption,
+  celebrating = false,
+  liveMessage,
+}: StageProps) {
+  const { scene, pointerHandlers, domProps, tap } = interaction;
+  const motion = !reducedMotion && !calmMode;
+
+  // ---- fitted scale -------------------------------------------------------
+  const bounds = useMemo(
+    () => sceneBounds(scene.entities.values(), scene.snaps, decorBounds),
+    // initial layout only — pieces move inside these bounds
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scene],
+  );
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+    const fit = () => {
+      const w = el.clientWidth;
+      if (!w) return;
+      const byWidth = w / bounds.w;
+      const vh = typeof window !== "undefined" ? window.innerHeight : 0;
+      const byHeight = vh > 0 ? (vh * 0.58) / bounds.h : Infinity;
+      setScale(Math.max(0.4, Math.min(MAX_SCALE, byWidth, byHeight)));
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [bounds]);
+
+  // ---- pointer → scene ----------------------------------------------------
+  const activePointer = useRef<number | null>(null);
+  const [pressedId, setPressedId] = useState<string | null>(null);
+
+  const toSample = useCallback(
+    (ev: React.PointerEvent, phase: PointerSample["phase"]): PointerSample => {
+      const r = innerRef.current?.getBoundingClientRect();
+      const left = r?.left ?? 0;
+      const top = r?.top ?? 0;
+      return {
+        pointerId: ev.pointerId,
+        phase,
+        pos: { x: (ev.clientX - left) / scale + bounds.x, y: (ev.clientY - top) / scale + bounds.y },
+        pressure: ev.pressure ?? 0,
+        pointerType: asPointerType(ev.pointerType),
+        timeStamp: ev.timeStamp ?? 0,
+      };
+    },
+    [scale, bounds],
+  );
+
+  const onPointerDown = (ev: React.PointerEvent) => {
+    if (celebrating || activePointer.current !== null) return;
+    if (ev.button !== undefined && ev.button > 0) return;
+    const s = toSample(ev, "down");
+    activePointer.current = ev.pointerId;
+    try {
+      (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
+    } catch {
+      /* synthetic events in tests have no active pointer */
+    }
+    setPressedId(entityAt(scene, s.pos)?.id ?? null);
+    pointerHandlers.onPointerDown(s);
+  };
+  const onPointerMove = (ev: React.PointerEvent) => {
+    if (activePointer.current !== ev.pointerId) return;
+    pointerHandlers.onPointerMove(toSample(ev, "move"));
+  };
+  const finish = (ev: React.PointerEvent, phase: "up" | "cancel") => {
+    if (activePointer.current !== ev.pointerId) return;
+    activePointer.current = null;
+    setPressedId(null);
+    const s = toSample(ev, phase);
+    if (phase === "up") pointerHandlers.onPointerUp(s);
+    else pointerHandlers.onPointerCancel(s);
+  };
+
+  // ---- juice: landing squash, home wobble, particle puffs ----------------
+  const [landNonce, setLandNonce] = useState<Record<string, { n: number; kind: "land" | "home" }>>({});
+  const [autoMessage, setAutoMessage] = useState("");
+  const emitter = useRef(createEmitter(7));
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const raf = useRef<number | null>(null);
+
+  const runParticles = useCallback(() => {
+    if (raf.current !== null || typeof requestAnimationFrame === "undefined") return;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const alive = stepEmitter(emitter.current, now - last);
+      last = now;
+      const c = canvasRef.current;
+      const ctx = c?.getContext?.("2d") ?? null;
+      if (c && ctx) {
+        const k = scale * (window.devicePixelRatio || 1);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.setTransform(k, 0, 0, k, -bounds.x * k, -bounds.y * k);
+        drawParticles(ctx, emitter.current);
+      }
+      raf.current = alive > 0 ? requestAnimationFrame(tick) : null;
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, [scale, bounds]);
+  useEffect(
+    () => () => {
+      if (raf.current !== null) cancelAnimationFrame(raf.current);
+    },
+    [],
+  );
+
+  useEffect(
+    () =>
+      onSceneEvent(scene, (ev) => {
+        if (ev.type !== "drop") return;
+        const entity = scene.entities.get(ev.entityId);
+        setLandNonce((m) => ({
+          ...m,
+          [ev.entityId]: { n: (m[ev.entityId]?.n ?? 0) + 1, kind: ev.snapId !== null ? "land" : "home" },
+        }));
+        if (ev.snapId !== null) {
+          const snap = scene.snaps.find((s) => s.id === ev.snapId);
+          setAutoMessage(`${entity?.a11yLabel ?? "piece"} placed in ${snap?.a11yLabel ?? "a slot"}`);
+          if (motion && entity) {
+            burst(emitter.current, entity.pos.x, entity.pos.y, LAND_PUFF);
+            runParticles();
+          }
+        } else {
+          setAutoMessage(`${entity?.a11yLabel ?? "piece"} back in the tray`);
+        }
+      }),
+    [scene, motion, runParticles],
+  );
+
+  useEffect(() => {
+    if (!celebrating || !motion) return;
+    const cx = bounds.x + bounds.w / 2;
+    const y = bounds.y + bounds.h * 0.75;
+    burst(emitter.current, cx - bounds.w * 0.3, y, CELEBRATION);
+    burst(emitter.current, cx + bounds.w * 0.3, y, CELEBRATION);
+    runParticles();
+  }, [celebrating, motion, bounds, runParticles]);
+
+  // ---- keyboard pick-up / aim / drop -------------------------------------
+  const [heldId, setHeldId] = useState<string | null>(null);
+  const [aimSnap, setAimSnap] = useState<string | null>(null);
+  useEffect(() => {
+    if (heldId !== null && !scene.entities.has(heldId)) {
+      setHeldId(null);
+      setAimSnap(null);
+    }
+  });
+
+  function onKeyDown(entity: Entity, ev: React.KeyboardEvent) {
+    if (celebrating) return;
+    const dir = ARROW_DIR[ev.key];
+    if (dir !== undefined) {
+      ev.preventDefault();
+      if (heldId !== entity.id) return;
+      // Step from the current aim, so repeated arrows walk across the slots.
+      const aimed = aimSnap !== null ? scene.snaps.find((s) => s.id === aimSnap) : undefined;
+      const from = aimed !== undefined ? { ...entity, pos: aimed.pos } : entity;
+      const sid = nearestSnapInDirection(from, scene.snaps, dir);
+      if (sid !== null) {
+        setAimSnap(sid);
+        const snap = scene.snaps.find((s) => s.id === sid);
+        setAutoMessage(`${entity.a11yLabel} aimed at ${snap?.a11yLabel ?? sid}`);
+      }
+      return;
+    }
+    if (ev.key === "Escape" && heldId === entity.id) {
+      ev.preventDefault();
+      setHeldId(null);
+      setAimSnap(null);
+      setAutoMessage(`${entity.a11yLabel} put down`);
+      return;
+    }
+    if (ev.key === "Enter" || ev.key === " ") {
+      ev.preventDefault();
+      if (heldId !== entity.id) {
+        setHeldId(entity.id);
+        setAimSnap(null);
+        setAutoMessage(`${entity.a11yLabel} picked up`);
+        return;
+      }
+      if (aimSnap !== null) {
+        domProps.onMoveToSnap(entity.id, aimSnap);
+      } else if (entity.constraint?.type === "axis") {
+        // The frog only moves along the log: keep holding it and say how to aim.
+        setAutoMessage(`${entity.a11yLabel}: use the arrow keys to choose a number`);
+        return;
+      } else if (entity.occupies === null && firstOpenSnap(scene, entity) === null) {
+        setAutoMessage("No empty spaces left");
+        return;
+      } else {
+        tap(entity.id); // no aim → tap-to-place / send home
+      }
+      setHeldId(null);
+      setAimSnap(null);
+    }
+  }
+
+  // ---- derived view state -------------------------------------------------
+  // Pointer-drag candidate: the slot a lifted free piece would snap into right now.
+  const pressed = pressedId !== null ? scene.entities.get(pressedId) : undefined;
+  const dragCandidate =
+    pressed && pressed.occupies === null && pressed.draggable ? resolveSnap(scene, pressed).snapId : null;
+  const hot = new Set([dragCandidate, aimSnap].filter((x): x is string => x !== null));
+
+  const draggables = [...scene.entities.values()]
+    .filter((e) => e.draggable)
+    .sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
+  const fixed = [...scene.entities.values()].filter((e) => !e.draggable);
+  const placedOrder = new Map(
+    [...scene.entities.values()].filter((e) => e.occupies !== null).map((e, i) => [e.id, i]),
+  );
+  const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+  const message = liveMessage ?? autoMessage;
+
+  const renderPiece = (entity: Entity, interactive: boolean) => {
+    const { w, h } = extent(entity);
+    const boxW = Math.max(w, MIN_HIT);
+    const boxH = Math.max(h, MIN_HIT);
+    const lifted = pressedId === entity.id || heldId === entity.id;
+    const dragging = pressedId === entity.id && entity.occupies === null;
+    const nonce = landNonce[entity.id];
+    const order = placedOrder.get(entity.id);
+    const dance = celebrating && order !== undefined;
+    const skin = skinFor(activity, entity.kind);
+    const caption = pieceCaption?.(entity);
+    const left = entity.pos.x - bounds.x - boxW / 2;
+    const top = entity.pos.y - bounds.y - boxH / 2;
+    const art = (
+      <span
+        key={nonce ? `${nonce.kind}-${nonce.n}` : "rest"}
+        className={`piece-art ${nonce && motion ? `piece-${nonce.kind}` : ""} ${dance && motion ? "piece-dance" : ""}`}
+        style={{
+          width: w,
+          height: h,
+          animationDelay: dance ? `${(order ?? 0) * 70}ms` : undefined,
+        }}
+      >
+        <PieceArt skin={skin} w={w} h={h} locked={Boolean(entity.data?.locked)} caption={caption} />
+      </span>
+    );
+    const style: React.CSSProperties = {
+      position: "absolute",
+      left: 0,
+      top: 0,
+      width: boxW,
+      height: boxH,
+      transform: `translate(${left}px, ${top}px) scale(${lifted ? 1.14 : 1})`,
+      transition: dragging || !motion ? "none" : "transform 240ms cubic-bezier(.34,1.56,.64,1)",
+      zIndex: lifted ? 30 : entity.occupies !== null ? 10 : 20,
+      filter: lifted ? "drop-shadow(0 10px 8px rgba(0,0,0,.28))" : "drop-shadow(0 2px 2px rgba(0,0,0,.18))",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 0,
+      border: 0,
+      background: "transparent",
+      borderRadius: 12,
+      cursor: interactive ? (lifted ? "grabbing" : "grab") : "default",
+      touchAction: "none",
+      outlineOffset: 3,
+    };
+    if (!interactive) {
+      return (
+        <span key={entity.id} aria-hidden="true" data-testid="fixed-piece" style={style}>
+          {art}
+        </span>
+      );
+    }
+    const where = entity.occupies !== null ? "placed" : "free";
+    return (
+      <button
+        key={entity.id}
+        type="button"
+        data-testid="entity-node"
+        data-entity-id={entity.id}
+        aria-label={entity.a11yLabel}
+        aria-pressed={heldId === entity.id}
+        onKeyDown={(ev) => onKeyDown(entity, ev)}
+        // Screen-reader / switch activation fires a click with detail 0 (real mouse
+        // and touch clicks are already handled by the pointer path).
+        onClick={(ev) => {
+          if (ev.detail === 0 && !celebrating) tap(entity.id);
+        }}
+        style={{
+          ...style,
+          outline: heldId === entity.id ? "4px solid #0072B2" : undefined,
+        }}
+      >
+        {art}
+        <span className="sr-only">
+          {entity.a11yLabel}, {where}
+          {heldId === entity.id ? ", held" : ""}
+        </span>
+      </button>
+    );
+  };
+
+  return (
+    <div
+      ref={outerRef}
+      data-testid="dom-mirror"
+      role="group"
+      aria-label={label}
+      className={celebrating ? "stage stage-celebrating" : "stage"}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={(ev) => finish(ev, "up")}
+      onPointerCancel={(ev) => finish(ev, "cancel")}
+      style={{
+        position: "relative",
+        width: "100%",
+        height: bounds.h * scale,
+        // pieces set touch-action:none themselves; empty board still scrolls the page
+        touchAction: "pan-y",
+        userSelect: "none",
+      }}
+    >
+      <div
+        ref={innerRef}
+        style={{
+          position: "absolute",
+          left: Math.max(0, ((outerRef.current?.clientWidth ?? bounds.w * scale) - bounds.w * scale) / 2),
+          top: 0,
+          width: bounds.w,
+          height: bounds.h,
+          transform: `scale(${scale})`,
+          transformOrigin: "0 0",
+        }}
+      >
+        <svg
+          aria-hidden="true"
+          width={bounds.w}
+          height={bounds.h}
+          viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`}
+          style={{ position: "absolute", inset: 0, overflow: "visible" }}
+        >
+          {decor}
+          {scene.snaps.map((snap) => (
+            <SnapArt
+              key={snap.id}
+              snap={snap}
+              box={snapBox(snap)}
+              hot={hot.has(snap.id)}
+              caption={snapCaption?.(snap)}
+            />
+          ))}
+        </svg>
+
+        {/* Slots — addressable regions with text occupancy (never colour-only). */}
+        {scene.snaps.map((snap) => {
+          const state =
+            snap.occupants.length > 0 ? `filled, ${snap.occupants.length} of ${snap.capacity}` : "empty";
+          const { w, h } = snapBox(snap);
+          return (
+            <div
+              key={snap.id}
+              data-testid={`snap-${snap.id}`}
+              data-snap-id={snap.id}
+              data-hot={hot.has(snap.id) ? "true" : undefined}
+              role="group"
+              aria-label={`${snap.a11yLabel}: ${state}`}
+              style={{
+                position: "absolute",
+                left: snap.pos.x - bounds.x - w / 2,
+                top: snap.pos.y - bounds.y - h / 2,
+                width: w,
+                height: h,
+                pointerEvents: "none",
+              }}
+            >
+              <span className="sr-only">
+                {snap.a11yLabel}: {state}
+              </span>
+            </div>
+          );
+        })}
+
+        {fixed.map((e) => renderPiece(e, false))}
+        {draggables.map((e) => renderPiece(e, !celebrating))}
+
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          width={Math.ceil(bounds.w * scale * dpr)}
+          height={Math.ceil(bounds.h * scale * dpr)}
+          style={{ position: "absolute", inset: 0, width: bounds.w, height: bounds.h, pointerEvents: "none", zIndex: 40 }}
+        />
+      </div>
+
+      <div aria-live="polite" aria-atomic="true" className="sr-only" data-testid="dom-mirror-live">
+        {message}
+      </div>
+    </div>
+  );
+}

@@ -63,15 +63,17 @@ export function HintPanel({ hint, audioEnabled, onReplay, onSpeak }: HintPanelPr
         </ol>
       )}
 
-      <button
-        type="button"
-        data-testid="hint-replay"
-        aria-label="Hear the hint"
-        onClick={onReplay}
-        className="flex items-center justify-center min-w-12 min-h-12 rounded-full border-3 border-sky-400 bg-sky-200 text-sky-900 text-xl cursor-pointer transition-all duration-150 hover:scale-105 active:scale-95"
-      >
-        <span aria-hidden="true">🔊</span>
-      </button>
+      {onReplay && (
+        <button
+          type="button"
+          data-testid="hint-replay"
+          aria-label="Hear the hint"
+          onClick={onReplay}
+          className="flex items-center justify-center min-w-12 min-h-12 rounded-full border-3 border-sky-400 bg-sky-200 text-sky-900 text-xl cursor-pointer transition-all duration-150 hover:scale-105 active:scale-95"
+        >
+          <span aria-hidden="true">🔊</span>
+        </button>
+      )}
     </div>
   );
 }

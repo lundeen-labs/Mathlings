@@ -33,12 +33,46 @@ describe("WorldMapView", () => {
     expect(card).toHaveTextContent(/Number Meadow/);
   });
 
-  it("tapping a region card calls onStartRegion with that region id once", async () => {
+  it("tapping an open region card calls onStartRegion with that region id once", async () => {
     const user = userEvent.setup();
     const { onStartRegion } = renderMap({});
-    await user.click(screen.getByTestId("region-fact_forest"));
+    await user.click(screen.getByTestId("region-number_meadow"));
     expect(onStartRegion).toHaveBeenCalledTimes(1);
+    expect(onStartRegion).toHaveBeenCalledWith("number_meadow");
+  });
+
+  it("a locked region shows a lock and what to finish first, and tapping it explains instead of opening a dead end", async () => {
+    const user = userEvent.setup();
+    const { onStartRegion } = renderMap({});
+    const forest = screen.getByTestId("region-fact_forest");
+    expect(forest).toHaveAttribute("aria-disabled", "true");
+    expect(forest).toHaveAccessibleName("Fact Forest, locked: finish Number Meadow first");
+    expect(screen.getByTestId("lock-badge-fact_forest")).toHaveTextContent("After Number Meadow");
+    expect(screen.queryByTestId("lock-badge-number_meadow")).not.toBeInTheDocument();
+    await user.click(forest);
+    expect(onStartRegion).not.toHaveBeenCalled();
+    expect(screen.getByTestId("locked-notice")).toHaveTextContent(
+      "Fact Forest opens when you finish Number Meadow. Keep going!",
+    );
+  });
+
+  it("a region opens once its prerequisite is mastered, and the grown-up bypass opens everything", async () => {
+    const user = userEvent.setup();
+    const { onStartRegion } = renderMap({
+      "number_sense.count": known,
+      "number_sense.cardinality": known,
+    });
+    await user.click(screen.getByTestId("region-fact_forest"));
     expect(onStartRegion).toHaveBeenCalledWith("fact_forest");
+    expect(screen.getByTestId("region-balance_bay")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("bypassLocks makes every region playable", async () => {
+    const user = userEvent.setup();
+    const { onStartRegion } = renderMap({}, { bypassLocks: true });
+    await user.click(screen.getByTestId("region-balance_bay"));
+    expect(onStartRegion).toHaveBeenCalledWith("balance_bay");
+    expect(screen.queryAllByTestId(/^lock-badge-/)).toHaveLength(0);
   });
 
   it("Collection and Grown-ups entries fire their callbacks", async () => {

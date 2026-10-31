@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { Activity } from "../core/types";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
@@ -9,7 +9,11 @@ import { CorrectionPanel } from "./feedback/CorrectionPanel";
 import { selectHint } from "./hints";
 import { effectiveLevel } from "./cpa";
 import { correctionFor } from "../content/misconceptions";
-import { speakPrompt, speakText, stopSpeaking, getActivityPromptText } from "../audio/narration";
+import { speakPrompt, speakText, stopSpeaking } from "../audio/narration";
+import Companion from "../game/Companion";
+import { INITIAL_COMPANION, REACTION_MS, isTransient, reduceCompanion } from "../game/mood";
+import { praiseFor, storyFor } from "../game/story";
+import type { SceneEvent } from "../interaction/scene";
 
 export interface ActivityPlayerProps {
   activity: Activity;
@@ -59,6 +63,32 @@ export function ActivityPlayer({
   const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, onComplete });
   const Renderer = getRenderer(activity.type);
 
+  // Pip the companion: base mood follows the lifecycle, transient reactions follow
+  // the child's hands (pickup / land / back home), then settle after a beat.
+  const [pip, pipDispatch] = useReducer(reduceCompanion, INITIAL_COMPANION);
+  useEffect(() => {
+    pipDispatch({ type: "phase", phase: machine.phase.name });
+  }, [machine.phase.name]);
+  useEffect(() => {
+    if (!isTransient(pip.mood)) return;
+    const id = setTimeout(() => pipDispatch({ type: "settle" }), REACTION_MS);
+    return () => clearTimeout(id);
+  }, [pip.mood, pip.pulse]);
+  const onSceneEvent = useCallback((ev: SceneEvent) => pipDispatch({ type: "scene", ev }), []);
+
+  // A miss gives the board a small "not yet" nudge (motion-gated by CSS), so the
+  // child sees the response where their eyes already are.
+  const missSeen = useRef(0);
+  const [nudging, setNudging] = useState(false);
+  const liveMisses = machine.phase.name === "hinting" ? machine.phase.missCount : 0;
+  useEffect(() => {
+    if (liveMisses <= missSeen.current) return;
+    missSeen.current = liveMisses;
+    setNudging(true);
+    const id = setTimeout(() => setNudging(false), 450);
+    return () => clearTimeout(id);
+  }, [liveMisses]);
+
   // Narrate prompt on mount/load.
   useEffect(() => {
     if (audioEnabled) {
@@ -88,10 +118,12 @@ export function ActivityPlayer({
     );
   }
 
-  const promptText = getActivityPromptText(activity);
+  const story = storyFor(activity);
   const { phase } = machine;
-  // While celebrating, hide the manipulative so the child can't re-answer mid-beat.
-  const showRenderer = phase.name !== "celebrating";
+  // Through the celebration the board stays up and celebrates (same mounted
+  // renderer, so what the child built stays on screen), but it is inert: the child
+  // cannot re-answer mid-beat, and the reducer ignores a COMMIT there anyway.
+  const celebrating = phase.name === "celebrating" || phase.name === "advancing";
 
   // Live miss count drives both the CPA fallback and the hint rung.
   const missCount =
@@ -108,70 +140,44 @@ export function ActivityPlayer({
   const speak = audioEnabled ? speakText : undefined;
 
   return (
-    <section aria-label="activity" data-cpa={activity.cpa} className="flex flex-col gap-6">
-      {/* Dynamic Instruction Narration Bar */}
-      <div
-        className="flex items-center gap-4 p-4 rounded-2xl border-3 border-amber-200 bg-amber-50"
-        style={{
-          boxShadow: "0 6px 12px rgba(245, 158, 11, 0.08)",
-        }}
-      >
-        <button
-          type="button"
-          data-testid="audio-speak-btn"
-          aria-label="Listen to the instructions"
-          onClick={handleSpeakerClick}
-          className={`flex items-center justify-center w-14 h-14 rounded-full border-3 border-amber-600 bg-amber-400 text-amber-950 font-black cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 ${
-            speaking ? "animate-pulse" : ""
-          }`}
-        >
-          <span aria-hidden="true" className="text-2xl">
-            🔊
-          </span>
-        </button>
-        <p className="text-lg font-black text-amber-950 leading-snug m-0">{promptText}</p>
-      </div>
-
-      {/* Main Interactive Renderer Canvas — interactive in every phase except the beat. */}
-      {showRenderer && (
-        <div
-          className="p-6 rounded-3xl border-3 border-gray-200 bg-white"
-          style={{
-            boxShadow: "0 8px 16px rgba(0, 0, 0, 0.04)",
-          }}
-        >
-          <Renderer
-            activity={activity}
-            reducedMotion={reducedMotion}
-            onAnswer={machine.commit}
-            cpaLevel={cpaLevel}
-            hintHighlight={hint?.highlight}
-          />
+    <section aria-label="activity" data-cpa={activity.cpa} className="flex flex-col gap-4">
+      {/* Pip asks for the favour: the instruction, in big text, in a speech bubble. */}
+      <Companion mood={pip.mood} pulse={pip.pulse}>
+        <div className="flex items-center gap-3">
+          {audioEnabled && (
+            <button
+              type="button"
+              data-testid="audio-speak-btn"
+              aria-label="Listen to the instructions"
+              onClick={handleSpeakerClick}
+              className={`flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full border-3 border-amber-600 bg-amber-400 font-black text-amber-950 transition-all duration-200 hover:scale-105 active:scale-95 ${
+                speaking ? "animate-pulse" : ""
+              }`}
+            >
+              <span aria-hidden="true" className="text-2xl">
+                🔊
+              </span>
+            </button>
+          )}
+          <p data-testid="story-ask" className="m-0 text-2xl font-black leading-snug">
+            <span aria-hidden="true" className="mr-2">
+              {story.icon}
+            </span>
+            {story.ask}
+          </p>
         </div>
-      )}
+      </Companion>
 
-      {/* Phase-driven feedback. */}
-      {phase.name === "celebrating" && (
-        <FeedbackBeat
-          grade={phase.grade}
-          firstTry={phase.firstTry}
-          reducedMotion={reducedMotion}
-          calmMode={calmMode}
-          onContinue={machine.skipBeat}
-        />
-      )}
-
+      {/* A miss: name the misconception, then the graduated hint, ABOVE the board
+          where the child is already looking (it used to land below the fold). */}
       {phase.name === "hinting" && (
         <div className="flex flex-col items-stretch gap-3">
-          {/* Name the misconception first (when one was diagnosed) — spec §8. The
-              correction speaks; the hint below is captioned + replayable to avoid
-              two voices talking over each other. */}
           {correction && (
             <CorrectionPanel
               correction={correction}
               audioEnabled={audioEnabled}
               onSpeak={speak}
-              onReplay={() => speakText(correction.speech)}
+              onReplay={audioEnabled ? () => speakText(correction.speech) : undefined}
             />
           )}
           {hint && (
@@ -179,22 +185,57 @@ export function ActivityPlayer({
               hint={hint}
               audioEnabled={audioEnabled}
               onSpeak={correction ? undefined : speak}
-              onReplay={() => speakText(hint.speech)}
+              onReplay={audioEnabled ? () => speakText(hint.speech) : undefined}
             />
           )}
-          {/* Drop the presentation to concrete on demand (spec §4.3). */}
           {cpaLevel !== "concrete" && (
             <button
               type="button"
               data-testid="drop-to-concrete"
               onClick={() => setForcedConcrete(true)}
-              className="self-center px-4 py-2 rounded-xl border-3 border-sky-400 bg-sky-100 text-sky-950 font-bold cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95"
+              className="self-center cursor-pointer rounded-xl border-3 border-sky-400 bg-sky-100 px-4 py-2 font-bold text-sky-950 transition-transform duration-150 hover:scale-105 active:scale-95"
             >
               <span aria-hidden="true">🧱 </span>Show me with blocks
             </button>
           )}
         </div>
       )}
+
+      <div className="relative">
+        <div
+          data-testid="board"
+          data-celebrating={celebrating ? "true" : undefined}
+          inert={celebrating}
+          className={`rounded-3xl border-3 border-amber-200 bg-white p-4 sm:p-6 ${nudging ? "board-nudge" : ""}`}
+          style={{ boxShadow: "0 8px 16px rgba(0, 0, 0, 0.05)" }}
+        >
+          <Renderer
+            activity={activity}
+            reducedMotion={reducedMotion}
+            calmMode={calmMode}
+            celebrating={celebrating}
+            onAnswer={machine.commit}
+            onSceneEvent={onSceneEvent}
+            cpaLevel={cpaLevel}
+            hintHighlight={hint?.highlight}
+          />
+        </div>
+
+        {phase.name === "celebrating" && (
+          <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center px-4">
+            <div className="pointer-events-auto">
+              <FeedbackBeat
+                grade={phase.grade}
+                firstTry={phase.firstTry}
+                praise={praiseFor(activity, phase.firstTry)}
+                reducedMotion={reducedMotion}
+                calmMode={calmMode}
+                onContinue={machine.skipBeat}
+              />
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

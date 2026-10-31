@@ -5,6 +5,8 @@ export interface SettingsViewProps {
   settings: Settings;
   onChange: (next: Settings) => void;
   onBack: () => void;
+  /** Show the Sound toggle. False while the audio feature is switched off. */
+  soundAvailable?: boolean;
 }
 
 interface ToggleRowProps {
@@ -65,7 +67,12 @@ function ToggleRow({ testid, label, description, on, onToggle }: ToggleRowProps)
  * persists + re-renders. Three switches (calm mode, reduce motion, sound) plus a
  * Back/Done control.
  */
-export default function SettingsView({ settings, onChange, onBack }: SettingsViewProps) {
+export default function SettingsView({
+  settings,
+  onChange,
+  onBack,
+  soundAvailable = true,
+}: SettingsViewProps) {
   return (
     <section
       data-testid="settings"
@@ -98,13 +105,15 @@ export default function SettingsView({ settings, onChange, onBack }: SettingsVie
         onToggle={() => onChange({ ...settings, reducedMotion: !settings.reducedMotion })}
       />
 
-      <ToggleRow
-        testid="toggle-audio"
-        label="Sound"
-        description="Play voices and sound effects."
-        on={settings.audio}
-        onToggle={() => onChange({ ...settings, audio: !settings.audio })}
-      />
+      {soundAvailable && (
+        <ToggleRow
+          testid="toggle-audio"
+          label="Sound"
+          description="Play voices and sound effects."
+          on={settings.audio}
+          onToggle={() => onChange({ ...settings, audio: !settings.audio })}
+        />
+      )}
 
       <ToggleRow
         testid="toggle-bypass-locks"

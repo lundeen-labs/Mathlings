@@ -46,3 +46,21 @@ android/app/build/
 
 # Tooling scratch (Superpowers brainstorm session state)
 .superpowers/
+
+notebooks/research.duckdb*
+notebooks/__marimo__/
+
+# Nested worktrees of this repo
+/Mathlings-*/
+
+# Root-level scratch screenshots
+/s1.png
+/s2.png
+/s3.png
+/s4_calm.png
+/s5_miss.png
+/s6_cel.png
+/z_botleft.png
+/z_cards.png
+/z_frog.png
+/z_topleft.png

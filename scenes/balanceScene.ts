@@ -46,7 +46,10 @@ const WEIGHT_R = DISC_R + 4; // a touch larger than a stacked disc so it's grabb
  * Magnetic capture radius for the pan. Generous so an imprecise child drop still
  * clicks onto the pan plate — the "magnetic snap" the spec calls for.
  */
-const PAN_SNAP_R = 64;
+const PAN_SNAP_R = 84;
+
+/** Drawn footprint of the pan's resting area; its bottom edge is the pan plate. */
+const PAN_ZONE = { w: 128, h: 96 } as const;
 
 /** Pan capacity — comfortably above any K-2 balance key (teens at most). */
 const PAN_CAPACITY = 20;
@@ -76,7 +79,9 @@ function buildPan(missing: "left" | "right"): SnapTarget {
   const { x, y } = panCenter(missing);
   return {
     id: PAN_SNAP_ID,
-    pos: { x, y },
+    // Zone centre sits half a zone above the plate so stones rest ON the pan.
+    pos: { x, y: y - PAN_ZONE.h / 2 },
+    size: { w: PAN_ZONE.w, h: PAN_ZONE.h },
     radius: PAN_SNAP_R,
     capacity: PAN_CAPACITY,
     occupants: [],

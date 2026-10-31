@@ -203,7 +203,39 @@ describe("scene — entityAt topmost hit-test", () => {
     });
     const s = scene([e]);
     expect(entityAt(s, { x: 9, y: 4 })!.id).toBe("e1"); // inside half-extent
-    expect(entityAt(s, { x: 11, y: 0 })).toBeNull(); // outside half-width
+    // A small piece is still a full 44px touch target (the box the stage draws).
+    expect(entityAt(s, { x: 21, y: 21 })!.id).toBe("e1");
+    expect(entityAt(s, { x: 23, y: 0 })).toBeNull(); // outside the 44px box
+  });
+
+  it("drawn always equals counted: a piece dragged OUT of a slot and dropped nowhere goes back to the tray", async () => {
+    const { tapEntity } = await import("./scene");
+    const s = scene([entity({ pos: { x: 200, y: 200 } })], [snap({ pos: { x: 0, y: 0 } })]);
+    tapEntity(s, "e1"); // placed in s1
+    beginDrag(s, "e1");
+    dragTo(s, "e1", { x: 5000, y: 5000 });
+    endDrag(s, "e1");
+    expect(s.entities.get("e1")!.occupies).toBeNull();
+    expect(s.snaps[0].occupants).toEqual([]);
+    expect(s.entities.get("e1")!.pos).toEqual({ x: 200, y: 200 }); // its tray origin, not the slot
+  });
+
+  it("a piece with no tray (a regrouped ten) dragged out and dropped nowhere returns INTO its slot", () => {
+    const s = createScene({
+      entities: new Map(),
+      snaps: [snap({ id: "z", capacity: 10 })],
+      allowPan: false,
+      deriveAnswer: noAnswer,
+    });
+    const rod = entity({ id: "rod", pos: { x: 0, y: 0 }, occupies: "z" });
+    s.entities.set("rod", rod); // born in place: no _originX
+    s.snaps[0].occupants.push("rod");
+    beginDrag(s, "rod");
+    dragTo(s, "rod", { x: 5000, y: 5000 });
+    const r = endDrag(s, "rod");
+    expect(r.snapId).toBe("z");
+    expect(rod.occupies).toBe("z");
+    expect(s.snaps[0].occupants).toEqual(["rod"]);
   });
 
   it("picks the topmost (highest tabIndexOrder) when shapes overlap", () => {
@@ -217,5 +249,64 @@ describe("scene — entityAt topmost hit-test", () => {
     const e = entity({ id: "e1", draggable: false, shape: { type: "circle", r: 10 } });
     const s = scene([e]);
     expect(entityAt(s, { x: 0, y: 0 })).toBeNull();
+  });
+});
+
+describe("scene — events, tap-to-place, zone arrangement", () => {
+  it("emits pickup on beginDrag and drop (with the snap) on endDrag", async () => {
+    const { onSceneEvent } = await import("./scene");
+    const s = scene([entity({ pos: { x: 0, y: 0 } })], [snap({ pos: { x: 5, y: 0 } })]);
+    const seen: string[] = [];
+    const off = onSceneEvent(s, (ev) => seen.push(ev.type === "drop" ? `drop:${ev.snapId}` : ev.type));
+    beginDrag(s, "e1");
+    endDrag(s, "e1");
+    off();
+    beginDrag(s, "e1");
+    expect(seen).toEqual(["pickup", "drop:s1"]);
+  });
+
+  it("tapEntity places a free piece in the FIRST open snap in authored order, and a second tap sends it home", async () => {
+    const { tapEntity } = await import("./scene");
+    const s = scene(
+      [entity({ pos: { x: 100, y: 100 } })],
+      [snap({ id: "a", pos: { x: 90, y: 90 } }), snap({ id: "b", pos: { x: 0, y: 0 } })],
+    );
+    s.snaps[0].occupants.push("other");
+    tapEntity(s, "e1");
+    expect(s.entities.get("e1")!.occupies).toBe("b");
+    expect(s.entities.get("e1")!.pos).toEqual({ x: 0, y: 0 });
+    tapEntity(s, "e1");
+    expect(s.entities.get("e1")!.occupies).toBeNull();
+    expect(s.entities.get("e1")!.pos).toEqual({ x: 100, y: 100 });
+  });
+
+  it("tapEntity leaves axis-bound and locked pieces alone", async () => {
+    const { tapEntity } = await import("./scene");
+    const s = scene(
+      [
+        entity({ id: "m", constraint: { type: "axis", from: { x: 0, y: 0 }, to: { x: 9, y: 0 } } }),
+        entity({ id: "l", data: { locked: 1 } }),
+      ],
+      [snap({ capacity: 5 })],
+    );
+    tapEntity(s, "m");
+    tapEntity(s, "l");
+    expect(s.snaps[0].occupants).toEqual([]);
+  });
+
+  it("a sized multi-slot zone lays its occupants out in rows from the bottom, re-flowing on removal", () => {
+    const zone = snap({ id: "z", pos: { x: 100, y: 100 }, capacity: 10, size: { w: 60, h: 60 }, radius: 80 });
+    const pieces = [0, 1, 2].map((i) =>
+      entity({ id: `p${i}`, shape: { type: "rect", w: 20, h: 20 }, pos: { x: 100, y: 100 } }),
+    );
+    const s = scene(pieces, [zone]);
+    for (const p of pieces) moveEntityToSnap(s, p.id, "z");
+    const ys = pieces.map((p) => p.pos.y);
+    const xs = pieces.map((p) => p.pos.x);
+    expect(new Set(xs.map((x, i) => `${x},${ys[i]}`)).size).toBe(3); // no two on one point
+    expect(ys[0]).toBeGreaterThan(100); // bottom row sits below the zone centre
+    beginDrag(s, "p0"); // lifting one re-flows the rest
+    expect(zone.occupants).toEqual(["p1", "p2"]);
+    expect(pieces[1].pos.y).toBe(ys[0]);
   });
 });
