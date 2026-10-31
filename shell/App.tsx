@@ -24,6 +24,9 @@ import ParentArea from "../parent/ParentArea";
 import type { MasteryState } from "../mastery/select";
 import type { Mathling } from "../rewards/index";
 import { AUDIO_FEATURE_ENABLED } from "../core/constants";
+import { auth, firestore } from "../src/firebase";
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
@@ -51,6 +54,7 @@ export default function App() {
   const sessionRef = useRef<Session | null>(null);
 
   const [ready, setReady] = useState(false);
+  const [uid, setUid] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [mastery, setMastery] = useState<MasteryState>({});
   const [owned, setOwned] = useState<ReadonlySet<string>>(new Set());
@@ -58,6 +62,23 @@ export default function App() {
   const [gateOpen, setGateOpen] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [celebration, setCelebration] = useState<Mathling[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setUid(user ? user.uid : null);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (ready && uid) {
+      setDoc(doc(firestore, "users", uid, "progress"), {
+        mastery,
+        owned: Array.from(owned),
+        settings
+      }, { merge: true }).catch(console.error);
+    }
+  }, [mastery, owned, settings, ready, uid]);
 
   // Boot: open the DB once, load settings + mastery + collection for the home screen.
   useEffect(() => {
