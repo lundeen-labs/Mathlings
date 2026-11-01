@@ -90,6 +90,13 @@ export default function ParentArea({ onExport, onRestoreFile, onBack, story }: P
 
       {story && <LearningPath story={story} />}
 
+      {/* Voice credits: the reference recordings are CC BY 4.0, which requires attribution where the voices are used. */}
+      <p data-testid="voice-credits" className="m-0 text-sm leading-relaxed">
+        {/* Who made the voices and under which licences, in plain words for a grown-up. */}
+        Voices made with Chatterbox by Resemble AI (MIT licence), modelled on volunteer readers from the LibriTTS-R
+        audiobook corpus (Koizumi et al., 2023, CC BY 4.0). Lip sync by Rhubarb Lip Sync (MIT).
+      </p>
+
       <button type="button" data-testid="parent-back" data-wiggle="" onClick={onBack} className={jungleButton.secondary}>
         Back to the map
       </button>

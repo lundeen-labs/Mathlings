@@ -85,12 +85,17 @@ export const CALIBRATION_DEFAULTS = {
 export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks or "after X" badges anywhere
 
 /**
- * How fast every voice speaks, as a playback rate (1 = as recorded). Tyler, 2026-11-01: "slow down 0.5".
+ * How fast every voice speaks, as a playback rate (1 = as recorded). Tyler, 2026-11-01: "slow down 0.5",
+ * then "the voice still sounds kind of robotish". Measured on the new human-reference voices (UTMOS
+ * naturalness, 1-5, E:/tools/chatterbox-audition/slow_experiment.py): as recorded 4.40, at 0.8 4.36,
+ * at 0.7 4.26, at 0.6 4.04, at 0.5 3.51. Stretching speech to half speed is what made it sound
+ * robotic, so 0.7 is the slowest rate that keeps it natural (each line takes 43% longer). Lower this
+ * one number for slower speech; no re-render is needed.
  * The recorded narration plays at this rate with its pitch kept (browsers preserve pitch when slowing
  * audio), and the device-voice fallback speaks at the same rate. Timings that wait for a line to finish
  * divide the recorded length by this rate.
  */
-export const NARRATION_RATE = 0.5; // half speed: each line takes twice as long to say
+export const NARRATION_RATE = 0.7; // 70% speed: slow and clear for little kids, still natural
 
 export const CPA_FALLBACK_MISSES = 2 as const; // misses before stepping one level toward concrete
 export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to present one step more abstract

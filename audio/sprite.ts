@@ -1,6 +1,7 @@
 /**
- * The offline narration sprite: every spoken line, pre-rendered by Kokoro-82M
- * (`scripts/narration/render.py`) and packed into one audio file plus a manifest of
+ * The offline narration sprite: every spoken line, pre-rendered by Chatterbox from one human
+ * reference voice per speaker (`scripts/narration/render.py --engine chatterbox`, run by
+ * `npm run narration:build`) and packed into one audio file plus a manifest of
  * `id -> [startMs, durationMs]`. Howler plays a clip by seeking to its offset.
  *
  * Loading is lazy (nothing is fetched until the first line is spoken) and entirely
@@ -165,7 +166,7 @@ export function spriteHasLine(id: string): boolean {
 /**
  * How long a clip takes to say, in real milliseconds, or null when it is not in the loaded sprite.
  * The manifest stores the recorded length; played at NARRATION_RATE it lasts recorded / rate
- * (half speed: twice as long), and that real length is what callers wait for.
+ * (at 0.7x a 2 s clip lasts about 2.9 s), and that real length is what callers wait for.
  */
 export function spriteLineDurationMs(id: string): number | null {
   if (loaded === null || !Object.hasOwn(loaded.manifest, id)) return null; // unknown line: no length

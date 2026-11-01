@@ -187,6 +187,112 @@ def synthesise(lines: list[dict], cache: Path, voices: dict[str, dict]) -> dict[
     return paths
 
 
+# ---- Chatterbox engine (2026-11-01: natural voices, Tyler "the voice still sounds kind of robotish") ----------
+# Each speaker is cloned from a short reference clip of a real person (LibriTTS-R, CC BY 4.0, picked by natural pitch
+# to fit the animal's voice profile, see E:/tools/chatterbox-voices/credits.json), so no pitch shifting is needed.
+# Emotion follows what the line is for: praise and story moments are over the top (Tyler: "overexaggerate
+# accomplishments and correct answers"), questions are warm, hints and corrections stay calm.
+EMOTION = {  # line kind -> (exaggeration, cfg_weight); Chatterbox README: higher exaggeration = more expressive
+    "praise": (1.3, 0.3),  # correct answers: over the top
+    "story": (1.3, 0.3),  # accomplishments and mastery moments: over the top
+    "ask": (0.6, 0.5),  # the question: warm and clear
+    "reread": (0.6, 0.5),  # Echo repeating the question: warm and clear
+    "hint": (0.5, 0.5),  # hints: calm, so a miss never sounds loud
+    "correction": (0.5, 0.5),  # misconception corrections: calm
+}
+TARGET_LUFS = -18.0  # integrated loudness of every clip (AES TD1008 speech target; docs/curriculum/research-voice.json)
+PEAK_CEILING = 10 ** (-1.5 / 20)  # sample peak ceiling, -1.5 dBFS, so loudness gain never clips
+
+
+def emotion_for(line: dict) -> tuple[float, float]:
+    """The (exaggeration, cfg_weight) for a line: the most excited of its kinds wins (praise beats hint)."""
+    levels = [EMOTION[k] for k in line.get("kinds", []) if k in EMOTION]  # the settings of every kind it has
+    return max(levels, key=lambda v: v[0]) if levels else (0.6, 0.5)  # most expressive, or warm by default
+
+
+def stretch_filter(method: str, tempo: float) -> str | None:
+    """The ffmpeg filter that slows speech to `tempo` with pitch kept, or None for no stretch."""
+    if tempo == 1.0 or method == "none":  # nothing to do at normal speed
+        return None
+    if method == "atempo":  # simple overlap-add, like a browser's playbackRate
+        return f"atempo={tempo}"
+    return f"rubberband=tempo={tempo}:pitchq=quality:transients=smooth:window=standard"  # high-quality stretch, pitch kept
+
+
+def normalise_loudness(audio: np.ndarray) -> np.ndarray:
+    """Scale a clip to TARGET_LUFS, then keep its peaks under PEAK_CEILING (a quieter clip beats a clipped one)."""
+    import pyloudnorm as pyln  # ITU-R BS.1770 loudness meter (installed with Chatterbox)
+
+    padded = audio if audio.size >= SAMPLE_RATE // 2 else np.pad(audio, (0, SAMPLE_RATE // 2 - audio.size))  # the meter needs >= 0.4 s
+    loudness = pyln.Meter(SAMPLE_RATE).integrated_loudness(padded)  # measured LUFS
+    if not np.isfinite(loudness):  # silence: nothing to scale
+        return audio
+    gained = audio * 10 ** ((TARGET_LUFS - loudness) / 20)  # linear gain to the target
+    peak = float(np.max(np.abs(gained))) or 1.0  # loudest sample after gain
+    return gained * min(1.0, PEAK_CEILING / peak)  # pull back only if it would pass the ceiling
+
+
+def chatterbox_key(text: str, speaker: str, ref: Path | None, ex: float, cfg: float, tempo: float, method: str) -> str:
+    """Cache key for a Chatterbox clip: changes whenever the text, voice, emotion, speed or loudness target changes."""
+    ref_hash = hashlib.sha256(ref.read_bytes()).hexdigest()[:12] if ref else "builtin"  # the reference clip's content
+    material = json.dumps(["chatterbox", speaker, ref_hash, ex, cfg, tempo, method, TARGET_LUFS, spoken_form(text)])  # every input
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]  # short and stable
+
+
+def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, tempo: float, method: str) -> dict[str, Path]:
+    """Return id -> WAV path, rendering with Chatterbox only the clips missing from the cache.
+
+    Inputs: the lines, the clip cache, the folder of per-speaker reference clips (None = Chatterbox's built-in voice),
+    the speech tempo to bake in (0.5 = half speed) and the stretch method. Writes one WAV per line, atomically.
+    """
+    paths: dict[str, Path] = {}  # id -> clip path
+    pending: list[dict] = []  # lines still to render
+    for line in lines:  # work out every clip's cache name
+        speaker = line.get("speaker", "narrator")  # who says it
+        ref = (ref_dir / f"{speaker}.wav") if ref_dir else None  # that speaker's reference voice
+        ex, cfg = emotion_for(line)  # how excited it is
+        path = cache / f"{line['id']}_{chatterbox_key(line['text'], speaker, ref, ex, cfg, tempo, method)}.wav"  # cache file
+        paths[line["id"]] = path
+        if not path.exists():  # not rendered yet
+            pending.append(line)
+    print(f"clips: {len(lines)} total, {len(lines) - len(pending)} cached, {len(pending)} to render")  # progress
+    if not pending:  # everything cached: nothing to load
+        return paths
+
+    import torch  # GPU backend
+    from chatterbox.tts import ChatterboxTTS  # Resemble AI, MIT licence
+
+    model = ChatterboxTTS.from_pretrained(device=pick_device())  # load once
+    flt = stretch_filter(method, tempo)  # the slow-speech filter, or None
+    started = time.time()  # for the rate estimate
+    for index, line in enumerate(pending, start=1):  # render each missing clip
+        speaker = line.get("speaker", "narrator")  # who says it
+        ref = (ref_dir / f"{speaker}.wav") if ref_dir else None  # their reference voice
+        ex, cfg = emotion_for(line)  # their emotion for this line
+        kwargs = {"audio_prompt_path": str(ref)} if ref else {}  # clone the reference, or use the built-in voice
+        with torch.inference_mode():  # no gradients: faster and lighter
+            wav = model.generate(spoken_form(line["text"]), exaggeration=ex, cfg_weight=cfg, **kwargs)  # synthesise
+        audio = wav.squeeze(0).cpu().numpy().astype(np.float32)  # to a mono float array
+        if model.sr != SAMPLE_RATE:  # match the sprite's rate
+            import librosa  # resampler
+            audio = librosa.resample(audio, orig_sr=model.sr, target_sr=SAMPLE_RATE)
+        audio = trim_edges(audio)  # cut silence at both ends
+        partial = paths[line["id"]].with_suffix(".partial.wav")  # write here first so a crash never leaves a bad clip
+        sf.write(partial, audio, SAMPLE_RATE, subtype="FLOAT")  # raw render
+        if flt:  # bake in the slow speed with pitch kept
+            slowed = partial.with_suffix(".slow.wav")  # temporary stretched copy
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(partial), "-af", flt,
+                            "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(slowed)], check=True)  # stretch
+            audio, _ = sf.read(slowed, dtype="float32")  # read it back
+            slowed.unlink()  # tidy up
+        sf.write(partial, normalise_loudness(audio), SAMPLE_RATE, subtype="PCM_16")  # -18 LUFS, peaks safe, 16-bit
+        os.replace(partial, paths[line["id"]])  # publish the finished clip
+        if index % 25 == 0 or index == len(pending):  # report every 25 clips
+            rate = (time.time() - started) / index  # seconds per clip so far
+            print(f"  rendered {index}/{len(pending)} ({rate:.1f}s per clip, about {rate * (len(pending) - index) / 3600:.1f} h left)", flush=True)
+    return paths
+
+
 def concat_entry(path: Path) -> str:
     escaped = str(path).replace("\\", "/").replace("'", "'\\''")
     return f"file '{escaped}'"
@@ -248,6 +354,10 @@ def main() -> int:
         help="clip cache, kept outside the repo (env NARRATION_CACHE)",
     )
     parser.add_argument("--voices", type=Path, default=root / "scripts/narration/voices.json")
+    parser.add_argument("--engine", choices=["kokoro", "chatterbox"], default="kokoro", help="which TTS renders the clips")  # Kokoro stays available
+    parser.add_argument("--ref-dir", type=Path, default=None, help="chatterbox: per-speaker reference WAVs (<speaker>.wav); omit for the built-in voice")
+    parser.add_argument("--tempo", type=float, default=1.0, help="chatterbox: speech tempo baked into the clips (0.5 = half speed)")
+    parser.add_argument("--stretch", choices=["rubberband", "atempo", "none"], default="rubberband", help="chatterbox: how the tempo is applied")
     args = parser.parse_args()
 
     lines = json.loads(args.lines.read_text(encoding="utf-8"))["lines"]
@@ -256,7 +366,14 @@ def main() -> int:
     if missing:
         raise SystemExit("voices.json has no voice for: " + ", ".join(missing))
     args.cache.mkdir(parents=True, exist_ok=True)
-    paths = synthesise(lines, args.cache, voices)
+    if args.engine == "chatterbox":  # natural voices with per-line emotion and the slow speed baked in
+        if args.ref_dir:  # every speaker needs its reference clip before hours of rendering start
+            absent = sorted({line.get("speaker", "narrator") for line in lines if not (args.ref_dir / f"{line.get('speaker', 'narrator')}.wav").exists()})
+            if absent:
+                raise SystemExit("no reference clip for: " + ", ".join(absent))
+        paths = synthesise_chatterbox(lines, args.cache, args.ref_dir, args.tempo, args.stretch)
+    else:  # the original Kokoro voices
+        paths = synthesise(lines, args.cache, voices)
     mouths = all_mouths(lines, paths)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "narration-mouth.json").write_text(json.dumps(mouths, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -182,7 +182,7 @@ async function speakWithDeviceVoice(text: string, speaker: string, generation: n
   utterance.voice = voice;
   utterance.lang = voice.lang;
   // Kid-friendly speech properties.
-  utterance.rate = NARRATION_RATE; // the same slow speed as the recorded voices (half speed)
+  utterance.rate = NARRATION_RATE; // the same slow speed as the recorded voices (NARRATION_RATE)
   utterance.pitch = 1.15; // Slightly higher pitch, friendly
   utterance.volume = masterVolume(); // the player's volume, not the device's full speech volume
   // No mouth cues for a device voice: the speaker talks on a steady rhythm until the line ends.

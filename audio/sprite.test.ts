@@ -178,7 +178,7 @@ describe("narration sprite", () => {
   it("reports a clip's real length: the manifest's recorded length stretched by the playback rate", async () => {
     stubNetwork();
     await loadNarrationSprite();
-    expect(spriteLineDurationMs("n0000000000000b")).toBe(2000 / NARRATION_RATE); // 2 s recorded, 4 s at half speed
+    expect(spriteLineDurationMs("n0000000000000b")).toBe(2000 / NARRATION_RATE); // 2 s recorded, stretched by the slow playback rate
     expect(howlState.instances[0].options.rate).toBe(NARRATION_RATE); // the rate goes in with the options (Howl.rate() would throw)
     expect(spriteLineDurationMs("nffffffffffffff")).toBeNull();
   });

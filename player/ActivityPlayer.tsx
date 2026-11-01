@@ -26,8 +26,8 @@ import "../game/jungle.css";
 const PRAISE_BREATH_MS = 400;
 /**
  * The celebration never holds longer than this, however long the praise clip: the old 8 s ceiling
- * stretched by the playback rate (16 s at half speed), so even the longest praise (4.9 s recorded,
- * about 10.2 s at 0.5x with the breath) is heard to the end.
+ * stretched by the playback rate (about 11.4 s at 0.7x), so even a long praise line is heard to
+ * the end; the excited human-reference praise clips run a few seconds when recorded.
  */
 const PRAISE_HOLD_CAP_MS = 8000 / NARRATION_RATE;
 /** How long Echo's speech bubble stays up after "Say it again" (with audio on; off, it stays). */

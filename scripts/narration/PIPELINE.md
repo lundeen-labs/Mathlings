@@ -5,6 +5,34 @@ Narration is behind `AUDIO_FEATURE_ENABLED` in `core/constants.ts` (off 2026-10-
 
 ## Voices and lip sync
 
+**Current engine (2026-11-01): Chatterbox with human reference voices.** Tyler reported the Kokoro voices
+"still sound kind of robotish". Measured with UTMOS (predicted naturalness, 1 to 5; scripts in
+`E:/tools/chatterbox-audition/`), on the same Beaker and Newton lines:
+
+| Voice | As recorded | Played at 0.5x |
+|---|---|---|
+| Kokoro, pitch-shifted (what shipped) | 2.60 | 1.92 |
+| Chatterbox cloned from the Kokoro clip | 3.39 | 2.63 |
+| Chatterbox built-in voice | 3.44 | 2.66 |
+| **Chatterbox cloned from a real human reader** | **4.40** | 3.52 |
+
+The slow-down rate matters as much as the voice. The human-reference clips measured 4.40 as recorded, 4.36 at
+0.8x, 4.26 at 0.7x, 4.04 at 0.6x and 3.51 at 0.5x. The app plays at `NARRATION_RATE = 0.7`
+(`core/constants.ts`), and the clips are recorded at natural speed, so the speed can change without a re-render.
+
+Each speaker is cloned from about 12 s of one LibriTTS-R reader (CC BY 4.0, Koizumi et al. 2023). The reader
+is the one whose median pitch is nearest the animal's profile, so no pitch shifting is needed: Newton
+reads at 95 Hz and Beaker at 220 Hz. Readers and utterance ids are listed in `voice-credits.json`. The credit
+line is shown in the Grown-up area. Emotion follows the line's kind (`EMOTION` in `render.py`):
+
+- Praise and story lines use exaggeration 1.3 (over the top, as Tyler asked).
+- Asks and re-reads use 0.6 (warm).
+- Hints and corrections use 0.5 (calm).
+
+Every clip is then normalised to -18 LUFS, with peaks kept under -1.5 dBFS.
+
+The Kokoro table below is the previous engine. It is still available with `npm run narration:build -- --engine kokoro`.
+
 | Animal | Kokoro voice | Speed | Pitch | Spec voice profile |
 |---|---|---|---|---|
 | Newton (elephant) | bm_george | 86% | -2 | deep, calm, methodical |
