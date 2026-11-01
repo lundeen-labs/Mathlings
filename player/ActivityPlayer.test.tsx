@@ -1,3 +1,4 @@
+import { NARRATION_RATE } from "../core/constants";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { ActivityPlayer } from "./ActivityPlayer";
@@ -313,15 +314,19 @@ describe("ActivityPlayer", () => {
       expect(onComplete).toHaveBeenCalledTimes(1);
     });
 
-    it("never holds the beat longer than eight seconds", () => {
-      vi.mocked(narrationDurationMs).mockReturnValue(60_000);
+    it("never holds the beat longer than eight seconds of speech, stretched by the speaking speed", () => {
+      vi.mocked(narrationDurationMs).mockReturnValue(60_000); // an impossibly long praise clip
       const onComplete = renderAudioPlayer();
       fireEvent.click(screen.getByText("right"));
 
       act(() => {
-        vi.advanceTimersByTime(8000);
+        vi.advanceTimersByTime(8000 / NARRATION_RATE - 1); // just before the cap (16 s at half speed)
       });
-      expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(onComplete).not.toHaveBeenCalled(); // slow praise is not cut off at the old 8 s
+      act(() => {
+        vi.advanceTimersByTime(1); // reach the cap
+      });
+      expect(onComplete).toHaveBeenCalledTimes(1); // and the game moves on
     });
 
     it("uses the guide's celebration length when the praise length is unknown (on-device voice)", () => {

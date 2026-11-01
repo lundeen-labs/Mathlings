@@ -84,5 +84,13 @@ export const CALIBRATION_DEFAULTS = {
  */
 export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks or "after X" badges anywhere
 
+/**
+ * How fast every voice speaks, as a playback rate (1 = as recorded). Tyler, 2026-11-01: "slow down 0.5".
+ * The recorded narration plays at this rate with its pitch kept (browsers preserve pitch when slowing
+ * audio), and the device-voice fallback speaks at the same rate. Timings that wait for a line to finish
+ * divide the recorded length by this rate.
+ */
+export const NARRATION_RATE = 0.5; // half speed: each line takes twice as long to say
+
 export const CPA_FALLBACK_MISSES = 2 as const; // misses before stepping one level toward concrete
 export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to present one step more abstract

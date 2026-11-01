@@ -15,6 +15,7 @@ import { z } from "zod";
 import type { Howl as HowlInstance } from "howler";
 import { type MouthCue, parseCues } from "./mouth";
 import { masterVolume, onMasterVolume } from "./volume";
+import { NARRATION_RATE } from "../core/constants";
 
 const SPRITE_BASENAME = "audio/narration";
 
@@ -116,15 +117,16 @@ async function loadSprite(): Promise<boolean> {
         format: [encoding.extension],
         html5: true,
         preload: true,
+        rate: NARRATION_RATE, // slow speech set here: Howl.rate() throws on a sprite with no __default clip (Howler 2.2.4)
         sprite: manifest,
         onload: () => resolve(instance),
         onloaderror: (_id, error) => reject(new Error(`narration sprite failed to decode: ${String(error)}`)),
       });
     });
 
-    loaded = { howl, manifest, objectUrl, mouths };
     howl.volume(masterVolume()); // start at the player's chosen volume
     onMasterVolume((v) => howl.volume(v)); // and follow the quieter/louder buttons, even mid-line
+    loaded = { howl, manifest, objectUrl, mouths }; // publish only once nothing above can throw
     status = "ready";
     return true;
   } catch {
@@ -160,10 +162,14 @@ export function spriteHasLine(id: string): boolean {
   return loaded !== null && Object.hasOwn(loaded.manifest, id);
 }
 
-/** How long a clip lasts in milliseconds, or null when it is not in the loaded sprite. */
+/**
+ * How long a clip takes to say, in real milliseconds, or null when it is not in the loaded sprite.
+ * The manifest stores the recorded length; played at NARRATION_RATE it lasts recorded / rate
+ * (half speed: twice as long), and that real length is what callers wait for.
+ */
 export function spriteLineDurationMs(id: string): number | null {
-  if (loaded === null || !Object.hasOwn(loaded.manifest, id)) return null;
-  return loaded.manifest[id][1];
+  if (loaded === null || !Object.hasOwn(loaded.manifest, id)) return null; // unknown line: no length
+  return loaded.manifest[id][1] / NARRATION_RATE; // recorded ms stretched by the playback rate
 }
 
 /** Play a clip from the sprite; false when it is not loaded or has no such line. */

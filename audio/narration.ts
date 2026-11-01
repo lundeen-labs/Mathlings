@@ -4,6 +4,7 @@ import { storyFor } from "../game/story";
 import { narrationLineId } from "./lineId";
 import { startMouth, stopMouth } from "./mouth";
 import { masterVolume } from "./volume";
+import { NARRATION_RATE } from "../core/constants";
 import {
   loadNarrationSprite,
   playSpriteLine,
@@ -181,7 +182,7 @@ async function speakWithDeviceVoice(text: string, speaker: string, generation: n
   utterance.voice = voice;
   utterance.lang = voice.lang;
   // Kid-friendly speech properties.
-  utterance.rate = 0.9; // Slightly slower, clear
+  utterance.rate = NARRATION_RATE; // the same slow speed as the recorded voices (half speed)
   utterance.pitch = 1.15; // Slightly higher pitch, friendly
   utterance.volume = masterVolume(); // the player's volume, not the device's full speech volume
   // No mouth cues for a device voice: the speaker talks on a steady rhythm until the line ends.

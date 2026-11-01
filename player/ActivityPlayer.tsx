@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CELEBRATE_MS_CALM } from "../core/constants";
+import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
@@ -24,8 +24,12 @@ import "../game/jungle.css";
 
 /** Silence left after a spoken praise line before the next activity swaps in. */
 const PRAISE_BREATH_MS = 400;
-/** The celebration never holds longer than this, however long the praise clip. */
-const PRAISE_HOLD_CAP_MS = 8000;
+/**
+ * The celebration never holds longer than this, however long the praise clip: the old 8 s ceiling
+ * stretched by the playback rate (16 s at half speed), so even the longest praise (4.9 s recorded,
+ * about 10.2 s at 0.5x with the breath) is heard to the end.
+ */
+const PRAISE_HOLD_CAP_MS = 8000 / NARRATION_RATE;
 /** How long Echo's speech bubble stays up after "Say it again" (with audio on; off, it stays). */
 export const ECHO_BUBBLE_MS = 5000;
 /**
@@ -144,9 +148,10 @@ function ReadAgain({
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open || !speaks) return;
-    const id = setTimeout(() => setOpen(false), ECHO_BUBBLE_MS);
+    const holdMs = narrationDurationMs(ask, READER) ?? ECHO_BUBBLE_MS; // the re-read's real length at the current speed, or the old 5 s for the device voice
+    const id = setTimeout(() => setOpen(false), Math.max(holdMs, ECHO_BUBBLE_MS)); // stay up while Echo talks, never shorter than before
     return () => clearTimeout(id);
-  }, [open, said, speaks]);
+  }, [open, said, speaks, ask]);
   return (
     <div className="relative flex shrink-0 flex-col items-end self-end sm:self-stretch" data-testid="reader" data-animal={READER}>
       <button
@@ -360,7 +365,8 @@ export function ActivityPlayer({
     if (audioEnabled) {
       speakPrompt(activity, levelRef.current, guide);
       setSpeaking(true);
-      const timer = setTimeout(() => setSpeaking(false), 3000);
+      const sayMs = narrationDurationMs(storyFor(activity, levelRef.current).ask, guide) ?? 3000; // the prompt's real length at the current speed, or 3 s for the device voice
+      const timer = setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the line
       return () => {
         clearTimeout(timer);
         stopSpeaking();
@@ -373,7 +379,8 @@ export function ActivityPlayer({
     if (!audioEnabled) return;
     speakPrompt(activity, levelRef.current, READER);
     setSpeaking(true);
-    setTimeout(() => setSpeaking(false), 3000);
+    const sayMs = narrationDurationMs(storyFor(activity, levelRef.current).ask, READER) ?? 3000; // Echo's re-read length at the current speed, or 3 s for the device voice
+    setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as Echo talks
   }, [activity, audioEnabled]);
 
   if (!Renderer) {
