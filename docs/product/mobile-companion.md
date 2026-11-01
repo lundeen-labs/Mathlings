@@ -1,7 +1,7 @@
 # Mobile companion: feature specification
 
 - **Zoho:** Mathlings (JE-25) · LG03 · decision record: `docs/architecture/adr-mobile-companion.md`
-- **Status:** draft for Product owner approval, 2026-10-31
+- **Status:** approved by the Product owner (Tyler Lundeen), 2026-10-31
 
 ## Who it is for
 

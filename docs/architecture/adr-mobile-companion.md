@@ -1,6 +1,6 @@
 # ADR: Mathlings mobile companion app
 
-- **Status:** accepted, 2026-10-31
+- **Status:** accepted, 2026-10-31; approved by the Product owner (Tyler Lundeen), 2026-10-31
 - **Zoho:** Mathlings (JE-25) · LG01 (this decision), M02 (device matrix), M01 (scaffold)
 - **Deciders:** Product owner (Tyler Lundeen), Engineering lead
 
