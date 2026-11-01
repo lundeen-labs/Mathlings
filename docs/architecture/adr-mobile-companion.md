@@ -49,6 +49,17 @@ parent-gated grown-up area; it is not a separate app.
 
 Build targets: Android compileSdk / targetSdk 36; iOS deployment target 15.0.
 
+## Not applicable to Mathlings
+
+Mathlings is single-user and local-first: one child's progress lives in IndexedDB on one device, and
+moves between devices only as a grown-up's exported file. So:
+
+- **Realtime updates (Zoho C28):** not applicable. No shared or multi-device live editing exists.
+- **File and media storage (Zoho C13):** not applicable. The app stores no user files or uploads; the
+  only file is the grown-up's own progress export, written to their device by the browser or share sheet.
+
+If cloud sync (pull request #2) ships after the COPPA review (LG04), both are revisited.
+
 ## Consequences
 
 - One accessible codebase serves web, PWA and both stores; the e2e suite gains phone viewports (LG13).
