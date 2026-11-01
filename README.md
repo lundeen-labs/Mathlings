@@ -60,7 +60,7 @@ npm run preview      # serve the production build locally
 npm run typecheck    # tsc --noEmit
 ```
 
-From another directory, prefix with `npm --prefix "E:/source/repos/Applications/Mathlings" <script>`.
+From another directory, prefix with `npm --prefix "E:/source/repos/Apps/Mathlings" <script>`.
 
 ## Testing
 

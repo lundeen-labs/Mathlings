@@ -462,7 +462,7 @@
   "why_for_mathlings": "Listed so they are not recommended again. Vitest 4.1.7 is current for the Storybook addon (needs 3.0 or later).",
   "verifier_correction": "Raise to adopt-or-trial with the exact setup: add @vitest/browser-playwright. It can share the Playwright install, so it fits in the same CI job.",
   "sources": [
-   "E:\\source\\repos\\Applications\\Mathlings\\package.json"
+   "E:\\source\\repos\\Apps\\Mathlings\\package.json"
   ],
   "origin": "researcher"
  },
@@ -900,8 +900,8 @@
   "why_for_mathlings": "The accessibility-first non-negotiable currently rests on jsdom/happy-dom unit tests. Real-browser drag, keyboard and screen-reader-tree checks on Stage.tsx, run on every push via the same GitHub Actions workflow, close the biggest verification gap. Playwright MCP is already connected, so authoring is cheap.",
   "verifier_correction": "",
   "sources": [
-   "E:/source/repos/Applications/Mathlings/CLAUDE.md",
-   "E:/source/repos/Applications/Mathlings/package.json",
+   "E:/source/repos/Apps/Mathlings/CLAUDE.md",
+   "E:/source/repos/Apps/Mathlings/package.json",
    "https://playwright.dev/docs/accessibility-testing"
   ],
   "origin": "verifier"
@@ -938,7 +938,7 @@
   "why_for_mathlings": "The voice-first, pre-reader requirement depends on narration that sounds the same on every tablet; Web Speech voices vary by OS and browser, and audio is currently off behind AUDIO_FEATURE_ENABLED in core/constants.ts. Static files also run in Godot, which cannot use Web Speech, and need no network or child data. Check each voice model's license before shipping.",
   "verifier_correction": "",
   "sources": [
-   "E:/source/repos/Applications/Mathlings/core/constants.ts"
+   "E:/source/repos/Apps/Mathlings/core/constants.ts"
   ],
   "origin": "verifier"
  },
@@ -1692,9 +1692,9 @@
   "why_for_mathlings": "Anonymous auth assigns a persistent uid and Firestore writes progress to a Google-hosted backend. That contradicts the stated non-negotiables (no accounts, no data collection, local-first IndexedDB, COPPA-clean). The strand's whole competitive positioning ('free, no accounts, no data') would no longer be true. Fix: remove firebase from package.json, src/firebase.ts and shell/App.tsx, or keep it out of the shipped build and use the existing JSON export/restore for backup. If cloud sync is wanted, it needs a COPPA review (verifiable parental consent, data minimisation) first.",
   "verifier_correction": "The uncommitted diff signs every child in anonymously (a persistent uid) and writes mastery, collection and settings to Firestore. That breaks the no-accounts and COPPA-clean promise. It is your work in progress, not committed; see the decision in the report.",
   "sources": [
-   "E:/source/repos/Applications/Mathlings/src/firebase.ts",
-   "E:/source/repos/Applications/Mathlings/package.json",
-   "E:/source/repos/Applications/Mathlings/shell/App.tsx"
+   "E:/source/repos/Apps/Mathlings/src/firebase.ts",
+   "E:/source/repos/Apps/Mathlings/package.json",
+   "E:/source/repos/Apps/Mathlings/shell/App.tsx"
   ],
   "origin": "verifier"
  },
@@ -1712,8 +1712,8 @@
   "why_for_mathlings": "Scopes the top recommendation as an S/M task and avoids duplicating cpa.ts.",
   "verifier_correction": "",
   "sources": [
-   "E:/source/repos/Applications/Mathlings/scenes/balanceScene.ts",
-   "E:/source/repos/Applications/Mathlings/scenes/baseTenScene.ts"
+   "E:/source/repos/Apps/Mathlings/scenes/balanceScene.ts",
+   "E:/source/repos/Apps/Mathlings/scenes/baseTenScene.ts"
   ],
   "origin": "verifier"
  },
@@ -1731,7 +1731,7 @@
   "why_for_mathlings": "Confirms these are genuine additions and not duplicates of existing work.",
   "verifier_correction": "",
   "sources": [
-   "E:/source/repos/Applications/Mathlings/interaction/backends/DomBackend.tsx"
+   "E:/source/repos/Apps/Mathlings/interaction/backends/DomBackend.tsx"
   ],
   "origin": "verifier"
  },

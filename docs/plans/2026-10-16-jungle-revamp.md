@@ -9,7 +9,7 @@ eight abstract "Mathling" creatures, emoji-like pieces, tween-only motion and a 
 describes a jungle world with 10 named animal companions, a timed animation-trigger system, colour
 palettes by age and animation preferences by age.
 
-**Source data** (copies of the Personal Vault files, found in `E:\source\repos\Applications\_ideas\`):
+**Source data** (copies of the Personal Vault files, found in `E:\source\repos\Apps\_ideas\`):
 
 - `BrainBuddies/BrainBuddies-spec.txt`: the 10 animals, personalities, animation themes, voice profiles,
   animation states with durations, the jungle environment layers and per-animal props.
