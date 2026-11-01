@@ -31,6 +31,18 @@ line is shown in the Grown-up area. Emotion follows the line's kind (`EMOTION` i
 
 Every clip is then normalised to -18 LUFS, with peaks kept under -1.5 dBFS.
 
+**Rendering in parallel under a GPU cap.** One Chatterbox worker leaves the GPU about 20% busy, because its
+token loop is single-threaded Python. So `npm run narration:build` runs `render_parallel.py`, which works like this:
+
+- It starts a worker, then measures GPU use every 20 seconds.
+- It adds a worker while GPU use is under 65% and there is VRAM to spare.
+- It retires the newest worker when GPU use stays above 80% (Tyler's cap). The worker reads a `STOP-<pid>` file
+  between clips, so no clip is cut off.
+- Workers claim clips with atomic `.claim` files, so they never render the same line twice. A dead worker's claim
+  expires after 10 minutes.
+- Workers run at below-normal CPU priority.
+- When every worker is done, one final `render.py` pass renders any leftovers, computes lip sync and packs the sprite.
+
 The Kokoro table below is the previous engine. It is still available with `npm run narration:build -- --engine kokoro`.
 
 | Animal | Kokoro voice | Speed | Pitch | Spec voice profile |

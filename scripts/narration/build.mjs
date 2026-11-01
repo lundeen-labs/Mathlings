@@ -37,5 +37,13 @@ const defaults = [ // the production voice setup; any argument given on the comm
   "--tempo", "1.0", // record at natural speed; the app slows playback with NARRATION_RATE
   "--stretch", "none", // so no offline time-stretch
 ];
+const extra = process.argv.slice(2); // options given after `npm run narration:build --`
+const kokoro = extra.join(" ").includes("--engine kokoro"); // the old engine renders in one process
 run(process.execPath, ["scripts/narration/export-lines.mjs"]); // write lines.json from the app's copy
-run(python, ["-I", "scripts/narration/render.py", ...defaults, ...process.argv.slice(2)]); // render, lip-sync and pack
+if (kokoro) {
+  run(python, ["-I", "scripts/narration/render.py", ...defaults, ...extra]); // render, lip-sync and pack in one process
+} else {
+  // Chatterbox: several GPU workers, added and retired to keep the GPU at or below 80% (Tyler, 2026-11-01),
+  // then one final pass for leftovers, lip sync and packing.
+  run(python, ["-I", "scripts/narration/render_parallel.py", "--cap", "80", "--", ...defaults, ...extra]);
+}

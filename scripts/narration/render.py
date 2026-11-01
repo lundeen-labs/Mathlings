@@ -262,10 +262,20 @@ def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, 
     import torch  # GPU backend
     from chatterbox.tts import ChatterboxTTS  # Resemble AI, MIT licence
 
+    torch.set_num_threads(int(os.environ.get("NARRATION_TORCH_THREADS", "2")))  # few CPU threads: several workers share the machine
     model = ChatterboxTTS.from_pretrained(device=pick_device())  # load once
     flt = stretch_filter(method, tempo)  # the slow-speech filter, or None
     started = time.time()  # for the rate estimate
-    for index, line in enumerate(pending, start=1):  # render each missing clip
+    stop_file = cache / f"STOP-{os.getpid()}"  # render_parallel.py creates this to retire this worker between clips
+    index = 0  # clips this worker has rendered
+    for line in pending:  # walk every missing clip; other workers may be walking the same list
+        if stop_file.exists():  # asked to stop: finish cleanly so the GPU load drops
+            stop_file.unlink(missing_ok=True)
+            print(f"stop requested after {index} clips", flush=True)
+            break
+        if paths[line["id"]].exists() or not claim_clip(paths[line["id"]]):  # done or taken by another worker
+            continue
+        index += 1  # this clip is ours
         speaker = line.get("speaker", "narrator")  # who says it
         ref = (ref_dir / f"{speaker}.wav") if ref_dir else None  # their reference voice
         ex, cfg = emotion_for(line)  # their emotion for this line
@@ -287,10 +297,38 @@ def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, 
             slowed.unlink()  # tidy up
         sf.write(partial, normalise_loudness(audio), SAMPLE_RATE, subtype="PCM_16")  # -18 LUFS, peaks safe, 16-bit
         os.replace(partial, paths[line["id"]])  # publish the finished clip
-        if index % 25 == 0 or index == len(pending):  # report every 25 clips
-            rate = (time.time() - started) / index  # seconds per clip so far
-            print(f"  rendered {index}/{len(pending)} ({rate:.1f}s per clip, about {rate * (len(pending) - index) / 3600:.1f} h left)", flush=True)
+        paths[line["id"]].with_suffix(".claim").unlink(missing_ok=True)  # release the claim
+        if index % 25 == 0:  # report every 25 clips this worker renders
+            rate = (time.time() - started) / index  # this worker's seconds per clip
+            done = sum(1 for p in paths.values() if p.exists())  # clips finished by every worker
+            print(f"  worker rendered {index} ({rate:.1f}s per clip); all workers: {done}/{len(paths)} clips", flush=True)
     return paths
+
+
+CLAIM_STALE_SECONDS = 600  # a claim older than this belongs to a worker that died; one clip takes well under a minute
+
+
+def claim_clip(path: Path) -> bool:
+    """Claim one clip for this process so parallel workers never render the same line.
+
+    Creates `<clip>.claim` atomically (O_EXCL: exactly one process can create it). A claim older than
+    CLAIM_STALE_SECONDS is taken over. Returns True when this process now owns the clip.
+    """
+    lock = path.with_suffix(".claim")  # the claim marker beside the clip
+    for _ in range(2):  # second pass only after removing a stale claim
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)  # fails if any worker already holds it
+            os.write(fd, str(os.getpid()).encode())  # record who holds it, for debugging
+            os.close(fd)
+            return True
+        except FileExistsError:  # someone holds it: take it over only if they have been silent too long
+            try:
+                if time.time() - lock.stat().st_mtime <= CLAIM_STALE_SECONDS:  # a live worker's claim
+                    return False
+                lock.unlink(missing_ok=True)  # a dead worker's claim: drop it and try once more
+            except FileNotFoundError:  # released between the two calls: try again
+                pass
+    return False
 
 
 def concat_entry(path: Path) -> str:
@@ -358,6 +396,7 @@ def main() -> int:
     parser.add_argument("--ref-dir", type=Path, default=None, help="chatterbox: per-speaker reference WAVs (<speaker>.wav); omit for the built-in voice")
     parser.add_argument("--tempo", type=float, default=1.0, help="chatterbox: speech tempo baked into the clips (0.5 = half speed)")
     parser.add_argument("--stretch", choices=["rubberband", "atempo", "none"], default="rubberband", help="chatterbox: how the tempo is applied")
+    parser.add_argument("--synth-only", action="store_true", help="render missing clips into the cache and stop (a render_parallel.py worker)")
     args = parser.parse_args()
 
     lines = json.loads(args.lines.read_text(encoding="utf-8"))["lines"]
@@ -374,6 +413,8 @@ def main() -> int:
         paths = synthesise_chatterbox(lines, args.cache, args.ref_dir, args.tempo, args.stretch)
     else:  # the original Kokoro voices
         paths = synthesise(lines, args.cache, voices)
+    if args.synth_only:  # a parallel worker: the supervisor runs lip sync and packing once every clip exists
+        return 0
     mouths = all_mouths(lines, paths)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "narration-mouth.json").write_text(json.dumps(mouths, separators=(",", ":")) + "\n", encoding="utf-8")
