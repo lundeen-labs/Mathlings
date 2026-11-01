@@ -18,11 +18,12 @@ import { ClockContext } from "../game/characters/clock";
 import { usePoseOnly } from "../game/characters/motionGate";
 import { HeartIcon, jungleButton, LockIcon, StarIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
+import { useMediaQuery, useShortScreen } from "../game/viewport";
 import { type BktState, isMastered } from "../mastery/bkt";
 import { isUnlocked, prerequisitesOf } from "../mastery/dag";
 import { type MasteryState, masteredSet } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
-import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, mapPlacement, PORTRAIT, pointAt, type Trail, walkFrame } from "./journey";
+import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, type Trail, walkFrame } from "./journey";
 import { MapBackdrop } from "./JourneyScene";
 
 export interface WorldMapViewProps {
@@ -95,23 +96,6 @@ export function startStation(mastery: MasteryState, bypassLocks = false): string
 }
 
 const PORTRAIT_QUERY = "(max-width: 700px) and (orientation: portrait)";
-/** A phone held sideways: 360-430 CSS px tall, too short for the two-row grown-up navigation. */
-const SHORT_SCREEN_QUERY = "(max-height: 500px)";
-
-function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() =>
-    typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(query).matches : false,
-  );
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(query);
-    setMatches(mql.matches);
-    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
-}
 
 function useLayout(): JourneyLayout {
   return useMediaQuery(PORTRAIT_QUERY) ? PORTRAIT : LANDSCAPE;
@@ -310,7 +294,7 @@ function Station({ region, index, layout, guideSize, mastered, open, waitingOn, 
         style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }}
       >
         <span
-          className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-jg-ink px-3 py-0.5 text-[0.95rem] font-black text-jg-ink ${focused && open ? "jg-pulse" : ""}`}
+          className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-jg-ink px-3 py-0.5 text-[0.95rem] font-black text-jg-ink short:gap-1 short:px-2 short:text-[0.8rem] ${focused && open ? "jg-pulse" : ""}`}
           style={{ background: open ? look.colour : PALETTE.lavender, boxShadow: "0 4px 0 rgba(43,35,64,0.3)" }}
         >
           {open ? complete ? <StarIcon size={16} /> : <HeartIcon filled={mastered > 0} size={16} /> : <LockIcon size={16} />}
@@ -330,7 +314,7 @@ function Station({ region, index, layout, guideSize, mastered, open, waitingOn, 
           // A locked place says, in words beside the padlock, what opens it.
           <span
             data-testid={`lock-badge-${region.id}`}
-            className="relative mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-jg-ink bg-white px-2 text-[0.8rem] font-black text-jg-ink"
+            className="relative mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-jg-ink bg-white px-2 text-[0.8rem] font-black text-jg-ink short:mt-0.5 short:text-[0.7rem]"
           >
             <LockIcon size={14} />
             {waitingOn ? `After ${waitingOn}` : "Locked"}
@@ -388,17 +372,23 @@ export default function WorldMapView({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const rect = useMemo(() => mapPlacement(layout, view.w, view.h), [layout, view.w, view.h]);
+  // A sideways phone: compact header, one-row buttons and smaller banners give the map more height.
+  const shortScreen = useShortScreen() && layout.name === "landscape";
+  const rect = useMemo(
+    () => mapPlacement(layout, view.w, view.h, shortScreen ? SHORT_FRAME : undefined),
+    [layout, view.w, view.h, shortScreen],
+  );
   const guideSize = Math.max(56, Math.round(rect.width * layout.guideShare));
   const target = lengthAtControl(trail, stopIndex);
-  // On a phone (upright, or sideways and short) the buttons stand in one row, each friend above its
-  // word, so the map keeps the screen's height and no button covers a place on the map.
-  const shortScreen = useMediaQuery(SHORT_SCREEN_QUERY);
+  // On an upright phone the buttons stand in one row, each friend above its word; on a sideways
+  // phone each friend sits beside its word, so the row stays one button tall and covers no place.
   const compact = layout.name === "portrait" || shortScreen;
-  const navIcon = compact ? 40 : 50;
-  const navButton = compact
-    ? `${jungleButton.secondary} min-w-0 flex-1 flex-col gap-0 px-1 py-1 text-sm leading-tight`
-    : `${jungleButton.secondary} pl-2`;
+  const navIcon = shortScreen ? 36 : compact ? 40 : 50;
+  const navButton = shortScreen
+    ? `${jungleButton.secondary} min-w-0 flex-1 gap-1 px-2 text-base leading-tight`
+    : compact
+      ? `${jungleButton.secondary} min-w-0 flex-1 flex-col gap-0 px-1 py-1 text-sm leading-tight`
+      : `${jungleButton.secondary} pl-2`;
 
   return (
     <div
@@ -409,9 +399,10 @@ export default function WorldMapView({
     >
       <MapBackdrop layout={layout} rect={rect} calm={calmMode} reducedMotion={reducedMotion} />
 
-      <header className="jg-plaque absolute top-3 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center whitespace-nowrap px-6 py-1.5 text-center">
-        <h1 className="m-0 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">Mathlings Jungle</h1>
-        <p className="m-0 text-base font-bold md:text-lg">Tap a place to play!</p>
+      {/* On a sideways phone the title and the instruction share one line, clear of the top stations' banners. */}
+      <header className="jg-plaque absolute top-3 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center whitespace-nowrap px-6 py-1.5 text-center short:top-1 short:flex-row short:items-baseline short:gap-2 short:px-4 short:py-0.5">
+        <h1 className="m-0 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl short:text-lg!">Mathlings Jungle</h1>
+        <p className="m-0 text-base font-bold md:text-lg short:text-sm!">Tap a place to play!</p>
       </header>
 
       <div
@@ -471,7 +462,7 @@ export default function WorldMapView({
       </div>
 
 
-      <nav aria-label="More" className={`absolute inset-x-3 bottom-3 z-20 flex justify-center ${compact ? "gap-2" : "flex-wrap gap-3"}`}>
+      <nav aria-label="More" className={`absolute inset-x-3 bottom-3 z-20 flex justify-center short:bottom-2 ${compact ? "gap-2" : "flex-wrap gap-3"}`}>
         {onOpenSandbox && (
           <button type="button" data-testid="open-sandbox" data-wiggle="" onClick={onOpenSandbox} className={navButton}>
             <span aria-hidden="true" className="-my-2 block">

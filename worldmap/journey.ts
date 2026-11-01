@@ -127,13 +127,32 @@ export const MAP_INSETS = {
 /** The height of a station's banner (name, progress, lock badge) above its guide's head. */
 export const BANNER_PX = 72;
 
+/** Room the map gives its chrome: header above, buttons below, the banner over the highest guide. */
+export interface MapFrame {
+  top: number;
+  bottom: number;
+  banner: number;
+}
+
+/**
+ * A sideways phone (about 375 px tall): the one-line header (about 46 px), the one-row button bar and
+ * the smaller station banners (name over lock badge, about 76 px) leave the map about 170 px of height
+ * instead of about 100.
+ */
+export const SHORT_FRAME: MapFrame = { top: 52, bottom: 72, banner: 80 };
+
 /**
  * The map fills the whole screen (Tyler, 2026-10-17: no blurred margins). The painting is scaled so
  * the box around every guide and its stage is as large as the screen allows between the insets, and
  * centred there. Around it the image file carries more painted jungle (`artPad`), and past that the
  * picture continues as its mirror image, so there is never an empty or blurred margin on any screen.
  */
-export function mapPlacement(layout: JourneyLayout, viewW: number, viewH: number): PaintRect {
+export function mapPlacement(
+  layout: JourneyLayout,
+  viewW: number,
+  viewH: number,
+  frame: MapFrame = { ...MAP_INSETS[layout.name], banner: BANNER_PX },
+): PaintRect {
   const guide = layout.guideShare * layout.width;
   const pts = Object.values(layout.stages);
   // Newton waits at the path stop nearest the chosen place; he stays clear of the buttons too.
@@ -142,15 +161,14 @@ export function mapPlacement(layout: JourneyLayout, viewW: number, viewH: number
   const x1 = Math.max(...pts.map((p) => p.x)) + guide * 0.6;
   const y0 = Math.min(...pts.map((p) => p.y)) - guide;
   const y1 = Math.max(...pts.map((p) => p.y + guide * 0.15), ...stops.map((p) => p.y + guide * 0.1));
-  const inset = MAP_INSETS[layout.name];
   // The banner over the highest guide is a fixed height on screen, whatever the map's scale.
-  const roomH = Math.max(1, viewH - inset.top - inset.bottom - BANNER_PX);
+  const roomH = Math.max(1, viewH - frame.top - frame.bottom - frame.banner);
   const scale = Math.max(0.05, Math.min(viewW / (x1 - x0), roomH / (y1 - y0)));
   const width = layout.width * scale;
   const height = layout.height * scale;
   return {
     left: viewW / 2 - ((x0 + x1) / 2) * scale,
-    top: inset.top + BANNER_PX + roomH / 2 - ((y0 + y1) / 2) * scale,
+    top: frame.top + frame.banner + roomH / 2 - ((y0 + y1) / 2) * scale,
     width,
     height,
   };

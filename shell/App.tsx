@@ -488,7 +488,8 @@ export default function App() {
           data-testid="activity-back"
           data-wiggle=""
           onClick={goHome}
-          className={`${jungleButton.secondary} mb-3`}
+          // On a sideways phone it rides in the corner above the prompt column, so the board gets the full height.
+          className={`${jungleButton.secondary} mb-3 short:absolute short:top-0 short:left-0 short:z-30 short:mb-0`}
         >
           <span aria-hidden="true">← </span>Map
         </button>

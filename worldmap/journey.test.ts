@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { REGIONS } from "../rewards/catalog";
-import { BANNER_PX, buildTrail, LANDSCAPE, lengthAtControl, MAP_INSETS, mapPlacement, PORTRAIT, pointAt, WALK, walkFrame } from "./journey";
+import { BANNER_PX, buildTrail, LANDSCAPE, lengthAtControl, MAP_INSETS, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, WALK, walkFrame } from "./journey";
 
 describe("the journey trail", () => {
   for (const layout of [LANDSCAPE, PORTRAIT]) {
@@ -92,6 +92,25 @@ describe("mapPlacement", () => {
       expect(y).toBeLessThanOrEqual(h - MAP_INSETS.landscape.bottom);
     }
   });
+
+  it.each([[667, 375], [844, 390], [915, 412]] as [number, number][])(
+    "a %ix%i sideways phone gets a larger map from the short frame, every guide clear of its chrome",
+    (w, h) => {
+      const tablet = mapPlacement(LANDSCAPE, w, h);
+      const r = mapPlacement(LANDSCAPE, w, h, SHORT_FRAME);
+      expect(r.width).toBeGreaterThan(tablet.width * 1.4);
+      const scale = r.width / LANDSCAPE.width;
+      const guide = LANDSCAPE.guideShare * r.width;
+      for (const stage of Object.values(LANDSCAPE.stages)) {
+        const x = r.left + stage.x * scale;
+        const y = r.top + stage.y * scale;
+        expect(x - guide / 2).toBeGreaterThanOrEqual(0);
+        expect(x + guide / 2).toBeLessThanOrEqual(w);
+        expect(y - guide - SHORT_FRAME.banner).toBeGreaterThanOrEqual(SHORT_FRAME.top - 0.5);
+        expect(y).toBeLessThanOrEqual(h - SHORT_FRAME.bottom);
+      }
+    },
+  );
 
   it("phones fit the tall map the same way", () => {
     const r = mapPlacement(PORTRAIT, 390, 844);

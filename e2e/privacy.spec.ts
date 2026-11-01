@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Request, test } from "@playwright/test";
 import { completeActivityByKeyboard, openWorldMap, passGate, startNumberMeadow } from "./helpers";
 
 // Let the service worker run here: its precache fetches are requests too.
@@ -15,7 +15,16 @@ test.describe("privacy: nothing leaves the device", () => {
 
     // Every request the browser makes for this context, page and service worker alike.
     const requested: string[] = [];
-    context.on("request", (request) => requested.push(request.url()));
+    // Network requests still in flight. blob: reads are left out: the narration's audio element streams
+    // its in-memory blob with range reads for as long as it buffers, which never leaves the browser
+    // and would keep "networkidle" from ever settling.
+    const inFlight = new Set<Request>();
+    context.on("request", (request) => {
+      requested.push(request.url());
+      if (!request.url().startsWith("blob:")) inFlight.add(request);
+    });
+    context.on("requestfinished", (request) => inFlight.delete(request));
+    context.on("requestfailed", (request) => inFlight.delete(request));
 
     // Count CSP violations from the first script onwards.
     await page.addInitScript(() => {
@@ -42,7 +51,13 @@ test.describe("privacy: nothing leaves the device", () => {
     await page.evaluate(async () => {
       await navigator.serviceWorker?.ready;
     });
-    await page.waitForLoadState("networkidle");
+    // Then wait until no network request has been in flight for half a second, so the last precache
+    // fetches are counted.
+    await expect(async () => {
+      expect(inFlight.size, "network requests in flight").toBe(0);
+      await page.waitForTimeout(500);
+      expect(inFlight.size, "network requests in flight").toBe(0);
+    }).toPass({ timeout: 20_000 });
 
     expect(requested.length, "the play-through made requests").toBeGreaterThan(0);
     // The service worker really ran, so the claim "its requests were counted too" is tested, not assumed.

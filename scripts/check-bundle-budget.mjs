@@ -3,17 +3,18 @@
 //
 // Budgets are measured sizes plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
 // accidental import of a heavy library fails here instead of reaching a child's tablet.
-// Re-baselined 2026-10-16 for the jungle game flow (package P4 of the jungle revamp): the character
-// engine (rig player, clips, director) now runs on the activity screen, plus the region boards, scenery,
-// piece art and the guides' copy. Each of the ten animals' drawings is its own lazy chunk (2 to 3 KB gzip
-// each, "unnamed chunk" below), loaded the first time that animal appears. The 2026-10-15 baseline (after
-// the research roadmap merged) and the first one are in the history.
+// Re-baselined 2026-10-31 for the mobile companion: since 2026-10-16 the entry grew 15.2% (144,444 to
+// 166,390 B) with the jungle story, journal, animal voices and lip sync (2026-10-17 to 10-30) plus the
+// phone layout (short-screen classes and game/viewport.ts, about 300 B). Capacitor itself is not in the
+// entry: the native start-up is a lazy chunk browsers never request. Each of the ten animals' drawings
+// is its own lazy chunk (2 to 3 KB gzip each, "unnamed chunk" below). Earlier baselines (2026-10-16 jungle
+// game flow, 2026-10-15 research roadmap, the first) are in the history.
 //   measured (gzip, level 9)            budget (+15%)
-//   index-*.js                144,444 B   166,110 B  (the app: React, Zod, idb, the game, the character engine)
+//   index-*.js                166,390 B   191,350 B  (the app: React, Zod, idb, the game, the character engine, the story)
 //   howler-*.js                 9,982 B    11,480 B  (narration sprite player, loaded on first speech)
 //   workbox-window.*.js         2,357 B     2,710 B  (service-worker registration)
-//   index-*.css                 7,550 B     8,680 B  (Tailwind output and the activity screen's keyframes)
-//   total JS                  179,348 B   206,250 B  (the entry, the eleven lazy character chunks, Howler, Workbox)
+//   index-*.css                 7,856 B     9,030 B  (Tailwind output and the activity screen's keyframes)
+//   total JS                  183,888 B   211,470 B  (the entry, the lazy character chunks, Howler, Workbox, native start-up)
 // Raising a budget is a deliberate edit to this file, reviewed like any other change.
 //
 // Run after `vite build`:  node scripts/check-bundle-budget.mjs   (npm run budget)
@@ -25,18 +26,18 @@ import { gzipSync } from "node:zlib";
 
 const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
 
-const TOTAL_JS_BUDGET = 206_250;
+const TOTAL_JS_BUDGET = 211_470;
 
 /** Per-chunk gzip budgets, matched by file-name pattern. First match wins. */
 const CHUNK_BUDGETS = [
-  { pattern: /^index-.*\.js$/, budget: 166_110, label: "app entry" },
+  { pattern: /^index-.*\.js$/, budget: 191_350, label: "app entry" },
   { pattern: /^howler-.*\.js$/, budget: 11_480, label: "narration player" },
   { pattern: /^workbox-window.*\.js$/, budget: 2_710, label: "service-worker registration" },
-  { pattern: /\.css$/, budget: 8_680, label: "stylesheet" },
+  { pattern: /\.css$/, budget: 9_030, label: "stylesheet" },
 ];
 
 /** A chunk with no named budget (a new lazy chunk) may not be larger than the app entry. */
-const UNNAMED_JS_BUDGET = 166_110;
+const UNNAMED_JS_BUDGET = 191_350;
 
 function formatBytes(bytes) {
   return `${bytes.toLocaleString("en-US")} B`;

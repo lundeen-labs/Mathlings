@@ -57,6 +57,7 @@ import { PALETTE } from "./palette";
 import { STATE_DURATION_MS } from "./characters";
 import "./jungle.css";
 import { artTransform, pieceShadow, pieceTransform, usePhysics, type LeverView, type StageLever } from "./usePhysics";
+import { matchesMedia, SHORT_SCREEN_QUERY } from "./viewport";
 
 /** Scene-px floor for layout bounds. */
 const MIN_HIT = 44;
@@ -64,6 +65,8 @@ const MIN_HIT = 44;
 const MIN_HIT_PX = 56;
 const PAD = 14;
 const MAX_SCALE = 2;
+/** Height a sideways phone spends outside the board: page padding (32), board padding (8), Done row (72), slack (16). */
+const SHORT_SCREEN_CHROME_PX = 128;
 /** When the celebration's second confetti burst goes off. */
 const ENCORE_MS = 1100;
 /** Gap between a highlighted slot's edge and its hint ring (scene px). */
@@ -275,7 +278,10 @@ export default function Stage({
       const byWidth = w / bounds.w;
       const vh = typeof window !== "undefined" ? window.innerHeight : 0;
       // Half the window for the board leaves room for the prompt and Done on a 1024 x 768 tablet.
-      const byHeight = vh > 0 ? (vh * 0.5) / bounds.h : Infinity;
+      // On a sideways phone the prompt sits beside the board, so the board takes the height left
+      // after the page padding, its own padding and the Done button.
+      const boardHeight = matchesMedia(SHORT_SCREEN_QUERY) ? vh - SHORT_SCREEN_CHROME_PX : vh * 0.5;
+      const byHeight = vh > 0 ? Math.max(0, boardHeight) / bounds.h : Infinity;
       setScale(Math.max(0.4, Math.min(MAX_SCALE, byWidth, byHeight)));
     };
     fit();

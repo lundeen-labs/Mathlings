@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone held sideways (360-430 CSS px tall). Keep in step with SHORT_SCREEN_QUERY in game/viewport.ts. */
+@custom-variant short (@media (max-height: 500px));
+
 /* ------------------------------------------------------------------ *
  * Accessibility design tokens (spec §11)
  * Dyslexia-friendly self-hosted font, off-white background, AA-contrast

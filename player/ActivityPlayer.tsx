@@ -18,6 +18,7 @@ import { usePoseOnly } from "../game/characters/motionGate";
 import { CALMER, guideFor, HINT_GUIDE, JUNGLE_REGIONS, MILESTONE, READER, regionOf } from "../game/guides";
 import { PALETTE } from "../game/palette";
 import { type PieceSkin, praiseFor, storyFor } from "../game/story";
+import { useShortScreen } from "../game/viewport";
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
 
@@ -251,6 +252,7 @@ export function ActivityPlayer({
   const [forcedConcrete, setForcedConcrete] = useState(false);
   const motion = !usePoseOnly(reducedMotion, calmMode);
   const narrow = useNarrow();
+  const short = useShortScreen();
 
   const region = regionOf(activity);
   const guide = guideFor(activity);
@@ -424,12 +426,14 @@ export function ActivityPlayer({
       data-region={region}
       data-guide={guide}
       data-guide-state={director.state}
-      className="flex flex-col gap-3"
+      // On a sideways phone (short:) the prompt and hints take the left column and the board the right
+      // one at full height; stacked, the board and Done would fall below the screen.
+      className="flex flex-col gap-3 short:grid short:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] short:items-start short:gap-x-3 short:gap-y-2"
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
       {/* The region's guide asks for the favour: the instruction, in big text, in a speech bubble. */}
-      <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:gap-3">
+      <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:gap-3 short:col-start-1 short:flex-col! short:items-stretch! short:gap-2! short:pt-16">
         <div className="min-w-0 flex-1 sm:max-w-3xl">
           <Companion
             animal={guide}
@@ -451,7 +455,7 @@ export function ActivityPlayer({
               {JUNGLE_REGIONS[region].name}
             </h1>
             <div className="flex items-center gap-3">
-              <span className="hidden sm:block">
+              <span className="hidden sm:block short:hidden!">
                 <PropIcon skin={concreteProp} size={44} />
               </span>
               <p
@@ -459,7 +463,7 @@ export function ActivityPlayer({
                 tabIndex={-1}
                 data-testid="story-ask"
                 data-speaking={speaking ? "true" : undefined}
-                className="m-0 text-xl font-black leading-snug sm:text-2xl"
+                className="m-0 text-xl font-black leading-snug sm:text-2xl short:text-lg!"
               >
                 {story.ask}
               </p>
@@ -484,7 +488,7 @@ export function ActivityPlayer({
           data-testid="hint-area"
           data-animal={HINT_GUIDE}
           // Opens by growing (not in one frame), so the board eases down instead of jumping under a finger.
-          className={`${motion ? "hint-grow " : ""}flex items-start gap-3`}
+          className={`${motion ? "hint-grow " : ""}flex items-start gap-3 short:col-start-1`}
         >
           <div aria-hidden="true" className="shrink-0" style={{ width: narrow ? 72 : 104, height: narrow ? 72 : 104 }}>
             <Character
@@ -536,10 +540,11 @@ export function ActivityPlayer({
         </div>
       )}
 
-      <div className="relative">
+      <div className="relative short:col-start-2 short:row-span-3 short:row-start-1">
         {/* The guide stands on its place's stage (the scene's platform, lily pad, ledge or seesaw sits
-            under the board), just left of the pieces, like a host in its own world. */}
-        {!narrow && (
+            under the board), just left of the pieces, like a host in its own world. A sideways phone
+            has no room beside the board, so the guide shows in the bubble's column only. */}
+        {!narrow && !short && (
           <div
             aria-hidden="true"
             data-testid="stage-guide"
@@ -568,7 +573,7 @@ export function ActivityPlayer({
           // their own dark outlines (a white glow behind them washed the stage out into a pale box).
           className={`relative ${nudging ? "board-nudge" : ""}`}
         >
-          <div className="relative p-4 sm:px-6 sm:py-3">
+          <div className="relative p-4 sm:px-6 sm:py-3 short:p-1!">
             <Renderer
               activity={activity}
               reducedMotion={reducedMotion}

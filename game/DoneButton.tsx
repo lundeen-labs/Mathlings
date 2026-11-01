@@ -13,7 +13,7 @@ export default function DoneButton({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex justify-center pt-4">
+    <div className="flex justify-center pt-4 short:pt-2">
       <button
         type="button"
         data-testid={testId}
