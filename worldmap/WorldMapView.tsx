@@ -95,20 +95,26 @@ export function startStation(mastery: MasteryState, bypassLocks = false): string
 }
 
 const PORTRAIT_QUERY = "(max-width: 700px) and (orientation: portrait)";
+/** A phone held sideways: 360-430 CSS px tall, too short for the two-row grown-up navigation. */
+const SHORT_SCREEN_QUERY = "(max-height: 500px)";
 
-function useLayout(): JourneyLayout {
-  const [portrait, setPortrait] = useState(() =>
-    typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(PORTRAIT_QUERY).matches : false,
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(query).matches : false,
   );
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(PORTRAIT_QUERY);
-    setPortrait(mql.matches);
-    const onChange = (e: MediaQueryListEvent) => setPortrait(e.matches);
+    const mql = window.matchMedia(query);
+    setMatches(mql.matches);
+    const onChange = (e: MediaQueryListEvent) => setMatches(e.matches);
     mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
-  }, []);
-  return portrait ? PORTRAIT : LANDSCAPE;
+  }, [query]);
+  return matches;
+}
+
+function useLayout(): JourneyLayout {
+  return useMediaQuery(PORTRAIT_QUERY) ? PORTRAIT : LANDSCAPE;
 }
 
 const pctX = (layout: JourneyLayout, x: number) => `${(x / layout.width) * 100}%`;
@@ -385,9 +391,10 @@ export default function WorldMapView({
   const rect = useMemo(() => mapPlacement(layout, view.w, view.h), [layout, view.w, view.h]);
   const guideSize = Math.max(56, Math.round(rect.width * layout.guideShare));
   const target = lengthAtControl(trail, stopIndex);
-  // On a phone the three buttons stand in one row, each friend above its word, so the map keeps the
-  // screen's height.
-  const compact = layout.name === "portrait";
+  // On a phone (upright, or sideways and short) the buttons stand in one row, each friend above its
+  // word, so the map keeps the screen's height and no button covers a place on the map.
+  const shortScreen = useMediaQuery(SHORT_SCREEN_QUERY);
+  const compact = layout.name === "portrait" || shortScreen;
   const navIcon = compact ? 40 : 50;
   const navButton = compact
     ? `${jungleButton.secondary} min-w-0 flex-1 flex-col gap-0 px-1 py-1 text-sm leading-tight`

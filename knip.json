@@ -12,7 +12,9 @@
     "!notebooks/**",
     "!docs/**",
     "!public/**",
-    "!dist/**"
+    "!dist/**",
+    "!android/**",
+    "!ios/**"
   ],
   "ignore": [
     "godot/**",
@@ -23,6 +25,7 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "tailwindcss"
+    "tailwindcss",
+    "@capacitor/ios"
   ]
 }

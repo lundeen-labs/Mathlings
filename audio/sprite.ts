@@ -55,15 +55,18 @@ function assetUrl(file: string): string {
  * The encodings shipped, best first. WebM/Opus is the small one; MP3 covers
  * browsers that cannot play Opus in WebM.
  */
-function pickEncoding(): { extension: "webm" | "mp3"; mime: string } {
+type Encoding = { extension: "webm" | "mp3"; mime: string };
+const WEBM: Encoding = { extension: "webm", mime: "audio/webm" };
+const MP3: Encoding = { extension: "mp3", mime: "audio/mpeg" };
+
+/** Encodings this device can play, best first. Every browser plays MP3, so it is always last. */
+function playableEncodings(): Encoding[] {
   try {
-    if (new Audio().canPlayType('audio/webm; codecs="opus"') !== "") {
-      return { extension: "webm", mime: "audio/webm" };
-    }
+    if (new Audio().canPlayType('audio/webm; codecs="opus"') !== "") return [WEBM, MP3];
   } catch {
-    // No media support probe available: fall through to MP3.
+    // No media support probe available: MP3 only.
   }
-  return { extension: "mp3", mime: "audio/mpeg" };
+  return [MP3];
 }
 
 async function fetchOk(url: string): Promise<Response> {
@@ -72,13 +75,29 @@ async function fetchOk(url: string): Promise<Response> {
   return response;
 }
 
+/**
+ * The web build ships both encodings; each native app ships only the one its WebView needs
+ * (scripts/mobile/prune-native-audio.mjs). So a missing file moves on to the next playable
+ * encoding instead of silencing the narration.
+ */
+async function fetchAudio(): Promise<{ encoding: Encoding; response: Response }> {
+  let lastError: unknown = new Error("no playable narration encoding");
+  for (const encoding of playableEncodings()) {
+    try {
+      return { encoding, response: await fetchOk(assetUrl(`${SPRITE_BASENAME}.${encoding.extension}`)) };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
 async function loadSprite(): Promise<boolean> {
   let objectUrl: string | null = null;
   try {
-    const encoding = pickEncoding();
-    const [manifestResponse, audioResponse, howlerModule, mouths] = await Promise.all([
+    const [manifestResponse, { encoding, response: audioResponse }, howlerModule, mouths] = await Promise.all([
       fetchOk(assetUrl(`${SPRITE_BASENAME}.json`)),
-      fetchOk(assetUrl(`${SPRITE_BASENAME}.${encoding.extension}`)),
+      fetchAudio(),
       import("howler"),
       // Lip sync is extra: without it the voices still play and mouths use the talking rhythm.
       fetchOk(assetUrl(`${SPRITE_BASENAME}-mouth.json`))

@@ -49,5 +49,18 @@ export default defineConfig({
         deviceScaleFactor: 1,
       },
     },
+    {
+      // The mobile companion's smallest device: an iPhone SE held sideways (667 x 375 CSS px), touch.
+      // Pixel baselines for this size do not exist yet, so the visual spec is left out here.
+      name: "phone-landscape",
+      testIgnore: /visual\.spec\.ts/,
+      use: {
+        browserName: "chromium",
+        viewport: { width: 667, height: 375 },
+        hasTouch: true,
+        isMobile: true,
+        deviceScaleFactor: 2,
+      },
+    },
   ],
 });

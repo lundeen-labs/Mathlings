@@ -19,9 +19,16 @@
     "narration:lines": "node scripts/narration/export-lines.mjs",
     "narration:build": "node scripts/narration/build.mjs",
     "godot:data": "tsx scripts/export-godot-data.ts",
-    "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget"
+    "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget",
+    "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",
+    "mobile:android": "cap open android",
+    "mobile:ios": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/ios": "8.6.0",
+    "@capacitor/status-bar": "8.0.4",
     "@pixi/react": "8.0.5",
     "howler": "2.2.4",
     "idb": "8.0.3",
@@ -33,6 +40,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",
     "@biomejs/biome": "2.2.4",
+    "@capacitor/cli": "8.6.0",
     "@lhci/cli": "0.15.1",
     "@playwright/test": "1.58.1",
     "@tailwindcss/vite": "4.3.0",

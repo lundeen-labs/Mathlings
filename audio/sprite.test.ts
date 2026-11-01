@@ -124,6 +124,20 @@ describe("narration sprite", () => {
     expect(howlState.instances[0].options.format).toEqual(["mp3"]);
   });
 
+  it("plays the MP3 when the WebM is not bundled (the iOS app ships MP3 only)", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith("-mouth.json")) return response("{}");
+      if (url.endsWith(".json")) return response(JSON.stringify(MANIFEST));
+      return url.endsWith(".webm") ? response("", false, 404) : response("audio-bytes");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await loadNarrationSprite()).toBe(true);
+    const urls = fetchMock.mock.calls.map(([url]) => url);
+    expect(urls.indexOf("/audio/narration.webm")).toBeLessThan(urls.indexOf("/audio/narration.mp3"));
+    expect(howlState.instances[0].options.format).toEqual(["mp3"]);
+  });
+
   it("shares one load between concurrent callers", async () => {
     const fetchMock = stubNetwork();
     await Promise.all([loadNarrationSprite(), loadNarrationSprite()]);

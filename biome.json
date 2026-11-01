@@ -8,6 +8,8 @@
       "!**/dist",
       "!**/node_modules",
       "!**/godot",
+      "!**/android",
+      "!**/ios",
       "!**/notebooks",
       "!**/docs",
       "!**/public",
