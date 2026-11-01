@@ -3,6 +3,7 @@ import { guideFor } from "../game/guides";
 import { storyFor } from "../game/story";
 import { narrationLineId } from "./lineId";
 import { startMouth, stopMouth } from "./mouth";
+import { masterVolume } from "./volume";
 import {
   loadNarrationSprite,
   playSpriteLine,
@@ -48,7 +49,7 @@ export function playSuccessChime(): void {
 
     // Soft envelope to avoid clicks
     gain.gain.setValueAtTime(0, now + index * 0.1);
-    gain.gain.linearRampToValueAtTime(0.12, now + index * 0.1 + 0.02);
+    gain.gain.linearRampToValueAtTime(0.12 * masterVolume(), now + index * 0.1 + 0.02); // peak scaled by the player's volume
     gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + duration);
 
     osc.connect(gain);
@@ -76,7 +77,7 @@ export function playRetryChime(): void {
     osc.frequency.value = freq;
 
     gain.gain.setValueAtTime(0, now + index * 0.15);
-    gain.gain.linearRampToValueAtTime(0.1, now + index * 0.15 + 0.03);
+    gain.gain.linearRampToValueAtTime(0.1 * masterVolume(), now + index * 0.15 + 0.03); // peak scaled by the player's volume
     gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + duration);
 
     osc.connect(gain);
@@ -182,6 +183,7 @@ async function speakWithDeviceVoice(text: string, speaker: string, generation: n
   // Kid-friendly speech properties.
   utterance.rate = 0.9; // Slightly slower, clear
   utterance.pitch = 1.15; // Slightly higher pitch, friendly
+  utterance.volume = masterVolume(); // the player's volume, not the device's full speech volume
   // No mouth cues for a device voice: the speaker talks on a steady rhythm until the line ends.
   let startedAt = 0;
   let done = false;

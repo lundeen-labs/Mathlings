@@ -11,6 +11,8 @@ import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
  * `playMotion` lets a grown-up play the animations on a device whose system asks
  * for less motion (Windows with animation effects off, for one); the device's
  * request stays the default, and the in-app Reduce motion switch still wins.
+ * `volume` (0 to 1) scales every sound the game makes: narration, the device-voice
+ * fallback and the chimes. `audio: false` is mute; the volume is kept for when sound returns.
  */
 export interface Settings {
   calmMode: boolean;
@@ -19,7 +21,11 @@ export interface Settings {
   bypassLocks: boolean;
   placementDone: boolean;
   playMotion: boolean;
+  volume: number; // 0 (silent) to 1 (full); the on-screen quieter/louder buttons step it
 }
+
+/** The starting volume: 60% of full, so a child at normal phone volume is not blasted. */
+export const DEFAULT_VOLUME = 0.6;
 
 export const DEFAULT_SETTINGS: Settings = {
   calmMode: false,
@@ -28,6 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bypassLocks: false,
   placementDone: false,
   playMotion: false,
+  volume: DEFAULT_VOLUME, // 60%: comfortable on a phone at normal media volume
 };
 
 /** The single settings key under the `settings` object store. */
@@ -43,6 +50,8 @@ export const settingsSchema = z.object({
   // `needsPlacement`) still treats any learner with mastery rows as placed.
   placementDone: z.boolean().catch(false),
   playMotion: z.boolean().catch(false),
+  // A record from before the volume control reads as the default volume.
+  volume: z.number().min(0).max(1).catch(DEFAULT_VOLUME),
 });
 
 /**
@@ -64,6 +73,8 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
     for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone", "playMotion"] as const) {
       if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
     }
+    // The volume is the one number: keep it only when it is a real 0..1 value.
+    if (typeof r.volume === "number" && r.volume >= 0 && r.volume <= 1) result.volume = r.volume;
     return result;
   }
   return { ...DEFAULT_SETTINGS };

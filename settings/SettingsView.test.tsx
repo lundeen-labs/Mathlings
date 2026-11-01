@@ -29,7 +29,6 @@ describe("SettingsView", () => {
     expect(screen.getByTestId("toggle-calm")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByTestId("toggle-reduced-motion")).toHaveAttribute("aria-checked", "false");
     expect(screen.getByTestId("toggle-audio")).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByTestId("toggle-bypass-locks")).toHaveAttribute("aria-checked", "false");
   });
 
   it("toggling Calm mode calls onChange with calmMode flipped", async () => {
@@ -57,19 +56,16 @@ describe("SettingsView", () => {
     expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, audio: false });
   });
 
-  it("toggling Bypass locks calls onChange with bypassLocks flipped", async () => {
-    const user = userEvent.setup();
-    const { onChange } = renderView({ bypassLocks: false });
-    await user.click(screen.getByTestId("toggle-bypass-locks"));
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, bypassLocks: true });
+  it("hides the unlock toggle while every area is always open", () => {
+    renderView({ bypassLocks: false }); // even a saved "locked" setting shows no toggle
+    expect(screen.queryByTestId("toggle-bypass-locks")).toBeNull(); // ALL_AREAS_OPEN makes it meaningless
   });
 
   it("flips only the targeted field, preserving the others", async () => {
     const user = userEvent.setup();
     const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false, bypassLocks: false });
     await user.click(screen.getByTestId("toggle-audio"));
-    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, bypassLocks: false, placementDone: false, playMotion: false });
+    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, bypassLocks: false, placementDone: false, playMotion: false, volume: 0.6 });
   });
 
   it("Back/Done calls onBack", async () => {
@@ -86,7 +82,7 @@ describe("SettingsView", () => {
     expect(screen.getByText("Calm mode")).toBeInTheDocument();
     expect(screen.getByText("Reduce motion")).toBeInTheDocument();
     expect(screen.getByText("Sound")).toBeInTheDocument();
-    expect(screen.getByText("Unlock all worlds")).toBeInTheDocument();
+    expect(screen.queryByText("Unlock all worlds")).toBeNull(); // every area is always open, so no toggle
   });
 
   it("hides the Sound toggle when sound is unavailable (audio feature off)", () => {

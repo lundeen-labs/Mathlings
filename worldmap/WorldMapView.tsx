@@ -6,17 +6,18 @@
  * points at, taps or tabs to, and greets them there. Newton's carved bark numbers mark the start of
  * the trail and Beaker's vine lab hangs over the grove.
  *
- * Each station is one button: the guide, the name, what is practised there, a progress bar that
- * fills with sparkles, the whole-number count mastered, and, when it is not open yet, a padlock with
- * the words saying what to finish first (never colour alone).
+ * Each station is one button: the guide, with a see-through card over its head saying the subject and
+ * topic taught there ("MATH Counting"); the place's name is spoken, not printed. Every place is open (ALL_AREAS_OPEN): no
+ * counters and no padlocks; Newton waits at the suggested next place instead.
  */
 
 import { type CSSProperties, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ALL_AREAS_OPEN } from "../core/constants";
 import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import { ClockContext } from "../game/characters/clock";
 import { usePoseOnly } from "../game/characters/motionGate";
-import { HeartIcon, jungleButton, LockIcon, StarIcon } from "../game/environment/ui";
+import { jungleButton, LockIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { useMediaQuery, useShortScreen } from "../game/viewport";
 import { type BktState, isMastered } from "../mastery/bkt";
@@ -76,12 +77,16 @@ function regionProgress(mastery: MasteryState, skills: SkillId[]): number {
   }, 0);
 }
 
-/** What each station looks like and what is practised there, in words a child can hear read out. */
-export const STATION_LOOK: Record<string, { colour: string; practise: string }> = {
-  number_meadow: { colour: PALETTE.golden, practise: "Count and compare" },
-  fact_forest: { colour: PALETTE.aqua, practise: "Make ten and add" },
-  place_valley: { colour: PALETTE.purple, practise: "Tens and ones" },
-  balance_bay: { colour: PALETTE.sky, practise: "Make both sides equal" },
+/**
+ * What each station looks like and what it teaches. `subject` and `topic` are shown above the guide's
+ * head so a grown-up (and a reading child) sees at a glance what the place is for; `practise` is the
+ * sentence a screen reader hears.
+ */
+export const STATION_LOOK: Record<string, { colour: string; subject: string; topic: string; practise: string }> = {
+  number_meadow: { colour: PALETTE.golden, subject: "Math", topic: "Counting", practise: "Count and compare" }, // Banana Grove
+  fact_forest: { colour: PALETTE.aqua, subject: "Math", topic: "Adding to 20", practise: "Make ten and add" }, // Lily Pond
+  place_valley: { colour: PALETTE.purple, subject: "Math", topic: "Tens & Ones", practise: "Tens and ones" }, // Tower Cliffs
+  balance_bay: { colour: PALETTE.sky, subject: "Math", topic: "Equal Sides", practise: "Make both sides equal" }, // Seesaw River
 };
 
 /**
@@ -224,7 +229,6 @@ interface StationProps {
   layout: JourneyLayout;
   /** The guide's height on screen, in CSS px (a share of the map's drawn width). */
   guideSize: number;
-  mastered: number;
   open: boolean;
   waitingOn: string | null;
   focused: boolean;
@@ -242,9 +246,7 @@ interface StationProps {
  * banner over its head naming the place and how far the child has come. The whole place is the
  * button. A locked place keeps its guide, faded, with a padlock on the banner.
  */
-function Station({ region, index, layout, guideSize, mastered, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
-  const total = region.skills.length;
-  const complete = mastered >= total && total > 0;
+function Station({ region, index, layout, guideSize, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow;
   const stage = layout.stages[region.id];
   const guide = ANIMALS[region.guide];
@@ -273,11 +275,8 @@ function Station({ region, index, layout, guideSize, mastered, open, waitingOn, 
       data-testid={`region-${region.id}`}
       data-focused={focused ? "true" : "false"}
       data-wiggle=""
-      aria-label={
-        open
-          ? `${region.name}, ${mastered} of ${total} mastered`
-          : `${region.name}, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`
-      }
+      // Read aloud as the place and what it teaches, e.g. "Banana Grove: Math, Counting".
+      aria-label={`${region.name}: ${look.subject}, ${look.topic}${open ? "" : `, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`}`}
       aria-describedby={`practise-${region.id}`}
       aria-disabled={open ? undefined : true}
       data-locked={open ? undefined : "true"}
@@ -293,33 +292,21 @@ function Station({ region, index, layout, guideSize, mastered, open, waitingOn, 
         className={`absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
         style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }}
       >
+        {/* What this place teaches, on a see-through card so the painting shows behind it. */}
         <span
-          className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-full border-[3px] border-jg-ink px-3 py-0.5 text-[0.95rem] font-black text-jg-ink short:gap-1 short:px-2 short:text-[0.8rem] ${focused && open ? "jg-pulse" : ""}`}
-          style={{ background: open ? look.colour : PALETTE.lavender, boxShadow: "0 4px 0 rgba(43,35,64,0.3)" }}
+          data-testid={`topic-${region.id}`}
+          aria-hidden="true" // the button's own label already says all of this aloud
+          className={`relative flex flex-col items-center whitespace-nowrap rounded-2xl border-2 border-jg-ink/60 bg-white/75 px-2.5 py-0.5 leading-tight text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.25)] backdrop-blur-sm short:px-2 short:py-0 ${focused && open ? "jg-pulse" : ""}`}
         >
-          {open ? complete ? <StarIcon size={16} /> : <HeartIcon filled={mastered > 0} size={16} /> : <LockIcon size={16} />}
-          {region.name}
-          <span
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-valuenow={mastered}
-            aria-label={`${mastered} of ${total} mastered`}
-            className="rounded-full border-2 border-jg-ink bg-white px-1.5 text-[0.8rem] leading-5"
-          >
-            {mastered} / {total}
+          {/* first line: a subject tag and the topic, the part a grown-up scans for */}
+          <span className="flex items-center gap-1.5 text-[0.95rem] font-black short:gap-1 short:text-[0.8rem]">
+            {/* the place's colour as a small dot only; the words carry the meaning */}
+            <span className="block h-2.5 w-2.5 rounded-full border border-jg-ink" style={{ background: look.colour }} />
+            {/* the subject as a small dark tag, e.g. MATH */}
+            <span className="rounded-full bg-jg-ink px-1.5 text-[0.62rem] uppercase tracking-wider text-white">{look.subject}</span>
+            {look.topic}
           </span>
         </span>
-        {!open && (
-          // A locked place says, in words beside the padlock, what opens it.
-          <span
-            data-testid={`lock-badge-${region.id}`}
-            className="relative mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border-2 border-jg-ink bg-white px-2 text-[0.8rem] font-black text-jg-ink short:mt-0.5 short:text-[0.7rem]"
-          >
-            <LockIcon size={14} />
-            {waitingOn ? `After ${waitingOn}` : "Locked"}
-          </span>
-        )}
       </span>
       <span id={`practise-${region.id}`} className="sr-only">
         {look.practise} with {guide.name}
@@ -342,7 +329,7 @@ export default function WorldMapView({
   onOpenJournal,
   onOpenSettings,
   onOpenSandbox,
-  bypassLocks = false,
+  bypassLocks = ALL_AREAS_OPEN, // every area open unless a caller asks otherwise
   reducedMotion = false,
   calmMode = false,
   returnTo = null,
@@ -399,10 +386,12 @@ export default function WorldMapView({
     >
       <MapBackdrop layout={layout} rect={rect} calm={calmMode} reducedMotion={reducedMotion} />
 
-      {/* On a sideways phone the title and the instruction share one line, clear of the top stations' banners. */}
-      <header className="jg-plaque absolute top-3 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center whitespace-nowrap px-6 py-1.5 text-center short:top-1 short:flex-row short:items-baseline short:gap-2 short:px-4 short:py-0.5">
-        <h1 className="m-0 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl short:text-lg!">Mathlings Jungle</h1>
-        <p className="m-0 text-base font-bold md:text-lg short:text-sm!">Tap a place to play!</p>
+      {/* A small see-through title in the top-left corner, so the painting, not the words, fills the screen. */}
+      <header className="absolute top-2 left-3 z-20 flex items-baseline gap-2 whitespace-nowrap rounded-2xl border-2 border-jg-ink/50 bg-white/70 px-3 py-1 text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.2)] backdrop-blur-sm short:top-1 short:left-2 short:px-2 short:py-0.5">
+        {/* the game's name */}
+        <h1 className="m-0 text-xl font-black tracking-tight md:text-2xl short:text-base!">Mathlings Jungle</h1>
+        {/* the one instruction, smaller */}
+        <p className="m-0 text-sm font-bold opacity-80 md:text-base short:text-xs!">Tap a place to play!</p>
       </header>
 
       <div
@@ -422,7 +411,6 @@ export default function WorldMapView({
               index={index}
               layout={layout}
               guideSize={guideSize}
-              mastered={regionProgress(mastery, region.skills)}
               open={open}
               waitingOn={waitingOn}
               focused={active === region.id}

@@ -14,6 +14,7 @@
 import { z } from "zod";
 import type { Howl as HowlInstance } from "howler";
 import { type MouthCue, parseCues } from "./mouth";
+import { masterVolume, onMasterVolume } from "./volume";
 
 const SPRITE_BASENAME = "audio/narration";
 
@@ -122,6 +123,8 @@ async function loadSprite(): Promise<boolean> {
     });
 
     loaded = { howl, manifest, objectUrl, mouths };
+    howl.volume(masterVolume()); // start at the player's chosen volume
+    onMasterVolume((v) => howl.volume(v)); // and follow the quieter/louder buttons, even mid-line
     status = "ready";
     return true;
   } catch {

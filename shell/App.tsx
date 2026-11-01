@@ -16,6 +16,8 @@ import { createSession, type Session } from "./session";
 import { openMathlingsDB, getCollection, getSetting, putSetting, type MathlingsDB } from "../persistence/db";
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
+import { SoundButton } from "../audio/VolumeControl";
+import { setMasterVolume } from "../audio/volume";
 import SettingsView from "../settings/SettingsView";
 import WorldMapView from "../worldmap/WorldMapView";
 import CollectionView from "../rewards/CollectionView";
@@ -38,7 +40,7 @@ import type { Mathling } from "../rewards/index";
 import { MATHLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
-import { AUDIO_FEATURE_ENABLED } from "../core/constants";
+import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
@@ -125,6 +127,8 @@ export default function App() {
 
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  // Every area is open (ALL_AREAS_OPEN); the saved grown-up toggle only matters if that is ever turned off.
+  const openAllAreas = ALL_AREAS_OPEN || settings.bypassLocks;
   const [mastery, setMastery] = useState<MasteryState>({});
   const [owned, setOwned] = useState<ReadonlySet<string>>(new Set());
   const [view, setView] = useState<View>("home");
@@ -200,26 +204,26 @@ export default function App() {
   const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
   // Skills whose Mathling is collected count as helped for good, even after a review slip.
   const earned = useMemo(() => new Set(MATHLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
-  const story = useMemo(() => storyState({ pKnown, earned, bypassLocks: settings.bypassLocks }), [pKnown, earned, settings.bypassLocks]);
+  const story = useMemo(() => storyState({ pKnown, earned, bypassLocks: openAllAreas }), [pKnown, earned, openAllAreas]);
   const beat = useMemo(
     () =>
       ready && view === "home" && !gateOpen
-        ? nextBeat({ pKnown, earned, dueReview, bypassLocks: settings.bypassLocks, today: localDay() }, storySeen)
+        ? nextBeat({ pKnown, earned, dueReview, bypassLocks: openAllAreas, today: localDay() }, storySeen)
         : null,
-    [ready, view, gateOpen, pKnown, earned, dueReview, settings.bypassLocks, storySeen],
+    [ready, view, gateOpen, pKnown, earned, dueReview, openAllAreas, storySeen],
   );
 
   const startRegion = useCallback(async (regionId: string) => {
     const db = dbRef.current;
     if (!db) return;
-    const s = await createSession(db, regionId, undefined, settings.bypassLocks);
+    const s = await createSession(db, regionId, undefined, openAllAreas);
     sessionRef.current = s;
     setRegionId(regionId);
     setActivity(s.current());
     setCelebration([]);
     setServed(0);
     setView("activity");
-  }, [settings.bypassLocks]);
+  }, [openAllAreas]);
 
   // The answer is recorded as the celebration opens (so leaving mid-beat keeps it), and the next
   // item is shown when the beat ends. Whether it masters a skill is read before it is recorded.
@@ -254,9 +258,9 @@ export default function App() {
       const db = dbRef.current;
       if (db) void putSetting(db, STORY_SEEN_KEY, [...next]);
       const target = go ? REGIONS.find((r) => r.id === done.ask?.placeId) : undefined;
-      if (target && regionUnlocked(target.skills, mastery, settings.bypassLocks)) void startRegion(target.id);
+      if (target && regionUnlocked(target.skills, mastery, openAllAreas)) void startRegion(target.id);
     },
-    [mastery, settings.bypassLocks, startRegion, storySeen],
+    [mastery, openAllAreas, startRegion, storySeen],
   );
 
   const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
@@ -298,6 +302,20 @@ export default function App() {
     const db = dbRef.current;
     if (db) void saveSettings(db, next);
   }, []);
+
+  // Every sound (narration, device-voice fallback, chimes) follows the saved volume; muted means 0.
+  useEffect(() => {
+    setMasterVolume(settings.audio ? settings.volume : 0); // push the current level to the audio modules
+  }, [settings.audio, settings.volume]);
+
+  // The speaker button: mute, quieter, louder. Only when the game has sound at all.
+  const soundButton = AUDIO_FEATURE_ENABLED ? (
+    <SoundButton
+      on={settings.audio}
+      volume={settings.volume}
+      onChange={({ on, volume }) => persistSettings({ ...settings, audio: on, volume })} // save and apply
+    />
+  ) : null;
 
   // The warm-up ran to its end: seed the passed gates' prerequisites (the only
   // mastery write it makes), mark placement done, go to the map. A failed seed is
@@ -483,6 +501,8 @@ export default function App() {
     }
     return (
       <Screen view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion}>
+        {/* The sound button: top-right, or beside the Map button on a sideways phone so it never covers the board. */}
+        <div className="absolute top-0 right-0 z-30 short:right-auto short:left-[9.5rem]">{soundButton}</div>
         <button
           type="button"
           data-testid="activity-back"
@@ -518,6 +538,8 @@ export default function App() {
   return (
     <main className="relative">
       <div inert={beat !== null}>
+      {/* The sound button in the map's top-right corner, clear of the title pill on the left. */}
+      <div className="absolute top-2 right-3 z-30 short:top-1">{soundButton}</div>
       <WorldMapView
         mastery={mastery}
         onStartRegion={startRegion}
@@ -525,7 +547,7 @@ export default function App() {
         onOpenJournal={() => setView("journal")}
         onOpenSandbox={() => setView("sandbox")}
         onOpenSettings={() => setGateOpen(true)}
-        bypassLocks={settings.bypassLocks}
+        bypassLocks={openAllAreas}
         reducedMotion={reducedMotion}
         calmMode={calm}
         returnTo={regionId}

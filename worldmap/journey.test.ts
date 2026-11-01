@@ -98,7 +98,7 @@ describe("mapPlacement", () => {
     (w, h) => {
       const tablet = mapPlacement(LANDSCAPE, w, h);
       const r = mapPlacement(LANDSCAPE, w, h, SHORT_FRAME);
-      expect(r.width).toBeGreaterThan(tablet.width * 1.4);
+      expect(r.width).toBeGreaterThan(tablet.width * 1.1); // the short frame gives the phone a bigger map
       const scale = r.width / LANDSCAPE.width;
       const guide = LANDSCAPE.guideShare * r.width;
       for (const stage of Object.values(LANDSCAPE.stages)) {

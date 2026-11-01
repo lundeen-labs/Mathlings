@@ -118,14 +118,17 @@ export const PORTRAIT: JourneyLayout = {
 };
 
 
-/** Screen room kept clear for the banner over the highest guide and for the buttons at the bottom. */
+/**
+ * Screen room kept clear for the title (top) and the buttons (bottom). The landscape title is a small
+ * corner pill since 2026-10-31, so the top keeps 56 px instead of the 116 px the old centred plaque took.
+ */
 export const MAP_INSETS = {
-  landscape: { top: 116, bottom: 84 },
-  portrait: { top: 108, bottom: 140 },
+  landscape: { top: 56, bottom: 84 }, // corner title pill above, one row of buttons below
+  portrait: { top: 108, bottom: 140 }, // upright phone: title above, two-line buttons below
 } as const;
 
-/** The height of a station's banner (name, progress, lock badge) above its guide's head. */
-export const BANNER_PX = 72;
+/** The height of a station's card (subject and topic, then the place name) above its guide's head. */
+export const BANNER_PX = 56;
 
 /** Room the map gives its chrome: header above, buttons below, the banner over the highest guide. */
 export interface MapFrame {
@@ -135,11 +138,11 @@ export interface MapFrame {
 }
 
 /**
- * A sideways phone (about 375 px tall): the one-line header (about 46 px), the one-row button bar and
- * the smaller station banners (name over lock badge, about 76 px) leave the map about 170 px of height
- * instead of about 100.
+ * A sideways phone (about 375 px tall): the corner title (about 28 px), the one-row button bar and the
+ * two-line topic cards (about 44 px) leave the map about 215 px of height instead of 179 with the
+ * tablet frame.
  */
-export const SHORT_FRAME: MapFrame = { top: 52, bottom: 72, banner: 80 };
+export const SHORT_FRAME: MapFrame = { top: 36, bottom: 72, banner: 52 }; // title, buttons, topic card
 
 /**
  * The map fills the whole screen (Tyler, 2026-10-17: no blurred margins). The painting is scaled so

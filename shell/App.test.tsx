@@ -88,7 +88,8 @@ describe("App shell", () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
     await skipWarmup(user);
-    expect(screen.getByTestId("region-number_meadow").textContent).toMatch(/0 \/ 3/);
+    // The map is up and says what Banana Grove teaches (no counter is shown; the snapshot below proves zero progress).
+    expect(screen.getByTestId("topic-number_meadow")).toHaveTextContent("Counting");
     unmount();
 
     const snap = await snapshot();
@@ -131,8 +132,9 @@ describe("App shell", () => {
     expect(snap.collection).toEqual([]);
     expect(snap.settings?.map((s) => s.key)).toEqual(["appSettings"]);
     expect((snap.settings?.[0].value as { placementDone: boolean }).placementDone).toBe(true);
-    // Seeded, not mastered: the meadow still reads 0 of 3.
-    expect(screen.getByTestId("region-number_meadow").textContent).toMatch(/0 \/ 3/);
+    // Seeded, not mastered (pKnown 0.6 is below the 95% mastery line, and no Mathling was earned above);
+    // the map shows the place's topic, not a counter.
+    expect(screen.getByTestId("topic-number_meadow")).toHaveTextContent("Counting");
   });
 
   it("a seeding failure never traps the child: Go to the map still reaches the map", async () => {

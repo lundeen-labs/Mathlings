@@ -23,6 +23,7 @@ vi.mock("howler", () => {
     unload = vi.fn();
     once = vi.fn();
     seek = vi.fn(() => 0);
+    volume = vi.fn(); // the sprite sets the master volume on load and on every change
     constructor(options: HowlOptions) {
       this.options = options;
       howlState.instances.push(this);

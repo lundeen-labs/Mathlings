@@ -77,5 +77,12 @@ export const CALIBRATION_DEFAULTS = {
  * concrete on repeated misses (a struggling child should always be able to reach
  * for blocks). Fallback wins over progression when both apply.
  */
+/**
+ * Every map area is open, always (Tyler, 2026-10-31: "All areas should be unlocked 24/7"). The skill
+ * graph still orders what a session serves first and the map still suggests where to go next; it no
+ * longer stops a child from walking anywhere. Overrides the saved `bypassLocks` setting.
+ */
+export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks or "after X" badges anywhere
+
 export const CPA_FALLBACK_MISSES = 2 as const; // misses before stepping one level toward concrete
 export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to present one step more abstract

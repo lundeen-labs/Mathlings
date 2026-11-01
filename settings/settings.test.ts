@@ -23,7 +23,7 @@ describe("settings persistence", () => {
 
   it("round-trips a full settings object", async () => {
     const db = await openMathlingsDB();
-    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true, placementDone: true, playMotion: true };
+    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true, placementDone: true, playMotion: true, volume: 0.4 };
     await saveSettings(db, s);
     expect(await loadSettings(db)).toEqual(s);
     db.close();
