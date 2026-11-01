@@ -16,10 +16,27 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing: the upload key lives outside the repo (Tools/dotfiles/secrets/mathlings-upload.jks).
+    // Its path and password come from environment variables, so no secret is ever committed.
+    def releaseKeystore = System.getenv("MATHLINGS_ANDROID_KEYSTORE_PATH")          // where the .jks file is on this machine
+    def releasePassword = System.getenv("MATHLINGS_ANDROID_KEYSTORE_PASSWORD")      // the keystore (and key) password
+    signingConfigs {
+        release {
+            if (releaseKeystore && releasePassword) {                               // only configure when both are provided
+                storeFile file(releaseKeystore)                                       // the upload keystore file
+                storePassword releasePassword                                         // unlocks the keystore
+                keyAlias "mathlings"                                                  // the single key inside it
+                keyPassword releasePassword                                           // the key shares the keystore password
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled false                                                       // no code shrinking: the app is a WebView shell
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (releaseKeystore && releasePassword) {                                 // sign only when the key is available
+                signingConfig signingConfigs.release                                  // use the upload key above
+            }
         }
     }
 }

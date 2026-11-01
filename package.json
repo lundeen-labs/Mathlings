@@ -22,7 +22,8 @@
     "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget",
     "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",
     "mobile:android": "cap open android",
-    "mobile:ios": "cap open ios"
+    "mobile:ios": "cap open ios",
+    "deploy:family": "node scripts/mobile/deploy-family.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
