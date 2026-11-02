@@ -15,6 +15,12 @@ import {
   putAttempt,
   getAllAttempts,
   getAttemptsBySkill,
+  getProfile,
+  putProfile,
+  deleteProfile,
+  getNameAudio,
+  putNameAudio,
+  deleteNameAudio,
   type MathlingsDB,
 } from "./db";
 
@@ -102,7 +108,7 @@ describe("persistence/db", () => {
     // Re-open at a higher version via the same upgrade ladder. The
     // createObjectStore calls must be guarded so they do not re-run and throw
     // a ConstraintError ("object store already exists").
-    const db2: IDBPDatabase<MathlingsDB> = await openDB<MathlingsDB>("mathlings", 2, {
+    const db2: IDBPDatabase<MathlingsDB> = await openDB<MathlingsDB>("mathlings", 4, { // one past the current version: no block may re-run
       upgrade: upgradeMathlingsDB,
     });
 
@@ -111,5 +117,41 @@ describe("persistence/db", () => {
     expect(facts).toHaveLength(1);
     expect(facts[0].factId).toBe("fact:1+1");
     db2.close();
+  });
+
+  it("upgrades a v2 database to v3: keeps mastery, attempts and settings, copies Mathlings into rewards once", async () => {
+    const v2 = await openDB<MathlingsDB>("mathlings", 2, { upgrade: upgradeMathlingsDB }); // an install from before v3
+    await putMastery(v2, "number_sense.count", { pKnown: 0.7 }); // learning state
+    await putAttempt(v2, { activityId: "a", skills: ["number_sense.count"], correct: true, predicted: 0.5, ts: 5 }); // one answer
+    await putSetting(v2, "calmMode", true); // a setting
+    await putCollected(v2, "tally", 1234); // a Mathling the child earned
+    v2.close(); // done writing at v2
+    const v3 = await openMathlingsDB(); // the upgrade runs here
+    expect(await getMastery(v3, "number_sense.count")).toMatchObject({ pKnown: 0.7 }); // mastery kept
+    expect(await getAllAttempts(v3)).toHaveLength(1); // attempts kept
+    expect(await getSetting(v3, "calmMode")).toBe(true); // settings kept
+    expect(await v3.getAll("rewardsOwned")).toEqual([{ id: "tally", kind: "character", earnedAt: 1234 }]); // the Mathling is now an owned character
+    v3.close(); // reopen one version higher to prove nothing re-runs
+    const again = await openDB<MathlingsDB>("mathlings", 4, { upgrade: upgradeMathlingsDB }); // ladder runs with oldVersion 3
+    expect(await again.getAll("rewardsOwned")).toHaveLength(1); // no duplicate
+    again.close(); // tidy up
+  });
+
+  it("stores the child's name and recording only in their own stores, and deletes both together", async () => {
+    const db = await openMathlingsDB(); // a fresh v3 database
+    await putProfile(db, { name: "Mia", updatedAt: 1 }); // a grown-up sets the name
+    await putNameAudio(db, { bytes: new Uint8Array([1, 2, 3]).buffer, mime: "audio/webm", durationMs: 900, recordedAt: 2 }); // and records it
+    expect(await getProfile(db)).toEqual({ name: "Mia", updatedAt: 1 }); // the name reads back
+    expect((await getNameAudio(db))?.durationMs).toBe(900); // the recording reads back
+    const settingsValues = JSON.stringify(await db.getAll("settings")); // everything in settings
+    expect(settingsValues).not.toContain("Mia"); // the name never lands in settings
+    await deleteNameAudio(db); // re-record path: only the clip goes
+    expect(await getNameAudio(db)).toBeUndefined(); // clip gone
+    expect(await getProfile(db)).toBeDefined(); // name kept
+    await putNameAudio(db, { bytes: new Uint8Array([4]).buffer, mime: "audio/webm", durationMs: 500, recordedAt: 3 }); // a new clip
+    await deleteProfile(db); // the grown-up's delete button
+    expect(await getProfile(db)).toBeUndefined(); // name gone
+    expect(await getNameAudio(db)).toBeUndefined(); // clip gone with it
+    db.close(); // tidy up
   });
 });

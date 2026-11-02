@@ -16,12 +16,44 @@ export interface MathlingsDB extends DBSchema {
   /** Append-only response log (auto-increment key). The trace the engine learns
    *  from — see core/types.ts `Attempt`. */
   attempts: { key: number; value: Attempt; indexes: { byTs: number; bySkill: SkillId } };
+  /** The child's profile (v3): child data, on this device only, never in `settings` and never synced. */
+  profile: { key: string; value: ProfileRow };
+  /** The grown-up's recording of the child's name (v3), as raw bytes plus their media type. */
+  nameAudio: { key: string; value: NameAudioRow };
+  /** Every reward the child owns (v3): stickers, characters, backgrounds, themes. */
+  rewardsOwned: { key: string; value: OwnedReward };
+  /** The child's picks (v3): which background, theme and companion are in use. */
+  choices: { key: string; value: unknown };
 }
 
-type StoreName = "mastery" | "facts" | "settings" | "collection" | "attempts";
+/** The one profile row: the child's name and when a grown-up last set it. */
+export interface ProfileRow {
+  name: string; // the cleaned name (profile/profile.ts checkName)
+  updatedAt: number; // epoch ms of the last change
+}
+
+/** The one recording row: the clip's bytes, its media type and length. */
+export interface NameAudioRow {
+  bytes: ArrayBuffer; // the encoded clip (ArrayBuffer clones in every IndexedDB, unlike Blob in some engines)
+  mime: string; // its media type, e.g. "audio/webm"
+  durationMs: number; // how long it plays
+  recordedAt: number; // epoch ms it was recorded
+}
+
+/** A reward the child owns, earned deterministically (never random). */
+export interface OwnedReward {
+  id: string; // the reward's catalogue id
+  kind: "sticker" | "character" | "background" | "theme"; // what sort of reward it is
+  earnedAt: number; // epoch ms it was earned
+}
+
+type StoreName = "mastery" | "facts" | "settings" | "collection" | "attempts" | "profile" | "nameAudio" | "rewardsOwned" | "choices";
 
 const DB_NAME = "mathlings";
-const DB_VERSION = 2;
+const DB_VERSION = 3; // v3 adds profile, nameAudio, rewardsOwned and choices
+
+/** The single key the profile and name-recording stores use (one child per device). */
+export const PROFILE_KEY = "child";
 
 /**
  * Migration ladder. Each schema version gets its own `if (oldVersion < N)`
@@ -32,17 +64,19 @@ const DB_VERSION = 2;
 export function upgradeMathlingsDB(
   db: IDBPDatabase<MathlingsDB>,
   oldVersion: number,
-  _newVersion: number | null,
-  _tx: IDBPTransaction<MathlingsDB, ArrayLike<StoreName>, "versionchange">,
+  newVersion: number | null,
+  tx: IDBPTransaction<MathlingsDB, ArrayLike<StoreName>, "versionchange">,
 ): void {
-  if (oldVersion < 1) {
+  const target = newVersion ?? DB_VERSION; // the version being opened (null only when deleting)
+  const step = (n: number) => oldVersion < n && target >= n; // run version n's block only when this open crosses it
+  if (step(1)) {
     db.createObjectStore("mastery", { keyPath: "skill" });
     const facts = db.createObjectStore("facts", { keyPath: "factId" });
     facts.createIndex("byDue", "dueAt");
     db.createObjectStore("settings");
     db.createObjectStore("collection", { keyPath: "id" });
   }
-  if (oldVersion < 2) {
+  if (step(2)) {
     // Response log for the continuous-learning engine. Auto-increment key so
     // every answer is an immutable append; byTs orders the trace, bySkill
     // (multiEntry over the skills array) powers per-skill recalibration.
@@ -51,6 +85,25 @@ export function upgradeMathlingsDB(
     const attempts = db.createObjectStore("attempts", { autoIncrement: true });
     attempts.createIndex("byTs", "ts");
     attempts.createIndex("bySkill", "skills", { multiEntry: true });
+  }
+  if (step(3)) {
+    db.createObjectStore("profile"); // out-of-line key: one row under PROFILE_KEY
+    db.createObjectStore("nameAudio"); // out-of-line key: one recording under PROFILE_KEY
+    db.createObjectStore("rewardsOwned", { keyPath: "id" }); // one row per owned reward, keyed by its id
+    db.createObjectStore("choices"); // out-of-line keys: "background", "theme", "companion"
+    if (oldVersion >= 1) void copyCollectionToRewards(tx); // an existing install keeps its Mathlings as owned characters
+  }
+}
+
+/**
+ * Copy every collected Mathling into `rewardsOwned` as a character, during the v3 upgrade.
+ * Input: the upgrade transaction. Writes one row per Mathling; a row that already exists is kept,
+ * so running it again adds no duplicates.
+ */
+async function copyCollectionToRewards(tx: IDBPTransaction<MathlingsDB, ArrayLike<StoreName>, "versionchange">): Promise<void> {
+  const owned = tx.objectStore("rewardsOwned"); // the new store
+  for (const row of await tx.objectStore("collection").getAll()) { // every Mathling the child has
+    if ((await owned.get(row.id)) === undefined) await owned.put({ id: row.id, kind: "character", earnedAt: row.unlockedAt }); // add it once
   }
 }
 
@@ -162,5 +215,62 @@ export function getAttemptsBySkill(db: IDBPDatabase<MathlingsDB>, skill: SkillId
   } catch (err) {
     console.warn("Failed to getAttemptsBySkill from IndexedDB:", err);
     return Promise.resolve([]);
+  }
+}
+
+/** Read the child's profile. Returns undefined when no name has been set (or storage fails). */
+export async function getProfile(db: IDBPDatabase<MathlingsDB>): Promise<ProfileRow | undefined> {
+  try {
+    return await db.get("profile", PROFILE_KEY); // the one profile row
+  } catch (err) {
+    console.warn("Failed to getProfile from IndexedDB:", err); // never logs the name itself
+    return undefined; // treat as "no name"
+  }
+}
+
+/** Save the child's name (already checked by checkName). Writes the profile row. */
+export async function putProfile(db: IDBPDatabase<MathlingsDB>, row: ProfileRow): Promise<void> {
+  try {
+    await db.put("profile", row, PROFILE_KEY); // replace the one row
+  } catch (err) {
+    console.warn("Failed to putProfile in IndexedDB:", err); // the name stays out of the log
+  }
+}
+
+/** Delete the child's name and its recording together (the grown-up's "delete" button). */
+export async function deleteProfile(db: IDBPDatabase<MathlingsDB>): Promise<void> {
+  try {
+    const tx = db.transaction(["profile", "nameAudio"], "readwrite"); // both go, or neither
+    await Promise.all([tx.objectStore("profile").delete(PROFILE_KEY), tx.objectStore("nameAudio").delete(PROFILE_KEY), tx.done]); // remove both rows
+  } catch (err) {
+    console.warn("Failed to deleteProfile in IndexedDB:", err); // report the failure without data
+  }
+}
+
+/** Read the name recording. Returns undefined when there is none. */
+export async function getNameAudio(db: IDBPDatabase<MathlingsDB>): Promise<NameAudioRow | undefined> {
+  try {
+    return await db.get("nameAudio", PROFILE_KEY); // the one recording
+  } catch (err) {
+    console.warn("Failed to getNameAudio from IndexedDB:", err); // no audio in the log
+    return undefined; // treat as "no recording"
+  }
+}
+
+/** Save (or replace) the name recording. */
+export async function putNameAudio(db: IDBPDatabase<MathlingsDB>, row: NameAudioRow): Promise<void> {
+  try {
+    await db.put("nameAudio", row, PROFILE_KEY); // replace the one recording
+  } catch (err) {
+    console.warn("Failed to putNameAudio in IndexedDB:", err); // no audio in the log
+  }
+}
+
+/** Delete only the name recording (re-record or "use the device voice"). */
+export async function deleteNameAudio(db: IDBPDatabase<MathlingsDB>): Promise<void> {
+  try {
+    await db.delete("nameAudio", PROFILE_KEY); // remove the recording
+  } catch (err) {
+    console.warn("Failed to deleteNameAudio in IndexedDB:", err); // report without data
   }
 }

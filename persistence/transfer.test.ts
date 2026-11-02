@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
 import { deleteDB } from "idb";
-import { openMathlingsDB, putMastery, putFact, getMastery, getAllFacts, putSetting, getSetting, putAttempt, getAllAttempts } from "./db";
+import { openMathlingsDB, putMastery, putFact, getMastery, getAllFacts, putSetting, getSetting, putAttempt, getAllAttempts, putProfile, getProfile, putNameAudio, getNameAudio } from "./db";
 import { exportSnapshot, importSnapshot } from "./transfer";
 
 beforeEach(async () => {
@@ -124,5 +124,41 @@ describe("persistence/transfer", () => {
     };
     await expect(importSnapshot(db, missingField as never)).rejects.toThrow();
     db.close();
+  });
+
+  it("puts the name in the backup by default and the recording only when asked", async () => {
+    const db1 = await openMathlingsDB(); // a device with a name and a recording
+    await putProfile(db1, { name: "Mia", updatedAt: 1 }); // the name
+    await putNameAudio(db1, { bytes: new Uint8Array([7, 8, 9]).buffer, mime: "audio/webm", durationMs: 800, recordedAt: 2 }); // the clip
+    const plain = await exportSnapshot(db1); // default options
+    expect(plain.version).toBe(3); // today's format
+    expect(plain.profile?.name).toBe("Mia"); // name included by default
+    expect(plain.nameAudio).toBeUndefined(); // recording left out by default
+    expect((await exportSnapshot(db1, { includeName: false })).profile).toBeUndefined(); // the grown-up can leave the name out
+    const full = await exportSnapshot(db1, { includeRecording: true }); // the box ticked
+    db1.close(); // done reading
+    await deleteDB("mathlings"); // a new device
+    const db2 = await openMathlingsDB(); // empty
+    await importSnapshot(db2, JSON.parse(JSON.stringify(full))); // through JSON, as a file would be
+    expect(await getProfile(db2)).toEqual({ name: "Mia", updatedAt: 1 }); // name restored
+    const clip = await getNameAudio(db2); // recording restored
+    expect([...new Uint8Array(clip?.bytes ?? new ArrayBuffer(0))]).toEqual([7, 8, 9]); // same bytes
+    db2.close(); // tidy up
+  });
+
+  it("keeps the name on the device when the backup was made without it", async () => {
+    const db = await openMathlingsDB(); // a device with a name
+    await putProfile(db, { name: "Leo", updatedAt: 5 }); // the name
+    const snap = await exportSnapshot(db, { includeName: false }); // a backup without it
+    await importSnapshot(db, snap); // restore it here
+    expect((await getProfile(db))?.name).toBe("Leo"); // the name survives
+    db.close(); // tidy up
+  });
+
+  it("turns a v2 backup's Mathlings into owned characters", async () => {
+    const db = await openMathlingsDB(); // fresh
+    await importSnapshot(db, { version: 2, mastery: [], facts: [], collection: [{ id: "tally", unlockedAt: 9 }], attempts: [] }); // an old file
+    expect(await db.getAll("rewardsOwned")).toEqual([{ id: "tally", kind: "character", earnedAt: 9 }]); // rebuilt from the collection
+    db.close(); // tidy up
   });
 });
