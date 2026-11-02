@@ -148,7 +148,7 @@ function waitFor(ms: number, subscribe: (done: () => void) => () => void): Promi
  * device), so remote voices are never used. Chrome publishes its voice list
  * asynchronously, so an empty list waits briefly for `voiceschanged`.
  */
-async function onDeviceVoices(): Promise<SpeechSynthesisVoice[]> {
+export async function onDeviceVoices(): Promise<SpeechSynthesisVoice[]> { // shared by narration and the child's name (audio/nameClip.ts): one privacy filter
   const synth = window.speechSynthesis;
   if (synth.getVoices().length === 0) {
     await waitFor(VOICES_WAIT_MS, (done) => {
@@ -160,7 +160,7 @@ async function onDeviceVoices(): Promise<SpeechSynthesisVoice[]> {
 }
 
 /** A warm, natural-sounding English voice among the on-device ones. */
-function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined { // shared voice choice
   const english = voices.filter((voice) => voice.lang.startsWith("en"));
   return (
     english.find((v) => v.name.includes("Natural") || v.name.includes("Zira") || v.name.includes("Google")) ??
