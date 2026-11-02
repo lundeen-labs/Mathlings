@@ -2,7 +2,8 @@
 //
 // Usage: node e2e/fit-probe.mjs [baseURL]   (default http://127.0.0.1:4173, a `vite preview` of dist/)
 // For each viewport it walks the map, the first activity of every place, the same activity after a
-// wrong answer (hint panel open), free play, the collection and the grown-up gate, and prints how many
+// wrong answer (hint panel open), the World map, two land pages (Coral Reef, Word Waterfall), free play, the
+// collection and the grown-up gate, and prints how many
 // pixels the page overflows vertically and horizontally and whether the Done button is fully visible.
 // Exit code 1 when anything overflows, so it can gate a change.
 import { chromium } from "@playwright/test"; // headless browser
@@ -34,6 +35,17 @@ async function measure(page) {
   });
 }
 
+/** Buttons on map screens that must answer a tap at their centre: stations, land tiles, area cards, signposts and the globe. */
+const TAPPABLE = '[data-testid^="region-"], [data-testid="globe-button"], [data-testid^="signpost-"], [data-testid^="land-"][type="button"], button[data-testid^="area-"]';
+
+/** The tappable buttons something else covers: a tap at the button's centre would land on another element. */
+async function blockedOn(page) {
+  return page.evaluate((sel) => [...document.querySelectorAll(sel)] // every tappable button on screen
+    .filter((el) => !el.disabled && getComputedStyle(el).visibility !== "hidden") // a disabled, hidden paging arrow cannot be tapped, so it is not checked
+    .filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !hit || !el.contains(hit); }) // something else answers a tap at its centre
+    .map((el) => el.getAttribute("data-testid")), TAPPABLE); // named by test id
+}
+
 /** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
 async function openMap(page, rows, vp) {
   await page.goto(BASE); // the app's home
@@ -54,10 +66,20 @@ for (const vp of VIEWPORTS) {
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); // phone-like
   const page = await context.newPage();
   await openMap(page, rows, vp);
-  const blocked = await page.evaluate(() => [...document.querySelectorAll('[data-testid^="region-"]')] // every station
-    .filter((el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !hit || !el.contains(hit); }) // something else answers a tap at its centre
-    .map((el) => el.getAttribute("data-testid").replace("region-", "")));
+  const blocked = await blockedOn(page); // stations, the globe and the Jungle's signposts
   rows.push({ vp: vp.name, screen: "map", ...(await measure(page)), blocked: blocked.join(" ") || "-" }); // the home screen
+  await page.getByTestId("globe-button").press("Enter"); // the World map
+  await page.getByTestId("world-view").waitFor();
+  await page.waitForTimeout(700); // the screen slides in
+  rows.push({ vp: vp.name, screen: "world map", ...(await measure(page)), blocked: (await blockedOn(page)).join(" ") || "-" }); // the World map
+  for (const land of ["reef", "waterfall"]) { // two land pages: four arrows each, waterfall with a corner arrow
+    if (!(await page.getByTestId("world-view").count())) { await page.getByTestId("globe-button").press("Enter"); await page.getByTestId("world-view").waitFor(); } // back to the World map
+    await page.getByTestId(`land-${land}`).press("Enter"); // open the land
+    await page.getByTestId("land-view").waitFor();
+    await page.waitForTimeout(900); // the trip and the slide-in finish
+    rows.push({ vp: vp.name, screen: `land ${land}`, ...(await measure(page)), blocked: (await blockedOn(page)).join(" ") || "-" }); // the land's page
+  }
+  await openMap(page); // back to the Jungle map
   for (const region of REGIONS) { // first activity of each place, then with a hint showing
     await page.getByTestId(`region-${region}`).press("Enter"); // keyboard: a covered station is reported by the map check, not here
     await page.getByTestId("board").waitFor();

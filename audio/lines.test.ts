@@ -8,6 +8,7 @@ import { guideFor, HINT_GUIDE } from "../game/guides";
 import { TAP_ME_LINE } from "../player/guideTalk";
 import { praiseFor, storyFor } from "../game/story";
 import { allStoryBeats, beatSpeech } from "../story/progress";
+import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
 import { allNarrationLines } from "./lines";
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
@@ -72,6 +73,15 @@ describe("allNarrationLines", () => {
       expect(heard(correction.speech, HINT_GUIDE), `correction ${correction.tag}`).toBe(true);
     }
     for (const beat of allStoryBeats()) expect(heard(beatSpeech(beat), beat.speaker), `story ${beat.key}`).toBe(true);
+    for (const line of worldLines()) expect(heard(line.text, line.speaker), `world line "${line.text}" by ${line.speaker}`).toBe(true); // every World line, in its host's voice
+  });
+
+  it("lists the World's lines in their hosts' voices, tagged world", () => {
+    const byId = new Map(lines.map((line) => [line.id, line])); // every line by id
+    expect(byId.get(narrationLineId("This way to Word Waterfall, for reading!", "newton"))?.kinds).toContain("world"); // Newton at the Jungle's east arrow
+    expect(byId.get(narrationLineId("Newton is still painting this land!", "echo"))?.kinds).toContain("world"); // Echo on Word Waterfall's page
+    expect(byId.get(narrationLineId("This way to Coral Reef, for math!", "newton"))?.speaker).toBe("newton"); // Shelly is not drawn yet, so Newton speaks for her land
+    expect(lines.filter((line) => line.kinds.includes("world"))).toHaveLength(47); // 52 World lines, 47 different (a host says the same words at two arrows of one land)
   });
 
   it("is deterministic, so a re-run writes an identical file", () => {
@@ -102,6 +112,13 @@ describe("allNarrationLines", () => {
 // silently lack a line the app can say.
 describe("narration pipeline outputs", () => {
   const lines = allNarrationLines();
+  const manifestIds = new Set(Object.keys(readJson<Record<string, [number, number]>>("public/audio/narration.json"))); // the lines the sprite holds
+  const worldOnly = (line: (typeof lines)[number]) => line.kinds.length === 1 && line.kinds[0] === "world"; // a line only the World says
+  // The World's lines are rendered as one batch by the GPU narration build (npm run narration:build). Until that
+  // batch is in the sprite, they play in the device voice (audio/narration.ts speakText falls back); once any one
+  // of them is in the sprite, every one of them must be, so a partial render still fails here.
+  const worldRendered = lines.some((line) => worldOnly(line) && manifestIds.has(line.id)); // has the World batch been rendered
+  const sprited = lines.filter((line) => worldRendered || !worldOnly(line)); // the lines the sprite must hold now
 
   it("scripts/narration/lines.json is the current line list", () => {
     const written = readJson<{ lines: unknown }>("scripts/narration/lines.json");
@@ -110,7 +127,7 @@ describe("narration pipeline outputs", () => {
 
   it("public/audio/narration.json has a clip for every line the app can say", () => {
     const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json");
-    const missing = lines.filter((line) => !Object.hasOwn(manifest, line.id));
+    const missing = sprited.filter((line) => !Object.hasOwn(manifest, line.id)); // every line the sprite must hold
     expect(
       missing.map((line) => line.text),
       `${missing.length} lines missing from the sprite manifest; run npm run narration:build`,
@@ -120,7 +137,7 @@ describe("narration pipeline outputs", () => {
   it("every manifest entry is a real clip: starts inside the file, has a length, and does not overlap the next", () => {
     const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json");
     const clips = Object.values(manifest).sort((a, b) => a[0] - b[0]);
-    expect(clips.length).toBeGreaterThanOrEqual(lines.length);
+    expect(clips.length).toBeGreaterThanOrEqual(sprited.length); // at least one clip per line it must hold
     for (let i = 0; i < clips.length; i++) {
       const [start, duration] = clips[i];
       expect(start).toBeGreaterThanOrEqual(0);

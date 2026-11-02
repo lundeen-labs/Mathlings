@@ -5169,6 +5169,14 @@
       ]
     },
     {
+      "id": "n120f6bd921e286",
+      "text": "I am still painting this land!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n1944f9ee3b7246",
       "text": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
       "speaker": "rhythm",
@@ -7822,6 +7830,86 @@
       "speaker": "beaker",
       "kinds": [
         "story"
+      ]
+    },
+    {
+      "id": "n0bd6256c2e845f",
+      "text": "Newton is still painting this land!",
+      "speaker": "atlas",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n163475e683d8f1",
+      "text": "Newton is still painting this land!",
+      "speaker": "beaker",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n077c8dbf8638af",
+      "text": "Newton is still painting this land!",
+      "speaker": "echo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n06c7ddb1a9c3dd",
+      "text": "Newton is still painting this land!",
+      "speaker": "journey",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0deea7fef7cd13",
+      "text": "Newton is still painting this land!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n16a8cdfab4f3c9",
+      "text": "Newton is still painting this land!",
+      "speaker": "palette",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0fa859f71473d0",
+      "text": "Newton is still painting this land!",
+      "speaker": "pixel",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n03d0e38b701436",
+      "text": "Newton is still painting this land!",
+      "speaker": "rhythm",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1f550d74ece071",
+      "text": "Newton is still painting this land!",
+      "speaker": "sage",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0cfa59e713431d",
+      "text": "Newton is still painting this land!",
+      "speaker": "zen",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -20593,6 +20681,286 @@
       ]
     },
     {
+      "id": "n1191e01e0daab3",
+      "text": "This way to Alphabet Orchard, for reading!",
+      "speaker": "echo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n06b6b8f04b6186",
+      "text": "This way to Alphabet Orchard, for reading!",
+      "speaker": "sage",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0b0dc68a1ae124",
+      "text": "This way to Alphabet Orchard, for reading!",
+      "speaker": "zen",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1a0824863b34b4",
+      "text": "This way to Coral Reef, for math!",
+      "speaker": "atlas",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0a6c5f86283476",
+      "text": "This way to Coral Reef, for math!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0fd0569d9efc73",
+      "text": "This way to Coral Reef, for math!",
+      "speaker": "rhythm",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1b91049ae3c788",
+      "text": "This way to Discovery Grove, for science!",
+      "speaker": "beaker",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n15b2887a3a10f4",
+      "text": "This way to Discovery Grove, for science!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n10fea3336444c0",
+      "text": "This way to Discovery Grove, for science!",
+      "speaker": "rhythm",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0debbd4b9baebe",
+      "text": "This way to Mathlings Jungle, for math!",
+      "speaker": "echo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1b6c8ce798e8d9",
+      "text": "This way to Mathlings Jungle, for math!",
+      "speaker": "journey",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0b5e414d485715",
+      "text": "This way to Mathlings Jungle, for math!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1d6967e6ac4bed",
+      "text": "This way to Mathlings Jungle, for math!",
+      "speaker": "zen",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0316876d744cbe",
+      "text": "This way to Polar Ice, for math!",
+      "speaker": "atlas",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n04a5ea4dcf0c48",
+      "text": "This way to Rainy Wetlands, for science!",
+      "speaker": "journey",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n182c9c92e77bd6",
+      "text": "This way to Rainy Wetlands, for science!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0c9dba3edf7a1c",
+      "text": "This way to Rainy Wetlands, for science!",
+      "speaker": "pixel",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n042a6135c9e927",
+      "text": "This way to Sky Isles, for math!",
+      "speaker": "atlas",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n034ed56fda9c26",
+      "text": "This way to Sky Isles, for math!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n13229303e077db",
+      "text": "This way to Sky Isles, for math!",
+      "speaker": "palette",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0c48800547140a",
+      "text": "This way to Snowy Mountains, for math!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n08ec2037fa1820",
+      "text": "This way to Snowy Mountains, for math!",
+      "speaker": "zen",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0d982131026ed6",
+      "text": "This way to Starlit Space, for math!",
+      "speaker": "zen",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n08bedf8aecac50",
+      "text": "This way to Storybook Town, for reading!",
+      "speaker": "echo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n11389c95af4901",
+      "text": "This way to Storybook Town, for reading!",
+      "speaker": "palette",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n00a24ed94b1e08",
+      "text": "This way to Sunny Desert, for math!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0d4787743f4cbd",
+      "text": "This way to Sunny Desert, for math!",
+      "speaker": "rhythm",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1f77611e7bf37e",
+      "text": "This way to Sunny Savanna, for math!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n07044166eadda6",
+      "text": "This way to Sunny Savanna, for math!",
+      "speaker": "pixel",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n05fbb285239aac",
+      "text": "This way to Tinker Canyon, for science!",
+      "speaker": "echo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n144eced7a841da",
+      "text": "This way to Tinker Canyon, for science!",
+      "speaker": "journey",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0de7a009b5e150",
+      "text": "This way to Word Waterfall, for reading!",
+      "speaker": "beaker",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1dd2aae82accd0",
+      "text": "This way to Word Waterfall, for reading!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n02144a35442c44",
+      "text": "This way to Word Waterfall, for reading!",
+      "speaker": "palette",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n044e2a1f6343fa",
+      "text": "This way to Word Waterfall, for reading!",
+      "speaker": "sage",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n045529590ef6f1",
       "text": "Watch: 1 + 1 equals 2, so the missing part must make the other side 2 too — that's 2. Now you try.",
       "speaker": "newton",
@@ -26441,6 +26809,22 @@
       ]
     },
     {
+      "id": "n00cdf729342b18",
+      "text": "Welcome back!",
+      "speaker": "newton",
+      "kinds": [
+        "name"
+      ]
+    },
+    {
+      "id": "n17377fb2e00584",
+      "text": "Welcome back,",
+      "speaker": "newton",
+      "kinds": [
+        "name"
+      ]
+    },
+    {
       "id": "n05fbe4ff548106",
       "text": "What is 0 minus 0? Think it through — you've got this.",
       "speaker": "newton",
@@ -28894,6 +29278,14 @@
       "speaker": "beaker",
       "kinds": [
         "ask"
+      ]
+    },
+    {
+      "id": "n1ee1fd88307bb8",
+      "text": "Where shall we go? Tap a land!",
+      "speaker": "newton",
+      "kinds": [
+        "world"
       ]
     },
     {

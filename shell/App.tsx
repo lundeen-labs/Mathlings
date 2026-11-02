@@ -41,6 +41,13 @@ import { MATHLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
 import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
+import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
+import { HOME_LAND } from "../world/graph"; // the Jungle, where the child starts
+import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
+import { landIsBuilt } from "../world/state"; // whether a land has anything to play yet
+import { TripFade } from "../world/Trip"; // the fade between lands
+import WorldView from "../world/WorldView"; // the World map
+import LandView from "../world/LandView"; // a land's page
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
@@ -52,7 +59,7 @@ registerRenderer("compare_quantity", Counters);
 registerRenderer("make_ten", MakeTen);
 registerRenderer("fact_recall", FactRecall);
 
-type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings";
+type View = "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page
 
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
 const JournalView = lazy(() => import("../story/JournalView"));
@@ -93,6 +100,7 @@ function Screen({
   calm,
   reducedMotion,
   grownUp = false,
+  backdrop,
   children,
 }: {
   view: string;
@@ -101,13 +109,15 @@ function Screen({
   reducedMotion: boolean;
   /** A grown-up-only screen behind the parental gate: its long forms may scroll inside the frame. */
   grownUp?: boolean;
+  /** A painting to stand in front of instead of the jungle (the World's sea, a land's biome). */
+  backdrop?: ReactNode;
   children: ReactNode;
 }) {
   return (
     // Exactly one screen tall and never scrolls (Tyler, 2026-11-01: "I don't want the kids to have to scroll at all"):
     // each view lays itself out inside this frame.
     <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
-      <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} />
+      {backdrop ?? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} />} {/* the given painting, else the jungle */}
       <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
         {children}
       </div>
@@ -141,6 +151,10 @@ export default function App() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
+  // The land the child is in (the Jungle until they travel), the trip being played, and whether the land page greets them.
+  const [currentLandId, setCurrentLandId] = useState<string>(HOME_LAND); // where Newton stands on the World map
+  const [trip, setTrip] = useState<{ landId: string; key: number } | null>(null); // the fade into a land, while it plays
+  const [greetLand, setGreetLand] = useState(true); // false when the child came by signpost (the host's line is still playing)
   // Story moments already shown (saved on the device), and the mastered skills due for review at boot.
   const [storySeen, setStorySeen] = useState<ReadonlySet<string>>(new Set());
   const [dueReview, setDueReview] = useState<ReadonlySet<SkillId>>(new Set());
@@ -249,8 +263,17 @@ export default function App() {
     sessionRef.current = null;
     setActivity(null);
     setCelebration([]);
-    setView("home");
+    setView(currentLandId === HOME_LAND ? "home" : "land"); // back to the map of the land the child is in
+  }, [currentLandId]);
+
+  // Travel to a land: the Jungle's own journey map, or any other land's page, with the fade into it.
+  const openLand = useCallback((landId: string, via: "world" | "signpost") => {
+    setCurrentLandId(landId); // Newton is now in this land
+    setGreetLand(via === "world"); // a signpost's host is still talking, so the page stays quiet
+    setTrip((t) => ({ landId, key: (t?.key ?? 0) + 1 })); // play the trip
+    setView(landId === HOME_LAND ? "home" : "land"); // the Jungle keeps its journey map; every other land has a page
   }, []);
+  const endTrip = useCallback(() => setTrip(null), []); // the fade finished or was skipped
 
   // A story moment was answered or closed: it is seen for good. "Let's go!" walks straight into its
   // place when that place is open (a review visit or the next place the guide pointed to).
@@ -380,6 +403,11 @@ export default function App() {
   }, []);
 
   const calm = settings.calmMode;
+  const speechOn = AUDIO_FEATURE_ENABLED && settings.audio; // the World's hosts speak only when sound is on
+  // The fade into a land, laid over whichever map the child arrives on.
+  const tripLayer = trip ? <TripFade key={trip.key} landId={trip.landId} still={reducedMotion || calm} onDone={endTrip} /> : null;
+  // Skills mastered (or earned for good), for the grown-ups' World key.
+  const masteredNow = new Set([...masteredSkills(pKnown), ...earned]);
 
   if (!ready) {
     return (
@@ -480,7 +508,7 @@ export default function App() {
             Settings
           </button>
           <CoPlayCards />
-          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} />
+          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} mastered={masteredNow} />
         </section>
       </Screen>
     );
@@ -539,6 +567,47 @@ export default function App() {
     );
   }
 
+  if (view === "world") {
+    return (
+      // The World map stands on a calm sea, so the lands read as one continent.
+      <Screen view="world" calm={calm} reducedMotion={reducedMotion} backdrop={<div aria-hidden="true" className="absolute inset-0" style={{ background: tint(OKABE_ITO.sky, 0.55) }} />}>
+        <div className="absolute top-0 right-0 z-30">{soundButton}</div> {/* the sound button, top-right as on every map */}
+        <WorldView
+          story={story}
+          mastery={mastery}
+          currentLandId={currentLandId}
+          onOpenLand={(id) => openLand(id, "world")} // travel to the tapped land
+          audioEnabled={speechOn}
+          reducedMotion={reducedMotion}
+          calmMode={calm}
+        />
+      </Screen>
+    );
+  }
+
+  if (view === "land") {
+    return (
+      // A land's page stands in front of its own painting (muted while the land is being painted).
+      <Screen view={`land-${currentLandId}`} calm={calm} reducedMotion={reducedMotion} backdrop={<BiomePainting landId={currentLandId} muted={!landIsBuilt(currentLandId)} />}>
+        <div className="absolute top-0 right-0 z-30">{soundButton}</div> {/* the sound button, top-right as on every map */}
+        <LandView
+          key={currentLandId}
+          landId={currentLandId}
+          story={story}
+          mastery={mastery}
+          onOpenWorld={() => setView("world")} // the globe
+          onGo={(to) => openLand(to, "signpost")} // a signpost
+          onStartArea={(placeId) => void startRegion(placeId)} // a playable area of a built land
+          greet={greetLand}
+          audioEnabled={speechOn}
+          reducedMotion={reducedMotion}
+          calmMode={calm}
+        />
+        {tripLayer} {/* the fade into this land */}
+      </Screen>
+    );
+  }
+
   // view === "home": the journey map draws its own backdrop, so it can steer the parallax camera.
   return (
     <main className="relative">
@@ -556,8 +625,12 @@ export default function App() {
         reducedMotion={reducedMotion}
         calmMode={calm}
         returnTo={regionId}
+        onOpenWorld={() => setView("world")} // the globe opens the World map
+        onSignpost={(to) => openLand(to, "signpost")} // the Jungle's arrows lead to its neighbours
+        audioEnabled={speechOn}
       />
       </div>
+      {tripLayer} {/* the fade into the Jungle when the child arrives from another land */}
       {beat && (
         <StoryMoment beat={beat} onDone={finishBeat} reducedMotion={reducedMotion} calmMode={calm} audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio} />
       )}

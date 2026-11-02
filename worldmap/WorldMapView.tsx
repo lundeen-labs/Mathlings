@@ -17,6 +17,9 @@ import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import { ClockContext } from "../game/characters/clock";
 import { usePoseOnly } from "../game/characters/motionGate";
+import { HOME_LAND } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map
+import { GlobeButton } from "../world/pieces"; // the button that opens the World map
+import { Signposts } from "../world/Signposts"; // the Jungle's signpost arrows to its neighbours
 import { jungleButton, LockIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { useMediaQuery, useShortScreen } from "../game/viewport";
@@ -42,6 +45,12 @@ export interface WorldMapViewProps {
   calmMode?: boolean;
   /** The station the child just came back from: keyboard focus returns to it instead of the page top. */
   returnTo?: string | null;
+  /** Open the World map: the globe button shows only when this is given. */
+  onOpenWorld?: () => void;
+  /** Take one of the Jungle's signposts to a neighbouring land: the arrows show only when this is given. */
+  onSignpost?: (to: string) => void;
+  /** Speak the host's line when a signpost is tapped. */
+  audioEnabled?: boolean;
 }
 
 /**
@@ -333,6 +342,9 @@ export default function WorldMapView({
   reducedMotion = false,
   calmMode = false,
   returnTo = null,
+  onOpenWorld,
+  onSignpost,
+  audioEnabled = false,
 }: WorldMapViewProps) {
   // Back from a region: focus its station again, so a keyboard player keeps their place.
   useEffect(() => {
@@ -348,11 +360,17 @@ export default function WorldMapView({
   // The painting fills the screen (`mapPlacement`); the stations are laid over the same rectangle, and
   // guides are drawn at a share of the painting's width, so they stand on their stages on every screen.
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const navRef = useRef<HTMLElement | null>(null); // the button bar along the bottom, measured so the south arrow stands above it
   const [view, setView] = useState({ w: 1280, h: 800 });
+  const [navTop, setNavTop] = useState(72); // how far the button bar's top edge is from the bottom of the map, in CSS px
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    const measure = () => setView({ w: el.clientWidth || 1280, h: el.clientHeight || 800 });
+    const measure = () => {
+      setView({ w: el.clientWidth || 1280, h: el.clientHeight || 800 });
+      const nav = navRef.current; // the button bar
+      if (nav && el.clientHeight) setNavTop(Math.round(el.getBoundingClientRect().bottom - nav.getBoundingClientRect().top)); // its top edge, measured from the map's bottom
+    };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
@@ -386,8 +404,14 @@ export default function WorldMapView({
     >
       <MapBackdrop layout={layout} rect={rect} calm={calmMode} reducedMotion={reducedMotion} />
 
-      {/* A small see-through title in the top-left corner, so the painting, not the words, fills the screen. */}
-      <header className="absolute top-2 left-3 z-20 flex items-baseline gap-2 whitespace-nowrap rounded-2xl border-2 border-jg-ink/50 bg-white/70 px-3 py-1 text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.2)] backdrop-blur-sm short:top-1 short:left-2 short:px-2 short:py-0.5">
+      {/* The World map button, always in the top-left corner (the sound button has the top-right). */}
+      {onOpenWorld && (
+        <div className="absolute top-2 left-3 z-30 short:top-1 short:left-2">
+          <GlobeButton onOpen={onOpenWorld} /> {/* opens the World map */}
+        </div>
+      )}
+      {/* A small see-through title in the top-left corner (beside the globe), so the painting, not the words, fills the screen. */}
+      <header className={`absolute top-2 z-20 flex items-baseline gap-2 whitespace-nowrap max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-0 ${onOpenWorld ? "left-[4.5rem] short:left-[4.25rem]" : "left-3"} rounded-2xl border-2 border-jg-ink/50 bg-white/70 px-3 py-1 text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.2)] backdrop-blur-sm short:top-1 ${onOpenWorld ? "" : "short:left-2"} short:px-2 short:py-0.5`}>
         {/* the game's name */}
         <h1 className="m-0 text-xl font-black tracking-tight md:text-2xl short:text-base!">Mathlings Jungle</h1>
         {/* the one instruction, smaller */}
@@ -450,7 +474,26 @@ export default function WorldMapView({
       </div>
 
 
-      <nav aria-label="More" className={`absolute inset-x-3 bottom-3 z-20 flex justify-center short:bottom-2 ${compact ? "gap-2" : "flex-wrap gap-3"}`}>
+      {/* The Jungle's signposts at the map's edges, placed clear of the title, the sound button, the stations and the button bar. */}
+      {onSignpost && (
+        <Signposts
+          landId={HOME_LAND}
+          onGo={onSignpost}
+          audioEnabled={audioEnabled}
+          calm={calmMode}
+          reducedMotion={reducedMotion}
+          edgeStyle={{
+            // The north arrow stands at the top right, clear of the stations' cards in the middle: upright below the sound button, sideways left of it.
+            top: layout.name === "portrait" ? { top: 64, right: 4, left: "auto", translate: "none" } : { top: shortScreen ? 2 : 6, right: 72, left: "auto", translate: "none" },
+            // The south arrow stands just above the button bar; upright it moves to the right corner, clear of the first station.
+            bottom: layout.name === "portrait" ? { bottom: navTop + 4, right: 4, left: "auto", translate: "none" } : { bottom: navTop + 4 },
+            right: { right: 4 }, // a little in from the right edge
+            left: { left: 4 }, // a little in from the left edge
+          }}
+        />
+      )}
+
+      <nav ref={navRef} aria-label="More" className={`absolute inset-x-3 bottom-3 z-20 flex justify-center short:bottom-2 ${compact ? "gap-2" : "flex-wrap gap-3"}`}>
         {onOpenSandbox && (
           <button type="button" data-testid="open-sandbox" data-wiggle="" onClick={onOpenSandbox} className={navButton}>
             <span aria-hidden="true" className="-my-2 block">

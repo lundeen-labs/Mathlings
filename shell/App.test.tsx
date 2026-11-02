@@ -191,7 +191,7 @@ describe("App shell", () => {
     expect(tx.mock.calls.filter(([, mode]) => mode === "readwrite" || mode === "versionchange")).toEqual([]);
     vi.restoreAllMocks();
     await waitFor(async () => expect(await snapshot()).toEqual(before));
-  });
+  }, 15_000); // plays all five boards: about 3 s alone, over the 5 s default when the full suite shares a busy CPU
 
   it("opens the collection (ungated) and returns home", async () => {
     const user = userEvent.setup();
@@ -204,6 +204,27 @@ describe("App shell", () => {
 
     await user.click(screen.getByTestId("collection-back"));
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
+  });
+
+  it("travels the World: Jungle -> globe -> World map -> Coral Reef -> east arrow -> Jungle map", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+
+    await user.click(screen.getByRole("button", { name: "World map" })); // the globe on the Jungle map
+    expect(await screen.findByTestId("world-view")).toBeInTheDocument(); // the World map
+    expect(screen.getByTestId("land-jungle")).toHaveAttribute("data-here", "true"); // Newton is in the Jungle
+
+    await user.click(screen.getByTestId("land-reef")); // Coral Reef
+    expect(await screen.findByTestId("land-view")).toHaveAttribute("data-land", "reef"); // the Reef's page
+    expect(screen.getByRole("heading", { name: "Coral Reef" })).toBeInTheDocument(); // its name in the header
+
+    await user.click(screen.getByTestId("signpost-jungle")); // the Reef's east arrow
+    expect(await screen.findByTestId("world-map")).toBeInTheDocument(); // back on the Jungle's journey map
+
+    await user.click(screen.getByRole("button", { name: "World map" })); // the globe again
+    expect(await screen.findByTestId("world-view")).toBeInTheDocument(); // the World map
+    expect(screen.getByTestId("land-jungle")).toHaveAttribute("data-here", "true"); // Newton came home with the child
   });
 
   it("guards the grown-up area behind the parental gate; cancel returns home", async () => {

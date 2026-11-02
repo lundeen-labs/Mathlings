@@ -85,6 +85,16 @@ export const CALIBRATION_DEFAULTS = {
 export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks or "after X" badges anywhere
 
 /**
+ * Show every land of the World, built or not (Tyler, 2026-11-01: he wants to SEE the whole world now).
+ * true: all 14 lands are on the World map and have a page; a land with no playable area is shown as
+ * "being painted" (a paintbrush mark and a muted painting, never a padlock) and is still tappable, and
+ * every signpost arrow is drawn. false: the design's Wave 0 rule (docs/product/world-design.md §4,
+ * "Hidden until shipped"): a land appears only once it has a playable area, and arrows to hidden lands
+ * are not drawn.
+ */
+export const SHOW_UNBUILT_LANDS: boolean = true; // true: the whole world is visible; false: only shipped lands
+
+/**
  * How fast every voice speaks, as a playback rate (1 = as recorded). Tyler, 2026-11-01: "slow down 0.5",
  * then "the voice still sounds kind of robotish". Measured on the new human-reference voices (UTMOS
  * naturalness, 1-5, E:/tools/chatterbox-audition/slow_experiment.py): as recorded 4.40, at 0.8 4.36,

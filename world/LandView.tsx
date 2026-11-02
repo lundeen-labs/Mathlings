@@ -1,0 +1,190 @@
+/**
+ * The page of any land other than the Jungle (design: `docs/product/world-design.md` §4, "A land's own
+ * map"): a slim header (the globe, the land's name, its subject badge), the land's host with a short line,
+ * the land's areas as cards (guide, name, "SUBJECT · Topic" card and its progress dot), and the signpost
+ * arrows at the edges. Everything fits one screen: more cards than fit are paged with big arrows.
+ *
+ * A land being painted says so through its host ("Newton is still painting this land!"); its cards show
+ * what is coming and are not buttons. A built land's playable areas are buttons that start the area.
+ */
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { speakText } from "../audio/narration";
+import { PagedGrid } from "../game/PagedGrid";
+import { useMediaQuery } from "../game/viewport";
+import type { StoryState } from "../story/progress";
+import type { Place } from "../story/types";
+import { SUBJECT_LOOK } from "./graph";
+import { AreaDot, GlobeButton, HostFace, SubjectBadge, SubjectIcon } from "./pieces";
+import { ARROW_PX, EDGE_OF, edgesWithArrows, Signposts } from "./Signposts";
+import { type AreaDot as AreaDotState, areaDot, hostLine, hostVoice, landIsBuilt, mapLand, type SkillProgress, shownSignposts, storyLand } from "./state";
+
+export interface LandViewProps {
+  /** The land this page shows. */
+  landId: string;
+  /** Where the child is in the story (which areas are helped). */
+  story: StoryState;
+  /** The child's mastery rows (which skills have been practised). */
+  mastery: SkillProgress;
+  /** Open the World map. */
+  onOpenWorld: () => void;
+  /** Take a signpost to a neighbouring land. */
+  onGo: (to: string) => void;
+  /** Start a playable area of a built land. */
+  onStartArea: (placeId: string) => void;
+  /** Speak the host's line when the page opens (off when the child arrived by signpost, whose line is still playing). */
+  greet?: boolean;
+  /** Speech is on. */
+  audioEnabled?: boolean;
+  reducedMotion?: boolean;
+  calmMode?: boolean;
+}
+
+/** What a screen reader hears for each dot state. */
+const DOT_WORDS: Record<AreaDotState, string> = {
+  ring: "not started", // an empty ring
+  half: "started", // a half-filled ring
+  star: "helped", // a star: every skill mastered
+};
+
+/** Room kept clear on an edge that carries arrows: the arrow plus a small gap, in CSS px. */
+const GUTTER = ARROW_PX + 4; // 68 px
+
+/**
+ * One area's card: its guide, its name, its "SUBJECT · Topic" card and its dot. Inputs: the area, its
+ * dot, the land's subject, whether it can be played, and how to start it. Returns a button for a playable
+ * area and a plain card otherwise.
+ */
+function AreaCard({ place, dot, subject, playable, onStart }: { place: Place; dot: AreaDotState; subject: ReturnType<typeof mapLand>["subject"]; playable: boolean; onStart: () => void }) {
+  const look = SUBJECT_LOOK[subject]; // the subject's word and colour
+  const inside = (
+    <>
+      <span className="absolute top-1 right-1">
+        <AreaDot state={dot} size={14} /> {/* how far the child has come here, in the corner */}
+      </span>
+      {/* The guide beside the area's name. */}
+      <span className="flex w-full min-w-0 items-center gap-1 pr-4">
+        <HostFace name={place.guide.name} sprite={place.guide.sprite} size={26} /> {/* the area's guide */}
+        <span className="min-w-0 text-left text-[0.75rem] font-black leading-tight">{place.name}</span> {/* the area's name; 12 px so the longest word ("Octopus") fits beside the guide without breaking */}
+      </span>
+      {/* The topic card: the subject's icon and word, then the topic (it may wrap onto a second line). */}
+      <span className="flex w-full min-w-0 items-center gap-1 rounded-xl border-2 bg-white px-1 text-left text-[0.65rem] font-black leading-tight" style={{ borderColor: look.colour }}>
+        <SubjectIcon subject={subject} size={12} /> {/* the subject's picture */}
+        <span className="min-w-0">
+          {look.word.toUpperCase()} · {place.topic ?? place.name} {/* e.g. MATH · Taking Away */}
+        </span>
+      </span>
+      <span className="sr-only">{`, ${DOT_WORDS[dot]}${playable ? "" : ", being painted"}`}</span> {/* the dot and the state, in words */}
+    </>
+  );
+  const frame = "relative flex h-full w-full flex-col items-stretch justify-center gap-1 rounded-2xl border-[3px] border-jg-ink bg-white/90 p-1.5 text-jg-ink"; // the card's look
+  if (playable) {
+    return (
+      // A playable area: the whole card starts it.
+      <button type="button" data-testid={`area-${place.id}`} data-dot={dot} data-wiggle="" aria-label={`${place.name}: ${look.word}, ${place.topic ?? place.name}, ${DOT_WORDS[dot]}`} onClick={onStart} className={`${frame} cursor-pointer`}>
+        {inside} {/* the card's contents */}
+      </button>
+    );
+  }
+  return (
+    // Being painted: a plain card that shows what is coming.
+    <div data-testid={`area-${place.id}`} data-dot={dot} className={`${frame} opacity-90`}>
+      {inside} {/* the card's contents */}
+    </div>
+  );
+}
+
+/**
+ * The land page described at the top of this file. Inputs: see `LandViewProps`. Returns the page, which
+ * fills the screen frame it is placed in. Speaks the host's line once when `greet` and audio are on.
+ */
+export default function LandView({ landId, story, mastery, onOpenWorld, onGo, onStartArea, greet = true, audioEnabled = false, reducedMotion = false, calmMode = false }: LandViewProps) {
+  const land = storyLand(landId); // the land's story: name, places
+  const place = mapLand(landId); // its subject and host
+  const built = landIsBuilt(landId); // something here can be played
+  const line = hostLine(landId); // what the host says
+  const wide = !useMediaQuery("(orientation: portrait)"); // held sideways: the header shares the top row with the north arrows
+  const edges = edgesWithArrows(landId); // which edges carry arrows
+  const topCount = shownSignposts(landId).filter((s) => EDGE_OF[s.dir] === "top").length; // arrows on the top edge
+  const topWidth = topCount * ARROW_PX + Math.max(0, topCount - 1) * 4; // their row's width in CSS px (4 px gaps)
+  const headerRef = useRef<HTMLElement | null>(null); // the header, measured so a north arrow never stands on it
+  const [headerWidth, setHeaderWidth] = useState(0); // its width in CSS px
+  useLayoutEffect(() => {
+    const el = headerRef.current; // the header
+    if (!el) return; // not mounted
+    const measure = () => setHeaderWidth(el.offsetWidth); // read its width
+    measure(); // once now
+    if (typeof ResizeObserver === "undefined") return; // a test DOM without observers
+    const ro = new ResizeObserver(measure); // and when it changes (rotation, font load)
+    ro.observe(el); // watch it
+    return () => ro.disconnect(); // stop watching when the page goes
+  }, []);
+
+  useEffect(() => {
+    if (greet && audioEnabled) void speakText(line, hostVoice(landId)); // the host says its line once
+  }, [greet, audioEnabled, line, landId]);
+
+  const top = edges.has("top") || edges.has("topRight"); // arrows along the top
+  const bottom = edges.has("bottom") || edges.has("bottomLeft"); // arrows along the bottom
+  const pad = {
+    paddingTop: wide ? GUTTER : top ? GUTTER : 0, // sideways the header row is always there; upright only when arrows are
+    paddingBottom: bottom ? GUTTER : 0, // clear of the bottom arrows
+    paddingLeft: edges.has("left") ? GUTTER : 0, // clear of the west arrows
+    paddingRight: edges.has("right") ? GUTTER : 0, // clear of the east arrows
+  };
+
+  return (
+    <section data-testid="land-view" data-land={landId} data-built={built ? "true" : "false"} aria-labelledby="land-title" className="relative flex min-h-0 flex-1 flex-col">
+      {/* The slim header: the globe, the land's name and its subject. Sideways it floats in the top row beside the north arrows. */}
+      <header ref={headerRef} className={`z-30 flex h-14 shrink-0 items-center gap-2 ${wide ? "absolute top-0 left-0" : "pr-16"}`}>
+        <GlobeButton onOpen={onOpenWorld} /> {/* back to the World map */}
+        <h1 id="land-title" className="m-0 whitespace-nowrap rounded-2xl border-2 border-jg-ink/50 bg-white/85 px-2 py-0.5 text-lg font-black leading-tight text-jg-ink short:text-base">
+          {land.name} {/* e.g. Coral Reef */}
+        </h1>
+        <SubjectBadge subject={place.subject} compact testId="land-subject" /> {/* the land's subject as its icon (its word is in the label), so a long name never pushes it under the sound button */}
+      </header>
+      {/* The map area: arrows on its edges, the host and the cards inside. */}
+      <div className="relative min-h-0 flex-1">
+        <Signposts
+          landId={landId}
+          onGo={onGo}
+          audioEnabled={audioEnabled}
+          calm={calmMode}
+          reducedMotion={reducedMotion}
+          edgeStyle={
+            wide
+              ? {
+                  topRight: { right: 64 }, // sideways, the north-east arrow stands left of the sound button
+                  top: { left: `max(calc(50% - ${topWidth / 2}px), ${headerWidth + 8}px)`, translate: "none" }, // and the north arrows stay centred unless the header reaches them, then stand just right of it
+                }
+              : undefined
+          }
+        />
+        <div className="absolute inset-0 flex min-h-0 flex-col gap-1" style={pad}>
+          {/* The host and a short line. */}
+          <div data-testid="land-host" className="flex shrink-0 items-center gap-2 self-center">
+            <HostFace name={place.host.name} sprite={place.host.sprite} size={wide ? 34 : 44} calm={calmMode} reducedMotion={reducedMotion} /> {/* the land's host; smaller held sideways, where height is short */}
+            <p className="jg-speech relative m-0 rounded-2xl border-[3px] border-jg-ink bg-white px-3 py-1 text-sm font-bold leading-snug text-jg-ink min-[420px]:text-base short:text-sm">
+              {line} {/* e.g. "Newton is still painting this land!" */}
+            </p>
+          </div>
+          {/* The land's areas, paged so they always fit. */}
+          <PagedGrid
+            items={land.places}
+            keyOf={(p) => p.id}
+            minCardWidth={118}
+            cardHeight={100} // room for the name and a topic that wraps to three lines ("READING · First, Last & Middle Sounds")
+            gap={8}
+            noun="places"
+            testId="land-areas"
+            renderItem={(p) => {
+              const dot = areaDot(land, p, story, mastery); // this area's dot
+              const playable = built && !p.charted; // a live area of a built land
+              return <AreaCard place={p} dot={dot} subject={place.subject} playable={playable} onStart={() => onStartArea(p.id)} />; // the card
+            }}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

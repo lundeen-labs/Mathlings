@@ -28,6 +28,7 @@ export interface PagedGridProps<T> {
 
 const ARROW_PX = 56; // each arrow button's width (the touch floor), plus room on both sides of the grid
 const DOTS_PX = 20; // the page dots' row, kept inside the grid's own box so nothing hangs below it
+const ARROW_GAP_PX = 12; // the space between each arrow and the cards; the measurement and the layout both use it
 
 /** The paged grid described above. Returns the grid with its arrows when there is more than one page. */
 export function PagedGrid<T>({ items, renderItem, keyOf, minCardWidth, cardHeight, gap = 12, noun, testId = "paged-grid" }: PagedGridProps<T>) {
@@ -40,7 +41,7 @@ export function PagedGrid<T>({ items, renderItem, keyOf, minCardWidth, cardHeigh
     if (!box) return;
     const measure = () => {
       if (box.clientWidth === 0 || box.clientHeight === 0) return; // not laid out (or a test DOM): show every card
-      const width = Math.max(0, box.clientWidth - 2 * (ARROW_PX + gap)); // leave room for the arrows either side
+      const width = Math.max(0, box.clientWidth - 2 * (ARROW_PX + ARROW_GAP_PX)); // leave room for the arrows and their gaps either side
       const cols = Math.max(1, Math.floor((width + gap) / (minCardWidth + gap))); // columns that fit
       const room = Math.max(0, box.clientHeight - DOTS_PX); // height above the dots
       const rows = Math.max(1, Math.floor((room + gap) / (cardHeight + gap))); // rows that fit (always at least one)
@@ -66,8 +67,8 @@ export function PagedGrid<T>({ items, renderItem, keyOf, minCardWidth, cardHeigh
       data-testid={testId}
       data-page={current + 1}
       data-pages={pages}
-      className="relative flex min-h-0 flex-1 items-center justify-center gap-3"
-      style={{ paddingBottom: DOTS_PX }} // the dots' row lives inside the box
+      className="relative flex min-h-0 flex-1 items-center justify-center"
+      style={{ paddingBottom: DOTS_PX, gap: ARROW_GAP_PX }} // the dots' row lives inside the box; the arrows stand the measured gap from the cards
     >
       <button type="button" data-testid={`${testId}-prev`} aria-label={`Previous ${noun}`} disabled={current === 0} onClick={() => setPage(current - 1)} className={arrow} style={{ width: ARROW_PX, height: ARROW_PX }}>
         <span aria-hidden="true">◀</span>
