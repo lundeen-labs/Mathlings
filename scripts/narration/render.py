@@ -266,7 +266,7 @@ def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, 
     model = ChatterboxTTS.from_pretrained(device=pick_device())  # load once
     flt = stretch_filter(method, tempo)  # the slow-speech filter, or None
     started = time.time()  # for the rate estimate
-    stop_file = cache / f"STOP-{os.getpid()}"  # render_parallel.py creates this to retire this worker between clips
+    stop_file = cache / f"STOP-{os.environ.get('NARRATION_WORKER_ID', os.getpid())}"  # render_parallel.py creates this to retire this worker between clips
     index = 0  # clips this worker has rendered
     for line in pending:  # walk every missing clip; other workers may be walking the same list
         if stop_file.exists():  # asked to stop: finish cleanly so the GPU load drops

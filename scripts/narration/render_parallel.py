@@ -5,7 +5,9 @@ busy (its token loop is single-threaded Python), so more workers finish sooner. 
 
 1. starts one `render.py --synth-only` worker, then every CHECK_SECONDS samples GPU utilisation and memory;
 2. adds a worker while the GPU is below the cap minus a margin, VRAM and RAM have room, and work remains;
-3. retires the newest worker (a STOP-<pid> file it reads between clips) when the GPU stays above the cap;
+3. retires the newest worker (a STOP-<worker id> file it reads between clips) when the GPU stays above the cap;
+   the id travels in NARRATION_WORKER_ID because on Windows a venv's python.exe is a launcher whose pid differs
+   from the interpreter that actually runs render.py;
 4. when every worker has finished, runs `render.py` once more without --synth-only, which renders anything
    left, computes lip sync and packs the sprite into public/audio.
 
@@ -59,11 +61,14 @@ def free_ram_gb() -> float:
 
 def start_worker(passthrough: list[str], cache: Path, logs: Path, number: int) -> subprocess.Popen:
     """Start one --synth-only worker at below-normal priority, logging to logs/worker-<n>.log."""
-    env = {**os.environ, "NARRATION_TORCH_THREADS": "2", "OMP_NUM_THREADS": "2"}  # few CPU threads per worker
+    env = {**os.environ, "NARRATION_TORCH_THREADS": "2", "OMP_NUM_THREADS": "2",  # few CPU threads per worker
+           "NARRATION_WORKER_ID": str(number)}  # the name of this worker's STOP file (pids differ behind the venv launcher)
     log = open(logs / f"worker-{number}.log", "a", encoding="utf-8")  # each worker's own log
     flags = BELOW_NORMAL if os.name == "nt" else 0  # priority class on Windows
-    return subprocess.Popen([sys.executable, "-u", str(RENDER), *passthrough, "--synth-only"], cwd=ROOT, env=env,
+    proc = subprocess.Popen([sys.executable, "-u", str(RENDER), *passthrough, "--synth-only"], cwd=ROOT, env=env,
                             stdout=log, stderr=subprocess.STDOUT, creationflags=flags)  # detached from our console
+    proc.worker_id = number  # type: ignore[attr-defined]  # remembered so the supervisor can address its STOP file
+    return proc
 
 
 def main() -> int:
@@ -83,30 +88,34 @@ def main() -> int:
     last_add = 0.0  # when the last worker started
     over = 0  # consecutive checks above the cap
     work_left = True  # becomes False once a worker exits on its own (nothing left to claim)
+    retiring: set[int] = set()  # ids of workers told to stop; their clean exit does not mean the queue is empty
     while True:
         for w in [w for w in workers if w.poll() is not None]:  # reap finished workers
             workers.remove(w)
-            if w.returncode == 0 and not (cache / f"STOP-{w.pid}").exists():  # clean exit, not retired: the queue ran dry
+            if w.returncode == 0 and w.worker_id not in retiring:  # clean exit, not retired: the queue ran dry
                 work_left = False
             elif w.returncode != 0:  # a crash (for example out of GPU memory): its claim expires and others take the clip
-                print(f"worker pid {w.pid} exited with code {w.returncode}; see {logs}", flush=True)
-            (cache / f"STOP-{w.pid}").unlink(missing_ok=True)  # tidy a stop file it never read
+                print(f"worker {w.worker_id} exited with code {w.returncode}; see {logs}", flush=True)
+            retiring.discard(w.worker_id)  # no longer pending
+            (cache / f"STOP-{w.worker_id}").unlink(missing_ok=True)  # tidy a stop file it never read
         if not workers and not work_left:  # everyone is done
             break
         util, free_vram = gpu_sample()  # measure the GPU now
         settled = time.time() - last_add > ADD_COOLDOWN_SECONDS  # the newest worker has warmed up
         over = over + 1 if util > args.cap else 0  # count sustained overload
+        active = [w for w in workers if w.worker_id not in retiring]  # workers not already told to stop
         action = "hold"  # what this check decided
         if not workers and work_left:  # first worker, or every worker was retired
             workers.append(start_worker(passthrough, cache, logs, started)); started += 1; last_add = time.time(); action = "start"
-        elif over >= 2 and len(workers) > 1:  # above the cap twice in a row: retire the newest worker
-            (cache / f"STOP-{workers[-1].pid}").touch(); action = f"retire pid {workers[-1].pid}"; over = 0
-        elif (work_left and settled and util < args.cap - args.margin and len(workers) < args.max_workers
+        elif over >= 2 and len(active) > 1:  # above the cap twice in a row: retire the newest worker still running
+            victim = active[-1].worker_id  # the newest worker not already stopping
+            (cache / f"STOP-{victim}").touch(); retiring.add(victim); action = f"retire worker {victim}"; over = 0
+        elif (work_left and settled and util < args.cap - args.margin and len(active) < args.max_workers
               and free_vram > VRAM_PER_WORKER_GB + 1 and free_ram_gb() > MIN_FREE_RAM_GB):  # room for one more
             workers.append(start_worker(passthrough, cache, logs, started)); started += 1; last_add = time.time(); action = "add"
         done = sum(1 for p in cache.glob("*.wav") if ".partial" not in p.name)  # finished clips in the cache
         print(f"{time.strftime('%H:%M:%S')} gpu {util:.0f}% (cap {args.cap:.0f}%), vram free {free_vram:.1f} GB, "
-              f"workers {len(workers)}, cached clips {done}, {action}", flush=True)
+              f"workers {len(active)} (+{len(retiring)} stopping), cached clips {done}, {action}", flush=True)
         time.sleep(CHECK_SECONDS)
 
     print("all workers finished; running the final pass (leftovers, lip sync, pack)", flush=True)
