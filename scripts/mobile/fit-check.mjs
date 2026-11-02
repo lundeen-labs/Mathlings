@@ -4,9 +4,13 @@
 // hides Done or has a station that cannot be tapped).
 import { spawn } from "node:child_process"; // the preview server and the probe
 import { setTimeout as sleep } from "node:timers/promises"; // polling pause
+import { resolve } from "node:path"; // builds the path to vite's script from this file's folder
 
 const URL = "http://127.0.0.1:4173"; // where the build is served
-const server = spawn("npx", ["vite", "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { shell: true, stdio: "ignore" }); // serve dist/
+const viteBin = resolve(import.meta.dirname, "..", "..", "node_modules", "vite", "bin", "vite.js"); // vite's own entry script in this repo
+// Run vite's script directly with this Node, with no shell and no npx in between: on Windows `kill()` on a
+// shell-wrapped child stops only cmd.exe and leaves the server holding port 4173 for the next run.
+const server = spawn(process.execPath, [viteBin, "preview", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], { stdio: "ignore" }); // serve dist/
 let up = false; // has the server answered yet
 for (let i = 0; i < 60 && !up; i += 1) { // up to 30 s
   up = await fetch(URL).then((r) => r.ok, () => false); // does it answer

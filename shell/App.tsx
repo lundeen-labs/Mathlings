@@ -30,11 +30,9 @@ import {
   type MathlingsDB,
   type NameAudioRow,
 } from "../persistence/db";
-import NameView from "../profile/NameView"; // a grown-up types the child's name, and may record it
 import { WELCOME_BACK } from "../profile/nameLines"; // Newton's hello with the child's name
 import { personalise } from "../profile/profile"; // put the name in a line, or take its slot out
 import { speakTextWithName } from "../audio/speakWithName"; // says a line with the name in the grown-up's voice
-import MyJungleView from "../rewards/MyJungleView"; // friends, sticker book and the chooser, in three tabs
 import { type ChoiceKey, type Choices, effectiveChoice } from "../rewards/ChooserView"; // the child's picks
 import { applyTheme } from "../rewards/applyTheme"; // sets the chosen colour theme on the page
 import { rewardById } from "../rewards/rewardCatalog"; // a reward's name and picture, by id
@@ -43,17 +41,11 @@ import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
 import { SoundButton } from "../audio/VolumeControl";
 import { setMasterVolume } from "../audio/volume";
-import SettingsView from "../settings/SettingsView";
 import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, REGION_VARIANT } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
-import ParentalGate from "../parent/ParentalGate";
-import ParentArea from "../parent/ParentArea";
-import CoPlayCards from "../parent/CoPlayCards";
-import PlacementView from "../placement/PlacementView";
 import { needsPlacement, seedPlacement } from "../placement/placement";
-import SandboxView from "../sandbox/SandboxView";
 import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
 import { dueBeats, localDay, nextBeat, storyState } from "../story/progress";
@@ -70,8 +62,6 @@ import { HOME_LAND } from "../world/graph"; // the Jungle, where the child start
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
 import { landIsBuilt } from "../world/state"; // whether a land has anything to play yet
 import { TripFade } from "../world/Trip"; // the fade between lands
-import WorldView from "../world/WorldView"; // the World map
-import LandView from "../world/LandView"; // a land's page
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
@@ -111,6 +101,19 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
 
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
 const JournalView = lazy(() => import("../story/JournalView"));
+
+// Screens a child reaches only after the map load on first visit (each its own chunk, precached for offline play),
+// so the entry a tablet parses at launch holds only the map, the activity player and the manipulatives.
+const NameView = lazy(() => import("../profile/NameView")); // first launch only: a grown-up types the child's name, and may record it
+const PlacementView = lazy(() => import("../placement/PlacementView")); // first launch only: Newton's silent warm-up
+const MyJungleView = lazy(() => import("../rewards/MyJungleView")); // friends, sticker book and the chooser, in three tabs
+const SandboxView = lazy(() => import("../sandbox/SandboxView")); // free play, opened from the map
+const WorldView = lazy(() => import("../world/WorldView")); // the World map, opened from the globe button
+const LandView = lazy(() => import("../world/LandView")); // a land's page, opened from the World map
+const ParentalGate = lazy(() => import("../parent/ParentalGate")); // the grown-ups' math check
+const ParentArea = lazy(() => import("../parent/ParentArea")); // the grown-ups' hub: backup, restore, World key
+const CoPlayCards = lazy(() => import("../parent/CoPlayCards")); // play-together cards in the grown-ups' hub
+const SettingsView = lazy(() => import("../settings/SettingsView")); // calm, motion and sound settings
 
 /** The settings-store key holding the story moments already shown (story/progress.ts beat keys). */
 const STORY_SEEN_KEY = "storySeen";
@@ -171,7 +174,7 @@ function Screen({
     <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
       {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
       <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
-        {children}
+        <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
       </div>
     </main>
   );
