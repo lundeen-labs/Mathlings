@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { deleteDB } from "idb";
 import App from "./App";
-import { openMathlingsDB, putMastery } from "../persistence/db";
+import { openMathlingsDB, putChoice, putMastery } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
 import { loadSettings } from "../settings/settings";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
@@ -19,9 +19,15 @@ afterEach(() => {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-/** A fresh install opens on the warm-up; skip it to reach the map. */
+/** A fresh install first asks a grown-up for the child's name: "Skip for now" goes on without one. */
+async function skipName(user: User) {
+  await user.click(await screen.findByTestId("name-skip")); // no name: lines are said without it
+}
+
+/** A fresh install opens on the name screen, then the warm-up; skip both to reach the map. */
 async function skipWarmup(user: User) {
-  await user.click(await screen.findByTestId("placement-skip"));
+  await skipName(user); // the grown-up's name screen
+  await user.click(await screen.findByTestId("placement-skip")); // the child's warm-up
   await screen.findByTestId("world-map");
 }
 
@@ -44,6 +50,7 @@ function piece(id: string) {
  * then a miss on gate 3 (place value), which ends it. Leaves the end screen up.
  */
 async function passTwoGatesThenMiss(user: User) {
+  await skipName(user); // past the grown-up's name screen
   await user.click(await screen.findByTestId("placement-start"));
 
   const next = async () => user.click(await screen.findByTestId("placement-next"));
@@ -78,10 +85,46 @@ async function passTwoGatesThenMiss(user: User) {
  * free play), the first-launch warm-up, and the parental-gate-guarded grown-up area.
  */
 describe("App shell", () => {
-  it("first launch opens Newton's warm-up before the world map", async () => {
+  it("first launch asks a grown-up for the child's name, then opens Newton's warm-up before the world map", async () => {
+    const user = userEvent.setup();
     render(<App />);
-    expect(await screen.findByTestId("placement")).toBeInTheDocument();
+    expect(await screen.findByTestId("name-view")).toBeInTheDocument(); // the name comes first
+    expect(screen.queryByTestId("placement")).not.toBeInTheDocument(); // the warm-up waits for it
+    await skipName(user); // "Skip for now"
+    expect(await screen.findByTestId("placement")).toBeInTheDocument(); // then the warm-up
     expect(screen.queryByTestId("world-map")).not.toBeInTheDocument();
+  });
+
+  it("a saved name stays on the device (profile store, never settings), greets on the map and is asked only once", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await user.type(await screen.findByTestId("name-input"), "Mia"); // the grown-up types it
+    await user.click(screen.getByTestId("name-save")); // and saves it
+    await user.click(await screen.findByTestId("placement-skip")); // the child skips the warm-up
+    expect(await screen.findByTestId("map-greeting")).toHaveTextContent("Tap a place to play, Mia!"); // the name on the map
+    unmount();
+
+    const snap = await snapshot();
+    expect(snap.profile?.name).toBe("Mia"); // kept in the profile store
+    expect(JSON.stringify(snap.settings)).not.toContain("Mia"); // never in settings
+    render(<App />); // a second launch
+    expect(await screen.findByTestId("world-map")).toBeInTheDocument(); // straight to the map
+    expect(screen.queryByTestId("name-view")).not.toBeInTheDocument(); // not asked again
+  });
+
+  it("My Jungle opens from the map, and picking a colour theme sets it on the page and keeps it", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByRole("button", { name: /jungle friends/i })); // the map's My Jungle button
+    expect(await screen.findByTestId("screen")).toHaveAttribute("data-view", "collection"); // My Jungle is open
+    unmount();
+    const db = await openMathlingsDB();
+    await putChoice(db, "theme", "theme.calm"); // a saved pick, as the chooser writes it
+    db.close();
+    render(<App />); // the next launch
+    await screen.findByTestId("world-map");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("calm"); // applied from the first frame
   });
 
   it("Skip warm-up goes to the map with zero progress, saves the flag and seeds nothing", async () => {
@@ -105,11 +148,13 @@ describe("App shell", () => {
     expect(screen.queryByTestId("placement")).not.toBeInTheDocument();
   });
 
-  it("an existing learner (mastery rows, no placement flag) never sees the warm-up", async () => {
+  it("an existing learner (mastery rows, no placement flag) is asked for the name once but never sees the warm-up", async () => {
+    const user = userEvent.setup();
     const db = await openMathlingsDB();
     await putMastery(db, "number_sense.count", { pKnown: 0.5 });
     db.close();
     render(<App />);
+    await skipName(user); // the name screen is new to them, so it is offered once
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
     expect(screen.queryByTestId("placement")).not.toBeInTheDocument();
   });
@@ -130,7 +175,7 @@ describe("App shell", () => {
     expect(snap.attempts).toEqual([]);
     expect(snap.facts).toEqual([]);
     expect(snap.collection).toEqual([]);
-    expect(snap.settings?.map((s) => s.key)).toEqual(["appSettings"]);
+    expect(snap.settings?.map((s) => s.key)).toEqual(["appSettings", "nameAsked"]); // the settings and the "name screen shown" flag, nothing else
     expect((snap.settings?.[0].value as { placementDone: boolean }).placementDone).toBe(true);
     // Seeded, not mastered (pKnown 0.6 is below the 95% mastery line, and no Mathling was earned above);
     // the map shows the place's topic, not a counter.

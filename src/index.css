@@ -1,7 +1,11 @@
 @import "tailwindcss";
+/* The colour themes a child picks in My Jungle (html[data-theme=...], set by rewards/applyTheme.ts); their selectors outrank @theme's :root tokens wherever they sit. */
+@import "../a11y/themes.css";
 
 /* A phone held sideways (360-430 CSS px tall). Keep in step with SHORT_SCREEN_QUERY in game/viewport.ts. */
 @custom-variant short (@media (max-height: 500px));
+/* A small upright phone (640 CSS px tall or less, e.g. 360x560 with the browser's bars): forms tighten their gaps and type. */
+@custom-variant compact (@media (max-height: 640px));
 
 /* ------------------------------------------------------------------ *
  * Accessibility design tokens (spec §11)

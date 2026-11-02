@@ -49,6 +49,12 @@ async function blockedOn(page) {
 /** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
 async function openMap(page, rows, vp) {
   await page.goto(BASE); // the app's home
+  const nameSkip = page.getByTestId("name-skip"); // the first-launch name screen's "Skip for now"
+  if (await nameSkip.waitFor({ timeout: 4000 }).then(() => true, () => false)) { // first launch only
+    await page.waitForTimeout(800); // let it settle
+    rows?.push({ vp: vp.name, screen: "name", ...(await measure(page)) }); // the grown-up's name screen must fit too
+    await nameSkip.press("Enter"); // go on without a name
+  }
   const skip = page.getByTestId("placement-skip"); // the first-launch warm-up's Skip button
   if (await skip.waitFor({ timeout: 4000 }).then(() => true, () => false)) { // first launch only
     await page.waitForTimeout(1200); // let it settle

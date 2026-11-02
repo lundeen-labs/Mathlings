@@ -5,6 +5,7 @@ import { narrationLineId } from "./lineId";
 import { startMouth, stopMouth } from "./mouth";
 import { masterVolume } from "./volume";
 import { NARRATION_RATE } from "../core/constants";
+import { stopNameClip } from "./nameClip"; // stops the child's name when any speech is stopped (a function-only cycle with nameClip, safe in ES modules)
 import {
   loadNarrationSprite,
   playSpriteLine,
@@ -244,9 +245,15 @@ export function speakPrompt(activity: Activity, level: CpaLevel = "concrete", sp
   void speakText(storyFor(activity, level).ask, speaker);
 }
 
-/** Stop any current speech, from the sprite or the Web Speech fallback. */
+/** The stop counter: it rises every time speech is stopped or a new line starts (audio/speakWithName.ts gives way when it changes). */
+export function speechGenerationNow(): number {
+  return speechGeneration; // read-only view of the counter
+}
+
+/** Stop any current speech, from the sprite, the Web Speech fallback or the child's name clip. */
 export function stopSpeaking(): void {
   speechGeneration += 1;
+  stopNameClip(); // the child's name, when it is playing (audio/nameClip.ts)
   stopSprite();
   stopMouth();
   if (speechSynthesisAvailable()) window.speechSynthesis.cancel();

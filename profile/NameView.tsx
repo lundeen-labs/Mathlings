@@ -26,13 +26,17 @@ export interface NameViewProps {
   initialName?: string;
   /** A recording already stored, to replay, replace or delete it. */
   initialAudio?: NameAudioRow | null;
+  /** The words on the skip button ("Skip for now" on first launch, "Back" when a grown-up is editing). */
+  skipLabel?: string;
+  /** Editing a saved name: show a Remove button that takes the name and its recording off the device. */
+  onRemove?: () => void;
 }
 
 /**
  * The name screen described above. Props: the save and skip callbacks and the optional stored values.
  * Returns the screen; holds the typed text, the refusal sentence and the kept recording in local state.
  */
-export default function NameView({ onSave, onSkip, initialName = "", initialAudio = null }: NameViewProps) {
+export default function NameView({ onSave, onSkip, initialName = "", initialAudio = null, skipLabel = "Skip for now", onRemove }: NameViewProps) {
   const [text, setText] = useState(initialName); // what the grown-up has typed
   const [problem, setProblem] = useState(""); // the refusal sentence, empty when there is none
   const [audio, setAudio] = useState<NameAudioRow | null>(initialAudio); // the kept recording
@@ -55,12 +59,12 @@ export default function NameView({ onSave, onSkip, initialName = "", initialAudi
   }
 
   return (
-    <div data-testid="name-view" className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col justify-center gap-3 px-4 py-3 text-jg-ink short:max-w-3xl short:gap-1 short:py-1"> {/* the whole screen, centred, never taller than its room */}
-      <header className="text-center"> {/* the screen's title and the privacy sentence */}
-        <h1 className="m-0 text-2xl font-black short:text-xl">What is your child's name?</h1> {/* the question */}
-        <p data-testid="name-privacy" className="m-0 text-base font-bold short:text-sm">{NAME_PRIVACY_TEXT}</p> {/* the privacy promise */}
+    <div data-testid="name-view" className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col justify-center gap-3 px-4 py-3 text-jg-ink compact:gap-1! compact:py-1! short:max-w-3xl short:gap-1 short:py-1"> {/* the whole screen, centred, never taller than its room */}
+      <header className="self-center rounded-2xl bg-white/85 px-3 py-1 text-center"> {/* the screen's title and the privacy sentence, on a see-through card so they read over the painting */}
+        <h1 className="m-0 text-2xl font-black compact:text-xl! short:text-xl">What is your child's name?</h1> {/* the question */}
+        <p data-testid="name-privacy" className="m-0 text-base font-bold compact:text-sm! short:text-sm">{NAME_PRIVACY_TEXT}</p> {/* the privacy promise */}
       </header>
-      <form noValidate onSubmit={save} className="jg-plaque flex flex-col gap-3 px-4 py-3 short:grid short:grid-cols-2 short:gap-x-4 short:gap-y-1 short:py-2"> {/* one column upright, two side by side on a sideways phone */}
+      <form noValidate onSubmit={save} className="jg-plaque flex flex-col gap-3 px-4 py-3 compact:gap-1! compact:py-2! short:grid short:grid-cols-2 short:gap-x-4 short:gap-y-1 short:py-2"> {/* one column upright, two side by side on a sideways phone */}
         <div className="flex min-w-0 flex-col gap-1"> {/* the name field with its label and refusal */}
           <label htmlFor={fieldId} className="text-base font-black short:text-sm">Child's name</label> {/* the field's label */}
           <input
@@ -82,9 +86,10 @@ export default function NameView({ onSave, onSkip, initialName = "", initialAudi
           </output>
         </div>
         <NameRecorder value={audio} onChange={setAudio} /> {/* the optional recording of how the name is said */}
-        <div className="flex flex-wrap justify-center gap-2 short:col-span-2"> {/* Save and Skip, across both columns on a sideways phone */}
-          <button type="submit" data-testid="name-save" data-wiggle="" className={jungleButton.primary}>Save</button> {/* check and save the name */}
-          <button type="button" data-testid="name-skip" data-wiggle="" onClick={onSkip} className={jungleButton.secondary}>Skip for now</button> {/* go on without a name */}
+        <div className="flex flex-wrap justify-center gap-2 compact:flex-nowrap! short:col-span-2"> {/* Save and Skip (and Remove when editing), across both columns on a sideways phone; narrower padding keeps them on one row on a small upright phone */}
+          <button type="submit" data-testid="name-save" data-wiggle="" className={`${jungleButton.primary} compact:px-3! compact:text-base!`}>Save</button> {/* check and save the name */}
+          <button type="button" data-testid="name-skip" data-wiggle="" onClick={onSkip} className={`${jungleButton.secondary} compact:px-3! compact:text-base!`}>{skipLabel}</button> {/* go on without a name (or, when editing, leave it as it was) */}
+          {onRemove && <button type="button" data-testid="name-remove" data-wiggle="" onClick={onRemove} className={`${jungleButton.secondary} compact:px-3! compact:text-base!`}>Remove</button>} {/* editing: take the name and its recording off the device */}
         </div>
       </form>
     </div>

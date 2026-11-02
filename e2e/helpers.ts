@@ -1,8 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Open the app on a first launch and wait for the silent warm-up to be on screen. */
+/** Open the app on a first launch, skip the grown-up's name screen, and wait for the silent warm-up to be on screen. */
 export async function openWarmUp(page: Page): Promise<void> {
   await page.goto("/");
+  await page.getByTestId("name-skip").press("Enter"); // first launch asks for the child's name: go on without one
   await expect(page.getByTestId("placement")).toBeVisible();
 }
 

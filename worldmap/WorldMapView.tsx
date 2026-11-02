@@ -51,6 +51,10 @@ export interface WorldMapViewProps {
   onSignpost?: (to: string) => void;
   /** Speak the host's line when a signpost is tapped. */
   audioEnabled?: boolean;
+  /** The map's one instruction, already holding the child's name when there is one ("Tap a place to play, Mia!"). */
+  greeting?: string;
+  /** The buddy the child picked in My Jungle: its picture and name, shown small in the title. */
+  buddy?: { src: string; name: string };
 }
 
 /**
@@ -345,6 +349,8 @@ export default function WorldMapView({
   onOpenWorld,
   onSignpost,
   audioEnabled = false,
+  greeting = "Tap a place to play!", // the instruction when the shell gives none
+  buddy,
 }: WorldMapViewProps) {
   // Back from a region: focus its station again, so a keyboard player keeps their place.
   useEffect(() => {
@@ -412,10 +418,13 @@ export default function WorldMapView({
       )}
       {/* A small see-through title in the top-left corner (beside the globe), so the painting, not the words, fills the screen. */}
       <header className={`absolute top-2 z-20 flex items-baseline gap-2 whitespace-nowrap max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-0 ${onOpenWorld ? "left-[4.5rem] short:left-[4.25rem]" : "left-3"} rounded-2xl border-2 border-jg-ink/50 bg-white/70 px-3 py-1 text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.2)] backdrop-blur-sm short:top-1 ${onOpenWorld ? "" : "short:left-2"} short:px-2 short:py-0.5`}>
-        {/* the game's name */}
-        <h1 className="m-0 text-xl font-black tracking-tight md:text-2xl short:text-base!">Mathlings Jungle</h1>
-        {/* the one instruction, smaller */}
-        <p className="m-0 text-sm font-bold opacity-80 md:text-base short:text-xs!">Tap a place to play!</p>
+        {/* the game's name, with the child's buddy beside it when one is picked */}
+        <h1 className="m-0 flex items-center gap-1 text-xl font-black tracking-tight md:text-2xl short:text-base!">
+          {buddy && <img data-testid="map-buddy" src={buddy.src} alt={`${buddy.name}, your buddy`} className="h-7 w-7 object-contain short:h-5 short:w-5" />} {/* the buddy, small */}
+          Mathlings Jungle
+        </h1>
+        {/* the one instruction, smaller, with the child's name when there is one */}
+        <p data-testid="map-greeting" className="m-0 text-sm font-bold opacity-80 md:text-base short:text-xs!">{greeting}</p>
       </header>
 
       <div

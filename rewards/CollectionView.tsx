@@ -8,6 +8,7 @@
  */
 
 import { PagedGrid } from "../game/PagedGrid"; // pages with arrows instead of scrolling
+import { useShortScreen } from "../game/viewport"; // a sideways phone: shorter cards
 import { type CSSProperties, useState } from "react";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import type { AnimalId } from "../game/characters/types";
@@ -52,6 +53,7 @@ const CARD_COLOUR: Record<AnimalId, string> = {
 };
 
 function FriendCard({ friend, owned, index, reducedMotion, calm }: { friend: Friend; owned: ReadonlySet<string>; index: number; reducedMotion: boolean; calm: boolean }) {
+  const short = useShortScreen(); // a sideways phone, where a row of cards is short
   const info = ANIMALS[friend.animal];
   const hearts = friendshipHearts(friend, owned);
   const max = friend.mathlingIds.length;
@@ -76,7 +78,7 @@ function FriendCard({ friend, owned, index, reducedMotion, calm }: { friend: Fri
               animal={friend.animal}
               state={wave.state}
               pulse={wave.pulse}
-              size={88}
+              size={short ? 52 : 88} // smaller on a sideways phone, so the name and hearts fit under it
               reducedMotion={reducedMotion}
               calm={calm}
               onStateEnd={() => setWave((w) => ({ state: "idle", pulse: w.pulse }))}
