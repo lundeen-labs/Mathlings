@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openWorldMap } from "./helpers";
+import { openWorldMap, pickSandboxBoard } from "./helpers"; // home screen, and a free-play board through the paged picker
 
 // The rest of the suite runs under reduced motion, where every physics motion is already at its
 // end. These tests turn motion ON so the fixed-step world actually flies, bounces and settles.
@@ -75,7 +75,7 @@ test.describe("physics with motion on", () => {
     await recordPhysics(page);
     await openWorldMap(page);
     await page.getByTestId("open-sandbox").click();
-    await page.getByTestId("sandbox-pick-balance").click();
+    await pickSandboxBoard(page, "balance"); // the seesaw board, paging the picker on a phone
     // Six right-hand stones tapped as fast as possible, so they land while the beam is still swinging.
     const right = page.getByTestId("entity-node").filter({ hasText: /on the right/ });
     for (let i = 0; i < 6; i++) await right.nth(i).click();

@@ -6,8 +6,9 @@ import { openWorldMap } from "./helpers";
 async function changedShare(page: import("@playwright/test").Page): Promise<number> {
   const backdrop = page.getByTestId("living-painting");
   await expect(backdrop).toHaveAttribute("data-live", "true");
-  // Only the painting is measured: the stations, title and buttons laid over it are hidden.
-  await page.addStyleTag({ content: '[data-testid="journey"], header, nav { visibility: hidden !important; }' });
+  // Only the painting is measured: the stations, title, buttons, signposts and globe laid over it are hidden.
+  // The signposts' animals blink even under reduced motion (game/characters/motionGate.ts: "blinks continue").
+  await page.addStyleTag({ content: '[data-testid="journey"], [data-testid="signposts"], [data-testid="globe-button"], header, nav { visibility: hidden !important; }' });
   const a = await backdrop.screenshot();
   await page.waitForTimeout(1000);
   const b = await backdrop.screenshot();

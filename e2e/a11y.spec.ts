@@ -6,6 +6,7 @@ import {
   openWarmUp,
   openWorldMap,
   passGate,
+  pickSandboxBoard, // opens a free-play board through the paged picker
   placeByKeyboard,
   pressDoneByKeyboard,
   startNumberMeadow,
@@ -80,7 +81,7 @@ test.describe("accessibility: axe, WCAG 2.1 A and AA", () => {
     await page.getByTestId("open-sandbox").click();
     await expect(page.getByTestId("sandbox-picker")).toBeVisible();
     await expectNoViolations(page);
-    await page.getByTestId("sandbox-pick-base_ten").click();
+    await pickSandboxBoard(page, "base_ten"); // the base-ten board, paging the picker on a phone
     await expect(page.getByTestId("sandbox")).toBeVisible();
     await expectNoViolations(page);
   });

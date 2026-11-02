@@ -75,7 +75,8 @@ test.describe("the story", () => {
     await openWorldMap(page);
     await page.getByTestId("open-journal").click();
     await expect(page.getByTestId("journal-land-jungle")).toBeVisible();
-    await page.getByTestId("journal-tab-sky").click();
-    await expect(page.getByTestId("journal-land-sky")).toContainText("Coming soon");
+    // The journal shows one land at a time: walk the ▶ arrow until the Sky's page is open (bounded by the 14 lands).
+    for (let i = 0; i < 14 && (await page.getByTestId("journal-tab-sky").count()) === 0; i++) await page.getByTestId("journal-next-land").click();
+    await expect(page.getByTestId("journal-land-sky")).toContainText("Coming soon"); // the Sky is not built yet
   });
 });
