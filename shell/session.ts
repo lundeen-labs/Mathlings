@@ -16,9 +16,12 @@ import {
   putFact,
   getAllFacts,
   getAllAttempts,
+  getOwnedRewards,
+  putOwnedReward,
   type MathlingsDB,
 } from "../persistence/db";
 import { REGIONS, newlyEarned, type Mathling } from "../rewards/index";
+import { earnedItems } from "../rewards/earn"; // the reward catalogue's deterministic earning rules
 
 /** Serve a spaced review roughly every Nth new-learning item while reviews are
  *  due, so practice interleaves old and new (the spacing/interleaving that makes
@@ -97,6 +100,7 @@ export async function createSession(
 
   const collectionRows = await database.getAll("collection");
   const owned = new Set<string>(collectionRows.map((c) => c.id));
+  const ownedRewards = new Set<string>((await getOwnedRewards(database)).map((r) => r.id)); // every reward already owned (stickers, characters, backgrounds, themes)
 
   // Region scope: restrict the pool to activities touching the region's skills.
   // No region (or an unknown id) → the full content pool.
@@ -264,6 +268,11 @@ export async function createSession(
           owned.add(m.id);
           await putCollected(database, m.id, nowMs);
         }
+      }
+      // Save every reward this answer earned (stickers, backgrounds, themes, and the Mathlings as characters).
+      for (const item of earnedItems(mastery, ownedRewards)) { // only rewards not owned yet, in catalogue order
+        ownedRewards.add(item.id); // owned from now on, so it is never earned twice
+        await putOwnedReward(database, { id: item.id, kind: item.kind, earnedAt: nowMs }); // kept on this device
       }
 
       current = pick();

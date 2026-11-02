@@ -274,3 +274,22 @@ export async function deleteNameAudio(db: IDBPDatabase<MathlingsDB>): Promise<vo
     console.warn("Failed to deleteNameAudio in IndexedDB:", err); // report without data
   }
 }
+
+/** Every reward the child owns (empty when storage fails). */
+export async function getOwnedRewards(db: IDBPDatabase<MathlingsDB>): Promise<OwnedReward[]> {
+  try {
+    return await db.getAll("rewardsOwned"); // all owned rows
+  } catch (err) {
+    console.warn("Failed to getOwnedRewards from IndexedDB:", err); // report and carry on
+    return []; // treat as "nothing owned yet"
+  }
+}
+
+/** Record one earned reward. Writing the same id again keeps one row (keyPath id). */
+export async function putOwnedReward(db: IDBPDatabase<MathlingsDB>, row: OwnedReward): Promise<void> {
+  try {
+    await db.put("rewardsOwned", row); // one row per reward id
+  } catch (err) {
+    console.warn("Failed to putOwnedReward in IndexedDB:", err); // report and carry on in memory
+  }
+}

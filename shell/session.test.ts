@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
 import { createSession, type Session } from "./session";
+import { getOwnedRewards, openMathlingsDB } from "../persistence/db"; // read saved rewards back
 
 const open: Session[] = [];
 const track = (s: Session): Session => (open.push(s), s);
@@ -50,6 +51,19 @@ describe("session loop", () => {
     s.close();
     const s2 = track(await createSession());
     expect(s2.owned().has("tally")).toBe(true);
+  });
+
+  it("saves the rewards a mastered skill earns: its character and its sticker, once each", async () => {
+    const s = track(await createSession()); // a new learner
+    for (let i = 0; i < 40 && !s.owned().has("tally"); i += 1) await s.submit({ correct: true }); // master counting
+    s.close(); // done playing
+    const db = await openMathlingsDB(); // read the store directly
+    const owned = await getOwnedRewards(db); // every reward saved
+    db.close(); // tidy up
+    const ids = owned.map((r) => r.id); // their ids
+    expect(ids).toContain("tally"); // the Mathling, as an owned character
+    expect(ids).toContain("sticker.skill.tally"); // the counting sticker
+    expect(new Set(ids).size).toBe(ids.length); // nothing saved twice
   });
 
   it("scopes the pool to a region when a regionId is given", async () => {
