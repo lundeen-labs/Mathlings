@@ -25,20 +25,6 @@ export interface CollectionViewProps {
   calmMode?: boolean;
 }
 
-/** Each animal's part in Mathlings, from the plan's cast table. */
-export const FRIEND_PART: Record<AnimalId, string> = {
-  newton: "Your host on the jungle journey",
-  beaker: "Guide of Banana Grove",
-  rhythm: "Guide of Lily Pond",
-  atlas: "Guide of Tower Cliffs",
-  pixel: "Guide of Seesaw River",
-  palette: "Host of Free play",
-  zen: "Your calm friend",
-  echo: "Says the words again with you",
-  sage: "Tells the stories",
-  journey: "Celebrates every skill you master",
-};
-
 const CARD_COLOUR: Record<AnimalId, string> = {
   newton: PALETTE.sky,
   beaker: PALETTE.peach,

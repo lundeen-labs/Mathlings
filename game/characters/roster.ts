@@ -121,5 +121,3 @@ export const ANIMALS: Record<AnimalId, AnimalInfo> = {
     signature: "Floating, transformative motions",
   },
 };
-
-export const ANIMAL_IDS = Object.keys(ANIMALS) as AnimalId[];

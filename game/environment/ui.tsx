@@ -10,7 +10,6 @@ import { type ReactNode, useEffect } from "react";
 import { Character, type CharacterState } from "../characters";
 import type { AnimalId } from "../characters/types";
 import { PALETTE } from "../palette";
-import { sparklePath } from "./shapes";
 
 const base =
   "jg-btn inline-flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-full border-[3px] border-jg-ink px-6 text-xl font-black text-jg-ink no-underline";
@@ -124,40 +123,3 @@ export function StarIcon({ size = 22 }: { size?: number }) {
   );
 }
 
-/**
- * The progress bar that fills with sparkles (ages 6-9 preference): a track, a fill as long as the
- * share mastered, and twinkling sparkles riding in the fill. It is a real `progressbar` with the
- * whole-number count as its value; `label` is its accessible name.
- */
-export function SparkleBar({ value, total, colour, label }: { value: number; total: number; colour: string; label: string }) {
-  const share = total === 0 ? 0 : Math.min(1, value / total);
-  const pct = Math.round(share * 100);
-  const sparkles = Array.from({ length: Math.round(share * 6) }, (_, i) => i);
-  return (
-    <div
-      role="progressbar"
-      aria-valuenow={value}
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-label={label}
-      className="relative h-4 w-full overflow-hidden rounded-full border-[2.5px] border-jg-ink bg-white"
-    >
-      <div aria-hidden="true" className="jg-fill absolute inset-y-0 left-0 rounded-full" style={{ width: `${pct}%`, background: colour }}>
-        {sparkles.map((i) => (
-          <svg
-            key={i}
-            aria-hidden="true"
-            focusable="false"
-            width={10}
-            height={10}
-            viewBox="0 0 10 10"
-            className="absolute top-1/2"
-            style={{ left: `calc(${((i + 0.5) / sparkles.length) * 100}% - 5px)`, marginTop: -5 }}
-          >
-            <path className="jg-twinkle" style={{ animationDelay: `${i * -300}ms` }} d={sparklePath(5, 5, 4.6)} fill="#FFFFFF" />
-          </svg>
-        ))}
-      </div>
-    </div>
-  );
-}

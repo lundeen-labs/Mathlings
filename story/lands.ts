@@ -1298,7 +1298,3 @@ export function livePlaces(land: Land): Place[] {
 export function landById(id: string): Land | undefined {
   return LANDS.find((l) => l.id === id);
 }
-
-export function landOfPlace(placeId: string): Land | undefined {
-  return LANDS.find((l) => l.places.some((p) => p.id === placeId));
-}

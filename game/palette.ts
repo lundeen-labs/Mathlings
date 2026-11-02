@@ -44,5 +44,3 @@ export const PALETTE = {
   /** Trunks and wood */
   bark: "#7A5233",
 } as const;
-
-export type PaletteName = keyof typeof PALETTE;

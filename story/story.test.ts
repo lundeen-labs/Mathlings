@@ -5,7 +5,18 @@ import { WORLD_LANDS } from "../world/graph"; // the World map's 14 lands, to ma
 import { LANDS, livePlaces } from "./lands"; // the story's lands, and the filter that skips charted areas
 import { allStoryBeats, dueBeats, localDay, nextBeat, storyState } from "./progress"; // allStoryBeats: what the narration renders
 import { CHARTED_SKILLS } from "./skills";
-import { BANNED_CHILD_WORDS } from "./terms";
+import { BANNED_CHILD_WORDS, TERMS } from "./terms"; // the banned words, and the frozen terminology table (story bible §3)
+
+describe("the story's terminology table", () => {
+  it("never gives a child a banned word and keeps every code unique", () => {
+    const codes = TERMS.map((t) => t.code); // the stable ids data and tests use
+    expect(new Set(codes).size).toBe(codes.length); // two terms sharing a code would make the table ambiguous
+    for (const term of TERMS) {
+      const childWords = term.child.toLowerCase().split(/[^a-z]+/); // the words a child hears or reads for this term
+      for (const banned of BANNED_CHILD_WORDS) expect(childWords, `${term.code} uses "${banned}"`).not.toContain(banned); // writing rule: none of the banned words
+    }
+  });
+});
 
 const ALL_SKILLS = new Map<string, readonly string[]>([
   ...Object.values(SKILL_DAG).map((n) => [n.id, n.prerequisites] as const),

@@ -17,8 +17,6 @@ import { useEffect, useState } from "react";
 
 export type MouthShape = "A" | "B" | "C" | "D" | "E" | "F" | "X";
 
-export const MOUTH_SHAPES: readonly MouthShape[] = ["A", "B", "C", "D", "E", "F"];
-
 /** One cue: from `at` milliseconds into the clip, the mouth is `shape`. */
 export interface MouthCue {
   at: number;
