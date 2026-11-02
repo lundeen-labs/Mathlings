@@ -7,6 +7,7 @@
  * The shell owns all state and navigation; this component only renders props.
  */
 
+import { PagedGrid } from "../game/PagedGrid"; // pages with arrows instead of scrolling
 import { type CSSProperties, useState } from "react";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import type { AnimalId } from "../game/characters/types";
@@ -58,7 +59,7 @@ function FriendCard({ friend, owned, index, reducedMotion, calm }: { friend: Fri
   const [wave, setWave] = useState<{ state: CharacterState; pulse: number }>({ state: "idle", pulse: 0 });
 
   return (
-    <li className="jg-card-in list-none" style={{ "--i": index } as CSSProperties}>
+    <div className="jg-card-in h-full" style={{ "--i": index } as CSSProperties}>
       <button
         type="button"
         data-testid={`friend-${friend.animal}`}
@@ -66,7 +67,7 @@ function FriendCard({ friend, owned, index, reducedMotion, calm }: { friend: Fri
         data-hearts={hearts}
         data-wiggle=""
         onClick={() => setWave((w) => ({ state: met ? "celebrate2" : "welcome", pulse: w.pulse + 1 }))}
-        className="jg-friend flex h-full w-full cursor-pointer flex-col items-center gap-2 overflow-hidden rounded-[26px] border-[3px] border-jg-ink bg-white p-0 text-center text-jg-ink"
+        className="jg-friend flex h-full w-full cursor-pointer flex-col items-center gap-1 overflow-hidden rounded-[22px] border-[3px] border-jg-ink bg-white p-0 text-center text-jg-ink"
         style={{ boxShadow: "0 6px 0 rgba(43,35,64,0.22)" }}
       >
         <span aria-hidden="true" className="flex w-full justify-center pt-2" style={{ background: CARD_COLOUR[friend.animal], borderBottom: `3px solid ${PALETTE.ink}` }}>
@@ -75,60 +76,61 @@ function FriendCard({ friend, owned, index, reducedMotion, calm }: { friend: Fri
               animal={friend.animal}
               state={wave.state}
               pulse={wave.pulse}
-              size={116}
+              size={88}
               reducedMotion={reducedMotion}
               calm={calm}
               onStateEnd={() => setWave((w) => ({ state: "idle", pulse: w.pulse }))}
             />
           </span>
         </span>
-        <span className="flex flex-col gap-1 px-3 pb-3">
-          <strong className="text-lg leading-tight">{info.fullName}</strong>
-          <span className="text-sm font-bold leading-snug">{FRIEND_PART[friend.animal]}</span>
-          <span className="mt-1 flex flex-wrap items-center justify-center gap-0.5" aria-hidden="true">
+        <span className="flex flex-col items-center gap-0.5 px-2 pb-2">
+          <strong className="text-base leading-tight">
+            {info.name}
+            <span className="sr-only">{info.fullName.slice(info.name.length)}</span>
+          </strong>
+          <span className="flex flex-wrap items-center justify-center gap-0.5" aria-hidden="true">
             {friend.mathlingIds.map((id, i) => (
-              <HeartIcon key={id} filled={i < hearts} size={22} />
+              <HeartIcon key={id} filled={i < hearts} size={18} />
             ))}
           </span>
-          <span className="text-sm font-black">
-            {met ? `${hearts} of ${max} friendship ${max === 1 ? "heart" : "hearts"}` : "Not met yet"}
-          </span>
-          <span className="text-xs font-bold leading-snug">
-            {met ? friend.grows : `Master ${PRACTICE[friend.mathlingIds[0]]} to meet ${info.name}.`}
+          <span className="sr-only">
+            {met ? `${hearts} of ${max} friendship ${max === 1 ? "heart" : "hearts"}. ${friend.grows}` : `Not met yet. Master ${PRACTICE[friend.mathlingIds[0]]} to meet ${info.name}.`}
           </span>
         </span>
       </button>
-    </li>
+    </div>
   );
 }
 
 export default function CollectionView({ owned, onBack, reducedMotion = false, calmMode = false }: CollectionViewProps) {
   const met = FRIENDS.filter((f) => friendshipHearts(f, owned) > 0).length;
   return (
-    <section data-testid="collection" aria-labelledby="jungle-friends-title" className="relative mx-auto flex max-w-6xl flex-col gap-5 text-jg-ink">
-      <header className="jg-plaque flex flex-wrap items-center justify-between gap-4 px-5 py-3">
+    // One screen, no scrolling: a slim header, then the friends on pages the child turns with the arrows.
+    <section data-testid="collection" aria-labelledby="jungle-friends-title" className="relative mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-2 text-jg-ink">
+      <header className="jg-plaque flex items-center gap-3 px-3 py-1">
         <button type="button" data-testid="collection-back" data-wiggle="" onClick={onBack} className={jungleButton.secondary}>
           <span aria-hidden="true">←</span>
           Back
         </button>
-        <div className="flex flex-col items-center text-center">
-          <h1 id="jungle-friends-title" className="m-0 text-3xl font-black">
-            Jungle Friends
-          </h1>
-          <p data-testid="collection-count" className="m-0 text-lg font-bold">
-            {met} of {FRIENDS.length} friends met
-          </p>
-        </div>
-        <span aria-hidden="true" className="hidden w-[118px] sm:block" />
+        <h1 id="jungle-friends-title" className="m-0 text-2xl font-black">
+          Jungle Friends
+        </h1>
+        <p data-testid="collection-count" className="m-0 ml-auto flex items-center gap-1 text-lg font-black">
+          <HeartIcon filled size={22} />
+          <span aria-hidden="true">{met}</span>
+          <span className="sr-only">{met} of {FRIENDS.length} friends met</span>
+        </p>
       </header>
-      <p className="jg-plaque m-0 px-5 py-2 text-center text-base font-bold">
-        Every skill you master grows a friendship by one heart. Tap a friend to say hi!
-      </p>
-      <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 lg:grid-cols-5">
-        {FRIENDS.map((friend, index) => (
-          <FriendCard key={friend.animal} friend={friend} owned={owned} index={index} reducedMotion={reducedMotion} calm={calmMode} />
-        ))}
-      </ul>
+      <p className="sr-only">Every skill you master grows a friendship by one heart. Tap a friend to say hi!</p>
+      <PagedGrid
+        items={FRIENDS}
+        keyOf={(friend) => friend.animal}
+        minCardWidth={128}
+        cardHeight={156}
+        noun="friends"
+        testId="friends-grid"
+        renderItem={(friend, index) => <FriendCard friend={friend} owned={owned} index={index} reducedMotion={reducedMotion} calm={calmMode} />}
+      />
     </section>
   );
 }

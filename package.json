@@ -23,7 +23,8 @@
     "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",
     "mobile:android": "cap open android",
     "mobile:ios": "cap open ios",
-    "deploy:family": "node scripts/mobile/deploy-family.mjs"
+    "deploy:family": "node scripts/mobile/deploy-family.mjs",
+    "check:fit": "npx vite build && node scripts/mobile/fit-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",

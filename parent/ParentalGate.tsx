@@ -51,12 +51,12 @@ export default function ParentalGate({ onPass, onCancel, reducedMotion, calmMode
   }
 
   return (
-    <div data-testid="parental-gate" className="mx-auto flex max-w-xl flex-col gap-5 text-jg-ink">
-      <HostSpeech animal="sage" state="idle" size={112} reducedMotion={reducedMotion} calm={calmMode} testid="gate-host">
+    <div data-testid="parental-gate" className="mx-auto flex h-full min-h-0 max-w-xl flex-col justify-center gap-3 text-jg-ink short:gap-1">
+      <HostSpeech animal="sage" state="idle" size={80} reducedMotion={reducedMotion} calm={calmMode} testid="gate-host">
         <p className="m-0 text-2xl font-black">Ask a grown-up</p>
-        <p className="m-0 text-base font-bold">This part is for grown-ups. Please solve this to continue.</p>
+        <p className="m-0 text-sm font-bold sm:text-base short:sr-only">This part is for grown-ups. Please solve this to continue.</p>
       </HostSpeech>
-      <div className="jg-plaque flex flex-col items-center gap-4 px-6 py-5 text-center">
+      <div className="jg-plaque flex flex-col items-center gap-2 px-4 py-3 text-center short:gap-1 short:py-2">
         <p className="m-0 text-3xl font-black">{challenge.question}</p>
 
         <form
@@ -64,7 +64,7 @@ export default function ParentalGate({ onPass, onCancel, reducedMotion, calmMode
             e.preventDefault();
             submit();
           }}
-          className="flex flex-col items-center gap-4"
+          className="flex flex-col items-center gap-3 short:flex-row short:gap-2"
         >
           <input
             data-testid="gate-input"
@@ -82,7 +82,7 @@ export default function ParentalGate({ onPass, onCancel, reducedMotion, calmMode
             </output>
           ) : null}
 
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex justify-center gap-2">
             <button type="submit" data-testid="gate-submit" data-wiggle="" disabled={resting} className={jungleButton.primary}>
               Submit
             </button>

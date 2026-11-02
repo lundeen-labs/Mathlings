@@ -45,7 +45,7 @@ describe("JournalView", () => {
   it("shows a land still being built as coming soon", async () => {
     const user = userEvent.setup();
     render(<JournalView story={storyState({ pKnown: {} })} onBack={vi.fn()} reducedMotion />);
-    await user.click(screen.getByTestId("journal-tab-reef"));
+    while (!screen.queryByTestId("journal-tab-reef")) await user.click(screen.getByTestId("journal-next-land")); // walk the ▶ arrow to the Reef
     expect(screen.getByTestId("journal-land-reef")).toHaveTextContent("Coming soon");
     expect(screen.getByTestId("journal-place-shell_beach")).toHaveAttribute("data-state", "charted");
   });

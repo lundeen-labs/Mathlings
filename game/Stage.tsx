@@ -41,6 +41,7 @@
  * panel's text already says what to do.
  */
 
+import { sceneRoomInBox, useBoardFitBox } from "./boardFit"; // the play screen's fit box
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Activity, HintHighlight } from "../core/types";
 import type { SceneTier } from "../scenes/tier";
@@ -67,6 +68,8 @@ const PAD = 14;
 const MAX_SCALE = 2;
 /** Height a sideways phone spends outside the board: page padding (32), board padding (8), Done row (72), slack (16). */
 const SHORT_SCREEN_CHROME_PX = 128;
+/** The smallest scale a board is drawn at; hit boxes grow to stay 56 px on screen below 1 (see hitMin). */
+const MIN_FIT_SCALE = 0.3;
 /** When the celebration's second confetti burst goes off. */
 const ENCORE_MS = 1100;
 /** Gap between a highlighted slot's edge and its hint ring (scene px). */
@@ -269,6 +272,7 @@ export default function Stage({
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const fitBox = useBoardFitBox(); // the play screen's fit box, if this board sits in one
   useLayoutEffect(() => {
     const el = outerRef.current;
     if (!el) return;
@@ -276,20 +280,27 @@ export default function Stage({
       const w = el.clientWidth;
       if (!w) return;
       const byWidth = w / bounds.w;
-      const vh = typeof window !== "undefined" ? window.innerHeight : 0;
-      // Half the window for the board leaves room for the prompt and Done on a 1024 x 768 tablet.
-      // On a sideways phone the prompt sits beside the board, so the board takes the height left
-      // after the page padding, its own padding and the Done button.
-      const boardHeight = matchesMedia(SHORT_SCREEN_QUERY) ? vh - SHORT_SCREEN_CHROME_PX : vh * 0.5;
-      const byHeight = vh > 0 ? Math.max(0, boardHeight) / bounds.h : Infinity;
-      setScale(Math.max(0.4, Math.min(MAX_SCALE, byWidth, byHeight)));
+      const box = fitBox?.current; // the box the whole board must fit inside, when the screen provides one
+      const room = box ? sceneRoomInBox(box, el) : null; // the height left for the scene in that box
+      let byHeight: number; // the largest scale the height allows
+      if (room !== null) {
+        byHeight = room / bounds.h; // fill the box exactly: no scrolling, Done always on screen
+      } else {
+        // No box: estimate from the window. Half of it leaves room for the prompt and Done on a tablet;
+        // on a sideways phone the board takes the height left after the padding and the Done button.
+        const vh = typeof window !== "undefined" ? window.innerHeight : 0; // window height
+        const boardHeight = matchesMedia(SHORT_SCREEN_QUERY) ? vh - SHORT_SCREEN_CHROME_PX : vh * 0.5; // estimated room
+        byHeight = vh > 0 ? Math.max(0, boardHeight) / bounds.h : Infinity;
+      }
+      setScale(Math.max(MIN_FIT_SCALE, Math.min(MAX_SCALE, byWidth, byHeight))); // never so small the pieces vanish
     };
     fit();
     if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(fit);
+    const ro = new ResizeObserver(fit); // refit when the stage or its box changes size (rotation, a bubble, the keyboard)
     ro.observe(el);
+    if (fitBox?.current) ro.observe(fitBox.current);
     return () => ro.disconnect();
-  }, [bounds]);
+  }, [bounds, fitBox]);
 
   // Hit boxes are sized in scene px, so a board drawn at 60% needs bigger ones to stay 56 px on
   // screen. Never under 56 scene px either: that is the CSS floor every button already has.

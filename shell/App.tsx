@@ -92,18 +92,23 @@ function Screen({
   variant = "journey",
   calm,
   reducedMotion,
+  grownUp = false,
   children,
 }: {
   view: string;
   variant?: JungleVariant;
   calm: boolean;
   reducedMotion: boolean;
+  /** A grown-up-only screen behind the parental gate: its long forms may scroll inside the frame. */
+  grownUp?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="relative min-h-[100dvh] px-4 py-4 sm:px-8">
+    // Exactly one screen tall and never scrolls (Tyler, 2026-11-01: "I don't want the kids to have to scroll at all"):
+    // each view lays itself out inside this frame.
+    <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
       <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} />
-      <div key={view} data-testid="screen" data-view={view} className="jg-view-in relative z-10">
+      <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
         {children}
       </div>
     </main>
@@ -441,7 +446,7 @@ export default function App() {
 
   if (view === "settings") {
     return (
-      <Screen view="settings" variant="cliffs" calm={calm} reducedMotion={reducedMotion}>
+      <Screen view="settings" variant="cliffs" calm={calm} reducedMotion={reducedMotion} grownUp>
         <SettingsView
           settings={settings}
           onChange={persistSettings}
@@ -456,7 +461,7 @@ export default function App() {
 
   if (view === "parent") {
     return (
-      <Screen view="parent" variant="cliffs" calm={calm} reducedMotion={reducedMotion}>
+      <Screen view="parent" variant="cliffs" calm={calm} reducedMotion={reducedMotion} grownUp>
         <section data-testid="parent-hub" className="mx-auto flex max-w-3xl flex-col items-stretch gap-6">
           <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">Grown-ups</h1>
           <HostSpeech animal="sage" state="welcome" size={120} reducedMotion={reducedMotion} calm={calm} testid="parent-host">
@@ -501,15 +506,15 @@ export default function App() {
     }
     return (
       <Screen view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion}>
-        {/* The sound button: top-right, or beside the Map button on a sideways phone so it never covers the board. */}
-        <div className="absolute top-0 right-0 z-30 short:right-auto short:left-[9.5rem]">{soundButton}</div>
+        {/* The sound button floats in the top-right corner, over the scene, never in the board's way. */}
+        <div className="absolute top-0 right-0 z-30">{soundButton}</div>
         <button
           type="button"
           data-testid="activity-back"
           data-wiggle=""
           onClick={goHome}
-          // On a sideways phone it rides in the corner above the prompt column, so the board gets the full height.
-          className={`${jungleButton.secondary} mb-3 short:absolute short:top-0 short:left-0 short:z-30 short:mb-0`}
+          // Floats in the top-left corner over the scene, so the board gets the whole height.
+          className={`${jungleButton.secondary} absolute top-0 left-0 z-30`}
         >
           <span aria-hidden="true">← </span>Map
         </button>

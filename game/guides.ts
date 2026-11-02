@@ -40,8 +40,6 @@ export const JUNGLE_REGIONS: Record<JungleRegionId, JungleRegion> = {
 
 /** The patient teacher who gives every hint (spec: "Wise Elephant ... patient teacher"). */
 export const HINT_GUIDE: AnimalId = "newton";
-/** Reads the prompt again (spec: "Echo the Parrot ... repeats words clearly"). */
-export const READER: AnimalId = "echo";
 /** Offers a slow breath after a third miss (spec: "Zen the Sloth ... breathing techniques, patience"). */
 export const CALMER: AnimalId = "zen";
 /** Flies in when a skill is mastered (spec: "celebrates learning milestones as personal growth"). */

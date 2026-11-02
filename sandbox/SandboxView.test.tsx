@@ -28,7 +28,7 @@ describe("SandboxView — free play", () => {
       const btn = screen.getByTestId(`sandbox-pick-${b.kind}`);
       expect(btn.tagName).toBe("BUTTON");
       expect(btn).toHaveTextContent(b.title);
-      expect(btn.className).toMatch(/min-h-24/);
+      expect(btn.className).toMatch(/h-full/); // fills its 120 px grid cell: well over the 56 px touch floor
     }
     await user.click(screen.getByTestId("sandbox-exit"));
     expect(onExit).toHaveBeenCalledTimes(1);

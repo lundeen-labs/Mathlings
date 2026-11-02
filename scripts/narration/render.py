@@ -196,7 +196,7 @@ EMOTION = {  # line kind -> (exaggeration, cfg_weight); Chatterbox README: highe
     "praise": (1.3, 0.3),  # correct answers: over the top
     "story": (1.3, 0.3),  # accomplishments and mastery moments: over the top
     "ask": (0.6, 0.5),  # the question: warm and clear
-    "reread": (0.6, 0.5),  # Echo repeating the question: warm and clear
+    "nudge": (0.6, 0.5),  # the guide offering to explain again: warm and clear
     "hint": (0.5, 0.5),  # hints: calm, so a miss never sounds loud
     "correction": (0.5, 0.5),  # misconception corrections: calm
 }
@@ -219,17 +219,40 @@ def stretch_filter(method: str, tempo: float) -> str | None:
     return f"rubberband=tempo={tempo}:pitchq=quality:transients=smooth:window=standard"  # high-quality stretch, pitch kept
 
 
-def normalise_loudness(audio: np.ndarray) -> np.ndarray:
-    """Scale a clip to TARGET_LUFS, then keep its peaks under PEAK_CEILING (a quieter clip beats a clipped one)."""
-    import pyloudnorm as pyln  # ITU-R BS.1770 loudness meter (installed with Chatterbox)
+def limit_peaks(audio: np.ndarray) -> np.ndarray:
+    """Hold every sample under PEAK_CEILING with a 5 ms look-ahead limiter; quiet passages are left untouched.
 
-    padded = audio if audio.size >= SAMPLE_RATE // 2 else np.pad(audio, (0, SAMPLE_RATE // 2 - audio.size))  # the meter needs >= 0.4 s
-    loudness = pyln.Meter(SAMPLE_RATE).integrated_loudness(padded)  # measured LUFS
-    if not np.isfinite(loudness):  # silence: nothing to scale
-        return audio
-    gained = audio * 10 ** ((TARGET_LUFS - loudness) / 20)  # linear gain to the target
-    peak = float(np.max(np.abs(gained))) or 1.0  # loudest sample after gain
-    return gained * min(1.0, PEAK_CEILING / peak)  # pull back only if it would pass the ceiling
+    Each sample's needed gain is held across the window around it (so the gain is already down when a peak
+    arrives) and smoothed (so it never clicks); the result never lets a peak through.
+    """
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d  # sliding-window minimum and mean
+
+    need = np.minimum(1.0, PEAK_CEILING / np.maximum(np.abs(audio), 1e-9))  # gain each sample needs to stay under the ceiling
+    window = 2 * (SAMPLE_RATE * 5 // 1000) + 1  # 5 ms either side
+    gain = uniform_filter1d(minimum_filter1d(need, size=window), size=window)  # held, then smoothed
+    return (audio * np.minimum(gain, need)).astype(np.float32)  # smoothing never lets a peak through
+
+
+def integrated_lufs(audio: np.ndarray) -> float:
+    """ITU-R BS.1770 integrated loudness of a clip in LUFS (short clips padded to the meter's 0.4 s minimum)."""
+    import pyloudnorm as pyln  # loudness meter (installed with Chatterbox)
+
+    padded = audio if audio.size >= SAMPLE_RATE // 2 else np.pad(audio, (0, SAMPLE_RATE // 2 - audio.size))  # meter minimum
+    return pyln.Meter(SAMPLE_RATE).integrated_loudness(padded)  # measured LUFS
+
+
+def normalise_loudness(audio: np.ndarray) -> np.ndarray:
+    """Bring a clip to TARGET_LUFS with its peaks limited under PEAK_CEILING.
+
+    Gain then limit, twice: limiting lowers loudness a little, so the second round makes up the difference.
+    Excited lines end up as loud as calm ones instead of being turned down whole.
+    """
+    for _ in range(2):  # gain, limit, re-measure
+        loudness = integrated_lufs(audio)  # where the clip is now
+        if not np.isfinite(loudness):  # silence: nothing to scale
+            return audio
+        audio = limit_peaks(audio * 10 ** ((TARGET_LUFS - loudness) / 20))  # to the target, peaks held
+    return audio
 
 
 def chatterbox_key(text: str, speaker: str, ref: Path | None, ex: float, cfg: float, tempo: float, method: str) -> str:
@@ -239,11 +262,14 @@ def chatterbox_key(text: str, speaker: str, ref: Path | None, ex: float, cfg: fl
     return hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]  # short and stable
 
 
-def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, tempo: float, method: str) -> dict[str, Path]:
+def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, tempo: float, method: str,
+                          repair_below: float | None = None, tries: int = 3) -> dict[str, Path]:
     """Return id -> WAV path, rendering with Chatterbox only the clips missing from the cache.
 
     Inputs: the lines, the clip cache, the folder of per-speaker reference clips (None = Chatterbox's built-in voice),
     the speech tempo to bake in (0.5 = half speed) and the stretch method. Writes one WAV per line, atomically.
+    With `repair_below`, instead re-generates every clip whose naturalness score (`.mos.txt`) is below it and has
+    not been repaired yet: `tries` fresh takes, keeping the best-scoring of them and the original.
     """
     paths: dict[str, Path] = {}  # id -> clip path
     pending: list[dict] = []  # lines still to render
@@ -253,9 +279,13 @@ def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, 
         ex, cfg = emotion_for(line)  # how excited it is
         path = cache / f"{line['id']}_{chatterbox_key(line['text'], speaker, ref, ex, cfg, tempo, method)}.wav"  # cache file
         paths[line["id"]] = path
-        if not path.exists():  # not rendered yet
+        if repair_below is None and not path.exists():  # not rendered yet
             pending.append(line)
-    print(f"clips: {len(lines)} total, {len(lines) - len(pending)} cached, {len(pending)} to render")  # progress
+        elif (repair_below is not None and mos_path(path).exists() and not repaired_marker(path).exists()
+              and float(mos_path(path).read_text()) < repair_below):  # rendered, scored unnatural, not yet repaired
+            pending.append(line)
+    verb = f"to repair (naturalness below {repair_below})" if repair_below is not None else "to render"  # log wording
+    print(f"clips: {len(lines)} total, {len(pending)} {verb}")  # progress
     if not pending:  # everything cached: nothing to load
         return paths
 
@@ -273,36 +303,126 @@ def synthesise_chatterbox(lines: list[dict], cache: Path, ref_dir: Path | None, 
             stop_file.unlink(missing_ok=True)
             print(f"stop requested after {index} clips", flush=True)
             break
-        if paths[line["id"]].exists() or not claim_clip(paths[line["id"]]):  # done or taken by another worker
+        clip = paths[line["id"]]  # this line's cache file
+        if repair_below is None and clip.exists():  # rendered by another worker meanwhile
+            continue
+        if repair_below is not None and repaired_marker(clip).exists():  # repaired by another worker meanwhile
+            continue
+        if not claim_clip(clip):  # another worker holds it
             continue
         index += 1  # this clip is ours
         speaker = line.get("speaker", "narrator")  # who says it
         ref = (ref_dir / f"{speaker}.wav") if ref_dir else None  # their reference voice
-        ex, cfg = emotion_for(line)  # their emotion for this line
-        kwargs = {"audio_prompt_path": str(ref)} if ref else {}  # clone the reference, or use the built-in voice
-        with torch.inference_mode():  # no gradients: faster and lighter
-            wav = model.generate(spoken_form(line["text"]), exaggeration=ex, cfg_weight=cfg, **kwargs)  # synthesise
-        audio = wav.squeeze(0).cpu().numpy().astype(np.float32)  # to a mono float array
-        if model.sr != SAMPLE_RATE:  # match the sprite's rate
-            import librosa  # resampler
-            audio = librosa.resample(audio, orig_sr=model.sr, target_sr=SAMPLE_RATE)
-        audio = trim_edges(audio)  # cut silence at both ends
-        partial = paths[line["id"]].with_suffix(".partial.wav")  # write here first so a crash never leaves a bad clip
-        sf.write(partial, audio, SAMPLE_RATE, subtype="FLOAT")  # raw render
-        if flt:  # bake in the slow speed with pitch kept
-            slowed = partial.with_suffix(".slow.wav")  # temporary stretched copy
-            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(partial), "-af", flt,
-                            "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(slowed)], check=True)  # stretch
-            audio, _ = sf.read(slowed, dtype="float32")  # read it back
-            slowed.unlink()  # tidy up
-        sf.write(partial, normalise_loudness(audio), SAMPLE_RATE, subtype="PCM_16")  # -18 LUFS, peaks safe, 16-bit
-        os.replace(partial, paths[line["id"]])  # publish the finished clip
-        paths[line["id"]].with_suffix(".claim").unlink(missing_ok=True)  # release the claim
+        partial = clip.with_suffix(".partial.wav")  # write here first so a crash never leaves a bad clip
+        if repair_below is None:  # first render: one take
+            audio = render_clip(model, line, ref, flt, partial)
+        else:  # repair: several fresh takes, keep the most natural one (the original included)
+            best_score = float(mos_path(clip).read_text())  # the take to beat
+            audio = sf.read(clip, dtype="float32")[0]  # the original
+            for _ in range(tries):  # Chatterbox samples, so every take differs
+                take = render_clip(model, line, ref, flt, partial)  # a fresh take
+                take_score = naturalness(take)  # how natural it sounds
+                if take_score > best_score:  # better than anything so far
+                    audio, best_score = take, take_score
+            mos_path(clip).write_text(f"{best_score:.3f}", encoding="utf-8")  # the kept take's score
+            clip.with_suffix(".mouth.txt").unlink(missing_ok=True)  # lip sync is re-analysed for the new take
+        sf.write(partial, audio, SAMPLE_RATE, subtype="PCM_16")  # -18 LUFS, peaks limited, 16-bit
+        os.replace(partial, clip)  # publish the finished clip
+        if repair_below is not None:  # never retry this clip again, whatever its score now
+            repaired_marker(clip).touch()
+        clip.with_suffix(".claim").unlink(missing_ok=True)  # release the claim
         if index % 25 == 0:  # report every 25 clips this worker renders
             rate = (time.time() - started) / index  # this worker's seconds per clip
             done = sum(1 for p in paths.values() if p.exists())  # clips finished by every worker
             print(f"  worker rendered {index} ({rate:.1f}s per clip); all workers: {done}/{len(paths)} clips", flush=True)
     return paths
+
+
+def render_clip(model, line: dict, ref: Path | None, flt: str | None, scratch: Path) -> np.ndarray:
+    """Synthesise one line with Chatterbox and finish it: resample, trim, optional stretch, loudness. Returns the audio.
+
+    `scratch` is a temporary WAV path used only when a stretch filter is applied.
+    """
+    import torch  # inference mode
+
+    ex, cfg = emotion_for(line)  # how excited this line is
+    kwargs = {"audio_prompt_path": str(ref)} if ref else {}  # clone the reference, or use the built-in voice
+    with torch.inference_mode():  # no gradients: faster and lighter
+        wav = model.generate(spoken_form(line["text"]), exaggeration=ex, cfg_weight=cfg, **kwargs)  # synthesise
+    audio = wav.squeeze(0).cpu().numpy().astype(np.float32)  # to a mono float array
+    if model.sr != SAMPLE_RATE:  # match the sprite's rate
+        import librosa  # resampler
+        audio = librosa.resample(audio, orig_sr=model.sr, target_sr=SAMPLE_RATE)
+    audio = trim_edges(audio)  # cut silence at both ends
+    if flt:  # bake in the slow speed with pitch kept
+        sf.write(scratch, audio, SAMPLE_RATE, subtype="FLOAT")  # hand the clip to ffmpeg
+        slowed = scratch.with_suffix(".slow.wav")  # stretched copy
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(scratch), "-af", flt,
+                        "-ar", str(SAMPLE_RATE), "-ac", "1", "-c:a", "pcm_f32le", str(slowed)], check=True)  # stretch
+        audio, _ = sf.read(slowed, dtype="float32")  # read it back
+        slowed.unlink()  # tidy up
+        scratch.unlink(missing_ok=True)
+    return normalise_loudness(audio)  # -18 LUFS, peaks limited
+
+
+_UTMOS = None  # the naturalness model, loaded on first use
+
+
+def naturalness(audio: np.ndarray) -> float:
+    """UTMOS predicted naturalness (1-5) of a SAMPLE_RATE clip; loads the model once (GPU when available)."""
+    global _UTMOS
+    import torch  # model runtime
+    import librosa  # resampler
+
+    if _UTMOS is None:  # first call: load SpeechMOS UTMOS22 (strong)
+        _UTMOS = torch.hub.load("tarepan/SpeechMOS:v1.2.0", "utmos22_strong", trust_repo=True).to(pick_device()).eval()
+    y16 = librosa.resample(audio.astype(np.float32), orig_sr=SAMPLE_RATE, target_sr=16000)  # UTMOS expects 16 kHz
+    with torch.no_grad():  # inference only
+        return float(_UTMOS(torch.from_numpy(y16).unsqueeze(0).to(pick_device()), 16000).item())
+
+
+def mos_path(clip: Path) -> Path:
+    """The sidecar file holding a clip's naturalness score."""
+    return clip.with_suffix(".mos.txt")
+
+
+def score_clips(paths: dict[str, Path]) -> None:
+    """Write a naturalness score beside every existing clip that has none yet, and print the distribution."""
+    scores: list[float] = []  # every clip's score, for the summary
+    for index, clip in enumerate(paths.values(), start=1):  # every clip of the current line set
+        if not clip.exists():  # not rendered: nothing to score
+            continue
+        sidecar = mos_path(clip)  # where its score lives
+        if not sidecar.exists():  # score it once
+            sidecar.write_text(f"{naturalness(sf.read(clip, dtype='float32')[0]):.3f}", encoding="utf-8")
+        scores.append(float(sidecar.read_text(encoding="utf-8")))  # collect for the summary
+        if index % 500 == 0:  # progress
+            print(f"  scored {index}/{len(paths)}", flush=True)
+    v = np.array(scores)  # summary for the log
+    print(f"naturalness: {v.size} clips, median {np.median(v):.2f}, p25 {np.percentile(v, 25):.2f}, min {v.min():.2f}, "
+          f"below 3.5: {(v < 3.5).sum()}, below 3.8: {(v < 3.8).sum()}", flush=True)
+
+
+def renormalise_clips(paths: dict[str, Path], workers: int = 8) -> None:
+    """Re-apply normalise_loudness to every existing clip in place (CPU threads); lip sync is unaffected by gain."""
+    from concurrent.futures import ThreadPoolExecutor  # parallel CPU work
+
+    def work(clip: Path) -> None:
+        """Normalise one clip and swap it in atomically."""
+        audio, _ = sf.read(clip, dtype="float32")  # current clip
+        partial = clip.with_suffix(".partial.wav")  # write beside it first
+        sf.write(partial, normalise_loudness(audio), SAMPLE_RATE, subtype="PCM_16")  # -18 LUFS, peaks limited
+        os.replace(partial, clip)  # swap in
+
+    clips = [c for c in paths.values() if c.exists()]  # every rendered clip
+    with ThreadPoolExecutor(max_workers=workers) as pool:  # numpy and the meter release the GIL often enough
+        list(pool.map(work, clips))
+    print(f"loudness: {len(clips)} clips re-normalised to {TARGET_LUFS} LUFS with peaks limited", flush=True)
+
+
+def repaired_marker(clip: Path) -> Path:
+    """Marks a clip whose repair already ran, so a clip that stays weak is not retried forever."""
+    return clip.with_suffix(".repaired")
 
 
 CLAIM_STALE_SECONDS = 600  # a claim older than this belongs to a worker that died; one clip takes well under a minute
@@ -397,6 +517,10 @@ def main() -> int:
     parser.add_argument("--tempo", type=float, default=1.0, help="chatterbox: speech tempo baked into the clips (0.5 = half speed)")
     parser.add_argument("--stretch", choices=["rubberband", "atempo", "none"], default="rubberband", help="chatterbox: how the tempo is applied")
     parser.add_argument("--synth-only", action="store_true", help="render missing clips into the cache and stop (a render_parallel.py worker)")
+    parser.add_argument("--score", action="store_true", help="chatterbox: write a naturalness score beside every clip, then stop")
+    parser.add_argument("--repair-below", type=float, default=None, help="chatterbox workers: re-generate clips scored below this, keeping the best take")
+    parser.add_argument("--tries", type=int, default=3, help="chatterbox repair: fresh takes per weak clip")
+    parser.add_argument("--renormalise", action="store_true", help="re-apply loudness normalisation to every cached clip before packing")
     args = parser.parse_args()
 
     lines = json.loads(args.lines.read_text(encoding="utf-8"))["lines"]
@@ -410,7 +534,13 @@ def main() -> int:
             absent = sorted({line.get("speaker", "narrator") for line in lines if not (args.ref_dir / f"{line.get('speaker', 'narrator')}.wav").exists()})
             if absent:
                 raise SystemExit("no reference clip for: " + ", ".join(absent))
-        paths = synthesise_chatterbox(lines, args.cache, args.ref_dir, args.tempo, args.stretch)
+        paths = synthesise_chatterbox(lines, args.cache, args.ref_dir, args.tempo, args.stretch,
+                                      args.repair_below if args.synth_only else None, args.tries)  # repair runs in workers only
+        if args.score:  # rate every clip's naturalness and stop
+            score_clips(paths)
+            return 0
+        if args.renormalise:  # loudness pass over the whole cache before lip sync and packing
+            renormalise_clips(paths)
     else:  # the original Kokoro voices
         paths = synthesise(lines, args.cache, voices)
     if args.synth_only:  # a parallel worker: the supervisor runs lip sync and packing once every clip exists
@@ -422,7 +552,7 @@ def main() -> int:
     # Skip the encode when the clip set, order and settings are unchanged.
     signature = hashlib.sha256(
         json.dumps(
-            [[line["id"], paths[line["id"]].name] for line in lines]
+            [[line["id"], paths[line["id"]].name, paths[line["id"]].stat().st_mtime_ns] for line in lines]  # a replaced clip changes it
             + ["leading-gap", GAP_MS, TAIL_PAD_MS, WEBM_BITRATE, MP3_BITRATE]
         ).encode()
     ).hexdigest()

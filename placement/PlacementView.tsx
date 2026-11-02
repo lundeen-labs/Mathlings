@@ -13,7 +13,9 @@
  * big button on every screen and seeds nothing.
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { BoardFitContext } from "../game/boardFit"; // the warm-up board scales into the room left on screen
+import { useShortScreen } from "../game/viewport"; // sideways-phone detection
 import type { Activity, SkillId } from "../core/types";
 import { getRenderer } from "../player/registry";
 import { gradeAnswer, type Answer } from "../player/kernel";
@@ -70,6 +72,11 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
     setStage(state.done ? "end" : "item");
   };
 
+  const short = useShortScreen(); // a sideways phone: smaller hosts so everything fits one screen
+  const hostBig = short ? 72 : 120; // Newton on the hello and goodbye screens
+  const hostSmall = short ? 56 : 88; // Newton beside the warm-up games
+  const boardRef = useRef<HTMLDivElement>(null); // the fit box the warm-up board scales into
+
   const skip = (
     <button type="button" data-testid="placement-skip" data-wiggle="" onClick={onSkip} className={secondaryButton}>
       <span aria-hidden="true">⏭️</span>
@@ -79,14 +86,14 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
 
   if (stage === "intro") {
     return (
-      <section data-testid="placement" aria-label={TITLE} className="mx-auto flex max-w-3xl flex-col gap-6">
-        <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">{TITLE}</h1>
-        <HostSpeech animal="newton" state="welcome" size={140} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
-          <p className="m-0 text-2xl font-black leading-snug">
+      <section data-testid="placement" aria-label={TITLE} className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col justify-center gap-3">
+        <h1 className="jg-plaque m-0 max-w-full self-center px-4 py-1 text-center text-2xl font-black sm:text-3xl short:sr-only">{TITLE}</h1>
+        <HostSpeech animal="newton" state="welcome" size={hostBig} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
+          <p className="m-0 text-xl font-black leading-snug sm:text-2xl">
             Hello, I&apos;m Newton! Let&apos;s play a few warm-up games together in the jungle. Show me how you do them.
           </p>
         </HostSpeech>
-        <div className="flex flex-wrap justify-center gap-4">
+        <div className="flex flex-col items-center justify-center gap-2 sm:flex-row short:flex-row">
           <button type="button" data-testid="placement-start" data-wiggle="" onClick={() => setStage("item")} className={primaryButton}>
             <span aria-hidden="true">▶</span>
             Let&apos;s play
@@ -99,10 +106,10 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
 
   if (stage === "end" || !item) {
     return (
-      <section data-testid="placement" aria-label={TITLE} className="mx-auto flex max-w-3xl flex-col gap-6">
-        <h1 className="jg-plaque m-0 self-center px-8 py-2 text-3xl font-black">{TITLE}</h1>
-        <HostSpeech animal="newton" state="celebrate2" pulse={shown} size={140} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
-          <p data-testid="placement-end" className="m-0 text-2xl font-black leading-snug">
+      <section data-testid="placement" aria-label={TITLE} className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col justify-center gap-3">
+        <h1 className="jg-plaque m-0 max-w-full self-center px-4 py-1 text-center text-2xl font-black sm:text-3xl short:sr-only">{TITLE}</h1>
+        <HostSpeech animal="newton" state="celebrate2" pulse={shown} size={hostBig} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
+          <p data-testid="placement-end" className="m-0 text-xl font-black leading-snug sm:text-2xl">
             Thanks for playing with me! Let&apos;s go and explore the jungle map.
           </p>
         </HostSpeech>
@@ -129,19 +136,19 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
   const hostState: CharacterState = acknowledging ? "celebrate1" : shown === 0 ? "demonstrate" : "idle";
 
   return (
-    <section data-testid="placement" aria-label={TITLE} className="mx-auto flex max-w-4xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="jg-plaque m-0 px-6 py-1 text-2xl font-black">{TITLE}</h1>
+    <section data-testid="placement" aria-label={TITLE} className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="jg-plaque m-0 px-4 py-1 text-xl font-black sm:text-2xl">{TITLE}</h1>
         {skip}
       </div>
 
-      <HostSpeech animal="newton" state={hostState} pulse={shown} size={112} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
+      <HostSpeech animal="newton" state={hostState} pulse={shown} size={hostSmall} reducedMotion={reducedMotion} calm={calmMode} testid="companion">
         {acknowledging ? (
-          <output data-testid="placement-ack" aria-live="polite" className="m-0 block text-2xl font-black leading-snug">
+          <output data-testid="placement-ack" aria-live="polite" className="m-0 block text-lg font-black leading-snug sm:text-2xl">
             {warmupAck(shown)}
           </output>
         ) : (
-          <p data-testid="story-ask" className="m-0 text-2xl font-black leading-snug">
+          <p data-testid="story-ask" className="m-0 text-lg font-black leading-snug sm:text-2xl">
             <span aria-hidden="true" className="mr-2">
               {story.icon}
             </span>
@@ -159,10 +166,13 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
         </div>
       )}
 
+      <BoardFitContext.Provider value={boardRef}>
       <div
+        ref={boardRef}
         data-testid="placement-board"
         inert={acknowledging}
-        className="jg-plaque p-4 sm:p-6"
+        // Fills the room that is left, and the board scales into it: no scrolling to reach Done.
+        className="jg-plaque relative min-h-0 flex-1 p-2 sm:p-4"
       >
         {Renderer ? (
           <Renderer
@@ -181,6 +191,7 @@ export default function PlacementView({ reducedMotion, calmMode, onFinish, onSki
           </div>
         )}
       </div>
+      </BoardFitContext.Provider>
     </section>
   );
 }

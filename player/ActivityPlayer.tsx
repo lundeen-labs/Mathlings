@@ -11,14 +11,16 @@ import { selectHint } from "./hints";
 import { effectiveLevel } from "./cpa";
 import { correctionFor } from "../content/misconceptions";
 import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "../audio/narration";
-import Companion from "../game/Companion";
 import { PropIcon } from "../game/art";
 import { Character, STATE_DURATION_MS, useCharacterDirector } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
-import { CALMER, guideFor, HINT_GUIDE, JUNGLE_REGIONS, MILESTONE, READER, regionOf } from "../game/guides";
+import { CALMER, guideFor, HINT_GUIDE, MILESTONE, regionOf } from "../game/guides";
 import { PALETTE } from "../game/palette";
 import { type PieceSkin, praiseFor, storyFor } from "../game/story";
 import { useShortScreen } from "../game/viewport";
+import { BoardFitContext } from "../game/boardFit"; // the box the board must fit (no scrolling)
+import { GuideCorner } from "./GuideCorner"; // the tappable guide and its speech bubbles
+import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
 
@@ -30,16 +32,6 @@ const PRAISE_BREATH_MS = 400;
  * the end; the excited human-reference praise clips run a few seconds when recorded.
  */
 const PRAISE_HOLD_CAP_MS = 8000 / NARRATION_RATE;
-/** How long Echo's speech bubble stays up after "Say it again" (with audio on; off, it stays). */
-export const ECHO_BUBBLE_MS = 5000;
-/**
- * The guide's size above the board on a tablet or desktop (CSS px). Sized so the whole board,
- * Done button included, fits a 1280 x 800 laptop and a 1180 x 820 iPad without scrolling.
- */
-const GUIDE_SIZE = 104;
-/** The guide standing on its stage beside the board, on a wide screen. */
-const STAGE_GUIDE_SIZE = 168;
-
 /**
  * True on a narrow screen (a phone held upright), where the guide and Newton are drawn smaller so the
  * speech bubbles keep room for their words.
@@ -118,85 +110,6 @@ export interface ActivityPlayerProps {
 export function celebrationState(firstTry: boolean, mastered: boolean): Celebration {
   if (firstTry && mastered) return "celebrate3";
   return firstTry ? "celebrate2" : "celebrate1";
-}
-
-/**
- * Echo the Parrot on the read-again control. Pressing it makes Echo talk and shows the prompt again
- * in Echo's own speech bubble (a live region, so a screen reader reads it too). With audio on the
- * button says "Say it again", speaks the prompt and the bubble closes after it; with audio off it
- * says "Show it again" (it promises no sound) and the bubble stays until pressed again, so nobody
- * is timed out of reading it. While the host is trying to catch the child's eye, the button glows.
- */
-function ReadAgain({
-  ask,
-  onRead,
-  speaks,
-  attention,
-  motion,
-  reducedMotion,
-  calm,
-}: {
-  ask: string;
-  onRead: () => void;
-  speaks: boolean;
-  attention: boolean;
-  motion: boolean;
-  reducedMotion: boolean;
-  calm: boolean;
-}) {
-  const [said, setSaid] = useState(0);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open || !speaks) return;
-    const holdMs = narrationDurationMs(ask, READER) ?? ECHO_BUBBLE_MS; // the re-read's real length at the current speed, or the old 5 s for the device voice
-    const id = setTimeout(() => setOpen(false), Math.max(holdMs, ECHO_BUBBLE_MS)); // stay up while Echo talks, never shorter than before
-    return () => clearTimeout(id);
-  }, [open, said, speaks, ask]);
-  return (
-    <div className="relative flex shrink-0 flex-col items-end self-end sm:self-stretch" data-testid="reader" data-animal={READER}>
-      <button
-        type="button"
-        data-testid="read-again"
-        aria-expanded={speaks ? undefined : open}
-        onClick={() => {
-          setOpen((was) => (speaks ? true : !was));
-          setSaid((n) => n + 1);
-          onRead();
-        }}
-        className={`${attention && motion ? "soft-pulse " : ""}flex min-h-14 cursor-pointer items-center gap-2 rounded-[22px] border-[3px] border-jg-ink bg-jg-sky py-1 pl-1 pr-4 text-lg font-black text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_1px_0_var(--color-jg-ink)]`}
-      >
-        <span aria-hidden="true" className="block h-[52px] w-[52px]">
-          <Character
-            animal={READER}
-            state={open ? "welcome" : attention ? "attention" : "idle"}
-            pulse={said}
-            size={52}
-            reducedMotion={reducedMotion}
-            calm={calm}
-          />
-        </span>
-        {speaks ? "Say it again" : "Show it again"}
-      </button>
-      {open && (
-        // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content; this live region is Echo's speech bubble.
-        <div
-          role="status"
-          data-testid="echo-bubble"
-          className={`${motion ? "bubble-pop " : ""}absolute right-0 top-full z-30 mt-3 w-72 rounded-[22px] border-[3px] border-jg-ink bg-white px-4 py-3 text-lg font-bold text-jg-ink`}
-          style={{ boxShadow: `0 5px 0 ${PALETTE.lavender}` }}
-        >
-          <span
-            aria-hidden="true"
-            className="absolute -top-[11px] right-10 h-5 w-5 rotate-45 border-l-[3px] border-t-[3px] border-jg-ink bg-white"
-          />
-          <span className="relative">
-            <span className="sr-only">Echo says: </span>
-            {ask}
-          </span>
-        </div>
-      )}
-    </div>
-  );
 }
 
 /** Zen the Sloth's offer after a third miss: one slow breath together (the spec's 4 s extended support). */
@@ -308,6 +221,7 @@ export function ActivityPlayer({
   // A new item (the first one too): keyboard focus moves to its question, so a screen reader reads
   // it and the next Tab starts on this item's board instead of the top of the page.
   const askRef = useRef<HTMLParagraphElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null); // the fit box the board scales into
   useEffect(() => {
     askRef.current?.focus({ preventScroll: true });
   }, []);
@@ -329,7 +243,11 @@ export function ActivityPlayer({
     else signal({ type: "correct", firstTry: celebratingFirstTry, afterHint: !celebratingFirstTry });
   }, [celebratingFirstTry, celebrationFor, signal]);
 
-  const touch = useCallback(() => signal({ type: "touch" }), [signal]);
+  const [quietKey, setQuietKey] = useState(0); // bumps on every touch: the guide's quiet clock restarts
+  const touch = useCallback(() => {
+    signal({ type: "touch" }); // the director's own idle timer
+    setQuietKey((n) => n + 1); // and the guide corner's
+  }, [signal]);
 
   // Misses on this item drive both the CPA fallback and the hint rung. The
   // celebrating/advancing phases carry no miss count, so the peak is held for the
@@ -374,14 +292,19 @@ export function ActivityPlayer({
     }
   }, [activity, audioEnabled, guide]);
 
-  // Echo the Parrot reads the question again, in his own voice.
-  const readAgain = useCallback(() => {
-    if (!audioEnabled) return;
-    speakPrompt(activity, levelRef.current, READER);
+  // Tapping the guide says the task again, in the guide's own voice (its clip is already in the sprite).
+  const sayAskAgain = useCallback(() => {
+    if (!audioEnabled) return; // sound off: the bubble alone carries it
+    speakPrompt(activity, levelRef.current, guide);
     setSpeaking(true);
-    const sayMs = narrationDurationMs(storyFor(activity, levelRef.current).ask, READER) ?? 3000; // Echo's re-read length at the current speed, or 3 s for the device voice
-    setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as Echo talks
-  }, [activity, audioEnabled]);
+    const sayMs = narrationDurationMs(storyFor(activity, levelRef.current).ask, guide) ?? 3000; // its real length, or 3 s for the device voice
+    setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the guide talks
+  }, [activity, audioEnabled, guide]);
+  // The guide's offer to explain again, said in its voice.
+  const sayNudge = useCallback(() => {
+    if (audioEnabled) void speakText(TAP_ME_LINE, guide);
+  }, [audioEnabled, guide]);
+  const hush = useCallback(() => stopSpeaking(), []); // tapping a bubble closed also stops its line
 
   if (!Renderer) {
     // Safe fallback for an unregistered activity type (spec §17).
@@ -423,7 +346,38 @@ export function ActivityPlayer({
   // Newton gives every hint and correction, in his voice.
   const speak = audioEnabled ? (text: string) => speakText(text, HINT_GUIDE) : undefined;
   const hintMisses = phase.name === "hinting" ? phase.missCount : 0;
+  // Counts every hint that begins (a miss, or Done on an untouched board, which hints without a miss),
+  // so Newton's bubble opens for each one.
+  const [hintSerial, setHintSerial] = useState(0);
+  useEffect(() => {
+    if (phase.name === "hinting") setHintSerial((n) => n + 1); // a new hinting phase object = a new hint
+  }, [phase]);
   const concreteProp = storyFor(activity).prop;
+
+  // Newton's bubble after a miss: the correction and/or the hint, Zen's breath after a third miss, and the
+  // "show me with ..." offer. The panels speak as they open (so re-opening the bubble says it again).
+  const hintNode =
+    phase.name === "hinting" ? (
+      <>
+        {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} />}
+        {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} />}
+        {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />}
+        {cpaLevel !== "concrete" && (isSpatialActivity(activity) || activity.type === "fact_recall") && (
+          <button
+            type="button"
+            data-testid="drop-to-concrete"
+            onClick={() => setForcedConcrete(true)}
+            className="flex min-h-14 cursor-pointer items-center gap-2 self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint px-4 py-2 font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1"
+          >
+            <PropIcon skin={concreteProp} size={26} />
+            Show me with {CONCRETE_NOUN[concreteProp] ?? "real things"}
+          </button>
+        )}
+      </>
+    ) : null;
+  // What Newton says first (the correction when there is one), for how long his bubble stays up.
+  const hintSpoken = correction ? correction.speech : (hint?.speech ?? "");
+  const cornerSize = short ? 64 : narrow ? 76 : 112; // the guide's size in the corner
 
   return (
     <section
@@ -433,154 +387,27 @@ export function ActivityPlayer({
       data-region={region}
       data-guide={guide}
       data-guide-state={director.state}
-      // On a sideways phone (short:) the prompt and hints take the left column and the board the right
-      // one at full height; stacked, the board and Done would fall below the screen.
-      className="flex flex-col gap-3 short:grid short:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] short:items-start short:gap-x-3 short:gap-y-2"
+      // The whole activity is one screen tall and never scrolls: the board takes the height that is left.
+      className="relative flex h-full min-h-0 flex-col"
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
-      {/* The region's guide asks for the favour: the instruction, in big text, in a speech bubble. */}
-      <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-start sm:gap-3 short:col-start-1 short:flex-col! short:items-stretch! short:gap-2! short:pt-16">
-        <div className="min-w-0 flex-1 sm:max-w-3xl">
-          <Companion
-            animal={guide}
-            state={director.state}
-            pulse={director.pulse}
-            size={narrow ? 92 : GUIDE_SIZE}
-            // On a wide screen the guide stands on its stage beside the board instead (below).
-            showCharacter={narrow}
-            reducedMotion={reducedMotion}
-            calm={calmMode}
-            testId="guide"
-            bubbleClassName={motion ? "bubble-pop" : undefined}
-          >
-            {/* The region's name rides on the bubble's top edge, like a sign, so it costs no line. */}
-            <h1
-              data-testid="region-name"
-              className="absolute -top-[25px] left-0 m-0 rounded-full border-[3px] border-jg-ink bg-white px-3 text-xs font-black uppercase leading-5 tracking-wider text-jg-canopy"
-            >
-              {JUNGLE_REGIONS[region].name}
-            </h1>
-            <div className="flex items-center gap-3">
-              <span className="hidden sm:block short:hidden!">
-                <PropIcon skin={concreteProp} size={44} />
-              </span>
-              <p
-                ref={askRef}
-                tabIndex={-1}
-                data-testid="story-ask"
-                data-speaking={speaking ? "true" : undefined}
-                className="m-0 text-xl font-black leading-snug sm:text-2xl short:text-lg!"
-              >
-                {story.ask}
-              </p>
-            </div>
-          </Companion>
-        </div>
-        <ReadAgain
-          ask={story.ask}
-          onRead={readAgain}
-          speaks={audioEnabled}
-          attention={director.state === "attention"}
-          motion={motion}
-          reducedMotion={reducedMotion}
-          calm={calmMode}
-        />
-      </div>
+      {/* The task in words for screen readers and keyboard focus; on screen it lives in the guide's bubble. */}
+      <p ref={askRef} tabIndex={-1} data-testid="story-ask" data-speaking={speaking ? "true" : undefined} className="sr-only">
+        {story.ask}
+      </p>
 
-      {/* A miss: Newton names the misconception and gives the graduated hint, ABOVE the board
-          where the child is already looking. */}
-      {phase.name === "hinting" && (
-        <div
-          data-testid="hint-area"
-          data-animal={HINT_GUIDE}
-          // Opens by growing (not in one frame), so the board eases down instead of jumping under a finger.
-          className={`${motion ? "hint-grow " : ""}flex items-start gap-3 short:col-start-1`}
-        >
-          <div aria-hidden="true" className="shrink-0" style={{ width: narrow ? 72 : 104, height: narrow ? 72 : 104 }}>
-            <Character
-              animal={HINT_GUIDE}
-              // The host acts out the encouragement; Newton presents the hint card and stays calm, so
-              // two companions never play the same reaction side by side.
-              state="idle"
-              size={narrow ? 72 : 104}
-              reducedMotion={reducedMotion}
-              calm={calmMode}
-            />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col items-stretch gap-3">
-            {/* On a wide screen the correction and the hint sit side by side, so the board stays
-                in view under them. */}
-            <div className={`grid items-start gap-3 ${correction && hint ? "lg:grid-cols-2" : ""}`}>
-              {correction && (
-                <CorrectionPanel
-                  correction={correction}
-                  audioEnabled={audioEnabled}
-                  onSpeak={speak}
-                  onReplay={audioEnabled ? () => void speakText(correction.speech, HINT_GUIDE) : undefined}
-                />
-              )}
-              {hint && (
-                <HintPanel
-                  hint={hint}
-                  audioEnabled={audioEnabled}
-                  onSpeak={correction ? undefined : speak}
-                  onReplay={audioEnabled ? () => void speakText(hint.speech, HINT_GUIDE) : undefined}
-                />
-              )}
-            </div>
-            {hintMisses >= 3 && (
-              <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />
-            )}
-            {cpaLevel !== "concrete" && (isSpatialActivity(activity) || activity.type === "fact_recall") && (
-              <button
-                type="button"
-                data-testid="drop-to-concrete"
-                onClick={() => setForcedConcrete(true)}
-                className="flex cursor-pointer items-center gap-2 self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint px-4 py-2 font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1"
-              >
-                <PropIcon skin={concreteProp} size={26} />
-                Show me with {CONCRETE_NOUN[concreteProp] ?? "real things"}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className="relative short:col-start-2 short:row-span-3 short:row-start-1">
-        {/* The guide stands on its place's stage (the scene's platform, lily pad, ledge or seesaw sits
-            under the board), just left of the pieces, like a host in its own world. A sideways phone
-            has no room beside the board, so the guide shows in the bubble's column only. */}
-        {!narrow && !short && (
+      {/* The board fills the room below the Map and sound buttons (beside them on a sideways phone). */}
+      <div className="relative flex min-h-0 flex-1 flex-col pt-16 short:pt-1">
+        <BoardFitContext.Provider value={boardRef}>
           <div
-            aria-hidden="true"
-            data-testid="stage-guide"
-            className="pointer-events-none absolute z-10"
-            style={{ width: STAGE_GUIDE_SIZE, height: STAGE_GUIDE_SIZE, bottom: 8, left: `max(0px, calc(50% - 24vw - ${STAGE_GUIDE_SIZE / 2}px))` }}
+            ref={boardRef}
+            data-testid="board"
+            data-celebrating={celebrating ? "true" : undefined}
+            inert={celebrating}
+            // No frame and no glow: the pieces sit straight on the place's stage in the scene.
+            className={`relative min-h-0 flex-1 ${nudging ? "board-nudge" : ""}`}
           >
-            <div
-              style={{
-                position: "absolute",
-                left: "14%",
-                right: "14%",
-                bottom: -4,
-                height: 18,
-                borderRadius: "50%",
-                background: "radial-gradient(closest-side, rgba(20, 40, 20, 0.45), rgba(20, 40, 20, 0))",
-              }}
-            />
-            <Character animal={guide} state={director.state} pulse={director.pulse} size={STAGE_GUIDE_SIZE} reducedMotion={reducedMotion} calm={calmMode} />
-          </div>
-        )}
-        <div
-          data-testid="board"
-          data-celebrating={celebrating ? "true" : undefined}
-          inert={celebrating}
-          // No frame and no glow: the pieces sit straight on the place's stage in the scene, read by
-          // their own dark outlines (a white glow behind them washed the stage out into a pale box).
-          className={`relative ${nudging ? "board-nudge" : ""}`}
-        >
-          <div className="relative p-4 sm:px-6 sm:py-3 short:p-1!">
             <Renderer
               activity={activity}
               reducedMotion={reducedMotion}
@@ -595,12 +422,11 @@ export function ActivityPlayer({
               hintHighlight={hint?.highlight}
             />
           </div>
-        </div>
+        </BoardFitContext.Provider>
 
-        {/* The praise card rests over the lower board (the tray and the inert Done button), so what
-            the child built stays in view while the placed pieces jump. */}
+        {/* The praise card rests over the lower board, so what the child built stays in view. */}
         {phase.name === "celebrating" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-6 z-40 flex justify-center px-4">
             <div className="pointer-events-auto">
               <FeedbackBeat
                 grade={phase.grade}
@@ -616,18 +442,37 @@ export function ActivityPlayer({
 
         {/* A mastered skill: Journey the Butterfly flies in to celebrate the growth. */}
         {phase.name === "celebrating" && won === "celebrate3" && (
-          <div
-            aria-hidden="true"
-            data-testid="journey"
-            data-animal={MILESTONE}
-            className="pointer-events-none absolute right-[4%] top-0 z-30"
-          >
+          <div aria-hidden="true" data-testid="journey" data-animal={MILESTONE} className="pointer-events-none absolute right-[4%] top-0 z-30">
             <div className={motion ? "journey-flight" : undefined}>
               <Character animal={MILESTONE} state="celebrate3" size={120} reducedMotion={reducedMotion} calm={calmMode} />
             </div>
           </div>
         )}
       </div>
+
+      {/* The guide in the corner: its bubble shows the task, tap it to hear it again; Newton joins after a miss. */}
+      <GuideCorner
+        guide={guide}
+        state={director.state}
+        pulse={director.pulse}
+        ask={story.ask}
+        askSpokenMs={audioEnabled ? narrationDurationMs(story.ask, guide) : null}
+        onSayAsk={sayAskAgain}
+        onHush={hush}
+        onSayNudge={sayNudge}
+        hintGuide={HINT_GUIDE}
+        hint={hintNode}
+        hintKey={hintSerial}
+        hintText={hintSpoken}
+        hintSpokenMs={audioEnabled && hintSpoken ? narrationDurationMs(hintSpoken, HINT_GUIDE) : null}
+        quietKey={quietKey}
+        awaiting={phase.name === "awaitingAttempt" || phase.name === "hinting"}
+        celebrating={celebrating}
+        size={cornerSize}
+        motion={motion}
+        reducedMotion={reducedMotion}
+        calm={calmMode}
+      />
     </section>
   );
 }

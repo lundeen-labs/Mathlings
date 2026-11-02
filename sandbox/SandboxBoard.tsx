@@ -15,7 +15,6 @@ import { useInteraction } from "../interaction/useInteraction";
 import { onSceneEvent, type SceneEvent } from "../interaction/scene";
 import Stage from "../game/Stage";
 import type { LeverView, StageLever } from "../game/usePhysics";
-import Companion from "../game/Companion";
 import { CELLS_PER_FRAME, CELL, GAP, PAD, ROWS, canvasSize, cellLayout } from "../manipulatives/layout";
 import { AXIS_Y, canvasSize as lineSize, tickX } from "../manipulatives/numberLineLayout";
 import {
@@ -218,13 +217,10 @@ export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxB
   }
 
   return (
-    <div data-testid={`sandbox-board-${kind}`} className="flex flex-col gap-4">
-      <Companion animal="palette" reducedMotion={reducedMotion} calm={calmMode}>
-        <p className="m-0 text-2xl font-black leading-snug">
-          Free play! Build anything you like. There is no wrong way here.
-        </p>
-      </Companion>
-      <div className="jg-plaque p-4 sm:p-6">
+    // The board and its count only: Palette already said hello on the picker, so no words crowd the toy.
+    <div data-testid={`sandbox-board-${kind}`} className="flex flex-col gap-2">
+      <p className="sr-only">Free play! Build anything you like. There is no wrong way here.</p>
+      <div className="jg-plaque p-2 sm:p-4">
         <Stage
           interaction={interaction}
           activity={activity}
@@ -241,7 +237,7 @@ export default function SandboxBoard({ kind, reducedMotion, calmMode }: SandboxB
         data-testid="sandbox-caption"
         aria-live="polite"
         aria-atomic="true"
-        className="jg-plaque m-0 block px-5 py-3 text-center text-2xl font-black"
+        className="jg-plaque m-0 block px-4 py-1 text-center text-xl font-black sm:text-2xl"
       >
         <span aria-hidden="true">🔢 </span>
         {caption}

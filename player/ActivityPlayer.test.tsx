@@ -29,7 +29,9 @@ vi.mock("../audio/narration", async () => {
 import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
 import { praiseFor } from "../game/story";
 import { guideFor } from "../game/guides";
-import { ECHO_BUBBLE_MS, celebrationState } from "./ActivityPlayer";
+import { celebrationState } from "./ActivityPlayer";
+import { bubbleHoldMs, TAP_ME_LINE } from "./guideTalk";
+import { NUDGE_FIRST_MS, NUDGE_SHOW_MS } from "../core/constants";
 
 const item: Activity = {
   id: "t1", type: "ten_frame_build", target: 7, frames: 1,
@@ -201,12 +203,17 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("beat-praise")).toHaveTextContent("Wow! You put in 7 bananas, one at a time!");
   });
 
-  it("puts the hint ABOVE the board (in view), not below it", () => {
+  it("opens the hint in Newton's bubble over the scene, never inside the board's layout", () => {
     renderPlayer();
     fireEvent.click(screen.getByText("wrong"));
     const hint = screen.getByTestId("hint-panel");
-    const board = screen.getByTestId("board");
-    expect(hint.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId("guide-corner")).toContainElement(hint); // a floating bubble in the corner
+    expect(screen.getByTestId("board")).not.toContainElement(hint); // so it cannot push the board or Done down
+    expect(screen.getByTestId("hint-guide-button")).toHaveAttribute("data-animal", "newton"); // Newton steps in
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // tap Newton: the hint tucks away
+    expect(screen.queryByTestId("hint-panel")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // tap again: back
+    expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
   });
 
   it("renders a safe fallback for an unregistered activity type", () => {
@@ -224,7 +231,7 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("renderer-missing")).toBeInTheDocument();
   });
 
-  it("with audio on, the prompt is narrated on mount and Echo's Say it again speaks it again", () => {
+  it("with audio on, the prompt is narrated on mount and tapping the guide says it again", () => {
     render(
       <ActivityPlayer
         activity={item}
@@ -234,34 +241,54 @@ describe("ActivityPlayer", () => {
         onComplete={vi.fn()}
       />,
     );
-    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!");
-    // Narrated once on mount (audioEnabled).
-    expect(speakPrompt).toHaveBeenCalled();
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!"); // the hidden copy for screen readers
+    expect(speakPrompt).toHaveBeenCalled(); // narrated once on mount
 
     const before = vi.mocked(speakPrompt).mock.calls.length;
-    fireEvent.click(screen.getByTestId("read-again"));
+    const guide = screen.getByTestId("guide-button");
+    fireEvent.click(guide); // the task bubble is open on a new task: the first tap hides it
+    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
+    expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before); // hiding says nothing
+    fireEvent.click(guide); // the second tap shows it and says it again, in the guide's voice
+    expect(screen.getByTestId("guide-bubble")).toHaveTextContent("Put 7 bananas in my basket!");
     expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before + 1);
+    expect(vi.mocked(speakPrompt).mock.calls.at(-1)?.[2]).toBe("beaker");
   });
 
-  it("with audio off: no narration, and Echo shows the prompt again in a speech bubble", () => {
+  it("the task shows in the guide's bubble long enough to read, tucks away, and tapping the guide toggles it", () => {
+    renderPlayer(); // sound off
+    const ask = "Ooh, bananas! Put 7 bananas in my basket!";
+    expect(screen.getByTestId("guide-bubble")).toHaveTextContent(ask); // shown on a new task
+    act(() => { vi.advanceTimersByTime(bubbleHoldMs(ask, null) - 1); });
+    expect(screen.getByTestId("guide-bubble")).toBeInTheDocument(); // still up while it is being read
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument(); // then it tucks away
+
+    const guide = screen.getByTestId("guide-button");
+    expect(guide).toHaveAccessibleName("Hear what to do again");
+    fireEvent.click(guide);
+    expect(screen.getByTestId("guide-bubble")).toHaveTextContent(ask);
+    expect(guide).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(guide);
+    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
+    expect(speakPrompt).not.toHaveBeenCalled(); // sound off: words only
+  });
+
+  it("after quiet time the guide offers to explain again, then lets it go; a touch restarts the wait", () => {
     renderPlayer();
-    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!");
-    expect(screen.queryByTestId("echo-bubble")).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(bubbleHoldMs("Ooh, bananas! Put 7 bananas in my basket!", null)); }); // the task bubble closes
+    act(() => { vi.advanceTimersByTime(NUDGE_FIRST_MS - 1); });
+    expect(screen.queryByTestId("guide-nudge")).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    const nudge = screen.getByTestId("guide-nudge");
+    expect(nudge).toHaveAttribute("role", "status"); // announced
+    expect(nudge).toHaveTextContent(TAP_ME_LINE);
+    act(() => { vi.advanceTimersByTime(NUDGE_SHOW_MS); });
+    expect(screen.queryByTestId("guide-nudge")).not.toBeInTheDocument(); // it does not nag
 
-    const reader = screen.getByTestId("read-again");
-    // No sound to offer, so the button promises none.
-    expect(reader).toHaveAccessibleName("Show it again");
-    fireEvent.click(reader);
-    const bubble = screen.getByTestId("echo-bubble");
-    expect(bubble).toHaveAttribute("role", "status");
-    expect(bubble).toHaveTextContent("Echo says: Ooh, bananas! Put 7 bananas in my basket!");
-    expect(speakPrompt).not.toHaveBeenCalled();
-
-    // No time limit on reading it: it stays until Echo is pressed again.
-    act(() => { vi.advanceTimersByTime(ECHO_BUBBLE_MS * 3); });
-    expect(screen.getByTestId("echo-bubble")).toBeInTheDocument();
-    fireEvent.click(reader);
-    expect(screen.queryByTestId("echo-bubble")).not.toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByRole("region", { name: "activity" })); // the child gets back to work
+    act(() => { vi.advanceTimersByTime(NUDGE_FIRST_MS - 1); });
+    expect(screen.queryByTestId("guide-nudge")).not.toBeInTheDocument(); // the quiet clock restarted
   });
 
   describe("spoken praise", () => {
@@ -550,8 +577,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     play({ firstOfSession: true });
     expect(section()).toHaveAttribute("data-guide", "beaker");
     expect(section()).toHaveAttribute("data-region", "number_meadow");
-    expect(screen.getByTestId("guide")).toHaveAttribute("data-animal", "beaker");
-    expect(section()).toHaveTextContent("Banana Grove");
+    expect(screen.getByTestId("guide-button")).toHaveAttribute("data-animal", "beaker"); // the guide in the corner
     expect(guideState()).toBe("welcome");
   });
 
@@ -626,13 +652,13 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(celebrationState(true, false)).toBe("celebrate2");
   });
 
-  it("30 s with no touch brings the attention state; Echo's button glows only when motion is allowed", () => {
+  it("30 s with no touch brings the attention state; the guide glows only when motion is allowed", () => {
     const clock = play();
     act(() => clock.advance(STATE_DURATION_MS.welcome));
     act(() => clock.advance(30_000));
     expect(guideState()).toBe("attention");
-    // reduced motion is on in this render, so the read-again button does not pulse
-    expect(screen.getByTestId("read-again").className).not.toMatch(/soft-pulse/);
+    // reduced motion is on in this render, so the guide does not pulse
+    expect(screen.getByTestId("guide-button").className).not.toMatch(/soft-pulse/);
   });
 
   it("a touch anywhere on the activity restarts the 30 s wait", () => {

@@ -17,13 +17,14 @@ import type { Activity, CpaLevel } from "../core/types";
 import { CONTENT } from "../content/index";
 import { hintsFor } from "../content/hintLibrary";
 import { CORRECTIONS } from "../content/misconceptions";
-import { guideFor, HINT_GUIDE, READER } from "../game/guides";
+import { guideFor, HINT_GUIDE } from "../game/guides";
+import { TAP_ME_LINE } from "../player/guideTalk"; // the guide's offer to explain again
 import { praiseFor, storyFor } from "../game/story";
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
-type NarrationLineKind = "ask" | "reread" | "praise" | "hint" | "correction" | "story";
+type NarrationLineKind = "ask" | "nudge" | "praise" | "hint" | "correction" | "story";
 
 interface NarrationLine {
   /** Stable id: a short hash of the speaker and the normalised text (see `narrationLineId`). */
@@ -60,11 +61,11 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
 
   for (const item of items) {
     const guide = guideFor(item);
-    // The ask as it is shown at every tier the item can be played at; Echo reads it again in his voice.
+    add(TAP_ME_LINE, guide, "nudge"); // the guide offers to explain again after quiet time
+    // The ask as it is shown at every tier the item can be played at (tapping the guide says it again).
     for (const level of isSpatialActivity(item) ? LEVELS : (["concrete"] as const)) {
       const ask = storyFor(item, level).ask;
       add(ask, guide, "ask");
-      add(ask, READER, "reread");
       for (const firstTry of [true, false]) add(praiseFor(item, firstTry, level), guide, "praise");
     }
     const hints = hintsFor(item);

@@ -99,3 +99,16 @@ export const NARRATION_RATE = 0.7; // 70% speed: slow and clear for little kids,
 
 export const CPA_FALLBACK_MISSES = 2 as const; // misses before stepping one level toward concrete
 export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to present one step more abstract
+
+/*
+ * The guide's task bubble on the play screen (Tyler, 2026-11-01: "the screen needs to focus on the
+ * activity itself ... the task ... is displayed long enough to be read, and then disappears ... after
+ * every few seconds of not completing, says click on me to explain the problem again").
+ */
+export const TASK_BUBBLE_MIN_MS = 4000; // the task bubble never closes sooner than this
+export const TASK_BUBBLE_MAX_MS = 15000; // nor stays longer than this on its own
+export const READING_MS_PER_WORD = 400; // a slow early reader's pace (150 words a minute), for a grown-up reading aloud
+export const SPOKEN_TAIL_MS = 1500; // the bubble stays this long after the spoken line ends
+export const NUDGE_FIRST_MS = 12000; // quiet time on a task before the guide offers to explain again
+export const NUDGE_REPEAT_MS = 20000; // and again after this much more quiet time
+export const NUDGE_SHOW_MS = 4000; // how long the "tap me" bubble stays up

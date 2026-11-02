@@ -1,14 +1,6 @@
 {
   "lines": [
     {
-      "id": "n061009772ee900",
-      "text": "1 dot is in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n125e6cb5bad281",
       "text": "1 dot is in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
@@ -33,27 +25,11 @@
       ]
     },
     {
-      "id": "n096bac3278bc4d",
-      "text": "10 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f432322be73be",
       "text": "10 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a0e823ac8a447",
-      "text": "10 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -65,14 +41,6 @@
       ]
     },
     {
-      "id": "n0dce92125ace2b",
-      "text": "10 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03b15b8775d795",
       "text": "10 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -81,27 +49,11 @@
       ]
     },
     {
-      "id": "n029edf8ed6bee6",
-      "text": "10 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n13b554be81b4a4",
       "text": "2 are already there. How many more fill it to ten?",
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n1fd40c4e4e06a0",
-      "text": "2 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -121,14 +73,6 @@
       ]
     },
     {
-      "id": "n063505ae332b72",
-      "text": "3 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n13039beed590ed",
       "text": "3 dots are in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
@@ -142,14 +86,6 @@
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n0898d0cbf4be52",
-      "text": "4 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -169,14 +105,6 @@
       ]
     },
     {
-      "id": "n0a6995c952248e",
-      "text": "5 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0dd1def76f6ba9",
       "text": "5 dots are in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
@@ -193,27 +121,11 @@
       ]
     },
     {
-      "id": "n1b60d08aad8856",
-      "text": "5 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n180446481fd792",
       "text": "5 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n06503b68402e3d",
-      "text": "5 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -225,14 +137,6 @@
       ]
     },
     {
-      "id": "n065e98cccb8a74",
-      "text": "5 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n09f49250215416",
       "text": "5 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -241,27 +145,11 @@
       ]
     },
     {
-      "id": "n0ec14fb0cc92bb",
-      "text": "5 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n022237eb487731",
       "text": "6 are already there. How many more fill it to ten?",
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n16436780d282c5",
-      "text": "6 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -281,27 +169,11 @@
       ]
     },
     {
-      "id": "n1ff3c5081a7b52",
-      "text": "6 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b8afd03dbba8b",
       "text": "6 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1c94db7aeda9eb",
-      "text": "6 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -313,14 +185,6 @@
       ]
     },
     {
-      "id": "n0b2a479db7eec3",
-      "text": "6 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n155d25d09886ac",
       "text": "6 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -329,27 +193,11 @@
       ]
     },
     {
-      "id": "n020fd7843302a1",
-      "text": "6 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0a10a5d3570035",
       "text": "7 are already there. How many more fill it to ten?",
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n0aafed392c7eac",
-      "text": "7 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -369,27 +217,11 @@
       ]
     },
     {
-      "id": "n0dc8831dfa18e0",
-      "text": "7 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n074a80b89a85fb",
       "text": "7 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n14980a49dd60ed",
-      "text": "7 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -401,14 +233,6 @@
       ]
     },
     {
-      "id": "n0d7581515bb8c4",
-      "text": "7 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0021a141f4713b",
       "text": "7 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -417,27 +241,11 @@
       ]
     },
     {
-      "id": "n19b0274a669199",
-      "text": "7 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n146e930796462c",
       "text": "8 are already there. How many more fill it to ten?",
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n02de1949235372",
-      "text": "8 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -457,27 +265,11 @@
       ]
     },
     {
-      "id": "n16abcfde3b69eb",
-      "text": "8 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1254e8b50f94f7",
       "text": "8 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n04e8bc11b3ec2f",
-      "text": "8 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -489,14 +281,6 @@
       ]
     },
     {
-      "id": "n0adfe9c65f480b",
-      "text": "8 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1e966f478bc478",
       "text": "8 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -505,27 +289,11 @@
       ]
     },
     {
-      "id": "n0339773445a3c3",
-      "text": "8 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c373d32f6a582",
       "text": "9 are already there. How many more fill it to ten?",
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n1510a0baadee34",
-      "text": "9 dots are in the ten-frame. Add dots to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -545,27 +313,11 @@
       ]
     },
     {
-      "id": "n1a20c8f5cea03a",
-      "text": "9 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0708dfd01badaf",
       "text": "9 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e4d25619c42d6",
-      "text": "9 little monkeys jumping on the bed! 2 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -577,35 +329,11 @@
       ]
     },
     {
-      "id": "n0a4a3636f3c7a8",
-      "text": "9 little monkeys jumping on the bed! 3 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0ce202e0157edd",
       "text": "9 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1bdf896ed18d34",
-      "text": "9 little monkeys jumping on the bed! 4 fell off and bumped their heads. Hop me back: how many are still jumping?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
-      "id": "n07a0f054152253",
-      "text": "A puzzle for us! Put stones on the empty side until the seesaw is level.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -1382,14 +1110,6 @@
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b806f5ba413e1",
-      "text": "Can you help me? What number goes in the box?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2497,35 +2217,11 @@
       ]
     },
     {
-      "id": "n1df04055d2868d",
-      "text": "Hop to 1! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0f50a856454bda",
       "text": "Hop to 10! Move the marker along the number line.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00fc79a742fef1",
-      "text": "Hop to 10! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
-      "id": "n0a64314a3950cf",
-      "text": "Hop to 11! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2537,27 +2233,11 @@
       ]
     },
     {
-      "id": "n1340d392b5eee8",
-      "text": "Hop to 12! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n02a3fcaa635dac",
       "text": "Hop to 12! Move the marker along the number line.",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n142ebc283e927e",
-      "text": "Hop to 13! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2569,27 +2249,11 @@
       ]
     },
     {
-      "id": "n05e81305b4e31b",
-      "text": "Hop to 14! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1ac772aae81ac4",
       "text": "Hop to 14! Move the marker along the number line.",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n097aa24053ffd4",
-      "text": "Hop to 15! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2601,27 +2265,11 @@
       ]
     },
     {
-      "id": "n1d1772655b843a",
-      "text": "Hop to 16! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n047f509a2d4723",
       "text": "Hop to 16! Move the marker along the number line.",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0be7b686caba63",
-      "text": "Hop to 17! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2641,27 +2289,11 @@
       ]
     },
     {
-      "id": "n08a114095d2c6b",
-      "text": "Hop to 2! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0fb64707de8213",
       "text": "Hop to 3! Move the marker along the number line.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0fd2aaa3908ae6",
-      "text": "Hop to 3! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2673,27 +2305,11 @@
       ]
     },
     {
-      "id": "n1aff5dfddfe56b",
-      "text": "Hop to 4! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1e1e3d619b3a07",
       "text": "Hop to 5! Move the marker along the number line.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0dd51163c9c31d",
-      "text": "Hop to 5! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2705,27 +2321,11 @@
       ]
     },
     {
-      "id": "n113729a65b3cf2",
-      "text": "Hop to 6! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n131498a735e8ca",
       "text": "Hop to 7! Move the marker along the number line.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n05e047cb3f21ab",
-      "text": "Hop to 7! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -2737,27 +2337,11 @@
       ]
     },
     {
-      "id": "n1728f140b864f1",
-      "text": "Hop to 8! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03799b2eb896cb",
       "text": "Hop to 9! Move the marker along the number line.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n021bb46cc91d18",
-      "text": "Hop to 9! Move the marker along the number line.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5585,27 +5169,11 @@
       ]
     },
     {
-      "id": "n0e310019c927b3",
-      "text": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1944f9ee3b7246",
       "text": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n09d5364c6e6463",
-      "text": "Leap frog! I'm on lily pad 5. Leap 7 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5617,27 +5185,11 @@
       ]
     },
     {
-      "id": "n118cd3cd10de35",
-      "text": "Leap frog! I'm on lily pad 5. Leap 8 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12843ece5ced7d",
       "text": "Leap frog! I'm on lily pad 5. Leap 8 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n161912e51d1862",
-      "text": "Leap frog! I'm on lily pad 6. Leap 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5649,27 +5201,11 @@
       ]
     },
     {
-      "id": "n15291792d98ad6",
-      "text": "Leap frog! I'm on lily pad 6. Leap 6 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n029200697638b7",
       "text": "Leap frog! I'm on lily pad 6. Leap 6 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n06d8a4ed5a2824",
-      "text": "Leap frog! I'm on lily pad 6. Leap 7 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5681,27 +5217,11 @@
       ]
     },
     {
-      "id": "n157b698d1e409c",
-      "text": "Leap frog! I'm on lily pad 6. Leap 8 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n05c5214c728b89",
       "text": "Leap frog! I'm on lily pad 6. Leap 8 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n16b4077b55658e",
-      "text": "Leap frog! I'm on lily pad 7. Leap 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5713,27 +5233,11 @@
       ]
     },
     {
-      "id": "n1d5f1a719822cd",
-      "text": "Leap frog! I'm on lily pad 7. Leap 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1be2b8b8f22f2d",
       "text": "Leap frog! I'm on lily pad 7. Leap 5 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1470c450f43995",
-      "text": "Leap frog! I'm on lily pad 7. Leap 6 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5745,27 +5249,11 @@
       ]
     },
     {
-      "id": "n18e452ae9b0597",
-      "text": "Leap frog! I'm on lily pad 7. Leap 7 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1c1605288cd6c3",
       "text": "Leap frog! I'm on lily pad 7. Leap 7 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0ad3e787315531",
-      "text": "Leap frog! I'm on lily pad 7. Leap 8 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5777,27 +5265,11 @@
       ]
     },
     {
-      "id": "n1de0205bad5560",
-      "text": "Leap frog! I'm on lily pad 8. Leap 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1aa6e50d95f869",
       "text": "Leap frog! I'm on lily pad 8. Leap 3 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1db6ab3c16a8f5",
-      "text": "Leap frog! I'm on lily pad 8. Leap 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5809,27 +5281,11 @@
       ]
     },
     {
-      "id": "n0def1f15874a81",
-      "text": "Leap frog! I'm on lily pad 8. Leap 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n04a84b2523bf02",
       "text": "Leap frog! I'm on lily pad 8. Leap 5 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n117feb8b2ad877",
-      "text": "Leap frog! I'm on lily pad 8. Leap 6 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5841,27 +5297,11 @@
       ]
     },
     {
-      "id": "n19d6f8b7bd6a51",
-      "text": "Leap frog! I'm on lily pad 8. Leap 7 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1bac01ffc6578f",
       "text": "Leap frog! I'm on lily pad 8. Leap 7 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n01a4ca48309b49",
-      "text": "Leap frog! I'm on lily pad 8. Leap 8 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5873,27 +5313,11 @@
       ]
     },
     {
-      "id": "n083b0cf262b0e2",
-      "text": "Leap frog! I'm on lily pad 9. Leap 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0972e4d35c871a",
       "text": "Leap frog! I'm on lily pad 9. Leap 3 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d11d84648d518",
-      "text": "Leap frog! I'm on lily pad 9. Leap 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5905,27 +5329,11 @@
       ]
     },
     {
-      "id": "n1cfac034316f5b",
-      "text": "Leap frog! I'm on lily pad 9. Leap 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n02499d5ffa76a3",
       "text": "Leap frog! I'm on lily pad 9. Leap 5 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c51d681c54a64",
-      "text": "Leap frog! I'm on lily pad 9. Leap 6 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5937,27 +5345,11 @@
       ]
     },
     {
-      "id": "n07d4beefb1252a",
-      "text": "Leap frog! I'm on lily pad 9. Leap 7 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1e518a84a8b920",
       "text": "Leap frog! I'm on lily pad 9. Leap 7 more! Where do I land?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n18bd8be152c9af",
-      "text": "Leap frog! I'm on lily pad 9. Leap 8 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -5977,27 +5369,11 @@
       ]
     },
     {
-      "id": "n1d59e1dbf0085e",
-      "text": "Let's build 11 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f0aa8114e0b1a",
       "text": "Let's build 11! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n032c716ba0dc8f",
-      "text": "Let's build 11! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6009,27 +5385,11 @@
       ]
     },
     {
-      "id": "n028f45aee1dfbb",
-      "text": "Let's build 12 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1cb72cc29e1ea7",
       "text": "Let's build 12! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0611434c4023c8",
-      "text": "Let's build 12! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6041,27 +5401,11 @@
       ]
     },
     {
-      "id": "n0f5c6c9bdc4960",
-      "text": "Let's build 13 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n058cb1f8b4740e",
       "text": "Let's build 13! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b3e1e053ce944",
-      "text": "Let's build 13! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6073,27 +5417,11 @@
       ]
     },
     {
-      "id": "n00745dc8c8fe36",
-      "text": "Let's build 14 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1905b2002b0c22",
       "text": "Let's build 14! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0bbc547dc5ed58",
-      "text": "Let's build 14! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6105,27 +5433,11 @@
       ]
     },
     {
-      "id": "n160f6081b84121",
-      "text": "Let's build 15 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1d320c0e4b97f1",
       "text": "Let's build 15! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0d28c680299dac",
-      "text": "Let's build 15! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6137,27 +5449,11 @@
       ]
     },
     {
-      "id": "n1de20b20d53a2d",
-      "text": "Let's build 16 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n17014d3d815ee6",
       "text": "Let's build 16! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n10e96835403834",
-      "text": "Let's build 16! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6169,27 +5465,11 @@
       ]
     },
     {
-      "id": "n14a926cad0ec0f",
-      "text": "Let's build 17 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1bceee8bd1b9a1",
       "text": "Let's build 17! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e719af3e6c2b0",
-      "text": "Let's build 17! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6201,27 +5481,11 @@
       ]
     },
     {
-      "id": "n02db15d453bb38",
-      "text": "Let's build 18 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n14f107c11e6d75",
       "text": "Let's build 18! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n11c3084d2ffbe1",
-      "text": "Let's build 18! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6233,27 +5497,11 @@
       ]
     },
     {
-      "id": "n10d85d729871ed",
-      "text": "Let's build 19 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n191b2031dd2dbf",
       "text": "Let's build 19! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0ee237f5e3a290",
-      "text": "Let's build 19! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6265,27 +5513,11 @@
       ]
     },
     {
-      "id": "n100486d8805bef",
-      "text": "Let's build 20 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c1792ac79aef4",
       "text": "Let's build 20! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n15031e4dd82543",
-      "text": "Let's build 20! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6297,27 +5529,11 @@
       ]
     },
     {
-      "id": "n11d676c3ac79ad",
-      "text": "Let's build 21 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0fb76061c26ab5",
       "text": "Let's build 21! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a97f4b3698004",
-      "text": "Let's build 21! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6329,27 +5545,11 @@
       ]
     },
     {
-      "id": "n14ef5c993236b1",
-      "text": "Let's build 22 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n160fb1153ab380",
       "text": "Let's build 22! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n11db91b31e33d0",
-      "text": "Let's build 22! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6361,27 +5561,11 @@
       ]
     },
     {
-      "id": "n0df3afaebac0f0",
-      "text": "Let's build 23 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n036299b790fab2",
       "text": "Let's build 23! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n04ed86cc52896a",
-      "text": "Let's build 23! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6393,27 +5577,11 @@
       ]
     },
     {
-      "id": "n085bdab97623e8",
-      "text": "Let's build 24 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0f9ba08b72c425",
       "text": "Let's build 24! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1e80af95439b56",
-      "text": "Let's build 24! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6425,27 +5593,11 @@
       ]
     },
     {
-      "id": "n05f8158387677d",
-      "text": "Let's build 25 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n007b1ec5f95121",
       "text": "Let's build 25! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n05fbf109968a2c",
-      "text": "Let's build 25! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6457,27 +5609,11 @@
       ]
     },
     {
-      "id": "n19e242451bd289",
-      "text": "Let's build 26 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0404d1aacebcc7",
       "text": "Let's build 26! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n16d256897af66c",
-      "text": "Let's build 26! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6489,27 +5625,11 @@
       ]
     },
     {
-      "id": "n03eade72f29a34",
-      "text": "Let's build 27 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0e46586a089ef9",
       "text": "Let's build 27! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n164b5432590afa",
-      "text": "Let's build 27! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6521,27 +5641,11 @@
       ]
     },
     {
-      "id": "n1ef15929075432",
-      "text": "Let's build 28 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n15ab3bcf3d08ac",
       "text": "Let's build 28! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a63e2ad8a2954",
-      "text": "Let's build 28! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6553,27 +5657,11 @@
       ]
     },
     {
-      "id": "n0934b872b563d9",
-      "text": "Let's build 29 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0ae1bd5a42951d",
       "text": "Let's build 29! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b2ecf89aade0c",
-      "text": "Let's build 29! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6585,27 +5673,11 @@
       ]
     },
     {
-      "id": "n14285a1d16e977",
-      "text": "Let's build 30 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n046cad0f56bda3",
       "text": "Let's build 30! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a2c82c15095d2",
-      "text": "Let's build 30! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6617,27 +5689,11 @@
       ]
     },
     {
-      "id": "n0c5127e1a03b3a",
-      "text": "Let's build 31 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n17823de883817a",
       "text": "Let's build 31! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0cbd8424ce0e3c",
-      "text": "Let's build 31! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6649,27 +5705,11 @@
       ]
     },
     {
-      "id": "n1afb900aac06e6",
-      "text": "Let's build 32 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1d15bc6a632f48",
       "text": "Let's build 32! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e879c2d86291b",
-      "text": "Let's build 32! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6681,27 +5721,11 @@
       ]
     },
     {
-      "id": "n1eb32b9ea96eef",
-      "text": "Let's build 33 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1e4270e92fc5b4",
       "text": "Let's build 33! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n118d0fd7e18f3e",
-      "text": "Let's build 33! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6713,27 +5737,11 @@
       ]
     },
     {
-      "id": "n1817fa68999bd7",
-      "text": "Let's build 34 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0a9ca8de114b58",
       "text": "Let's build 34! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n065e6b47656247",
-      "text": "Let's build 34! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6745,27 +5753,11 @@
       ]
     },
     {
-      "id": "n169f295b210fcd",
-      "text": "Let's build 35 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n015c36da9bd68f",
       "text": "Let's build 35! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n17ba20dcc22d7d",
-      "text": "Let's build 35! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6777,27 +5769,11 @@
       ]
     },
     {
-      "id": "n1798605bb78715",
-      "text": "Let's build 36 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0a2781176e9e2d",
       "text": "Let's build 36! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n145c9608d0b904",
-      "text": "Let's build 36! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6809,27 +5785,11 @@
       ]
     },
     {
-      "id": "n1e5cc841e09df2",
-      "text": "Let's build 37 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n10b138573ab89b",
       "text": "Let's build 37! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n101607498feaaa",
-      "text": "Let's build 37! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6841,27 +5801,11 @@
       ]
     },
     {
-      "id": "n03ad9ccc5a9af1",
-      "text": "Let's build 38 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1e2cea3635638d",
       "text": "Let's build 38! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1fb7a103a0ff54",
-      "text": "Let's build 38! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6873,27 +5817,11 @@
       ]
     },
     {
-      "id": "n0697f28b86329f",
-      "text": "Let's build 39 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0532331b2c957f",
       "text": "Let's build 39! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1f15af8737fd93",
-      "text": "Let's build 39! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6905,27 +5833,11 @@
       ]
     },
     {
-      "id": "n05c09129bfad33",
-      "text": "Let's build 40 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0ace8c45a9cd76",
       "text": "Let's build 40! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d0b0b7be5f627",
-      "text": "Let's build 40! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6937,27 +5849,11 @@
       ]
     },
     {
-      "id": "n0aca6e4db07605",
-      "text": "Let's build 41 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0df0bbd551997d",
       "text": "Let's build 41! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1829fe689d7597",
-      "text": "Let's build 41! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -6969,27 +5865,11 @@
       ]
     },
     {
-      "id": "n1ec8f028636d56",
-      "text": "Let's build 42 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1266d3dbdee2da",
       "text": "Let's build 42! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1304e7aab11dfc",
-      "text": "Let's build 42! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7001,27 +5881,11 @@
       ]
     },
     {
-      "id": "n1ef14ecf205387",
-      "text": "Let's build 43 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n04c1b758ce5042",
       "text": "Let's build 43! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n14e70c9749079c",
-      "text": "Let's build 43! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7033,27 +5897,11 @@
       ]
     },
     {
-      "id": "n198488a8f043df",
-      "text": "Let's build 44 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n172728d5f22001",
       "text": "Let's build 44! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0ce7b9968ad0c4",
-      "text": "Let's build 44! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7065,27 +5913,11 @@
       ]
     },
     {
-      "id": "n1a63214f2eecd0",
-      "text": "Let's build 45 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n10e102b33d730d",
       "text": "Let's build 45! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1bfed4eee2b8dd",
-      "text": "Let's build 45! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7097,27 +5929,11 @@
       ]
     },
     {
-      "id": "n039771be040b42",
-      "text": "Let's build 46 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0e9ff70c62e292",
       "text": "Let's build 46! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a570b08265710",
-      "text": "Let's build 46! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7129,27 +5945,11 @@
       ]
     },
     {
-      "id": "n1db8768607addd",
-      "text": "Let's build 47 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n148d997143d2a4",
       "text": "Let's build 47! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0bc965837fa2ae",
-      "text": "Let's build 47! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7161,27 +5961,11 @@
       ]
     },
     {
-      "id": "n14c34c751cc082",
-      "text": "Let's build 48 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1ae0d97138ebf7",
       "text": "Let's build 48! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13bcfacd1f36e5",
-      "text": "Let's build 48! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7193,27 +5977,11 @@
       ]
     },
     {
-      "id": "n012ebb140e0d50",
-      "text": "Let's build 49 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n19a455a1a652c9",
       "text": "Let's build 49! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b8fdf3e7ad95a",
-      "text": "Let's build 49! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7225,27 +5993,11 @@
       ]
     },
     {
-      "id": "n02d48a9538054a",
-      "text": "Let's build 50 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1dd54fc7a5046a",
       "text": "Let's build 50! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1faa5f86daa6ef",
-      "text": "Let's build 50! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7257,27 +6009,11 @@
       ]
     },
     {
-      "id": "n1a817a99e901d6",
-      "text": "Let's build 51 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n04826cb24c619a",
       "text": "Let's build 51! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n04b910462d70c7",
-      "text": "Let's build 51! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7289,27 +6025,11 @@
       ]
     },
     {
-      "id": "n18cddbff7895a8",
-      "text": "Let's build 52 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n15a2c40505c4b2",
       "text": "Let's build 52! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n116f8300754628",
-      "text": "Let's build 52! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7321,27 +6041,11 @@
       ]
     },
     {
-      "id": "n1a63c5e9338ff4",
-      "text": "Let's build 53 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n192e62ac340ad1",
       "text": "Let's build 53! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n041e882ee4b8d6",
-      "text": "Let's build 53! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7353,27 +6057,11 @@
       ]
     },
     {
-      "id": "n129db0a4d11fd3",
-      "text": "Let's build 54 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0f357dfb099193",
       "text": "Let's build 54! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d13fd08618bfc",
-      "text": "Let's build 54! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7385,27 +6073,11 @@
       ]
     },
     {
-      "id": "n130b2e345c0e8a",
-      "text": "Let's build 55 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0e651bc506be60",
       "text": "Let's build 55! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1051e3867d36c3",
-      "text": "Let's build 55! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7417,27 +6089,11 @@
       ]
     },
     {
-      "id": "n1173ff9941de0d",
-      "text": "Let's build 56 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n07b3c49d13253b",
       "text": "Let's build 56! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b3bd48e19514f",
-      "text": "Let's build 56! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7449,27 +6105,11 @@
       ]
     },
     {
-      "id": "n1ee620e7fc0bea",
-      "text": "Let's build 57 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0bffe62bf94ca3",
       "text": "Let's build 57! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n135a68b0fe0833",
-      "text": "Let's build 57! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7481,27 +6121,11 @@
       ]
     },
     {
-      "id": "n105046b43d902f",
-      "text": "Let's build 58 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0cc35bb05e8d5d",
       "text": "Let's build 58! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b9528f67aad1f",
-      "text": "Let's build 58! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7513,27 +6137,11 @@
       ]
     },
     {
-      "id": "n0d36519c136112",
-      "text": "Let's build 59 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0b2f3bcb8cb8a8",
       "text": "Let's build 59! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1edef096864de8",
-      "text": "Let's build 59! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7545,27 +6153,11 @@
       ]
     },
     {
-      "id": "n07439c0f155c01",
-      "text": "Let's build 60 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n16a12902dd5a7c",
       "text": "Let's build 60! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n07ce9fd1a3a19f",
-      "text": "Let's build 60! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7577,27 +6169,11 @@
       ]
     },
     {
-      "id": "n1c066534bcab80",
-      "text": "Let's build 61 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n04ebcc69e8bd07",
       "text": "Let's build 61! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n03187de31ab77e",
-      "text": "Let's build 61! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7609,27 +6185,11 @@
       ]
     },
     {
-      "id": "n0a270b75bf632f",
-      "text": "Let's build 62 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1932eba7f91de2",
       "text": "Let's build 62! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n12d35500855b37",
-      "text": "Let's build 62! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7641,27 +6201,11 @@
       ]
     },
     {
-      "id": "n1d1ee1ad1f5398",
-      "text": "Let's build 63 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0acf4e91c91945",
       "text": "Let's build 63! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n140aaf00ca9451",
-      "text": "Let's build 63! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7673,27 +6217,11 @@
       ]
     },
     {
-      "id": "n15f29ef8f7a93c",
-      "text": "Let's build 64 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n146591b181b5f6",
       "text": "Let's build 64! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1dd477eec465fc",
-      "text": "Let's build 64! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7705,27 +6233,11 @@
       ]
     },
     {
-      "id": "n1650c8d42e7432",
-      "text": "Let's build 65 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0f7fdb782bc2a6",
       "text": "Let's build 65! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n10a6acf90961b9",
-      "text": "Let's build 65! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7737,27 +6249,11 @@
       ]
     },
     {
-      "id": "n0286db55cfe6ed",
-      "text": "Let's build 66 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n194648c7c79adb",
       "text": "Let's build 66! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0abd73ea6b9aa3",
-      "text": "Let's build 66! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7769,27 +6265,11 @@
       ]
     },
     {
-      "id": "n0742b194fcf7c8",
-      "text": "Let's build 67 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n163992b6e5b0f0",
       "text": "Let's build 67! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n067adcb7d13d4d",
-      "text": "Let's build 67! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7801,27 +6281,11 @@
       ]
     },
     {
-      "id": "n1464a90d1f54b2",
-      "text": "Let's build 68 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n079797d3ab11ee",
       "text": "Let's build 68! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n01013c6b47c37b",
-      "text": "Let's build 68! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7833,27 +6297,11 @@
       ]
     },
     {
-      "id": "n0b504b4acab89c",
-      "text": "Let's build 69 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0e368e3cc3f0a4",
       "text": "Let's build 69! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0882d1e3debbf0",
-      "text": "Let's build 69! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7865,27 +6313,11 @@
       ]
     },
     {
-      "id": "n12931debaa276a",
-      "text": "Let's build 70 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n094188e5106641",
       "text": "Let's build 70! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n12ee9e46b67114",
-      "text": "Let's build 70! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7897,27 +6329,11 @@
       ]
     },
     {
-      "id": "n1f6f119748aa01",
-      "text": "Let's build 71 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b46f00f40bf24",
       "text": "Let's build 71! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b0424f4bebda4",
-      "text": "Let's build 71! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7929,27 +6345,11 @@
       ]
     },
     {
-      "id": "n0ff390954e6d13",
-      "text": "Let's build 72 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n01010329fe2b17",
       "text": "Let's build 72! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n11ed6b94e3c05f",
-      "text": "Let's build 72! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7961,27 +6361,11 @@
       ]
     },
     {
-      "id": "n14caba493f38b6",
-      "text": "Let's build 73 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n15047f6ac3e7e9",
       "text": "Let's build 73! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0d771b90f62c11",
-      "text": "Let's build 73! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -7993,27 +6377,11 @@
       ]
     },
     {
-      "id": "n1b42a2d720aa14",
-      "text": "Let's build 74 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n16b9baacb8a8ab",
       "text": "Let's build 74! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00ead6fcdac611",
-      "text": "Let's build 74! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8025,27 +6393,11 @@
       ]
     },
     {
-      "id": "n07b64e71760d37",
-      "text": "Let's build 75 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n08c5443dec6157",
       "text": "Let's build 75! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n10de0595fa3b30",
-      "text": "Let's build 75! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8057,27 +6409,11 @@
       ]
     },
     {
-      "id": "n1d5f5af12fd785",
-      "text": "Let's build 76 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n110fcc706cf4c4",
       "text": "Let's build 76! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n083d92d43d95a3",
-      "text": "Let's build 76! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8089,27 +6425,11 @@
       ]
     },
     {
-      "id": "n1d6baa9116efdb",
-      "text": "Let's build 77 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1cd9926635aaf7",
       "text": "Let's build 77! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n015e47b511a6ed",
-      "text": "Let's build 77! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8121,27 +6441,11 @@
       ]
     },
     {
-      "id": "n1982f360f5e1d0",
-      "text": "Let's build 78 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f26418c3cee84",
       "text": "Let's build 78! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n15e509ba597241",
-      "text": "Let's build 78! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8153,27 +6457,11 @@
       ]
     },
     {
-      "id": "n1318165b3a4185",
-      "text": "Let's build 79 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b50a2c366b0bc",
       "text": "Let's build 79! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n099a4da1b67684",
-      "text": "Let's build 79! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8185,27 +6473,11 @@
       ]
     },
     {
-      "id": "n1bed6a253bc1e0",
-      "text": "Let's build 80 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n07987dfceb6a0e",
       "text": "Let's build 80! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a188087928c07",
-      "text": "Let's build 80! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8217,27 +6489,11 @@
       ]
     },
     {
-      "id": "n1162a645c3b13b",
-      "text": "Let's build 81 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n02f48ba5f1050f",
       "text": "Let's build 81! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n069fe09bb2dc91",
-      "text": "Let's build 81! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8249,27 +6505,11 @@
       ]
     },
     {
-      "id": "n05134abef67a73",
-      "text": "Let's build 82 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0717c90e888ab3",
       "text": "Let's build 82! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a3c33fd41c3a8",
-      "text": "Let's build 82! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8281,27 +6521,11 @@
       ]
     },
     {
-      "id": "n15f3b484f23f8d",
-      "text": "Let's build 83 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n19c25a28398ba2",
       "text": "Let's build 83! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n01d75afae2be49",
-      "text": "Let's build 83! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8313,27 +6537,11 @@
       ]
     },
     {
-      "id": "n02707efe66ef63",
-      "text": "Let's build 84 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n100f9099c87d94",
       "text": "Let's build 84! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0258ab6fb6318d",
-      "text": "Let's build 84! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8345,27 +6553,11 @@
       ]
     },
     {
-      "id": "n14c5ff691f5254",
-      "text": "Let's build 85 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1617af77430ca1",
       "text": "Let's build 85! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b305371931a19",
-      "text": "Let's build 85! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8377,27 +6569,11 @@
       ]
     },
     {
-      "id": "n1c21519e58a8bf",
-      "text": "Let's build 86 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n190817d177a520",
       "text": "Let's build 86! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n09ba529b0f630d",
-      "text": "Let's build 86! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8409,27 +6585,11 @@
       ]
     },
     {
-      "id": "n10b7c0b9f91965",
-      "text": "Let's build 87 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n155e934f87bb95",
       "text": "Let's build 87! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n17f7ece82fb7ad",
-      "text": "Let's build 87! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8441,27 +6601,11 @@
       ]
     },
     {
-      "id": "n09199619a32247",
-      "text": "Let's build 88 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1c20f578bbdb34",
       "text": "Let's build 88! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e6e970de2302c",
-      "text": "Let's build 88! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8473,27 +6617,11 @@
       ]
     },
     {
-      "id": "n081614538224af",
-      "text": "Let's build 89 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b8f3a52a20e1e",
       "text": "Let's build 89! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n09df5e2e182c70",
-      "text": "Let's build 89! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8505,27 +6633,11 @@
       ]
     },
     {
-      "id": "n0194dd36befc49",
-      "text": "Let's build 90 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0ebfc3667a7e22",
       "text": "Let's build 90! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0fb36bc5316623",
-      "text": "Let's build 90! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8537,27 +6649,11 @@
       ]
     },
     {
-      "id": "n02b1a80121165a",
-      "text": "Let's build 91 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n13d88ed11c63d2",
       "text": "Let's build 91! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n17eef966431e1f",
-      "text": "Let's build 91! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8569,27 +6665,11 @@
       ]
     },
     {
-      "id": "n08fed5e8e94f18",
-      "text": "Let's build 92 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n05aadbdcc22eca",
       "text": "Let's build 92! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13b4b112e6dea1",
-      "text": "Let's build 92! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8601,27 +6681,11 @@
       ]
     },
     {
-      "id": "n01f94d3704dba4",
-      "text": "Let's build 93 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n008bf5f796e339",
       "text": "Let's build 93! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1955a278707737",
-      "text": "Let's build 93! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8633,27 +6697,11 @@
       ]
     },
     {
-      "id": "n1346f24df77fce",
-      "text": "Let's build 94 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1ca64f3d4e867d",
       "text": "Let's build 94! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n02e12de5aeb3e8",
-      "text": "Let's build 94! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8665,27 +6713,11 @@
       ]
     },
     {
-      "id": "n0f7883751a73fe",
-      "text": "Let's build 95 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n007496717a6f83",
       "text": "Let's build 95! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1f97e56b540a5e",
-      "text": "Let's build 95! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8697,27 +6729,11 @@
       ]
     },
     {
-      "id": "n1c7b32f424afa4",
-      "text": "Let's build 96 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n15663af33945ff",
       "text": "Let's build 96! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n115e62c75d79ff",
-      "text": "Let's build 96! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8729,27 +6745,11 @@
       ]
     },
     {
-      "id": "n0ddfe5029cd1ac",
-      "text": "Let's build 97 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0bdc22b18f3851",
       "text": "Let's build 97! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0531d04680190f",
-      "text": "Let's build 97! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8761,27 +6761,11 @@
       ]
     },
     {
-      "id": "n0e28f0e734b54c",
-      "text": "Let's build 98 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n19bb9612a53675",
       "text": "Let's build 98! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n014ac5c053d0b3",
-      "text": "Let's build 98! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8793,27 +6777,11 @@
       ]
     },
     {
-      "id": "n0c9919c65e52dc",
-      "text": "Let's build 99 together. Bamboo sticks are tens and nuts are ones.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n19b678c97889b2",
       "text": "Let's build 99! Use sticks of ten and single squares.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1ca0c792c78ef8",
-      "text": "Let's build 99! Use sticks of ten and single squares.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8825,27 +6793,11 @@
       ]
     },
     {
-      "id": "n019d42eebe9bf6",
-      "text": "Let's draw it! Put 1 dot in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n05d4e6c9d41784",
       "text": "Let's draw it! Put 10 dots in the ten-frame.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0eeade0ff131c3",
-      "text": "Let's draw it! Put 10 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8857,27 +6809,11 @@
       ]
     },
     {
-      "id": "n086a20d5c25c55",
-      "text": "Let's draw it! Put 11 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0034167651117b",
       "text": "Let's draw it! Put 12 dots in the ten-frame.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n07a79d197862ae",
-      "text": "Let's draw it! Put 12 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8889,27 +6825,11 @@
       ]
     },
     {
-      "id": "n09593f91a990e4",
-      "text": "Let's draw it! Put 13 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c93a2ac98a40c",
       "text": "Let's draw it! Put 14 dots in the ten-frame.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n15ece30715e087",
-      "text": "Let's draw it! Put 14 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8921,27 +6841,11 @@
       ]
     },
     {
-      "id": "n134d42ae0de772",
-      "text": "Let's draw it! Put 15 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n14ad90af3d9dfb",
       "text": "Let's draw it! Put 16 dots in the ten-frame.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1fd6a854b49200",
-      "text": "Let's draw it! Put 16 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8953,27 +6857,11 @@
       ]
     },
     {
-      "id": "n1c8479d95c6bc0",
-      "text": "Let's draw it! Put 17 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n11becaea1e947d",
       "text": "Let's draw it! Put 18 dots in the ten-frame.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1143f5af8ca12a",
-      "text": "Let's draw it! Put 18 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -8985,27 +6873,11 @@
       ]
     },
     {
-      "id": "n084860623e223c",
-      "text": "Let's draw it! Put 19 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1527c854cffe47",
       "text": "Let's draw it! Put 2 dots in the ten-frame.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n12ec98c2ec5e6a",
-      "text": "Let's draw it! Put 2 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9017,27 +6889,11 @@
       ]
     },
     {
-      "id": "n03b25341ea90df",
-      "text": "Let's draw it! Put 20 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0a7b349b673667",
       "text": "Let's draw it! Put 3 dots in the ten-frame.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0137babc6dd7b8",
-      "text": "Let's draw it! Put 3 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9049,27 +6905,11 @@
       ]
     },
     {
-      "id": "n1889bb2d3ce609",
-      "text": "Let's draw it! Put 4 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n095f7b3ec72bb1",
       "text": "Let's draw it! Put 5 dots in the ten-frame.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n194f3bd2661ac1",
-      "text": "Let's draw it! Put 5 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9081,27 +6921,11 @@
       ]
     },
     {
-      "id": "n019d9510c477d3",
-      "text": "Let's draw it! Put 6 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1de49f17a8d157",
       "text": "Let's draw it! Put 7 dots in the ten-frame.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n127a8083e333a2",
-      "text": "Let's draw it! Put 7 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9113,27 +6937,11 @@
       ]
     },
     {
-      "id": "n15fa577069f9a2",
-      "text": "Let's draw it! Put 8 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n19d6dba9903003",
       "text": "Let's draw it! Put 9 dots in the ten-frame.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0af72b0a7a4476",
-      "text": "Let's draw it! Put 9 dots in the ten-frame.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9145,27 +6953,11 @@
       ]
     },
     {
-      "id": "n1cd20582a49403",
-      "text": "Let's fill my crates with 11 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c78b9ce9eb3b6",
       "text": "Let's fill my crates with 12 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n049775b8ef7d69",
-      "text": "Let's fill my crates with 12 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9177,27 +6969,11 @@
       ]
     },
     {
-      "id": "n0f37fad830564a",
-      "text": "Let's fill my crates with 13 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1d0f158fe31767",
       "text": "Let's fill my crates with 14 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n10ed9cbddefc25",
-      "text": "Let's fill my crates with 14 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9209,27 +6985,11 @@
       ]
     },
     {
-      "id": "n0ec3577a58e1e9",
-      "text": "Let's fill my crates with 15 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b2a7c4625c152",
       "text": "Let's fill my crates with 16 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1287bfcc550d2c",
-      "text": "Let's fill my crates with 16 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9241,27 +7001,11 @@
       ]
     },
     {
-      "id": "n056e6c3124425b",
-      "text": "Let's fill my crates with 17 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0dfc86c42406ab",
       "text": "Let's fill my crates with 18 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b9c33b4002aee",
-      "text": "Let's fill my crates with 18 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -9273,27 +7017,11 @@
       ]
     },
     {
-      "id": "n1f3c8f6dd5926a",
-      "text": "Let's fill my crates with 19 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f76667dc29b34",
       "text": "Let's fill my crates with 20 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1afa5bda38e6f9",
-      "text": "Let's fill my crates with 20 nuts together. Ten nuts fill one crate.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10049,14 +7777,6 @@
       ]
     },
     {
-      "id": "n1603daaa13eb7c",
-      "text": "Make both sides even! Put dots on the empty side.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n086fe8ff1b5040",
       "text": "Make both sides even! Put dots on the empty side.",
       "speaker": "pixel",
@@ -10457,27 +8177,11 @@
       ]
     },
     {
-      "id": "n1272f5025f292d",
-      "text": "Ooh! A barrel of monkeys! Hook 10 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1508b020df0dd9",
       "text": "Ooh! A barrel of monkeys! Hook 3 monkeys onto the branch!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c86637a9b3df8",
-      "text": "Ooh! A barrel of monkeys! Hook 3 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10489,27 +8193,11 @@
       ]
     },
     {
-      "id": "n02f1a237cab75f",
-      "text": "Ooh! A barrel of monkeys! Hook 4 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0f48bc7ffe044d",
       "text": "Ooh! A barrel of monkeys! Hook 5 monkeys onto the branch!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1858ee2b346d58",
-      "text": "Ooh! A barrel of monkeys! Hook 5 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10521,27 +8209,11 @@
       ]
     },
     {
-      "id": "n06ca37ca6c6500",
-      "text": "Ooh! A barrel of monkeys! Hook 6 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n05e0baf0532cb2",
       "text": "Ooh! A barrel of monkeys! Hook 7 monkeys onto the branch!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0aae78d576bb51",
-      "text": "Ooh! A barrel of monkeys! Hook 7 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10553,27 +8225,11 @@
       ]
     },
     {
-      "id": "n1177817d90d657",
-      "text": "Ooh! A barrel of monkeys! Hook 8 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n183a4e09538c1c",
       "text": "Ooh! A barrel of monkeys! Hook 9 monkeys onto the branch!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n17a89be7f100c6",
-      "text": "Ooh! A barrel of monkeys! Hook 9 monkeys onto the branch!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10593,27 +8249,11 @@
       ]
     },
     {
-      "id": "n150a0d8e611474",
-      "text": "Ooh! I'm on vine 1. Swing 1 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n091d66f49fa30a",
       "text": "Ooh! I'm on vine 1. Swing 2 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n126e793ce9733f",
-      "text": "Ooh! I'm on vine 1. Swing 2 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10625,27 +8265,11 @@
       ]
     },
     {
-      "id": "n12743b12fb6dd4",
-      "text": "Ooh! I'm on vine 1. Swing 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1d96dfd6f9eefc",
       "text": "Ooh! I'm on vine 1. Swing 4 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n090f6e00fc7f5a",
-      "text": "Ooh! I'm on vine 1. Swing 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10657,27 +8281,11 @@
       ]
     },
     {
-      "id": "n0f8df0a36883b2",
-      "text": "Ooh! I'm on vine 1. Swing 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n04c84f72d01fd3",
       "text": "Ooh! I'm on vine 2. Swing 1 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n163536b0415946",
-      "text": "Ooh! I'm on vine 2. Swing 1 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10689,27 +8297,11 @@
       ]
     },
     {
-      "id": "n0b06d2a590705b",
-      "text": "Ooh! I'm on vine 2. Swing 2 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1501b21f54d90f",
       "text": "Ooh! I'm on vine 2. Swing 3 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c70caceb21bee",
-      "text": "Ooh! I'm on vine 2. Swing 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10721,27 +8313,11 @@
       ]
     },
     {
-      "id": "n10adcb449a85a6",
-      "text": "Ooh! I'm on vine 2. Swing 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n069ddd6ec53599",
       "text": "Ooh! I'm on vine 2. Swing 5 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0ce4d6cbb10810",
-      "text": "Ooh! I'm on vine 2. Swing 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10753,27 +8329,11 @@
       ]
     },
     {
-      "id": "n196079f9f1c90d",
-      "text": "Ooh! I'm on vine 3. Swing 1 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0388f104afd93d",
       "text": "Ooh! I'm on vine 3. Swing 2 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1583358c8e9720",
-      "text": "Ooh! I'm on vine 3. Swing 2 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10785,27 +8345,11 @@
       ]
     },
     {
-      "id": "n12f7b8954e3439",
-      "text": "Ooh! I'm on vine 3. Swing 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0349881bcef74d",
       "text": "Ooh! I'm on vine 3. Swing 4 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1de28be4e402df",
-      "text": "Ooh! I'm on vine 3. Swing 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10817,27 +8361,11 @@
       ]
     },
     {
-      "id": "n0bc6df7ba6a5cd",
-      "text": "Ooh! I'm on vine 3. Swing 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0859fd22d44aa1",
       "text": "Ooh! I'm on vine 4. Swing 1 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00a49460363dea",
-      "text": "Ooh! I'm on vine 4. Swing 1 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10849,27 +8377,11 @@
       ]
     },
     {
-      "id": "n1a1df8eb13b961",
-      "text": "Ooh! I'm on vine 4. Swing 2 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n016ea48194aa8e",
       "text": "Ooh! I'm on vine 4. Swing 3 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n10094761163d0e",
-      "text": "Ooh! I'm on vine 4. Swing 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10881,27 +8393,11 @@
       ]
     },
     {
-      "id": "n069943e18cf893",
-      "text": "Ooh! I'm on vine 4. Swing 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c42c99a509b0b",
       "text": "Ooh! I'm on vine 4. Swing 5 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13f5974dc85616",
-      "text": "Ooh! I'm on vine 4. Swing 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10913,27 +8409,11 @@
       ]
     },
     {
-      "id": "n195aa2701387ce",
-      "text": "Ooh! I'm on vine 5. Swing 1 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c43dd19767d5b",
       "text": "Ooh! I'm on vine 5. Swing 2 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n14f0e1d2013b7d",
-      "text": "Ooh! I'm on vine 5. Swing 2 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10945,27 +8425,11 @@
       ]
     },
     {
-      "id": "n08efcbfa590968",
-      "text": "Ooh! I'm on vine 5. Swing 3 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1a45de56b60a20",
       "text": "Ooh! I'm on vine 5. Swing 4 more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n132acdae418844",
-      "text": "Ooh! I'm on vine 5. Swing 4 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -10977,27 +8441,11 @@
       ]
     },
     {
-      "id": "n124c4a80ed3c7e",
-      "text": "Ooh! I'm on vine 5. Swing 5 more! Where do I land?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n109e184df9f149",
       "text": "Ooh, bananas! Put 1 banana in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13fb23051b1cb5",
-      "text": "Ooh, bananas! Put 1 banana in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11009,27 +8457,11 @@
       ]
     },
     {
-      "id": "n11b74b4f0f13ff",
-      "text": "Ooh, bananas! Put 10 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03116cfe922c5c",
       "text": "Ooh, bananas! Put 2 bananas in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n19a97acf6a5342",
-      "text": "Ooh, bananas! Put 2 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11041,27 +8473,11 @@
       ]
     },
     {
-      "id": "n1cd757b5cf1589",
-      "text": "Ooh, bananas! Put 3 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12fc558f83887b",
       "text": "Ooh, bananas! Put 4 bananas in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e95aacd22ea84",
-      "text": "Ooh, bananas! Put 4 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11073,27 +8489,11 @@
       ]
     },
     {
-      "id": "n1991ff580333f6",
-      "text": "Ooh, bananas! Put 5 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0626f8a08525be",
       "text": "Ooh, bananas! Put 6 bananas in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1140fb655a3cc0",
-      "text": "Ooh, bananas! Put 6 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11105,27 +8505,11 @@
       ]
     },
     {
-      "id": "n11772cc8ea9314",
-      "text": "Ooh, bananas! Put 7 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n18ebf29650d542",
       "text": "Ooh, bananas! Put 8 bananas in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a674ee2f431b3",
-      "text": "Ooh, bananas! Put 8 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11137,35 +8521,11 @@
       ]
     },
     {
-      "id": "n0a5af2532f1edb",
-      "text": "Ooh, bananas! Put 9 bananas in my basket!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n04c922888534ac",
       "text": "Ooh, two banana bunches! Which bunch has more? Or are they the same?",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1485d7eb4cc350",
-      "text": "Ooh, two banana bunches! Which bunch has more? Or are they the same?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
-      "id": "n17cd87331ec7e4",
-      "text": "Plip, plop! 1 coconut is on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11177,27 +8537,11 @@
       ]
     },
     {
-      "id": "n0135fe50c849e9",
-      "text": "Plip, plop! 2 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0f81985c79976a",
       "text": "Plip, plop! 2 coconuts are on my raft. Add more to fill it up to 10!",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0454b425ebd7ee",
-      "text": "Plip, plop! 3 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11209,27 +8553,11 @@
       ]
     },
     {
-      "id": "n179a58a3e6c577",
-      "text": "Plip, plop! 4 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n072b50948d410d",
       "text": "Plip, plop! 4 coconuts are on my raft. Add more to fill it up to 10!",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n011a77fa74d970",
-      "text": "Plip, plop! 5 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11241,27 +8569,11 @@
       ]
     },
     {
-      "id": "n19b70b7c55a5b7",
-      "text": "Plip, plop! 6 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n143e81d44c192c",
       "text": "Plip, plop! 6 coconuts are on my raft. Add more to fill it up to 10!",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n196ececc729002",
-      "text": "Plip, plop! 7 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -11273,27 +8585,11 @@
       ]
     },
     {
-      "id": "n03531c081d8627",
-      "text": "Plip, plop! 8 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n032ebe8eee9b2f",
       "text": "Plip, plop! 8 coconuts are on my raft. Add more to fill it up to 10!",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0272fccee464a7",
-      "text": "Plip, plop! 9 coconuts are on my raft. Add more to fill it up to 10!",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -12849,27 +10145,11 @@
       ]
     },
     {
-      "id": "n10f2a1a78ab670",
-      "text": "Ribbit, ribbit! What is 0 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1d1ccc7c5b3b69",
       "text": "Ribbit, ribbit! What is 0 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1ee13b2449a849",
-      "text": "Ribbit, ribbit! What is 0 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -12881,27 +10161,11 @@
       ]
     },
     {
-      "id": "n03facb3771ef9a",
-      "text": "Ribbit, ribbit! What is 0 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n11bfa1578048c5",
       "text": "Ribbit, ribbit! What is 0 plus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1e7037985f1e34",
-      "text": "Ribbit, ribbit! What is 0 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -12913,27 +10177,11 @@
       ]
     },
     {
-      "id": "n117d34a6178b57",
-      "text": "Ribbit, ribbit! What is 0 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0bc3a2ba958edb",
       "text": "Ribbit, ribbit! What is 0 plus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n101208cf091046",
-      "text": "Ribbit, ribbit! What is 0 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -12945,27 +10193,11 @@
       ]
     },
     {
-      "id": "n0003ea54ba0ba6",
-      "text": "Ribbit, ribbit! What is 0 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12b59d44d247eb",
       "text": "Ribbit, ribbit! What is 0 plus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0610a7c50a66c7",
-      "text": "Ribbit, ribbit! What is 0 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -12977,27 +10209,11 @@
       ]
     },
     {
-      "id": "n0738e8feb8a812",
-      "text": "Ribbit, ribbit! What is 0 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1581257282b99f",
       "text": "Ribbit, ribbit! What is 0 plus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1dd144cdfe0cff",
-      "text": "Ribbit, ribbit! What is 0 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13009,27 +10225,11 @@
       ]
     },
     {
-      "id": "n1bb82edcfb9e71",
-      "text": "Ribbit, ribbit! What is 0 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0bd3363e21ce98",
       "text": "Ribbit, ribbit! What is 0 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d06ee58f36793",
-      "text": "Ribbit, ribbit! What is 0 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13041,27 +10241,11 @@
       ]
     },
     {
-      "id": "n105ccc2a0aa6f7",
-      "text": "Ribbit, ribbit! What is 1 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1155c961861579",
       "text": "Ribbit, ribbit! What is 1 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n165e987e50fcc6",
-      "text": "Ribbit, ribbit! What is 1 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13073,27 +10257,11 @@
       ]
     },
     {
-      "id": "n007eb8eccb812a",
-      "text": "Ribbit, ribbit! What is 1 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1758863e748572",
       "text": "Ribbit, ribbit! What is 1 plus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a688e61c352f8",
-      "text": "Ribbit, ribbit! What is 1 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13105,27 +10273,11 @@
       ]
     },
     {
-      "id": "n0d883db3b24e72",
-      "text": "Ribbit, ribbit! What is 1 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n10800f5c63c7a5",
       "text": "Ribbit, ribbit! What is 1 plus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1ea21e73e13eb7",
-      "text": "Ribbit, ribbit! What is 1 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13137,27 +10289,11 @@
       ]
     },
     {
-      "id": "n18fe488e65d1be",
-      "text": "Ribbit, ribbit! What is 1 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0250318677fa14",
       "text": "Ribbit, ribbit! What is 1 plus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a8f7bf10bdb25",
-      "text": "Ribbit, ribbit! What is 1 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13169,27 +10305,11 @@
       ]
     },
     {
-      "id": "n0f4be1c01bbe24",
-      "text": "Ribbit, ribbit! What is 1 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0fa08b8f691ad1",
       "text": "Ribbit, ribbit! What is 1 plus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0ca3498900a27d",
-      "text": "Ribbit, ribbit! What is 1 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13201,27 +10321,11 @@
       ]
     },
     {
-      "id": "n155b44c49198ba",
-      "text": "Ribbit, ribbit! What is 1 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n11939802ffe482",
       "text": "Ribbit, ribbit! What is 1 plus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n01e0c0f73cfa8b",
-      "text": "Ribbit, ribbit! What is 1 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13233,27 +10337,11 @@
       ]
     },
     {
-      "id": "n16901bddd8928f",
-      "text": "Ribbit, ribbit! What is 1 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0791c30fce9116",
       "text": "Ribbit, ribbit! What is 1 plus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n11d31eb091382f",
-      "text": "Ribbit, ribbit! What is 10 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13265,27 +10353,11 @@
       ]
     },
     {
-      "id": "n0c171c73963537",
-      "text": "Ribbit, ribbit! What is 10 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1675f3e098853e",
       "text": "Ribbit, ribbit! What is 10 minus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0d0408162bc416",
-      "text": "Ribbit, ribbit! What is 10 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13297,27 +10369,11 @@
       ]
     },
     {
-      "id": "n05e7ab5b473ed8",
-      "text": "Ribbit, ribbit! What is 10 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n07684da8a48c9b",
       "text": "Ribbit, ribbit! What is 10 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n02666b155b849a",
-      "text": "Ribbit, ribbit! What is 10 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13329,27 +10385,11 @@
       ]
     },
     {
-      "id": "n0e6208f052700e",
-      "text": "Ribbit, ribbit! What is 10 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1a9ce8296a9632",
       "text": "Ribbit, ribbit! What is 10 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0d9d5f182accdf",
-      "text": "Ribbit, ribbit! What is 10 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13361,27 +10401,11 @@
       ]
     },
     {
-      "id": "n0f26510b2810a1",
-      "text": "Ribbit, ribbit! What is 10 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n08471e48a63bea",
       "text": "Ribbit, ribbit! What is 10 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n018af1b5bf80ed",
-      "text": "Ribbit, ribbit! What is 10 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13393,27 +10417,11 @@
       ]
     },
     {
-      "id": "n01620d0ecae688",
-      "text": "Ribbit, ribbit! What is 10 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n048c9dc03607e7",
       "text": "Ribbit, ribbit! What is 10 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0f6e44a9c904cd",
-      "text": "Ribbit, ribbit! What is 10 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13425,27 +10433,11 @@
       ]
     },
     {
-      "id": "n19c5f3303b0ff2",
-      "text": "Ribbit, ribbit! What is 10 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n165eaf7d3a985a",
       "text": "Ribbit, ribbit! What is 10 plus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13572b69925e6a",
-      "text": "Ribbit, ribbit! What is 10 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13457,27 +10449,11 @@
       ]
     },
     {
-      "id": "n033f335b0dafb0",
-      "text": "Ribbit, ribbit! What is 10 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n05ffe825cdeb2d",
       "text": "Ribbit, ribbit! What is 10 plus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1c025eb811b403",
-      "text": "Ribbit, ribbit! What is 10 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13489,27 +10465,11 @@
       ]
     },
     {
-      "id": "n16bdf336c75d74",
-      "text": "Ribbit, ribbit! What is 10 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03b93270d33672",
       "text": "Ribbit, ribbit! What is 10 plus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a527440c274cb",
-      "text": "Ribbit, ribbit! What is 10 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13521,27 +10481,11 @@
       ]
     },
     {
-      "id": "n15312a05b40feb",
-      "text": "Ribbit, ribbit! What is 10 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12e40f59fd4763",
       "text": "Ribbit, ribbit! What is 10 plus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c817e212018f6",
-      "text": "Ribbit, ribbit! What is 10 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13553,27 +10497,11 @@
       ]
     },
     {
-      "id": "n14032d9bd37140",
-      "text": "Ribbit, ribbit! What is 10 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12859ead1c66bc",
       "text": "Ribbit, ribbit! What is 10 plus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n02c0bc3e99d41e",
-      "text": "Ribbit, ribbit! What is 10 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13585,27 +10513,11 @@
       ]
     },
     {
-      "id": "n1c36d525f5f944",
-      "text": "Ribbit, ribbit! What is 10 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03ecc14014f5f0",
       "text": "Ribbit, ribbit! What is 10 plus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n04b7cb546aa83f",
-      "text": "Ribbit, ribbit! What is 11 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13617,27 +10529,11 @@
       ]
     },
     {
-      "id": "n1f2189496c8a8c",
-      "text": "Ribbit, ribbit! What is 11 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n138fbd8aad6a27",
       "text": "Ribbit, ribbit! What is 11 minus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b2fb1018faa73",
-      "text": "Ribbit, ribbit! What is 11 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13649,27 +10545,11 @@
       ]
     },
     {
-      "id": "n0517e80342c700",
-      "text": "Ribbit, ribbit! What is 11 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n01fbb16dadca58",
       "text": "Ribbit, ribbit! What is 11 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n129fbdc5c2a86d",
-      "text": "Ribbit, ribbit! What is 11 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13681,27 +10561,11 @@
       ]
     },
     {
-      "id": "n13be021d747f46",
-      "text": "Ribbit, ribbit! What is 11 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1fb6ca4099e47b",
       "text": "Ribbit, ribbit! What is 11 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0be7b265dc53d4",
-      "text": "Ribbit, ribbit! What is 11 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13713,27 +10577,11 @@
       ]
     },
     {
-      "id": "n1e5d524e735545",
-      "text": "Ribbit, ribbit! What is 11 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1acb00ddc6a596",
       "text": "Ribbit, ribbit! What is 11 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a5243ded62461",
-      "text": "Ribbit, ribbit! What is 11 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13745,27 +10593,11 @@
       ]
     },
     {
-      "id": "n003ea47860a94e",
-      "text": "Ribbit, ribbit! What is 11 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0399ed32ecfade",
       "text": "Ribbit, ribbit! What is 11 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n161376fb382433",
-      "text": "Ribbit, ribbit! What is 11 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13777,27 +10609,11 @@
       ]
     },
     {
-      "id": "n1235b32e6b8d91",
-      "text": "Ribbit, ribbit! What is 12 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n141712d0f70b36",
       "text": "Ribbit, ribbit! What is 12 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n10a62d31a67f1a",
-      "text": "Ribbit, ribbit! What is 12 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13809,27 +10625,11 @@
       ]
     },
     {
-      "id": "n127718c275d031",
-      "text": "Ribbit, ribbit! What is 12 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0cfad2ddffc185",
       "text": "Ribbit, ribbit! What is 12 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n09f5c37a750e18",
-      "text": "Ribbit, ribbit! What is 12 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13841,27 +10641,11 @@
       ]
     },
     {
-      "id": "n0d7e941c11ff2f",
-      "text": "Ribbit, ribbit! What is 12 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0e9ed7484daa4c",
       "text": "Ribbit, ribbit! What is 12 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n08085fdaa5d4d6",
-      "text": "Ribbit, ribbit! What is 12 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13873,27 +10657,11 @@
       ]
     },
     {
-      "id": "n1a521101a2247c",
-      "text": "Ribbit, ribbit! What is 12 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1629a2eca41248",
       "text": "Ribbit, ribbit! What is 12 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1f53f095d45c0d",
-      "text": "Ribbit, ribbit! What is 12 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13905,27 +10673,11 @@
       ]
     },
     {
-      "id": "n1b137bec2a83e0",
-      "text": "Ribbit, ribbit! What is 12 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n169a2653abc2f1",
       "text": "Ribbit, ribbit! What is 12 minus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n135c861121d373",
-      "text": "Ribbit, ribbit! What is 12 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13937,27 +10689,11 @@
       ]
     },
     {
-      "id": "n0ea744c02a0c7b",
-      "text": "Ribbit, ribbit! What is 12 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n09e6a405d6fada",
       "text": "Ribbit, ribbit! What is 12 minus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n158a2867172d71",
-      "text": "Ribbit, ribbit! What is 13 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -13969,27 +10705,11 @@
       ]
     },
     {
-      "id": "n19a4e0302edf03",
-      "text": "Ribbit, ribbit! What is 13 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1c0a6a48a0f8a7",
       "text": "Ribbit, ribbit! What is 13 minus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13055de47ee01e",
-      "text": "Ribbit, ribbit! What is 13 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14001,27 +10721,11 @@
       ]
     },
     {
-      "id": "n0f1b4290229548",
-      "text": "Ribbit, ribbit! What is 13 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0d0cc1d93326fe",
       "text": "Ribbit, ribbit! What is 13 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1349efbecb9036",
-      "text": "Ribbit, ribbit! What is 13 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14033,27 +10737,11 @@
       ]
     },
     {
-      "id": "n15b77a1dfe2855",
-      "text": "Ribbit, ribbit! What is 13 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c86ed8fc76230",
       "text": "Ribbit, ribbit! What is 13 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c89010405d09a",
-      "text": "Ribbit, ribbit! What is 13 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14065,27 +10753,11 @@
       ]
     },
     {
-      "id": "n0b960afa242f2e",
-      "text": "Ribbit, ribbit! What is 13 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n02e682cbf088c2",
       "text": "Ribbit, ribbit! What is 13 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n18beac58a7778d",
-      "text": "Ribbit, ribbit! What is 13 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14097,27 +10769,11 @@
       ]
     },
     {
-      "id": "n1c3468776d1f9e",
-      "text": "Ribbit, ribbit! What is 13 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n150486c521c082",
       "text": "Ribbit, ribbit! What is 13 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n127e9a4b51c91d",
-      "text": "Ribbit, ribbit! What is 13 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14129,27 +10785,11 @@
       ]
     },
     {
-      "id": "n06b8fdfff74cce",
-      "text": "Ribbit, ribbit! What is 14 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0fcf21095682d6",
       "text": "Ribbit, ribbit! What is 14 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0acacf355c7dcd",
-      "text": "Ribbit, ribbit! What is 14 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14161,27 +10801,11 @@
       ]
     },
     {
-      "id": "n19ddff0ca257eb",
-      "text": "Ribbit, ribbit! What is 14 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0960706c6423d5",
       "text": "Ribbit, ribbit! What is 14 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b98066bba871e",
-      "text": "Ribbit, ribbit! What is 14 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14193,27 +10817,11 @@
       ]
     },
     {
-      "id": "n130f7e25202298",
-      "text": "Ribbit, ribbit! What is 14 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n02b5266a96f5b3",
       "text": "Ribbit, ribbit! What is 14 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1eb1f7bd365599",
-      "text": "Ribbit, ribbit! What is 14 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14225,27 +10833,11 @@
       ]
     },
     {
-      "id": "n1672a70d3d87dc",
-      "text": "Ribbit, ribbit! What is 14 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0336a40a0ec086",
       "text": "Ribbit, ribbit! What is 14 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n12cabbbcfefae3",
-      "text": "Ribbit, ribbit! What is 14 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14257,27 +10849,11 @@
       ]
     },
     {
-      "id": "n13a80b24178bca",
-      "text": "Ribbit, ribbit! What is 14 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n062f22fbadf7a2",
       "text": "Ribbit, ribbit! What is 14 minus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0259a85211c14e",
-      "text": "Ribbit, ribbit! What is 14 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14289,27 +10865,11 @@
       ]
     },
     {
-      "id": "n19afc930353b9f",
-      "text": "Ribbit, ribbit! What is 14 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n10ce37e38ee1de",
       "text": "Ribbit, ribbit! What is 14 minus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1dc88432f15cc6",
-      "text": "Ribbit, ribbit! What is 15 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14321,27 +10881,11 @@
       ]
     },
     {
-      "id": "n1697eb9f907f4a",
-      "text": "Ribbit, ribbit! What is 15 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n143dfed6ca7641",
       "text": "Ribbit, ribbit! What is 15 minus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13c3f4026ac564",
-      "text": "Ribbit, ribbit! What is 15 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14353,27 +10897,11 @@
       ]
     },
     {
-      "id": "n05dd0162d07235",
-      "text": "Ribbit, ribbit! What is 15 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n160441d4929e5b",
       "text": "Ribbit, ribbit! What is 15 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n09d9535e49b66c",
-      "text": "Ribbit, ribbit! What is 15 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14385,27 +10913,11 @@
       ]
     },
     {
-      "id": "n08926ecc6e8fa5",
-      "text": "Ribbit, ribbit! What is 15 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n06c0e983735145",
       "text": "Ribbit, ribbit! What is 15 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n18e0e974ca3392",
-      "text": "Ribbit, ribbit! What is 15 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14417,27 +10929,11 @@
       ]
     },
     {
-      "id": "n14b01661f3b8d7",
-      "text": "Ribbit, ribbit! What is 15 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0043ac9b54fcff",
       "text": "Ribbit, ribbit! What is 15 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n041d398a58af97",
-      "text": "Ribbit, ribbit! What is 15 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14449,27 +10945,11 @@
       ]
     },
     {
-      "id": "n0f119082baffc0",
-      "text": "Ribbit, ribbit! What is 15 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0829bd15456b7a",
       "text": "Ribbit, ribbit! What is 15 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b6085a59fa66f",
-      "text": "Ribbit, ribbit! What is 15 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14481,27 +10961,11 @@
       ]
     },
     {
-      "id": "n09b243b5bb29ba",
-      "text": "Ribbit, ribbit! What is 16 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n195b91104b82f9",
       "text": "Ribbit, ribbit! What is 16 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n19741466e77452",
-      "text": "Ribbit, ribbit! What is 16 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14513,27 +10977,11 @@
       ]
     },
     {
-      "id": "n12b0aee8bf1f49",
-      "text": "Ribbit, ribbit! What is 16 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n155b77946241c2",
       "text": "Ribbit, ribbit! What is 16 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n15f9be1e8b8508",
-      "text": "Ribbit, ribbit! What is 16 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14545,27 +10993,11 @@
       ]
     },
     {
-      "id": "n023f0386d88dc1",
-      "text": "Ribbit, ribbit! What is 16 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1640405f76246f",
       "text": "Ribbit, ribbit! What is 16 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n08da14de4a48e5",
-      "text": "Ribbit, ribbit! What is 16 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14577,27 +11009,11 @@
       ]
     },
     {
-      "id": "n1f43abbcfd0a2f",
-      "text": "Ribbit, ribbit! What is 16 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1d5cd0ba20e9fa",
       "text": "Ribbit, ribbit! What is 16 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n148d6922d4d17b",
-      "text": "Ribbit, ribbit! What is 16 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14609,27 +11025,11 @@
       ]
     },
     {
-      "id": "n150f29d81ac4e8",
-      "text": "Ribbit, ribbit! What is 16 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n17b886a59706e9",
       "text": "Ribbit, ribbit! What is 16 minus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e0bdebbe4dc93",
-      "text": "Ribbit, ribbit! What is 16 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14641,27 +11041,11 @@
       ]
     },
     {
-      "id": "n1d09f777e25849",
-      "text": "Ribbit, ribbit! What is 16 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c89bd37272f6d",
       "text": "Ribbit, ribbit! What is 16 minus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n07c5f3afc52bd4",
-      "text": "Ribbit, ribbit! What is 17 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14673,27 +11057,11 @@
       ]
     },
     {
-      "id": "n05ca733bb3822e",
-      "text": "Ribbit, ribbit! What is 17 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n08a2dc72d5d5c5",
       "text": "Ribbit, ribbit! What is 17 minus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n064dca5caee500",
-      "text": "Ribbit, ribbit! What is 17 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14705,27 +11073,11 @@
       ]
     },
     {
-      "id": "n15c3e57b61ab5d",
-      "text": "Ribbit, ribbit! What is 17 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n078a54a7fde2c7",
       "text": "Ribbit, ribbit! What is 17 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1cc75fd29ad6c3",
-      "text": "Ribbit, ribbit! What is 17 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14737,27 +11089,11 @@
       ]
     },
     {
-      "id": "n0649140f4e01b8",
-      "text": "Ribbit, ribbit! What is 17 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n01b9f1e63a4189",
       "text": "Ribbit, ribbit! What is 17 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a8be8b44ebcd1",
-      "text": "Ribbit, ribbit! What is 17 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14769,27 +11105,11 @@
       ]
     },
     {
-      "id": "n1f231f1a1f5cfb",
-      "text": "Ribbit, ribbit! What is 17 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n081936bf3c5591",
       "text": "Ribbit, ribbit! What is 17 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n07545c12de0bb1",
-      "text": "Ribbit, ribbit! What is 17 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14801,27 +11121,11 @@
       ]
     },
     {
-      "id": "n0475ee8948eb40",
-      "text": "Ribbit, ribbit! What is 17 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1fa2be99c50376",
       "text": "Ribbit, ribbit! What is 17 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1544b9e66c2e1a",
-      "text": "Ribbit, ribbit! What is 17 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14833,27 +11137,11 @@
       ]
     },
     {
-      "id": "n0e5f4467ed69c2",
-      "text": "Ribbit, ribbit! What is 18 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n13272a132c6561",
       "text": "Ribbit, ribbit! What is 18 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n19917dd0b3121e",
-      "text": "Ribbit, ribbit! What is 18 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14865,27 +11153,11 @@
       ]
     },
     {
-      "id": "n12959025bd1469",
-      "text": "Ribbit, ribbit! What is 18 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03a1114f240b9e",
       "text": "Ribbit, ribbit! What is 18 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n009e7f296f889a",
-      "text": "Ribbit, ribbit! What is 18 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14897,27 +11169,11 @@
       ]
     },
     {
-      "id": "n173f0680ccb427",
-      "text": "Ribbit, ribbit! What is 18 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0eb4622e1b9126",
       "text": "Ribbit, ribbit! What is 18 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d45ee7462608b",
-      "text": "Ribbit, ribbit! What is 18 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14929,27 +11185,11 @@
       ]
     },
     {
-      "id": "n1a448de4c8494a",
-      "text": "Ribbit, ribbit! What is 18 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f31294f4bf980",
       "text": "Ribbit, ribbit! What is 18 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1c9e1c89c6a064",
-      "text": "Ribbit, ribbit! What is 18 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14961,27 +11201,11 @@
       ]
     },
     {
-      "id": "n1e20e4f1d9e3aa",
-      "text": "Ribbit, ribbit! What is 18 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0360d46bfb0f33",
       "text": "Ribbit, ribbit! What is 18 minus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1383434aeaeabe",
-      "text": "Ribbit, ribbit! What is 18 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -14993,27 +11217,11 @@
       ]
     },
     {
-      "id": "n0153a8c474fce7",
-      "text": "Ribbit, ribbit! What is 18 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0a4f1590ee2b44",
       "text": "Ribbit, ribbit! What is 18 minus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a491b41286e70",
-      "text": "Ribbit, ribbit! What is 19 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15025,27 +11233,11 @@
       ]
     },
     {
-      "id": "n079554767dcac9",
-      "text": "Ribbit, ribbit! What is 19 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n18e1d72b1cc6d6",
       "text": "Ribbit, ribbit! What is 19 minus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n08f01bf829d8ad",
-      "text": "Ribbit, ribbit! What is 19 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15057,27 +11249,11 @@
       ]
     },
     {
-      "id": "n15513904bf8c7c",
-      "text": "Ribbit, ribbit! What is 19 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n18dcd46f3c4540",
       "text": "Ribbit, ribbit! What is 19 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a5f12fe27e66f",
-      "text": "Ribbit, ribbit! What is 19 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15089,27 +11265,11 @@
       ]
     },
     {
-      "id": "n084a1f4dfa9279",
-      "text": "Ribbit, ribbit! What is 19 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0d10fac95a1275",
       "text": "Ribbit, ribbit! What is 19 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1ae20a4b439e4f",
-      "text": "Ribbit, ribbit! What is 19 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15121,27 +11281,11 @@
       ]
     },
     {
-      "id": "n04ac9e16cc87c2",
-      "text": "Ribbit, ribbit! What is 19 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n07e2e7300a53cf",
       "text": "Ribbit, ribbit! What is 19 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c50dcf865e6a3",
-      "text": "Ribbit, ribbit! What is 19 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15153,27 +11297,11 @@
       ]
     },
     {
-      "id": "n13f2c4dcfe0c91",
-      "text": "Ribbit, ribbit! What is 19 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1af1ff5d0293b1",
       "text": "Ribbit, ribbit! What is 19 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n15be4816f33893",
-      "text": "Ribbit, ribbit! What is 19 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15185,27 +11313,11 @@
       ]
     },
     {
-      "id": "n05720ef194d7d6",
-      "text": "Ribbit, ribbit! What is 2 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1ff8737e95f4ac",
       "text": "Ribbit, ribbit! What is 2 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n123a79c95499bf",
-      "text": "Ribbit, ribbit! What is 2 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15217,27 +11329,11 @@
       ]
     },
     {
-      "id": "n006c8f14e4fca4",
-      "text": "Ribbit, ribbit! What is 2 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1a2cc67f2b96b5",
       "text": "Ribbit, ribbit! What is 2 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n02ac9fbd4cefeb",
-      "text": "Ribbit, ribbit! What is 2 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15249,27 +11345,11 @@
       ]
     },
     {
-      "id": "n117ba8236e1a2f",
-      "text": "Ribbit, ribbit! What is 2 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n18b3b8a35dc4de",
       "text": "Ribbit, ribbit! What is 2 plus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0cc8093ec84982",
-      "text": "Ribbit, ribbit! What is 2 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15281,27 +11361,11 @@
       ]
     },
     {
-      "id": "n147140988f739f",
-      "text": "Ribbit, ribbit! What is 2 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1a6fefbf0caefe",
       "text": "Ribbit, ribbit! What is 2 plus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n104e19c22afa9d",
-      "text": "Ribbit, ribbit! What is 2 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15313,27 +11377,11 @@
       ]
     },
     {
-      "id": "n0740132ee02c66",
-      "text": "Ribbit, ribbit! What is 2 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0b438b31c303d3",
       "text": "Ribbit, ribbit! What is 2 plus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a9afc7ede19f7",
-      "text": "Ribbit, ribbit! What is 2 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15345,27 +11393,11 @@
       ]
     },
     {
-      "id": "n1c5b27ad8c87ce",
-      "text": "Ribbit, ribbit! What is 2 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c892217319ecb",
       "text": "Ribbit, ribbit! What is 2 plus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0671ed5af5734c",
-      "text": "Ribbit, ribbit! What is 2 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15377,27 +11409,11 @@
       ]
     },
     {
-      "id": "n03baf85720b275",
-      "text": "Ribbit, ribbit! What is 2 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n18fbb5181e5ed6",
       "text": "Ribbit, ribbit! What is 2 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n07e817f3a2a13d",
-      "text": "Ribbit, ribbit! What is 2 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15409,27 +11425,11 @@
       ]
     },
     {
-      "id": "n094383b60f3ca5",
-      "text": "Ribbit, ribbit! What is 20 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0d1a826a23aafa",
       "text": "Ribbit, ribbit! What is 20 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b58f79ac5f116",
-      "text": "Ribbit, ribbit! What is 20 minus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15441,27 +11441,11 @@
       ]
     },
     {
-      "id": "n18232bf6b37119",
-      "text": "Ribbit, ribbit! What is 20 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c4aa9dfe08edb",
       "text": "Ribbit, ribbit! What is 20 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0f7777e2d20103",
-      "text": "Ribbit, ribbit! What is 20 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15473,27 +11457,11 @@
       ]
     },
     {
-      "id": "n09e73ecf945472",
-      "text": "Ribbit, ribbit! What is 20 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n195b7ecb366cac",
       "text": "Ribbit, ribbit! What is 20 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n080764e58b80fc",
-      "text": "Ribbit, ribbit! What is 20 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15505,27 +11473,11 @@
       ]
     },
     {
-      "id": "n1a7d5c11b81763",
-      "text": "Ribbit, ribbit! What is 20 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12b004b921695e",
       "text": "Ribbit, ribbit! What is 20 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n165e3dbb4d58e4",
-      "text": "Ribbit, ribbit! What is 20 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15537,27 +11489,11 @@
       ]
     },
     {
-      "id": "n1c49568553bc0d",
-      "text": "Ribbit, ribbit! What is 20 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n11b59528204071",
       "text": "Ribbit, ribbit! What is 20 minus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e72067f380d2a",
-      "text": "Ribbit, ribbit! What is 20 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15569,27 +11505,11 @@
       ]
     },
     {
-      "id": "n0d985b90ca7053",
-      "text": "Ribbit, ribbit! What is 20 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n15a45f27fe24db",
       "text": "Ribbit, ribbit! What is 20 minus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00dca52f06c91c",
-      "text": "Ribbit, ribbit! What is 3 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15601,27 +11521,11 @@
       ]
     },
     {
-      "id": "n0f4b994ac2da5b",
-      "text": "Ribbit, ribbit! What is 3 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0b27ea27f9f9f7",
       "text": "Ribbit, ribbit! What is 3 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0a19cd9d3354e2",
-      "text": "Ribbit, ribbit! What is 3 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15633,27 +11537,11 @@
       ]
     },
     {
-      "id": "n09d05f4c746313",
-      "text": "Ribbit, ribbit! What is 3 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n08223340aa3dcf",
       "text": "Ribbit, ribbit! What is 3 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n188b2e05a93a3a",
-      "text": "Ribbit, ribbit! What is 3 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15665,27 +11553,11 @@
       ]
     },
     {
-      "id": "n007aef1e76dd80",
-      "text": "Ribbit, ribbit! What is 3 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0193b898dd7384",
       "text": "Ribbit, ribbit! What is 3 plus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1cc270738f2563",
-      "text": "Ribbit, ribbit! What is 3 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15697,27 +11569,11 @@
       ]
     },
     {
-      "id": "n1522f3b2d3d985",
-      "text": "Ribbit, ribbit! What is 3 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1e2982e7606bb5",
       "text": "Ribbit, ribbit! What is 3 plus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n111e045079971c",
-      "text": "Ribbit, ribbit! What is 3 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15729,27 +11585,11 @@
       ]
     },
     {
-      "id": "n1328a9175b8c27",
-      "text": "Ribbit, ribbit! What is 3 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n153214e1dff0ac",
       "text": "Ribbit, ribbit! What is 3 plus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00a6be0a87637c",
-      "text": "Ribbit, ribbit! What is 3 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15761,27 +11601,11 @@
       ]
     },
     {
-      "id": "n0e49e7d1a798a2",
-      "text": "Ribbit, ribbit! What is 3 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n00a13d90dec514",
       "text": "Ribbit, ribbit! What is 3 plus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n120a50064226d3",
-      "text": "Ribbit, ribbit! What is 3 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15793,27 +11617,11 @@
       ]
     },
     {
-      "id": "n14091ea65ffaf9",
-      "text": "Ribbit, ribbit! What is 3 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1c8fabe7cb463d",
       "text": "Ribbit, ribbit! What is 3 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n12dbc46ae48350",
-      "text": "Ribbit, ribbit! What is 3 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15825,27 +11633,11 @@
       ]
     },
     {
-      "id": "n036b9c89cd06df",
-      "text": "Ribbit, ribbit! What is 4 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n18fe3559818344",
       "text": "Ribbit, ribbit! What is 4 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1fd8e782c9d3b4",
-      "text": "Ribbit, ribbit! What is 4 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15857,27 +11649,11 @@
       ]
     },
     {
-      "id": "n0b789174e146e7",
-      "text": "Ribbit, ribbit! What is 4 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n051013eed71d0d",
       "text": "Ribbit, ribbit! What is 4 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00b4f0471fac06",
-      "text": "Ribbit, ribbit! What is 4 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15889,27 +11665,11 @@
       ]
     },
     {
-      "id": "n002882b63fcae0",
-      "text": "Ribbit, ribbit! What is 4 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1996e73a15014a",
       "text": "Ribbit, ribbit! What is 4 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1ca9d19df9239c",
-      "text": "Ribbit, ribbit! What is 4 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15921,27 +11681,11 @@
       ]
     },
     {
-      "id": "n1789466b579f9b",
-      "text": "Ribbit, ribbit! What is 4 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1936607798bea7",
       "text": "Ribbit, ribbit! What is 4 plus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13ee74ea641c25",
-      "text": "Ribbit, ribbit! What is 4 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15953,27 +11697,11 @@
       ]
     },
     {
-      "id": "n191a74c80ec317",
-      "text": "Ribbit, ribbit! What is 4 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n183666e3d95bcc",
       "text": "Ribbit, ribbit! What is 4 plus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1be48584fbbb6d",
-      "text": "Ribbit, ribbit! What is 4 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -15985,27 +11713,11 @@
       ]
     },
     {
-      "id": "n1e2f94b26c17d1",
-      "text": "Ribbit, ribbit! What is 4 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0d3f6144c2e1ae",
       "text": "Ribbit, ribbit! What is 4 plus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1ed77cb67a393c",
-      "text": "Ribbit, ribbit! What is 4 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16017,27 +11729,11 @@
       ]
     },
     {
-      "id": "n1f192b5e347fd9",
-      "text": "Ribbit, ribbit! What is 4 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f75f8b7c0a5b2",
       "text": "Ribbit, ribbit! What is 4 plus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1cd1bffcf73118",
-      "text": "Ribbit, ribbit! What is 4 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16049,27 +11745,11 @@
       ]
     },
     {
-      "id": "n0c9931d5eb2e41",
-      "text": "Ribbit, ribbit! What is 4 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0dcd274bca879b",
       "text": "Ribbit, ribbit! What is 4 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n047db61ff97494",
-      "text": "Ribbit, ribbit! What is 4 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16081,27 +11761,11 @@
       ]
     },
     {
-      "id": "n081313ad92025d",
-      "text": "Ribbit, ribbit! What is 5 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n02d4a3ede532ec",
       "text": "Ribbit, ribbit! What is 5 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n05a7948177612c",
-      "text": "Ribbit, ribbit! What is 5 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16113,27 +11777,11 @@
       ]
     },
     {
-      "id": "n180ee45a6536a6",
-      "text": "Ribbit, ribbit! What is 5 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n182f33f54d7caf",
       "text": "Ribbit, ribbit! What is 5 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n09fe22bdb75337",
-      "text": "Ribbit, ribbit! What is 5 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16145,27 +11793,11 @@
       ]
     },
     {
-      "id": "n05ce221d181c05",
-      "text": "Ribbit, ribbit! What is 5 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1bb81b7fbad8a6",
       "text": "Ribbit, ribbit! What is 5 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n088631b5b9dc30",
-      "text": "Ribbit, ribbit! What is 5 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16177,27 +11809,11 @@
       ]
     },
     {
-      "id": "n09a5e17fa865ce",
-      "text": "Ribbit, ribbit! What is 5 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n12b008861e6e26",
       "text": "Ribbit, ribbit! What is 5 plus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n049fbc0a4b4eea",
-      "text": "Ribbit, ribbit! What is 5 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16209,27 +11825,11 @@
       ]
     },
     {
-      "id": "n0cc27be92d7d0f",
-      "text": "Ribbit, ribbit! What is 5 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1a17336a317af5",
       "text": "Ribbit, ribbit! What is 5 plus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0e9e2a00aa14d3",
-      "text": "Ribbit, ribbit! What is 5 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16241,27 +11841,11 @@
       ]
     },
     {
-      "id": "n16ceaea5254a1a",
-      "text": "Ribbit, ribbit! What is 5 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1a8bdbabbc411c",
       "text": "Ribbit, ribbit! What is 5 plus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1f074f63ea8928",
-      "text": "Ribbit, ribbit! What is 5 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16273,27 +11857,11 @@
       ]
     },
     {
-      "id": "n1be64637094b19",
-      "text": "Ribbit, ribbit! What is 5 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n14104bea3f5e17",
       "text": "Ribbit, ribbit! What is 5 plus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1e7491beae2c60",
-      "text": "Ribbit, ribbit! What is 5 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16305,27 +11873,11 @@
       ]
     },
     {
-      "id": "n01ce219967264b",
-      "text": "Ribbit, ribbit! What is 5 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n144a2343db3ebf",
       "text": "Ribbit, ribbit! What is 5 plus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n08de9f9905b5e7",
-      "text": "Ribbit, ribbit! What is 5 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16337,27 +11889,11 @@
       ]
     },
     {
-      "id": "n0fed2e0289eaec",
-      "text": "Ribbit, ribbit! What is 5 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n038712afd40d38",
       "text": "Ribbit, ribbit! What is 5 plus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c1578334fd124",
-      "text": "Ribbit, ribbit! What is 6 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16369,27 +11905,11 @@
       ]
     },
     {
-      "id": "n0a161b97f8eb0a",
-      "text": "Ribbit, ribbit! What is 6 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1553061bf4c301",
       "text": "Ribbit, ribbit! What is 6 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n090ffa0405a923",
-      "text": "Ribbit, ribbit! What is 6 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16401,27 +11921,11 @@
       ]
     },
     {
-      "id": "n06ff81f9cabdcf",
-      "text": "Ribbit, ribbit! What is 6 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n016cbf4fb0fd7f",
       "text": "Ribbit, ribbit! What is 6 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0d87672749f533",
-      "text": "Ribbit, ribbit! What is 6 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16433,27 +11937,11 @@
       ]
     },
     {
-      "id": "n0ec76a73bfd848",
-      "text": "Ribbit, ribbit! What is 6 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1cba4ded1a6e85",
       "text": "Ribbit, ribbit! What is 6 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n16e66de02c9cc7",
-      "text": "Ribbit, ribbit! What is 6 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16465,27 +11953,11 @@
       ]
     },
     {
-      "id": "n104b7337e1847f",
-      "text": "Ribbit, ribbit! What is 6 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b90c093eb665d",
       "text": "Ribbit, ribbit! What is 6 plus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1af573f17042bd",
-      "text": "Ribbit, ribbit! What is 6 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16497,27 +11969,11 @@
       ]
     },
     {
-      "id": "n122adaeb06e25c",
-      "text": "Ribbit, ribbit! What is 6 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n177d1cf78f50da",
       "text": "Ribbit, ribbit! What is 6 plus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n042c6816be4b77",
-      "text": "Ribbit, ribbit! What is 6 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16529,27 +11985,11 @@
       ]
     },
     {
-      "id": "n0c77103055e2cd",
-      "text": "Ribbit, ribbit! What is 6 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n16ceca50ef4098",
       "text": "Ribbit, ribbit! What is 6 plus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0c02afb2d3d438",
-      "text": "Ribbit, ribbit! What is 6 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16561,27 +12001,11 @@
       ]
     },
     {
-      "id": "n064bdcc5c5de43",
-      "text": "Ribbit, ribbit! What is 6 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03f2e8785c88d5",
       "text": "Ribbit, ribbit! What is 6 plus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n038d37820db2be",
-      "text": "Ribbit, ribbit! What is 6 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16593,27 +12017,11 @@
       ]
     },
     {
-      "id": "n1061fa3a11a21e",
-      "text": "Ribbit, ribbit! What is 6 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0124d5fe548b8d",
       "text": "Ribbit, ribbit! What is 6 plus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n18789bad599966",
-      "text": "Ribbit, ribbit! What is 6 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16625,27 +12033,11 @@
       ]
     },
     {
-      "id": "n02fde6dcebbf09",
-      "text": "Ribbit, ribbit! What is 6 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03b848e70594e8",
       "text": "Ribbit, ribbit! What is 6 plus 9?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0fabc336e38947",
-      "text": "Ribbit, ribbit! What is 7 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16657,27 +12049,11 @@
       ]
     },
     {
-      "id": "n17b95d3e0104de",
-      "text": "Ribbit, ribbit! What is 7 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0244094b11cf54",
       "text": "Ribbit, ribbit! What is 7 minus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n04351431b4ec19",
-      "text": "Ribbit, ribbit! What is 7 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16689,27 +12065,11 @@
       ]
     },
     {
-      "id": "n0b847c31be19a9",
-      "text": "Ribbit, ribbit! What is 7 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1611da287c27c6",
       "text": "Ribbit, ribbit! What is 7 minus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1eceb7247d5122",
-      "text": "Ribbit, ribbit! What is 7 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16721,27 +12081,11 @@
       ]
     },
     {
-      "id": "n05511b92f2ce99",
-      "text": "Ribbit, ribbit! What is 7 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0273e166bc4e2a",
       "text": "Ribbit, ribbit! What is 7 minus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n03e4aa257a0dab",
-      "text": "Ribbit, ribbit! What is 7 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16753,27 +12097,11 @@
       ]
     },
     {
-      "id": "n054509cf8cc3d0",
-      "text": "Ribbit, ribbit! What is 7 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n181b181bf720ad",
       "text": "Ribbit, ribbit! What is 7 minus 7?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1a198cf16a122c",
-      "text": "Ribbit, ribbit! What is 7 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16785,27 +12113,11 @@
       ]
     },
     {
-      "id": "n1ff71e4383c1c5",
-      "text": "Ribbit, ribbit! What is 7 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0e74baddd778a1",
       "text": "Ribbit, ribbit! What is 7 plus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n05adb0ef6c1923",
-      "text": "Ribbit, ribbit! What is 7 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16817,27 +12129,11 @@
       ]
     },
     {
-      "id": "n16474e060e0235",
-      "text": "Ribbit, ribbit! What is 7 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0d0f1ace0baeb8",
       "text": "Ribbit, ribbit! What is 7 plus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n04bee70f067998",
-      "text": "Ribbit, ribbit! What is 7 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16849,27 +12145,11 @@
       ]
     },
     {
-      "id": "n1a451150d3fb15",
-      "text": "Ribbit, ribbit! What is 7 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0bdbbcc928799c",
       "text": "Ribbit, ribbit! What is 7 plus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n116b19c76b3810",
-      "text": "Ribbit, ribbit! What is 7 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16881,27 +12161,11 @@
       ]
     },
     {
-      "id": "n0776ba0389d9d6",
-      "text": "Ribbit, ribbit! What is 7 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0769c5fad24354",
       "text": "Ribbit, ribbit! What is 7 plus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n17f0787750aeb7",
-      "text": "Ribbit, ribbit! What is 7 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16913,27 +12177,11 @@
       ]
     },
     {
-      "id": "n1cfdc9055485a3",
-      "text": "Ribbit, ribbit! What is 7 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c9c7e06d9d14b",
       "text": "Ribbit, ribbit! What is 7 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n13f473a5b82094",
-      "text": "Ribbit, ribbit! What is 7 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16945,27 +12193,11 @@
       ]
     },
     {
-      "id": "n0aa5f32162763c",
-      "text": "Ribbit, ribbit! What is 8 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n03a53f7f57751b",
       "text": "Ribbit, ribbit! What is 8 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n00222f42b525f1",
-      "text": "Ribbit, ribbit! What is 8 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -16977,27 +12209,11 @@
       ]
     },
     {
-      "id": "n064990e4cf22e2",
-      "text": "Ribbit, ribbit! What is 8 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n05d9a98d8809e4",
       "text": "Ribbit, ribbit! What is 8 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0b9356e2feb185",
-      "text": "Ribbit, ribbit! What is 8 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17009,27 +12225,11 @@
       ]
     },
     {
-      "id": "n100d22c15e7176",
-      "text": "Ribbit, ribbit! What is 8 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n17a3d7a91e061a",
       "text": "Ribbit, ribbit! What is 8 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n15c23d47d9af3f",
-      "text": "Ribbit, ribbit! What is 8 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17041,27 +12241,11 @@
       ]
     },
     {
-      "id": "n0fde777f20831b",
-      "text": "Ribbit, ribbit! What is 8 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n040d0fdb4e18e9",
       "text": "Ribbit, ribbit! What is 8 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1491b44e763dba",
-      "text": "Ribbit, ribbit! What is 8 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17073,27 +12257,11 @@
       ]
     },
     {
-      "id": "n0385b3dcb960db",
-      "text": "Ribbit, ribbit! What is 8 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n001fb87320c57f",
       "text": "Ribbit, ribbit! What is 8 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n11868ad47f3420",
-      "text": "Ribbit, ribbit! What is 8 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17105,27 +12273,11 @@
       ]
     },
     {
-      "id": "n0ad46f2cf5d316",
-      "text": "Ribbit, ribbit! What is 8 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0ec7f3ad9c701d",
       "text": "Ribbit, ribbit! What is 8 plus 10?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n046d6bc8266b3b",
-      "text": "Ribbit, ribbit! What is 8 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17137,27 +12289,11 @@
       ]
     },
     {
-      "id": "n1bab3366e12bb1",
-      "text": "Ribbit, ribbit! What is 8 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1dc96e7d7e0f82",
       "text": "Ribbit, ribbit! What is 8 plus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n18cc755b204a87",
-      "text": "Ribbit, ribbit! What is 8 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17169,27 +12305,11 @@
       ]
     },
     {
-      "id": "n01721de5d164c4",
-      "text": "Ribbit, ribbit! What is 8 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n13c37abd3196e9",
       "text": "Ribbit, ribbit! What is 8 plus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n17135f1a33222d",
-      "text": "Ribbit, ribbit! What is 8 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17201,27 +12321,11 @@
       ]
     },
     {
-      "id": "n014ec0b924b012",
-      "text": "Ribbit, ribbit! What is 8 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n06dad92a935bad",
       "text": "Ribbit, ribbit! What is 8 plus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1e365c7b606ffc",
-      "text": "Ribbit, ribbit! What is 8 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17233,27 +12337,11 @@
       ]
     },
     {
-      "id": "n0800646f003603",
-      "text": "Ribbit, ribbit! What is 8 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1c631ddafc26b8",
       "text": "Ribbit, ribbit! What is 8 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n032f8db5eb58b2",
-      "text": "Ribbit, ribbit! What is 8 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17265,27 +12353,11 @@
       ]
     },
     {
-      "id": "n1e6895d79d8f34",
-      "text": "Ribbit, ribbit! What is 9 minus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1f513df7d476b4",
       "text": "Ribbit, ribbit! What is 9 minus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0940ba636aca01",
-      "text": "Ribbit, ribbit! What is 9 minus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17297,27 +12369,11 @@
       ]
     },
     {
-      "id": "n09052f7233aadf",
-      "text": "Ribbit, ribbit! What is 9 minus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0a4ba9f0fb847f",
       "text": "Ribbit, ribbit! What is 9 minus 2?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n19126e5c760616",
-      "text": "Ribbit, ribbit! What is 9 minus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17329,27 +12385,11 @@
       ]
     },
     {
-      "id": "n0ea966c4bf795f",
-      "text": "Ribbit, ribbit! What is 9 minus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0b0c596cd89947",
       "text": "Ribbit, ribbit! What is 9 minus 4?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1da548c8e7a438",
-      "text": "Ribbit, ribbit! What is 9 minus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17361,27 +12401,11 @@
       ]
     },
     {
-      "id": "n11e8f864a2763a",
-      "text": "Ribbit, ribbit! What is 9 minus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0b199df70629a5",
       "text": "Ribbit, ribbit! What is 9 minus 6?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n093f52e9469d4b",
-      "text": "Ribbit, ribbit! What is 9 minus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17393,27 +12417,11 @@
       ]
     },
     {
-      "id": "n16aa705f1405a9",
-      "text": "Ribbit, ribbit! What is 9 minus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1ac7e9a6b69a74",
       "text": "Ribbit, ribbit! What is 9 minus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0608fc47c81f70",
-      "text": "Ribbit, ribbit! What is 9 minus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17425,27 +12433,11 @@
       ]
     },
     {
-      "id": "n0e30a1c6646a47",
-      "text": "Ribbit, ribbit! What is 9 plus 0?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1b1b88f0b9696e",
       "text": "Ribbit, ribbit! What is 9 plus 0?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n19c35f84d00bd0",
-      "text": "Ribbit, ribbit! What is 9 plus 10?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17457,27 +12449,11 @@
       ]
     },
     {
-      "id": "n0c35837af3ebee",
-      "text": "Ribbit, ribbit! What is 9 plus 1?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0071f91e22d6c9",
       "text": "Ribbit, ribbit! What is 9 plus 1?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1667328205936c",
-      "text": "Ribbit, ribbit! What is 9 plus 2?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17489,27 +12465,11 @@
       ]
     },
     {
-      "id": "n1ada7bdf1a79f9",
-      "text": "Ribbit, ribbit! What is 9 plus 3?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n09173fb92650c0",
       "text": "Ribbit, ribbit! What is 9 plus 3?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1af4563f5fabd1",
-      "text": "Ribbit, ribbit! What is 9 plus 4?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17521,27 +12481,11 @@
       ]
     },
     {
-      "id": "n172be9cc4e8354",
-      "text": "Ribbit, ribbit! What is 9 plus 5?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n00a005581353f2",
       "text": "Ribbit, ribbit! What is 9 plus 5?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d3f74047177c3",
-      "text": "Ribbit, ribbit! What is 9 plus 6?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -17553,14 +12497,6 @@
       ]
     },
     {
-      "id": "n15e986ce192adb",
-      "text": "Ribbit, ribbit! What is 9 plus 7?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n154bfcbd756cfe",
       "text": "Ribbit, ribbit! What is 9 plus 7?",
       "speaker": "rhythm",
@@ -17569,27 +12505,11 @@
       ]
     },
     {
-      "id": "n161492ba2a1e9a",
-      "text": "Ribbit, ribbit! What is 9 plus 8?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n19802b606b2110",
       "text": "Ribbit, ribbit! What is 9 plus 8?",
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1d426a83dd2d0b",
-      "text": "Ribbit, ribbit! What is 9 plus 9?",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -24030,6 +18950,38 @@
       "speaker": "atlas",
       "kinds": [
         "praise"
+      ]
+    },
+    {
+      "id": "n0ff4b6d2a235f9",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "atlas",
+      "kinds": [
+        "nudge"
+      ]
+    },
+    {
+      "id": "n0cd615ed338bc4",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "beaker",
+      "kinds": [
+        "nudge"
+      ]
+    },
+    {
+      "id": "n03c2c47fae0a25",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "pixel",
+      "kinds": [
+        "nudge"
+      ]
+    },
+    {
+      "id": "n11bf7494675c17",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "rhythm",
+      "kinds": [
+        "nudge"
       ]
     },
     {
@@ -33873,27 +28825,11 @@
       ]
     },
     {
-      "id": "n0ca8497702ed03",
-      "text": "Wheee! Swing me to 1! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n1db7017437573a",
       "text": "Wheee! Swing me to 10! Drag me along the vines.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n18ddd947aded35",
-      "text": "Wheee! Swing me to 10! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -33905,27 +28841,11 @@
       ]
     },
     {
-      "id": "n19e1e930678856",
-      "text": "Wheee! Swing me to 2! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0ce6cfa03dabcb",
       "text": "Wheee! Swing me to 3! Drag me along the vines.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n0ef137dd1dced8",
-      "text": "Wheee! Swing me to 3! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -33937,27 +28857,11 @@
       ]
     },
     {
-      "id": "n1f7b3df6943085",
-      "text": "Wheee! Swing me to 4! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0526743bad96aa",
       "text": "Wheee! Swing me to 5! Drag me along the vines.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1b38a07bd09711",
-      "text": "Wheee! Swing me to 5! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -33969,27 +28873,11 @@
       ]
     },
     {
-      "id": "n04506c4c741cf7",
-      "text": "Wheee! Swing me to 6! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n183f101cd21675",
       "text": "Wheee! Swing me to 7! Drag me along the vines.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n08440f7331fd09",
-      "text": "Wheee! Swing me to 7! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {
@@ -34001,27 +28889,11 @@
       ]
     },
     {
-      "id": "n040251f98ec088",
-      "text": "Wheee! Swing me to 8! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
-      ]
-    },
-    {
       "id": "n0c588809938b84",
       "text": "Wheee! Swing me to 9! Drag me along the vines.",
       "speaker": "beaker",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n049c101efe4f5a",
-      "text": "Wheee! Swing me to 9! Drag me along the vines.",
-      "speaker": "echo",
-      "kinds": [
-        "reread"
       ]
     },
     {

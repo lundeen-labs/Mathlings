@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { CONTENT } from "../content/index";
 import { hintsFor } from "../content/hintLibrary";
 import { CORRECTIONS } from "../content/misconceptions";
-import { guideFor, HINT_GUIDE, READER } from "../game/guides";
+import { guideFor, HINT_GUIDE } from "../game/guides";
+import { TAP_ME_LINE } from "../player/guideTalk";
 import { praiseFor, storyFor } from "../game/story";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { allNarrationLines } from "./lines";
@@ -60,7 +61,7 @@ describe("allNarrationLines", () => {
     for (const item of CONTENT) {
       const guide = guideFor(item);
       expect(heard(storyFor(item).ask, guide), `ask for ${item.id}`).toBe(true);
-      expect(heard(storyFor(item).ask, READER), `Echo's re-read for ${item.id}`).toBe(true);
+      expect(heard(TAP_ME_LINE, guide), `the guide's "tap me" offer for ${item.id}`).toBe(true); // spoken after quiet time
       expect(heard(praiseFor(item, true), guide), `first-try praise for ${item.id}`).toBe(true);
       expect(heard(praiseFor(item, false), guide), `retry praise for ${item.id}`).toBe(true);
       for (const [rung, hint] of Object.entries(hintsFor(item))) {
@@ -82,7 +83,7 @@ describe("allNarrationLines", () => {
     const byId = new Map(lines.map((line) => [line.id, line]));
     const guide = guideFor(first);
     expect(byId.get(narrationLineId(storyFor(first).ask, guide))?.kinds).toContain("ask");
-    expect(byId.get(narrationLineId(storyFor(first).ask, READER))?.kinds).toContain("reread");
+    expect(byId.get(narrationLineId(TAP_ME_LINE, guide))?.kinds).toContain("nudge"); // the guide's offer to explain again
     expect(byId.get(narrationLineId(praiseFor(first, false), guide))?.kinds).toContain("praise");
     expect(byId.get(narrationLineId(hintsFor(first).nudge.speech, HINT_GUIDE))?.kinds).toContain("hint");
     const [correction] = Object.values(CORRECTIONS);
