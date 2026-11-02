@@ -29,8 +29,13 @@ rclone copyto android/app/build/outputs/apk/release/app-release.apk gdrive:Mathl
 rclone link gdrive:Mathlings/Mathlings-family-test-<date>.apk   # anyone-with-the-link download URL
 ```
 
-Current build (2026-10-31): web app `https://lundeen-labs-mathlings--family-v8b17xca.web.app` (expires
-2026-11-30); APK `Mathlings-family-test-2026-10-31.apk`, 104 MB, signed by CN=Lundeen Labs.
+Current build (2026-11-02, `main` at the World, name and rewards release): web app
+`https://lundeen-labs-mathlings--family-v8b17xca.web.app` (expires 2026-12-02) and the same build on the
+public site `https://lundeen-labs-mathlings.web.app` (`firebase deploy --only hosting`); APK
+`Mathlings-family-test-2026-11-02.apk`, 98 MB, signed by CN=Lundeen Labs (APK Signature Scheme v2).
+
+A device that already has the app installed shows the previous build on the first open after a deploy:
+the service worker installs the new one in the background, and the next open runs it.
 
 `npm run build` runs again before the deploy because `mobile:sync`'s copy into `android/` prunes audio
 there only; `dist/` keeps both narration encodings for browsers.
