@@ -16,7 +16,7 @@
 import type { SkillId } from "../core/types";
 import type { AnimalId } from "../game/characters/types";
 
-/** `open`: playable now (its skills, art and activities ship). `charted`: designed, being built. */
+/** `open`: playable now (its skills, art and activities ship). `charted`: designed, being built (the child sees it as "being painted"). */
 export type LandStatus = "open" | "charted";
 
 export interface Guide {
@@ -43,12 +43,20 @@ export interface Place {
   stage: string;
   /** What in the place is the math: the props the favours are made of. */
   props: string;
-  /** The skills practised here, one to three, in teaching order. */
+  /** The skills practised here, one to five, in teaching order (world-design §3 gives Toucan Treetops five). */
   skills: SkillId[];
   /** The adventure: what the place needs, and what changes when the child has helped. */
   need: string;
   /** Said when the place's skills are all mastered. */
   thanks: string;
+  /** The topic card word over the guide's head, after the subject ("Counting", "Rhymes"): world-design §3. */
+  topic?: string; // optional: the topic card's word, e.g. "Counting" for Banana Grove
+  /**
+   * Designed, not playable yet: an area inside an open land whose skills still wait for their
+   * activities. It counts toward nothing (no state but `charted`, no stamp, no beat, not in the
+   * land's "helped") until it ships and this flag is removed.
+   */
+  charted?: true; // present only on a designed area of an open land
 }
 
 export interface Land {

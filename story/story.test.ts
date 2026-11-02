@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { SKILL_DAG } from "../mastery/dag";
 import { REGIONS } from "../rewards/catalog";
-import { LANDS } from "./lands";
-import { dueBeats, localDay, nextBeat, storyState } from "./progress";
+import { WORLD_LANDS } from "../world/graph"; // the World map's 14 lands, to match against the story's
+import { LANDS, livePlaces } from "./lands"; // the story's lands, and the filter that skips charted areas
+import { allStoryBeats, dueBeats, localDay, nextBeat, storyState } from "./progress"; // allStoryBeats: what the narration renders
 import { CHARTED_SKILLS } from "./skills";
 import { BANNED_CHILD_WORDS } from "./terms";
 
@@ -24,18 +25,43 @@ function childLines(): string[] {
 }
 
 describe("the saga's lands", () => {
-  it("are eight lands in story order, four places each, one to three skills a place", () => {
-    expect(LANDS.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  it("are fourteen lands in story order, one to seven places each, one to five skills a place", () => {
+    expect(LANDS.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]); // world-design §1: 14 lands
     for (const land of LANDS) {
-      expect(land.places).toHaveLength(4);
-      for (const p of land.places) expect(p.skills.length).toBeGreaterThanOrEqual(1), expect(p.skills.length).toBeLessThanOrEqual(3);
+      expect(land.places.length, land.name).toBeGreaterThanOrEqual(1); // every land has an area
+      expect(land.places.length, land.name).toBeLessThanOrEqual(7); // and at most seven (the Jungle)
+      for (const p of land.places) expect(p.skills.length, p.id).toBeGreaterThanOrEqual(1), expect(p.skills.length, p.id).toBeLessThanOrEqual(5); // Toucan Treetops carries five
     }
+  });
+
+  it("gives each land the number of areas in world-design §3", () => {
+    const want: Record<string, number> = { jungle: 7, reef: 4, sky: 4, desert: 4, mountains: 4, savanna: 4, polar: 4, space: 4, waterfall: 6, orchard: 5, town: 5, grove: 4, canyon: 5, wetlands: 4 }; // world-design §3 headings
+    expect(Object.fromEntries(LANDS.map((l) => [l.id, l.places.length]))).toEqual(want); // per-land area count
+    expect(LANDS.reduce((n, l) => n + l.places.length, 0)).toBe(64); // world-design §1: 64 areas
+  });
+
+  it("puts every story land on the World map and every World land in the story", () => {
+    expect(new Set(LANDS.map((l) => l.id))).toEqual(new Set(WORLD_LANDS.map((l) => l.id))); // the two lists hold the same ids
+    expect(LANDS).toHaveLength(WORLD_LANDS.length); // and no id twice
+  });
+
+  it("gives every place a topic card and a unique id", () => {
+    const ids = LANDS.flatMap((l) => l.places.map((p) => p.id)); // every place id in the World
+    expect(new Set(ids).size).toBe(ids.length); // no id used twice
+    for (const land of LANDS) for (const p of land.places) expect(p.topic?.trim().length ?? 0, p.id).toBeGreaterThan(0); // a topic word on every card
   });
 
   it("opens the Jungle on the world map's own regions, ids and skills unchanged", () => {
     const jungle = LANDS[0];
     expect(jungle.status).toBe("open");
-    expect(jungle.places.map((p) => [p.id, p.name, p.skills])).toEqual(REGIONS.map((r) => [r.id, r.name, r.skills]));
+    expect(livePlaces(jungle).map((p) => [p.id, p.name, p.skills])).toEqual(REGIONS.map((r) => [r.id, r.name, r.skills])); // the live places are exactly the regions
+  });
+
+  it("charts the Jungle's three new areas after its four live ones, and nowhere else", () => {
+    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, true, true, true]); // live first, then charted
+    expect(LANDS[0].places.slice(4).map((p) => p.id)).toEqual(["jaguar_rocks", "toucan_treetops", "hammock_hollow"]); // world-design §3 table 1
+    for (const land of LANDS.filter((l) => l.status !== "open")) for (const p of land.places) expect(p.charted, p.id).toBeUndefined(); // the flag only marks areas of an open land
+    for (const p of LANDS[0].places.filter((x) => x.charted)) for (const s of p.skills) expect(SKILL_DAG[s], s).toBeUndefined(); // a charted area has no playable skill
   });
 
   it("gives every skill exactly one home, and every home skill exists", () => {
@@ -46,6 +72,7 @@ describe("the saga's lands", () => {
 
   it("keeps the charted skills apart from the engine's skills", () => {
     for (const s of CHARTED_SKILLS) expect(SKILL_DAG[s.id]).toBeUndefined();
+    expect(new Set(CHARTED_SKILLS.map((s) => s.id)).size).toBe(CHARTED_SKILLS.length); // no charted id listed twice
   });
 
   it("never asks for a skill before the land that teaches its prerequisites", () => {
@@ -84,6 +111,13 @@ describe("the saga's lands", () => {
       }
   });
 
+  it("never gives one animal two areas inside the same land", () => {
+    for (const land of LANDS) {
+      const names = land.places.map((p) => p.guide.name); // the guides of this land's areas
+      expect(new Set(names).size, land.name).toBe(names.length); // world-design §5: no animal guides twice in a land
+    }
+  });
+
   it("writes every child line short, with no banned words and no idle numbers in decimals", () => {
     for (const line of childLines()) {
       for (const sentence of line.split(/(?<=[.!?])\s+/)) expect(sentence.split(/\s+/).length, sentence).toBeLessThanOrEqual(14);
@@ -95,7 +129,7 @@ describe("the saga's lands", () => {
 
 describe("story progress", () => {
   const all = (ids: string[]) => Object.fromEntries(ids.map((s) => [s, 0.99]));
-  const jungleSkills = LANDS[0].places.flatMap((p) => p.skills);
+  const jungleSkills = livePlaces(LANDS[0]).flatMap((p) => p.skills); // the skills of the Jungle's four live places
 
   it("starts with Newton's prologue and only Banana Grove open", () => {
     const state = storyState({ pKnown: {} });
@@ -105,6 +139,14 @@ describe("story progress", () => {
     const beat = nextBeat({ pKnown: {} }, new Set());
     expect(beat?.key).toBe("prologue");
     expect(beat?.ask?.placeId).toBe("number_meadow");
+  });
+
+  it("keeps the Jungle's charted areas out of every story state and moment", () => {
+    const state = storyState({ pKnown: {}, bypassLocks: true }); // even with the grown-up's unlock
+    for (const id of ["jaguar_rocks", "toucan_treetops", "hammock_hollow"]) expect(state.places[id], id).toBe("charted"); // never open, never waiting
+    expect(livePlaces(LANDS[0])).toHaveLength(4); // the journey's four stations
+    const keys = allStoryBeats().map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`); // every moment the narration renders, with the places it names
+    expect(keys.some((k) => /jaguar_rocks|toucan_treetops|hammock_hollow/.test(k))).toBe(false); // no moment names a charted area
   });
 
   it("thanks the child for a helped place, stamps it, and points to the next open place", () => {
@@ -135,7 +177,7 @@ describe("story progress", () => {
       shown.push(b.key);
       seen.add(b.key);
     }
-    expect(shown).toEqual(["prologue", ...LANDS[0].places.map((p) => `place_helped:${p.id}`), "land_helped:jungle"]);
+    expect(shown).toEqual(["prologue", ...livePlaces(LANDS[0]).map((p) => `place_helped:${p.id}`), "land_helped:jungle"]); // four stamps, then the souvenir
   });
 
   it("asks the child back to a place once a day when a mastered skill is due for review", () => {
@@ -150,7 +192,8 @@ describe("story progress", () => {
 
   it("opens every place of an open land with the grown-up's unlock, never a charted one", () => {
     const state = storyState({ pKnown: {}, bypassLocks: true });
-    expect(LANDS[0].places.every((p) => state.places[p.id] === "open")).toBe(true);
+    expect(livePlaces(LANDS[0]).every((p) => state.places[p.id] === "open")).toBe(true); // every live place opens
+    expect(LANDS[0].places.filter((p) => p.charted).every((p) => state.places[p.id] === "charted")).toBe(true); // a charted area never does
     expect(state.places.kelp_forest).toBe("charted");
   });
 

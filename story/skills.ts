@@ -8,6 +8,16 @@
  *
  * When a land opens, its skills move from here into `SKILL_DAG` with their activities; the test in
  * `story.test.ts` keeps the two graphs together and free of cycles.
+ *
+ * The World (docs/product/world-design.md §3) adds three kinds of charted skill here:
+ *   - the Jungle's three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow), with the ids and
+ *     prerequisites of docs/curriculum/architecture.md (PreK and K strands);
+ *   - reading, in the order of the Common Core Foundational Skills (RF): phonological awareness
+ *     (RF.K.2 a to e) in Word Waterfall, print and phonics (RF.K.1, RF.K.3, RF.1.2, RF.1.3) in Alphabet
+ *     Orchard, then words, sentences and fluency (RF.K.3.c, RF.1.3, RF.K.4, RF.1.4) in Storybook Town.
+ *     Hearing sounds needs no letters, so the Word Waterfall skills lean only on each other;
+ *   - science, one id or more per area, graded by its NGSS performance expectation (K-LS1-1 is
+ *     Kindergarten, 1-PS4-1 is Grade 1, 2-PS1-1 is Grade 2). Each land has one gateway.
  */
 
 import type { ChartedSkill } from "./types";
@@ -22,8 +32,20 @@ const s = (id: string, label: string, grade: ChartedSkill["grade"], prerequisite
 });
 
 export const CHARTED_SKILLS: readonly ChartedSkill[] = [
+  // Mathlings Jungle, the three new areas (world-design §3 table 1; ids from docs/curriculum/architecture.md).
+  s("number_sense.subitize", "Quick looks: see how many at once", "K", [], "counters"), // Jaguar Rocks: PreK quick looks to 5, then structured to 10
+  s("number_sense.match", "Match and count", "K", [], "counters"), // Toucan Treetops: K.CC.4a, one-to-one matching
+  s("patterns.repeat", "Copy a repeating pattern", "K", [], "pattern strip"), // Toucan Treetops: PreK patterns
+  s("patterns.extend_create", "Extend and make patterns", "K", ["patterns.repeat"], "pattern strip"), // Toucan Treetops: find the part that repeats
+  s("patterns.growing", "Growing patterns", "1", ["patterns.extend_create", "number_sense.count"], "pattern strip"), // Toucan Treetops: readiness for 2.NBT.2
+  s("data.sort_classify", "Sort and describe", "K", ["number_sense.count"], "sort bins"), // Toucan Treetops: K.MD.3, sort then count each group
+  s("operations.join_separate_10", "Add to and take from within 10", "K", ["number_sense.cardinality"], "ten-frame"), // Hammock Hollow: K.OA.1
+  s("operations.story_problems_10", "Story problems within 10", "K", ["operations.join_separate_10"], "ten-frame"), // Hammock Hollow: K.OA.2
+  s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
+  s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
+
   // Coral Reef: subtraction, story problems, counting to 120.
-  s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality"], "ten-frame"),
+  s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality", "operations.join_separate_10"], "ten-frame"), // 1.OA.1; also needs the Jungle's add-to and take-from (architecture.md 1-2)
   s("subtraction.part_whole", "Parts and whole, fact families", "1", ["subtraction.take_away_10", "fluency.make_ten"], "bar model"),
   s("subtraction.missing_addend", "Subtract as a missing part", "1", ["subtraction.part_whole"], "number line"),
   s("subtraction.within_20", "Subtract within 20", "1", ["subtraction.missing_addend", "fluency.add_within_20"], "ten-frame", true),
@@ -41,7 +63,7 @@ export const CHARTED_SKILLS: readonly ChartedSkill[] = [
   s("time.hour_half", "Time to the hour and half hour", "1", ["number_sense.count"], "clock"),
   s("skip_count.fives_tens", "Skip count by 5s and 10s", "2", ["place_value.two_digit"], "number line", true),
   s("time.five_minutes", "Time to 5 minutes", "2", ["time.hour_half", "skip_count.fives_tens"], "clock"),
-  s("data.picture_graph", "Sort and make a picture graph", "1", ["number_sense.compare"], "bar model"),
+  s("data.picture_graph", "Sort and make a picture graph", "1", ["number_sense.compare", "data.sort_classify"], "bar model"), // 1.MD.4; also needs the Jungle's sorting (architecture.md)
   s("data.bar_graph", "Bar graphs: how many more", "2", ["data.picture_graph", "subtraction.within_20"], "bar model"),
 
   // Sunny Desert: shapes and equal shares.
@@ -94,4 +116,56 @@ export const CHARTED_SKILLS: readonly ChartedSkill[] = [
   s("time.elapsed", "How much time has passed", "3", ["time.five_minutes", "base_ten.subtract_100"], "number line"),
   s("data.line_plot", "Line plots of measurements", "3", ["data.bar_graph", "fractions.number_line"], "number line"),
   s("operations.patterns", "Number patterns and rules", "3", ["multiplication.fluency_100"], "array grid", true),
+
+  // Word Waterfall: the sounds you hear (phonological awareness, RF.K.2 a to e, in that order).
+  s("reading.pa.rhyme", "Hear and make rhymes", "K", [], "picture cards"), // Rhyme Rocks: RF.K.2.a
+  s("reading.pa.syllable", "Clap the beats in a word", "K", ["reading.pa.rhyme"], "log drums"), // Drum Ledge: RF.K.2.b
+  s("reading.pa.blend", "Blend a first sound and the rest", "K", ["reading.pa.syllable"], "sound slide"), // Slide Rapids: RF.K.2.c (onset and rime)
+  s("reading.pa.initial", "Hear the first sound", "K", ["reading.pa.syllable"], "sound pools"), // Sound Pools: RF.K.2.d (first sound)
+  s("reading.pa.final", "Hear the last sound", "K", ["reading.pa.initial"], "sound pools"), // Sound Pools: RF.K.2.d (last sound)
+  s("reading.pa.medial", "Hear the middle sound", "K", ["reading.pa.final"], "sound pools"), // Sound Pools: RF.K.2.d and RF.1.2.c (middle vowel)
+  s("reading.pa.segment", "Say each sound in a word", "K", ["reading.pa.medial", "reading.pa.blend"], "sound boxes", true), // Box Bridge: RF.K.2.d and RF.1.2.d; the land's gateway
+  s("reading.pa.substitute", "Swap a sound to make a new word", "K", ["reading.pa.segment"], "sound swap"), // Swap Spring: RF.K.2.e
+
+  // Alphabet Orchard: letters and their sounds (print concepts and phonics, RF.K.1, RF.K.3, RF.1.2, RF.1.3).
+  s("reading.print.letters", "Name every letter, big and small", "K", [], "letter cards"), // Letter Garden: RF.K.1.d
+  s("reading.phon.letter_sound", "The sound each letter makes", "K", ["reading.print.letters", "reading.pa.initial"], "letter cards"), // Letter Garden: RF.K.3.a
+  s("reading.phon.cvc_build", "Build short words from letter sounds", "K", ["reading.phon.letter_sound", "reading.pa.segment"], "letter tiles", true), // Tile Workshop: RF.K.3.a-b and RF.1.3.b; the land's gateway
+  s("reading.phon.word_chain", "Change one letter, read a new word", "K", ["reading.phon.cvc_build", "reading.pa.substitute"], "word ladder"), // Word Ladder: RF.K.3.d
+  s("reading.phon.vowels", "Long and short vowels", "1", ["reading.phon.cvc_build"], "vowel switch"), // Vowel Switch: RF.1.2.a, RF.1.3.c and RF.2.3.b
+  s("reading.phon.digraphs", "Two letters, one sound", "1", ["reading.phon.cvc_build"], "letter magnets"), // Digraph Docks: RF.1.3.a
+
+  // Storybook Town: words, sentences and stories (RF.K.3.c, RF.1.3, RF.K.4, RF.1.4).
+  s("reading.words.sight", "Know common words at a look", "K", ["reading.print.letters"], "word stones"), // Sight Word Stones: RF.K.3.c, RF.1.3.g and RF.2.3.f
+  s("reading.words.decode", "Sound out and read new words", "1", ["reading.phon.cvc_build", "reading.phon.digraphs"], "picture match", true), // Picture Match Market: RF.1.3.b; the land's gateway
+  s("reading.words.multisyllable", "Read big words in parts", "1", ["reading.words.decode", "reading.pa.syllable", "reading.phon.vowels"], "syllable split"), // Syllable Mill: RF.1.3.d-f and RF.2.3.c-d
+  s("reading.text.sentences", "Read a sentence and show what it says", "K", ["reading.words.sight", "reading.phon.cvc_build"], "sentence cards"), // Act-It-Out Stage: RF.K.4 and RF.1.4.a
+  s("reading.text.fluency", "Read again, smooth and clear", "1", ["reading.text.sentences", "reading.words.decode"], "echo reading"), // Echo Library: RF.1.4.b-c and RF.2.4.b
+
+  // Discovery Grove: living things (NGSS life science).
+  s("science.life.needs", "What plants and animals need", "K", [], "needs cards", true), // Needs Garden: K-LS1-1; the land's gateway
+  s("science.life.habitats", "Animals live where their needs are met", "K", ["science.life.needs"], "habitat sort"), // Habitat Hills: K-ESS3-1
+  s("science.life.diversity", "How many kinds live in a place", "2", ["science.life.habitats", "data.sort_classify"], "habitat sort"), // Habitat Hills: 2-LS4-1
+  s("science.life.plant_growth", "Plants need water and light to grow", "2", ["science.life.needs"], "seed pots"), // Seed Trail: 2-LS2-1
+  s("science.life.seeds_pollen", "Animals carry seeds and pollen", "2", ["science.life.plant_growth"], "seed pots"), // Seed Trail: 2-LS2-2
+  s("science.life.parents_young", "Babies are like their parents", "1", ["science.life.needs"], "family cards"), // Family Nest: 1-LS3-1, 1-LS1-2 and 1-LS1-1
+
+  // Tinker Canyon: forces, sun and heat, light, sound and materials (NGSS physical science).
+  s("science.phys.push_pull", "Pushes and pulls", "K", [], "carts and ramp", true), // Push Park: K-PS2-1; the land's gateway
+  s("science.phys.ramps", "Change a push to reach a target", "K", ["science.phys.push_pull"], "carts and ramp"), // Push Park: K-PS2-2
+  s("science.phys.sun_warmth", "Sunlight warms things; shade keeps them cool", "K", [], "sun and shade"), // Warm Ledge: K-PS3-1 and K-PS3-2
+  s("science.phys.light", "We see things when light is on them", "1", [], "lantern"), // Glow Cave: 1-PS4-2
+  s("science.phys.light_materials", "Light through glass, paper and wood", "1", ["science.phys.light"], "lantern"), // Glow Cave: 1-PS4-3
+  s("science.phys.sound", "Sound comes from things that shake", "1", [], "drums"), // Drum Hollow: 1-PS4-1
+  s("science.phys.signals", "Send a message with light or sound", "1", ["science.phys.sound", "science.phys.light"], "drums"), // Drum Hollow: 1-PS4-4
+  s("science.matter.properties", "Sort things by what they are made of", "2", ["data.sort_classify"], "material bins"), // Materials Market: 2-PS1-1
+  s("science.matter.choose", "Pick the best material for a job", "2", ["science.matter.properties"], "material bins"), // Materials Market: 2-PS1-2
+  s("science.matter.rebuild", "Take a thing apart and build a new one", "2", ["science.matter.properties"], "building pieces"), // Materials Market: 2-PS1-3
+  s("science.matter.heat_change", "Heating and cooling change things", "2", ["science.phys.sun_warmth", "science.matter.properties"], "sun and shade"), // Warm Ledge: 2-PS1-4
+
+  // Rainy Wetlands: weather, the sky, land and water (NGSS earth and space science).
+  s("science.earth.weather", "Watch and count the weather", "K", ["number_sense.count"], "weather tally", true), // Weather Tower: K-ESS2-1 and K-ESS3-2; the land's gateway
+  s("science.space.sky_patterns", "Patterns of the sun, moon and seasons", "1", ["science.earth.weather"], "sky wheel"), // Sun & Moon Hill: 1-ESS1-1 and 1-ESS1-2
+  s("science.earth.water_maps", "Maps of land and water", "2", [], "land and water map"), // Water Map Bay: 2-ESS2-2 and 2-ESS2-3
+  s("science.earth.erosion", "Wind and water change the land", "2", ["science.earth.water_maps"], "sand table"), // Washaway Banks: 2-ESS2-1, 2-ESS1-1 and K-ESS2-2
 ];

@@ -4,7 +4,8 @@
  *
  * Place states: `helped` (every skill mastered: a stamp), `open` (at least one skill has all its
  * prerequisites mastered: the map's own unlock rule), `waiting` (locked), `charted` (its land is
- * still being built). A land is helped when every place in it is.
+ * still being built, or the place is a charted area of an open land). A land is helped when every
+ * live place in it is: a charted area (`Place.charted`) counts toward nothing until it ships.
  *
  * Story moments (beats), shown one at a time on the map, each once:
  *   prologue      Newton tells why the Mathlings are hiding and points at the first place.
@@ -20,7 +21,7 @@ import { MASTERY_THRESHOLD } from "../core/constants";
 import type { SkillId } from "../core/types";
 import type { AnimalId } from "../game/characters/types";
 import { SKILL_DAG } from "../mastery/dag";
-import { LANDS } from "./lands";
+import { LANDS, livePlaces } from "./lands"; // the World's lands, and the filter that skips charted areas
 import type { Beat, Land, Place } from "./types";
 
 export type PlaceState = "helped" | "open" | "waiting" | "charted";
@@ -63,7 +64,7 @@ function skillOpen(skill: SkillId, mastered: ReadonlySet<SkillId>): boolean {
 }
 
 export function placeState(land: Land, place: Place, mastered: ReadonlySet<SkillId>, bypassLocks = false): PlaceState {
-  if (land.status !== "open") return "charted";
+  if (land.status !== "open" || place.charted) return "charted"; // a land being built, or a designed area not playable yet
   if (place.skills.length > 0 && place.skills.every((s) => mastered.has(s))) return "helped";
   if (bypassLocks || place.skills.some((s) => skillOpen(s, mastered))) return "open";
   return "waiting";
@@ -81,7 +82,8 @@ export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): S
       places[p.id] = placeState(land, p, mastered, input.bypassLocks);
       if (places[p.id] === "helped") stamps.push(p.id);
     }
-    if (land.status === "open" && land.places.every((p) => places[p.id] === "helped")) {
+    const live = livePlaces(land); // the places that count: charted areas never do
+    if (land.status === "open" && live.length > 0 && live.every((p) => places[p.id] === "helped")) {
       helpedLands.push(land.id);
       souvenirs.push(land.souvenir);
     }
@@ -170,7 +172,7 @@ export function dueBeats(input: StoryInput, lands: readonly Land[] = LANDS): Bea
   if (input.dueReview && input.dueReview.size > 0 && input.today) {
     const place = lands
       .filter((l) => l.status === "open")
-      .flatMap((l) => l.places)
+      .flatMap(livePlaces) // only places that play today can ask the child back
       .find((p) => p.skills.some((s) => input.dueReview?.has(s)));
     if (place) {
       const land = lands.find((l) => l.places.includes(place));
@@ -204,7 +206,7 @@ export function beatSpeech(beat: Beat): string {
  * moments are built by the same `dueBeats`, so what is rendered is exactly what is said.
  */
 export function allStoryBeats(lands: readonly Land[] = LANDS): Beat[] {
-  const open = lands.filter((l) => l.status === "open").flatMap((l) => l.places);
+  const open = lands.filter((l) => l.status === "open").flatMap(livePlaces); // live places of open lands: charted areas say nothing yet
   const byKey = new Map<string, Beat>();
   for (let mask = 0; mask < 1 << open.length; mask++) {
     const helped = open.filter((_, i) => mask & (1 << i));
