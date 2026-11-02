@@ -32,7 +32,7 @@ const DOTS_PX = 20; // the page dots' row, kept inside the grid's own box so not
 /** The paged grid described above. Returns the grid with its arrows when there is more than one page. */
 export function PagedGrid<T>({ items, renderItem, keyOf, minCardWidth, cardHeight, gap = 12, noun, testId = "paged-grid" }: PagedGridProps<T>) {
   const boxRef = useRef<HTMLDivElement>(null); // the room the grid has
-  const [fit, setFit] = useState<{ cols: number; rows: number } | null>(null); // how many cards fit; null until the box has a size
+  const [fit, setFit] = useState<{ cols: number; rows: number; rowHeight: number } | null>(null); // how many cards fit and how tall; null until measured
   const [page, setPage] = useState(0); // the page on screen
 
   useLayoutEffect(() => {
@@ -42,8 +42,10 @@ export function PagedGrid<T>({ items, renderItem, keyOf, minCardWidth, cardHeigh
       if (box.clientWidth === 0 || box.clientHeight === 0) return; // not laid out (or a test DOM): show every card
       const width = Math.max(0, box.clientWidth - 2 * (ARROW_PX + gap)); // leave room for the arrows either side
       const cols = Math.max(1, Math.floor((width + gap) / (minCardWidth + gap))); // columns that fit
-      const rows = Math.max(1, Math.floor((box.clientHeight - DOTS_PX + gap) / (cardHeight + gap))); // rows that fit above the dots
-      setFit((was) => (was && was.cols === cols && was.rows === rows ? was : { cols, rows })); // only re-render on change
+      const room = Math.max(0, box.clientHeight - DOTS_PX); // height above the dots
+      const rows = Math.max(1, Math.floor((room + gap) / (cardHeight + gap))); // rows that fit (always at least one)
+      const rowHeight = Math.min(cardHeight, room); // a single row shrinks to the room rather than spill over it
+      setFit((was) => (was && was.cols === cols && was.rows === rows && was.rowHeight === rowHeight ? was : { cols, rows, rowHeight })); // only re-render on change
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -72,10 +74,10 @@ export function PagedGrid<T>({ items, renderItem, keyOf, minCardWidth, cardHeigh
       </button>
       <ul
         className="m-0 grid list-none p-0"
-        style={{ gridTemplateColumns: `repeat(${Math.min(fit?.cols ?? shown.length, Math.max(1, shown.length))}, minmax(${minCardWidth}px, ${Math.round(minCardWidth * 1.4)}px))`, gridAutoRows: cardHeight, gap }} // fixed-height rows that fit
+        style={{ gridTemplateColumns: `repeat(${Math.min(fit?.cols ?? shown.length, Math.max(1, shown.length))}, minmax(${minCardWidth}px, ${Math.round(minCardWidth * 1.4)}px))`, gridAutoRows: fit?.rowHeight ?? cardHeight, gap }} // fixed-height rows that fit
       >
         {shown.map((item, i) => (
-          <li key={keyOf(item)} className="list-none">
+          <li key={keyOf(item)} className="min-h-0 list-none overflow-hidden"> {/* each cell holds its card: nothing inside can push the screen */}
             {renderItem(item, current * perPage + i)}
           </li>
         ))}
