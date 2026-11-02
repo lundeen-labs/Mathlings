@@ -21,6 +21,8 @@ import {
   getNameAudio,
   putNameAudio,
   deleteNameAudio,
+  getChoices,
+  putChoice,
   type MathlingsDB,
 } from "./db";
 
@@ -152,6 +154,16 @@ describe("persistence/db", () => {
     await deleteProfile(db); // the grown-up's delete button
     expect(await getProfile(db)).toBeUndefined(); // name gone
     expect(await getNameAudio(db)).toBeUndefined(); // clip gone with it
+    db.close(); // tidy up
+  });
+
+  it("saves and reads the child's picks", async () => {
+    const db = await openMathlingsDB(); // fresh v3 database
+    expect(await getChoices(db)).toEqual({}); // nothing picked yet
+    await putChoice(db, "theme", "theme.autumn"); // pick a theme
+    await putChoice(db, "theme", "theme.calm"); // change it
+    await putChoice(db, "background", "background.journey"); // pick a background
+    expect(await getChoices(db)).toEqual({ theme: "theme.calm", background: "background.journey" }); // latest picks only
     db.close(); // tidy up
   });
 });

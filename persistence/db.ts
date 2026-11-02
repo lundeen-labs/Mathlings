@@ -293,3 +293,24 @@ export async function putOwnedReward(db: IDBPDatabase<MathlingsDB>, row: OwnedRe
     console.warn("Failed to putOwnedReward in IndexedDB:", err); // report and carry on in memory
   }
 }
+
+/** The child's picks (background, theme, companion), as an object; empty when none are saved. */
+export async function getChoices(db: IDBPDatabase<MathlingsDB>): Promise<Record<string, string>> {
+  try {
+    const keys = await db.getAllKeys("choices"); // which picks exist
+    const values = await db.getAll("choices"); // their values, in the same order
+    return Object.fromEntries(keys.map((k, i) => [String(k), String(values[i])])); // key -> chosen item id
+  } catch (err) {
+    console.warn("Failed to getChoices from IndexedDB:", err); // report and carry on
+    return {}; // nothing picked yet
+  }
+}
+
+/** Save one pick: key is "background", "theme" or "companion"; id is the chosen reward's id. */
+export async function putChoice(db: IDBPDatabase<MathlingsDB>, key: string, id: string): Promise<void> {
+  try {
+    await db.put("choices", id, key); // replace that pick
+  } catch (err) {
+    console.warn("Failed to putChoice in IndexedDB:", err); // report and carry on in memory
+  }
+}
