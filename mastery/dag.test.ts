@@ -29,6 +29,32 @@ describe("skill DAG", () => {
     }
   });
 
+  // Invariant 7 (docs/curriculum/architecture.md §5.1): every skill names the standards it teaches.
+  const STANDARD = /^((K|1|2)\.(CC|OA|NBT|MD|G)\.\d+[a-d]?|P-MATH \d+)$/;
+
+  it("gives every skill at least one standard, each a CCSS K-2 code or a PreK P-MATH code", () => {
+    for (const node of Object.values(SKILL_DAG)) {
+      expect(node.standards.length, node.id).toBeGreaterThan(0);
+      for (const code of node.standards) expect(code, node.id).toMatch(STANDARD);
+      expect(new Set(node.standards).size, node.id).toBe(node.standards.length);
+    }
+  });
+
+  it("files every skill under the domain and grade its standards give", () => {
+    for (const node of Object.values(SKILL_DAG)) {
+      const ccss = node.standards.filter((c) => !c.startsWith("P-MATH"));
+      if (ccss.length > 0) expect(ccss.map((c) => c.split(".")[1]), node.id).toContain(node.domain); // a CCSS code in the skill's own domain
+      // A PreK code makes the skill PreK; otherwise its grade is its earliest CCSS grade.
+      const grade = node.standards.some((c) => c.startsWith("P-MATH")) ? "PK" : [...ccss.map((c) => c.split(".")[0])].sort((a, b) => (a === "K" ? -1 : b === "K" ? 1 : Number(a) - Number(b)))[0];
+      expect(node.grade, node.id).toBe(grade);
+    }
+  });
+
+  it("rejects what is not a standard", () => {
+    for (const bad of ["K.CC", "3.OA.1", "K.cc.4", "P-MATH", "K.CC.4e", "1.NBT.2 "]) expect(bad).not.toMatch(STANDARD);
+    for (const good of ["K.CC.4b", "1.OA.6", "2.MD.8", "P-MATH 2"]) expect(good).toMatch(STANDARD);
+  });
+
   it("holds the Wave 1a skills with exactly the interim edges of the contract (no count_on yet)", () => {
     // docs/curriculum/delivery/wave-0-1a.md §3 F0.5.
     const edges = Object.fromEntries(Object.values(SKILL_DAG).map((n) => [n.id, n.prerequisites]));

@@ -5,7 +5,7 @@ import { PRODUCIBLE_MAKE_TEN } from "../../player/diagnosers/makeTen";
 
 /** The make-ten family's kinds (see `TEN_FRAME_KIND_META` for the rules). */
 export const MAKE_TEN_KIND_META: Record<KindKeyOf<"make_ten">, KindMeta> = {
-  "make_ten:default": { name: "Make Ten", row: 26 },
+  "make_ten:default": { name: "Make Ten", row: 26, minItems: { count: 9, reason: "the nine complements of ten, one board each" } },
   "make_ten:spill": { name: "Coconut Spill", row: 32, pending: true },
   "make_ten:hidden": { name: "Under the Leaf", row: 33, pending: true },
 };

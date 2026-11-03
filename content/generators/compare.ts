@@ -5,7 +5,11 @@ import { PRODUCIBLE_COMPARE } from "../../player/diagnosers/compare";
 
 /** The compare family's kinds (see `TEN_FRAME_KIND_META` for the rules). */
 export const COMPARE_KIND_META: Record<KindKeyOf<"compare_quantity">, KindMeta> = {
-  "compare_quantity:default": { name: "Bigger Bunch", row: 13 },
+  "compare_quantity:default": {
+    name: "Bigger Bunch",
+    row: 13,
+    concreteOnly: "Counters draws the bunches of bananas with their numerals and has no pictorial or abstract form",
+  },
   "compare_quantity:numerals": { name: "Number Showdown", row: 15, pending: true },
 };
 

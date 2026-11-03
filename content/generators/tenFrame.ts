@@ -9,8 +9,8 @@ import { PRODUCIBLE_TEN_FRAME } from "../../player/diagnosers/tenFrame";
  * it. The family package clears `pending` when the kind ships its items, diagnosis, hints and copy.
  */
 export const TEN_FRAME_KIND_META: Record<KindKeyOf<"ten_frame_build">, KindMeta> = {
-  "ten_frame_build:default": { name: "Fill the Basket", row: 1 },
-  "ten_frame_build:chain": { name: "Barrel of Monkeys", row: 2 },
+  "ten_frame_build:default": { name: "Fill the Basket", row: 1, minItems: { count: 20, reason: "one board per count, 1 to 20" } },
+  "ten_frame_build:chain": { name: "Barrel of Monkeys", row: 2, minItems: { count: 8, reason: "two chains of five hold 3 to 10 monkeys" } },
   "ten_frame_build:scatter": { name: "Firefly Count", row: 3, pending: true },
   "ten_frame_build:fill_to": { name: "One More Banana", row: 4, pending: true },
   "ten_frame_build:join": { name: "Hop On the Log", row: 30, pending: true },
