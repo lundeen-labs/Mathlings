@@ -5,7 +5,7 @@ locally (there is no CI).
 
 | Step | Contract | Status | Commit(s) | Gates |
 |---|---|---|---|---|
-| Wave 0 remainder + 1a foundation (F0.1-F0.6) | `wave-0-1a.md` §3 F0 | in progress: F0.1 (gates, narration ledger) and F0.2 (locks removed) done; F0.3-F0.6 next | F0.1 `a069922` `0a9ae93` `43c2cd0`; F0.2 `20045af` | after F0.2: verify 1,098 tests / 109 files, knip clean; e2e 80 passed + the known phone seesaw red (visual excluded); lhci a11y 1, best practices 1, SEO 1 |
+| Wave 0 remainder + 1a foundation (F0.1-F0.6) | `wave-0-1a.md` §3 F0 | in progress: F0.1 (gates, narration ledger), F0.2 (locks removed) and F0.3 (mechanical split) done; F0.4-F0.6 next | F0.1 `a069922` `0a9ae93` `43c2cd0`; F0.2 `20045af`; F0.3 `02cf359` `d582b05` `ff39bf1` `70aad77` `59bf4ca` `567ea98` `5169a2d` | after F0.2: verify 1,098 tests / 109 files, knip clean; e2e 80 passed + the known phone seesaw red (visual excluded); lhci a11y 1, best practices 1, SEO 1. After F0.3: verify 1,111 tests / 132 files, knip clean; e2e 80 passed + the known phone seesaw red (visual excluded); live check of the first item of all four stations (ask, every piece's name, the ten-frame praise) identical between the `be446ad` build and HEAD; behaviour dump (CONTENT, every generator, hint rung, diagnosis over 355 answers, correction, abstract sentence and hint, story ask and praise at every tier, skin, piece label and built scene, for 597 items plus 209 hand-built ones) byte-identical to `be446ad`; `lines.json`, `pending.json` and `godot/data/*.json` unchanged; entry chunk 180,840 B gzip (was 180,439) |
 | Wave 1a packages (P1-P5) | `wave-0-1a.md` §3 | not started | | |
 | Wave 1a integration (INT) | `wave-0-1a.md` §3 INT | not started | | |
 | Wave 1b | (to be written) | not started | | |
