@@ -39,7 +39,7 @@ says thank you, the place's stamp goes in the child's journal, and that idea's M
 **Newton the Elephant travels with the child.** He is the constant companion (the research's
 strongest lever: a consistent character who reacts to what the child does; Calvert et al. 2019,
 n = 217 children aged 3 to 6, a stronger bond with a math character predicted better learning).
-Newton walks the path, gives the hints, and carries the journal.
+Newton stands on the path (part of the scene; he stopped walking it on 2026-11-03), gives the hints, and carries the journal.
 
 **Every land gives a souvenir.** Newton's compass, a shell porthole, a balloon sail, a tiled star
 window, a brass bell, jeep wheels, rocket fins. In the last land the souvenirs become the **Star

@@ -2,20 +2,18 @@
  * The home screen: the jungle journey map (Tyler's spec, "Learning Journey Maps"). A dirt trail
  * winds through the four stations, each guided by its jungle animal: Banana Grove (Beaker the
  * Monkey), Lily Pond (Rhythm the Frog), Tower Cliffs (Atlas the Gorilla) and Seesaw River (Pixel
- * the Chameleon). Newton the Elephant hosts: he hops along the trail to whichever station the child
- * points at, taps or tabs to, and greets them there. Newton's carved bark numbers mark the start of
- * the trail and Beaker's vine lab hangs over the grove.
+ * the Chameleon). Newton the Elephant stands still on the sandy path in the middle, part of the scene
+ * (Tyler, 2026-11-03: he no longer walks the path to the place the child points at).
  *
  * Each station is one button: the guide, with a see-through card over its head saying the subject and
  * topic taught there ("MATH Counting"); the place's name is spoken, not printed. Every place is open (ALL_AREAS_OPEN): no
- * counters and no padlocks; Newton waits at the suggested next place instead.
+ * counters and no padlocks.
  */
 
-import { type CSSProperties, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ALL_AREAS_OPEN } from "../core/constants";
 import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
-import { ClockContext } from "../game/characters/clock";
 import { usePoseOnly } from "../game/characters/motionGate";
 import { HOME_LAND } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map
 import { GlobeButton } from "../world/pieces"; // the button that opens the World map
@@ -27,7 +25,7 @@ import { type BktState, isMastered } from "../mastery/bkt";
 import { isUnlocked, prerequisitesOf } from "../mastery/dag";
 import { type MasteryState, masteredSet } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
-import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, type Trail, walkFrame } from "./journey";
+import { type JourneyLayout, LANDSCAPE, mapPlacement, PORTRAIT, SHORT_FRAME } from "./journey";
 import { MapBackdrop } from "./JourneyScene";
 
 export interface WorldMapViewProps {
@@ -103,8 +101,8 @@ export const STATION_LOOK: Record<string, { colour: string; subject: string; top
 };
 
 /**
- * Where Newton starts: the first open station that is not finished yet (so he is already standing
- * where the child will most likely play), or the first station.
+ * The station the map starts on (the one a keyboard player lands on first): the first open station that is
+ * not finished yet, where the child will most likely play, or the first station.
  */
 export function startStation(mastery: MasteryState, bypassLocks = false): string {
   const next = REGIONS.find(
@@ -123,105 +121,20 @@ const pctX = (layout: JourneyLayout, x: number) => `${(x / layout.width) * 100}%
 const pctY = (layout: JourneyLayout, y: number) => `${(y / layout.height) * 100}%`;
 
 /**
- * Newton walking the trail. Each animation step writes his place and hop straight onto the element
- * (one shared clock, no re-render per frame); he greets the child when he arrives. With reduced
- * motion or calm mode he is simply at the station he was sent to, greeting in a still pose.
+ * Newton, standing still on the sandy path as part of the scene. Inputs: the layout (where his feet rest),
+ * his drawn size in CSS px and the motion flags. Returns a decorative box (hidden from screen readers: he
+ * is scenery, not a control) placed by his feet, with the ground shadow every guide casts.
  */
-function TrailHost({
-  layout,
-  trail,
-  target,
-  station,
-  size,
-  still,
-  calm,
-  reducedMotion,
-}: {
-  layout: JourneyLayout;
-  trail: Trail;
-  target: number;
-  station: string;
-  size: number;
-  still: boolean;
-  calm: boolean;
-  reducedMotion: boolean;
-}) {
-  const clock = useContext(ClockContext);
-  const el = useRef<HTMLDivElement | null>(null);
-  const body = useRef<HTMLDivElement | null>(null);
-  const at = useRef(target);
-  const [walking, setWalking] = useState(false);
-  const [greet, setGreet] = useState<{ state: CharacterState; pulse: number }>({ state: "welcome", pulse: 0 });
-
-  const place = useCallback(
-    (s: number, lift: number, squash: number, facing: number) => {
-      const p = pointAt(trail, s);
-      const node = el.current;
-      if (node) {
-        node.style.left = pctX(layout, p.x);
-        node.style.top = pctY(layout, p.y - lift);
-      }
-      if (body.current) {
-        const sx = (1 + squash) * (facing < 0 ? -1 : 1);
-        body.current.style.transform = `scale(${sx.toFixed(3)}, ${(1 - squash).toFixed(3)})`;
-      }
-    },
-    [layout, trail],
-  );
-
-  // A new trail (the phone turned) seats Newton straight on his station; a new target makes him
-  // walk instead (the effect below), so the target is read here but deliberately not a dependency.
-  // The first time the map opens he walks in from the bottom of the trail to his station, so the
-  // child sees him follow the path; with reduced motion or calm mode he is simply there.
-  const entered = useRef(false);
-  useLayoutEffect(() => {
-    at.current = entered.current || still ? target : 0;
-    entered.current = true;
-    place(at.current, 0, 0, 1);
-  }, [place]);
-
-  useEffect(() => {
-    const from = at.current;
-    if (from === target) return;
-    if (still) {
-      at.current = target;
-      place(target, 0, 0, target >= from ? 1 : -1);
-      setGreet((g) => ({ state: "welcome", pulse: g.pulse + 1 }));
-      return;
-    }
-    const started = clock.now();
-    setWalking(true);
-    setGreet((g) => ({ state: "idle", pulse: g.pulse }));
-    const unsubscribe = clock.subscribe((now) => {
-      const f = walkFrame(trail, from, target, now - started);
-      at.current = f.s;
-      place(f.s, f.lift, f.squash, f.facing);
-      if (f.done) {
-        unsubscribe();
-        setWalking(false);
-        setGreet((g) => ({ state: "welcome", pulse: g.pulse + 1 }));
-      }
-    });
-    return () => {
-      unsubscribe();
-      setWalking(false);
-    };
-  }, [target, still, clock, trail, place]);
-
+function MapHost({ layout, size, calm, reducedMotion }: { layout: JourneyLayout; size: number; calm: boolean; reducedMotion: boolean }) {
   return (
     <div
-      ref={el}
       data-testid="map-host"
-      data-station={station}
-      data-walking={walking ? "true" : "false"}
       aria-hidden="true"
       className="pointer-events-none absolute z-20"
-      style={{ width: size, height: size, marginLeft: -size / 2, marginTop: -size * 0.95 }}
+      style={{ left: pctX(layout, layout.host.x), top: pctY(layout, layout.host.y), width: size, height: size, marginLeft: -size / 2, marginTop: -size * 0.95 }} // feet on his spot
     >
-      <span className="absolute block" style={GROUND_SHADOW} />
-      <div ref={body} style={{ transformOrigin: "50% 95%" }}>
-        <Character animal="newton" state={greet.state} pulse={greet.pulse} size={size} calm={calm} reducedMotion={reducedMotion} />
-      </div>
+      <span className="absolute block" style={GROUND_SHADOW} /> {/* his shadow on the path */}
+      <Character animal="newton" state="idle" size={size} calm={calm} reducedMotion={reducedMotion} /> {/* Newton, idling */}
     </div>
   );
 }
@@ -357,12 +270,10 @@ export default function WorldMapView({
     if (returnTo) document.querySelector<HTMLElement>(`[data-testid="region-${returnTo}"]`)?.focus({ preventScroll: true });
   }, [returnTo]);
   const layout = useLayout();
-  const trail = useMemo(() => buildTrail(layout.controls), [layout]);
   const still = usePoseOnly(reducedMotion, calmMode);
   const [active, setActive] = useState(() => startStation(mastery, bypassLocks));
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
-  const stopIndex = layout.stops[active] ?? 1;
   // The painting fills the screen (`mapPlacement`); the stations are laid over the same rectangle, and
   // guides are drawn at a share of the painting's width, so they stand on their stages on every screen.
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -390,7 +301,6 @@ export default function WorldMapView({
     [layout, view.w, view.h, shortScreen],
   );
   const guideSize = Math.max(56, Math.round(rect.width * layout.guideShare));
-  const target = lengthAtControl(trail, stopIndex);
   // On an upright phone the buttons stand in one row, each friend above its word; on a sideways
   // phone each friend sits beside its word, so the row stays one button tall and covers no place.
   const compact = layout.name === "portrait" || shortScreen;
@@ -433,7 +343,7 @@ export default function WorldMapView({
         className="absolute z-10"
         style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       >
-        <TrailHost layout={layout} trail={trail} target={target} station={active} size={guideSize} still={still} calm={calmMode} reducedMotion={reducedMotion} />
+        <MapHost layout={layout} size={guideSize} calm={calmMode} reducedMotion={reducedMotion} /> {/* Newton, part of the scene */}
         {REGIONS.map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
           const waitingOn = open ? null : blockingRegion(region.skills, mastery);

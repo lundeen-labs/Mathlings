@@ -23,7 +23,7 @@ coordinate (`stages` in `worldmap/journey.ts`).
 | Lily Pond | Rhythm (frog) | giant lily pad in the middle of the pond | upper left | the lily pad under the board |
 | Tower Cliffs | Atlas (gorilla) | grassy ledge halfway up the sandstone cliffs | upper right | the ledge on the left, open ground for the board |
 | Seesaw River | Pixel (chameleon) | mossy rock by the log seesaw | lower right | the seesaw over the river |
-| the path | Newton (elephant) | walks the sandy path between places | up the middle | |
+| the path | Newton (elephant) | stands still on the sandy path, part of the scene (2026-11-03: he no longer walks it) | up the middle | |
 
 ## The pieces
 

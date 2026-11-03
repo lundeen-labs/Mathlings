@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { ClockContext, createManualClock } from "../game/characters/clock";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import WorldMapView, { startStation } from "./WorldMapView";
 import { REGIONS } from "../rewards/catalog";
@@ -134,7 +133,7 @@ describe("WorldMapView", () => {
     expect(screen.getByTestId("map-host").querySelector('[data-animal="newton"]')).not.toBeNull();
   });
 
-  it("Newton starts at the first open station that is not finished", () => {
+  it("the map starts on the first open station that is not finished", () => {
     expect(startStation({})).toBe("number_meadow");
     expect(
       startStation({
@@ -146,44 +145,15 @@ describe("WorldMapView", () => {
     expect(startStation({}, true)).toBe("number_meadow");
   });
 
-  it("Newton hops along the trail to the station the child points at, then greets them", () => {
-    const clock = createManualClock(0);
-    render(
-      <ClockContext.Provider value={clock}>
-        <WorldMapView mastery={{}} onStartRegion={vi.fn()} onOpenCollection={vi.fn()} onOpenSettings={vi.fn()} />
-      </ClockContext.Provider>,
-    );
-    const host = screen.getByTestId("map-host");
-    expect(host).toHaveAttribute("data-station", "number_meadow");
-    const before = host.style.left;
-    fireEvent.mouseEnter(screen.getByTestId("region-place_valley"));
-    expect(host).toHaveAttribute("data-station", "place_valley");
-    expect(host).toHaveAttribute("data-walking", "true");
-    act(() => clock.advance(300));
-    const midway = host.style.left;
-    expect(midway).not.toBe(before);
-    act(() => {
-      for (let t = 0; t < 3000; t += 50) clock.advance(50);
-    });
-    expect(host).toHaveAttribute("data-walking", "false");
-    expect(host.querySelector('[data-testid="character"]')).toHaveAttribute("data-state", "welcome");
-    expect(host.style.left).not.toBe(midway);
-  });
-
-  it("with reduced motion Newton is at the chosen station at once, no walk", () => {
-    const clock = createManualClock(0);
-    render(
-      <ClockContext.Provider value={clock}>
-        <WorldMapView mastery={{}} reducedMotion onStartRegion={vi.fn()} onOpenCollection={vi.fn()} onOpenSettings={vi.fn()} />
-      </ClockContext.Provider>,
-    );
-    expect(screen.getByTestId("world-map")).toHaveAttribute("data-still", "true");
-    const host = screen.getByTestId("map-host");
-    const before = host.style.left;
-    fireEvent.focus(screen.getByTestId("region-balance_bay"));
-    expect(host).toHaveAttribute("data-walking", "false");
-    expect(host).toHaveAttribute("data-station", "balance_bay");
-    expect(host.style.left).not.toBe(before);
+  it("Newton stands still on the path, part of the scene: pointing at a place does not move him", () => {
+    renderMap({});
+    const host = screen.getByTestId("map-host"); // Newton
+    const before = { left: host.style.left, top: host.style.top }; // where he stands
+    fireEvent.mouseEnter(screen.getByTestId("region-place_valley")); // the child points at the cliffs
+    fireEvent.focus(screen.getByTestId("region-balance_bay")); // then tabs to the river
+    expect({ left: host.style.left, top: host.style.top }).toEqual(before); // he has not moved
+    expect(host).toHaveAttribute("aria-hidden", "true"); // scenery, not a control
+    expect(host.querySelector('[data-testid="character"]')).toHaveAttribute("data-state", "idle"); // idling where he stands
   });
 
   it("calm mode shows Zen the Sloth and holds the jungle still", () => {

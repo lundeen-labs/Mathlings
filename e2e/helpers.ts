@@ -11,7 +11,7 @@ export async function openWarmUp(page: Page): Promise<void> {
  * Open the app and wait for the world map (the home screen). A fresh browser context is a
  * first launch, which opens the warm-up, so it is skipped the way a child or parent would:
  * with its Skip button. It is pressed from the keyboard so the pointer never rests on a
- * station (Newton walks to the hovered station, which would make the map's snapshot depend on layout).
+ * station (a hovered station's guide waves, which would make the map's snapshot depend on the pointer).
  */
 export async function openWorldMap(page: Page): Promise<void> {
   await openWarmUp(page);

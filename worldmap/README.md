@@ -8,14 +8,13 @@ Journey Maps"), mapped onto Mathlings in `docs/plans/2026-10-16-jungle-revamp.md
 - `WorldMapView.tsx`: a dirt trail winds through four stations, one per `rewards/catalog.ts`
   `Region`, each guided by its jungle animal: Banana Grove (Beaker the Monkey), Lily Pond
   (Rhythm the Frog), Tower Cliffs (Atlas the Gorilla), Seesaw River (Pixel the Chameleon).
-  Newton the Elephant hosts: he hops along the trail to the station the child hovers, taps or
-  tabs to, and greets them there (still poses under reduced motion and calm mode). Each station
+  Newton the Elephant stands still on the sandy path in the middle, part of the scene (since
+  2026-11-03 he no longer walks to the station the child points at). Each station
   is one button: guide, name, what is practised, a progress bar that fills with sparkles, the
   whole-number `X / Y` count, and when locked a padlock with the words "After <station>".
-  Also `regionUnlocked`, `blockingRegion` and `startStation` (where Newton starts).
-- `journey.ts`: the trail geometry (landscape 1000 by 600, portrait 600 by 2100 for phones), a
-  Catmull-Rom curve sampled with running length, and Newton's walk (`walkFrame`: pace, hop
-  height, landing squash, facing).
+  Also `regionUnlocked`, `blockingRegion` and `startStation` (the station a keyboard player starts on).
+- `journey.ts`: the map geometry on each painting (landscape 1664 by 928, portrait 928 by 1664): each
+  place's stage, Newton's spot (`host`), and `mapPlacement`/`fitBox`, which fit the painting to the screen.
 - `JourneyScene.tsx`: the drawn trail and the spec's props: Newton's carved bark numbers, Beaker's
   vine lab, the lily pond, the bamboo towers, the river.
 
@@ -28,5 +27,5 @@ the focused station.
 - One `<button data-testid="region-${region.id}">` per region (ids are the stable catalog ids); its
   text includes the station name and `${mastered} / ${total}`. Tap → `onStartRegion(id)`; a locked
   station explains in `data-testid="locked-notice"` instead.
-- `data-testid="map-host"`: Newton, with `data-station` and `data-walking`.
+- `data-testid="map-host"`: Newton, standing on his spot (`aria-hidden`: scenery, not a control).
 - `open-sandbox` (Free play, Palette), `open-collection` (Jungle Friends), `open-settings` (Grown-ups, Sage).

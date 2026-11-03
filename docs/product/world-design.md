@@ -268,7 +268,7 @@ Newton stays a Jungle feature.
 ### How the child moves
 
 1. **Tap a land on the World map.** Newton rides that land's vehicle there. The trip lasts under 2 seconds and a tap skips it. With reduced motion or calm mode, it is a 300 ms crossfade. The child arrives on that land's map.
-2. **Tap an area.** Newton walks along the trail to the guide, and the area's activities begin. This is the existing flow.
+2. **Tap an area.** The area's activities begin. (Newton walking the trail to the guide was removed on 2026-11-03; he stands still on the path as part of the scene.)
 3. **Tap a signpost arrow.** The host names the neighbour and its subject ("This way to Word Waterfall, for reading!"). Then the trip plays, and the child arrives at the **opposite edge** of the neighbour, with Newton walking in from that side. Leaving the Jungle east means arriving at Word Waterfall's west edge.
 4. **Tap the globe.** The World map opens.
 
