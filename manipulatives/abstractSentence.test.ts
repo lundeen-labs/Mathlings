@@ -211,8 +211,14 @@ describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
 
 describe("abstractHint — the hint ladder re-said about the sentence on the pad", () => {
   const steps = ["nudge", "strategy", "narrowed", "worked"] as const;
+  /**
+   * Matches `n` said as a whole number. `String.raw` keeps `\b` a word boundary: in a plain template
+   * literal it is a backspace (0x08), and the pattern then never matches anything.
+   */
+  const saysNumber = (n: number) => new RegExp(String.raw`\b${n}\b`);
 
   it("keeps each rung's step, icon and highlight; only the worked rung says the answer", () => {
+    let unprinted = 0; // rungs whose answer is not already printed in the sentence, so it must not be said
     for (const a of CONTENT.filter(isSpatialActivity)) {
       const key = correctEntry(a);
       for (const step of steps) {
@@ -233,10 +239,20 @@ describe("abstractHint — the hint ladder re-said about the sentence on the pad
           // The box's number is never said before the worked rung (unless it is already
           // printed in the sentence, as in "? = 7").
           const printed = abstractSentence(a).tokens.some((t) => t.kind === "number" && t.value === key);
-          if (!printed) expect(`${h.speech} ${h.caption}`, `${a.id} ${step}`).not.toMatch(new RegExp(`\b${key}\b`));
+          if (!printed) {
+            unprinted += 1;
+            expect(`${h.speech} ${h.caption}`, `${a.id} ${step}`).not.toMatch(saysNumber(key));
+          }
         }
       }
     }
+    expect(unprinted).toBeGreaterThan(0); // the no-leak check ran on real hints, not on none
+  });
+
+  it("the whole-number check really fires (a planted leak is caught, a longer number is not)", () => {
+    expect("Start at 3 and count on 7.").toMatch(saysNumber(7));
+    expect("7 is the answer").toMatch(saysNumber(7));
+    expect("Count to 17.").not.toMatch(saysNumber(7));
   });
 
   it("names a counting strategy that fits the sentence", () => {
