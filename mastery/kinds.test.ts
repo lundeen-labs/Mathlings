@@ -1,0 +1,114 @@
+import { describe, it, expect } from "vitest";
+import type { Activity, ActivityOf } from "../core/types";
+import { BKT_DEFAULTS } from "../core/constants";
+import { ALL_KINDS, type KindKey } from "../core/kind";
+import { CONTENT } from "../content/index";
+import {
+  bktParamsFor,
+  factKey,
+  KIND_HOLD_COST,
+  KIND_HOLD_SUCCESSES,
+  KIND_STAY_COST,
+  kindCost,
+  type KindRuns,
+  kindRunsFromAttempts,
+  kindsBySkill,
+  kindsSeenFromAttempts,
+  recordKind,
+} from "./kinds";
+
+const base = { cpa: "concrete" as const, promptAudio: "a", skills: ["number_sense.count"] };
+const frame = (n: number): Activity => ({ ...base, id: `tf:${n}`, type: "ten_frame_build", target: n, frames: 1 });
+const hop = (n: number): Activity => ({ ...base, id: `nl:${n}`, type: "number_line_jump", start: 0, target: n, step: n });
+const pool = [frame(1), frame(2), frame(3), hop(1), hop(2)];
+const inPool = kindsBySkill(pool);
+const byId = new Map(pool.map((a) => [a.id, a] as const));
+
+describe("kind rotation within a skill", () => {
+  it("holds a skill on its current kind until two first-try successes, then leans toward another kind", () => {
+    const runs: KindRuns = new Map();
+    recordKind(runs, frame(1), false); // a guided demonstration: the kind is current, no success
+    expect(runs.get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 0 });
+    expect(kindCost(hop(1), runs, inPool)).toBe(KIND_HOLD_COST); // another kind is held off
+    expect(kindCost(frame(2), runs, inPool)).toBe(0);
+    recordKind(runs, frame(2), true);
+    expect(kindCost(hop(1), runs, inPool)).toBe(KIND_HOLD_COST); // one success is not enough
+    recordKind(runs, frame(3), true);
+    expect(runs.get("number_sense.count")?.successes).toBe(KIND_HOLD_SUCCESSES);
+    expect(kindCost(hop(1), runs, inPool)).toBe(0); // now another kind is free
+    expect(kindCost(frame(1), runs, inPool)).toBe(KIND_STAY_COST); // and staying costs a little
+  });
+
+  it("a miss keeps the kind and adds no success", () => {
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 1 }]]);
+    recordKind(runs, frame(2), false);
+    expect(runs.get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
+  });
+
+  it("moving to another kind starts its run (one success when that first try was right)", () => {
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 2 }]]);
+    recordKind(runs, hop(1), true);
+    expect(runs.get("number_sense.count")).toEqual({ kind: "number_line_jump:default", successes: 1 });
+  });
+
+  it("never pushes a skill off its only kind, and a skill with no run costs nothing", () => {
+    const onlyFrames = kindsBySkill([frame(1), frame(2)]);
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 5 }]]);
+    expect(kindCost(frame(1), runs, onlyFrames)).toBe(0);
+    expect(kindCost(frame(1), new Map(), inPool)).toBe(0);
+  });
+
+  it("averages the cost over an item's skills", () => {
+    const two: Activity = { ...hop(3), skills: ["number_sense.count", "number_sense.cardinality"] };
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 0 }]]);
+    expect(kindCost(two, runs, kindsBySkill([...pool, two]))).toBe(KIND_HOLD_COST / 2);
+  });
+
+  it("rebuilds the runs and the kinds seen from the attempt log, in time order, guided tries included as seen", () => {
+    const log = [
+      { activityId: "nl:1", correct: true, ts: 30 },
+      { activityId: "tf:1", correct: true, ts: 10, guided: true as const },
+      { activityId: "tf:2", correct: true, ts: 20 },
+      { activityId: "gone:1", correct: true, ts: 40 }, // an item no longer in the content
+    ];
+    expect(kindRunsFromAttempts(log, byId).get("number_sense.count")).toEqual({ kind: "number_line_jump:default", successes: 1 });
+    expect([...kindsSeenFromAttempts(log, byId)].sort()).toEqual(["number_line_jump:default", "ten_frame_build:default"]);
+    // Replaying only the first two shows the guided try counted no success.
+    expect(kindRunsFromAttempts(log.slice(1, 3), byId).get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
+  });
+});
+
+describe("BKT guess and slip per kind", () => {
+  it("a three-way choice is a one-in-three guess; a board or a number pad is a rare lucky answer", () => {
+    expect(bktParamsFor("compare_quantity:default").pGuess).toBeCloseTo(1 / 3);
+    expect(bktParamsFor("compare_quantity:numerals").pGuess).toBeCloseTo(1 / 3);
+    for (const kind of ALL_KINDS.filter((k) => !k.startsWith("compare_quantity:"))) {
+      expect(bktParamsFor(kind).pGuess, kind).toBe(0.1);
+      expect(bktParamsFor(kind).pSlip, kind).toBe(BKT_DEFAULTS.pSlip);
+    }
+  });
+});
+
+describe("one spaced-review slot per fact", () => {
+  const fact = (id: string, f: [number, "+" | "-", number], variant?: "within_5"): ActivityOf<"fact_recall"> => ({
+    id,
+    type: "fact_recall",
+    fact: f,
+    skills: ["fluency.within_5"],
+    cpa: "abstract",
+    promptAudio: "a",
+    ...(variant ? { variant } : {}),
+  });
+
+  it("a Five-Finger Facts item shares the slot of the same fact to 20", () => {
+    expect(factKey(fact("fact_recall:within_5-2+3", [2, "+", 3], "within_5"))).toBe(factKey(fact("fact:2+3", [2, "+", 3])));
+    expect(factKey(fact("fact_recall:within_5-5-2", [5, "-", 2], "within_5"))).toBe("fact:5-2");
+    expect(factKey(fact("a", [2, "+", 3]))).not.toBe(factKey(fact("b", [3, "+", 2]))); // the turnaround is another fact
+  });
+
+  it("equals every existing fact's id, so slots saved before the key carry on", () => {
+    const facts = CONTENT.filter((c): c is ActivityOf<"fact_recall"> => c.type === "fact_recall" && c.variant === undefined);
+    expect(facts.length).toBeGreaterThan(0);
+    for (const f of facts) expect(factKey(f)).toBe(f.id);
+  });
+});

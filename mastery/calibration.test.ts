@@ -48,6 +48,14 @@ describe("mastery/calibration (Elo)", () => {
     expect(m2.difficulty.get("hard")!).toBeCloseTo(m.difficulty.get("hard")!, 10);
   });
 
+  it("skips a guided attempt: the demonstration gave the answer away, so it moves neither ability nor difficulty", () => {
+    const plain = fromAttempts([attempt("a", false, 1), attempt("b", true, 3)]);
+    const withGuided = fromAttempts([attempt("a", false, 1), { ...attempt("c", true, 2), guided: true }, attempt("b", true, 3)]);
+    expect(withGuided.ability).toBeCloseTo(plain.ability, 12);
+    expect(withGuided.difficulty.has("c")).toBe(false);
+    expect(withGuided.difficulty.get("b")).toBeCloseTo(plain.difficulty.get("b")!, 12);
+  });
+
   it("expected success stays within (0,1)", () => {
     let m = initElo();
     for (let i = 0; i < 50; i++) m = updateElo(m, "a", true);

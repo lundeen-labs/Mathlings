@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { predictSuccess, selectNextItem, type MasteryState } from "./select";
+import { blendedSuccess, NOT_READY_COST, predictSuccess, readinessCost, selectNextItem, type MasteryState } from "./select";
 import type { Activity, SkillId } from "../core/types";
-import { MASTERY_THRESHOLD } from "../core/constants";
+import { BKT_DEFAULTS, MASTERY_THRESHOLD } from "../core/constants";
 
 const item = (id: string, skill: string, skills?: SkillId[]): Activity => ({
   id,
@@ -73,6 +73,33 @@ describe("item selection", () => {
     };
     const chosen = selectNextItem(candidates, mastery);
     expect(chosen?.id).toBe("fresh");
+  });
+
+  it("costs an item 0.25 per unready skill, averaged over its skills, and never filters it out", () => {
+    // number_sense.count is a root (always ready); cardinality waits on count (unseen: readiness 0.2).
+    const ready = item("ready", "number_sense.count");
+    const unready = item("unready", "number_sense.cardinality");
+    const half = item("half", "", ["number_sense.count", "number_sense.cardinality"]);
+    expect(NOT_READY_COST).toBe(0.25);
+    expect(readinessCost(ready, {})).toBe(0);
+    expect(readinessCost(unready, {})).toBe(NOT_READY_COST);
+    expect(readinessCost(half, {})).toBe(NOT_READY_COST / 2);
+    expect(readinessCost(unready, { "number_sense.count": { pKnown: 0.6 } })).toBe(0); // ready at the threshold
+    expect(readinessCost(item("none", "", []), {})).toBe(0);
+    // With the cost, the ready skill is taught first; the unready one is still served on its own.
+    const cost = (a: Activity) => readinessCost(a, {});
+    expect(selectNextItem([unready, ready], {}, undefined, undefined, cost)?.id).toBe("ready");
+    expect(selectNextItem([unready], {}, undefined, undefined, cost)?.id).toBe("unready");
+  });
+
+  it("the blended prediction is the mean BKT prediction, averaged with Elo when it is given", () => {
+    const a = item("a", "number_sense.count");
+    const bkt = predictSuccess({ pKnown: BKT_DEFAULTS.pInit });
+    expect(blendedSuccess(a, {})).toBeCloseTo(bkt, 12);
+    expect(blendedSuccess(a, {}, undefined, () => 0.5)).toBeCloseTo((bkt + 0.5) / 2, 12);
+    const two = item("two", "", ["number_sense.count", "number_sense.cardinality"]);
+    const mastery: MasteryState = { "number_sense.count": { pKnown: 0.9 } };
+    expect(blendedSuccess(two, mastery)).toBeCloseTo((predictSuccess({ pKnown: 0.9 }) + bkt) / 2, 12);
   });
 
   it("returns null when every candidate's skills are already mastered", () => {

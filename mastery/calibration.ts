@@ -47,9 +47,13 @@ export function updateElo(model: EloModel, activityId: string, correct: boolean)
   return { ability: model.ability + k * error, difficulty };
 }
 
-/** Rebuild the model by replaying a trace in timestamp order (deterministic). */
-export function fromAttempts(attempts: Attempt[]): EloModel {
-  const ordered = [...attempts].sort((a, b) => a.ts - b.ts);
+/**
+ * Rebuild the model by replaying a trace in timestamp order (deterministic). A guided attempt (the guide
+ * demonstrated the item first, so its answer was given away) says nothing about the item's difficulty or
+ * the learner's ability, so it is skipped, as the live session skips it.
+ */
+export function fromAttempts(attempts: readonly Attempt[]): EloModel {
+  const ordered = attempts.filter((a) => !a.guided).sort((a, b) => a.ts - b.ts);
   let model = initElo();
   for (const a of ordered) model = updateElo(model, a.activityId, a.correct);
   return model;
