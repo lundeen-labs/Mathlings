@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { ALL_KINDS, kindKey } from "../core/kind";
+import { ALL_KINDS, kindKey, type KindKey } from "../core/kind";
 import type { Activity } from "../core/types";
 import { KIND_META, PRODUCIBLE_TAGS, producibleTags } from "./kinds";
 import { CONTENT, validateContent } from "./index";
 
 /** The 13 Wave 1a kinds (contract wave-0-1a §2.4), declared in F0.4 and built by the family packages. */
-const WAVE_1A = [
+const WAVE_1A: readonly string[] = [
   "ten_frame_build:scatter",
   "ten_frame_build:fill_to",
   "ten_frame_build:join",
@@ -39,8 +39,18 @@ describe("KIND_META and PRODUCIBLE_TAGS", () => {
 });
 
 describe("pending kinds", () => {
-  it("are exactly the 13 Wave 1a kinds until their family packages ship them", () => {
-    expect(ALL_KINDS.filter((k) => KIND_META[k].pending)).toEqual(WAVE_1A);
+  // A ratchet, not an exact list: each family package clears its own kinds' flags as they ship, so
+  // this must stay green while some 1a kinds are pending and others are not. INT asserts the end
+  // state (no kind pending but the owner-approved deferrals).
+  it("are only ever Wave 1a kinds, and no legacy kind is pending", () => {
+    for (const kind of ALL_KINDS) {
+      if (KIND_META[kind].pending) expect(WAVE_1A, kind).toContain(kind);
+      if (!WAVE_1A.includes(kind)) expect(KIND_META[kind].pending, kind).toBeUndefined();
+    }
+  });
+
+  it("list every Wave 1a kind as a declared kind", () => {
+    for (const kind of WAVE_1A) expect(ALL_KINDS, kind).toContain(kind);
   });
 
   it("have no items and list no tags; every shipped kind has items and tags", () => {
@@ -55,19 +65,29 @@ describe("pending kinds", () => {
     }
   });
 
-  it("stop an item of a pending kind from loading", () => {
-    const hidden: Activity = {
-      id: "make_ten:hidden-8-5",
-      type: "make_ten",
-      variant: "hidden",
-      whole: 8,
-      addend: 5,
-      skills: ["fluency.make_ten"],
-      cpa: "concrete",
-      promptAudio: "a",
-      misconceptionTags: [],
-    };
-    expect(() => validateContent([hidden])).toThrow(/make_ten:hidden.*pending/);
+  // A probe per kind: one of its type's default items, relabelled with the kind's variant word. The
+  // pending check runs straight after the schema, so the probe reaches it whatever else the kind's
+  // items need; a shipped kind's probe may still fail later checks (its own tags, a chain layout),
+  // but never for being pending.
+  const probe = (kind: KindKey): Activity => {
+    const [type, variant] = kind.split(":") as [Activity["type"], string];
+    const model = CONTENT.find((item) => item.type === type && item.variant === undefined);
+    if (model === undefined) throw new Error(`no default ${type} item to model a probe on`);
+    return { ...model, id: `${kind}-probe`, variant: variant === "default" ? undefined : variant } as Activity;
+  };
+
+  it("stop an item of a pending kind from loading, and only of a pending kind", () => {
+    const pendingNamed = (kind: KindKey) => new RegExp(`${kind} item, but that kind is still pending`);
+    for (const kind of ALL_KINDS) {
+      if (KIND_META[kind].pending) expect(() => validateContent([probe(kind)]), kind).toThrow(pendingNamed(kind));
+      else expect(() => validateContent([probe(kind)]), kind).not.toThrow(pendingNamed(kind));
+    }
+  });
+
+  it("a type's default kind is never pending, so its probe loads", () => {
+    for (const kind of ALL_KINDS.filter((k) => k.endsWith(":default"))) {
+      expect(() => validateContent([probe(kind)]), kind).not.toThrow();
+    }
   });
 });
 

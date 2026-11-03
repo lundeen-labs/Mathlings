@@ -15,6 +15,7 @@ import {
 import { buildBalanceScene, keyAndMiss as balanceKey, solveTo as solveBalance } from "./balanceScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
+import { tiersFor } from "../core/kind";
 import type { SceneTier } from "./tier";
 
 /**
@@ -230,9 +231,12 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
     }
   }
 
-  const spatial = CONTENT.filter(isSpatialActivity);
   for (const tier of ["concrete", "pictorial"] as const) {
+    // Only the items that can be drawn at this tier: an unknown minuend ("? − 3 = 5") is played only
+    // as the sentence (`tiersFor`), so it has no board to solve.
+    const spatial = CONTENT.filter(isSpatialActivity).filter((a) => tiersFor(a).includes(tier));
     it(`@ ${tier}: the key grades correct and a neighbour does not, for all ${spatial.length} items`, () => {
+      expect(spatial.length).toBeGreaterThan(0);
       for (const a of spatial) {
         const [key, miss] = keyAndMiss(a);
         expect(gradeAnswer(a, play(a, tier, key)).correct, `${a.id} key ${key}`).toBe(true);

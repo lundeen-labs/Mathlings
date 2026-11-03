@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { answerKey, gradeAnswer, slotValue, type Answer } from "./kernel";
 import type { Activity } from "../core/types";
 import { CONTENT } from "../content/index";
+import { kindKey } from "../core/kind";
 
 const base = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
 
@@ -93,8 +94,8 @@ describe("gradeAnswer", () => {
     expect(gradeAnswer(turn, { kind: "count", value: 8 }).correct).toBe(false);
   });
 
-  it("grades a partition answer wrong for every kind until its family adds a branch", () => {
-    for (const item of CONTENT) {
+  it("grades a partition answer wrong for every kind but a spill (the one kind answered in parts)", () => {
+    for (const item of CONTENT.filter((a) => kindKey(a) !== "make_ten:spill")) {
       expect(gradeAnswer(item, { kind: "partition", parts: [3, 4] }), item.id).toEqual({ correct: false, misconceptionTag: undefined });
     }
   });

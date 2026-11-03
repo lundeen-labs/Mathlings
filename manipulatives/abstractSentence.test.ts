@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { Activity } from "../core/types";
 import { gradeAnswer } from "../player/kernel";
 import { CONTENT } from "../content";
+import { tiersFor } from "../core/kind";
 import { selectHint } from "../player/hints";
 import {
   abstractHint,
@@ -121,8 +122,15 @@ function side(tokens: SentenceToken[], box: number): number {
   return total;
 }
 
+/**
+ * The spatial CONTENT items that can be played on the pad. A kind that stops at pictorial (a scatter
+ * count, a spill) never reaches the abstract tier (`tiersFor`, clamped by the player), so it has no
+ * sentence to check.
+ */
+const onPad = CONTENT.filter(isSpatialActivity).filter((a) => tiersFor(a).includes("abstract"));
+
 describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
-  const spatial = CONTENT.filter(isSpatialActivity);
+  const spatial = onPad;
 
   it("covers all five spatial types", () => {
     expect(new Set(spatial.map((a) => a.type)).size).toBe(5);
@@ -163,7 +171,7 @@ describe("abstractHint — the hint ladder re-said about the sentence on the pad
 
   it("keeps each rung's step, icon and highlight; only the worked rung says the answer", () => {
     let unprinted = 0; // rungs whose answer is not already printed in the sentence, so it must not be said
-    for (const a of CONTENT.filter(isSpatialActivity)) {
+    for (const a of onPad) {
       const key = correctEntry(a);
       for (const step of steps) {
         const generated = selectHint(a, step);

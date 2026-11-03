@@ -161,6 +161,16 @@ Zero new activity items. Everything after F0 only adds content inside files it o
 - `audio/lines.ts:72`: iterate `tiersFor(item)`. Add hook imports `mapLines()` from new `worldmap/mapLines.ts` and `sessionLines()` from new `shell/sessionLines.ts`, both returning `[]`.
 - `game/story.ts` + `game/art.tsx`: `PieceSkin` gains `firefly` and `froglet`, as placeholder pieces in `game/pieces/{Firefly,Froglet}.tsx` (P3 owns them afterwards); `locked` styling for `Stone` and `Nut`.
 
+*F0.4 as built (2026-11-03). Where the build differs from the text above, later steps follow this note:*
+- **Tiers live in core.** `tiersFor` must sit in `core/kind.ts`, and core cannot import content, so the per-kind tiers are `KIND_TIERS` there, not a `KindMeta.tiers` field. F0.6 invariant 2 reads `KIND_TIERS[kind]` / `tiersFor(item)`; `KindMeta` gains only `concreteOnly` and `minItems`. `core/kind.ts` stays F0-only: changing a kind's tiers is an F0 edit.
+- **Shown side vs. key.** `balanceLayout` (`shownValue`) and the balance praise ("Both sides are N") read `slotValue` (the side's value), not `answerKey`: with an `unknown` operand they differ ("3 + 5 = 5 + ?" has key 3, sides 8). `validateContent`'s balanced-sides check also reads `slotValue`.
+- **`game/story` had one `10 - addend`** (the praise); the other two cited sites were copy ("up to 10") and are unchanged.
+- **`answerKey(make_ten:spill)` is provisional** (`whole − addend`). P4 decides what the key means once the partition branch lands.
+- **Balance sentences and hints** still box the whole missing side; P4 renders the operand box for `unknown`.
+- **Import cycle.** `player/kernel.ts` and `player/diagnosers/*` import each other at runtime. The cycle is function-level only and safe in ESM; no module-load code in either may call across it.
+- **Godot export.** `scripts/godot-data.ts` treats `variant` as a shared field (kept out of `parameters`), so the export stayed byte-identical. When F0.6's projection drops the chain/leap records, turn `godot-data.test.ts` "leaves the kind word out of the parameters" into an absence check for `ten_frame_build:chain-*` / `number_line_jump:leap-*`, keeping the shared-fields loop.
+- **Tests stay green while packages land.** The F0-owned kind tests are ratchets: a pending kind is a Wave 1a kind, kinds with items are shipped, a family's `variants()` items are its own type and shipped kind with `${type}:${variant}-` ids, and the CONTENT-wide tier loops (`abstractSentence.test.ts`, `sceneDerive.test.ts`) cover only the tiers `tiersFor` allows. Checked by landing fill_to + scatter, hidden + any_slot and numerals + within_5 in a scratch copy using only package-owned files: the suite stays green except P4's own `makeTen` sentence for a whole other than ten.
+
 **F0.5 Skill graph, places and labels** (EW W0-5 and W1a-1/2/3 under Option A, CP-8, readiness function)
 - `mastery/dag.ts` `SkillNode` gains `domain`, `grade`, `standards`, `topic`. Fill the 8 live nodes (EW 3.2 / CP 2.5 tables, which agree) and add the 9 new nodes with these interim edges:
   - count_sequence ← count
@@ -210,7 +220,7 @@ Zero new activity items. Everything after F0 only adds content inside files it o
   - `WorldMapView.test.tsx:33`.
 
 **F0.6 Invariants, the Godot projection and region lists** (CP-5/7, Gates W-GD1/W-G2)
-- New `content/curriculum.test.ts` covers invariants 1 (variety: "no new violator" mode), 2 (tiers via `KIND_META.tiers`, `concreteOnly` for `compare_quantity:default`), 3 (new `player/answerSpace.ts` + `player/kernel.equivalence.test.ts`, a math oracle independent of `gradeAnswer`, plus diagnosis closure from below), 7 (standards regex in `dag.test.ts`; every item skill ∈ SKILL_DAG) and 8 (item floor 24 with the 3 legacy overrides).
+- New `content/curriculum.test.ts` covers invariants 1 (variety: "no new violator" mode), 2 (tiers via `KIND_META.tiers` — as built, `KIND_TIERS` / `tiersFor` in `core/kind.ts`, see the F0.4 note — and `concreteOnly` for `compare_quantity:default`), 3 (new `player/answerSpace.ts` + `player/kernel.equivalence.test.ts`, a math oracle independent of `gradeAnswer`, plus diagnosis closure from below), 7 (standards regex in `dag.test.ts`; every item skill ∈ SKILL_DAG) and 8 (item floor 24 with the 3 legacy overrides).
 - `validateContent`: timer-key rejection (the regex must not match `hour` or `minute`), `checkKind` payload rules, the id prefix rule, and `step === target − start`.
 - `scripts/godot-data.ts` projection (section 2.1) + `godot-data.test.ts`, then `npm run godot:data` (story.json loses 32 chain/leap records).
 - `e2e/fit-probe.mjs:20` and `e2e/features.spec.ts:57` read regions from `godot/data/skills.json`. Note: that file is now **projected** and will not list jaguar_rocks or hammock_hollow, so **export `scripts/regions.json` from REGIONS instead** (new, written by `godot:data`).

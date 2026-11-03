@@ -1,7 +1,15 @@
 import { describe, it, expect } from "vitest";
 import type { Activity, ActivityOf, CpaLevel } from "./types";
-import { ALL_KINDS, KIND_TIERS, RANGE_BANDS, VARIANTS, clampTier, kindKey, rangeBand, tiersFor } from "./kind";
+import { ALL_KINDS, KIND_TIERS, RANGE_BANDS, VARIANTS, clampTier, kindKey, rangeBand, tiersFor, type KindKey } from "./kind";
 import { CONTENT } from "../content/index";
+import { KIND_META } from "../content/kinds";
+
+/** The kinds that shipped before the kind model: each type's original kind, Barrel of Monkeys and Leap Frog. */
+const LEGACY_KINDS: readonly KindKey[] = [
+  ...(Object.keys(VARIANTS) as (keyof typeof VARIANTS)[]).map((type) => `${type}:default` as KindKey),
+  "ten_frame_build:chain",
+  "number_line_jump:leap",
+];
 
 const base = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
 const tf = (target: number, extra: Partial<ActivityOf<"ten_frame_build">> = {}): Activity => ({
@@ -55,7 +63,12 @@ describe("kindKey", () => {
     }
     const defaults = [...byKind.keys()].filter((k) => k.endsWith(":default"));
     expect(defaults.sort()).toEqual(Object.keys(VARIANTS).map((t) => `${t}:default`).sort()); // all seven types ship a default kind
-    expect(byKind.size).toBe(9); // the seven defaults, chain and leap: no Wave 1a kind has items yet
+    // Every kind an item lands in is a declared kind, and one that has shipped. Wave 1a kinds join
+    // this map as their packages ship them, so it is checked by membership, not by its size.
+    for (const kind of byKind.keys()) {
+      expect(ALL_KINDS, kind).toContain(kind);
+      expect(KIND_META[kind as KindKey].pending, kind).toBeUndefined();
+    }
   });
 });
 
@@ -121,9 +134,24 @@ describe("tiersFor", () => {
     }
   });
 
-  it("keeps today's tiers for every shipped kind: all three, except compare's one bunch of bananas", () => {
-    for (const item of CONTENT) {
+  it("keeps today's tiers for the kinds that shipped before Wave 1a: all three, except compare's one bunch of bananas", () => {
+    for (const kind of LEGACY_KINDS) {
+      expect(KIND_TIERS[kind], kind).toEqual(kind === "compare_quantity:default" ? ["concrete"] : ORDER);
+    }
+    // ...and every item of those kinds is played at exactly them. Wave 1a items have tiers of their
+    // own (a scatter, a spill, an unknown minuend), so this looks only at the legacy kinds' items.
+    const legacy = CONTENT.filter((item) => LEGACY_KINDS.includes(kindKey(item)));
+    expect(legacy.length).toBeGreaterThan(0);
+    for (const item of legacy) {
       expect(tiersFor(item), item.id).toEqual(item.type === "compare_quantity" ? ["concrete"] : ORDER);
+    }
+  });
+
+  it("plays every item at a non-empty set of its own kind's tiers", () => {
+    for (const item of CONTENT) {
+      const tiers = tiersFor(item);
+      expect(tiers.length, item.id).toBeGreaterThan(0);
+      for (const tier of tiers) expect(KIND_TIERS[kindKey(item)], item.id).toContain(tier);
     }
   });
 

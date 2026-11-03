@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { ActivityOf } from "../../core/types";
 import { makeTenHints } from "./makeTen";
+import { answerKey } from "../../player/kernel";
 
 /**
  * Matches `n` said as a whole number. `String.raw` keeps `\b` a word boundary: in a plain template
@@ -21,7 +22,7 @@ describe("the narrowed rung scaffolds without stating the answer", () => {
     expect(checked.length).toBeGreaterThan(0);
     for (const a of checked) {
       const h = makeTenHints(a).narrowed;
-      expect(`${h.speech} ${h.caption}`, a.id).not.toMatch(saysNumber(10 - a.addend));
+      expect(`${h.speech} ${h.caption}`, a.id).not.toMatch(saysNumber(answerKey(a))); // the missing part of the item's own whole
     }
   });
 });
