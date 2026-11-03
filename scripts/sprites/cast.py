@@ -252,6 +252,15 @@ BARE = "bare body with no clothes, hats or accessories"
 # Palette, Echo and Zen dropping their branch and Rhythm its lily pad between frames, Palette drawn with a
 # narrow black crow's beak in 20 of 61 frames, and Atlas the gorilla given a curly monkey tail in 6.
 KEEP = {
+    # What each native keeps from its chosen base picture, so no frame drops or adds it (2026-11-02 review of all 57 bases).
+    "yuki": f"woven red scarf and an otherwise {BARE}",  # the scarf is in her look
+    "kip": f"brown band across its orange chest and an otherwise {BARE}",  # the belted kingfisher's natural band, drawn as a belt
+    "sunny": f"striped teal collar marking and an otherwise {BARE}",  # the collared lizard's marking, drawn as a collar
+    "nutmeg": f"acorn held in her paws and an otherwise {BARE}",  # the acorn is in her look
+    "patch": f"shiny button held in his paws and an otherwise {BARE}",  # the button is in his look
+    "sal": f"fins and tail, with no legs, feet or hands, and a {BARE}",  # a fish
+    "bella": f"flippers and tail, with no legs, feet or hands, and a {BARE}",  # a beluga
+    "inchy": f"soft segmented body with tiny stubby legs and no hands, and a {BARE}",  # a caterpillar
     "inky": f"eight curly tentacles with pink suckers that it rests on, no legs, feet or hands, and a {BARE}",  # an octopus, never a blob on two legs
     "beaker": "white lab coat, goggles on its head and no other clothes",
     "newton": f"dark purple graduation cap with a golden tassel and an otherwise {BARE}",

@@ -16,9 +16,10 @@ for l in $LANDS; do  # 1. map candidates; generate.py skips candidates already d
 done
 
 # The chosen base picture of each animal, after looking at its contact sheet (edit as more are chosen).
-BASES="shelly:2 otto:1 clementine:0 inky:0"
+BASES="shelly:2 otto:1 clementine:0 inky:0 bluebell:2 albert:2 hummy:3 gus:3 cammie:0 rosie:1 finn:1 tilly:2 gracie:1 marty:2 luna:1 yuki:2 mo:1 gigi:1 ziggy:1 leo:1 frost:1 poppy:2 bo:2 bella:1 lumi:1 orbit:2 nova:1 twinkle:2 dash:0 kip:0 paddle:1 sal:2 ripple:1 nell:1 bea:1 nutmeg:1 inchy:2 hazel:1 dabble:1 penny:1 roxie:1 millie:1 ollie:1 mimi:1 dottie:1 clover:1 chip:1 rory:2 bruno:1 sunny:2 ringo:1 tucker:3 patch:1 hattie:2 moss:1 zip:1 benny:2"  # all 57, chosen 2026-11-03 from the four candidates each
 
 for ab in $BASES; do  # 2. frames; generate.py skips frames already cut
+  echo "${ab##*:}" > "$RAW/${ab%%:*}/chosen.txt"  # the chosen base, which pack.py reads
   "$PY" scripts/sprites/generate.py frames "${ab%%:*}" --base "${ab##*:}"  # every sequence from the chosen base
 done
 
