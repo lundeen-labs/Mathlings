@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { REGIONS } from "../rewards/catalog";
 import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // the places whose stage is painted
+import { LANDS } from "../story/lands"; // each station's topic, the words on its card
 import { BANNER_PX, buildTrail, LANDSCAPE, lengthAtControl, MAP_INSETS, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, WALK, walkFrame } from "./journey";
 
 describe("the journey trail", () => {
@@ -54,6 +55,44 @@ describe("the journey trail", () => {
           const apart = Math.abs(pa.x - pb.x) >= guide || Math.abs(pa.y - pb.y) >= guide; // the two guides' boxes do not meet
           expect(apart, `${layout.name}: ${a} and ${b}`).toBe(true);
         }
+      }
+    }
+  });
+
+  it("keeps every station, its topic card and Newton at every stop clear of each other on tablet and laptop screens", () => {
+    // Model of WorldMapView: a station is a guide-sized square standing on its stage (at least 56 px); its
+    // card sits 4 px above it, centred, or flush with the guide's outer side near the map's edge. Card
+    // widths are an upper bound measured in the browser for the 0.95rem card: 115 px plus 8.6 px a character
+    // of the topic ("Counting" 181 px, "Adding & Taking Away" 280 px), 30 px tall.
+    type Box = [number, number, number, number];
+    const meet = (a: Box, b: Box) => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1]);
+    const topic = (id: string) => LANDS[0].places.find((p) => p.id === id)?.topic ?? "";
+    for (const [w, h] of [[1366, 1024], [1280, 860], [1024, 768], [1920, 1080]] as [number, number][]) {
+      const r = mapPlacement(LANDSCAPE, w, h);
+      const s = r.width / LANDSCAPE.width;
+      const g = Math.max(56, Math.round(r.width * LANDSCAPE.guideShare));
+      const boxes = REGIONS.map((region) => {
+        const stage = LANDSCAPE.stages[region.id];
+        const cx = r.left + stage.x * s;
+        const by = r.top + stage.y * s;
+        const cw = 115 + 8.6 * topic(region.id).length;
+        const edge = stage.x > LANDSCAPE.width * 0.8 ? "right" : stage.x < LANDSCAPE.width * 0.2 ? "left" : "middle";
+        const right = edge === "right" ? cx + g / 2 + 6 : edge === "left" ? cx - g / 2 - 6 + cw : cx + cw / 2;
+        return { id: region.id, guide: [cx - g / 2, by - g, cx + g / 2, by] as Box, card: [right - cw, by - g - 34, right, by - g - 4] as Box };
+      });
+      const newton = Object.values(LANDSCAPE.stops).map((i): Box => {
+        const p = LANDSCAPE.controls[i];
+        const cx = r.left + p.x * s;
+        const cy = r.top + p.y * s;
+        return [cx - g / 2, cy - 0.95 * g, cx + g / 2, cy + 0.05 * g];
+      });
+      for (const [i, a] of boxes.entries()) {
+        for (const b of boxes.slice(i + 1)) {
+          for (const [x, y] of [[a.guide, b.guide], [a.guide, b.card], [a.card, b.guide], [a.card, b.card]] as [Box, Box][]) {
+            expect(meet(x, y), `${w}x${h}: ${a.id} and ${b.id}`).toBe(false);
+          }
+        }
+        for (const n of newton) expect(meet(a.guide, n) || meet(a.card, n), `${w}x${h}: Newton on ${a.id}`).toBe(false);
       }
     }
   });

@@ -70,16 +70,21 @@ export const LANDSCAPE: JourneyLayout = {
     { x: 860, y: 320 },
     { x: 905, y: 250 },
   ],
-  stops: { number_meadow: 1, balance_bay: 3, fact_forest: 5, place_valley: 7, hammock_hollow: 2, jaguar_rocks: 4 },
+  stops: { number_meadow: 1, balance_bay: 3, fact_forest: 5, place_valley: 7, jaguar_rocks: 6, hammock_hollow: 4 },
   stages: {
     number_meadow: { x: 380, y: 708 },
     fact_forest: { x: 440, y: 268 },
     place_valley: { x: 1150, y: 272 },
     balance_bay: { x: 1462, y: 684 },
-    // Interim spots (contract D1): opened before their stages are painted, each on open ground inside the
-    // box the four painted stages already span, so the map's scale and every fit are unchanged.
-    jaguar_rocks: { x: 1270, y: 560 }, // the sunny grass under the cliffs, by the small rocks
-    hammock_hollow: { x: 980, y: 650 }, // under the palm beside the path
+    // Interim spots (contract D1): opened before their stages are painted, inside the box the four painted
+    // stages already span, so the map's scale is unchanged. Chosen by searching the painting for spots where,
+    // on every tablet and laptop screen, neither the guide nor its card touches another station, its card or
+    // Newton at any stop (journey.test.ts checks it); where, on every phone the fit check measures, no
+    // station's or signpost's tap centre is covered; and that hide the least of the other cards on phones.
+    // Phones still show some cards over a neighbour: the label chip P2 builds (narrower, two lines, nudged
+    // apart) is what clears those.
+    jaguar_rocks: { x: 1460, y: 348 }, // the bamboo grove right of the cliffs, above the river
+    hammock_hollow: { x: 1200, y: 608 }, // the flowered grass between the palm and the river
   },
   guideShare: 0.1,
 };
@@ -104,15 +109,17 @@ export const PORTRAIT: JourneyLayout = {
     { x: 610, y: 330 },
     { x: 560, y: 290 },
   ],
-  stops: { number_meadow: 2, fact_forest: 4, place_valley: 8, balance_bay: 10, hammock_hollow: 3, jaguar_rocks: 7 },
+  stops: { number_meadow: 2, fact_forest: 4, place_valley: 8, balance_bay: 10, jaguar_rocks: 7, hammock_hollow: 3 },
   stages: {
     number_meadow: { x: 465, y: 1372 },
     fact_forest: { x: 520, y: 842 },
     place_valley: { x: 390, y: 458 },
     balance_bay: { x: 860, y: 258 },
-    // Interim spots (contract D1), inside the box of the four painted stages, as on the wide map.
-    jaguar_rocks: { x: 780, y: 640 }, // the grass by the bushes, right of the path
-    hammock_hollow: { x: 720, y: 1150 }, // among the banana trees, right of the grove's path
+    // Interim spots (contract D1), inside the box of the four painted stages, chosen the same way: no tap
+    // centre covered on any upright phone the fit check measures. An upright phone is too narrow for six of
+    // today's cards to stay clear of every guide; P2's label chip clears the rest.
+    jaguar_rocks: { x: 710, y: 938 }, // the flowered bank right of the lily pond
+    hammock_hollow: { x: 730, y: 1278 }, // among the banana trees, right of the grove's platform
   },
   guideShare: 0.2,
 };
