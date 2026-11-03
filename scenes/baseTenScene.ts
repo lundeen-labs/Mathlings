@@ -46,7 +46,7 @@ import {
   tapEntity,
 } from "../interaction/scene";
 import { collapseGroupOfTen } from "../interaction/snap";
-import { asBaseTen, MAX_PLACE, UNIT, ROD_W, ROD_H, PAD } from "../manipulatives/baseTenLayout";
+import { asBaseTen, MAX_PLACE, UNIT, ROD_W, ROD_H, PAD, STANDARD_SUPPLY, type TraySupply } from "../manipulatives/baseTenLayout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
 
 /**
@@ -137,22 +137,27 @@ function buildZones(): SnapTarget[] {
   ];
 }
 
-/** Rows of tray homes for ones: the ten supplied ones, then ten spare homes for ones broken out of a ten. */
-const UNIT_HOMES = 20;
+/**
+ * How many tray homes the ones have: one for each supplied one, then ten spare homes for the ones
+ * broken out of a ten (the standard tray's 10 + 10 = 20; Bamboo Bundler's `units + 10`).
+ */
+function unitHomeCount(supply: TraySupply): number {
+  return supply.units + 10;
+}
 
-/** Where the tray's ones live (scene px centres), in tray order: ten supplied, then ten spare. */
-export function unitHomes(): Array<{ x: number; y: number }> {
+/** Where the tray's ones live (scene px centres), in tray order: the supplied ones, then ten spare. */
+export function unitHomes(supply: TraySupply = STANDARD_SUPPLY): Array<{ x: number; y: number }> {
   const perRow = trayPerRow();
-  const top = unitRowTop();
-  return Array.from({ length: UNIT_HOMES }, (_, i) => ({
+  const top = unitRowTop(supply);
+  return Array.from({ length: unitHomeCount(supply) }, (_, i) => ({
     x: UNIT / 2 + (i % perRow) * TRAY_PITCH,
     y: top + Math.floor(i / perRow) * (UNIT + 12),
   }));
 }
 
 /** The area the tray's homes cover, so the stage leaves room for the spare row. */
-export function unitHomesBounds(): { x: number; y: number; w: number; h: number } {
-  const homes = unitHomes();
+export function unitHomesBounds(supply: TraySupply = STANDARD_SUPPLY): { x: number; y: number; w: number; h: number } {
+  const homes = unitHomes(supply);
   const x0 = Math.min(...homes.map((p) => p.x)) - UNIT / 2;
   const y0 = Math.min(...homes.map((p) => p.y)) - UNIT / 2;
   const x1 = Math.max(...homes.map((p) => p.x)) + UNIT / 2;
@@ -164,41 +169,47 @@ function trayPerRow(): number {
   return Math.max(1, Math.floor((BUILD_W - UNIT) / TRAY_PITCH));
 }
 
-/** Centre y of the first row of ones, below the rows of tens. */
-function unitRowTop(): number {
-  const trayTop = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
+/** Centre y of the first row of tray tens (a rod's y is its centre). */
+const TRAY_TOP = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
+
+/** Centre y of the first row of ones: below the rows of tens, or at the tray's top when it has none. */
+function unitRowTop(supply: TraySupply): number {
+  if (supply.rods === 0) return TRAY_TOP - ROD_H / 2 + UNIT / 2;
   // rod y is a centre: the last rod row ends half a rod below it
-  return trayTop + (Math.ceil(MAX_PLACE / trayPerRow()) - 1) * (ROD_H + 12) + ROD_H / 2 + 16 + UNIT / 2;
+  return TRAY_TOP + (Math.ceil(supply.rods / trayPerRow()) - 1) * (ROD_H + 12) + ROD_H / 2 + 16 + UNIT / 2;
+}
+
+/** A ten's body at a tier: a tower of ten cubes when concrete, a thin stick when pictorial. */
+function tenShape(tier: SceneTier): { type: "rect"; w: number; h: number } {
+  return { type: "rect", w: tier === "pictorial" ? STICK_W : ROD_W, h: ROD_H };
 }
 
 /**
  * Build the tray of draggable source pieces below the build area: a supply of rods
  * (to drop into the tens zone) and a supply of units (to drop into the ones zone).
- * We supply 9 rods (max tens) and 10 units (enough to trigger one full group-of-ten
- * per fill) so the child can always reach any 0..99 value. A dropped-nowhere piece
+ * The standard tray has 9 rods (max tens) and 10 units (enough to trigger one full
+ * group-of-ten per fill) so the child can always reach any 0..99 value. Bamboo
+ * Bundler's tray (`supply`) has no tens at all, only loose ones, so every ten the
+ * child builds is ten ones tied together in the Ones zone. A dropped-nowhere piece
  * reverts to its tray home (`_homeX/_homeY` recorded on beginDrag).
  *
  * tabIndexOrder keeps a stable forward Tab order: rods first, then units.
  */
-function buildTray(tier: SceneTier): Entity[] {
-  const rodShape = { type: "rect" as const, w: tier === "pictorial" ? STICK_W : ROD_W, h: ROD_H };
+function buildTray(tier: SceneTier, supply: TraySupply): Entity[] {
+  const rodShape = tenShape(tier);
   const unitSide = markSize(UNIT, tier);
-  const trayTop = PAD + 24 + ZONE_H + TRAY_GAP + ROD_H / 2;
   const pieces: Entity[] = [];
-
-  const rodSupply = MAX_PLACE; // 9
-  const unitSupply = 10; // exactly one group-of-ten worth
   const perRow = trayPerRow();
 
   let tab = 0;
   // Rods row(s).
-  for (let i = 0; i < rodSupply; i++) {
+  for (let i = 0; i < supply.rods; i++) {
     const row = Math.floor(i / perRow);
     const col = i % perRow;
     pieces.push({
       id: `rod-src-${i}`,
       kind: "rod",
-      pos: { x: ROD_W / 2 + col * TRAY_PITCH, y: trayTop + row * (ROD_H + 12) },
+      pos: { x: ROD_W / 2 + col * TRAY_PITCH, y: TRAY_TOP + row * (ROD_H + 12) },
       shape: { ...rodShape },
       draggable: true,
       occupies: null,
@@ -207,8 +218,8 @@ function buildTray(tier: SceneTier): Entity[] {
     });
   }
   // Units row(s), placed below the rods.
-  const homes = unitHomes();
-  for (let i = 0; i < unitSupply; i++) {
+  const homes = unitHomes(supply);
+  for (let i = 0; i < supply.units; i++) {
     pieces.push({
       id: `unit-src-${i}`,
       kind: "unit",
@@ -244,9 +255,9 @@ let brokenSeq = 0;
  * the Ones zone, each given a free tray home so a tap can send it back; the value is
  * unchanged (one ten = ten ones). Otherwise the ten goes back to the Tens zone (or, if
  * that is full, to its tray spot). Returns what happened, or null when the break zone is
- * empty.
+ * empty. `supply` is the tray the scene was built with, whose homes the ten ones go to.
  */
-export function settleBreakZone(s: Scene, tier: SceneTier): "broken" | "returned" | null {
+export function settleBreakZone(s: Scene, tier: SceneTier, supply: TraySupply = STANDARD_SUPPLY): "broken" | "returned" | null {
   const breakZone = s.snaps.find((sn) => sn.id === BREAK_ZONE);
   const onesZone = s.snaps.find((sn) => sn.id === ONES_ZONE);
   const rodId = breakZone?.occupants[0];
@@ -259,7 +270,7 @@ export function settleBreakZone(s: Scene, tier: SceneTier): "broken" | "returned
   const taken = [...s.entities.values()]
     .filter((e) => e.kind === "unit")
     .map((e) => ({ x: e.data?._originX, y: e.data?._originY }));
-  const free = unitHomes().filter((h) => !taken.some((t) => t.x === h.x && t.y === h.y));
+  const free = unitHomes(supply).filter((h) => !taken.some((t) => t.x === h.x && t.y === h.y));
   if (onesZone.occupants.length > 0 || free.length < 10) {
     const tens = s.snaps.find((sn) => sn.id === TENS_ZONE);
     if (tens !== undefined && tens.occupants.length < tens.capacity) moveEntityToSnap(s, rodId, TENS_ZONE);
@@ -305,8 +316,11 @@ export function settleBreakZone(s: Scene, tier: SceneTier): "broken" | "returned
  * Net effect: value is conserved exactly (10 ones become 1 ten), and `deriveAnswer`
  * — which only counts rods-in-tens and units-in-ones — reads the correct value
  * before and after. Returns true if a regroup happened.
+ *
+ * In Bamboo Bundler this is the tie: ten loose sticks become one bundle. Its tray has
+ * no ten to copy the body from, so the new ten takes the body of `tier`.
  */
-export function regroupOnesZone(s: Scene): boolean {
+export function regroupOnesZone(s: Scene, tier: SceneTier = "concrete"): boolean {
   const onesZone = s.snaps.find((sn) => sn.id === ONES_ZONE);
   if (onesZone === undefined) return false;
   if (onesZone.occupants.length < 10) return false;
@@ -321,7 +335,7 @@ export function regroupOnesZone(s: Scene): boolean {
     // Same body as a tray ten (a tower when concrete, a stick when pictorial), so the
     // regrouped ten looks like every other ten at this tier.
     const trayTen = [...s.entities.values()].find((e) => e.kind === "rod" && e.id !== rodId);
-    rod.shape = trayTen !== undefined ? { ...trayTen.shape } : { type: "rect", w: ROD_W, h: ROD_H };
+    rod.shape = trayTen !== undefined ? { ...trayTen.shape } : tenShape(tier);
     rod.a11yLabel = "ten rod (ten ones joined)";
     moveEntityToSnap(s, rodId, TENS_ZONE); // relocate the rod into the tens zone
   }
@@ -336,13 +350,16 @@ export function regroupOnesZone(s: Scene): boolean {
  * with each ten drawn as a stick and each one as a small square. The answer rule is
  * identical at both tiers. `abstract` is answered on the AbstractPad ("30 + 4 = ?"),
  * so the renderer never builds a scene for it and {@link sceneTier} rejects it here.
+ *
+ * The tray is the item's own `supply` when it has one (Bamboo Bundler: loose ones
+ * only, so every ten is built by tying ten ones), else the standard tray.
  */
 export function buildBaseTenScene(activity: Activity, cpaLevel: CpaLevel): Scene {
-  asBaseTen(activity); // narrow + guard (throws on the wrong activity type)
+  const { supply } = asBaseTen(activity); // narrow + guard (throws on the wrong activity type)
   const tier = sceneTier(cpaLevel);
 
   const snaps = buildZones();
-  const tray = buildTray(tier);
+  const tray = buildTray(tier, supply);
 
   const entities = new Map<string, Entity>();
   for (const piece of tray) entities.set(piece.id, piece);
@@ -360,11 +377,20 @@ export function buildBaseTenScene(activity: Activity, cpaLevel: CpaLevel): Scene
 
 /**
  * Play the board to `value` the way a child would: ⌊value/10⌋ rods into the tens zone and
- * value mod 10 units into the ones zone. Used by the CPA round-trip test.
+ * value mod 10 units into the ones zone. With a tray of loose ones only (Bamboo Bundler), every
+ * one goes into the ones zone, and each tenth is tied into a ten as the renderer does. Used by
+ * the CPA round-trip test.
  */
-export function solveTo(scene: Scene, _activity: ActivityOf<"base_ten_compose">, value: number): void {
+export function solveTo(scene: Scene, activity: ActivityOf<"base_ten_compose">, value: number): void {
   const rods = [...scene.entities.values()].filter((e) => e.kind === "rod");
   const units = [...scene.entities.values()].filter((e) => e.kind === "unit");
+  if (asBaseTen(activity).supply.rods === 0) {
+    for (let i = 0; i < value; i++) {
+      moveEntityToSnap(scene, units[i].id, ONES_ZONE);
+      regroupOnesZone(scene);
+    }
+    return;
+  }
   for (let i = 0; i < Math.floor(value / 10); i++) moveEntityToSnap(scene, rods[i].id, TENS_ZONE);
   for (let i = 0; i < value % 10; i++) moveEntityToSnap(scene, units[i].id, ONES_ZONE);
 }

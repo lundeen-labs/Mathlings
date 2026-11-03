@@ -8,9 +8,12 @@ import {
   TENS_ZONE,
   ONES_ZONE,
   TENS_CAPACITY,
+  solveTo,
 } from "./baseTenScene";
 import { moveEntityToSnap, tapEntity, type Scene, type Entity } from "../interaction/scene";
-import type { Activity } from "../core/types";
+import type { Activity, ActivityOf } from "../core/types";
+import { gradeAnswer } from "../player/kernel";
+import { ROD_W } from "../manipulatives/baseTenLayout";
 
 function makeActivity(value: number): Activity {
   return {
@@ -191,5 +194,91 @@ describe("breaking a ten into ten ones (the break zone over the Ones zone)", () 
     settleBreakZone(s, "pictorial");
     const one = s.entities.get(zone(s, ONES_ZONE).occupants[0])!;
     expect(one.shape).toEqual(s.entities.get(unitSources(s)[0])!.shape);
+  });
+});
+
+describe("Bamboo Bundler's tray: loose ones only (supply)", () => {
+  const bundle = (value: number, units: number): ActivityOf<"base_ten_compose"> => ({
+    id: `base_ten_compose:bundle-${value}`,
+    type: "base_ten_compose",
+    variant: "bundle",
+    value,
+    supply: { rods: 0, units },
+    skills: ["place_value.two_digit"],
+    cpa: "concrete",
+    promptAudio: "a",
+  });
+
+  it("holds exactly the supplied ones and no ten, with ten spare homes after them", () => {
+    const s = buildBaseTenScene(bundle(23, 28), "concrete");
+    expect(rodSources(s)).toEqual([]);
+    expect(unitSources(s)).toHaveLength(28);
+    const homes = unitHomes({ rods: 0, units: 28 });
+    expect(homes).toHaveLength(38); // UNIT_HOMES = units + 10
+    // the supplied ones sit on the first homes, in tab order
+    const ones = unitSources(s).map((id) => s.entities.get(id)!);
+    expect(ones.map((e) => e.pos)).toEqual(homes.slice(0, 28));
+    expect(ones.map((e) => e.tabIndexOrder)).toEqual([...Array(28).keys()]);
+    // with no row of tens above them, the ones start at the top of the tray
+    expect(homes[0].y).toBeLessThan(unitHomes()[0].y);
+    // and the standard tray is unchanged: twenty homes, nine tens
+    expect(unitHomes()).toHaveLength(20);
+    expect(rodSources(buildBaseTenScene(makeActivity(23), "concrete"))).toHaveLength(9);
+  });
+
+  it("ties every tenth one into a bundle in the Tens zone, so 23 ones read as 2 tens and 3 ones", () => {
+    for (const tier of ["concrete", "pictorial"] as const) {
+      const s = buildBaseTenScene(bundle(23, 28), tier);
+      const ones = unitSources(s);
+      for (let i = 0; i < 23; i++) {
+        moveEntityToSnap(s, ones[i], ONES_ZONE);
+        regroupOnesZone(s, tier);
+      }
+      expect(zone(s, TENS_ZONE).occupants).toHaveLength(2);
+      expect(zone(s, ONES_ZONE).occupants).toHaveLength(3);
+      const answer = s.deriveAnswer(s);
+      expect(answer).toEqual({ kind: "compose", tens: 2, ones: 3 });
+      expect(gradeAnswer(bundle(23, 28), answer).correct).toBe(true);
+      // the tied bundle is the tier's ten: a tower when concrete, a thin stick when pictorial
+      const ten = s.entities.get(zone(s, TENS_ZONE).occupants[0])!;
+      const width = ten.shape.type === "rect" ? ten.shape.w : 0;
+      if (tier === "pictorial") expect(width).toBeLessThan(ROD_W);
+      else expect(width).toBe(ROD_W);
+      expect(ten.a11yLabel).toBe("ten rod (ten ones joined)");
+    }
+  });
+
+  it("unties a bundle dropped on the empty Ones zone into ten ones, each with a free home of its own", () => {
+    const s = buildBaseTenScene(bundle(12, 17), "concrete");
+    const ones = unitSources(s);
+    for (let i = 0; i < 10; i++) {
+      moveEntityToSnap(s, ones[i], ONES_ZONE);
+      regroupOnesZone(s);
+    }
+    const ten = zone(s, TENS_ZONE).occupants[0];
+    moveEntityToSnap(s, ten, BREAK_ZONE);
+    expect(settleBreakZone(s, "concrete", { rods: 0, units: 17 })).toBe("broken");
+    const loose = zone(s, ONES_ZONE).occupants.map((id) => s.entities.get(id)!);
+    expect(loose).toHaveLength(10);
+    // The ten tied ones left their homes empty; the untied ones take free homes, never one a tray one sits on.
+    const homes = unitHomes({ rods: 0, units: 17 }).map((h) => `${h.x},${h.y}`);
+    const inTray = unitSources(s)
+      .map((id) => s.entities.get(id)!)
+      .filter((e) => e.occupies === null)
+      .map((e) => `${e.pos.x},${e.pos.y}`);
+    const origins = loose.map((e) => `${e.data?._originX},${e.data?._originY}`);
+    expect(new Set(origins).size).toBe(10);
+    for (const o of origins) {
+      expect(homes).toContain(o);
+      expect(inTray).not.toContain(o);
+    }
+    expect(s.deriveAnswer(s)).toEqual({ kind: "compose", tens: 1, ones: 0 });
+  });
+
+  it("solveTo plays a bundle board the way a child does, one stick at a time", () => {
+    const a = bundle(31, 37);
+    const s = buildBaseTenScene(a, "pictorial");
+    solveTo(s, a, 31);
+    expect(s.deriveAnswer(s)).toEqual({ kind: "compose", tens: 3, ones: 1 });
   });
 });
