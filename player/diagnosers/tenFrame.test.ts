@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { diagnoseTenFrame } from "./tenFrame";
-import { diagnose, PRODUCIBLE_TAGS } from "../diagnose";
+import { diagnoseTenFrame, PRODUCIBLE_TEN_FRAME } from "./tenFrame";
+import { diagnose } from "../diagnose";
+import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
 import type { Answer } from "../kernel";
 
@@ -56,10 +57,9 @@ describe("diagnose", () => {
     });
   }
 
-  it("every expected ten_frame_build tag in the table is declared in PRODUCIBLE_TAGS", () => {
-    const declared = new Set(PRODUCIBLE_TAGS.ten_frame_build);
+  it("every expected tag in the table is declared for its row's kind in PRODUCIBLE_TEN_FRAME", () => {
     for (const row of rows) {
-      if (row.expected) expect(declared.has(row.expected), row.expected).toBe(true);
+      if (row.expected) expect(PRODUCIBLE_TEN_FRAME[kindKey(row.activity)], row.name).toContain(row.expected);
     }
   });
 });

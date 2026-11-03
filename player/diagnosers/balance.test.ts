@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { diagnoseBalance } from "./balance";
-import { diagnose, PRODUCIBLE_TAGS } from "../diagnose";
+import { diagnoseBalance, PRODUCIBLE_BALANCE } from "./balance";
+import { diagnose } from "../diagnose";
+import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
 import type { Answer } from "../kernel";
 
@@ -96,10 +97,9 @@ describe("diagnose", () => {
     });
   }
 
-  it("every expected balance_equation tag in the table is declared in PRODUCIBLE_TAGS", () => {
-    const declared = new Set(PRODUCIBLE_TAGS.balance_equation);
+  it("every expected tag in the table is declared for its row's kind in PRODUCIBLE_BALANCE", () => {
     for (const row of rows) {
-      if (row.expected) expect(declared.has(row.expected), row.expected).toBe(true);
+      if (row.expected) expect(PRODUCIBLE_BALANCE[kindKey(row.activity)], row.name).toContain(row.expected);
     }
   });
 });

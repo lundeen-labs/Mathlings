@@ -10,8 +10,16 @@ import {
   numberLineJumpItems,
   leapFrogItems,
   compareQuantityItems,
+  tenFrameVariants,
+  makeTenVariants,
+  numberLineVariants,
+  baseTenVariants,
+  balanceVariants,
+  compareVariants,
+  factVariants,
 } from "./generators";
-import { PRODUCIBLE_TAGS } from "../player/diagnose";
+import { kindKey } from "../core/kind";
+import { KIND_META, producibleTags } from "./kinds";
 import { CORRECTIONS } from "./misconceptions";
 import { hintsFor, type ResolvedHint } from "./hintLibrary";
 
@@ -77,6 +85,10 @@ export function validateContent(items: Activity[]): void {
   const ids = new Set<string>();
   for (const item of items) {
     activitySchema.parse(item);
+    const kind = kindKey(item);
+    if (KIND_META[kind].pending) {
+      throw new Error(`${item.id} is a ${kind} item, but that kind is still pending: clear its pending flag when it ships`);
+    }
     checkKind(item);
     if (ids.has(item.id)) throw new Error(`Duplicate activity id: ${item.id}`);
     ids.add(item.id);
@@ -102,9 +114,9 @@ export function validateContent(items: Activity[]): void {
         );
       }
     }
-    // (b) Every tag the diagnoser CAN emit for this type must be declared, so a
+    // (b) Every tag the diagnoser CAN emit for this kind must be declared, so a
     //     diagnoser can never surface a tag the item didn't carry.
-    for (const producible of PRODUCIBLE_TAGS[item.type]) {
+    for (const producible of producibleTags(item)) {
       if (!declared.includes(producible)) {
         throw new Error(
           `Item ${item.id} is missing producible misconception tag "${producible}"`,
@@ -117,17 +129,33 @@ export function validateContent(items: Activity[]): void {
   }
 }
 
+/**
+ * Every generator, in CONTENT order. The legacy families come first in their historical order (CONTENT
+ * order is each skill's range ladder, and the Godot story export follows it); each family's Wave 1a
+ * kinds come after all of them, through its own `<family>Variants()`, so a family adds a kind by
+ * editing only its own generator module.
+ */
+const GENERATORS: readonly (() => Activity[])[] = [
+  tenFrameBuildItems,
+  makeTenItems,
+  factRecallItems,
+  baseTenItems,
+  balanceEquationItems,
+  numberLineJumpItems,
+  leapFrogItems,
+  compareQuantityItems,
+  // Wave 1a
+  tenFrameVariants,
+  makeTenVariants,
+  numberLineVariants,
+  baseTenVariants,
+  balanceVariants,
+  compareVariants,
+  factVariants,
+];
+
 function assembleContent(): Activity[] {
-  const items: Activity[] = [
-    ...tenFrameBuildItems(),
-    ...makeTenItems(),
-    ...factRecallItems(),
-    ...baseTenItems(),
-    ...balanceEquationItems(),
-    ...numberLineJumpItems(),
-    ...leapFrogItems(),
-    ...compareQuantityItems(),
-  ];
+  const items = GENERATORS.flatMap((generate) => generate());
   validateContent(items); // fail the build/import on any invalid content row
   return items;
 }

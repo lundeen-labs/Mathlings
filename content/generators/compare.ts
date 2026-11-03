@@ -1,5 +1,13 @@
 import type { Activity } from "../../core/types";
-import { PRODUCIBLE_TAGS } from "../../player/diagnose";
+import type { KindKeyOf } from "../../core/kind";
+import type { KindMeta } from "../kinds";
+import { PRODUCIBLE_COMPARE } from "../../player/diagnosers/compare";
+
+/** The compare family's kinds (see `TEN_FRAME_KIND_META` for the rules). */
+export const COMPARE_KIND_META: Record<KindKeyOf<"compare_quantity">, KindMeta> = {
+  "compare_quantity:default": { name: "Bigger Bunch", row: 13 },
+  "compare_quantity:numerals": { name: "Number Showdown", row: 15, pending: true },
+};
 
 export function compareQuantityItems(): Activity[] {
   const items: Activity[] = [];
@@ -22,9 +30,17 @@ export function compareQuantityItems(): Activity[] {
         skills: ["number_sense.compare"],
         cpa: "concrete",
         promptAudio: `compare.${a}.${b}`,
-        misconceptionTags: PRODUCIBLE_TAGS.compare_quantity,
+        misconceptionTags: [...PRODUCIBLE_COMPARE["compare_quantity:default"]],
       });
     }
   }
   return items;
+}
+
+/**
+ * The items of the family's Wave 1a kinds, which CONTENT appends after every legacy family so the
+ * legacy order (each skill's range ladder) is unchanged. Empty until the first of them ships.
+ */
+export function compareVariants(): Activity[] {
+  return [];
 }

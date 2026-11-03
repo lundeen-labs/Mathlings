@@ -14,10 +14,11 @@ The activity-playing engine that sits between the app shell and the manipulative
   `unknown` field). The `partition` answer (two parts of a whole) exists in the union but no kind
   grades it yet: it is wrong for every item until the make-ten family adds its branch.
 - **`diagnose.ts`** — `diagnose(activity, answer)`, the wrong answer → misconception tag the kernel
-  attaches to a miss, and `PRODUCIBLE_TAGS` (every tag a type can emit). `diagnose` only dispatches
-  on type: each family's checks live in **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`,
-  `compare`, `numberLine`, `baseTen`, `fact`, `balance`), with that family's diagnosis table in
-  `diagnosers/<family>.test.ts`.
+  attaches to a miss. `diagnose` only dispatches on type: each family's checks live in
+  **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`, `compare`, `numberLine`, `baseTen`, `fact`,
+  `balance`), with that family's diagnosis table in `diagnosers/<family>.test.ts`. Each family module
+  also exports `PRODUCIBLE_<FAMILY>`, every tag it can emit per kind (`Record<KindKeyOf<T>, …>`; a
+  pending kind lists none); `content/kinds.ts` gathers them into `PRODUCIBLE_TAGS` and `producibleTags`.
 - **`registry.ts`** — `Activity["type"] → renderer component` map. Adding an activity kind =
   register one renderer; the engine never changes (spec §7). `getRenderer` returns `null` for an
   unregistered type so the caller can render a safe fallback (spec §17).

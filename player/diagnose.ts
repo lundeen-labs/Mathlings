@@ -19,7 +19,9 @@ import { diagnoseBalance } from "./diagnosers/balance";
  * answer the value coincides with the target and several branches would
  * spuriously fire, so the kernel gates this behind `!correct`.
  *
- * Each family's checks live in `diagnosers/<family>.ts`; this function only dispatches on type.
+ * Each family's checks live in `diagnosers/<family>.ts`; this function only dispatches on type. Each
+ * family module also lists the tags it can emit per kind (`PRODUCIBLE_<FAMILY>`); `content/kinds.ts`
+ * gathers those lists into `PRODUCIBLE_TAGS` and `producibleTags(item)`.
  */
 export function diagnose(activity: Activity, answer: Answer): string | undefined {
   switch (activity.type) {
@@ -43,39 +45,3 @@ export function diagnose(activity: Activity, answer: Answer): string | undefined
     }
   }
 }
-
-/**
- * Every tag `diagnose` can EVER emit for a given activity type. Drives content
- * invariants and the closure check that `CORRECTIONS` maps every producible tag.
- */
-export const PRODUCIBLE_TAGS: Record<Activity["type"], string[]> = {
-  ten_frame_build: ["tenframe.off-by-one", "tenframe.frame-confusion"],
-  make_ten: [
-    "maketen.filled-to-ten-total",
-    "maketen.repeated-addend",
-    "maketen.off-by-one",
-  ],
-  compare_quantity: [
-    "compare.chose-fewer",
-    "compare.false-equal",
-    "compare.missed-equal",
-  ],
-  number_line_jump: [
-    "numberline.didnt-move",
-    "numberline.off-by-one",
-    "numberline.added-not-subtracted",
-    "numberline.wrong-direction",
-  ],
-  base_ten_compose: [
-    "baseten.tens-ones-swapped",
-    "baseten.miscounted-ones",
-    "baseten.miscounted-tens",
-  ],
-  fact_recall: [
-    "fact.count-on-error",
-    "fact.returned-addend",
-    "fact.added-not-subtracted",
-    "fact.off-by-one",
-  ],
-  balance_equation: ["equality.operator-on-equals", "equality.off-by-one"],
-};

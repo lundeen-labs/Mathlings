@@ -1,5 +1,20 @@
 import type { Activity } from "../../core/types";
-import { PRODUCIBLE_TAGS } from "../../player/diagnose";
+import type { KindKeyOf } from "../../core/kind";
+import type { KindMeta } from "../kinds";
+import { PRODUCIBLE_TEN_FRAME } from "../../player/diagnosers/tenFrame";
+
+/**
+ * The ten-frame family's kinds, by their catalogue names (`docs/curriculum/architecture.md` §4). A
+ * pending kind is declared but not built: it has no items, and `validateContent` rejects an item of
+ * it. The family package clears `pending` when the kind ships its items, diagnosis, hints and copy.
+ */
+export const TEN_FRAME_KIND_META: Record<KindKeyOf<"ten_frame_build">, KindMeta> = {
+  "ten_frame_build:default": { name: "Fill the Basket", row: 1 },
+  "ten_frame_build:chain": { name: "Barrel of Monkeys", row: 2 },
+  "ten_frame_build:scatter": { name: "Firefly Count", row: 3, pending: true },
+  "ten_frame_build:fill_to": { name: "One More Banana", row: 4, pending: true },
+  "ten_frame_build:join": { name: "Hop On the Log", row: 30, pending: true },
+};
 
 export function tenFrameBuildItems(): Activity[] {
   const items: Activity[] = [];
@@ -15,7 +30,7 @@ export function tenFrameBuildItems(): Activity[] {
       skills: target <= 5 ? ["number_sense.count"] : target <= 10 ? ["number_sense.cardinality"] : ["place_value.teen"],
       cpa: "concrete",
       promptAudio: `build.${target}`,
-      misconceptionTags: PRODUCIBLE_TAGS.ten_frame_build,
+      misconceptionTags: [...PRODUCIBLE_TEN_FRAME["ten_frame_build:default"]],
     });
     // Barrel of Monkeys, beside the banana basket at the same size: the same count, built as two
     // chains of five monkeys hooked from a branch (Banana Grove's own game).
@@ -30,9 +45,17 @@ export function tenFrameBuildItems(): Activity[] {
         skills: target <= 5 ? ["number_sense.count"] : ["number_sense.cardinality"],
         cpa: "concrete",
         promptAudio: `chain.${target}`,
-        misconceptionTags: PRODUCIBLE_TAGS.ten_frame_build,
+        misconceptionTags: [...PRODUCIBLE_TEN_FRAME["ten_frame_build:chain"]],
       });
     }
   }
   return items;
+}
+
+/**
+ * The items of the family's Wave 1a kinds, which CONTENT appends after every legacy family so the
+ * legacy order (each skill's range ladder) is unchanged. Empty until the first of them ships.
+ */
+export function tenFrameVariants(): Activity[] {
+  return [];
 }

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { diagnoseNumberLine } from "./numberLine";
-import { diagnose, PRODUCIBLE_TAGS } from "../diagnose";
+import { diagnoseNumberLine, PRODUCIBLE_NUMBER_LINE } from "./numberLine";
+import { diagnose } from "../diagnose";
+import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
 import type { Answer } from "../kernel";
 
@@ -50,10 +51,9 @@ describe("diagnose", () => {
     });
   }
 
-  it("every expected number_line_jump tag in the table is declared in PRODUCIBLE_TAGS", () => {
-    const declared = new Set(PRODUCIBLE_TAGS.number_line_jump);
+  it("every expected tag in the table is declared for its row's kind in PRODUCIBLE_NUMBER_LINE", () => {
     for (const row of rows) {
-      if (row.expected) expect(declared.has(row.expected), row.expected).toBe(true);
+      if (row.expected) expect(PRODUCIBLE_NUMBER_LINE[kindKey(row.activity)], row.name).toContain(row.expected);
     }
   });
 });

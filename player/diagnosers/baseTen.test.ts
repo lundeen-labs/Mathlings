@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { diagnoseBaseTen } from "./baseTen";
-import { diagnose, PRODUCIBLE_TAGS } from "../diagnose";
+import { diagnoseBaseTen, PRODUCIBLE_BASE_TEN } from "./baseTen";
+import { diagnose } from "../diagnose";
+import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
 import type { Answer } from "../kernel";
 
@@ -44,10 +45,9 @@ describe("diagnose", () => {
     });
   }
 
-  it("every expected base_ten_compose tag in the table is declared in PRODUCIBLE_TAGS", () => {
-    const declared = new Set(PRODUCIBLE_TAGS.base_ten_compose);
+  it("every expected tag in the table is declared for its row's kind in PRODUCIBLE_BASE_TEN", () => {
     for (const row of rows) {
-      if (row.expected) expect(declared.has(row.expected), row.expected).toBe(true);
+      if (row.expected) expect(PRODUCIBLE_BASE_TEN[kindKey(row.activity)], row.name).toContain(row.expected);
     }
   });
 });

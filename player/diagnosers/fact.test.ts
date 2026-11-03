@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { diagnoseFact } from "./fact";
-import { diagnose, PRODUCIBLE_TAGS } from "../diagnose";
+import { diagnoseFact, PRODUCIBLE_FACT } from "./fact";
+import { diagnose } from "../diagnose";
+import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
 import type { Answer } from "../kernel";
 
@@ -56,10 +57,9 @@ describe("diagnose", () => {
     });
   }
 
-  it("every expected fact_recall tag in the table is declared in PRODUCIBLE_TAGS", () => {
-    const declared = new Set(PRODUCIBLE_TAGS.fact_recall);
+  it("every expected tag in the table is declared for its row's kind in PRODUCIBLE_FACT", () => {
     for (const row of rows) {
-      if (row.expected) expect(declared.has(row.expected), row.expected).toBe(true);
+      if (row.expected) expect(PRODUCIBLE_FACT[kindKey(row.activity)], row.name).toContain(row.expected);
     }
   });
 });

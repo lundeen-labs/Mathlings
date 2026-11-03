@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CORRECTIONS, correctionFor } from "./misconceptions";
-import { PRODUCIBLE_TAGS } from "../player/diagnose";
+import { PRODUCIBLE_TAGS } from "./kinds";
 
 const allTags = [...new Set(Object.values(PRODUCIBLE_TAGS).flat())];
 

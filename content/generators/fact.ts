@@ -1,5 +1,15 @@
 import type { Activity } from "../../core/types";
-import { PRODUCIBLE_TAGS } from "../../player/diagnose";
+import type { KindKeyOf } from "../../core/kind";
+import type { KindMeta } from "../kinds";
+import { PRODUCIBLE_FACT } from "../../player/diagnosers/fact";
+
+/** The fact-recall family's kinds (see `TEN_FRAME_KIND_META` for the rules). */
+export const FACT_KIND_META: Record<KindKeyOf<"fact_recall">, KindMeta> = {
+  "fact_recall:default": { name: "Quick Facts", row: 27 },
+  "fact_recall:within_5": { name: "Five-Finger Facts", row: 28, pending: true },
+};
+
+const FACT_TAGS = PRODUCIBLE_FACT["fact_recall:default"];
 
 export function factRecallItems(): Activity[] {
   const items: Activity[] = [];
@@ -18,7 +28,7 @@ export function factRecallItems(): Activity[] {
       skills: ["fluency.add_within_20"],
       cpa: a + b <= 10 && a > 0 && b > 0 ? "pictorial" : "abstract",
       promptAudio: `fact.${a}.add.${b}`,
-      misconceptionTags: PRODUCIBLE_TAGS.fact_recall,
+      misconceptionTags: [...FACT_TAGS],
     });
   }
   // 2. Subtraction facts within 20
@@ -32,9 +42,17 @@ export function factRecallItems(): Activity[] {
         skills: ["fluency.add_within_20"],
         cpa: "abstract",
         promptAudio: `fact.${a}.sub.${b}`,
-        misconceptionTags: PRODUCIBLE_TAGS.fact_recall,
+        misconceptionTags: [...FACT_TAGS],
       });
     }
   }
   return items;
+}
+
+/**
+ * The items of the family's Wave 1a kinds, which CONTENT appends after every legacy family so the
+ * legacy order (each skill's range ladder) is unchanged. Empty until the first of them ships.
+ */
+export function factVariants(): Activity[] {
+  return [];
 }

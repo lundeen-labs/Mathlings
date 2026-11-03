@@ -1,5 +1,16 @@
 import type { ActivityOf } from "../../core/types";
+import type { KindKeyOf } from "../../core/kind";
 import { answerKey, type Answer } from "../kernel";
+
+/**
+ * Every tag `diagnoseMakeTen` can emit, per kind (see `PRODUCIBLE_TEN_FRAME` for the rules). The
+ * pending kinds list none until their diagnosis ships.
+ */
+export const PRODUCIBLE_MAKE_TEN: Record<KindKeyOf<"make_ten">, readonly string[]> = {
+  "make_ten:default": ["maketen.filled-to-ten-total", "maketen.repeated-addend", "maketen.off-by-one"],
+  "make_ten:spill": [],
+  "make_ten:hidden": [],
+};
 
 /** Make-ten family: a wrong count of the counters added. */
 export function diagnoseMakeTen(activity: ActivityOf<"make_ten">, answer: Answer): string | undefined {

@@ -1,5 +1,16 @@
 import type { ActivityOf } from "../../core/types";
+import type { KindKeyOf } from "../../core/kind";
 import { answerKey, slotValue, type Answer } from "../kernel";
+
+/**
+ * Every tag `diagnoseBalance` can emit, per kind (see `PRODUCIBLE_TEN_FRAME` for the rules). The
+ * pending kinds list none until their diagnosis ships.
+ */
+export const PRODUCIBLE_BALANCE: Record<KindKeyOf<"balance_equation">, readonly string[]> = {
+  "balance_equation:default": ["equality.operator-on-equals", "equality.off-by-one"],
+  "balance_equation:turnaround": [],
+  "balance_equation:any_slot": [],
+};
 
 /** Balance family: a wrong count for the missing side. */
 export function diagnoseBalance(activity: ActivityOf<"balance_equation">, answer: Answer): string | undefined {
