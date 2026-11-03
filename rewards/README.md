@@ -20,6 +20,14 @@ in children).
   background yet. `SKILL_STICKER_ORDER` lists each place's skills in the order they joined it; a skill
   sticker's picture and its page in the sticker book follow that order, so a skill inserted into a place
   (count_sequence at Banana Grove in Wave 1a) goes last and never repaints a sticker a child owns.
+  Mathlings have no art of their own yet: the first eight (`GUIDE_PICTURED_MATHLINGS`) keep borrowing
+  their place's guide's idle frame, as before, so a chosen buddy keeps its look; every later Mathling
+  (the nine of Wave 1a, and any to come) is a **name card** (`NAME_CARD`, `{ source: "name-card", file: "" }`):
+  its name only, never invented art or another animal (`docs/curriculum/architecture.md` §2.3 step 5).
+- **`rewardArt.tsx`** — `rewardArtUrl(item)` (an empty string for a name card, which has no file),
+  `hasPicture(item)`, `NameCard` (the name set large on a plain card, drawn where the picture would be:
+  the chooser's Buddy tab, faded like a picture when not earned yet), `countWords` and the state icons.
+  The map's title shows a buddy with an empty picture URL by its name (`worldmap/WorldMapView.tsx`).
 - **`earn.ts`** — the earning engine: `earnedItems(mastery, owned)` returns the catalogue items newly
   earned, only ever adding. A place or land rule asks only for the skills that have at least one item
   to play (`placeSkills`, `landSkills`, the story's `placeGoal`), so a skill with nothing to play yet
