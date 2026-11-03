@@ -228,6 +228,70 @@ Zero new activity items. Everything after F0 only adds content inside files it o
 - `e2e/fit-probe.mjs:20` and `e2e/features.spec.ts:57` read regions from `godot/data/skills.json`. Note: that file is now **projected** and will not list jaguar_rocks or hammock_hollow, so **export `scripts/regions.json` from REGIONS instead** (new, written by `godot:data`).
 - `npm run narration:lines`. Record the pending count by speaker in the commit message.
 
+*F0.5 and F0.6 as built (2026-11-03). Where the build differs from the text above, later steps follow this note:*
+- **Skill metadata.** All 17 `SkillNode`s carry `domain`, `grade`, `standards` and `topic`. `Grade` (with `PK`) lives in
+  `story/types.ts`; `mastery/dag.ts` imports it type-only. Each Mathling's `concept` is its skill's `topic` (a catalog
+  test holds them equal). New topics: count_sequence "Counting from any number", one_more_less "One more, one less",
+  compare_numerals "Comparing numbers", subitize "Quick looks", join_separate_10 "Adding & taking away",
+  story_problems_10 "Story problems", number_bonds_10 "Two parts, one whole", within_5 "Facts to 5",
+  unknown_position "Missing numbers". `mastery/dag.test.ts` pins the full edge list.
+- **Places.** Jaguar Rocks keeps its designed `need`, `props` and `thanks` (about quick looks): `thanks` is said only
+  once all three skills, subitize included, are mastered, and `need` is shown nowhere today. Only its topic is
+  interim ("More & Less"). Lily Pond's `warmUp` lists `count_sequence`, which is not in Lily Pond's prerequisite
+  closure until `count_on` lands in 1b, so the story test checks that a warm-up skill is an engine skill homed in a
+  live place, is not one of the place's own, and never needs one of them (not "is in the closure").
+- **Journey.** Interim stages inside the box the four painted stages span, so `mapPlacement` is unchanged (tested):
+  landscape Jaguar Rocks (1460, 348) at stop 6, Hammock Hollow (1200, 608) at stop 4; portrait (710, 938) at stop 7
+  and (730, 1278) at stop 3. Found by a search over the painting, measured against the real card sizes in the
+  browser: on tablets and laptops no guide or card touches another station, card or Newton at any stop
+  (`journey.test.ts` holds it with a conservative card width); on all eleven fit and live viewports no station's or
+  signpost's tap centre is covered. On phones some cards still sit over a neighbour's guide or card (the cards are
+  a third of a phone map's width): **P2's label chip** (at most 1.6 times the guide's width, two lines, collision
+  nudge) is what clears them. The first spots tried hid Seesaw River's card on 1024x768 and on every sideways phone.
+- **No items yet.** Jaguar Rocks and Hammock Hollow have no items until P3/P4/P5 land, so their sessions serve
+  nothing and the shell shows the existing empty-state screen ("Nothing to practise here right now..."): no crash, no
+  fallback to the whole CONTENT. `shell/session.test.ts`'s region tests iterate the regions that have items and check
+  the others serve null, so they flip by themselves as items land. That screen was unreachable before; its long line
+  makes Newton's bubble as wide as the row, and the bubble's pop (`jg-pop`, from its bottom-left corner to about
+  108% of its width) passed the frame's right edge. On a busy machine Chromium can keep that widest moment in the
+  screen's `scrollWidth` after the pop ends, which `check:fit` read as 6-47 px of clipping on some phones (a forced
+  relayout reads 0; nothing is cut at rest). The row now keeps 8% of room on its right, so the pop stays inside the
+  frame on every phone. `e2e/fit-probe.mjs` accepts the empty-state screen, and measures the map 1.2 s after it
+  appears, once the stations' entrance (`jg-card-in`, 620 ms plus 80 ms a station) has settled.
+- **Rewards.** Stickers 28, characters 17, backgrounds 6 (`REGION_VARIANT` keeps its four painted places; a place
+  without a painting gets no background yet), catalogue 58. `STICKER_MILESTONES` [1, 3, 5, 7] and `THEME_MILESTONES`
+  [2, 4, 6, 8] are kept (their ids are saved). FRIENDS: Sage [peeka, oneup, biggie], Zen [hopsy, bondi, fable, fivey],
+  Beaker gains nexty, Pixel riddle, Palette (first skill of each place) peeka and hopsy. On existing saves Sage's and
+  Zen's hearts now count their places' skills instead of the old cross-station lists: an owner-visible change.
+- **Shell and world.** `game/environment/JungleBackdrop.tsx` `regionVariant(id)` is the one fallback (the jungle path
+  for an unpainted place); `shell/App.tsx` uses it at both call sites. `STATION_LOOK` keeps only `colour` and the
+  spoken `practise`; `stationLabel(id)` reads subject and topic from the Place, and `world/LandView.tsx` reads them
+  from the Place too. `FIRST_TRY_CHEER`: Jaguar Rocks "You looked closely!", Hammock Hollow "You took your time!".
+  `placement/placement.ts` `PLACEMENT_GATES` replaces `gatewayOrder` (deleted); passing adding within 20 now also
+  seeds join_separate_10 and number_bonds_10.
+- **Invariants.** `VARIETY_PENDING`, `ITEM_FLOOR`, `MIN_KINDS_PER_SKILL` and `MIN_KINDS_PER_PLACE` live in
+  `content/kinds.ts` (F0-only); `KindMeta` gains `concreteOnly` and `minItems`. Invariant 2 computes the tiers a child
+  can reach through `effectiveLevel` and `clampTier`, not the authored tiers. The item-floor overrides are pinned to
+  the three legacy kinds: a package that needs one asks the owner, and INT edits the pin.
+- **Closure from below found two dead tags.** Leap Frog declared `numberline.added-not-subtracted` but only leaps
+  forward: dropped from its list. `equality.operator-on-equals` is dead on every whole-side balance item (the
+  expression's sum is the key); it stays declared, in the exact `UNPRODUCED` ratchet in
+  `player/kernel.equivalence.test.ts`. **P4:** once Mystery Stone's operand boxes produce it, drop it from
+  `PRODUCIBLE_BALANCE["balance_equation:default"]` and delete the ratchet entry (its correction stays, produced by
+  any_slot).
+- **Rules every package's items must pass** (`validateContent`): a kind's own field only on that kind (`prefill` on
+  fill_to and join, `scatterSeed` on scatter, `whole` on spill and hidden, `supply` on bundle, `unknown` on turnaround
+  and any_slot, an interval other than 1 on decades); fill_to one more or one less than its prefill; join
+  1 ≤ prefill < target ≤ 10; scatter 1 to 10 in one frame; the frames hold the biggest count; decades on its
+  interval's ticks; count_on_from and decades forward, count_back backward; bundle `supply` of `rods: 0` and at least
+  `value` units; within_5 numbers 0 to 5; turnaround `a + b = b + a` with a ≠ b and an `unknown`; ids
+  `${type}:${variant}-…`; no timer keys.
+- **Godot.** The projection holds only default-kind items, so `skills.json` is byte-identical to its pre-F0.5 state
+  and `story.json` loses exactly the 32 chain/leap records. `scripts/regions.json` holds all six live regions with
+  their guides.
+- **Bundle.** The entry chunk is 185,678 B gzip after F0.6 and the map and shell fixes (97% of 191,350 B: 5,672 B of
+  headroom), less than the 5-11 KB the scouts estimated for the 13 kinds: expect D5's lazy split before INT.
+
 ### Parallel packages (after F0; disjoint file ownership)
 
 | Pkg | Scope | Owns (create or edit; no other package touches these) | Size |
