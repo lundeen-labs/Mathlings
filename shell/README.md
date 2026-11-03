@@ -16,6 +16,8 @@ between the DOM app and the engine.
   `Session` exposes `current` / `submit` / `mastery` / `owned` / `close`. **Note:** when given a shared
   `db`, the session reuses that connection, so the shell does **not** call `close()` on it (that would
   close the shared db) — the shell closes the db once on unmount.
+- **`sessionLines.ts`** — `sessionLines()`, every line the session speaks of its own (the easier-way
+  offer and the like), which `audio/lines.ts` lists for narration. Empty until those lines ship.
 - **`App.tsx`** — a dep-free **view-state machine** over one shared IndexedDB connection. Views:
   `home` (world map), `activity` (region session through `<ActivityPlayer>`), `collection`
   (kid-facing, ungated), and a grown-up area (`parent` hub → `settings` / export-restore) **guarded by

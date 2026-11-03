@@ -24,7 +24,10 @@ The activity-playing engine that sits between the app shell and the manipulative
   unregistered type so the caller can render a safe fallback (spec §17).
 - **`ActivityPlayer.tsx`** — mounts the registered renderer for the current activity, grades the
   committed answer via the kernel, shows encouraging color+icon feedback ("not yet" / "yes!"),
-  and reports the `Grade` to the session loop via `onComplete`.
+  and reports the `Grade` to the session loop via `onComplete`. The tier it shows is `effectiveLevel`
+  kept to the item's own tiers (`core/kind.ts` `clampTier`: a compare item stays on its bananas, a
+  scatter count never reaches the pad, an unknown minuend is always the sentence), and "Show me with
+  ..." appears only when the item has a concrete tier to switch to (`tiersFor`).
 
 ## Public interface
 

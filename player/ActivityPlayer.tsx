@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
+import { clampTier, tiersFor } from "../core/kind";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
 import { useActivityMachine } from "./useActivityMachine";
@@ -322,8 +323,9 @@ export function ActivityPlayer({
   const bigCelebration = celebrating && won === "celebrate3";
 
   // Effective presentation level: authored start, nudged by mastery, dropped toward
-  // concrete on repeated misses or on demand. Renderers branch their visual layer on it.
-  const cpaLevel = effectiveLevel({ authored: activity.cpa, skillMastery, missCount, forcedConcrete });
+  // concrete on repeated misses or on demand, then kept to the tiers this item's kind
+  // can be drawn at (`clampTier`). Renderers branch their visual layer on it.
+  const cpaLevel = clampTier(activity, effectiveLevel({ authored: activity.cpa, skillMastery, missCount, forcedConcrete }));
   levelRef.current = cpaLevel;
   // The ask follows what is on screen: story pieces, plain marks, or the sentence.
   const story = storyFor(activity, cpaLevel);
@@ -362,7 +364,7 @@ export function ActivityPlayer({
         {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} />}
         {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} />}
         {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />}
-        {cpaLevel !== "concrete" && (isSpatialActivity(activity) || activity.type === "fact_recall") && (
+        {cpaLevel !== "concrete" && tiersFor(activity).includes("concrete") && (
           <button
             type="button"
             data-testid="drop-to-concrete"

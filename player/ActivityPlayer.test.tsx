@@ -536,6 +536,56 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
     expect(screen.queryByText(/So close/)).not.toBeInTheDocument();
   });
+
+  it("never puts a kind that stops at pictorial on the pad: mastery keeps a scatter count on the board", () => {
+    const scatter: Activity = { ...item, id: "sc", variant: "scatter", scatterSeed: 1, cpa: "pictorial" };
+    play(scatter, 0.9); // the policy asks for abstract; a scatter count has no sentence
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "pictorial");
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "pictorial");
+    expect(screen.queryByTestId("abstract-pad")).not.toBeInTheDocument();
+  });
+});
+
+describe("ActivityPlayer — the tier stays within what the item's kind can draw", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("compare_quantity", StubRenderer);
+    registerRenderer("balance_equation", StubRenderer);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  function play(activity: Activity, skillMastery?: number) {
+    render(
+      <ActivityPlayer activity={activity} reducedMotion audioEnabled={false} calmMode={false} skillMastery={skillMastery} onComplete={vi.fn()} />,
+    );
+  }
+
+  it("keeps a compare item on its bunches of bananas whatever the mastery, and offers no switch back", () => {
+    const compare: Activity = { id: "cq", type: "compare_quantity", a: 3, b: 7, skills: ["number_sense.compare"], cpa: "concrete", promptAudio: "a" };
+    play(compare, 0.95);
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "concrete");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
+    expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
+  });
+
+  it("plays an unknown minuend only as the sentence, so a miss offers no stones to switch to", () => {
+    const minuend: Activity = {
+      id: "bm", type: "balance_equation", variant: "any_slot", left: { left: 8, op: "-", right: 3 }, right: 5, missing: "left", unknown: "left",
+      skills: ["equality.relation"], cpa: "concrete", promptAudio: "a",
+    };
+    play(minuend);
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "abstract");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
+    expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "abstract");
+  });
 });
 
 describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {

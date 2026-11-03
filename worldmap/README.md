@@ -19,6 +19,8 @@ Journey Maps"), mapped onto Mathlings in `docs/plans/2026-10-16-jungle-revamp.md
   height, landing squash, facing).
 - `JourneyScene.tsx`: the drawn trail and the spec's props: Newton's carved bark numbers, Beaker's
   vine lab, the lily pond, the bamboo towers, the river.
+- `mapLines.ts`: `mapLines()`, every line the map speaks of its own (Newton's pick, the spoken station
+  labels), which `audio/lines.ts` lists for narration. Empty until those lines ship.
 
 The jungle behind it is `game/environment`'s `JungleBackdrop`, its parallax camera looking toward
 the focused station.
