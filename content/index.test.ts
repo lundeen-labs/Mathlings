@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { CONTENT, validateContent, assertHintCoverage } from "./index";
+import { CONTENT, validateContent, assertHintCoverage, checkKind } from "./index";
+import type { Activity } from "../core/types";
 import { hintsFor } from "./hintLibrary";
 
 describe("content registry", () => {
@@ -119,5 +120,38 @@ describe("content registry", () => {
     const hints = hintsFor(CONTENT[0]);
     const broken = { ...hints, worked: { ...hints.worked, caption: "   " } };
     expect(() => assertHintCoverage(broken, "broken")).toThrow(/hint coverage/i);
+  });
+});
+
+describe("checkKind (the rules that relate two fields)", () => {
+  const b = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
+
+  it("passes every real CONTENT item", () => {
+    for (const item of CONTENT) expect(() => checkKind(item), item.id).not.toThrow();
+  });
+
+  it("requires the chain layout and the chain kind together", () => {
+    const chain: Activity = { ...b, id: "c", type: "ten_frame_build", variant: "chain", layout: "chain", target: 4, frames: 1 };
+    expect(() => checkKind(chain)).not.toThrow();
+    expect(() => checkKind({ ...chain, variant: undefined })).toThrow(/chain/);
+    expect(() => checkKind({ ...chain, layout: undefined })).toThrow(/chain/);
+  });
+
+  it("keeps an addend below its whole, ten when no whole is given", () => {
+    const part: Activity = { ...b, id: "h", type: "make_ten", variant: "hidden", whole: 5, addend: 4 };
+    expect(() => checkKind(part)).not.toThrow();
+    expect(() => checkKind({ ...part, addend: 5 })).toThrow(/below the whole 5/);
+    expect(() => checkKind({ ...part, whole: undefined, addend: 9 })).not.toThrow();
+  });
+
+  it("puts an unknown operand only on a missing side that is an expression", () => {
+    const turn: Activity = { ...b, id: "t", type: "balance_equation", left: { left: 3, op: "+", right: 5 }, right: { left: 5, op: "+", right: 3 }, missing: "right", unknown: "right" };
+    expect(() => checkKind(turn)).not.toThrow();
+    expect(() => checkKind({ ...turn, right: 8 })).toThrow(/needs an expression/);
+  });
+
+  it("is enforced by validateContent, so a bad pairing stops the content from loading", () => {
+    const bad = [{ ...b, id: "c", type: "ten_frame_build", layout: "chain", target: 4, frames: 1 }] as never;
+    expect(() => validateContent(bad)).toThrow(/chain/);
   });
 });

@@ -67,6 +67,7 @@ export function leapFrogItems(): Activity[] {
       items.push({
         id: `number_line_jump:leap-${start}-${target}`,
         type: "number_line_jump",
+        variant: "leap",
         start,
         target,
         step,

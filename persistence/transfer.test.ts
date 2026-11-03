@@ -43,6 +43,38 @@ describe("persistence/transfer", () => {
     db2.close();
   });
 
+  it("keeps the guided mark on a demonstrated attempt through a backup, and adds it to no other row", async () => {
+    const db1 = await openMathlingsDB();
+    await putAttempt(db1, { activityId: "make_ten:3", skills: ["fluency.make_ten"], correct: true, predicted: 0.5, ts: 111, guided: true });
+    await putAttempt(db1, { activityId: "make_ten:4", skills: ["fluency.make_ten"], correct: true, predicted: 0.6, ts: 222 });
+    const snap = await exportSnapshot(db1);
+    db1.close();
+
+    await deleteDB("mathlings");
+    const db2 = await openMathlingsDB();
+    await importSnapshot(db2, snap);
+    const restored = await getAllAttempts(db2);
+    const byId = new Map(restored.map((a) => [a.activityId, a]));
+    expect(byId.get("make_ten:3")?.guided).toBe(true);
+    expect(byId.get("make_ten:4")).not.toHaveProperty("guided");
+    db2.close();
+  });
+
+  it("rejects a backup whose attempt carries a guided mark other than true, before writing anything", async () => {
+    const db = await openMathlingsDB();
+    await putMastery(db, "fluency.make_ten", { pKnown: 0.6 }, 5000);
+    const bad = {
+      version: 2,
+      mastery: [],
+      facts: [],
+      collection: [],
+      attempts: [{ activityId: "make_ten:3", skills: ["fluency.make_ten"], correct: true, predicted: 0.5, ts: 1, guided: false }],
+    };
+    await expect(importSnapshot(db, bad)).rejects.toThrow();
+    expect(await getMastery(db, "fluency.make_ten")).toMatchObject({ pKnown: 0.6 }); // nothing was replaced
+    db.close();
+  });
+
   it("migrates a v1 (SM-2) snapshot into the DSR fact model", async () => {
     const db = await openMathlingsDB();
     const v1 = {

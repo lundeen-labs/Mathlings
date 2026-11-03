@@ -67,6 +67,7 @@ const attemptSchema = z.object({
   correct: z.boolean(), // first-try correct
   predicted: z.number(), // predicted success before answering
   ts: z.number(), // epoch ms answered
+  guided: z.literal(true).optional(), // the guide showed this item first: evidence skips the row
 });
 
 const collectionRowSchema = z.object({

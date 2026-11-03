@@ -23,6 +23,7 @@ export function tenFrameBuildItems(): Activity[] {
       items.push({
         id: `ten_frame_build:chain-${target}`,
         type: "ten_frame_build",
+        variant: "chain",
         target,
         frames: 1,
         layout: "chain",

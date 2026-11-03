@@ -45,10 +45,46 @@ function evalExpr(e: Expr): number {
   return e.op === "+" ? e.left + e.right : e.left - e.right;
 }
 
+/**
+ * The payload rules that relate two fields of one item, which a zod discriminated-union member cannot
+ * express (a `.refine` makes it a ZodEffects, which zod v3 rejects there). Throws on the first broken rule.
+ */
+export function checkKind(item: Activity): void {
+  switch (item.type) {
+    case "ten_frame_build":
+      // Barrel of Monkeys: the chain layout and the chain kind always go together.
+      if ((item.variant === "chain") !== (item.layout === "chain")) {
+        throw new Error(`${item.id}: layout "chain" and variant "chain" must be set together`);
+      }
+      return;
+    case "make_ten": {
+      const whole = item.whole ?? 10;
+      if (item.addend >= whole) throw new Error(`${item.id}: addend ${item.addend} must be below the whole ${whole}`);
+      return;
+    }
+    case "balance_equation":
+      // An unknown operand needs an expression on the missing side to be an operand of.
+      if (item.unknown !== undefined && typeof item[item.missing] === "number") {
+        throw new Error(`${item.id}: unknown "${item.unknown}" needs an expression on the missing side "${item.missing}"`);
+      }
+      return;
+    case "number_line_jump":
+    case "base_ten_compose":
+    case "compare_quantity":
+    case "fact_recall":
+      return;
+    default: {
+      const _exhaustive: never = item;
+      return _exhaustive;
+    }
+  }
+}
+
 export function validateContent(items: Activity[]): void {
   const ids = new Set<string>();
   for (const item of items) {
     activitySchema.parse(item);
+    checkKind(item);
     if (ids.has(item.id)) throw new Error(`Duplicate activity id: ${item.id}`);
     ids.add(item.id);
     if (item.type === "balance_equation") {

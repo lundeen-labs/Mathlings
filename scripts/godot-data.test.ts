@@ -64,9 +64,17 @@ describe("godot data export", () => {
     const balance = activities.find((a) => a.activity_id === "balance:2+3:r");
     expect(balance?.parameters).toEqual({ left: { left: 2, op: "+", right: 3 }, right: 5, missing: "right" });
     for (const record of activities) {
-      for (const shared of ["id", "type", "skills", "cpa", "promptAudio", "misconceptionTags"]) {
+      for (const shared of ["id", "type", "variant", "skills", "cpa", "promptAudio", "misconceptionTags"]) {
         expect(record.parameters).not.toHaveProperty(shared);
       }
     }
+  });
+
+  it("leaves the kind word out of the parameters (Barrel of Monkeys keeps its chain layout)", () => {
+    const { activities } = buildStoryExport();
+    const chain = activities.find((a) => a.activity_id === "ten_frame_build:chain-4");
+    expect(chain?.parameters).toEqual({ target: 4, frames: 1, layout: "chain" });
+    const leap = activities.find((a) => a.activity_id === "number_line_jump:leap-5-11");
+    expect(leap?.parameters).toEqual({ start: 5, target: 11, step: 6 });
   });
 });

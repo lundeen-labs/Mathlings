@@ -51,8 +51,12 @@ interface GodotData {
   "story.json": StoryExport;
 }
 
-/** Fields every Activity shares; everything else is a type-specific parameter. */
-const SHARED_FIELDS = new Set(["id", "type", "skills", "cpa", "promptAudio", "misconceptionTags"]);
+/**
+ * Fields every Activity shares; everything else is a type-specific parameter. `variant` names the
+ * item's kind (core/kind.ts), not a parameter Godot plays: Godot plays the kinds it implements from
+ * their own parameters (Barrel of Monkeys keeps `layout: "chain"`), so the export stays byte-identical.
+ */
+const SHARED_FIELDS = new Set(["id", "type", "variant", "skills", "cpa", "promptAudio", "misconceptionTags"]);
 
 export function buildSkillsExport(): SkillsExport {
   const regionOf = new Map<string, string>();
