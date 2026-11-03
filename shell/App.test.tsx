@@ -10,6 +10,20 @@ import { loadSettings } from "../settings/settings";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
 import { CONTENT } from "../content/index";
 import { REGIONS } from "../rewards/catalog";
+import type { Presentation, Session } from "./session";
+
+// The session App opens, passed through untouched unless a test wraps it (to give an item Newton's offer).
+const sessionHook = vi.hoisted(() => ({ wrap: null as null | ((s: Session, regionId?: string) => Session) }));
+vi.mock("./session", async () => {
+  const actual = await vi.importActual<typeof import("./session")>("./session");
+  return {
+    ...actual,
+    createSession: async (...args: Parameters<typeof actual.createSession>) => {
+      const s = await actual.createSession(...args);
+      return sessionHook.wrap ? sessionHook.wrap(s, args[1]) : s;
+    },
+  };
+});
 
 beforeEach(async () => {
   await deleteDB("mathlings");
@@ -17,6 +31,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  sessionHook.wrap = null;
 });
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -284,6 +299,72 @@ describe("App shell", () => {
     }
     await user.click(screen.getByTestId("region-number_meadow")); // a place with items still plays
     expect(await screen.findByTestId("board")).toBeInTheDocument();
+  });
+
+  it("plays an unready area's on-ramp as the session presents it: a demonstrated warm-up, concrete, hints from the strategy, on Atlas's crates", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("region-place_valley")); // Tower Cliffs on a fresh profile: its skills are not ready
+    await screen.findByTestId("board");
+    const section = screen.getByRole("region", { name: "activity" });
+    expect(section).toHaveAttribute("data-host", "place_valley"); // a warm-up from Banana Grove, drawn here
+    expect(section).toHaveAttribute("data-guide", "beaker"); // asked by its own guide, in its own voice
+    expect(section).toHaveAttribute("data-demonstrate", "true"); // a kind this child has never played
+    expect(section).toHaveAttribute("data-hint-start", "strategy");
+    expect(section).toHaveAttribute("data-cpa-level", "concrete");
+    expect(section.querySelector("[data-theme]")).toHaveAttribute("data-theme", "crate");
+    expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument(); // no offer before any miss
+  });
+
+  it("Banana Grove plays as before: no on-ramp, no host, hints from the nudge", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("region-number_meadow"));
+    await screen.findByTestId("board");
+    const section = screen.getByRole("region", { name: "activity" });
+    expect(section).not.toHaveAttribute("data-host");
+    expect(section).toHaveAttribute("data-hint-start", "nudge");
+    expect(section.querySelector("[data-theme]")).toHaveAttribute("data-theme", "basket");
+  });
+
+  it("shows Newton's offer over the board; Keep playing closes it, Let's go starts the offered place", async () => {
+    // Give Tower Cliffs' first item the offer the session makes after three first-try misses in a row.
+    sessionHook.wrap = (s, regionId) => {
+      if (regionId !== "place_valley") return s;
+      const withOffer = new Map<string, Presentation>();
+      return {
+        ...s,
+        presentation: () => {
+          const p = s.presentation();
+          const item = s.current();
+          if (!p || !item) return p;
+          const memo = withOffer.get(item.id) ?? { ...p, offer: { placeId: "number_meadow", placeName: "Banana Grove", line: "Want to try Banana Grove for a bit?", speaker: "newton" } };
+          withOffer.set(item.id, memo);
+          return memo;
+        },
+      };
+    };
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("region-place_valley"));
+    const offer = await screen.findByTestId("session-offer");
+    expect(offer).toHaveTextContent("Want to try Banana Grove for a bit?");
+    expect(offer).toHaveAttribute("data-place", "number_meadow");
+    expect(screen.getByTestId("board")).toBeInTheDocument(); // never blocking: the board is still there to play
+    await user.click(screen.getByTestId("offer-stay"));
+    expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-host", "place_valley"); // still at Tower Cliffs
+
+    await user.click(screen.getByTestId("activity-back")); // back to the map, and in again: a new session, a new offer
+    await user.click(await screen.findByTestId("region-place_valley"));
+    await user.click(await screen.findByTestId("offer-go"));
+    await waitFor(() => expect(screen.getByRole("region", { name: "activity" })).not.toHaveAttribute("data-host")); // Banana Grove's own item
+    expect(screen.getAllByRole("region", { name: "activity", hidden: true })).toHaveLength(1); // the Tower Cliffs player is gone
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-region", "number_meadow");
+    expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
   });
 
   it("travels the World: Jungle -> globe -> World map -> Coral Reef -> east arrow -> Jungle map", async () => {
