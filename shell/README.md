@@ -56,8 +56,8 @@ between the DOM app and the engine.
   place later asks for more (a skill that had nothing to play gained items). The owned rewards are read
   at boot, after a restore and when My Jungle opens; during play the stamps follow mastery.
   With each item App reads `session.presentation()` and passes `demonstrate`, `hintStart`, `cpa` and
-  `host` to the player. When it carries an offer, `OfferBubble` floats Newton's offer over the top of the
-  board (which stays playable): "Keep playing" closes it, the next item clears it, "Let's go!" carries the
+  `host` to the player. When it carries an offer, `OfferBubble` floats Newton's offer in the bottom-right
+  corner, clear of the board's slots and of the guide's corner: "Keep playing" closes it, the next item clears it, "Let's go!" carries the
   session's mastery over and starts the offered place. Newton says the line once the guide has asked for
   the item. `src/App.tsx` re-exports this as the app entry.
 

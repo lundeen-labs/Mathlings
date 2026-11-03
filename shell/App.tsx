@@ -18,6 +18,7 @@ import { bubbleHoldMs } from "../player/guideTalk"; // how long the guide's ask 
 import { guideFor } from "../game/guides"; // the item's guide, whose ask the offer waits for
 import { storyFor } from "../game/story"; // the item's ask
 import { clampTier } from "../core/kind"; // the tier the item opens at
+import { useShortScreen } from "../game/viewport"; // a sideways phone, where the offer is a narrow card
 import {
   openMathlingsDB,
   getCollection,
@@ -106,8 +107,8 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
 
 /**
  * Newton's offer on the play screen after three first-try misses in a row in an area whose skills are
- * not ready yet: a place for the warm-up skills, never forced. It floats over the top of the board and
- * the board stays playable underneath; "Keep playing" closes it, and the next item clears it anyway.
+ * not ready yet: a place for the warm-up skills, never forced. It floats in the bottom-right corner and
+ * the board stays playable beside it; "Keep playing" closes it, and the next item clears it anyway.
  * Newton says it once the guide has asked for the item, so the two never talk over each other.
  */
 function OfferBubble({
@@ -136,20 +137,33 @@ function OfferBubble({
     const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, narrationDurationMs(ask, guide)));
     return () => clearTimeout(id);
   }, [activity, audioEnabled, cpa, offer]);
+  const short = useShortScreen(); // a sideways phone: the board fills the height, so the offer is a narrow card beside it
+  const body = (
+    <>
+      <output className="block text-lg font-bold leading-snug short:text-base">{offer.line}</output>
+      <div className="mt-2 flex flex-wrap gap-2 short:flex-col">
+        <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} short:w-full short:px-2 short:text-base`}>
+          Let&apos;s go!
+        </button>
+        <button type="button" data-testid="offer-stay" data-wiggle="" onClick={onStay} className={`${jungleButton.secondary} short:w-full short:px-2 short:text-base`}>
+          Keep playing
+        </button>
+      </div>
+    </>
+  );
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-14 z-30 flex justify-center px-2 short:top-1 short:left-24">
-      <div data-testid="session-offer" data-place={offer.placeId} className="pointer-events-auto w-[min(92vw,30rem)]">
-        <HostSpeech animal="newton" state="welcome" size={64} reducedMotion={reducedMotion} calm={calm}>
-          <output className="block text-lg font-bold leading-snug">{offer.line}</output>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={jungleButton.primary}>
-              Let&apos;s go!
-            </button>
-            <button type="button" data-testid="offer-stay" data-wiggle="" onClick={onStay} className={jungleButton.secondary}>
-              Keep playing
-            </button>
-          </div>
-        </HostSpeech>
+    // The bottom-right corner: beside the board on a tablet or laptop, and clear of the guide's corner
+    // (bottom-left) on an upright phone, so the offer never covers the slots the child is filling. On a
+    // sideways phone it is a narrow card in the strip right of the board, under the sound button.
+    <div className="pointer-events-none absolute right-2 bottom-2 z-30 flex justify-end short:top-16 short:-right-6 short:bottom-auto">
+      <div data-testid="session-offer" data-place={offer.placeId} className="pointer-events-auto w-[min(70vw,24rem)] short:w-36">
+        {short ? (
+          <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-3 py-2 text-jg-ink">{body}</div>
+        ) : (
+          <HostSpeech animal="newton" state="welcome" size={64} reducedMotion={reducedMotion} calm={calm}>
+            {body}
+          </HostSpeech>
+        )}
       </div>
     </div>
   );
