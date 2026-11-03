@@ -87,7 +87,7 @@ NATIVES = {
     "shelly": ("Busy Hermit Crab", "busy little coral orange hermit crab living in a swirly peach and lavender seashell, big eyes on short stalks, one bigger claw", "claw", "peeking out of her shell", "tapping a shell with her claw", "doing a happy sideways scuttle dance", "clicking both claws up"),
     "otto": ("Easygoing Sea Otter", "easygoing chocolate brown sea otter with a cream face and whiskers, floating on his back", "paw", "rubbing his paws together", "holding a round pebble on his tummy", "spinning in the water with a big splash", "clapping his paws"),
     "clementine": ("Bubbly Clownfish", "bubbly bright orange clownfish with three white stripes edged in black, floating beside a soft pink anemone", "fin", "darting in and out of the anemone", "blowing a small bubble", "doing a looping swim with bubbles", "flicking her fins happily"),
-    "inky": ("Clever Octopus", "clever soft purple octopus with eight curly arms dotted with pink suckers", "arm", "waving his arms one after another", "pointing with two arms at once", "spinning with all eight arms out", "raising four arms up"),
+    "inky": ("Clever Octopus", "clever soft purple octopus with eight curly tentacles dotted with pink suckers", "tentacle", "waving his tentacles one after another", "pointing with two tentacles at once", "spinning with all eight tentacles out", "raising four tentacles up"),
     # Sky Isles
     "bluebell": ("Sweet Bluebird", "sweet sky blue bluebird with a warm orange chest, perched on a small white cloud", "wing", "fluffing her feathers", "fluttering one wing", "singing with musical notes around her", "flapping both wings"),
     "albert": ("Grand Albatross", "grand white albatross with long grey wings and a soft pink hooked beak", "wing", "stretching his long wings", "gliding with wings spread", "soaring in a circle", "spreading his huge wings"),
@@ -163,7 +163,8 @@ _BODY = {
     "hoof": dict(wave="lifting one front hoof hello", point="pointing with its nose", think="tilting its head thoughtfully", nod="giving a happy nod"),
     "foot": dict(wave="lifting one front foot hello", point="pointing with one front foot", think="tilting its head thoughtfully", nod="giving a slow nod"),
     "claw": dict(wave="waving one claw", point="pointing with one claw", think="tapping its claw thoughtfully", nod="clicking its claws"),
-    "arm": dict(wave="waving one curly arm", point="pointing with one arm", think="tapping its head with one arm", nod="nodding happily"),
+    # An octopus has tentacles, never arms: "arm" moves drew Inky as a two-legged blob in 31 of 62 frames (2026-11-02).
+    "tentacle": dict(wave="waving one curly tentacle", point="pointing with the tip of one curly tentacle", think="tapping its head with the tip of one tentacle", nod="nodding happily"),
     "worm": dict(wave="waving its front end hello", point="stretching its front end forward", think="tilting its head thoughtfully", nod="bobbing its head"),
 }
 for _id, (_name, _look, _body, _habit, _demo, _big, _cheer) in NATIVES.items():
@@ -251,6 +252,7 @@ BARE = "bare body with no clothes, hats or accessories"
 # Palette, Echo and Zen dropping their branch and Rhythm its lily pad between frames, Palette drawn with a
 # narrow black crow's beak in 20 of 61 frames, and Atlas the gorilla given a curly monkey tail in 6.
 KEEP = {
+    "inky": f"eight curly tentacles with pink suckers that it rests on, no legs, feet or hands, and a {BARE}",  # an octopus, never a blob on two legs
     "beaker": "white lab coat, goggles on its head and no other clothes",
     "newton": f"dark purple graduation cap with a golden tassel and an otherwise {BARE}",
     "sage": "round reading glasses, storybook and a bare spotted body with no clothes or hats",
