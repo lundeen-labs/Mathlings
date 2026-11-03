@@ -15,9 +15,17 @@
 
 import type { SkillId } from "../core/types";
 import type { AnimalId } from "../game/characters/types";
+import type { Subject } from "../world/graph";
 
 /** `open`: playable now (its skills, art and activities ship). `charted`: designed, being built (the child sees it as "being painted"). */
 export type LandStatus = "open" | "charted";
+
+/**
+ * A skill's grade band: PreK (ages 3 to 5), Kindergarten, then Grades 1 to 3. Shared by the engine's
+ * skills (`mastery/dag.ts`) and the charted ones (`skills.ts`), so a skill keeps its grade when it moves
+ * from one list to the other.
+ */
+export type Grade = "PK" | "K" | "1" | "2" | "3";
 
 export interface Guide {
   /** The guide's name ("Shelly the Hermit Crab"). */
@@ -49,8 +57,16 @@ export interface Place {
   need: string;
   /** Said when the place's skills are all mastered. */
   thanks: string;
+  /** The subject the place teaches: its land's subject (`world/graph.ts` WORLD_LANDS), shown first on the topic card. */
+  subject: Subject;
   /** The topic card word over the guide's head, after the subject ("Counting", "Rhymes"): world-design §3. */
-  topic?: string; // optional: the topic card's word, e.g. "Counting" for Banana Grove
+  topic: string;
+  /**
+   * Skills the place's on-ramp may warm up with when the child is not ready for its own skills yet:
+   * easier skills homed in other live places, never one of this place's own. Empty for a root area
+   * and for every place of a land that is not open yet.
+   */
+  warmUp: SkillId[];
   /**
    * Designed, not playable yet: an area inside an open land whose skills still wait for their
    * activities. It counts toward nothing (no state but `charted`, no stamp, no beat, not in the
@@ -88,8 +104,8 @@ export interface Land {
 export interface ChartedSkill {
   id: SkillId;
   label: string;
-  /** Grade band of the skill (K, 1, 2 or 3), from the Common Core map in docs/research/curriculum.md. */
-  grade: "K" | "1" | "2" | "3";
+  /** Grade band of the skill (PK, K, 1, 2 or 3), from the Common Core map in docs/research/curriculum.md. */
+  grade: Grade;
   prerequisites: SkillId[];
   gateway?: boolean;
   /** The manipulative the skill is first taught with (concrete tier). */

@@ -51,12 +51,12 @@ const DOT_WORDS: Record<AreaDotState, string> = {
 const GUTTER = ARROW_PX + 4; // 68 px
 
 /**
- * One area's card: its guide, its name, its "SUBJECT · Topic" card and its dot. Inputs: the area, its
- * dot, the land's subject, whether it can be played, and how to start it. Returns a button for a playable
- * area and a plain card otherwise.
+ * One area's card: its guide, its name, its "SUBJECT · Topic" card (both read from the place) and its
+ * dot. Inputs: the area, its dot, whether it can be played, and how to start it. Returns a button for a
+ * playable area and a plain card otherwise.
  */
-function AreaCard({ place, dot, subject, playable, onStart }: { place: Place; dot: AreaDotState; subject: ReturnType<typeof mapLand>["subject"]; playable: boolean; onStart: () => void }) {
-  const look = SUBJECT_LOOK[subject]; // the subject's word and colour
+function AreaCard({ place, dot, playable, onStart }: { place: Place; dot: AreaDotState; playable: boolean; onStart: () => void }) {
+  const look = SUBJECT_LOOK[place.subject]; // the area's subject: its word and colour
   const inside = (
     <>
       <span className="absolute top-1 right-1">
@@ -69,9 +69,9 @@ function AreaCard({ place, dot, subject, playable, onStart }: { place: Place; do
       </span>
       {/* The topic card: the subject's icon and word, then the topic (it may wrap onto a second line). */}
       <span className="flex w-full min-w-0 items-center gap-1 rounded-xl border-2 bg-white px-1 text-left text-[0.65rem] font-black leading-tight" style={{ borderColor: look.colour }}>
-        <SubjectIcon subject={subject} size={12} /> {/* the subject's picture */}
+        <SubjectIcon subject={place.subject} size={12} /> {/* the subject's picture */}
         <span className="min-w-0">
-          {look.word.toUpperCase()} · {place.topic ?? place.name} {/* e.g. MATH · Taking Away */}
+          {look.word.toUpperCase()} · {place.topic} {/* e.g. MATH · Taking Away */}
         </span>
       </span>
       <span className="sr-only">{`, ${DOT_WORDS[dot]}${playable ? "" : ", being painted"}`}</span> {/* the dot and the state, in words */}
@@ -81,7 +81,7 @@ function AreaCard({ place, dot, subject, playable, onStart }: { place: Place; do
   if (playable) {
     return (
       // A playable area: the whole card starts it.
-      <button type="button" data-testid={`area-${place.id}`} data-dot={dot} data-wiggle="" aria-label={`${place.name}: ${look.word}, ${place.topic ?? place.name}, ${DOT_WORDS[dot]}`} onClick={onStart} className={`${frame} cursor-pointer`}>
+      <button type="button" data-testid={`area-${place.id}`} data-dot={dot} data-wiggle="" aria-label={`${place.name}: ${look.word}, ${place.topic}, ${DOT_WORDS[dot]}`} onClick={onStart} className={`${frame} cursor-pointer`}>
         {inside} {/* the card's contents */}
       </button>
     );
@@ -180,7 +180,7 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
             renderItem={(p) => {
               const dot = areaDot(land, p, story, mastery); // this area's dot
               const playable = built && !p.charted; // a live area of a built land
-              return <AreaCard place={p} dot={dot} subject={place.subject} playable={playable} onStart={() => onStartArea(p.id)} />; // the card
+              return <AreaCard place={p} dot={dot} playable={playable} onStart={() => onStartArea(p.id)} />; // the card
             }}
           />
         </div>

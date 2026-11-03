@@ -4,18 +4,17 @@
  * genuine progress and is the same on every device for the same progress (no randomness, no loot,
  * no timers).
  *
- * The earned ids stored on devices are the eight Mathling ids (`MATHLINGS`, one per skill), so
- * every friendship is read from those ids: progress saved before the jungle revamp still loads and
- * shows the same friendships.
+ * The earned ids stored on devices are the Mathling ids (`MATHLINGS`, one per skill), so every
+ * friendship is read from those ids: progress saved before the jungle revamp still loads and shows
+ * the same friendships.
  *
  * Which skills grow which friendship (the plan's cast table, `docs/plans/2026-10-16-jungle-revamp.md`):
- * the four station guides grow with their station's skills; Newton, the host and math mentor, with
- * the four big checkpoints (the skill graph's gateway skills); Echo the Parrot with the skills that
- * are about maths words (how many, more and less, equals); Palette the Toucan with the first skill
- * of each station, where each picture starts; Sage the Jaguar with the last skill of each station,
- * where each story ends; Zen the Sloth with the skills that take patient, careful building (make
- * ten, teen numbers, tens and ones); and Journey the Butterfly, who celebrates growth, with every
- * skill.
+ * the six station guides grow with their station's skills (Sage the Jaguar and Zen the Sloth became
+ * station guides when Jaguar Rocks and Hammock Hollow opened with Wave 1a, so their friendships now
+ * grow with those places' skills); Newton, the host and math mentor, with the four big checkpoints
+ * (the skill graph's gateway skills); Echo the Parrot with the skills that are about maths words (how
+ * many, more and less, equals); Palette the Toucan with the first skill of each station, where each
+ * picture starts; and Journey the Butterfly, who celebrates growth, with every skill.
  */
 
 import type { AnimalId } from "../game/characters/types";
@@ -32,14 +31,14 @@ export interface Friend {
 /** Every jungle friend, in the order the Jungle Friends screen shows them. */
 export const FRIENDS: readonly Friend[] = [
   { animal: "newton", mathlingIds: ["tally", "sumo", "rodney", "equa"], grows: "Newton grows closer at each of the four big checkpoints." },
-  { animal: "beaker", mathlingIds: ["tally", "howmany", "moreless"], grows: "Beaker grows closer with each Banana Grove skill." },
+  { animal: "beaker", mathlingIds: ["tally", "nexty", "howmany", "moreless"], grows: "Beaker grows closer with each Banana Grove skill." },
   { animal: "rhythm", mathlingIds: ["tenny", "sumo"], grows: "Rhythm grows closer with each Lily Pond skill." },
   { animal: "atlas", mathlingIds: ["teenie", "rodney"], grows: "Atlas grows closer with each Tower Cliffs skill." },
-  { animal: "pixel", mathlingIds: ["equa"], grows: "Pixel grows closer with the Seesaw River skill." },
+  { animal: "pixel", mathlingIds: ["equa", "riddle"], grows: "Pixel grows closer with each Seesaw River skill." },
   { animal: "echo", mathlingIds: ["howmany", "moreless", "equa"], grows: "Echo grows closer with each maths word you learn: how many, more and less, equals." },
-  { animal: "palette", mathlingIds: ["tally", "tenny", "teenie", "equa"], grows: "Palette grows closer with the first skill of each place." },
-  { animal: "sage", mathlingIds: ["moreless", "sumo", "rodney", "equa"], grows: "Sage grows closer with the last skill of each place, where its story ends." },
-  { animal: "zen", mathlingIds: ["tenny", "teenie", "rodney"], grows: "Zen grows closer with the skills that take careful building." },
+  { animal: "palette", mathlingIds: ["tally", "tenny", "teenie", "equa", "peeka", "hopsy"], grows: "Palette grows closer with the first skill of each place." },
+  { animal: "sage", mathlingIds: ["peeka", "oneup", "biggie"], grows: "Sage grows closer with each Jaguar Rocks skill." },
+  { animal: "zen", mathlingIds: ["hopsy", "bondi", "fable", "fivey"], grows: "Zen grows closer with each Hammock Hollow skill." },
   { animal: "journey", mathlingIds: MATHLINGS.map((m) => m.id), grows: "Journey grows closer with every skill you master." },
 ];
 
@@ -63,6 +62,15 @@ export const PRACTICE: Record<string, string> = {
   teenie: "teen numbers",
   rodney: "tens and ones",
   equa: "the equals sign",
+  nexty: "counting on from any number",
+  oneup: "one more and one less",
+  biggie: "comparing numbers",
+  peeka: "quick looks",
+  hopsy: "adding and taking away",
+  fable: "story problems",
+  bondi: "two parts that make a whole",
+  fivey: "facts to 5",
+  riddle: "finding missing numbers",
 };
 
 /** The concepts (from the Mathling catalog) that grow a friendship, in catalog order. */

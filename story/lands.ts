@@ -4,10 +4,12 @@
  * (9 to 11: Word Waterfall, Alphabet Orchard, Storybook Town) and three of science (12 to 14:
  * Discovery Grove, Tinker Canyon, Rainy Wetlands). Every id is also in `world/graph.ts` `WORLD_LANDS`.
  *
- * The Jungle is open: its four live places are the world map's regions, with the same ids and skills
- * (`rewards/catalog.ts`). Its three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow) are
- * `charted: true`: designed, shown as being painted, and counted toward nothing until they ship
- * (`livePlaces` below is how every reader skips them). The other thirteen lands are charted: each has
+ * The Jungle is open: its six live places are the world map's regions, with the same ids and skills
+ * (`rewards/catalog.ts`). Two of its three new areas (Jaguar Rocks, Hammock Hollow) opened with Wave 1a;
+ * the third, Toucan Treetops, is `charted: true`: designed, shown as being painted, and counted toward
+ * nothing until it ships (`livePlaces` below is how every reader skips it). Every place carries its
+ * subject, its topic card word and its on-ramp warm-up skills (`warmUp`, empty outside the open land).
+ * The other thirteen lands are charted: each has
  * its places, guides, stages, props, vehicle and souvenir decided, and its skills in `skills.ts`; it
  * opens when its skills have activities and its paintings are drawn.
  *
@@ -146,7 +148,9 @@ export const LANDS: readonly Land[] = [
     farewell: "You helped every friend in the jungle! Newton's compass shows the way to the sea.",
     places: [
       jungle("number_meadow", {
+        subject: "math", // the topic card's subject: the Jungle's
         topic: "Counting", // the topic card over the guide: MATH · Counting
+        warmUp: [], // the root area: nothing comes before counting
         guide: guide({
           name: "Beaker the Monkey",
           animal: "Monkey",
@@ -162,7 +166,11 @@ export const LANDS: readonly Land[] = [
         thanks: "My baskets are full! You counted every banana, one at a time.",
       }),
       jungle("fact_forest", {
+        subject: "math", // the topic card's subject: the Jungle's
         topic: "Adding to 20", // the topic card over the guide: MATH · Adding to 20
+        // How many, two parts of ten, counting on from a number and adding on, before making ten
+        // (counting on becomes a prerequisite here when fluency.count_on ships in Wave 1b).
+        warmUp: ["number_sense.cardinality", "operations.number_bonds_10", "number_sense.count_sequence", "operations.join_separate_10"],
         guide: guide({
           name: "Rhythm the Frog",
           animal: "Frog",
@@ -178,7 +186,9 @@ export const LANDS: readonly Land[] = [
         thanks: "Every row makes ten! You found the missing part each time.",
       }),
       jungle("place_valley", {
+        subject: "math", // the topic card's subject: the Jungle's
         topic: "Tens & Ones", // the topic card over the guide: MATH · Tens & Ones
+        warmUp: ["number_sense.cardinality"], // counting how many before teen numbers
         guide: guide({
           name: "Atlas the Gorilla",
           animal: "Gorilla",
@@ -194,7 +204,9 @@ export const LANDS: readonly Land[] = [
         thanks: "The tower stands tall! You put the tens and the ones in their places.",
       }),
       jungle("balance_bay", {
+        subject: "math", // the topic card's subject: the Jungle's
         topic: "Equal Sides", // the topic card over the guide: MATH · Equal Sides
+        warmUp: ["fluency.add_within_20"], // adding before the equals sign
         guide: guide({
           name: "Pixel the Chameleon",
           animal: "Chameleon",
@@ -209,23 +221,27 @@ export const LANDS: readonly Land[] = [
         need: "The seesaw tips! Pixel needs both sides the same.",
         thanks: "The seesaw is balanced! You made both sides equal.",
       }),
-      // The Jungle's three new areas (world-design §3 table 1): designed, being painted, not playable yet.
-      {
-        id: "jaguar_rocks", // stable id (docs/curriculum/architecture.md)
-        name: "Jaguar Rocks", // the area's name
-        topic: "Quick Looks", // the topic card: MATH · Quick Looks
-        charted: true, // designed, not playable yet: counts toward nothing
+      // The Jungle's three new areas (world-design §3 table 1). Jaguar Rocks and Hammock Hollow opened with
+      // Wave 1a at interim spots on the journey map, before their stages are painted (contract D1); Toucan
+      // Treetops is still designed, being painted, not playable yet.
+      jungle("jaguar_rocks", {
+        subject: "math", // the topic card's subject: the Jungle's
+        // Interim topic: "More & Less" while one more, one less and comparing numbers are what it plays;
+        // "Quick Looks" once its quick-looks kinds ship in Wave 1b (contract D1).
+        topic: "More & Less", // the topic card: MATH · More & Less
+        warmUp: ["number_sense.cardinality"], // counting how many before one more and one less
         guide: guide(cast(SAGE_SPOTS, "One quick look!")), // Sage, whose spots are the quick looks
         stage: "A flat, sunny rock on the jaguar's rocky hill.", // where Sage stands
         props: "Spot cards and dice dots, shown for a moment, to see at a glance.", // what the favours are made of
-        skills: ["number_sense.subitize"], // quick looks
         need: "Sage shows his spots for a moment. How many did you see?", // what the place needs
         thanks: "You saw how many in one quick look!", // said when the area is helped
-      },
+      }),
       {
         id: "toucan_treetops", // stable id (docs/curriculum/architecture.md)
         name: "Toucan Treetops", // the area's name
+        subject: "math", // the topic card's subject: the Jungle's
         topic: "Patterns & Sorting", // the topic card: MATH · Patterns & Sorting
+        warmUp: [], // no on-ramp until it opens
         charted: true, // designed, not playable yet: counts toward nothing
         guide: guide(cast(PALETTE_BEAK, "What comes next?")), // Palette, the artist of colours and patterns
         stage: "A painted perch high in the treetops.", // where Palette stands
@@ -234,18 +250,16 @@ export const LANDS: readonly Land[] = [
         need: "Palette paints patterns. Can you see what comes next?", // what the place needs
         thanks: "You found the part that repeats, every time!", // said when the area is helped
       },
-      {
-        id: "hammock_hollow", // stable id (docs/curriculum/architecture.md)
-        name: "Hammock Hollow", // the area's name
+      jungle("hammock_hollow", {
+        subject: "math", // the topic card's subject: the Jungle's
         topic: "Adding & Taking Away", // the topic card: MATH · Adding & Taking Away
-        charted: true, // designed, not playable yet: counts toward nothing
+        warmUp: ["number_sense.cardinality"], // counting how many before adding to and taking from
         guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
         stage: "A hammock between two trees in a quiet hollow.", // where Zen hangs
         props: "Coconuts that drop into the hammock and roll out; frogs that hop on and off a log.", // what the favours are made of
-        skills: ["operations.join_separate_10", "operations.story_problems_10", "operations.number_bonds_10", "fluency.within_5"], // world-design §3
         need: "Coconuts drop in and roll out. How many does Zen have now?", // what the place needs
         thanks: "You counted what came in and what rolled out!", // said when the area is helped
-      },
+      }),
     ],
   },
   {
@@ -265,7 +279,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "shell_beach",
         name: "Shell Beach",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Taking Away", // the topic card over the guide: MATH · Taking Away
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Shelly the Hermit Crab",
           animal: "Hermit crab",
@@ -283,7 +299,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "kelp_forest",
         name: "Kelp Forest",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Subtracting to 20", // the topic card over the guide: MATH · Subtracting to 20
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Otto the Sea Otter",
           animal: "Sea otter",
@@ -301,7 +319,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "coral_garden",
         name: "Coral Garden",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Story Problems", // the topic card over the guide: MATH · Story Problems
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Clementine the Clownfish",
           animal: "Clownfish",
@@ -319,7 +339,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "octopus_cave",
         name: "Octopus Cave",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Counting to 120", // the topic card over the guide: MATH · Counting to 120
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Inky the Octopus",
           animal: "Octopus",
@@ -353,7 +375,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "cloud_meadow",
         name: "Cloud Meadow",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Graphs", // the topic card over the guide: MATH · Graphs
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Bluebell the Bluebird",
           animal: "Bluebird",
@@ -371,7 +395,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "kite_ridge",
         name: "Kite Ridge",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Measuring Length", // the topic card over the guide: MATH · Measuring Length
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Albert the Albatross",
           animal: "Albatross",
@@ -389,7 +415,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "balloon_port",
         name: "Balloon Port",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Skip Counting", // the topic card over the guide: MATH · Skip Counting
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Hummy the Hummingbird",
           animal: "Hummingbird",
@@ -407,7 +435,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "sundial_peak",
         name: "Sundial Peak",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Telling Time", // the topic card over the guide: MATH · Telling Time
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Gus the Goose",
           animal: "Bar-headed goose",
@@ -441,7 +471,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "oasis",
         name: "Oasis",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Shapes", // the topic card over the guide: MATH · Shapes
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Cammie the Camel",
           animal: "Camel",
@@ -459,7 +491,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "cactus_garden",
         name: "Cactus Garden",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Shape Sides & Corners", // the topic card over the guide: MATH · Shape Sides & Corners
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Rosie the Roadrunner",
           animal: "Roadrunner",
@@ -477,7 +511,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "dune_ridge",
         name: "Dune Ridge",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Building Shapes", // the topic card over the guide: MATH · Building Shapes
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Finn the Fennec Fox",
           animal: "Fennec fox",
@@ -495,7 +531,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "sunset_tent",
         name: "Sunset Tent",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Equal Shares", // the topic card over the guide: MATH · Equal Shares
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Tilly the Tortoise",
           animal: "Desert tortoise",
@@ -529,7 +567,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "switchback_trail",
         name: "Switchback Trail",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Hundreds", // the topic card over the guide: MATH · Hundreds
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Gracie the Mountain Goat",
           animal: "Mountain goat",
@@ -547,7 +587,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "pine_hollow",
         name: "Pine Hollow",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Adding to 100", // the topic card over the guide: MATH · Adding to 100
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Marty the Marmot",
           animal: "Marmot",
@@ -565,7 +607,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "snow_lodge",
         name: "Snow Lodge",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Subtracting to 100", // the topic card over the guide: MATH · Subtracting to 100
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Luna the Snow Leopard",
           animal: "Snow leopard",
@@ -583,7 +627,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "summit_market",
         name: "Summit Market",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Money", // the topic card over the guide: MATH · Money
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Yuki the Yak",
           animal: "Yak",
@@ -617,7 +663,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "acacia_shade",
         name: "Acacia Shade",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Odd, Even & Arrays", // the topic card over the guide: MATH · Odd, Even & Arrays
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Mo the Meerkat",
           animal: "Meerkat",
@@ -635,7 +683,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "waterhole",
         name: "Waterhole",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Equal Groups", // the topic card over the guide: MATH · Equal Groups
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Gigi the Giraffe",
           animal: "Giraffe",
@@ -653,7 +703,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "termite_towers",
         name: "Termite Towers",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sharing & Grouping", // the topic card over the guide: MATH · Sharing & Grouping
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Ziggy the Zebra",
           animal: "Zebra",
@@ -671,7 +723,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "baobab_bridge",
         name: "Baobab Bridge",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Times Facts", // the topic card over the guide: MATH · Times Facts
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Leo the Lion Cub",
           animal: "Lion",
@@ -705,7 +759,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "igloo_village",
         name: "Igloo Village",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Area & Perimeter", // the topic card over the guide: MATH · Area & Perimeter
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Frost the Arctic Fox",
           animal: "Arctic fox",
@@ -723,7 +779,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "puffin_cliffs",
         name: "Puffin Cliffs",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Unit Fractions", // the topic card over the guide: MATH · Unit Fractions
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Poppy the Puffin",
           animal: "Atlantic puffin",
@@ -741,7 +799,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "aurora_pond",
         name: "Aurora Pond",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Fractions on a Line", // the topic card over the guide: MATH · Fractions on a Line
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Bo the Polar Bear Cub",
           animal: "Polar bear",
@@ -759,7 +819,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "whale_bay",
         name: "Whale Bay",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Equal Fractions", // the topic card over the guide: MATH · Equal Fractions
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Bella the Beluga",
           animal: "Beluga whale",
@@ -793,7 +855,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "moon_garden",
         name: "Moon Garden",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Rounding", // the topic card over the guide: MATH · Rounding
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Journey the Butterfly",
           animal: "Butterfly",
@@ -812,7 +876,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "planet_parade",
         name: "Planet Parade",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Elapsed Time", // the topic card over the guide: MATH · Elapsed Time
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Sage the Jaguar",
           animal: "Jaguar",
@@ -831,7 +897,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "comet_slide",
         name: "Comet Slide",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Line Plots", // the topic card over the guide: MATH · Line Plots
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Echo the Parrot",
           animal: "Parrot",
@@ -850,7 +918,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "star_bridge",
         name: "Star Bridge",
+        subject: "math", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Number Patterns", // the topic card over the guide: MATH · Number Patterns
+        warmUp: [], // no on-ramp until its land opens
         guide: guide({
           name: "Newton the Elephant",
           animal: "Elephant",
@@ -885,7 +955,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "rhyme_rocks", // stable id
         name: "Rhyme Rocks", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Rhymes", // the topic card: READING · Rhymes
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ECHO, "Say it back to me!")), // Echo, who repeats sounds and words
         stage: "A flat rock beside the falling water.", // where Echo stands
         props: "Picture stones in pairs that rhyme, like cat and hat, bee and tree.", // R01 rhyme_pair
@@ -896,7 +968,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "drum_ledge", // stable id
         name: "Drum Ledge", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Word Beats", // the topic card: READING · Word Beats
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(RHYTHM_CALLS, "Clap the beats with me!")), // Rhythm, the pond musician
         stage: "A ledge of drum-shaped stones beside the spray.", // where Rhythm stands
         props: "Log drums to tap, one beat for each part of a word.", // R02 syllable_clap
@@ -907,7 +981,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "sound_pools", // stable id
         name: "Sound Pools", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "First, Last & Middle Sounds", // the topic card: READING · First, Last & Middle Sounds
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ZEN_HANG, "Listen slowly, one sound at a time.")), // Zen, who listens slowly
         stage: "A smooth stone between three still pools.", // where Zen rests
         props: "Three pools for the first, middle and last sound; picture pebbles to drop in.", // R04 sound_sort
@@ -918,7 +994,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "box_bridge", // stable id
         name: "Box Bridge", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sounds in a Word", // the topic card: READING · Sounds in a Word
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ATLAS, "One sound in each box!")), // Atlas, the builder
         stage: "The end of a rope bridge across the river.", // where Atlas stands
         props: "Bridge planks as sound boxes, one counter pushed in for each sound.", // R05 sound_boxes
@@ -929,7 +1007,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "slide_rapids", // stable id
         name: "Slide Rapids", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Blending Sounds", // the topic card: READING · Blending Sounds
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(BEAKER, "Slide the sounds together!")), // Beaker, the energetic explorer
         stage: "A wet rock at the top of a smooth water slide.", // where Beaker stands
         props: "A first-sound raft and an end-sound raft that slide together into one word.", // R03 onset_rime_slide
@@ -940,7 +1020,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "swap_spring", // stable id
         name: "Swap Spring", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Swapping Sounds", // the topic card: READING · Swapping Sounds
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(PIXEL, "Change one sound, make a new word!")), // Pixel, who changes
         stage: "A mossy stone in a bubbling spring.", // where Pixel sits
         props: "Sound bubbles: pop one sound out of a word and a new one in.", // R06 sound_swap
@@ -967,7 +1049,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "letter_garden", // stable id
         name: "Letter Garden", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Letters", // the topic card: READING · Letters
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(PALETTE_BEAK, "Trace it with me!")), // Palette, who traces shapes in the air
         stage: "A painted bench under the biggest letter tree.", // where Palette perches
         props: "Letter fruit, big and small, and a picture basket for each letter's sound.", // R07 letter_match
@@ -978,7 +1062,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "tile_workshop", // stable id
         name: "Tile Workshop", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Building Words", // the topic card: READING · Building Words
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(BEAKER, "Let's build a word!")), // Beaker, the experimenter
         stage: "A workbench in an old apple barn.", // where Beaker works
         props: "Wooden letter tiles to slide into three word slots under a picture.", // R08 tile_build
@@ -989,7 +1075,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "word_ladder", // stable id
         name: "Word Ladder", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Word Chains", // the topic card: READING · Word Chains
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ATLAS, "One step, one new word.")), // Atlas, the careful climber
         stage: "A strong ladder leaning on an apple tree.", // where Atlas stands
         props: "Ladder rungs where each step changes one letter: cat, cot, dot.", // R09 word_chain
@@ -1000,7 +1088,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "vowel_switch", // stable id
         name: "Vowel Switch", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Long & Short Vowels", // the topic card: READING · Long & Short Vowels
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(PIXEL, "Listen to the middle sound!")), // Pixel, who changes
         stage: "A stone switch beside the orchard pond.", // where Pixel sits
         props: "Word signs with a switch: add an e, and cap turns into cape.", // R10 vowel_switch
@@ -1011,7 +1101,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "digraph_docks", // stable id
         name: "Digraph Docks", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Two Letters, One Sound", // the topic card: READING · Two Letters, One Sound
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(RHYTHM_TADPOLE, "Two letters, one sound!")), // Rhythm, by the pond
         stage: "A wooden dock on the orchard pond.", // where Rhythm sits
         props: "Letter magnets that stick in pairs: sh, ch, th and wh.", // R11 digraph_magnet
@@ -1038,7 +1130,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "sight_word_stones", // stable id
         name: "Sight Word Stones", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sight Words", // the topic card: READING · Sight Words
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ZEN_SWIM, "Look, say, and remember.")), // Zen, who walks slowly
         stage: "A sunny step on the stone path into town.", // where Zen rests
         props: "Path stones, each with a word to know at a look: the, is, said.", // R12 sight_word
@@ -1049,7 +1143,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "picture_match_market", // stable id
         name: "Picture Match Market", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Read & Match", // the topic card: READING · Read & Match
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(PALETTE_NAILS, "Read it, then find it!")), // Palette, the artist
         stage: "A striped stall in the market square.", // where Palette perches
         props: "Word labels to read and match to pictures of fruit and toys.", // R14 decode_match
@@ -1060,7 +1156,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "syllable_mill", // stable id
         name: "Syllable Mill", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Big Words", // the topic card: READING · Big Words
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ATLAS, "Big words, small parts!")), // Atlas, who carries the sacks
         stage: "The door of a turning windmill.", // where Atlas stands
         props: "Big word sacks that split into parts: pump and kin, rab and bit.", // R13 syllable_split
@@ -1071,7 +1169,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "act_it_out_stage", // stable id
         name: "Act-It-Out Stage", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sentences", // the topic card: READING · Sentences
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(SAGE_SWIM, "Read it, then act it!")), // Sage, the storyteller
         stage: "The front of the little town theatre.", // where Sage stands
         props: "Sentence cards to read and then act out: The cat naps.", // R15 act_it_out
@@ -1082,7 +1182,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "echo_library", // stable id
         name: "Echo Library", // the area's name
+        subject: "reading", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Read It Again", // the topic card: READING · Read It Again
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ECHO, "Read it again, with me!")), // Echo, who reads prompts again
         stage: "A cosy reading nook in the library.", // where Echo perches
         props: "Short stories to hear, then read again, smooth and clear.", // R16 echo_read
@@ -1109,7 +1211,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "needs_garden", // stable id
         name: "Needs Garden", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "What Living Things Need", // the topic card: SCIENCE · What Living Things Need
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(JOURNEY, "What does it need to grow?")), // Journey, the guide of growth
         stage: "A big flower that opens like a stage.", // where Journey lands
         props: "Water, sunlight, food and shelter cards to give to plants and animals.", // S12 needs_provider
@@ -1120,7 +1224,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "habitat_hills", // stable id
         name: "Habitat Hills", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Homes for Animals", // the topic card: SCIENCE · Homes for Animals
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(PIXEL, "Who lives here?")), // Pixel, who fits in anywhere
         stage: "A sunny rock on top of a grassy hill.", // where Pixel sits
         props: "Animal cards to move to a pond, a forest or a desert home, then count the kinds.", // S13 habitat_sort
@@ -1131,7 +1237,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "seed_trail", // stable id
         name: "Seed Trail", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "How Plants Grow", // the topic card: SCIENCE · How Plants Grow
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(BEAKER, "Let's test it!")), // Beaker, the experimenter
         stage: "A potting bench at the start of the trail.", // where Beaker works
         props: "Seed pots with and without water or light; bees and birds that carry seeds and pollen.", // S14 fair_plant_test, S15 seed_pollen_carrier
@@ -1142,7 +1250,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "family_nest", // stable id
         name: "Family Nest", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Parents & Babies", // the topic card: SCIENCE · Parents & Babies
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ATLAS, "Let's find the families.")), // Atlas, the gentle protector
         stage: "A wide branch beside a big nest.", // where Atlas sits
         props: "Baby and grown-up animal cards to match by how they look and act.", // S16 parent_young_match
@@ -1169,7 +1279,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "push_park", // stable id
         name: "Push Park", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Pushes & Pulls", // the topic card: SCIENCE · Pushes & Pulls
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ATLAS, "Push it, or pull it?")), // Atlas, the strong one
         stage: "A flat rock at the bottom of a ramp.", // where Atlas stands
         props: "Carts, balls and a ramp to push, pull and roll toward a flag.", // S1 push_pull, S2 ramp_target
@@ -1180,7 +1292,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "warm_ledge", // stable id
         name: "Warm Ledge", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sun & Heat", // the topic card: SCIENCE · Sun & Heat
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ZEN_HANG, "Feel the sun, slowly.")), // Zen, who rests in the shade
         stage: "A shady branch over a sunny ledge.", // where Zen hangs
         props: "Rocks in sun and shade, umbrellas, and ice and butter that change when warmed.", // S3 sun_shade, S11 heat_change
@@ -1191,7 +1305,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "glow_cave", // stable id
         name: "Glow Cave", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Light", // the topic card: SCIENCE · Light
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(PIXEL, "Let the light shine in!")), // Pixel, with eyes that look two ways
         stage: "A rock at the mouth of a dark cave.", // where Pixel sits
         props: "A lantern, and glass, paper and wood to put in the light's path.", // S5 light_dark_see, S6 light_materials
@@ -1202,7 +1318,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "drum_hollow", // stable id
         name: "Drum Hollow", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sound & Signals", // the topic card: SCIENCE · Sound & Signals
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(RHYTHM_CALLS, "Feel the drum shake!")), // Rhythm, the musician
         stage: "A hollow log drum in the canyon wall.", // where Rhythm sits
         props: "Drums and strings that shake to make sound; a lantern to send signals.", // S4 sound_vibration, S7 signal_pattern
@@ -1213,7 +1331,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "materials_market", // stable id
         name: "Materials Market", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Materials", // the topic card: SCIENCE · Materials
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(BEAKER, "What is it made of?")), // Beaker, the scientist
         stage: "A crate stall in the canyon market.", // where Beaker works
         props: "Wood, metal, cloth and plastic to sort, test and build with.", // S8 material_sort, S9 material_test_pick, S10 rebuild_pieces
@@ -1240,7 +1360,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "weather_tower", // stable id
         name: "Weather Tower", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Weather", // the topic card: SCIENCE · Weather
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(RHYTHM_SKIN, "Rain or shine, let's count!")), // Rhythm, who loves the rain
         stage: "The top step of a wooden weather tower.", // where Rhythm sits
         props: "Weather pictures to tally: sunny, cloudy, rainy, windy and snowy days.", // S17 weather_tally
@@ -1251,7 +1373,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "sun_moon_hill", // stable id
         name: "Sun & Moon Hill", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Sun, Moon & Seasons", // the topic card: SCIENCE · Sun, Moon & Seasons
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ZEN_SWIM, "Watch the sky, slowly.")), // Zen, the patient watcher
         stage: "A branch on the tree at the top of the hill.", // where Zen hangs
         props: "The sun, the moon and the stars to place in day and night skies; daylight in each season.", // S18 sky_cycle
@@ -1262,7 +1386,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "water_map_bay", // stable id
         name: "Water Map Bay", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Land & Water", // the topic card: SCIENCE · Land & Water
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ECHO, "Where is the water?")), // Echo, who flies over the bay
         stage: "A post at the end of a boardwalk over the bay.", // where Echo perches
         props: "Map pieces of land, ponds, rivers and sea to place.", // S19 land_water_map
@@ -1273,7 +1399,9 @@ export const LANDS: readonly Land[] = [
       {
         id: "washaway_banks", // stable id
         name: "Washaway Banks", // the area's name
+        subject: "science", // the topic card's subject: the land's (world/graph.ts WORLD_LANDS)
         topic: "Wind & Water Change Land", // the topic card: SCIENCE · Wind & Water Change Land
+        warmUp: [], // no on-ramp until its land opens
         guide: guide(cast(ATLAS, "Let's build it strong.")), // Atlas, the builder
         stage: "A muddy bank beside the river.", // where Atlas stands
         props: "Sand, rocks, plants and walls to stop wind and water carrying the land away.", // S20 erosion_defense

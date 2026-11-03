@@ -1481,6 +1481,22 @@
       ]
     },
     {
+      "id": "n06a605b43bc8d8",
+      "text": "Every row makes ten! You found the missing part each time. A Lily Pond stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "rhythm",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0495ae148271bd",
+      "text": "Every row makes ten! You found the missing part each time. A Lily Pond stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "rhythm",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1392e36fc8bfb7",
       "text": "Fill it up to ten, then count the empty spaces you filled.",
       "speaker": "newton",
@@ -1531,6 +1547,22 @@
     {
       "id": "n17de741349e2e0",
       "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Rhythm needs help. Then a Mathling can come home! Tap Lily Pond to help!",
+      "speaker": "newton",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n05ac2d9eaf7ecd",
+      "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Sage needs help. Then a Mathling can come home! Tap Jaguar Rocks to help!",
+      "speaker": "newton",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0bcb23a78dd60f",
+      "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Zen needs help. Then a Mathling can come home! Tap Hammock Hollow to help!",
       "speaker": "newton",
       "kinds": [
         "story"
@@ -7801,6 +7833,22 @@
       ]
     },
     {
+      "id": "n1c8836b8f43b2d",
+      "text": "Mmm, slowly. I miss you! Come and play at Hammock Hollow again? Tap Hammock Hollow to visit.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0023c7df1ae9a7",
+      "text": "Mrrr. I miss you! Come and play at Jaguar Rocks again? Tap Jaguar Rocks to visit.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n0e63e73ce369e0",
       "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal!",
       "speaker": "beaker",
@@ -7827,6 +7875,22 @@
     {
       "id": "n15e1f247db829a",
       "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "beaker",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n00c4e2da8d8a0e",
+      "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "beaker",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1324b852411c4a",
+      "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
       "speaker": "beaker",
       "kinds": [
         "story"
@@ -20609,6 +20673,22 @@
       ]
     },
     {
+      "id": "n1ec9116553b5c9",
+      "text": "The seesaw is balanced! You made both sides equal. A Seesaw River stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "pixel",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0df33ccd952116",
+      "text": "The seesaw is balanced! You made both sides equal. A Seesaw River stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "pixel",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n0fbdd3822de264",
       "text": "The tens and ones got swapped. The tens go first — they're the long sticks.",
       "speaker": "newton",
@@ -20651,6 +20731,22 @@
     {
       "id": "n0cccc09845846d",
       "text": "The tower stands tall! You put the tens and the ones in their places. A Tower Cliffs stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "atlas",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n16b439389f2e39",
+      "text": "The tower stands tall! You put the tens and the ones in their places. A Tower Cliffs stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "atlas",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1f2f479049631b",
+      "text": "The tower stands tall! You put the tens and the ones in their places. A Tower Cliffs stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
       "speaker": "atlas",
       "kinds": [
         "story"
@@ -30665,6 +30761,54 @@
       ]
     },
     {
+      "id": "n0963ab7fb4c3c5",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal!",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0a793d53056b20",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Atlas needs you next, at Tower Cliffs.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1ed4af9e6f1539",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Beaker needs you next, at Banana Grove.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0484e8bb37da75",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Pixel needs you next, at Seesaw River.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n08b2ef1b29d83f",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0c4897d3237203",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1447197f67c1b3",
       "text": "You helped every friend in the jungle! Newton's compass shows the way to the sea. You earned Newton's compass! Coral Reef is being painted for us now.",
       "speaker": "newton",
@@ -36966,6 +37110,54 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n02f520dc55efb5",
+      "text": "You saw how many in one quick look! A Jaguar Rocks stamp goes in your journal!",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0571b6cacf6139",
+      "text": "You saw how many in one quick look! A Jaguar Rocks stamp goes in your journal! Atlas needs you next, at Tower Cliffs.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n16e0cf9a208061",
+      "text": "You saw how many in one quick look! A Jaguar Rocks stamp goes in your journal! Beaker needs you next, at Banana Grove.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n14ffee0ed3a18d",
+      "text": "You saw how many in one quick look! A Jaguar Rocks stamp goes in your journal! Pixel needs you next, at Seesaw River.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n152c3e6474927b",
+      "text": "You saw how many in one quick look! A Jaguar Rocks stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n03b26c9543c932",
+      "text": "You saw how many in one quick look! A Jaguar Rocks stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
       ]
     }
   ]

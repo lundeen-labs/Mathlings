@@ -5,6 +5,19 @@ real buttons), the piece and board art (`art.tsx`, `boards.tsx`), the cast (`cha
 backdrops (`environment/`), physics (`physics/`, `usePhysics.ts`), particles, the palette, viewport
 and board-fit rules, and who hosts each activity (`guides.ts`).
 
+## Who hosts an activity (`guides.ts`)
+
+`JUNGLE_REGIONS` names the six live Jungle places and their hosts (Beaker, Rhythm, Atlas, Pixel, and,
+since Wave 1a, Sage at Jaguar Rocks and Zen at Hammock Hollow). `regionOf(activity)` is the region of
+its first skill found in `REGIONS`; `regionByType(activity)` places an item by its kind alone, and a
+test holds the two equal for every item. Every Wave 1a kind is already placed by its home skill, so a
+family's first item reads in its host's voice: One More Banana and Number Showdown at Jaguar Rocks;
+Hop On the Log, Coconut Spill, Under the Leaf and Five-Finger Facts at Hammock Hollow; Start Here,
+Vine Climb by Tens and Coconut Countdown on Banana Grove's vines (`numberLineTheme`: the bed only for a
+count back from ten or less). `FIRST_TRY_CHEER` has a cheer for each region. The painted scene a region
+plays in is `environment/JungleBackdrop.tsx` `regionVariant` (the jungle path for a place whose
+painting is not drawn yet).
+
 ## Story framing (`story.ts` + `stories/`)
 
 `storyFor(activity, level)` is the guide's ask and `praiseFor(activity, firstTry, level)` the process

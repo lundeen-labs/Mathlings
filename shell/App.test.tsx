@@ -167,10 +167,13 @@ describe("App shell", () => {
     await screen.findByTestId("world-map");
 
     const snap = await snapshot();
+    // Adding within 20 sits on make ten, which sits on cardinality and on Hammock Hollow's number bonds.
     expect(snap.mastery).toEqual([
       { skill: "fluency.make_ten", pKnown: 0.6 },
       { skill: "number_sense.cardinality", pKnown: 0.6 },
       { skill: "number_sense.count", pKnown: 0.6 },
+      { skill: "operations.join_separate_10", pKnown: 0.6 },
+      { skill: "operations.number_bonds_10", pKnown: 0.6 },
     ]);
     expect(snap.attempts).toEqual([]);
     expect(snap.facts).toEqual([]);

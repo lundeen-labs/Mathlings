@@ -84,6 +84,8 @@ export const FIRST_TRY_CHEER: Record<JungleRegionId, string> = {
   fact_forest: "Hop, hop, hooray!",
   place_valley: "Steady work!",
   balance_bay: "Nice thinking!",
+  jaguar_rocks: "You looked closely!", // Sage, whose sharp eyes see the spots
+  hammock_hollow: "You took your time!", // Zen, who does everything slowly and carefully
 };
 
 /** What leads the praise: the guide's cheer on a first try, the persistence after misses. */

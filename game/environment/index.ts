@@ -9,6 +9,7 @@ export {
   type JungleBackdropProps,
   type JungleVariant,
   REGION_VARIANT,
+  regionVariant,
   SUNBEAM_FRAMES,
   SUNBEAM_MS,
   sceneUrl,

@@ -16,7 +16,9 @@ import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import { ClockContext } from "../game/characters/clock";
 import { usePoseOnly } from "../game/characters/motionGate";
-import { HOME_LAND } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map
+import { HOME_LAND, SUBJECT_LOOK } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map, and each subject's word
+import { landById } from "../story/lands"; // the Jungle's places: each station's subject and topic
+import type { Place } from "../story/types";
 import { GlobeButton } from "../world/pieces"; // the button that opens the World map
 import { Signposts } from "../world/Signposts"; // the Jungle's signpost arrows to its neighbours
 import { jungleButton } from "../game/environment/ui";
@@ -62,16 +64,32 @@ function regionProgress(mastery: MasteryState, skills: SkillId[]): number {
 }
 
 /**
- * What each station looks like and what it teaches. `subject` and `topic` are shown above the guide's
- * head so a grown-up (and a reading child) sees at a glance what the place is for; `practise` is the
- * sentence a screen reader hears.
+ * How each station looks: its colour dot, and `practise`, the sentence a screen reader hears. What it
+ * teaches (the subject and the topic shown above the guide's head, so a grown-up and a reading child
+ * see at a glance what the place is for) comes from the place itself (`stationLabel`).
  */
-export const STATION_LOOK: Record<string, { colour: string; subject: string; topic: string; practise: string }> = {
-  number_meadow: { colour: PALETTE.golden, subject: "Math", topic: "Counting", practise: "Count and compare" }, // Banana Grove
-  fact_forest: { colour: PALETTE.aqua, subject: "Math", topic: "Adding to 20", practise: "Make ten and add" }, // Lily Pond
-  place_valley: { colour: PALETTE.purple, subject: "Math", topic: "Tens & Ones", practise: "Tens and ones" }, // Tower Cliffs
-  balance_bay: { colour: PALETTE.sky, subject: "Math", topic: "Equal Sides", practise: "Make both sides equal" }, // Seesaw River
+export const STATION_LOOK: Record<string, { colour: string; practise: string }> = {
+  number_meadow: { colour: PALETTE.golden, practise: "Count and compare" }, // Banana Grove
+  fact_forest: { colour: PALETTE.aqua, practise: "Make ten and add" }, // Lily Pond
+  place_valley: { colour: PALETTE.purple, practise: "Tens and ones" }, // Tower Cliffs
+  balance_bay: { colour: PALETTE.sky, practise: "Make both sides equal" }, // Seesaw River
+  jaguar_rocks: { colour: PALETTE.orange, practise: "Find one more, one less and the bigger number" }, // Jaguar Rocks
+  hammock_hollow: { colour: PALETTE.mint, practise: "Add to and take away" }, // Hammock Hollow
 };
+
+/** The Jungle's places by id: each station's subject and topic card are read from its place. */
+const JUNGLE_PLACES: ReadonlyMap<string, Place> = new Map((landById(HOME_LAND)?.places ?? []).map((p) => [p.id, p]));
+
+/**
+ * What a station's card says: the subject word and the topic, from the station's place in
+ * `story/lands.ts` ("Math", "Counting"). Input: a region id. Throws for a region with no Jungle place,
+ * which the story test rules out. Changes nothing.
+ */
+export function stationLabel(regionId: string): { subject: string; topic: string } {
+  const place = JUNGLE_PLACES.get(regionId);
+  if (!place) throw new Error(`WorldMapView: region ${regionId} has no place in the Jungle`);
+  return { subject: SUBJECT_LOOK[place.subject].word, topic: place.topic };
+}
 
 /**
  * Where Newton starts: the first station, in trail order, that is not finished yet (so he is already
@@ -227,7 +245,7 @@ interface StationProps {
  * always open.
  */
 function Station({ region, index, layout, guideSize, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
-  const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow;
+  const look = { ...(STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow), ...stationLabel(region.id) }; // its colour, and what it teaches
   const stage = layout.stages[region.id];
   const guide = ANIMALS[region.guide];
   // The guide waves each time the child comes to the place.

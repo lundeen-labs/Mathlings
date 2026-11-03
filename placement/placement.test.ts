@@ -7,7 +7,7 @@ import {
   WARMUP_ACKS,
   advancePlacement,
   currentPlacementItem,
-  gatewayOrder,
+  PLACEMENT_GATES,
   needsPlacement,
   placementPlan,
   placementSeeds,
@@ -40,16 +40,25 @@ function run(outcomes: boolean[]): { shown: string[]; state: PlacementState } {
 }
 
 describe("placement plan", () => {
-  it("visits the gateway checkpoints in DAG order", () => {
-    expect(gatewayOrder()).toEqual([
+  it("visits the gateway checkpoints in the scope and sequence's order, written out", () => {
+    expect(PLACEMENT_GATES).toEqual([
       "number_sense.count",
       "fluency.add_within_20",
       "place_value.two_digit",
       "equality.relation",
     ]);
-    // every gateway in the DAG is a placement gate
+    // every gateway in the DAG is a placement gate, once
     const gateways = Object.values(SKILL_DAG).filter((n) => n.gateway).map((n) => n.id);
-    expect([...gatewayOrder()].sort()).toEqual([...gateways].sort());
+    expect([...PLACEMENT_GATES].sort()).toEqual([...gateways].sort());
+    expect(new Set(PLACEMENT_GATES).size).toBe(PLACEMENT_GATES.length);
+    expect(placementPlan().map((g) => g.skill)).toEqual(PLACEMENT_GATES);
+  });
+
+  it("never probes a gate before one of its own prerequisites' gates", () => {
+    // A gate whose closure holds an earlier-probed gate is fine; a gate probed before a gate it needs is not.
+    PLACEMENT_GATES.forEach((gate, i) => {
+      for (const later of PLACEMENT_GATES.slice(i + 1)) expect(prerequisiteClosure(gate), `${gate} needs ${later}`).not.toContain(later);
+    });
   });
 
   it("every probe item exists in CONTENT and exercises its gate's skill", () => {
@@ -78,7 +87,7 @@ describe("advancePlacement — the adaptive rule", () => {
       "balance:3+4:r",
     ]);
     expect(state.done).toBe(true);
-    expect(state.passed).toEqual(gatewayOrder());
+    expect(state.passed).toEqual(PLACEMENT_GATES);
   });
 
   it("a miss on the very first item still finishes gate 1 (3 items), then stops with nothing passed", () => {
@@ -133,11 +142,14 @@ describe("seeding", () => {
 
   it("prerequisiteClosure walks the whole DAG below a skill", () => {
     expect(prerequisiteClosure("number_sense.count")).toEqual([]);
+    // In SKILL_DAG declaration order; make ten also needs number bonds, which build on adding to and taking from.
     expect(prerequisiteClosure("equality.relation")).toEqual([
       "number_sense.count",
       "number_sense.cardinality",
       "fluency.make_ten",
       "fluency.add_within_20",
+      "operations.join_separate_10",
+      "operations.number_bonds_10",
     ]);
   });
 
@@ -146,36 +158,47 @@ describe("seeding", () => {
     expect(placementSeeds([])).toEqual({});
     // counting is a root: passing it alone seeds nothing
     expect(placementSeeds(["number_sense.count"])).toEqual({});
-    expect(placementSeeds(["number_sense.count", "fluency.add_within_20"])).toEqual({
+    // Adding within 20 sits on make ten, which sits on cardinality and on the number bonds of Hammock Hollow.
+    const underAdding = {
       "number_sense.count": s,
       "number_sense.cardinality": s,
       "fluency.make_ten": s,
-    });
+      "operations.join_separate_10": s,
+      "operations.number_bonds_10": s,
+    };
+    expect(placementSeeds(["number_sense.count", "fluency.add_within_20"])).toEqual(underAdding);
     expect(placementSeeds(["number_sense.count", "fluency.add_within_20", "place_value.two_digit"])).toEqual({
-      "number_sense.count": s,
-      "number_sense.cardinality": s,
-      "fluency.make_ten": s,
+      ...underAdding,
       "place_value.teen": s,
     });
-    expect(placementSeeds(gatewayOrder())).toEqual({
-      "number_sense.count": s,
-      "number_sense.cardinality": s,
-      "fluency.make_ten": s,
+    expect(placementSeeds([...PLACEMENT_GATES])).toEqual({
+      ...underAdding,
       "fluency.add_within_20": s,
       "place_value.teen": s,
     });
+    // No gate sits on the new Banana Grove, Jaguar Rocks or Seesaw River skills, so the warm-up never seeds them.
+    for (const unseeded of ["number_sense.count_sequence", "number_sense.one_more_less", "number_sense.compare_numerals", "number_sense.subitize", "equality.unknown_position"]) {
+      expect(placementSeeds([...PLACEMENT_GATES]), unseeded).not.toHaveProperty(unseeded);
+    }
   });
 
   it("writes only mastery rows (no lastSeenAt, no attempts, nothing else) and never lowers pKnown", async () => {
     const db = await openMathlingsDB();
     await putMastery(db, "number_sense.count", { pKnown: 0.9 });
     const written = await seedPlacement(db, ["number_sense.count", "fluency.add_within_20"]);
-    expect(written).toEqual({ "number_sense.cardinality": { pKnown: 0.6 }, "fluency.make_ten": { pKnown: 0.6 } });
+    expect(written).toEqual({
+      "number_sense.cardinality": { pKnown: 0.6 },
+      "fluency.make_ten": { pKnown: 0.6 },
+      "operations.join_separate_10": { pKnown: 0.6 },
+      "operations.number_bonds_10": { pKnown: 0.6 },
+    });
     const snap = await exportSnapshot(db);
     expect(snap.mastery).toEqual([
       { skill: "fluency.make_ten", pKnown: 0.6 },
       { skill: "number_sense.cardinality", pKnown: 0.6 },
       { skill: "number_sense.count", pKnown: 0.9 },
+      { skill: "operations.join_separate_10", pKnown: 0.6 },
+      { skill: "operations.number_bonds_10", pKnown: 0.6 },
     ]);
     expect(snap.attempts).toEqual([]);
     expect(snap.facts).toEqual([]);

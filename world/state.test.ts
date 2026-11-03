@@ -63,7 +63,7 @@ describe("world state", () => {
     const rows = worldKey(new Set()); // nothing mastered
     const total = rows[rows.length - 1]; // the whole World
     expect(total).toMatchObject({ kind: "total", subjects: 3, lands: 14, areas: 64, mastered: 0 }); // world-design §1 table
-    expect(total.playable).toBe(4); // the Jungle's four live places
+    expect(total.playable).toBe(6); // the Jungle's six live places (Jaguar Rocks and Hammock Hollow opened with Wave 1a)
     const subjects = rows.filter((r) => r.kind === "subject"); // one row per subject
     expect(subjects.map((r) => [r.name, r.lands, r.areas])).toEqual([["Math", 8, 35], ["Reading", 3, 16], ["Science", 3, 13]]); // world-design §1 table
     const grove = storyLand("jungle").places[0]; // Banana Grove's skills

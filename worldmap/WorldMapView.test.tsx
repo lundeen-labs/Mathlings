@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ClockContext, createManualClock } from "../game/characters/clock";
 import userEvent from "@testing-library/user-event";
-import WorldMapView, { startStation } from "./WorldMapView";
+import WorldMapView, { startStation, stationLabel } from "./WorldMapView";
 import { REGIONS } from "../rewards/catalog";
 import type { MasteryState } from "../mastery/select";
 import { MASTERY_THRESHOLD } from "../core/constants";
@@ -34,6 +34,26 @@ describe("WorldMapView", () => {
     expect(card).toHaveTextContent(/with Beaker/); // the guide is still described
     expect(within(card).queryByRole("progressbar")).toBeNull(); // no "1 / 3" counter
     expect(card).not.toHaveTextContent(/\d+ \/ \d+/); // no counter text of any kind
+  });
+
+  it("shows all six Jungle places, each card read from its place's subject and topic", () => {
+    renderMap({});
+    const want: Record<string, string> = {
+      number_meadow: "Banana Grove: Math, Counting",
+      fact_forest: "Lily Pond: Math, Adding to 20",
+      place_valley: "Tower Cliffs: Math, Tens & Ones",
+      balance_bay: "Seesaw River: Math, Equal Sides",
+      jaguar_rocks: "Jaguar Rocks: Math, More & Less", // the interim topic (contract D1)
+      hammock_hollow: "Hammock Hollow: Math, Adding & Taking Away",
+    };
+    expect(screen.getAllByTestId(/^region-/).map((el) => el.getAttribute("data-testid"))).toEqual(REGIONS.map((r) => `region-${r.id}`)); // in map order
+    for (const region of REGIONS) {
+      expect(screen.getByTestId(`region-${region.id}`), region.id).toHaveAccessibleName(want[region.id]);
+      const label = stationLabel(region.id); // the place's own subject word and topic
+      expect(screen.getByTestId(`topic-${region.id}`), region.id).toHaveTextContent(`${label.subject}${label.topic}`);
+    }
+    expect(screen.getByTestId("region-jaguar_rocks")).toHaveTextContent(/with Sage/); // its guide is described
+    expect(screen.getByTestId("region-hammock_hollow")).toHaveTextContent(/with Zen/);
   });
 
   it("tapping an open region card calls onStartRegion with that region id once", async () => {
@@ -116,6 +136,14 @@ describe("WorldMapView", () => {
     expect(
       startStation({
         "number_sense.count": known,
+        "number_sense.cardinality": known,
+        "number_sense.compare": known,
+      }),
+    ).toBe("number_meadow"); // counting on from any number is a Banana Grove skill too, still to learn
+    expect(
+      startStation({
+        "number_sense.count": known,
+        "number_sense.count_sequence": known,
         "number_sense.cardinality": known,
         "number_sense.compare": known,
       }),

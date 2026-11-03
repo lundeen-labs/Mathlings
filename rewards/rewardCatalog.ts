@@ -6,10 +6,11 @@
  * What is here and why:
  * - Stickers: one per Jungle skill, one per Jungle place ("thank-you" from its guide), one for
  *   helping the whole Jungle, and four milestones for skills mastered in total (1, 3, 5, 7).
- * - Characters: the 8 Mathlings from `catalog.ts`, read from `MATHLINGS` (same ids, so saves that
+ * - Characters: the 17 Mathlings from `catalog.ts`, read from `MATHLINGS` (same ids, so saves that
  *   copied the old `collection` into `rewardsOwned` keep them), each earned by mastering its skill.
- * - Backgrounds: the jungle path (always yours, the starting scenery), one per Jungle place earned
- *   by helping it, and the whole jungle map earned by helping the Jungle.
+ * - Backgrounds: the jungle path (always yours, the starting scenery), one per painted Jungle place
+ *   earned by helping it (a place opened before its painting has none yet), and the whole jungle map
+ *   earned by helping the Jungle.
  * - Themes: the default, calm and high-contrast themes are always yours and never locked;
  *   four decorative themes are earned as the count of mastered skills grows (2, 4, 6, 8).
  *
@@ -23,7 +24,7 @@ import { SKILL_DAG } from "../mastery/dag"; // the skill graph: labels for skill
 import { LANDS } from "../story/lands"; // places and lands: their names for the plain-words rules
 import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // which painted scene each Jungle place plays in
 import type { AnimalId } from "../game/characters/types"; // the ten cast animals that have sprite frames
-import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog"; // the 8 Mathlings and the 4 Jungle regions
+import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog"; // the Mathlings and the live Jungle regions
 import { PRACTICE } from "./friends"; // each Mathling's skill as the thing a child practises ("making ten")
 import type { ArtRef, EarnRule, RewardItem } from "./rewardTypes"; // the catalogue's shapes
 
@@ -36,8 +37,11 @@ type SceneVariant = "journey" | "grove" | "pond" | "cliffs" | "river"; // the fi
 /** The land whose places are live today: the Jungle. */
 export const LIVE_LAND_ID = "jungle"; // the only land with status "open"
 
-/** Skill-count milestones that earn a milestone sticker. */
-export const STICKER_MILESTONES: readonly number[] = [1, 3, 5, 7]; // 8 is covered by the "helped the Jungle" sticker
+/**
+ * Skill-count milestones that earn a milestone sticker. Kept at the values the first eight skills set
+ * (their ids are saved), with the "helped the Jungle" sticker for mastering every skill.
+ */
+export const STICKER_MILESTONES: readonly number[] = [1, 3, 5, 7];
 
 /** Skill-count milestones that earn the four decorative themes, in order. */
 export const THEME_MILESTONES: readonly number[] = [2, 4, 6, 8]; // Rainy Season, Starry Night, Festival, Autumn
@@ -187,9 +191,9 @@ const MILESTONE_STICKERS: RewardItem[] = STICKER_MILESTONES.map((count, i) =>
 );
 
 /** Every sticker: skills, places, the Jungle, milestones. */
-export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 8 + 4 + 1 + 4 = 17
+export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 17 + 6 + 1 + 4 = 28
 
-/** The 8 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
+/** The 17 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
 export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
   item({
     id: m.id, // the Mathling's own id ("tally"), as stored by the old `collection` store
@@ -209,7 +213,9 @@ export const BACKGROUNDS: readonly RewardItem[] = [
     rule: { type: "alwaysOwned" }, // a starting choice is never locked
     art: sceneArt("journey", 1), // the journey painting, first light phase
   }),
-  ...REGIONS.map((r) =>
+  // One per painted place: a place opened before its stage was painted (Jaguar Rocks, Hammock Hollow)
+  // has no scene of its own to give yet, so it gets its background when its painting ships.
+  ...REGIONS.filter((r) => REGION_VARIANT[r.id] !== undefined).map((r) =>
     item({
       id: `background.${r.id}`, // e.g. "background.fact_forest"
       kind: "background", // shown behind the map and Stage
@@ -255,7 +261,7 @@ export const THEMES: readonly RewardItem[] = [
 ];
 
 /** The whole catalogue, in tab order: stickers, characters, backgrounds, themes. */
-export const REWARD_CATALOGUE: readonly RewardItem[] = [...STICKERS, ...CHARACTERS, ...BACKGROUNDS, ...THEMES]; // 17 + 8 + 6 + 7 = 38
+export const REWARD_CATALOGUE: readonly RewardItem[] = [...STICKERS, ...CHARACTERS, ...BACKGROUNDS, ...THEMES]; // 28 + 17 + 6 + 7 = 58
 
 /**
  * Looks up one catalogue item. Input: an item id. Returns the item, or undefined for an unknown id.

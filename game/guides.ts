@@ -1,13 +1,16 @@
 /**
  * Who hosts each activity: the jungle cast from Tyler's BrainBuddies spec, mapped onto Mathlings'
- * four regions by `docs/plans/2026-10-16-jungle-revamp.md` ("The cast").
+ * regions by `docs/plans/2026-10-16-jungle-revamp.md` ("The cast"); Jaguar Rocks and Hammock Hollow
+ * joined with Wave 1a (`docs/curriculum/delivery/wave-0-1a.md` D1).
  *
- * | region id      | jungle name   | guide                | what lives there                         |
- * |----------------|---------------|----------------------|------------------------------------------|
- * | number_meadow  | Banana Grove  | Beaker the Monkey    | counting bananas, comparing bunches, hops |
- * | fact_forest    | Lily Pond     | Rhythm the Frog      | make ten with coconuts, adding within 20  |
- * | place_valley   | Tower Cliffs  | Atlas the Gorilla    | bamboo tens and nut ones, teen crates     |
- * | balance_bay    | Seesaw River  | Pixel the Chameleon  | the log seesaw with river stones          |
+ * | region id      | jungle name    | guide                | what lives there                          |
+ * |----------------|----------------|----------------------|-------------------------------------------|
+ * | number_meadow  | Banana Grove   | Beaker the Monkey    | counting bananas, comparing bunches, vines |
+ * | fact_forest    | Lily Pond      | Rhythm the Frog      | make ten with coconuts, adding within 20   |
+ * | place_valley   | Tower Cliffs   | Atlas the Gorilla    | bamboo tens and nut ones, teen crates      |
+ * | balance_bay    | Seesaw River   | Pixel the Chameleon  | the log seesaw with river stones           |
+ * | jaguar_rocks   | Jaguar Rocks   | Sage the Jaguar      | one more and one less, bigger numbers      |
+ * | hammock_hollow | Hammock Hollow | Zen the Sloth        | adding to and taking from, number bonds    |
  *
  * Around every activity: Newton the Elephant gives the hint ladder, Echo the Parrot reads the
  * prompt again, Zen the Sloth offers a slow breath on a third miss and Journey the Butterfly flies
@@ -21,7 +24,7 @@ import type { Activity } from "../core/types";
 import type { AnimalId } from "./characters";
 import { REGIONS } from "../rewards/catalog";
 
-export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay";
+export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay" | "jaguar_rocks" | "hammock_hollow";
 
 export interface JungleRegion {
   id: JungleRegionId;
@@ -36,6 +39,8 @@ export const JUNGLE_REGIONS: Record<JungleRegionId, JungleRegion> = {
   fact_forest: { id: "fact_forest", name: "Lily Pond", guide: "rhythm" },
   place_valley: { id: "place_valley", name: "Tower Cliffs", guide: "atlas" },
   balance_bay: { id: "balance_bay", name: "Seesaw River", guide: "pixel" },
+  jaguar_rocks: { id: "jaguar_rocks", name: "Jaguar Rocks", guide: "sage" },
+  hammock_hollow: { id: "hammock_hollow", name: "Hammock Hollow", guide: "zen" },
 };
 
 /** The patient teacher who gives every hint (spec: "Wise Elephant ... patient teacher"). */
@@ -50,21 +55,32 @@ function isJungleRegion(id: string): id is JungleRegionId {
 }
 
 /**
- * Where an activity lives by its type alone (teen ten-frames are in Tower Cliffs): the same table
- * the content's skill tags follow. The story copy is chosen by it, so the Godot build can mirror it.
+ * Where an activity lives by its kind alone (teen ten-frames are in Tower Cliffs): the same table the
+ * content's skill tags follow, so it equals `regionOf` for every item (a test holds the two together).
+ * The story copy is chosen by it, so the Godot build can mirror it. Each Wave 1a kind is placed by its
+ * home skill (the first in its `skills`, contract §3): One More Banana and Number Showdown at Jaguar
+ * Rocks; Hop On the Log, Coconut Spill, Under the Leaf and Five-Finger Facts at Hammock Hollow; the
+ * three counting lines on Beaker's vines up to 20; Bamboo Bundler on the cliffs; the two balance
+ * kinds on the river.
  */
 export function regionByType(activity: Activity): JungleRegionId {
   switch (activity.type) {
     case "ten_frame_build":
+      if (activity.variant === "fill_to") return "jaguar_rocks"; // one more and one less, at any size
+      if (activity.variant === "join") return "hammock_hollow"; // frogs hop on the log
+      if (activity.variant === "scatter") return "number_meadow"; // Firefly Count: how many, to 10
       return activity.target > 10 ? "place_valley" : "number_meadow";
     case "number_line_jump":
+      // Counting on, by tens and back: Banana Grove's vines, whatever the size.
+      if (activity.variant === "count_on_from" || activity.variant === "decades" || activity.variant === "count_back") return "number_meadow";
       // Leap Frog crosses ten at Lily Pond; the grove's vine and bed stay within 10.
       return activity.target > 10 ? "fact_forest" : "number_meadow";
     case "compare_quantity":
-      return "number_meadow";
+      return activity.variant === "numerals" ? "jaguar_rocks" : "number_meadow";
     case "make_ten":
+      return activity.variant === "spill" || activity.variant === "hidden" ? "hammock_hollow" : "fact_forest"; // number bonds of any whole
     case "fact_recall":
-      return "fact_forest";
+      return activity.variant === "within_5" ? "hammock_hollow" : "fact_forest";
     case "base_ten_compose":
       return "place_valley";
     case "balance_equation":
@@ -103,6 +119,10 @@ export type NumberLineTheme = "pond" | "vines" | "bed";
 
 export function numberLineTheme(activity: Activity): NumberLineTheme {
   if (activity.type !== "number_line_jump") return "pond";
+  // Start Here and Vine Climb by Tens swing along Beaker's vines, past ten as well.
+  if (activity.variant === "count_on_from" || activity.variant === "decades") return "vines";
+  // Coconut Countdown: the bed holds ten monkeys, so a count back from past ten swings back along the vines.
+  if (activity.variant === "count_back") return activity.start > 10 ? "vines" : "bed";
   if (regionOf(activity) === "fact_forest") return "pond";
   return (activity.step ?? activity.target - activity.start) < 0 ? "bed" : "vines";
 }

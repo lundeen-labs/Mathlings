@@ -38,11 +38,33 @@ export interface Region {
   guide: AnimalId;
 }
 
+/**
+ * The live Jungle places, in map order (the Godot build and the journey map's stops key on it). Jaguar
+ * Rocks and Hammock Hollow opened with Wave 1a at interim spots on the journey map, before their stages
+ * are painted (`docs/curriculum/delivery/wave-0-1a.md` D1).
+ */
 export const REGIONS: Region[] = [
-  { id: "number_meadow", name: "Banana Grove", guide: "beaker", skills: ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] },
+  {
+    id: "number_meadow",
+    name: "Banana Grove",
+    guide: "beaker",
+    skills: ["number_sense.count", "number_sense.count_sequence", "number_sense.cardinality", "number_sense.compare"],
+  },
   { id: "fact_forest", name: "Lily Pond", guide: "rhythm", skills: ["fluency.make_ten", "fluency.add_within_20"] },
   { id: "place_valley", name: "Tower Cliffs", guide: "atlas", skills: ["place_value.teen", "place_value.two_digit"] },
-  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation"] },
+  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation", "equality.unknown_position"] },
+  {
+    id: "jaguar_rocks",
+    name: "Jaguar Rocks",
+    guide: "sage",
+    skills: ["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"],
+  },
+  {
+    id: "hammock_hollow",
+    name: "Hammock Hollow",
+    guide: "zen",
+    skills: ["operations.join_separate_10", "operations.number_bonds_10", "operations.story_problems_10", "fluency.within_5"],
+  },
 ];
 
 /**
@@ -59,6 +81,17 @@ export const MATHLINGS: Mathling[] = [
   { id: "teenie", name: "Teenie", skill: "place_value.teen", concept: "Teen numbers", region: "place_valley", gateway: false },
   { id: "rodney", name: "Rodney", skill: "place_value.two_digit", concept: "Tens & ones", region: "place_valley", gateway: true },
   { id: "equa", name: "Equa", skill: "equality.relation", concept: "The equals sign", region: "balance_bay", gateway: true },
+  // Wave 1a (contract D6): the id is the lowercase name and is permanent (it is the saved key); the
+  // display name may change later. Each concept is its skill's topic in `mastery/dag.ts`.
+  { id: "nexty", name: "Nexty", skill: "number_sense.count_sequence", concept: "Counting from any number", region: "number_meadow", gateway: false },
+  { id: "oneup", name: "Oneup", skill: "number_sense.one_more_less", concept: "One more, one less", region: "jaguar_rocks", gateway: false },
+  { id: "biggie", name: "Biggie", skill: "number_sense.compare_numerals", concept: "Comparing numbers", region: "jaguar_rocks", gateway: false },
+  { id: "peeka", name: "Peeka", skill: "number_sense.subitize", concept: "Quick looks", region: "jaguar_rocks", gateway: false },
+  { id: "hopsy", name: "Hopsy", skill: "operations.join_separate_10", concept: "Adding & taking away", region: "hammock_hollow", gateway: false },
+  { id: "fable", name: "Fable", skill: "operations.story_problems_10", concept: "Story problems", region: "hammock_hollow", gateway: false },
+  { id: "bondi", name: "Bondi", skill: "operations.number_bonds_10", concept: "Two parts, one whole", region: "hammock_hollow", gateway: false },
+  { id: "fivey", name: "Fivey", skill: "fluency.within_5", concept: "Facts to 5", region: "hammock_hollow", gateway: false },
+  { id: "riddle", name: "Riddle", skill: "equality.unknown_position", concept: "Missing numbers", region: "balance_bay", gateway: false },
 ];
 
 /** Look up the Mathling bound to a skill, if any. */

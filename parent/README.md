@@ -14,6 +14,10 @@ snapshot read/write (`persistence/transfer.ts`).
 | `ParentalGate.tsx` | Default export `ParentalGate`. "Ask a grown-up" framing + the challenge, a numeric input, Submit (correct → `onPass`) and Cancel (`onCancel`). A wrong answer shows an `aria-live="polite"` retry message and keeps the same challenge. Challenge is generated once via lazy `useState`. Props: `{ onPass: () => void; onCancel: () => void }`. |
 | `ParentArea.tsx` | Default export `ParentArea`. Export button (→ `onExport`), file input (`.json,application/json`, → `onRestoreFile(file)`), backup-reminder copy, Back button (→ `onBack`). Props: `{ onExport, onRestoreFile, onBack }`. |
 
+`coplay.ts` holds one "Play together" card per world-map region (six since Wave 1a: Jaguar Rocks'
+"One more, one less" and Hammock Hollow's "In and out of the basket" joined the first four), and
+`CoPlayCards.tsx` renders them in map order.
+
 ## Why a gate (spec §203)
 
 The gate guards settings, export/restore, and any external link. It is a friction

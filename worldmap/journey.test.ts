@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { REGIONS } from "../rewards/catalog";
+import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // the places whose stage is painted
 import { BANNER_PX, buildTrail, LANDSCAPE, lengthAtControl, MAP_INSETS, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, WALK, walkFrame } from "./journey";
 
 describe("the journey trail", () => {
@@ -40,6 +41,30 @@ describe("the journey trail", () => {
         const stop = layout.controls[layout.stops[region.id]];
         // the guide and Newton never stand on the same spot
         expect(Math.hypot(stage.x - stop.x, stage.y - stop.y)).toBeGreaterThan(layout.width * layout.guideShare);
+      }
+    }
+  });
+
+  it("never stands two guides on top of each other", () => {
+    for (const layout of [LANDSCAPE, PORTRAIT]) {
+      const guide = layout.width * layout.guideShare; // a guide's height, and about its width
+      const stages = REGIONS.map((r) => [r.id, layout.stages[r.id]] as const);
+      for (const [i, [a, pa]] of stages.entries()) {
+        for (const [b, pb] of stages.slice(i + 1)) {
+          const apart = Math.abs(pa.x - pb.x) >= guide || Math.abs(pa.y - pb.y) >= guide; // the two guides' boxes do not meet
+          expect(apart, `${layout.name}: ${a} and ${b}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("frames the map exactly as the four painted stages did: the interim stations sit inside their box", () => {
+    const painted = Object.keys(REGION_VARIANT); // the places with a painted stage
+    for (const layout of [LANDSCAPE, PORTRAIT]) {
+      const pick = <T,>(r: Record<string, T>) => Object.fromEntries(Object.entries(r).filter(([id]) => painted.includes(id)));
+      const paintedOnly = { ...layout, stages: pick(layout.stages), stops: pick(layout.stops) };
+      for (const [w, h] of [[1366, 1024], [1024, 768], [390, 844], [667, 375], [2560, 1080]] as [number, number][]) {
+        expect(mapPlacement(layout, w, h), `${layout.name} ${w}x${h}`).toEqual(mapPlacement(paintedOnly, w, h));
       }
     }
   });

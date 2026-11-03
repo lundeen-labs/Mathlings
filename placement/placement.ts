@@ -58,29 +58,24 @@ export interface PlacementGate {
   items: Activity[];
 }
 
-/** Depth of a skill in the DAG: 0 for a root, else 1 + the deepest prerequisite. */
-function depthOf(skill: SkillId): number {
-  const pres = prerequisitesOf(skill);
-  return pres.length === 0 ? 0 : 1 + Math.max(...pres.map(depthOf));
-}
-
 /**
- * The gateway checkpoints in DAG order: shallower gates first, ties broken by the
- * DAG's own declaration order. For the K-2 graph this is count → add within 20 →
- * two-digit place value → equality.
+ * The gateway checkpoints in the order the warm-up probes them: the scope and sequence's order
+ * (counting is PreK, adding within 20 is Grade 1 unit 1, two-digit place value unit 4, the equals
+ * sign after adding). Written out, not derived from the DAG's depth: the Wave 1a edges (make ten now
+ * also needs number bonds) made adding within 20 deeper than two-digit place value, which would have
+ * swapped the two gates (contract `docs/curriculum/delivery/wave-0-1a.md` §2.3 item 11). A test keeps
+ * it equal to the DAG's gateway set.
  */
-export function gatewayOrder(): SkillId[] {
-  const ids = Object.keys(SKILL_DAG);
-  return ids
-    .filter((id) => SKILL_DAG[id].gateway === true)
-    .map((id) => ({ id, depth: depthOf(id), at: ids.indexOf(id) }))
-    .sort((a, b) => a.depth - b.depth || a.at - b.at)
-    .map((g) => g.id);
-}
+export const PLACEMENT_GATES: readonly SkillId[] = [
+  "number_sense.count",
+  "fluency.add_within_20",
+  "place_value.two_digit",
+  "equality.relation",
+];
 
 /** The full warm-up plan: each gate in order with its probe items resolved from CONTENT. */
 export function placementPlan(): PlacementGate[] {
-  return gatewayOrder().map((skill) => ({
+  return PLACEMENT_GATES.map((skill) => ({
     skill,
     items: (GATE_ITEMS[skill] ?? []).map((id) => {
       const item = CONTENT.find((c) => c.id === id);

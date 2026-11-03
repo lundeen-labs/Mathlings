@@ -4,7 +4,7 @@ import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ClockContext, createManualClock } from "../characters/clock";
-import { JUNGLE_VARIANTS, JungleBackdrop, REGION_VARIANT, SUNBEAM_FRAMES, sceneUrl } from "./JungleBackdrop";
+import { JUNGLE_VARIANTS, JungleBackdrop, REGION_VARIANT, regionVariant, SUNBEAM_FRAMES, sceneUrl } from "./JungleBackdrop";
 import { layerOffset, layerTransform, PARALLAX_REACH } from "./parallax";
 import { sequenceFrame } from "./SpriteLoop";
 
@@ -79,7 +79,14 @@ describe("JungleBackdrop", () => {
     expect(frames).toEqual(["1", "2", "3", "4"]);
   });
 
-  it("has a scene for each map region", () => {
+  it("plays a region whose painting is not drawn yet on the jungle path", () => {
+    expect(regionVariant("fact_forest")).toBe("pond"); // a painted place plays in its own scene
+    for (const unpainted of ["jaguar_rocks", "hammock_hollow"]) expect(regionVariant(unpainted), unpainted).toBe("journey"); // opened before their stages were painted
+    expect(regionVariant(null)).toBe("journey"); // no region at all
+    expect(regionVariant(undefined)).toBe("journey");
+  });
+
+  it("has a scene for each painted map region", () => {
     expect(REGION_VARIANT).toEqual({ number_meadow: "grove", fact_forest: "pond", place_valley: "cliffs", balance_bay: "river" });
     for (const variant of ["grove", "pond", "cliffs", "river"] as const) {
       const { unmount } = renderAt(<JungleBackdrop variant={variant} />);

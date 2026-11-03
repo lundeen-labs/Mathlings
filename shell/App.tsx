@@ -43,7 +43,7 @@ import { SoundButton } from "../audio/VolumeControl";
 import { setMasterVolume } from "../audio/volume";
 import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
-import { JungleBackdrop, type JungleVariant, REGION_VARIANT } from "../game/environment";
+import { JungleBackdrop, type JungleVariant, regionVariant } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import type { MasteryState } from "../mastery/select";
@@ -95,7 +95,7 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
     return <div aria-hidden="true" data-testid="chosen-backdrop" data-background={backgroundId} className="absolute inset-0" style={{ backgroundImage: `url(${rewardArtUrl(item)})`, backgroundSize: "cover", backgroundPosition: "center" }} />;
   }
   const region = backgroundId?.startsWith(BACKGROUND_PREFIX) ? backgroundId.slice(BACKGROUND_PREFIX.length) : ""; // "fact_forest" from "background.fact_forest"
-  return <JungleBackdrop variant={REGION_VARIANT[region] ?? "journey"} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
+  return <JungleBackdrop variant={regionVariant(region)} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
 }
 
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
@@ -689,7 +689,7 @@ export default function App() {
   if (view === "activity") {
     const picked = choices.background !== undefined; // the child chose a background in My Jungle
     // The play screen stands in the child's chosen background when there is one, else in its place's own painting.
-    const variant = picked ? undefined : (regionId && REGION_VARIANT[regionId]) || "journey";
+    const variant = picked ? undefined : regionVariant(regionId); // a place's painting, or the jungle path for one not painted yet
     if (!activity) {
       return (
         <Screen background={backgroundId} view="activity-empty" variant={variant} calm={calm} reducedMotion={reducedMotion}>

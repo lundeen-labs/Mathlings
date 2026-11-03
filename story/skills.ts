@@ -10,8 +10,9 @@
  * `story.test.ts` keeps the two graphs together and free of cycles.
  *
  * The World (docs/product/world-design.md §3) adds three kinds of charted skill here:
- *   - the Jungle's three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow), with the ids and
- *     prerequisites of docs/curriculum/architecture.md (PreK and K strands);
+ *   - the Jungle's last new area still being built (Toucan Treetops), with the ids and prerequisites of
+ *     docs/curriculum/architecture.md (PreK and K strands); Jaguar Rocks and Hammock Hollow opened in
+ *     Wave 1a and their skills moved into `SKILL_DAG`;
  *   - reading, in the order of the Common Core Foundational Skills (RF): phonological awareness
  *     (RF.K.2 a to e) in Word Waterfall, print and phonics (RF.K.1, RF.K.3, RF.1.2, RF.1.3) in Alphabet
  *     Orchard, then words, sentences and fluency (RF.K.3.c, RF.1.3, RF.K.4, RF.1.4) in Storybook Town.
@@ -32,17 +33,15 @@ const s = (id: string, label: string, grade: ChartedSkill["grade"], prerequisite
 });
 
 export const CHARTED_SKILLS: readonly ChartedSkill[] = [
-  // Mathlings Jungle, the three new areas (world-design §3 table 1; ids from docs/curriculum/architecture.md).
-  s("number_sense.subitize", "Quick looks: see how many at once", "K", [], "counters"), // Jaguar Rocks: PreK quick looks to 5, then structured to 10
-  s("number_sense.match", "Match and count", "K", [], "counters"), // Toucan Treetops: K.CC.4a, one-to-one matching
-  s("patterns.repeat", "Copy a repeating pattern", "K", [], "pattern strip"), // Toucan Treetops: PreK patterns
+  // Mathlings Jungle, Toucan Treetops: the one new area still being built (world-design §3 table 1; ids from
+  // docs/curriculum/architecture.md). Jaguar Rocks and Hammock Hollow opened with Wave 1a, so their skills
+  // (subitize, one more and one less, comparing numbers, adding and taking away, story problems, number bonds,
+  // facts to 5) are in SKILL_DAG now.
+  s("number_sense.match", "Match and count", "PK", [], "counters"), // Toucan Treetops: P-MATH 3 and K.CC.4a, one-to-one matching
+  s("patterns.repeat", "Copy a repeating pattern", "PK", [], "pattern strip"), // Toucan Treetops: P-MATH 8, PreK patterns
   s("patterns.extend_create", "Extend and make patterns", "K", ["patterns.repeat"], "pattern strip"), // Toucan Treetops: find the part that repeats
   s("patterns.growing", "Growing patterns", "1", ["patterns.extend_create", "number_sense.count"], "pattern strip"), // Toucan Treetops: readiness for 2.NBT.2
   s("data.sort_classify", "Sort and describe", "K", ["number_sense.count"], "sort bins"), // Toucan Treetops: K.MD.3, sort then count each group
-  s("operations.join_separate_10", "Add to and take from within 10", "K", ["number_sense.cardinality"], "ten-frame"), // Hammock Hollow: K.OA.1
-  s("operations.story_problems_10", "Story problems within 10", "K", ["operations.join_separate_10"], "ten-frame"), // Hammock Hollow: K.OA.2
-  s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
-  s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
 
   // Coral Reef: subtraction, story problems, counting to 120.
   s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality", "operations.join_separate_10"], "ten-frame"), // 1.OA.1; also needs the Jungle's add-to and take-from (architecture.md 1-2)

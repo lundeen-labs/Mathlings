@@ -27,13 +27,25 @@ export type JungleVariant = "journey" | "grove" | "pond" | "cliffs" | "river";
 
 export const JUNGLE_VARIANTS: readonly JungleVariant[] = ["journey", "grove", "pond", "cliffs", "river"];
 
-/** The backdrop each map region plays in (region ids are the stable catalog ids). */
+/**
+ * The backdrop each painted map region plays in (region ids are the stable catalog ids). Jaguar Rocks
+ * and Hammock Hollow have no painting of their own yet (they opened with Wave 1a before their stages
+ * were painted), so they are not listed: `regionVariant` gives them the jungle path.
+ */
 export const REGION_VARIANT: Record<string, JungleVariant> = {
   number_meadow: "grove",
   fact_forest: "pond",
   place_valley: "cliffs",
   balance_bay: "river",
 };
+
+/**
+ * The scene a map region plays in: its own painting, or the jungle path for a region whose painting is
+ * not drawn yet (and for no region at all). Input: a region id, or nothing. Changes nothing.
+ */
+export function regionVariant(regionId: string | null | undefined): JungleVariant {
+  return (regionId ? REGION_VARIANT[regionId] : undefined) ?? "journey";
+}
 
 /** The spec's "Ambient Light Filtering (4 sprites needed)": one base background per phase. */
 export const SUNBEAM_FRAMES = 4;

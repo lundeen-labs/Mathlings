@@ -43,9 +43,17 @@ describe("Jungle Friends", () => {
     if (!beaker) throw new Error("no beaker");
     expect(friendshipHearts(beaker, new Set())).toBe(0);
     expect(friendshipHearts(beaker, new Set(["tally", "howmany"]))).toBe(2);
-    expect(friendshipHearts(beaker, ALL)).toBe(3);
+    expect(friendshipHearts(beaker, ALL)).toBe(4);
     expect(friendshipHearts(beaker, new Set(["howmany", "tally"]))).toBe(friendshipHearts(beaker, new Set(["tally", "howmany"])));
-    expect(friendConcepts(beaker)).toEqual(["Counting", "How many in all", "More & less"]);
+    expect(friendConcepts(beaker)).toEqual(["Counting", "How many in all", "More & less", "Counting from any number"]); // in catalog order
+  });
+
+  it("Palette grows with the first skill of each place, Sage and Zen with their own places' skills", () => {
+    const palette = FRIENDS.find((f) => f.animal === "palette");
+    const firsts = REGIONS.map((r) => MATHLINGS.find((m) => m.skill === r.skills[0])?.id);
+    expect([...(palette?.mathlingIds ?? [])].sort()).toEqual([...firsts].sort());
+    expect(FRIENDS.find((f) => f.animal === "sage")?.mathlingIds).toEqual(["peeka", "oneup", "biggie"]); // Jaguar Rocks
+    expect(FRIENDS.find((f) => f.animal === "zen")?.mathlingIds).toEqual(["hopsy", "bondi", "fable", "fivey"]); // Hammock Hollow
   });
 
   it("a mastered skill's moment belongs to its station guide, praising the practice", () => {

@@ -34,13 +34,20 @@ describe("rewards/rewardCatalog", () => {
     expect(new Set(ids).size).toBe(ids.length); // no id appears twice
   });
 
-  it("has the planned counts per kind (about 20 stickers, the 8 Mathlings)", () => {
-    expect(STICKERS.length).toBe(17); // 8 skills + 4 places + 1 land + 4 milestones
-    expect(CHARACTERS.length).toBe(8); // the 8 Mathlings
-    expect(BACKGROUNDS.length).toBe(6); // jungle path + 4 places + whole map
+  it("has the planned counts per kind (a sticker per skill and place, the 17 Mathlings)", () => {
+    expect(STICKERS.length).toBe(28); // 17 skills + 6 places + 1 land + 4 milestones
+    expect(CHARACTERS.length).toBe(17); // the 17 Mathlings
+    expect(BACKGROUNDS.length).toBe(6); // jungle path + 4 painted places + whole map
     expect(THEMES.length).toBe(7); // default, calm, high contrast + 4 decorative
-    expect(REWARD_CATALOGUE.length).toBe(38); // the sum
+    expect(REWARD_CATALOGUE.length).toBe(58); // the sum
     for (const r of REWARD_CATALOGUE) expect(REWARD_KINDS).toContain(r.kind); // only the four kinds
+  });
+
+  it("gives a background only to a place whose own painting ships (not Jaguar Rocks or Hammock Hollow yet)", () => {
+    const places = BACKGROUNDS.map((b) => b.id).filter((id) => id !== "background.journey" && id !== "background.jungle_map");
+    expect(places).toEqual(["background.number_meadow", "background.fact_forest", "background.place_valley", "background.balance_bay"]);
+    expect(rewardById("sticker.place.jaguar_rocks")?.rule).toEqual({ type: "placeHelped", place: "jaguar_rocks" }); // its thank-you sticker still counts
+    expect(rewardById("sticker.place.hammock_hollow")?.rule).toEqual({ type: "placeHelped", place: "hammock_hollow" });
   });
 
   it("reuses the 8 Mathlings as characters with the same ids, names and skills", () => {

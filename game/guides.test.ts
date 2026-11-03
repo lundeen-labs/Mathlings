@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
 import type { Activity } from "../core/types";
 import { REGIONS } from "../rewards/catalog";
-import { boardThemeFor, guideFor, JUNGLE_REGIONS, regionByType, regionOf } from "./guides";
+import { boardThemeFor, guideFor, JUNGLE_REGIONS, numberLineTheme, regionByType, regionOf } from "./guides";
 
 const base = { id: "x", cpa: "concrete" as const, promptAudio: "a" };
 
@@ -12,7 +12,48 @@ describe("the jungle guides", () => {
     expect(JUNGLE_REGIONS.fact_forest).toMatchObject({ name: "Lily Pond", guide: "rhythm" });
     expect(JUNGLE_REGIONS.place_valley).toMatchObject({ name: "Tower Cliffs", guide: "atlas" });
     expect(JUNGLE_REGIONS.balance_bay).toMatchObject({ name: "Seesaw River", guide: "pixel" });
+    expect(JUNGLE_REGIONS.jaguar_rocks).toMatchObject({ name: "Jaguar Rocks", guide: "sage" });
+    expect(JUNGLE_REGIONS.hammock_hollow).toMatchObject({ name: "Hammock Hollow", guide: "zen" });
     expect(Object.keys(JUNGLE_REGIONS).sort()).toEqual(REGIONS.map((r) => r.id).sort());
+    for (const region of REGIONS) expect(JUNGLE_REGIONS[region.id as keyof typeof JUNGLE_REGIONS], region.id).toMatchObject({ name: region.name, guide: region.guide }); // the same name and host as the catalog
+  });
+
+  // One item of each Wave 1a kind, tagged with its home skill first as the contract has the families do
+  // (`docs/curriculum/delivery/wave-0-1a.md` §3): the type rule must already agree with the skill tags, so
+  // the story copy and the guide's voice are right the moment a family ships its items.
+  const WAVE_1A: [Activity, string][] = [
+    [{ ...base, type: "ten_frame_build", variant: "scatter", target: 7, frames: 1, scatterSeed: 1, skills: ["number_sense.cardinality"] }, "number_meadow"],
+    [{ ...base, type: "ten_frame_build", variant: "fill_to", prefill: 14, target: 15, frames: 2, skills: ["number_sense.one_more_less"] }, "jaguar_rocks"],
+    [{ ...base, type: "ten_frame_build", variant: "join", prefill: 4, target: 7, frames: 1, skills: ["operations.join_separate_10", "operations.story_problems_10"] }, "hammock_hollow"],
+    [{ ...base, type: "number_line_jump", variant: "count_on_from", start: 12, target: 15, step: 3, skills: ["number_sense.count_sequence"] }, "number_meadow"],
+    [{ ...base, type: "number_line_jump", variant: "decades", start: 10, target: 40, step: 30, interval: 10, skills: ["number_sense.count_sequence"] }, "number_meadow"],
+    [{ ...base, type: "number_line_jump", variant: "count_back", start: 20, target: 16, step: -4, skills: ["number_sense.count_sequence", "number_sense.one_more_less"] }, "number_meadow"],
+    [{ ...base, type: "make_ten", variant: "spill", whole: 7, addend: 3, skills: ["operations.number_bonds_10"] }, "hammock_hollow"],
+    [{ ...base, type: "make_ten", variant: "hidden", whole: 8, addend: 5, skills: ["operations.number_bonds_10"] }, "hammock_hollow"],
+    [{ ...base, type: "base_ten_compose", variant: "bundle", value: 13, supply: { rods: 0, units: 13 }, skills: ["place_value.teen"] }, "place_valley"],
+    [{ ...base, type: "balance_equation", variant: "turnaround", left: { left: 3, op: "+", right: 5 }, right: { left: 5, op: "+", right: 3 }, missing: "right", unknown: "right", skills: ["equality.relation"] }, "balance_bay"],
+    [{ ...base, type: "balance_equation", variant: "any_slot", left: { left: 3, op: "+", right: 5 }, right: 8, missing: "left", unknown: "right", skills: ["equality.unknown_position"] }, "balance_bay"],
+    [{ ...base, type: "compare_quantity", variant: "numerals", a: 8, b: 5, skills: ["number_sense.compare_numerals", "number_sense.compare"] }, "jaguar_rocks"],
+    [{ ...base, type: "fact_recall", variant: "within_5", fact: [2, "+", 3], skills: ["fluency.within_5"] }, "hammock_hollow"],
+  ];
+
+  it.each(WAVE_1A)("places a Wave 1a item by its kind where its home skill lives (%#)", (activity, region) => {
+    expect(regionByType(activity)).toBe(region);
+    expect(regionOf(activity)).toBe(region);
+  });
+
+  it("every Wave 1a kind is placed, so a family's first item already reads in its host's voice", () => {
+    expect(new Set(WAVE_1A.map(([a]) => `${a.type}:${a.variant}`)).size).toBe(13); // the 13 new kinds of contract §2.4
+    expect(guideFor(WAVE_1A[1][0])).toBe("sage"); // One More Banana at Jaguar Rocks
+    expect(guideFor(WAVE_1A[2][0])).toBe("zen"); // Hop On the Log at Hammock Hollow
+  });
+
+  it("swings the counting lines along Beaker's vines, and counts back on the bed only up to ten", () => {
+    const line = (a: Record<string, unknown>) => numberLineTheme({ ...base, type: "number_line_jump", skills: ["number_sense.count_sequence"], ...a } as unknown as Activity);
+    expect(line({ variant: "count_on_from", start: 12, target: 15, step: 3 })).toBe("vines"); // past ten, still the vines (not the pond)
+    expect(line({ variant: "decades", start: 0, target: 40, step: 40, interval: 10 })).toBe("vines");
+    expect(line({ variant: "count_back", start: 20, target: 16, step: -4 })).toBe("vines"); // the bed holds ten
+    expect(line({ variant: "count_back", start: 10, target: 7, step: -3 })).toBe("bed"); // Five Little Monkeys, as before
   });
 
   it("an activity is hosted by the guide of the region its skill belongs to", () => {

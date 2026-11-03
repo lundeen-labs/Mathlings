@@ -6,6 +6,10 @@
  * painted sandy path, sampled into short straight steps with their running length, so Newton walks
  * on the path itself; each place's stop is the point of the path nearest it.
  *
+ * Jaguar Rocks and Hammock Hollow opened with Wave 1a before their stages were painted: their guides
+ * stand at interim spots on open ground, inside the box the four painted stages span, so the map is
+ * framed exactly as before. They move to their own painted stages when the art ships.
+ *
  * Two layouts: a wide painting for tablets and computers, and a tall one for phones.
  */
 
@@ -66,12 +70,16 @@ export const LANDSCAPE: JourneyLayout = {
     { x: 860, y: 320 },
     { x: 905, y: 250 },
   ],
-  stops: { number_meadow: 1, balance_bay: 3, fact_forest: 5, place_valley: 7 },
+  stops: { number_meadow: 1, balance_bay: 3, fact_forest: 5, place_valley: 7, hammock_hollow: 2, jaguar_rocks: 4 },
   stages: {
     number_meadow: { x: 380, y: 708 },
     fact_forest: { x: 440, y: 268 },
     place_valley: { x: 1150, y: 272 },
     balance_bay: { x: 1462, y: 684 },
+    // Interim spots (contract D1): opened before their stages are painted, each on open ground inside the
+    // box the four painted stages already span, so the map's scale and every fit are unchanged.
+    jaguar_rocks: { x: 1270, y: 560 }, // the sunny grass under the cliffs, by the small rocks
+    hammock_hollow: { x: 980, y: 650 }, // under the palm beside the path
   },
   guideShare: 0.1,
 };
@@ -96,12 +104,15 @@ export const PORTRAIT: JourneyLayout = {
     { x: 610, y: 330 },
     { x: 560, y: 290 },
   ],
-  stops: { number_meadow: 2, fact_forest: 4, place_valley: 8, balance_bay: 10 },
+  stops: { number_meadow: 2, fact_forest: 4, place_valley: 8, balance_bay: 10, hammock_hollow: 3, jaguar_rocks: 7 },
   stages: {
     number_meadow: { x: 465, y: 1372 },
     fact_forest: { x: 520, y: 842 },
     place_valley: { x: 390, y: 458 },
     balance_bay: { x: 860, y: 258 },
+    // Interim spots (contract D1), inside the box of the four painted stages, as on the wide map.
+    jaguar_rocks: { x: 780, y: 640 }, // the grass by the bushes, right of the path
+    hammock_hollow: { x: 720, y: 1150 }, // among the banana trees, right of the grove's path
   },
   guideShare: 0.2,
 };

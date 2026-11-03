@@ -59,20 +59,57 @@ describe("the saga's lands", () => {
   it("gives every place a topic card and a unique id", () => {
     const ids = LANDS.flatMap((l) => l.places.map((p) => p.id)); // every place id in the World
     expect(new Set(ids).size).toBe(ids.length); // no id used twice
-    for (const land of LANDS) for (const p of land.places) expect(p.topic?.trim().length ?? 0, p.id).toBeGreaterThan(0); // a topic word on every card
+    for (const land of LANDS) for (const p of land.places) expect(p.topic.trim().length, p.id).toBeGreaterThan(0); // a topic word on every card
+  });
+
+  it("gives every place its land's subject, the first word of its topic card", () => {
+    const subjectOf = new Map(WORLD_LANDS.map((l) => [l.id, l.subject])); // the World map's subject per land
+    for (const land of LANDS) for (const p of land.places) expect(p.subject, p.id).toBe(subjectOf.get(land.id));
+  });
+
+  it("warms up only with easier skills of other live places, never a place's own or one that needs it", () => {
+    const live = new Set(LANDS.filter((l) => l.status === "open").flatMap(livePlaces).flatMap((p) => p.skills)); // every playable skill
+    const needs = (skill: string, target: string): boolean => (SKILL_DAG[skill]?.prerequisites ?? []).some((p) => p === target || needs(p, target)); // skill sits on target
+    for (const land of LANDS) {
+      for (const p of land.places) {
+        if (land.status !== "open" || p.charted) expect(p.warmUp, p.id).toEqual([]); // no on-ramp until it opens
+        expect(new Set(p.warmUp).size, p.id).toBe(p.warmUp.length); // no skill twice
+        for (const w of p.warmUp) {
+          expect(SKILL_DAG[w], `${p.id} warms up with ${w}`).toBeDefined(); // a skill the engine teaches
+          expect(live.has(w), `${p.id} warms up with ${w}`).toBe(true); // homed in a live place, so it has a guide and a board
+          expect(p.skills, `${p.id} warms up with its own ${w}`).not.toContain(w); // never one of its own
+          for (const own of p.skills) expect(needs(w, own), `${p.id}: ${w} needs ${own}`).toBe(false); // easier: it never needs the place's own skills
+        }
+      }
+    }
+    // The contract's lists (docs/curriculum/delivery/wave-0-1a.md §3 F0.5).
+    const warmUp = Object.fromEntries(livePlaces(LANDS[0]).map((p) => [p.id, p.warmUp]));
+    expect(warmUp).toEqual({
+      number_meadow: [],
+      fact_forest: ["number_sense.cardinality", "operations.number_bonds_10", "number_sense.count_sequence", "operations.join_separate_10"],
+      place_valley: ["number_sense.cardinality"],
+      balance_bay: ["fluency.add_within_20"],
+      jaguar_rocks: ["number_sense.cardinality"],
+      hammock_hollow: ["number_sense.cardinality"],
+    });
   });
 
   it("opens the Jungle on the world map's own regions, ids and skills unchanged", () => {
     const jungle = LANDS[0];
     expect(jungle.status).toBe("open");
     expect(livePlaces(jungle).map((p) => [p.id, p.name, p.skills])).toEqual(REGIONS.map((r) => [r.id, r.name, r.skills])); // the live places are exactly the regions
+    expect(livePlaces(jungle).map((p) => p.guide.sprite)).toEqual(REGIONS.map((r) => r.guide)); // and each is hosted by its region's guide
   });
 
-  it("charts the Jungle's three new areas after its four live ones, and nowhere else", () => {
-    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, true, true, true]); // live first, then charted
+  it("opens Jaguar Rocks and Hammock Hollow with Wave 1a and charts only Toucan Treetops, nowhere else", () => {
+    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, false, true, false]); // only Toucan Treetops is still being painted
     expect(LANDS[0].places.slice(4).map((p) => p.id)).toEqual(["jaguar_rocks", "toucan_treetops", "hammock_hollow"]); // world-design §3 table 1
     for (const land of LANDS.filter((l) => l.status !== "open")) for (const p of land.places) expect(p.charted, p.id).toBeUndefined(); // the flag only marks areas of an open land
     for (const p of LANDS[0].places.filter((x) => x.charted)) for (const s of p.skills) expect(SKILL_DAG[s], s).toBeUndefined(); // a charted area has no playable skill
+    const jaguar = LANDS[0].places.find((p) => p.id === "jaguar_rocks");
+    expect(jaguar).toMatchObject({ subject: "math", topic: "More & Less" }); // the interim topic until its quick-looks kinds ship (contract D1)
+    expect(jaguar?.guide.sprite).toBe("sage");
+    expect(LANDS[0].places.find((p) => p.id === "hammock_hollow")).toMatchObject({ subject: "math", topic: "Adding & Taking Away", guide: { sprite: "zen" } });
   });
 
   it("gives every skill exactly one home, and every home skill exists", () => {
@@ -140,11 +177,11 @@ describe("the saga's lands", () => {
 
 describe("story progress", () => {
   const all = (ids: string[]) => Object.fromEntries(ids.map((s) => [s, 0.99]));
-  const jungleSkills = livePlaces(LANDS[0]).flatMap((p) => p.skills); // the skills of the Jungle's four live places
+  const jungleSkills = livePlaces(LANDS[0]).flatMap((p) => p.skills); // the skills of the Jungle's six live places
 
   it("starts with Newton's prologue pointing at Banana Grove, with every live Jungle place open", () => {
     const state = storyState({ pKnown: {} });
-    expect(livePlaces(LANDS[0]).map((p) => state.places[p.id])).toEqual(["open", "open", "open", "open"]); // nothing is locked
+    expect(livePlaces(LANDS[0]).map((p) => state.places[p.id])).toEqual(["open", "open", "open", "open", "open", "open"]); // nothing is locked
     expect(Object.values(state.places)).not.toContain("waiting"); // the old locked state is gone
     expect(state.places.shell_beach).toBe("charted");
     const beat = nextBeat({ pKnown: {} }, new Set());
@@ -152,12 +189,14 @@ describe("story progress", () => {
     expect(beat?.ask?.placeId).toBe("number_meadow"); // the first place in story order
   });
 
-  it("keeps the Jungle's charted areas out of every story state and moment", () => {
+  it("keeps the Jungle's charted area out of every story state and moment", () => {
     const state = storyState({ pKnown: {} });
-    for (const id of ["jaguar_rocks", "toucan_treetops", "hammock_hollow"]) expect(state.places[id], id).toBe("charted"); // never open
-    expect(livePlaces(LANDS[0])).toHaveLength(4); // the journey's four stations
+    expect(state.places.toucan_treetops).toBe("charted"); // never open
+    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(state.places[id], id).toBe("open"); // opened with Wave 1a
+    expect(livePlaces(LANDS[0])).toHaveLength(6); // the journey's six stations
     const keys = allStoryBeats().map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`); // every moment the narration renders, with the places it names
-    expect(keys.some((k) => /jaguar_rocks|toucan_treetops|hammock_hollow/.test(k))).toBe(false); // no moment names a charted area
+    expect(keys.some((k) => /toucan_treetops/.test(k))).toBe(false); // no moment names the charted area
+    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(keys.some((k) => k.includes(`place_helped:${id}`)), id).toBe(true); // the new places have their thank-you moments
   });
 
   it("thanks the child for a helped place, stamps it, and points to the next open place", () => {

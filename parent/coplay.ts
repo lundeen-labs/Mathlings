@@ -64,6 +64,24 @@ export const COPLAY_CARDS: Record<string, CoPlayCard> = {
     builds: "The equals sign means \"the same amount as\" on both sides, not \"the answer comes next\".",
     praise: "You checked both sides to see if they matched!",
   },
+  jaguar_rocks: {
+    title: "One more, one less",
+    talk:
+      "Line up some spoons or toy cars. Ask: How many are there? Now add one more. How many now? Take one away. How many are there now?",
+    followUp:
+      "Write two numbers on scraps of paper, like 7 and 9. Which number is more? How could you show it with the spoons?",
+    builds: "Knowing the number that comes one after and one before, and telling which of two numbers is more.",
+    praise: "You found one more by counting on from what you had!",
+  },
+  hammock_hollow: {
+    title: "In and out of the basket",
+    talk:
+      "Put 4 socks in a basket, then drop in 2 more. Ask: How many are in the basket now? Take 3 out. How many are left?",
+    followUp:
+      "Tip 6 socks onto the floor. How many different ways can you share them between two baskets? Is 2 and 4 the same as 4 and 2?",
+    builds: "Adding to and taking from a group within 10, and seeing that two parts make one whole.",
+    praise: "You kept track of the socks that went in and came out!",
+  },
 };
 
 /** The card for a region, if one exists. */

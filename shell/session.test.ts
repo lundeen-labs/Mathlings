@@ -81,8 +81,12 @@ describe("session loop", () => {
     expect(new Set(ids).size).toBe(ids.length); // nothing saved twice
   });
 
+  // A region whose skills have no items yet (Jaguar Rocks and Hammock Hollow, opened with Wave 1a before
+  // their families ship) has an empty pool: it serves nothing, and the shell shows its empty-state screen.
+  const withItems = REGIONS.filter((r) => CONTENT.some((c) => c.skills.some((s) => r.skills.includes(s))));
+
   it("scopes the pool to a region when a regionId is given", async () => {
-    for (const region of REGIONS) {
+    for (const region of withItems) {
       const s = track(await createSession(undefined, region.id));
       const item = s.current();
       expect(item, region.id).not.toBeNull();
@@ -92,10 +96,20 @@ describe("session loop", () => {
     }
   });
 
-  it("never locks a region: every region serves an item at a cold start and keeps serving over 60 answers", async () => {
+  it("serves nothing, without throwing, in a region whose skills have no items yet", async () => {
+    for (const region of REGIONS.filter((r) => !withItems.includes(r))) {
+      const s = track(await createSession(undefined, region.id));
+      expect(s.current(), region.id).toBeNull(); // an empty pool: never the whole CONTENT pool instead
+      s.close();
+      await deleteDB("mathlings");
+    }
+    expect(withItems.map((r) => r.id)).toEqual(expect.arrayContaining(["number_meadow", "fact_forest", "place_valley", "balance_bay"])); // the four first places always have items
+  });
+
+  it("never locks a region: every region with items serves one at a cold start and keeps serving over 60 answers", async () => {
     // Seesaw River's only skill (equality.relation) sits four prerequisites deep; it used to serve
     // nothing (null) until those were mastered. Mixed answers cover new learning, misses and stretch.
-    for (const region of REGIONS) {
+    for (const region of withItems) {
       const s = track(await createSession(undefined, region.id));
       expect(s.current(), `${region.id} at a cold start`).not.toBeNull();
       for (let i = 0; i < 60; i += 1) {
