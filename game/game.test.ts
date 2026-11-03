@@ -126,6 +126,18 @@ describe("story framing + process praise", () => {
     expect(skinFor(bal, "weight")).toBe("stone");
   });
 
+  it("skins Firefly Count's counters as fireflies and Hop On the Log's as little frogs, dots when drawn", () => {
+    const scatter = { ...tf, variant: "scatter" as const, scatterSeed: 1 };
+    const join = { ...tf, variant: "join" as const, prefill: 4 };
+    expect(skinFor(scatter, "counter")).toBe("firefly");
+    expect(skinFor(join, "counter")).toBe("froglet");
+    expect(skinFor(scatter, "counter", "pictorial")).toBe("dot");
+    expect(skinFor(join, "counter", "pictorial")).toBe("dot");
+    expect(skinFor({ ...tf, variant: "fill_to" as const, prefill: 6 }, "counter")).toBe("banana"); // One More Banana
+    expect(pieceLabel("counter 3", "counter", "firefly")).toBe("firefly 3");
+    expect(pieceLabel("counter 3", "counter", "froglet")).toBe("little frog 3");
+  });
+
   it("names every piece in its story's words, keeping what tells pieces apart", () => {
     expect(pieceLabel("counter 3", "counter", "banana")).toBe("banana 3");
     expect(pieceLabel("counter 3", "counter", "dot")).toBe("dot 3");

@@ -9,8 +9,12 @@
  *   bamboo   Tower Cliffs: a bamboo stick of ten segments is a ten (the ten is visible, not implied)
  *   frog     Rhythm the Frog himself hops along the lily pads (number line)
  *   stone    Seesaw River: smooth river stones on the log seesaw
+ *   firefly  Firefly Count: the scattered fireflies a child counts (`game/pieces/Firefly.tsx`)
+ *   froglet  Hop On the Log: the little frogs on and onto the log (`game/pieces/Froglet.tsx`)
  *
- * Each skin is a distinct SHAPE as well as a colour, so nothing is told apart by hue alone.
+ * Each skin is a distinct SHAPE as well as a colour, so nothing is told apart by hue alone. A locked
+ * pre-fill (a piece already given, which the child cannot move) keeps its shape with a pale fill and
+ * a dashed outline: banana, coconut, nut, stone, firefly, froglet, and the pictorial dot.
  *
  * The pictorial tier draws the same pieces as simple marks in ink line: a dot for a banana,
  * coconut or stone (a locked pre-fill is a white dot with a dashed ring), a stick with ten notches
@@ -24,6 +28,8 @@ import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
+import { Firefly } from "./pieces/Firefly";
+import { Froglet } from "./pieces/Froglet";
 
 /**
  * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
@@ -40,6 +46,8 @@ const OUT = 5;
 /** River stones are the one prop drawn in grey (not a palette colour), because stones are grey. */
 const STONE = "#B7C0CB";
 const STONE_SHADE = "#8F9AA8";
+/** A locked stone's paler grey. */
+const STONE_PALE = "#E1E6EC";
 /** The ripe brown of a banana's tip. */
 const BANANA_TIP = "#5B3A1E";
 /** The darker husk fibres on a coconut. */
@@ -102,13 +110,27 @@ function Coconut({ locked }: { locked: boolean }) {
   );
 }
 
-function Nut() {
+/** A locked pre-fill (a piece already given) keeps its shape with a pale fill and a dashed outline. */
+function Nut({ locked }: { locked: boolean }) {
+  const dash = locked ? "9 6" : undefined;
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
       {/* an acorn: a round nut under a hatched cap with a little stem */}
-      <path d="M 20 46 C 20 76, 40 94, 50 96 C 60 94, 80 76, 80 46 Z" fill={PALETTE.orange} stroke={INK} strokeWidth={OUT} />
-      <path d="M 10 46 C 10 18, 90 18, 90 46 C 90 54, 10 54, 10 46 Z" fill={PALETTE.bark} stroke={INK} strokeWidth={OUT} />
-      <g stroke={PALETTE.peach} strokeWidth={3} opacity={0.75}>
+      <path
+        d="M 20 46 C 20 76, 40 94, 50 96 C 60 94, 80 76, 80 46 Z"
+        fill={locked ? PALETTE.peach : PALETTE.orange}
+        stroke={INK}
+        strokeWidth={OUT}
+        strokeDasharray={dash}
+      />
+      <path
+        d="M 10 46 C 10 18, 90 18, 90 46 C 90 54, 10 54, 10 46 Z"
+        fill={locked ? "#C9AE96" : PALETTE.bark}
+        stroke={INK}
+        strokeWidth={OUT}
+        strokeDasharray={dash}
+      />
+      <g stroke={PALETTE.peach} strokeWidth={3} opacity={locked ? 0.4 : 0.75}>
         <path d="M 28 28 L 36 46" />
         <path d="M 46 24 L 52 46" />
         <path d="M 64 26 L 70 44" />
@@ -145,17 +167,19 @@ function Bamboo({ w, h }: { w: number; h: number }) {
   );
 }
 
-function Stone() {
+/** A locked pre-fill (a stone already on the pan) keeps its shape with a pale fill and a dashed outline. */
+function Stone({ locked }: { locked: boolean }) {
   return (
     <g>
       <path
         d="M 8 58 C 6 32, 30 16, 54 16 C 82 16, 96 36, 92 58 C 88 82, 66 90, 48 90 C 24 90, 10 80, 8 58 Z"
-        fill={STONE}
+        fill={locked ? STONE_PALE : STONE}
         stroke={INK}
         strokeWidth={OUT * 1.2}
+        strokeDasharray={locked ? "10 7" : undefined}
       />
-      <path d="M 18 68 C 30 84, 66 88, 86 66" fill="none" stroke={STONE_SHADE} strokeWidth={8} strokeLinecap="round" />
-      <g fill={STONE_SHADE}>
+      <path d="M 18 68 C 30 84, 66 88, 86 66" fill="none" stroke={STONE_SHADE} strokeWidth={8} strokeLinecap="round" opacity={locked ? 0.45 : 1} />
+      <g fill={STONE_SHADE} opacity={locked ? 0.45 : 1}>
         <circle cx={64} cy={42} r={3.6} />
         <circle cx={72} cy={54} r={2.6} />
         <circle cx={40} cy={58} r={3} />
@@ -254,10 +278,16 @@ export function PieceArt({
       art = square(<Coconut locked={locked} />);
       break;
     case "nut":
-      art = square(<Nut />);
+      art = square(<Nut locked={locked} />);
       break;
     case "stone":
-      art = square(<Stone />);
+      art = square(<Stone locked={locked} />);
+      break;
+    case "firefly":
+      art = square(<Firefly locked={locked} />);
+      break;
+    case "froglet":
+      art = square(<Froglet locked={locked} />);
       break;
     case "bamboo":
       art = pixels(<Bamboo w={w} h={h} />);

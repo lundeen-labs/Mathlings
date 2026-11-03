@@ -43,10 +43,11 @@ import { comparePraise, compareStory } from "./stories/compare";
 import { factPraise, factStory } from "./stories/fact";
 
 /**
- * How a scene entity kind is skinned for a given activity. The first six are the concrete story
- * pieces from the spec's jungle props; `dot`, `stick`, `square` and `pin` are the pictorial marks
- * that stand for them (a banana, coconut or stone is a dot, a bamboo ten is a stick, a nut one is a
- * small square, Rhythm is a plain marker pin).
+ * How a scene entity kind is skinned for a given activity. The first ten are the concrete story
+ * pieces from the spec's jungle props (the firefly and the little frog are the counters of Firefly
+ * Count and Hop On the Log); `dot`, `stick`, `square` and `pin` are the pictorial marks that stand
+ * for them (a banana, coconut, stone, firefly or frog is a dot, a bamboo ten is a stick, a nut one is
+ * a small square, Rhythm is a plain marker pin).
  */
 export type PieceSkin =
   | "banana"
@@ -57,6 +58,8 @@ export type PieceSkin =
   | "beaker"
   | "monkey"
   | "stone"
+  | "firefly"
+  | "froglet"
   | "dot"
   | "stick"
   | "square"
@@ -114,9 +117,14 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
   }
 }
 
-/** The concrete counter skin: bananas in Banana Grove, nuts in the teen crates, coconuts on the raft. */
+/**
+ * The concrete counter skin: bananas in Banana Grove, nuts in the teen crates, coconuts on the raft,
+ * fireflies to count in Firefly Count and little frogs on the log in Hop On the Log.
+ */
 function counterSkin(activity: Activity): PieceSkin {
   if (activity.type === "make_ten") return "coconut";
+  if (activity.type === "ten_frame_build" && activity.variant === "scatter") return "firefly";
+  if (activity.type === "ten_frame_build" && activity.variant === "join") return "froglet";
   if (activity.type === "ten_frame_build" && activity.target > 10) return "nut";
   if (activity.type === "ten_frame_build" && activity.layout === "chain") return "monkey";
   return "banana";
@@ -152,6 +160,8 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   beaker: "Beaker the monkey",
   monkey: "little monkey",
   stone: "stone",
+  firefly: "firefly",
+  froglet: "little frog",
   dot: "dot",
   stick: "stick of ten",
   square: "square",
