@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
 import { clampTier, tiersFor } from "../core/kind";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
 import { useActivityMachine } from "./useActivityMachine";
+import type { HintStart } from "./lifecycle";
+import { bubbleHoldMs } from "./guideTalk"; // how long the ask stays up before the demonstration opens
 import { FeedbackBeat } from "./feedback/FeedbackBeat";
 import { HintPanel } from "./feedback/HintPanel";
 import { CorrectionPanel } from "./feedback/CorrectionPanel";
@@ -15,7 +17,7 @@ import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "../au
 import { PropIcon } from "../game/art";
 import { Character, STATE_DURATION_MS, useCharacterDirector } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
-import { CALMER, guideFor, HINT_GUIDE, MILESTONE, regionOf } from "../game/guides";
+import { CALMER, guideFor, HINT_GUIDE, hostedBy, MILESTONE, regionOf } from "../game/guides";
 import { PALETTE } from "../game/palette";
 import { type PieceSkin, praiseFor, storyFor } from "../game/story";
 import { useShortScreen } from "../game/viewport";
@@ -107,6 +109,25 @@ export interface ActivityPlayerProps {
   /** Fired as the celebration opens, so the answer is recorded even if the child leaves mid-beat. */
   onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
+  /**
+   * The first item of a kind the learner has never played: once the guide has asked for it, Newton
+   * shows the worked example (this item's `worked` hint, steps and all) before the first try, and the
+   * guide plays the demonstration. No miss is counted; the session records the attempt as guided.
+   */
+  demonstrate?: boolean;
+  /** Where this item's hint ladder starts (default "nudge"; the on-ramp starts it at "strategy"). */
+  hintStart?: HintStart;
+  /**
+   * The tier to start at instead of the authored one and the mastery nudge (the on-ramp's concrete
+   * start). Misses and "Show me with ..." still drop toward concrete; the item's own tiers still bound it.
+   */
+  cpa?: CpaLevel;
+  /**
+   * The region the child is playing in, when this item is a warm-up from another place: the board is
+   * drawn as that place's board (`game/guides.ts` `hostedBy`), while the guide, the voice and the
+   * words stay the item's own.
+   */
+  host?: string;
 }
 
 /** The guide's celebration for a correct answer (the spec's levels 1 to 3). */
@@ -166,6 +187,10 @@ export function ActivityPlayer({
   masteredBy,
   onAnswered,
   onComplete,
+  demonstrate = false,
+  hintStart = "nudge",
+  cpa,
+  host,
 }: ActivityPlayerProps) {
   const [speaking, setSpeaking] = useState(false);
   // "Show me with bananas": the child can drop the presentation to concrete on demand (spec §4.3).
@@ -177,6 +202,9 @@ export function ActivityPlayer({
 
   const region = regionOf(activity);
   const guide = guideFor(activity);
+  // A warm-up from another place is drawn on the board of the place the child is in; everything
+  // else about it (grading, words, pieces, the guide's voice) is the item's own.
+  const boardActivity = useMemo(() => (host ? hostedBy(activity, host) : activity), [activity, host]);
 
   // Mastery is predicted from the model as it stands before this answer.
   const masteredByRef = useRef(masteredBy);
@@ -205,20 +233,20 @@ export function ActivityPlayer({
     (firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(firstTry)] : CELEBRATE_MS_CALM),
     [celebrationFor, motion],
   );
-  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete });
+  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete, hintStart });
   const Renderer = getRenderer(activity.type);
   const { phase } = machine;
 
   // ---- the character director: lifecycle -> the spec's animation states ----
   const director = useCharacterDirector();
   const { signal } = director;
-  // The guide waves hello once per session, not again on every item.
+  // The guide waves hello once per session, not again on every item; it demonstrates the first item of
+  // a session and the first item of a kind the child has never played.
   const firstRef = useRef(firstOfSession);
+  const demoRef = useRef(demonstrate);
   useEffect(() => {
-    if (firstRef.current) {
-      signal({ type: "open" });
-      signal({ type: "firstItem" });
-    }
+    if (firstRef.current) signal({ type: "open" });
+    if (firstRef.current || demoRef.current) signal({ type: "firstItem" });
   }, [signal]);
 
   // A new item (the first one too): keyboard focus moves to its question, so a screen reader reads
@@ -308,6 +336,20 @@ export function ActivityPlayer({
     if (audioEnabled) void speakText(TAP_ME_LINE, guide);
   }, [audioEnabled, guide]);
   const hush = useCallback(() => stopSpeaking(), []); // tapping a bubble closed also stops its line
+  // Newton's voice for the hint panels. Kept stable across renders, so a panel speaks when it opens or its
+  // words change, not again each time the guide changes pose.
+  const speakHint = useCallback((text: string) => void speakText(text, HINT_GUIDE), []);
+
+  // The worked demonstration of a kind the child has never played opens once the guide has asked for the
+  // item (the ask's bubble time, so Newton never talks over the guide), and only before the first try.
+  const [demoOpen, setDemoOpen] = useState(false);
+  useEffect(() => {
+    if (!demonstrate) return;
+    const ask = storyFor(activity, levelRef.current).ask;
+    const wait = bubbleHoldMs(ask, audioEnabled ? narrationDurationMs(ask, guide) : null);
+    const id = setTimeout(() => setDemoOpen(true), wait);
+    return () => clearTimeout(id);
+  }, [activity, audioEnabled, demonstrate, guide]);
 
   if (!Renderer) {
     // Safe fallback for an unregistered activity type (spec §17).
@@ -324,10 +366,13 @@ export function ActivityPlayer({
   const celebrating = phase.name === "celebrating" || phase.name === "advancing";
   const bigCelebration = celebrating && won === "celebrate3";
 
-  // Effective presentation level: authored start, nudged by mastery, dropped toward
-  // concrete on repeated misses or on demand, then kept to the tiers this item's kind
-  // can be drawn at (`clampTier`). Renderers branch their visual layer on it.
-  const cpaLevel = clampTier(activity, effectiveLevel({ authored: activity.cpa, skillMastery, missCount, forcedConcrete }));
+  // Effective presentation level: authored start (or the session's override, which the mastery
+  // nudge leaves alone), dropped toward concrete on repeated misses or on demand, then kept to the
+  // tiers this item's kind can be drawn at (`clampTier`). Renderers branch their visual layer on it.
+  const cpaLevel = clampTier(
+    activity,
+    effectiveLevel({ authored: cpa ?? activity.cpa, skillMastery: cpa === undefined ? skillMastery : undefined, missCount, forcedConcrete }),
+  );
   levelRef.current = cpaLevel;
   // The ask follows what is on screen: story pieces, plain marks, or the sentence.
   const story = storyFor(activity, cpaLevel);
@@ -348,14 +393,22 @@ export function ActivityPlayer({
   const repeated = tagNow !== undefined && tagSeen.current.before === tagNow;
   const correction = phase.name === "hinting" && !onPad && !repeated ? correctionFor(phase.misconceptionTag) : undefined;
   // Newton gives every hint and correction, in his voice.
-  const speak = audioEnabled ? (text: string) => speakText(text, HINT_GUIDE) : undefined;
+  const speak = audioEnabled ? speakHint : undefined;
   const hintMisses = phase.name === "hinting" ? phase.missCount : 0;
+  // Before the first try on a kind the child has never played: Newton's worked example is the demonstration
+  // (re-said about the sentence on the pad). No miss is counted; the session records the try as guided.
+  const demoShowing = demoOpen && phase.name === "awaitingAttempt" && phase.missCount === 0;
+  const workedRung = demoShowing ? selectHint(activity, "worked") : null;
+  const demoHint = workedRung !== null && onPad ? abstractHint(activity, workedRung) : workedRung;
   // Counts every hint that begins (a miss, or Done on an untouched board, which hints without a miss),
-  // so Newton's bubble opens for each one.
+  // so Newton's bubble opens for each one, and the demonstration's opening.
   const [hintSerial, setHintSerial] = useState(0);
   useEffect(() => {
     if (phase.name === "hinting") setHintSerial((n) => n + 1); // a new hinting phase object = a new hint
   }, [phase]);
+  useEffect(() => {
+    if (demoShowing) setHintSerial((n) => n + 1); // the demonstration opens Newton's bubble once
+  }, [demoShowing]);
   const concreteProp = storyFor(activity).prop;
 
   // Newton's bubble after a miss: the correction and/or the hint, Zen's breath after a third miss, and the
@@ -378,9 +431,13 @@ export function ActivityPlayer({
           </button>
         )}
       </>
+    ) : demoHint ? (
+      <div data-testid="demonstration" className="flex flex-col gap-2">
+        <HintPanel hint={demoHint} audioEnabled={audioEnabled} onSpeak={speak} />
+      </div>
     ) : null;
   // What Newton says first (the correction when there is one), for how long his bubble stays up.
-  const hintSpoken = correction ? correction.speech : (hint?.speech ?? "");
+  const hintSpoken = correction ? correction.speech : (hint?.speech ?? demoHint?.speech ?? "");
   const cornerSize = short ? 64 : narrow ? 76 : 112; // the guide's size in the corner
 
   return (
@@ -391,6 +448,9 @@ export function ActivityPlayer({
       data-region={region}
       data-guide={guide}
       data-guide-state={director.state}
+      data-hint-start={hintStart}
+      data-demonstrate={demonstrate ? "true" : undefined}
+      data-host={host}
       // The whole activity is one screen tall and never scrolls: the board takes the height that is left.
       className="relative flex h-full min-h-0 flex-col"
       onPointerDownCapture={touch}
@@ -413,7 +473,7 @@ export function ActivityPlayer({
             className={`relative min-h-0 flex-1 ${nudging ? "board-nudge" : ""}`}
           >
             <Renderer
-              activity={activity}
+              activity={boardActivity}
               reducedMotion={reducedMotion}
               calmMode={calmMode}
               celebrating={celebrating}
@@ -423,7 +483,7 @@ export function ActivityPlayer({
               onUntouchedDone={machine.requestHint}
               onSceneEvent={touch}
               cpaLevel={cpaLevel}
-              hintHighlight={hint?.highlight}
+              hintHighlight={(hint ?? demoHint)?.highlight}
             />
           </div>
         </BoardFitContext.Provider>

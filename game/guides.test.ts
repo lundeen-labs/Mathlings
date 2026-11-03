@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
 import type { Activity } from "../core/types";
 import { REGIONS } from "../rewards/catalog";
-import { boardThemeFor, guideFor, JUNGLE_REGIONS, numberLineTheme, regionByType, regionOf } from "./guides";
+import { boardHostOf, boardThemeFor, guideFor, hostedBy, JUNGLE_REGIONS, numberLineTheme, regionByType, regionOf } from "./guides";
+import { gradeAnswer } from "../player/kernel";
+import { storyFor } from "./story";
 
 const base = { id: "x", cpa: "concrete" as const, promptAudio: "a" };
 
@@ -81,6 +83,48 @@ describe("the jungle guides", () => {
   it("an activity with no skill tag falls back to the type rule", () => {
     const make: Activity = { ...base, type: "make_ten", addend: 3, skills: [] };
     expect(regionOf(make)).toBe("fact_forest");
+  });
+
+  describe("a warm-up drawn on the host place's board", () => {
+    const counting: Activity = { ...base, type: "ten_frame_build", target: 7, frames: 1, skills: ["number_sense.cardinality"] };
+
+    it("takes the host's cells: Beaker's basket, Rhythm's raft, Atlas's crates", () => {
+      expect(boardThemeFor(counting)).toBe("basket");
+      expect(boardThemeFor(hostedBy(counting, "place_valley"))).toBe("crate");
+      expect(boardThemeFor(hostedBy(counting, "fact_forest"))).toBe("raft");
+      const bond: Activity = { ...base, type: "make_ten", addend: 4, skills: ["fluency.make_ten"] };
+      expect(boardThemeFor(hostedBy(bond, "number_meadow"))).toBe("basket");
+      expect(boardThemeFor(hostedBy(bond, "place_valley"))).toBe("crate");
+    });
+
+    it("the voice, the words and the grading stay the item's own", () => {
+      const hosted = hostedBy(counting, "place_valley");
+      expect(hosted).toEqual(counting); // the same fields
+      expect(guideFor(hosted)).toBe("beaker");
+      expect(regionOf(hosted)).toBe("number_meadow");
+      expect(storyFor(hosted, "concrete")).toEqual(storyFor(counting, "concrete"));
+      expect(gradeAnswer(hosted, { kind: "count", value: 7 })).toEqual(gradeAnswer(counting, { kind: "count", value: 7 }));
+      expect(boardHostOf(hosted)).toBe("place_valley");
+      expect(boardHostOf(counting)).toBe("number_meadow");
+    });
+
+    it("keeps boards no other place draws: the chain, the number lines, the mats, the seesaw", () => {
+      const chain: Activity = { ...counting, variant: "chain", layout: "chain" };
+      expect(boardThemeFor(hostedBy(chain, "place_valley"))).toBe("chain");
+      const fact: Activity = { ...base, type: "fact_recall", fact: [3, "+", 4], skills: ["fluency.add_within_20"] };
+      expect(boardThemeFor(hostedBy(fact, "balance_bay"))).toBe(boardThemeFor(fact));
+      const leap: Activity = { ...base, type: "number_line_jump", start: 7, target: 13, step: 6, skills: ["fluency.add_within_20"] };
+      expect(boardThemeFor(hostedBy(leap, "balance_bay"))).toBe("pond");
+      const vine: Activity = { ...base, type: "number_line_jump", start: 2, target: 5, step: 3, skills: ["number_sense.count"] };
+      expect(boardThemeFor(hostedBy(vine, "fact_forest"))).toBe("vines"); // its ask names Beaker's vines, so the decor stays
+      expect(boardThemeFor(hostedBy(counting, "balance_bay"))).toBe("basket"); // the river has no cells
+      expect(boardThemeFor(hostedBy(counting, "jaguar_rocks"))).toBe("basket"); // not painted yet
+    });
+
+    it("hosting by the item's own place, or by a place that is not a Jungle region, changes nothing", () => {
+      expect(hostedBy(counting, "number_meadow")).toBe(counting);
+      expect(hostedBy(counting, "coral_reef")).toBe(counting);
+    });
   });
 
   it("each activity is played on its region's board", () => {

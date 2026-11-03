@@ -722,3 +722,162 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(guideState()).toBe("attention");
   });
 });
+
+describe("ActivityPlayer — how the session presents an item", () => {
+  /** A cardinality ten-frame (Banana Grove's), seven bananas. */
+  const seven: Activity = { ...item, id: "tf7", skills: ["number_sense.cardinality"] };
+  const WORKED = "Watch: I put one in each space and count one, two, all the way to 7. Now you try.";
+  const askWait = () => bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null); // the ask's bubble time, audio off
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", StubRenderer);
+    fireEvent.pointerDown(document.body);
+    vi.mocked(speakText).mockClear();
+    vi.mocked(narrationDurationMs).mockReset().mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  function play(props: Partial<Parameters<typeof ActivityPlayer>[0]> = {}) {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} {...props} />
+      </ClockContext.Provider>,
+    );
+    return clock;
+  }
+  const section = () => screen.getByRole("region", { name: "activity" });
+
+  it("demonstrates a kind never played: after the guide's ask, Newton shows the worked example before any try", () => {
+    const clock = play({ demonstrate: true });
+    expect(section()).toHaveAttribute("data-demonstrate", "true");
+    expect(section()).toHaveAttribute("data-guide-state", "demonstrate"); // the guide shows the move (no welcome: not the session's first item)
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "true");
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument(); // the ask comes first
+    act(() => { vi.advanceTimersByTime(askWait() - 1); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    const demo = screen.getByTestId("demonstration");
+    expect(demo).toHaveTextContent("Filled 7 spaces, counting each one. Now you try!");
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+    act(() => clock.advance(STATE_DURATION_MS.demonstrate));
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "false");
+  });
+
+  it("the demonstration counts no miss: a later miss opens the first hint rung, and the worked example never returns", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge"); // miss 1: the lightest rung, as ever
+  });
+
+  it("a demonstration still waiting when the child answers never opens over the hint", () => {
+    play({ demonstrate: true });
+    fireEvent.click(screen.getByText("wrong")); // the child tries before the ask has been heard
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+    act(() => { vi.advanceTimersByTime(askWait() + 1000); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // Newton's bubble again: still the miss's hint
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+  });
+
+  it("with sound on, Newton says the worked example only after the guide's ask, and once", () => {
+    vi.mocked(narrationDurationMs).mockReturnValue(2500); // the ask's clip length
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled calmMode={false} onComplete={vi.fn()} demonstrate />);
+    const wait = bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", 2500);
+    act(() => { vi.advanceTimersByTime(wait - 1); });
+    expect(speakText).not.toHaveBeenCalledWith(WORKED, "newton");
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(vi.mocked(speakText).mock.calls.filter(([text]) => text === WORKED)).toEqual([[WORKED, "newton"]]);
+  });
+
+  it("a hint is said once, not again each time the guide changes pose", () => {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <ActivityPlayer activity={seven} reducedMotion audioEnabled calmMode={false} onComplete={vi.fn()} />
+      </ClockContext.Provider>,
+    );
+    fireEvent.click(screen.getByText("wrong"));
+    const nudge = screen.getByTestId("hint-panel").textContent ?? "";
+    expect(nudge).not.toBe("");
+    const said = () => vi.mocked(speakText).mock.calls.filter(([, speaker]) => speaker === "newton").length;
+    const once = said();
+    expect(once).toBe(1);
+    act(() => clock.advance(STATE_DURATION_MS.encourage)); // the guide's encouragement ends: a re-render
+    expect(section()).toHaveAttribute("data-guide-state", "idle");
+    expect(said()).toBe(once);
+  });
+
+  it("starts the hint ladder where the session says: on the on-ramp the first miss gives the strategy", () => {
+    play({ hintStart: "strategy" });
+    expect(section()).toHaveAttribute("data-hint-start", "strategy");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "strategy");
+    for (let i = 0; i < 2; i += 1) fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "narrowed"); // misses 2 and 3
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked"); // miss 4
+  });
+
+  it("a tier override (the on-ramp's concrete start) wins over the authored tier and the mastery nudge", () => {
+    play({ activity: { ...seven, cpa: "pictorial" }, skillMastery: 0.99, cpa: "concrete" });
+    expect(section()).toHaveAttribute("data-cpa-level", "concrete");
+  });
+
+  it("without an override the authored tier and the mastery nudge apply as before", () => {
+    play({ activity: { ...seven, cpa: "pictorial" }, skillMastery: 0.99 });
+    expect(section()).toHaveAttribute("data-cpa-level", "abstract");
+  });
+});
+
+describe("ActivityPlayer — a warm-up on the host place's board", () => {
+  const seven: Activity = { ...item, id: "tf7", skills: ["number_sense.cardinality"] };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", TenFrame);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  const board = () => document.querySelector("[data-theme]")?.getAttribute("data-theme");
+
+  it("draws a Banana Grove ten-frame on Atlas's crates at Tower Cliffs, while Beaker still asks for it", () => {
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} host="place_valley" />);
+    expect(board()).toBe("crate");
+    const section = screen.getByRole("region", { name: "activity" });
+    expect(section).toHaveAttribute("data-host", "place_valley");
+    expect(section).toHaveAttribute("data-guide", "beaker"); // the item's own guide and voice
+    expect(section).toHaveAttribute("data-region", "number_meadow");
+  });
+
+  it("grades a hosted warm-up exactly as the item: seven bananas placed is the celebration", () => {
+    const onAnswered = vi.fn();
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} onAnswered={onAnswered} host="fact_forest" />);
+    expect(board()).toBe("raft");
+    for (const berry of screen.getAllByTestId("entity-node").slice(0, 7)) {
+      fireEvent.keyDown(berry, { key: "Enter" });
+      fireEvent.keyDown(berry, { key: "Enter" });
+    }
+    fireEvent.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+  });
+
+  it("without a host the item keeps its own board", () => {
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    expect(board()).toBe("basket");
+  });
+});
