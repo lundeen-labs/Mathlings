@@ -115,6 +115,11 @@ one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSent
 (`SentenceToken`, `AbstractSentence`, `num`, `op`, `UNKNOWN`) is in `sentences/shared.ts` and the two
 types are re-exported from `abstractSentence.ts`. Each family's sentence-shape tests sit beside it.
 
+`abstractHint` re-says the hint ladder about the sentence (`sentenceHint` does it for a sentence and
+its key). The strategy, narrowed and worked rungs say a counting strategy: the family builder's own
+when its sentence sets `strategy` (a kind the generic rule does not fit, such as counting by tens),
+else the generic rule in `abstractSentence.ts`.
+
 ## Layout
 
 `layout.ts` holds the ten-frame geometry (`COLS`, `ROWS`, `CELL`, `cellLayout`, `canvasSize`) and

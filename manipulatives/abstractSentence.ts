@@ -183,9 +183,16 @@ function sentenceStrategy(sentence: AbstractSentence): string {
  * generated ladder only the `worked` rung says the answer.
  */
 export function abstractHint(activity: Activity, generated: ResolvedHint): ResolvedHint {
-  const sentence = abstractSentence(activity);
+  return sentenceHint(abstractSentence(activity), correctEntry(activity), generated);
+}
+
+/**
+ * {@link abstractHint} for a sentence and the number in its box. The strategy is the family
+ * builder's own (`sentence.strategy`) when it set one, else the generic rule.
+ */
+export function sentenceHint(sentence: AbstractSentence, key: number, generated: ResolvedHint): ResolvedHint {
   const text = sentenceText(sentence);
-  const strategy = sentenceStrategy(sentence);
+  const strategy = sentence.strategy ?? sentenceStrategy(sentence);
   const hint: ResolvedHint = { step: generated.step, icon: generated.icon, speech: "", caption: "" };
   if (generated.highlight !== undefined) hint.highlight = generated.highlight;
   switch (generated.step) {
@@ -202,7 +209,6 @@ export function abstractHint(activity: Activity, generated: ResolvedHint): Resol
       hint.caption = `The glowing box is the number to find. ${strategy}`;
       break;
     case "worked": {
-      const key = correctEntry(activity);
       const filled = filledSentence(sentence, key);
       hint.speech = `Watch: ${strategy} The box is ${key}. Now you try.`;
       hint.caption = `${filled}. Now you try!`;

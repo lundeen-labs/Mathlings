@@ -11,9 +11,12 @@ import {
   correctEntry,
   filledSentence,
   isSpatialActivity,
+  sentenceHint,
   spokenSentence,
+  type AbstractSentence,
   type SentenceToken,
 } from "./abstractSentence";
+import { UNKNOWN, num, op } from "./sentences/shared";
 import { base } from "./sentences/testHelpers";
 
 const tf = (target: number): Activity => ({
@@ -225,5 +228,36 @@ describe("abstractHint — the hint ladder re-said about the sentence on the pad
     expect(abstractHint(tf(7), selectHint(tf(7), "nudge")).caption).toBe(
       "Read it again: 5 + 2 = ? What number goes in the box?",
     );
+  });
+
+  // A sentence's own rungs, from a real item's generated ladder (step, icon and highlight).
+  const ladderItem: Activity = { ...base, id: "nl", type: "number_line_jump", start: 0, target: 40, step: 40 };
+  const rungs = (sentence: AbstractSentence, key: number) =>
+    steps.map((step) => sentenceHint(sentence, key, selectHint(ladderItem, step)));
+
+  it("says a family builder's own strategy on the strategy, narrowed and worked rungs", () => {
+    const own = "Count on by tens: 10, 20, 30, and on.";
+    const sentence: AbstractSentence = { tokens: [num(0), op("+"), num(40), op("="), UNKNOWN], maxDigits: 2, strategy: own };
+    const [nudge, strategy, narrowed, worked] = rungs(sentence, 40);
+    expect(nudge.caption).toBe("Read it again: 0 + 40 = ? What number goes in the box?");
+    expect(nudge.speech).not.toContain(own);
+    expect(strategy.speech).toBe(own);
+    expect(strategy.caption).toBe(own);
+    expect(narrowed.speech).toBe(`The glowing box is the number to find. ${own}`);
+    expect(narrowed.caption).toBe(`The glowing box is the number to find. ${own}`);
+    expect(worked.speech).toBe(`Watch: ${own} The box is 40. Now you try.`);
+    expect(worked.workedExample?.steps).toEqual(["Read it: 0 + 40 = ?", own, "So the box is 40: 0 + 40 = 40.", "Now you try."]);
+    // Without one, the same sentence falls back to the generic rule.
+    const generic = rungs({ ...sentence, strategy: undefined }, 40)[1];
+    expect(generic.caption).toBe("Start at 0 and count on 40.");
+  });
+
+  it("abstractHint is sentenceHint over the item's own sentence and key", () => {
+    for (const a of onPad) {
+      for (const step of steps) {
+        const generated = selectHint(a, step);
+        expect(abstractHint(a, generated)).toEqual(sentenceHint(abstractSentence(a), correctEntry(a), generated));
+      }
+    }
   });
 });
