@@ -1,15 +1,12 @@
-import type { Activity, Expr } from "../core/types";
+import type { Activity } from "../core/types";
 import type { Answer } from "./kernel";
-
-/**
- * Inline Expr evaluator — kept local so `diagnose` stays pure and free of a
- * runtime dependency on `kernel`/`content` (they each carry their own copy of
- * this two-line helper for the same reason). An `Expr` is either a literal or a
- * single binary op.
- */
-function evalExpr(e: Expr): number {
-  return typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
-}
+import { diagnoseTenFrame } from "./diagnosers/tenFrame";
+import { diagnoseMakeTen } from "./diagnosers/makeTen";
+import { diagnoseCompare } from "./diagnosers/compare";
+import { diagnoseNumberLine } from "./diagnosers/numberLine";
+import { diagnoseBaseTen } from "./diagnosers/baseTen";
+import { diagnoseFact } from "./diagnosers/fact";
+import { diagnoseBalance } from "./diagnosers/balance";
 
 /**
  * Infer a misconception id from a WRONG answer by comparing the answer's shape
@@ -21,103 +18,25 @@ function evalExpr(e: Expr): number {
  * Only ever called on answers already graded wrong (spec §8): on a correct
  * answer the value coincides with the target and several branches would
  * spuriously fire, so the kernel gates this behind `!correct`.
+ *
+ * Each family's checks live in `diagnosers/<family>.ts`; this function only dispatches on type.
  */
 export function diagnose(activity: Activity, answer: Answer): string | undefined {
   switch (activity.type) {
-    case "ten_frame_build": {
-      if (answer.kind !== "count") return undefined;
-      const { value } = answer;
-      const target = activity.target;
-      if (Math.abs(value - target) === 1) return "tenframe.off-by-one";
-      if (value === target + 10 || value === target - 10) return "tenframe.frame-confusion";
-      return undefined;
-    }
-
-    case "make_ten": {
-      if (answer.kind !== "count") return undefined;
-      const { value } = answer;
-      const addend = activity.addend;
-      const complement = 10 - addend;
-      // Order: the two conceptual reversals first, then the count slip.
-      if (value === 10) return "maketen.filled-to-ten-total";
-      if (value === addend) return "maketen.repeated-addend";
-      if (Math.abs(value - complement) === 1) return "maketen.off-by-one";
-      return undefined;
-    }
-
-    case "compare_quantity": {
-      if (answer.kind !== "choice") return undefined;
-      const { a, b } = activity;
-      const chose = answer.value;
-      if (a === b) {
-        // Equal quantities but the child picked a side.
-        return chose !== "equal" ? "compare.missed-equal" : undefined;
-      }
-      if (chose === "equal") return "compare.false-equal";
-      // Unequal quantities: did the child pick the side with FEWER?
-      const fewer = a < b ? "a" : "b";
-      if (chose === fewer) return "compare.chose-fewer";
-      return undefined;
-    }
-
-    case "number_line_jump": {
-      if (answer.kind !== "position") return undefined;
-      const { value } = answer;
-      const { start, target, step } = activity;
-      if (value === start) return "numberline.didnt-move";
-      if (value === target + 1 || value === target - 1) return "numberline.off-by-one";
-      if (step != null && step < 0 && value === start + Math.abs(step)) {
-        return "numberline.added-not-subtracted";
-      }
-      // Moved the wrong way relative to the intended direction of travel.
-      const intendedForward = target >= start;
-      const movedForward = value > start;
-      const movedBackward = value < start;
-      if ((intendedForward && movedBackward) || (!intendedForward && movedForward)) {
-        return "numberline.wrong-direction";
-      }
-      return undefined;
-    }
-
-    case "base_ten_compose": {
-      if (answer.kind !== "compose") return undefined;
-      const { tens, ones } = answer;
-      const value = activity.value;
-      if (ones * 10 + tens === value) return "baseten.tens-ones-swapped";
-      if (tens === Math.floor(value / 10)) return "baseten.miscounted-ones";
-      return "baseten.miscounted-tens";
-    }
-
-    case "fact_recall": {
-      if (answer.kind !== "count") return undefined;
-      const { value } = answer;
-      const [a, op, b] = activity.fact;
-      if (op === "+") {
-        if (value === a + b + 1 || value === a + b - 1) return "fact.count-on-error";
-        if (value === a || value === b) return "fact.returned-addend";
-        return undefined;
-      }
-      // op === "-"
-      if (value === a + b) return "fact.added-not-subtracted";
-      if (Math.abs(value - (a - b)) === 1) return "fact.off-by-one";
-      return undefined;
-    }
-
-    case "balance_equation": {
-      if (answer.kind !== "count") return undefined;
-      const { value } = answer;
-      const correct = evalExpr(activity[activity.missing]);
-      // The "full visible side" is whichever side is an Expr (the operator
-      // expression). Computing its arithmetic sum instead of supplying the
-      // relational term is the "= means the answer goes here" misconception.
-      const exprSide: Expr =
-        typeof activity.left === "number" ? activity.right : activity.left;
-      const fullSide = evalExpr(exprSide);
-      if (value === fullSide) return "equality.operator-on-equals";
-      if (Math.abs(value - correct) === 1) return "equality.off-by-one";
-      return undefined;
-    }
-
+    case "ten_frame_build":
+      return diagnoseTenFrame(activity, answer);
+    case "make_ten":
+      return diagnoseMakeTen(activity, answer);
+    case "compare_quantity":
+      return diagnoseCompare(activity, answer);
+    case "number_line_jump":
+      return diagnoseNumberLine(activity, answer);
+    case "base_ten_compose":
+      return diagnoseBaseTen(activity, answer);
+    case "fact_recall":
+      return diagnoseFact(activity, answer);
+    case "balance_equation":
+      return diagnoseBalance(activity, answer);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

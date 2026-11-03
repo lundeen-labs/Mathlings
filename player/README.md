@@ -7,6 +7,11 @@ The activity-playing engine that sits between the app shell and the manipulative
 - **`kernel.ts`** — the `Answer` union (what a child commits), `Grade`, the `RendererProps`
   interface every renderer implements, and `gradeAnswer(activity, answer)` — the single,
   total source of truth for correctness across all activity types.
+- **`diagnose.ts`** — `diagnose(activity, answer)`, the wrong answer → misconception tag the kernel
+  attaches to a miss, and `PRODUCIBLE_TAGS` (every tag a type can emit). `diagnose` only dispatches
+  on type: each family's checks live in **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`,
+  `compare`, `numberLine`, `baseTen`, `fact`, `balance`), with that family's diagnosis table in
+  `diagnosers/<family>.test.ts`.
 - **`registry.ts`** — `Activity["type"] → renderer component` map. Adding an activity kind =
   register one renderer; the engine never changes (spec §7). `getRenderer` returns `null` for an
   unregistered type so the caller can render a safe fallback (spec §17).
