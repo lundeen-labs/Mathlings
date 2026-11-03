@@ -9,6 +9,7 @@ import { TAP_ME_LINE } from "../player/guideTalk";
 import { praiseFor, storyFor } from "../game/story";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
+import frozen from "../content/__fixtures__/ids-617a3f8.json"; // the 597 items whose copy is rendered
 import { allNarrationLines } from "./lines";
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
@@ -107,35 +108,43 @@ describe("allNarrationLines", () => {
   });
 });
 
-// The pipeline guards. A change to content, story copy, hints or corrections that
-// is not followed by `npm run narration:build` fails here, so the sprite can never
-// silently lack a line the app can say.
+// The pipeline guards. The sprite is rendered only on Tyler's machine (npm run narration:build), so
+// a new line cannot be given a clip anywhere else. It goes in the pending-render ledger instead
+// (scripts/narration/pending.json, written by npm run narration:lines) and plays in the on-device
+// voice until the next render (audio/narration.ts speakText falls back). These tests keep that
+// ledger honest: every line without a clip is listed, every listed line really has none, and the
+// sprite never holds a clip for text the app no longer says. See scripts/narration/PIPELINE.md.
 describe("narration pipeline outputs", () => {
   const lines = allNarrationLines();
-  const manifestIds = new Set(Object.keys(readJson<Record<string, [number, number]>>("public/audio/narration.json"))); // the lines the sprite holds
-  const worldOnly = (line: (typeof lines)[number]) => line.kinds.length === 1 && line.kinds[0] === "world"; // a line only the World says
-  // The World's lines are rendered as one batch by the GPU narration build (npm run narration:build). Until that
-  // batch is in the sprite, they play in the device voice (audio/narration.ts speakText falls back); once any one
-  // of them is in the sprite, every one of them must be, so a partial render still fails here.
-  const worldRendered = lines.some((line) => worldOnly(line) && manifestIds.has(line.id)); // has the World batch been rendered
-  const sprited = lines.filter((line) => worldRendered || !worldOnly(line)); // the lines the sprite must hold now
+  const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json"); // the lines the sprite holds
+  const pending = readJson<{ ids: string[] }>("scripts/narration/pending.json").ids; // the lines waiting to be rendered
+  const pendingIds = new Set(pending);
+  const sprited = lines.filter((line) => !pendingIds.has(line.id)); // the lines the sprite must hold now
 
   it("scripts/narration/lines.json is the current line list", () => {
     const written = readJson<{ lines: unknown }>("scripts/narration/lines.json");
     expect(written.lines).toEqual(lines);
   });
 
-  it("public/audio/narration.json has a clip for every line the app can say", () => {
-    const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json");
-    const missing = sprited.filter((line) => !Object.hasOwn(manifest, line.id)); // every line the sprite must hold
+  it("scripts/narration/pending.json is sorted and lists each id once", () => {
+    expect(pending).toEqual([...new Set(pending)].sort());
+  });
+
+  it("every line the sprite has no clip for is in the pending-render ledger", () => {
+    const missing = lines.filter((line) => !Object.hasOwn(manifest, line.id) && !pendingIds.has(line.id));
     expect(
-      missing.map((line) => line.text),
-      `${missing.length} lines missing from the sprite manifest; run npm run narration:build`,
+      missing.map((line) => `${line.speaker}: ${line.text}`),
+      `${missing.length} lines have no clip and are not pending; run npm run narration:lines`,
     ).toEqual([]);
   });
 
+  it("every pending id is a line the app says that really has no clip (no stale ledger entries)", () => {
+    const known = new Set(lines.map((line) => line.id));
+    expect(pending.filter((id) => !known.has(id)), "pending ids the app no longer says; run npm run narration:lines").toEqual([]);
+    expect(pending.filter((id) => Object.hasOwn(manifest, id)), "pending ids that are already rendered; run npm run narration:lines").toEqual([]);
+  });
+
   it("every manifest entry is a real clip: starts inside the file, has a length, and does not overlap the next", () => {
-    const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json");
     const clips = Object.values(manifest).sort((a, b) => a[0] - b[0]);
     expect(clips.length).toBeGreaterThanOrEqual(sprited.length); // at least one clip per line it must hold
     for (let i = 0; i < clips.length; i++) {
@@ -147,8 +156,32 @@ describe("narration pipeline outputs", () => {
   });
 
   it("the manifest holds no clip for text the app no longer says", () => {
-    const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json");
     const known = new Set(lines.map((line) => line.id));
     expect(Object.keys(manifest).filter((id) => !known.has(id))).toEqual([]);
+  });
+});
+
+// The copy-stability guard. The 597 items of 617a3f8 (content/__fixtures__/ids-617a3f8.json) all have
+// rendered clips. Their ask, praise, nudge and hint lines, and who says them, must stay exactly as
+// rendered: a changed word or speaker on a shared line would not orphan the old clip (other items
+// still say it), so only this test notices. New kinds add copy of their own; legacy copy never moves.
+describe("legacy item copy is frozen", () => {
+  const ITEM_KINDS = new Set(["ask", "nudge", "praise", "hint"]); // the lines an item itself speaks
+  const frozenIds = new Set(frozen.ids);
+  const legacyItems = CONTENT.filter((item) => frozenIds.has(item.id));
+  const legacyLines = allNarrationLines(legacyItems).filter((line) => line.kinds.some((kind) => ITEM_KINDS.has(kind)));
+  const manifest = readJson<Record<string, [number, number]>>("public/audio/narration.json");
+
+  it("covers every frozen item", () => {
+    expect(legacyItems).toHaveLength(frozen.ids.length);
+    expect(legacyLines.length).toBeGreaterThan(4000);
+  });
+
+  it("every line a frozen item says, in its speaker's voice, is a rendered clip", () => {
+    const moved = legacyLines.filter((line) => !Object.hasOwn(manifest, line.id));
+    expect(
+      moved.map((line) => `${line.speaker}: ${line.text}`),
+      `${moved.length} legacy item lines changed text or speaker; keep legacy copy byte-identical`,
+    ).toEqual([]);
   });
 });

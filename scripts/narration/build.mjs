@@ -47,3 +47,4 @@ if (kokoro) {
   // then one final pass for leftovers, lip sync and packing.
   run(python, ["-I", "scripts/narration/render_parallel.py", "--cap", "80", "--", ...defaults, ...extra]);
 }
+run(process.execPath, ["scripts/narration/export-lines.mjs"]); // again, against the new manifest: the pending ledger empties

@@ -77,8 +77,8 @@ playback starts late. A device voice (no cues) talks on a steady open-close rhyt
 ## How a line is spoken
 
 ```
-text --narrationLineId--> id --> Kokoro sprite clip (Howler)      offline, one warm voice
-                                    | line missing, or sprite failed to load
+text --narrationLineId--> id --> sprite clip (Howler)             offline, the speaker's own voice
+                                    | line pending render, or sprite failed to load
                                     v
                           Web Speech, on-device voices only       voice.localService === true
                                     | no on-device English voice
@@ -87,7 +87,7 @@ text --narrationLineId--> id --> Kokoro sprite clip (Howler)      offline, one w
 ```
 
 - **Sprite**: `public/audio/narration.{webm,mp3}` plus `narration.json` (`id -> [startMs, durationMs]`),
-  rendered by Kokoro-82M (Apache-2.0) and played by `audio/sprite.ts` through Howler's HTML5 mode. It is
+  rendered by Chatterbox (Kokoro-82M before 2026-11-01) and played by `audio/sprite.ts` through Howler's HTML5 mode. It is
   loaded lazily on the first spoken line from same-origin static files. Offline caching follows the kill
   switch (`scripts/narration/workbox.ts`): with audio off nothing narration-related is precached, so
   installs do not download ~93 MiB for a silent feature; with audio on the manifest and the WebM (38 MiB)
@@ -103,24 +103,82 @@ text --narrationLineId--> id --> Kokoro sprite clip (Howler)      offline, one w
 ## What gets rendered
 
 `audio/lines.ts` (`allNarrationLines`) lists every string the app can say, each with a stable id (a hash of
-the whitespace-normalised text): Pip's story asks, process praise (first-try and after-a-miss), all four
-hint rungs and every misconception correction, for every item in `CONTENT` (the finite pool sessions
-serve). `audio/lines.test.ts` fails the build when `scripts/narration/lines.json` or
-`public/audio/narration.json` is behind the content, so changing any spoken copy means re-running:
+the speaker and the whitespace-normalised text, `audio/lineId.ts`): the guide's story asks, process praise
+(first-try and after-a-miss), all four hint rungs and every misconception correction, for every item in
+`CONTENT` (the finite pool sessions serve), plus the story beats, the World's lines and the pieces around the
+child's name. Because the speaker is part of the id, moving an item to another guide re-keys all its clips.
+
+## Where rendering happens: Tyler's machine only
+
+The renderer needs a CUDA GPU, the Chatterbox venv, the reference voices, Rhubarb and the clip cache in
+`E:/tools/`, and `render.py pack()` re-packs the **whole** sprite, so one new line shifts the offset of every
+later clip. A `narration.json` from any other machine would not match the binary Tyler deploys and would put
+the wrong words on every clip after the first new one. So, anywhere but Tyler's machine:
+
+- **Never run `npm run narration:build`.**
+- **Never edit `public/audio/narration.json` or `public/audio/narration-mouth.json`**: no new entries, no
+  offset changes. The only edit ever made to them outside a render is the orphan prune below, by Tyler.
+- After any change to content, story, hint, correction, world or name copy, run `npm run narration:lines`
+  (Node and Vite's SSR loader only, no GPU) and commit both `lines.json` and `pending.json`.
+
+## The pending ledger
+
+`npm run narration:lines` writes two files:
+
+- `scripts/narration/lines.json`: every line the app can say (`allNarrationLines()`).
+- `scripts/narration/pending.json`: `{ "ids": [...] }`, the sorted ids of the lines the sprite manifest has no
+  clip for yet (`lines − keys(public/audio/narration.json)`).
+
+A pending line plays in the device's own voice (`audio/narration.ts` `speakText` falls back to Web Speech with
+on-device voices only, and stays silent when there is none), so nothing breaks; it just sounds robotic until it
+is rendered. `audio/lines.test.ts` (inside `npm test`, so inside `npm run verify`) checks:
+
+| Test | Fails when |
+|---|---|
+| `lines.json is the current line list` | copy changed and `npm run narration:lines` was not re-run |
+| `every line the sprite has no clip for is in the pending-render ledger` | a new line is neither rendered nor pending |
+| `every pending id is a line the app says that really has no clip` | the ledger is stale (a line was removed or rendered) |
+| `the manifest holds no clip for text the app no longer says` | existing copy was changed or removed (an orphan) |
+| `legacy item copy is frozen` | a line one of the 597 items of 617a3f8 (`content/__fixtures__/ids-617a3f8.json`) says changed text or speaker |
+
+The last one exists because a changed word on a line that several items share does not orphan the old clip (the
+other items still say it), so the orphan test cannot see it. New kinds bring copy of their own; legacy copy and
+legacy speakers never change. Generated files are never hand-merged: on a conflict, re-run
+`npm run narration:lines`.
+
+**Rendering the pending lines (Tyler):** `npm run narration:build` exports the lines, renders only the uncached
+ones, re-packs the sprite, writes the new `narration.json` and `narration-mouth.json`, then exports again, which
+empties `pending.json`. Commit all four files together.
 
 ```bash
-npm run narration:build      # export lines -> Kokoro on the GPU -> ffmpeg sprite (webm + mp3)
+npm run narration:build      # export lines -> render on the GPU -> re-pack the sprite -> export again (ledger empty)
 ```
+
+When handing work to Tyler, give the pending count by speaker; `npm run narration:lines` prints it
+(`pending by speaker: {...}`).
+
+## Pruning orphans
+
+An orphan is a manifest clip for text the app no longer says. The way to avoid them is to never change existing
+copy. When a line is deliberately retired, the orphan test fails until it is pruned:
+
+1. Prefer to leave it to Tyler's next `npm run narration:build`: the re-pack writes a manifest without it.
+2. If the prune cannot wait for a render, Tyler deletes exactly the ids the orphan test lists from **both**
+   `public/audio/narration.json` and `public/audio/narration-mouth.json`, and nothing else. Every remaining
+   offset is untouched, so it still matches his binary. Then `npm run narration:lines` and `npm test`, and commit
+   the two manifests with the copy change that orphaned them.
+3. Never prune from another machine. If the copy change was not meant, undo it instead.
+
+## The build steps
 
 | Step | File | What it does |
 |---|---|---|
-| Extract | `scripts/narration/export-lines.mjs` | Loads `audio/lines.ts` through Vite's SSR loader (extensionless imports) and writes `lines.json` |
-| Render | `scripts/narration/render.py` | Kokoro `af_heart`, speed 0.9, 24 kHz, one cached WAV per line |
-| Pack | same | ffmpeg concat with 150 ms gaps, encoded to Opus 32 kbps and MP3 48 kbps, plus the manifest |
-| Orchestrate | `scripts/narration/build.mjs` | Runs the two steps above with the Kokoro venv |
+| Extract | `scripts/narration/export-lines.mjs` | Loads `audio/lines.ts` through Vite's SSR loader (extensionless imports), writes `lines.json` and the pending ledger `pending.json` |
+| Render | `scripts/narration/render_parallel.py` → `render.py` | Chatterbox workers under the GPU cap, one cached WAV per line (Kokoro with `--engine kokoro`) |
+| Pack | `scripts/narration/render.py` | Lip sync, then ffmpeg concat with 150 ms gaps, encoded to Opus 32 kbps and MP3 48 kbps, plus the manifests |
+| Orchestrate | `scripts/narration/build.mjs` | Extract, render and pack, then extract again so the ledger is empty |
 
-The renderer needs the Kokoro venv outside the repo (`E:/tools/kokoro-venv`, override with
-`KOKORO_PYTHON`; Python 3.12, `kokoro`, `soundfile`, CUDA torch, the `en_core_web_sm` spaCy model) and
-`ffmpeg` on PATH. Rendered clips are cached in `E:/tools/kokoro-cache` (override with `NARRATION_CACHE`),
-keyed by text and voice settings, so a re-run only renders lines that changed and re-encodes nothing when
-the set is unchanged.
+The renderer needs the Chatterbox venv outside the repo (`E:/tools/chatterbox-venv`, override with
+`NARRATION_PYTHON`; chatterbox-tts, pyloudnorm, soundfile and a CUDA torch), the reference voices in
+`E:/tools/chatterbox-voices`, Rhubarb (`RHUBARB`) and `ffmpeg` on PATH. Rendered clips are cached in
+`E:/tools/chatterbox-cache`, keyed by text and voice settings, so a re-run only renders lines that changed.
