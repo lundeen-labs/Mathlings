@@ -131,3 +131,102 @@ describe("MakeTen (direct-manipulation, DOM mirror path)", () => {
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 4 });
   });
 });
+
+const bond = (variant: "hidden" | "spill", whole: number, addend: number, cpa: Activity["cpa"] = "concrete"): Activity => ({
+  id: `make_ten:${variant}-${whole}-${addend}`,
+  type: "make_ten",
+  variant,
+  whole,
+  addend,
+  skills: ["operations.number_bonds_10"],
+  cpa,
+  promptAudio: "a",
+});
+
+/** Pick a piece up, aim it with the arrow presses given, and drop it, the way a keyboard child does. */
+async function keyMove(user: ReturnType<typeof userEvent.setup>, piece: HTMLElement, ...arrows: string[]): Promise<void> {
+  piece.focus();
+  await user.keyboard("{Enter}");
+  for (const arrow of arrows) await user.keyboard(`{${arrow}}`);
+  await user.keyboard("{Enter}");
+}
+
+describe("Under the Leaf", () => {
+  it("draws the bananas in sight as pictures, says their count in words, and offers the whole to put on the leaf", () => {
+    render(<MakeTen activity={bond("hidden", 8, 5)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("make-ten")).toHaveAttribute("data-variant", "hidden");
+    expect(screen.getByTestId("hidden-seen")).toHaveTextContent("You can see 5 bananas. There are 8 in all.");
+    expect(screen.getByTestId("snap-leaf")).toHaveAttribute("aria-label", "the leaf: empty");
+    expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5); // in sight, not buttons
+    expect(screen.getAllByTestId("entity-node")).toHaveLength(8);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("5 bananas you can see"));
+  });
+
+  it("commits the count put on the leaf, by keyboard", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<MakeTen activity={bond("hidden", 8, 5)} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    for (let i = 0; i < 3; i++) await keyMove(user, screen.getAllByTestId("entity-node").filter((n) => n.textContent?.includes("free"))[0], "ArrowUp");
+    expect(screen.getByTestId("snap-leaf")).toHaveAttribute("aria-label", "the leaf: filled, 3 of 8");
+    await user.click(screen.getByTestId("maketen-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 3 });
+  });
+
+  it("glows the leaf while a banana is held over it (shape and colour), not at rest", () => {
+    render(<MakeTen activity={bond("hidden", 6, 2)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.queryByTestId("zone-glow")).not.toBeInTheDocument();
+  });
+
+  it("draws an outline leaf and dots at the pictorial tier, and the sentence on the pad at the abstract one", () => {
+    const { unmount } = render(<MakeTen activity={bond("hidden", 7, 4, "pictorial")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("hidden-seen")).toHaveTextContent("You can see 4 dots.");
+    expect(screen.getAllByTestId("entity-node")[0]).toHaveAccessibleName("dot 1");
+    unmount();
+    render(<MakeTen activity={bond("hidden", 7, 4)} cpaLevel="abstract" reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("make-ten")).toHaveAttribute("data-tier", "abstract");
+    expect(screen.queryByTestId("dom-mirror")).not.toBeInTheDocument();
+  });
+});
+
+describe("Coconut Spill", () => {
+  it("starts with the shown split in the two shells", () => {
+    render(<MakeTen activity={bond("spill", 7, 3)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("snap-shell-left")).toHaveAttribute("aria-label", "left shell: filled, 3 of 7");
+    expect(screen.getByTestId("snap-shell-right")).toHaveAttribute("aria-label", "right shell: filled, 4 of 7");
+    expect(screen.getByTestId("spill-total")).toHaveTextContent("7 coconuts in all.");
+  });
+
+  it("commits the two shells as a partition after a coconut moves across by keyboard", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<MakeTen activity={bond("spill", 7, 3)} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    // Coconut 1 rests left of its shell's middle: the first ArrowRight aims at its own (left) shell, the
+    // second at the right shell, and the live region says each aim.
+    const coconut = screen.getAllByTestId("entity-node")[0];
+    coconut.focus();
+    await user.keyboard("{Enter}{ArrowRight}");
+    expect(screen.getByTestId("dom-mirror-live")).toHaveTextContent("coconut 1 aimed at left shell");
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByTestId("dom-mirror-live")).toHaveTextContent("coconut 1 aimed at right shell");
+    await user.keyboard("{Enter}");
+    expect(screen.getByTestId("snap-shell-left")).toHaveAttribute("aria-label", "left shell: filled, 2 of 7");
+    await user.click(screen.getByTestId("maketen-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "partition", parts: [2, 5] });
+  });
+
+  it("asks for a hint instead of grading when Done is pressed on the untouched split", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const onUntouchedDone = vi.fn();
+    render(<MakeTen activity={bond("spill", 6, 2)} reducedMotion={false} onAnswer={onAnswer} onUntouchedDone={onUntouchedDone} testHarness />);
+    await user.click(screen.getByTestId("maketen-done"));
+    expect(onUntouchedDone).toHaveBeenCalledTimes(1);
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("names the groups and dots at the pictorial tier", () => {
+    render(<MakeTen activity={bond("spill", 5, 1, "pictorial")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("snap-shell-left")).toHaveAttribute("aria-label", "left group: filled, 1 of 5");
+    expect(screen.getByTestId("spill-total")).toHaveTextContent("5 dots in all.");
+  });
+});

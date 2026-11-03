@@ -17,6 +17,22 @@
       ]
     },
     {
+      "id": "n1169cdf3659379",
+      "text": "10 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19c08cfff5614b",
+      "text": "10 dots in two groups. Move some to make 10 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n19a2334d6ca616",
       "text": "10 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -65,6 +81,14 @@
       ]
     },
     {
+      "id": "n03790b6f4718e1",
+      "text": "2 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0a5897fd95daa0",
       "text": "3 are already there. How many more fill it to ten?",
       "speaker": "newton",
@@ -76,6 +100,14 @@
       "id": "n13039beed590ed",
       "text": "3 dots are in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c441730943afe",
+      "text": "3 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
       "kinds": [
         "ask"
       ]
@@ -97,6 +129,22 @@
       ]
     },
     {
+      "id": "n17215e34e915b9",
+      "text": "4 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n196d4721b97205",
+      "text": "4 dots in two groups. Move some to make 4 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n029b4689de2482",
       "text": "5 are already there. How many more fill it to ten?",
       "speaker": "newton",
@@ -108,6 +156,22 @@
       "id": "n0dd1def76f6ba9",
       "text": "5 dots are in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n069bc2ed752214",
+      "text": "5 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n14d7a63fbc859e",
+      "text": "5 dots in two groups. Move some to make 5 a new way!",
+      "speaker": "zen",
       "kinds": [
         "ask"
       ]
@@ -161,6 +225,22 @@
       ]
     },
     {
+      "id": "n0dc7a4c226138a",
+      "text": "6 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c2b2a6e562b6d",
+      "text": "6 dots in two groups. Move some to make 6 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0cdc558cfff7b9",
       "text": "6 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -204,6 +284,22 @@
       "id": "n13799abb503c80",
       "text": "7 dots are in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12e5bc54ed012c",
+      "text": "7 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1127346725ce09",
+      "text": "7 dots in two groups. Move some to make 7 a new way!",
+      "speaker": "zen",
       "kinds": [
         "ask"
       ]
@@ -257,6 +353,22 @@
       ]
     },
     {
+      "id": "n0383cb66f05a78",
+      "text": "8 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0fe9bd1028be04",
+      "text": "8 dots in two groups. Move some to make 8 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n151c43ee001f84",
       "text": "8 little monkeys jumping on the bed! 1 fell off and bumped his head. Hop me back: how many are still jumping?",
       "speaker": "beaker",
@@ -300,6 +412,22 @@
       "id": "n0ba8be2f8afbfa",
       "text": "9 dots are in the ten-frame. Add dots to fill it up to 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c549f4d731e4c",
+      "text": "9 dots in all. How many are under the leaf? Put that many dots on it.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b5b7f40e3012c",
+      "text": "9 dots in two groups. Move some to make 9 a new way!",
+      "speaker": "zen",
       "kinds": [
         "ask"
       ]
@@ -363,6 +491,14 @@
     {
       "id": "n109917390f35d8",
       "text": "Almost! Count back one more time to check.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "n08148cc9fcd90e",
+      "text": "Almost! Count both parts again, one at a time.",
       "speaker": "newton",
       "kinds": [
         "correction"
@@ -1129,6 +1265,14 @@
       ]
     },
     {
+      "id": "n1ad29aca1aed32",
+      "text": "Can you help me? What number goes in the box?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n05e9637ee38aa9",
       "text": "Check how many tens you filled. Ten full spaces make one ten.",
       "speaker": "newton",
@@ -1169,11 +1313,155 @@
       ]
     },
     {
+      "id": "n1789220d414c7d",
+      "text": "Count on from the ones you can see, up to 10. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n158d693dadd33c",
+      "text": "Count on from the ones you can see, up to 2. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1dec027de2b810",
+      "text": "Count on from the ones you can see, up to 3. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0884b064fec4be",
+      "text": "Count on from the ones you can see, up to 4. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04fda7fc6c0a55",
+      "text": "Count on from the ones you can see, up to 5. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09825879432853",
+      "text": "Count on from the ones you can see, up to 6. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06e4a9e32ffb50",
+      "text": "Count on from the ones you can see, up to 7. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13987537a2566f",
+      "text": "Count on from the ones you can see, up to 8. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f68da5bb92d7f",
+      "text": "Count on from the ones you can see, up to 9. Put one on the glowing leaf for each count.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n176323710842a7",
       "text": "Count the long sticks again — each one is a group of ten.",
       "speaker": "newton",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n1b49531cfd61a0",
+      "text": "Count the ones you can see. Then keep counting on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0dc91839af9547",
+      "text": "Count the ones you can see. Then keep counting on until you reach 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09aa60bbda6870",
+      "text": "Count the ones you can see. Then keep counting on until you reach 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e2f3329c5fafb",
+      "text": "Count the ones you can see. Then keep counting on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n092dcf22b3cc2d",
+      "text": "Count the ones you can see. Then keep counting on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ce45f684f3a96",
+      "text": "Count the ones you can see. Then keep counting on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1657eb2b56c569",
+      "text": "Count the ones you can see. Then keep counting on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n085a9e87b26e5a",
+      "text": "Count the ones you can see. Then keep counting on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n152f932a74ef87",
+      "text": "Count the ones you can see. Then keep counting on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
       ]
     },
     {
@@ -1481,6 +1769,14 @@
       ]
     },
     {
+      "id": "n0495ae148271bd",
+      "text": "Every row makes ten! You found the missing part each time. A Lily Pond stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "rhythm",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1392e36fc8bfb7",
       "text": "Fill it up to ten, then count the empty spaces you filled.",
       "speaker": "newton",
@@ -1531,6 +1827,14 @@
     {
       "id": "n17de741349e2e0",
       "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Rhythm needs help. Then a Mathling can come home! Tap Lily Pond to help!",
+      "speaker": "newton",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0bcb23a78dd60f",
+      "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Zen needs help. Then a Mathling can come home! Tap Hammock Hollow to help!",
       "speaker": "newton",
       "kinds": [
         "story"
@@ -7801,6 +8105,150 @@
       ]
     },
     {
+      "id": "n1543418e14b231",
+      "text": "Mmm, slowly. 10 coconuts sit in my two shells. Move some to make 10 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d52a6d314b488",
+      "text": "Mmm, slowly. 4 coconuts sit in my two shells. Move some to make 4 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0c48139c7251b2",
+      "text": "Mmm, slowly. 5 coconuts sit in my two shells. Move some to make 5 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1a3652a1be5601",
+      "text": "Mmm, slowly. 6 coconuts sit in my two shells. Move some to make 6 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1cec3374816e0b",
+      "text": "Mmm, slowly. 7 coconuts sit in my two shells. Move some to make 7 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n09e88f5f5cf913",
+      "text": "Mmm, slowly. 8 coconuts sit in my two shells. Move some to make 8 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1534585b1b4398",
+      "text": "Mmm, slowly. 9 coconuts sit in my two shells. Move some to make 9 a new way!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n107a426d1ae3de",
+      "text": "Mmm, slowly. I have 10 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n063586b9261a63",
+      "text": "Mmm, slowly. I have 2 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n11910db9b9155a",
+      "text": "Mmm, slowly. I have 3 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n063d6270667ac9",
+      "text": "Mmm, slowly. I have 4 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n10a87a19e819a3",
+      "text": "Mmm, slowly. I have 5 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n111ebab7eb7c0e",
+      "text": "Mmm, slowly. I have 6 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12f79f161e985c",
+      "text": "Mmm, slowly. I have 7 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0d78384b8b28de",
+      "text": "Mmm, slowly. I have 8 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n021baa2b45bb4d",
+      "text": "Mmm, slowly. I have 9 bananas in all. How many hide under the leaf? Put that many on it!",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c8836b8f43b2d",
+      "text": "Mmm, slowly. I miss you! Come and play at Hammock Hollow again? Tap Hammock Hollow to visit.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1e3f8388ffd2eb",
+      "text": "Move one from one group to the other. Then count both groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0e63e73ce369e0",
       "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal!",
       "speaker": "beaker",
@@ -7827,6 +8275,14 @@
     {
       "id": "n15e1f247db829a",
       "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "beaker",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1324b852411c4a",
+      "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
       "speaker": "beaker",
       "kinds": [
         "story"
@@ -8833,6 +9289,78 @@
       ]
     },
     {
+      "id": "n1289da6b21d7d7",
+      "text": "Read the number sentence again. 10 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03a0c7ff79661f",
+      "text": "Read the number sentence again. 10 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15f6499317f126",
+      "text": "Read the number sentence again. 10 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10dcf109250d02",
+      "text": "Read the number sentence again. 10 equals 4 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e030c5c642048",
+      "text": "Read the number sentence again. 10 equals 5 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n082099876481de",
+      "text": "Read the number sentence again. 10 equals 6 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e76624fd77ac5",
+      "text": "Read the number sentence again. 10 equals 7 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n084b239dabb5f2",
+      "text": "Read the number sentence again. 10 equals 8 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0dd785d1f08daf",
+      "text": "Read the number sentence again. 10 equals 9 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n08d9d420a7917e",
       "text": "Read the number sentence again. 10 minus 1 equals what number?",
       "speaker": "newton",
@@ -8939,6 +9467,14 @@
     {
       "id": "n0d7394db17cac5",
       "text": "Read the number sentence again. 10 plus 9 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09a943f99e1677",
+      "text": "Read the number sentence again. 2 equals 1 plus what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -9073,6 +9609,22 @@
       ]
     },
     {
+      "id": "n142c1c772f695d",
+      "text": "Read the number sentence again. 3 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c7861dbebd112",
+      "text": "Read the number sentence again. 3 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0daaaf70c528f5",
       "text": "Read the number sentence again. 3 plus 1 equals what number?",
       "speaker": "newton",
@@ -9201,6 +9753,30 @@
       ]
     },
     {
+      "id": "n0d31312de9fe10",
+      "text": "Read the number sentence again. 4 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13b66e9f36f3cc",
+      "text": "Read the number sentence again. 4 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n093dfb16314f03",
+      "text": "Read the number sentence again. 4 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0892ae56300b63",
       "text": "Read the number sentence again. 4 plus 1 equals what number?",
       "speaker": "newton",
@@ -9323,6 +9899,38 @@
     {
       "id": "n0993a7a5f371a4",
       "text": "Read the number sentence again. 40 plus 9 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07c07ebf6283c8",
+      "text": "Read the number sentence again. 5 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ec60ce8cc4765",
+      "text": "Read the number sentence again. 5 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1da38efd012dc0",
+      "text": "Read the number sentence again. 5 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a02e72725e971",
+      "text": "Read the number sentence again. 5 equals 4 plus what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -9513,6 +10121,46 @@
       ]
     },
     {
+      "id": "n08dc6594f5f96c",
+      "text": "Read the number sentence again. 6 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n143070ce6020db",
+      "text": "Read the number sentence again. 6 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a6dc318536373",
+      "text": "Read the number sentence again. 6 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f9122f7a3a2b9",
+      "text": "Read the number sentence again. 6 equals 4 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n147affc13246c2",
+      "text": "Read the number sentence again. 6 equals 5 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n07da2aea60a302",
       "text": "Read the number sentence again. 6 minus 1 equals what number?",
       "speaker": "newton",
@@ -9659,6 +10307,54 @@
     {
       "id": "n037b2c5f32b63b",
       "text": "Read the number sentence again. 60 plus 9 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10e2de3ede9aae",
+      "text": "Read the number sentence again. 7 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cb1c5b75a0c8b",
+      "text": "Read the number sentence again. 7 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a79f8291e60aa",
+      "text": "Read the number sentence again. 7 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f6641b9f6477a",
+      "text": "Read the number sentence again. 7 equals 4 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n178298ecb967d7",
+      "text": "Read the number sentence again. 7 equals 5 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1406200b188a54",
+      "text": "Read the number sentence again. 7 equals 6 plus what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -9819,6 +10515,62 @@
     {
       "id": "n1dd5406c2a181f",
       "text": "Read the number sentence again. 70 plus 9 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n187e8989beb11b",
+      "text": "Read the number sentence again. 8 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n014dca6268eb38",
+      "text": "Read the number sentence again. 8 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0094f7d28d8079",
+      "text": "Read the number sentence again. 8 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a90f3c469e794",
+      "text": "Read the number sentence again. 8 equals 4 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n139a721630b026",
+      "text": "Read the number sentence again. 8 equals 5 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03b110a054a7fb",
+      "text": "Read the number sentence again. 8 equals 6 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0176215139df86",
+      "text": "Read the number sentence again. 8 equals 7 plus what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -9987,6 +10739,70 @@
     {
       "id": "n078c214e4241f1",
       "text": "Read the number sentence again. 80 plus 9 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d21200e2d60fe",
+      "text": "Read the number sentence again. 9 equals 1 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a7835b12d15f1",
+      "text": "Read the number sentence again. 9 equals 2 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a5b15a3b196d0",
+      "text": "Read the number sentence again. 9 equals 3 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n080f41a3128dfe",
+      "text": "Read the number sentence again. 9 equals 4 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09c57fbaf7e9c2",
+      "text": "Read the number sentence again. 9 equals 5 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c36cb55652a9b",
+      "text": "Read the number sentence again. 9 equals 6 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13170565d01d07",
+      "text": "Read the number sentence again. 9 equals 7 plus what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06d5f025bd75a6",
+      "text": "Read the number sentence again. 9 equals 8 plus what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -12817,6 +13633,70 @@
       ]
     },
     {
+      "id": "n0a172c297e5b8d",
+      "text": "Start at 1 and count on until you reach 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a5484b378fa04",
+      "text": "Start at 1 and count on until you reach 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bfeb4d7552f0d",
+      "text": "Start at 1 and count on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n167db0ef8bd7af",
+      "text": "Start at 1 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0944d5849f13b7",
+      "text": "Start at 1 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14e5169ad675ee",
+      "text": "Start at 1 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ba5b14ac78ddf",
+      "text": "Start at 1 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e638b7a5c8f0c",
+      "text": "Start at 1 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n125d33f6b44632",
       "text": "Start at 1 and count on, one hop at a time.",
       "speaker": "newton",
@@ -14873,6 +15753,62 @@
       ]
     },
     {
+      "id": "n1d4167bdc420e2",
+      "text": "Start at 2 and count on until you reach 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12b37bace5b15b",
+      "text": "Start at 2 and count on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b6cd1c021959d",
+      "text": "Start at 2 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1caf22b0057dfa",
+      "text": "Start at 2 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ae3e245bd4ddd",
+      "text": "Start at 2 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n039ec378bb3368",
+      "text": "Start at 2 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01b3b7c443fd38",
+      "text": "Start at 2 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1cd3077791d09e",
       "text": "Start at 2 and count on, one hop at a time.",
       "speaker": "newton",
@@ -15273,6 +16209,54 @@
       ]
     },
     {
+      "id": "n0eb8498b777246",
+      "text": "Start at 3 and count on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n148ace27bda2a9",
+      "text": "Start at 3 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05824a3686336a",
+      "text": "Start at 3 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f6b9c56fb4570",
+      "text": "Start at 3 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cbdd5274831e0",
+      "text": "Start at 3 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n094d49be1589e2",
+      "text": "Start at 3 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n087cf587124b84",
       "text": "Start at 3 and count on, one hop at a time.",
       "speaker": "newton",
@@ -15515,6 +16499,46 @@
     {
       "id": "n036e847dda8def",
       "text": "Start at 4 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e5701b01d453c",
+      "text": "Start at 4 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05f92e8d2443a4",
+      "text": "Start at 4 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ae448ab02a2a7",
+      "text": "Start at 4 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10b30edca9a77f",
+      "text": "Start at 4 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13ba98ddd8adef",
+      "text": "Start at 4 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -15825,6 +16849,38 @@
       ]
     },
     {
+      "id": "n06ea6eec264caf",
+      "text": "Start at 5 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b8313166f67eb",
+      "text": "Start at 5 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d5337b23f16b9",
+      "text": "Start at 5 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n144f1b5c5cf86d",
+      "text": "Start at 5 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a8adc4f268f82",
       "text": "Start at 5 and count on, one hop at a time.",
       "speaker": "newton",
@@ -16115,6 +17171,30 @@
     {
       "id": "n1f4480bedd59c3",
       "text": "Start at 6 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1982d600f386de",
+      "text": "Start at 6 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03607be7a5004c",
+      "text": "Start at 6 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e7b178425fe43",
+      "text": "Start at 6 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -16443,6 +17523,22 @@
     {
       "id": "n132873c669dec3",
       "text": "Start at 7 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05e1b07f82aa2b",
+      "text": "Start at 7 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e05f3447606ab",
+      "text": "Start at 7 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -16803,6 +17899,14 @@
     {
       "id": "n0398d2ab1131dd",
       "text": "Start at 8 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1eb0bdd3ee654f",
+      "text": "Start at 8 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19041,6 +20145,14 @@
       ]
     },
     {
+      "id": "n1b517cb5ac53bc",
+      "text": "Take one from the glowing group and move it across. Each group keeps at least one.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0ff4b6d2a235f9",
       "text": "Tap me if you want to hear it again!",
       "speaker": "atlas",
@@ -19073,11 +20185,43 @@
       ]
     },
     {
+      "id": "n199eea87715386",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "zen",
+      "kinds": [
+        "nudge"
+      ]
+    },
+    {
       "id": "n0f82b5ff69cb75",
       "text": "Tens are the long sticks. Ones are the singles. Put in the long sticks first, then the singles.",
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n1bb2d9abe0753a",
+      "text": "That is the part you can see. Count on from it to all of them.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "n04b284a9e7fc7b",
+      "text": "That is the way we saw at the start, even turned around. Try a new way!",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "n1189062653b1e6",
+      "text": "That part has all of them. A part is only some of them.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
       ]
     },
     {
@@ -19235,6 +20379,70 @@
     {
       "id": "n1472a9ea5134eb",
       "text": "The glowing box is the number to find. Start at 1 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03c1e2e23e09d0",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n038a5356bcd46b",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18ff6756be265c",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07cf5e52a95f6e",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n130a2e66bd01f3",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b34cefebe79f4",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0dab5795a52490",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05b036b52a164c",
+      "text": "The glowing box is the number to find. Start at 1 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19401,6 +20609,62 @@
       ]
     },
     {
+      "id": "n0a9380d954907d",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04242d3e923d15",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15cc849192d1af",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19b1a9ee38a61a",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1557d387f6a88f",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0405877e57b2b4",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1334082b0f8f19",
+      "text": "The glowing box is the number to find. Start at 2 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1d74eb51888dd3",
       "text": "The glowing box is the number to find. Start at 20 and count on 0.",
       "speaker": "newton",
@@ -19529,6 +20793,54 @@
       ]
     },
     {
+      "id": "n12435eb1dc8fb8",
+      "text": "The glowing box is the number to find. Start at 3 and count on until you reach 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1060018c4b36f4",
+      "text": "The glowing box is the number to find. Start at 3 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0841c40e2e5c0d",
+      "text": "The glowing box is the number to find. Start at 3 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0230b98663c5c4",
+      "text": "The glowing box is the number to find. Start at 3 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b38cea90594c9",
+      "text": "The glowing box is the number to find. Start at 3 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e37cd53427e63",
+      "text": "The glowing box is the number to find. Start at 3 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n180aa303ad2ef3",
       "text": "The glowing box is the number to find. Start at 30 and count on 0.",
       "speaker": "newton",
@@ -19651,6 +20963,46 @@
     {
       "id": "n14f0bea89f57e6",
       "text": "The glowing box is the number to find. Start at 4 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02d26f00177713",
+      "text": "The glowing box is the number to find. Start at 4 and count on until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n011b2fe73fd975",
+      "text": "The glowing box is the number to find. Start at 4 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08b42ed9928c56",
+      "text": "The glowing box is the number to find. Start at 4 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n064deb73adc5f5",
+      "text": "The glowing box is the number to find. Start at 4 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1421ee32b863b5",
+      "text": "The glowing box is the number to find. Start at 4 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19841,6 +21193,38 @@
       ]
     },
     {
+      "id": "n0cfe5a9a99e6fd",
+      "text": "The glowing box is the number to find. Start at 5 and count on until you reach 6.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1effcadf60a851",
+      "text": "The glowing box is the number to find. Start at 5 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17b46369ba60b7",
+      "text": "The glowing box is the number to find. Start at 5 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17c9e1c58bdf7b",
+      "text": "The glowing box is the number to find. Start at 5 and count on until you reach 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0fdd9e991a172b",
       "text": "The glowing box is the number to find. Start at 50 and count on 0.",
       "speaker": "newton",
@@ -19987,6 +21371,30 @@
     {
       "id": "n1f9adf67b28bba",
       "text": "The glowing box is the number to find. Start at 6 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09dfb4328ae09c",
+      "text": "The glowing box is the number to find. Start at 6 and count on until you reach 7.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e56101ab6ee82",
+      "text": "The glowing box is the number to find. Start at 6 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00ffea28b36abb",
+      "text": "The glowing box is the number to find. Start at 6 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -20147,6 +21555,22 @@
     {
       "id": "n12a1bd517f05d9",
       "text": "The glowing box is the number to find. Start at 7 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bc6e072281a18",
+      "text": "The glowing box is the number to find. Start at 7 and count on until you reach 8.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1251d8b8cfaf29",
+      "text": "The glowing box is the number to find. Start at 7 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -20315,6 +21739,14 @@
     {
       "id": "n151719507aac97",
       "text": "The glowing box is the number to find. Start at 8 and count on until you reach 10.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08c6aa97467227",
+      "text": "The glowing box is the number to find. Start at 8 and count on until you reach 9.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -20609,6 +22041,14 @@
       ]
     },
     {
+      "id": "n0df33ccd952116",
+      "text": "The seesaw is balanced! You made both sides equal. A Seesaw River stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "pixel",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n0fbdd3822de264",
       "text": "The tens and ones got swapped. The tens go first — they're the long sticks.",
       "speaker": "newton",
@@ -20654,6 +22094,142 @@
       "speaker": "atlas",
       "kinds": [
         "story"
+      ]
+    },
+    {
+      "id": "n1f2f479049631b",
+      "text": "The tower stands tall! You put the tens and the ones in their places. A Tower Cliffs stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "atlas",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1c207ce6b361b3",
+      "text": "There are 10 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0acae076bf2cb1",
+      "text": "There are 10 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0261d5bf961f54",
+      "text": "There are 2 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ba82f18368c86",
+      "text": "There are 3 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e4ebeac50da3f",
+      "text": "There are 4 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06d915a9c7c0c2",
+      "text": "There are 4 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n070253f38b8147",
+      "text": "There are 5 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18c342731f2953",
+      "text": "There are 5 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cb8401967c4a0",
+      "text": "There are 6 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12041364da1c47",
+      "text": "There are 6 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c3f35dead17ff",
+      "text": "There are 7 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n085be078127f25",
+      "text": "There are 7 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1178ec3321ed18",
+      "text": "There are 8 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17a8a0e8429029",
+      "text": "There are 8 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15bf231167cf55",
+      "text": "There are 9 in all. Find a new way to put them in the two groups.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07953bc0b1d95e",
+      "text": "There are 9 in all. How many are hiding under the leaf?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
       ]
     },
     {
@@ -20958,6 +22534,14 @@
       "speaker": "sage",
       "kinds": [
         "world"
+      ]
+    },
+    {
+      "id": "n1380dcf1bf95f9",
+      "text": "Too many! The two parts together make all of them, not more.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
       ]
     },
     {
@@ -22017,6 +23601,614 @@
       ]
     },
     {
+      "id": "n1e541872d85f1c",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4, 5, 6, 7, 8, 9, 10. So 9 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04d920c113c821",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4, 5, 6, 7, 8, 9. So 8 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n150a21c3458b1a",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4, 5, 6, 7, 8. So 7 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d5124209a5c46",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4, 5, 6, 7. So 6 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n074ca079a23861",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4, 5, 6. So 5 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11e9e1c3615506",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4, 5. So 4 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13c4aef8fe605b",
+      "text": "Watch: I can see 1. I count on: 2, 3, 4. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cf23d734358a0",
+      "text": "Watch: I can see 1. I count on: 2, 3. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14e535e438f5a5",
+      "text": "Watch: I can see 1. I count on: 2. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n101402928639af",
+      "text": "Watch: I can see 2. I count on: 3, 4, 5, 6, 7, 8, 9, 10. So 8 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n063f5b3db9ebec",
+      "text": "Watch: I can see 2. I count on: 3, 4, 5, 6, 7, 8, 9. So 7 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f8856ab29a207",
+      "text": "Watch: I can see 2. I count on: 3, 4, 5, 6, 7, 8. So 6 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00d2fe050fa366",
+      "text": "Watch: I can see 2. I count on: 3, 4, 5, 6, 7. So 5 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02f80b42829f46",
+      "text": "Watch: I can see 2. I count on: 3, 4, 5, 6. So 4 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f092073dd042c",
+      "text": "Watch: I can see 2. I count on: 3, 4, 5. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11388bd2a0e894",
+      "text": "Watch: I can see 2. I count on: 3, 4. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n031cc90ee56a54",
+      "text": "Watch: I can see 2. I count on: 3. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n111ccf1c8df68f",
+      "text": "Watch: I can see 3. I count on: 4, 5, 6, 7, 8, 9, 10. So 7 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n170dff9335c0f0",
+      "text": "Watch: I can see 3. I count on: 4, 5, 6, 7, 8, 9. So 6 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1057eb1d44315b",
+      "text": "Watch: I can see 3. I count on: 4, 5, 6, 7, 8. So 5 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11d2f4e09022a4",
+      "text": "Watch: I can see 3. I count on: 4, 5, 6, 7. So 4 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14858baf56d672",
+      "text": "Watch: I can see 3. I count on: 4, 5, 6. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01d9bd4fa320d9",
+      "text": "Watch: I can see 3. I count on: 4, 5. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0512e97a589f26",
+      "text": "Watch: I can see 3. I count on: 4. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1aecf741d52460",
+      "text": "Watch: I can see 4. I count on: 5, 6, 7, 8, 9, 10. So 6 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n029ef4ffbf453b",
+      "text": "Watch: I can see 4. I count on: 5, 6, 7, 8, 9. So 5 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d23b5e2e26581",
+      "text": "Watch: I can see 4. I count on: 5, 6, 7, 8. So 4 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14443c7d98ebbc",
+      "text": "Watch: I can see 4. I count on: 5, 6, 7. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02afbce4543bcf",
+      "text": "Watch: I can see 4. I count on: 5, 6. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0663b446bd0342",
+      "text": "Watch: I can see 4. I count on: 5. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11cf7071bf7800",
+      "text": "Watch: I can see 5. I count on: 6, 7, 8, 9, 10. So 5 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16addcd134ee92",
+      "text": "Watch: I can see 5. I count on: 6, 7, 8, 9. So 4 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1536f05067de13",
+      "text": "Watch: I can see 5. I count on: 6, 7, 8. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n100827edd44ed5",
+      "text": "Watch: I can see 5. I count on: 6, 7. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11b47230941e3f",
+      "text": "Watch: I can see 5. I count on: 6. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1623ae534aee49",
+      "text": "Watch: I can see 6. I count on: 7, 8, 9, 10. So 4 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d1c91cdeefc95",
+      "text": "Watch: I can see 6. I count on: 7, 8, 9. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04afcb2d34a637",
+      "text": "Watch: I can see 6. I count on: 7, 8. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f34754fae9dc2",
+      "text": "Watch: I can see 6. I count on: 7. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0908ad62bd1bc6",
+      "text": "Watch: I can see 7. I count on: 8, 9, 10. So 3 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0197f2b2cbad16",
+      "text": "Watch: I can see 7. I count on: 8, 9. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19d7fe79d82a01",
+      "text": "Watch: I can see 7. I count on: 8. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n007f878b6211ba",
+      "text": "Watch: I can see 8. I count on: 9, 10. So 2 are hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n132276127c3ff2",
+      "text": "Watch: I can see 8. I count on: 9. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16c59e71c6c558",
+      "text": "Watch: I can see 9. I count on: 10. So 1 is hiding. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a11751734fd0e",
+      "text": "Watch: I move one across. Now the groups have 1 and 4. That makes 5 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17ee8fb3dd756b",
+      "text": "Watch: I move one across. Now the groups have 2 and 2. That makes 4 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a0308bdcedda0",
+      "text": "Watch: I move one across. Now the groups have 2 and 3. That makes 5 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01c53634351127",
+      "text": "Watch: I move one across. Now the groups have 2 and 4. That makes 6 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0968edf7536854",
+      "text": "Watch: I move one across. Now the groups have 2 and 5. That makes 7 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14d11d250dc319",
+      "text": "Watch: I move one across. Now the groups have 2 and 6. That makes 8 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f368cbb2e6303",
+      "text": "Watch: I move one across. Now the groups have 2 and 7. That makes 9 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10741f1ab036e9",
+      "text": "Watch: I move one across. Now the groups have 2 and 8. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0159579c2b8d8f",
+      "text": "Watch: I move one across. Now the groups have 3 and 1. That makes 4 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1681df3b93f1ac",
+      "text": "Watch: I move one across. Now the groups have 3 and 2. That makes 5 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1580c99861db4b",
+      "text": "Watch: I move one across. Now the groups have 3 and 3. That makes 6 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14b2832d912685",
+      "text": "Watch: I move one across. Now the groups have 3 and 4. That makes 7 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1033b25908704b",
+      "text": "Watch: I move one across. Now the groups have 3 and 5. That makes 8 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1dcde1ea849538",
+      "text": "Watch: I move one across. Now the groups have 3 and 6. That makes 9 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11ac047b2ab07e",
+      "text": "Watch: I move one across. Now the groups have 3 and 7. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13ef78a603f34a",
+      "text": "Watch: I move one across. Now the groups have 4 and 1. That makes 5 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01e9bdd69185e3",
+      "text": "Watch: I move one across. Now the groups have 4 and 2. That makes 6 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0023a9e6e49c28",
+      "text": "Watch: I move one across. Now the groups have 4 and 3. That makes 7 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16c995d15e7634",
+      "text": "Watch: I move one across. Now the groups have 4 and 4. That makes 8 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e54810e6c80f8",
+      "text": "Watch: I move one across. Now the groups have 4 and 5. That makes 9 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03c7b51b878dac",
+      "text": "Watch: I move one across. Now the groups have 4 and 6. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09aa9692faac56",
+      "text": "Watch: I move one across. Now the groups have 5 and 2. That makes 7 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d99a67ec83037",
+      "text": "Watch: I move one across. Now the groups have 5 and 3. That makes 8 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1737b7b570950f",
+      "text": "Watch: I move one across. Now the groups have 5 and 4. That makes 9 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d4da98efeec85",
+      "text": "Watch: I move one across. Now the groups have 5 and 5. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05f0af0a3799d7",
+      "text": "Watch: I move one across. Now the groups have 6 and 2. That makes 8 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f0ab891870f17",
+      "text": "Watch: I move one across. Now the groups have 6 and 3. That makes 9 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a8563476fb1ac",
+      "text": "Watch: I move one across. Now the groups have 6 and 4. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n162bcb43395ea5",
+      "text": "Watch: I move one across. Now the groups have 7 and 2. That makes 9 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n047a44852eb0f1",
+      "text": "Watch: I move one across. Now the groups have 7 and 3. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1219e543581890",
+      "text": "Watch: I move one across. Now the groups have 8 and 2. That makes 10 a new way. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n11497a1614afd1",
       "text": "Watch: I put one in each space and count one, two, all the way to 1. Now you try.",
       "speaker": "newton",
@@ -22969,6 +25161,70 @@
       ]
     },
     {
+      "id": "n1f5f19f0449cfa",
+      "text": "Watch: Start at 1 and count on until you reach 2. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19ba6b1df6aa0e",
+      "text": "Watch: Start at 1 and count on until you reach 3. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e10534b552f85",
+      "text": "Watch: Start at 1 and count on until you reach 4. The box is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e7aeda24c3db6",
+      "text": "Watch: Start at 1 and count on until you reach 5. The box is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n036f1a6d6fc4e2",
+      "text": "Watch: Start at 1 and count on until you reach 6. The box is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n174bc0d2bbb52d",
+      "text": "Watch: Start at 1 and count on until you reach 7. The box is 6. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15336d915314a0",
+      "text": "Watch: Start at 1 and count on until you reach 8. The box is 7. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n115c5e972de35c",
+      "text": "Watch: Start at 1 and count on until you reach 9. The box is 8. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n15dc46d0e097a0",
       "text": "Watch: Start at 10 and count back 1. The box is 9. Now you try.",
       "speaker": "newton",
@@ -23129,6 +25385,62 @@
       ]
     },
     {
+      "id": "n13eb0639f80f7d",
+      "text": "Watch: Start at 2 and count on until you reach 3. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n107650edd5f45e",
+      "text": "Watch: Start at 2 and count on until you reach 4. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b8f3e0ee5338d",
+      "text": "Watch: Start at 2 and count on until you reach 5. The box is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01a70f38d1e30b",
+      "text": "Watch: Start at 2 and count on until you reach 6. The box is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n119f974b02751b",
+      "text": "Watch: Start at 2 and count on until you reach 7. The box is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00362cebeec521",
+      "text": "Watch: Start at 2 and count on until you reach 8. The box is 6. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01d08acc3549e0",
+      "text": "Watch: Start at 2 and count on until you reach 9. The box is 7. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1d37593c632b29",
       "text": "Watch: Start at 20 and count on 0. The box is 20. Now you try.",
       "speaker": "newton",
@@ -23257,6 +25569,54 @@
       ]
     },
     {
+      "id": "n1ba87ab94e889c",
+      "text": "Watch: Start at 3 and count on until you reach 4. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b29856aef4329",
+      "text": "Watch: Start at 3 and count on until you reach 5. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05bf6e239e7a23",
+      "text": "Watch: Start at 3 and count on until you reach 6. The box is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bfd9c97cceb0d",
+      "text": "Watch: Start at 3 and count on until you reach 7. The box is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b3a1bcbd77e60",
+      "text": "Watch: Start at 3 and count on until you reach 8. The box is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ff54c4e6a7b53",
+      "text": "Watch: Start at 3 and count on until you reach 9. The box is 6. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n12eb4137cc17fe",
       "text": "Watch: Start at 30 and count on 0. The box is 30. Now you try.",
       "speaker": "newton",
@@ -23379,6 +25739,46 @@
     {
       "id": "n0e799a73269d1a",
       "text": "Watch: Start at 4 and count on until you reach 10. The box is 6. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04367dc8df8dd2",
+      "text": "Watch: Start at 4 and count on until you reach 5. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n026b59fd3a2a92",
+      "text": "Watch: Start at 4 and count on until you reach 6. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04c87a0495d382",
+      "text": "Watch: Start at 4 and count on until you reach 7. The box is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07a883341b7706",
+      "text": "Watch: Start at 4 and count on until you reach 8. The box is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09639cf73fce11",
+      "text": "Watch: Start at 4 and count on until you reach 9. The box is 5. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -23569,6 +25969,38 @@
       ]
     },
     {
+      "id": "n18896c36cb75ac",
+      "text": "Watch: Start at 5 and count on until you reach 6. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05f7ec42a99697",
+      "text": "Watch: Start at 5 and count on until you reach 7. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1487ce1772d08f",
+      "text": "Watch: Start at 5 and count on until you reach 8. The box is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16e693b6b99d9f",
+      "text": "Watch: Start at 5 and count on until you reach 9. The box is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1e6e385da3fab8",
       "text": "Watch: Start at 50 and count on 0. The box is 50. Now you try.",
       "speaker": "newton",
@@ -23715,6 +26147,30 @@
     {
       "id": "n1211d8a0650c78",
       "text": "Watch: Start at 6 and count on until you reach 10. The box is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0167cf4e9ed5b3",
+      "text": "Watch: Start at 6 and count on until you reach 7. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n140a1e4fb23e56",
+      "text": "Watch: Start at 6 and count on until you reach 8. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03dc164ed38397",
+      "text": "Watch: Start at 6 and count on until you reach 9. The box is 3. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -23875,6 +26331,22 @@
     {
       "id": "n172969ef8cfb96",
       "text": "Watch: Start at 7 and count on until you reach 10. The box is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1de49ddffab747",
+      "text": "Watch: Start at 7 and count on until you reach 8. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02eb29d3fa4e73",
+      "text": "Watch: Start at 7 and count on until you reach 9. The box is 2. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -24043,6 +26515,14 @@
     {
       "id": "n0edcb21b94a65e",
       "text": "Watch: Start at 8 and count on until you reach 10. The box is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ca696eba6e6e8",
+      "text": "Watch: Start at 8 and count on until you reach 9. The box is 1. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -30665,6 +33145,46 @@
       ]
     },
     {
+      "id": "n0963ab7fb4c3c5",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal!",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0a793d53056b20",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Atlas needs you next, at Tower Cliffs.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1ed4af9e6f1539",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Beaker needs you next, at Banana Grove.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0484e8bb37da75",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Pixel needs you next, at Seesaw River.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n08b2ef1b29d83f",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1447197f67c1b3",
       "text": "You helped every friend in the jungle! Newton's compass shows the way to the sea. You earned Newton's compass! Coral Reef is being painted for us now.",
       "speaker": "newton",
@@ -30873,9 +33393,81 @@
       ]
     },
     {
+      "id": "n095eb381f02c1b",
+      "text": "You kept trying! 1 and 1 make 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02a32517c67671",
+      "text": "You kept trying! 1 and 2 make 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n095189d70113ff",
+      "text": "You kept trying! 1 and 3 make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0cdac2bef2ec5e",
+      "text": "You kept trying! 1 and 4 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1256ab76cbddd5",
+      "text": "You kept trying! 1 and 5 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1250730c0b9ecb",
+      "text": "You kept trying! 1 and 6 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e28a6e170d809",
+      "text": "You kept trying! 1 and 7 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b410dc7d85934",
+      "text": "You kept trying! 1 and 8 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n14d98f0d6b368c",
       "text": "You kept trying! 1 and 9 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fb4c947b03ec5",
+      "text": "You kept trying! 1 and 9 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -32065,9 +34657,73 @@
       ]
     },
     {
+      "id": "n0ddbb8cd71070f",
+      "text": "You kept trying! 2 and 1 make 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1836f2995a3bf6",
+      "text": "You kept trying! 2 and 2 make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0127694176a630",
+      "text": "You kept trying! 2 and 3 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09431b3a3c4c82",
+      "text": "You kept trying! 2 and 4 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15b1bc3b06565b",
+      "text": "You kept trying! 2 and 5 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n17295f9ae48955",
+      "text": "You kept trying! 2 and 6 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n194b90f88f6804",
+      "text": "You kept trying! 2 and 7 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n061a961f9081ee",
       "text": "You kept trying! 2 and 8 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14a0c1916dddf3",
+      "text": "You kept trying! 2 and 8 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -32361,9 +35017,65 @@
       ]
     },
     {
+      "id": "n1066800b162dc6",
+      "text": "You kept trying! 3 and 1 make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0748166920bcc6",
+      "text": "You kept trying! 3 and 2 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d54298a238636",
+      "text": "You kept trying! 3 and 3 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11a69f2c766fc3",
+      "text": "You kept trying! 3 and 4 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07e4fb2e882661",
+      "text": "You kept trying! 3 and 5 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n179d71879ca5be",
+      "text": "You kept trying! 3 and 6 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0cda1c00dbafa7",
       "text": "You kept trying! 3 and 7 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d1d00b29918d3",
+      "text": "You kept trying! 3 and 7 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -32577,9 +35289,57 @@
       ]
     },
     {
+      "id": "n05d44b00290140",
+      "text": "You kept trying! 4 and 1 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n18064886f1d43d",
+      "text": "You kept trying! 4 and 2 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b690cbcc3a1bd",
+      "text": "You kept trying! 4 and 3 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n062a50456369e4",
+      "text": "You kept trying! 4 and 4 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n110b18269732d4",
+      "text": "You kept trying! 4 and 5 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n17ea7d35fecb67",
       "text": "You kept trying! 4 and 6 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a6793747a41e1",
+      "text": "You kept trying! 4 and 6 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -32801,9 +35561,49 @@
       ]
     },
     {
+      "id": "n02db379a5cfbd9",
+      "text": "You kept trying! 5 and 1 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13e4ca2dd118bf",
+      "text": "You kept trying! 5 and 2 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n19edd268555822",
+      "text": "You kept trying! 5 and 3 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fa59f8e8b63e4",
+      "text": "You kept trying! 5 and 4 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n057ab1d80f2d3e",
       "text": "You kept trying! 5 and 5 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10cb9824ca29ae",
+      "text": "You kept trying! 5 and 5 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -33065,9 +35865,41 @@
       ]
     },
     {
+      "id": "n1b03a64663e253",
+      "text": "You kept trying! 6 and 1 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b0e7c1a65b482",
+      "text": "You kept trying! 6 and 2 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a39d428c83896",
+      "text": "You kept trying! 6 and 3 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0d958c4f191f31",
       "text": "You kept trying! 6 and 4 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0afa882c19b707",
+      "text": "You kept trying! 6 and 4 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -33337,9 +36169,33 @@
       ]
     },
     {
+      "id": "n1fe4a191450b0b",
+      "text": "You kept trying! 7 and 1 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04a0a32017bdda",
+      "text": "You kept trying! 7 and 2 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0b42846cebfc3f",
       "text": "You kept trying! 7 and 3 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04667f0406ab7f",
+      "text": "You kept trying! 7 and 3 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -33617,9 +36473,25 @@
       ]
     },
     {
+      "id": "n02dc68db57f6e0",
+      "text": "You kept trying! 8 and 1 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1b0e2f51ebb9cf",
       "text": "You kept trying! 8 and 2 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b30f53373b32a",
+      "text": "You kept trying! 8 and 2 make 10!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -33913,6 +36785,14 @@
       ]
     },
     {
+      "id": "n1d1e45cd17a81e",
+      "text": "You kept trying! 9 and 1 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1c8c066932245d",
       "text": "You kept trying! 9 take away 1 leaves 8 monkeys on the bed!",
       "speaker": "beaker",
@@ -34177,6 +37057,62 @@
       ]
     },
     {
+      "id": "n0f48087bc9ffbc",
+      "text": "You kept trying! You found a new way to make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1df7ed0034792e",
+      "text": "You kept trying! You found a new way to make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01a7a6f25af35e",
+      "text": "You kept trying! You found a new way to make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12a09ddf947574",
+      "text": "You kept trying! You found a new way to make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f75d1bc1088a2",
+      "text": "You kept trying! You found a new way to make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n005d680714f3f4",
+      "text": "You kept trying! You found a new way to make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0dd6cf34bd1f22",
+      "text": "You kept trying! You found a new way to make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n13a3c98a7c74c2",
       "text": "You kept trying! You found the missing number: 0 + 1 = 1!",
       "speaker": "beaker",
@@ -34425,9 +37361,81 @@
       ]
     },
     {
+      "id": "n0baea3f58edc08",
+      "text": "You kept trying! You found the missing number: 10 = 1 + 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n042d5b518735d9",
       "text": "You kept trying! You found the missing number: 10 = 10!",
       "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1cfeb440977828",
+      "text": "You kept trying! You found the missing number: 10 = 2 + 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n072c932ed19fde",
+      "text": "You kept trying! You found the missing number: 10 = 3 + 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ec16a3fdbc4d6",
+      "text": "You kept trying! You found the missing number: 10 = 4 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01e021da4043a5",
+      "text": "You kept trying! You found the missing number: 10 = 5 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0429bdf96c4b3f",
+      "text": "You kept trying! You found the missing number: 10 = 6 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fd1a97bce0a53",
+      "text": "You kept trying! You found the missing number: 10 = 7 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14bcbfa6265167",
+      "text": "You kept trying! You found the missing number: 10 = 8 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n171b03ba89cf8e",
+      "text": "You kept trying! You found the missing number: 10 = 9 + 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -34548,6 +37556,14 @@
       "id": "n1cc93f36c0c1ed",
       "text": "You kept trying! You found the missing number: 2 + 8 = 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c03782dae2b5f",
+      "text": "You kept trying! You found the missing number: 2 = 1 + 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -34729,6 +37745,22 @@
       ]
     },
     {
+      "id": "n07625e9254751c",
+      "text": "You kept trying! You found the missing number: 3 = 1 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e87e132902f79",
+      "text": "You kept trying! You found the missing number: 3 = 2 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n06c03487ba6353",
       "text": "You kept trying! You found the missing number: 3 = 3!",
       "speaker": "pixel",
@@ -34900,6 +37932,30 @@
       "id": "n1e399aac2271d4",
       "text": "You kept trying! You found the missing number: 4 + 6 = 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01222b1437a92c",
+      "text": "You kept trying! You found the missing number: 4 = 1 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n065e2ea7b85b5b",
+      "text": "You kept trying! You found the missing number: 4 = 2 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f84f3864f7561",
+      "text": "You kept trying! You found the missing number: 4 = 3 + 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -35105,6 +38161,38 @@
       ]
     },
     {
+      "id": "n0f1827905d499a",
+      "text": "You kept trying! You found the missing number: 5 = 1 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1173cedabbbef6",
+      "text": "You kept trying! You found the missing number: 5 = 2 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10d0dae3482661",
+      "text": "You kept trying! You found the missing number: 5 = 3 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f073f78fa6084",
+      "text": "You kept trying! You found the missing number: 5 = 4 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1a0565cca8f75c",
       "text": "You kept trying! You found the missing number: 5 = 5!",
       "speaker": "pixel",
@@ -35260,6 +38348,46 @@
       "id": "n0a7f70440ae5d3",
       "text": "You kept trying! You found the missing number: 6 + 8 = 14!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n171e889e569a97",
+      "text": "You kept trying! You found the missing number: 6 = 1 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1acb3fe1a2863c",
+      "text": "You kept trying! You found the missing number: 6 = 2 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n146ae7b09d9665",
+      "text": "You kept trying! You found the missing number: 6 = 3 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1aa5cc3ee4dd09",
+      "text": "You kept trying! You found the missing number: 6 = 4 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n173edf062c809b",
+      "text": "You kept trying! You found the missing number: 6 = 5 + 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -35428,6 +38556,54 @@
       "id": "n0744cc707fd015",
       "text": "You kept trying! You found the missing number: 7 + 8 = 15!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0615bbab1f2a2f",
+      "text": "You kept trying! You found the missing number: 7 = 1 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15b732d50b487b",
+      "text": "You kept trying! You found the missing number: 7 = 2 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0166c916d08db3",
+      "text": "You kept trying! You found the missing number: 7 = 3 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n009da972323be6",
+      "text": "You kept trying! You found the missing number: 7 = 4 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06e487c4d34611",
+      "text": "You kept trying! You found the missing number: 7 = 5 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05fcf34f86960f",
+      "text": "You kept trying! You found the missing number: 7 = 6 + 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -35609,6 +38785,62 @@
       ]
     },
     {
+      "id": "n070933a401cc33",
+      "text": "You kept trying! You found the missing number: 8 = 1 + 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n154d459e6a1da3",
+      "text": "You kept trying! You found the missing number: 8 = 2 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n003920843b6900",
+      "text": "You kept trying! You found the missing number: 8 = 3 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n157ea63f20c069",
+      "text": "You kept trying! You found the missing number: 8 = 4 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10a7e645c8cbbc",
+      "text": "You kept trying! You found the missing number: 8 = 5 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n172868d0f4a7e4",
+      "text": "You kept trying! You found the missing number: 8 = 6 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10396120dd92ca",
+      "text": "You kept trying! You found the missing number: 8 = 7 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n033b40db9c10b5",
       "text": "You kept trying! You found the missing number: 8 = 8!",
       "speaker": "pixel",
@@ -35780,6 +39012,70 @@
       "id": "n134ff0dbc81cf2",
       "text": "You kept trying! You found the missing number: 9 + 8 = 17!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03f0b88d9762ad",
+      "text": "You kept trying! You found the missing number: 9 = 1 + 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03a9914aeeb9a9",
+      "text": "You kept trying! You found the missing number: 9 = 2 + 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08e3c0b6fafd3e",
+      "text": "You kept trying! You found the missing number: 9 = 3 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08d892fe719267",
+      "text": "You kept trying! You found the missing number: 9 = 4 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b8994fe35703d",
+      "text": "You kept trying! You found the missing number: 9 = 5 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1450e65ca23bd6",
+      "text": "You kept trying! You found the missing number: 9 = 6 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c48dbbcd596aa",
+      "text": "You kept trying! You found the missing number: 9 = 7 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n062f61a20c045e",
+      "text": "You kept trying! You found the missing number: 9 = 8 + 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -36966,6 +40262,782 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n0b1270b14110b9",
+      "text": "You took your time! 1 and 1 make 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01ea11fd5ddfc1",
+      "text": "You took your time! 1 and 2 make 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a86908bdcb711",
+      "text": "You took your time! 1 and 3 make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n093841799187ee",
+      "text": "You took your time! 1 and 4 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n16bb405d039943",
+      "text": "You took your time! 1 and 5 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02791f9d853c60",
+      "text": "You took your time! 1 and 6 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12386c7e56268e",
+      "text": "You took your time! 1 and 7 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06520e0df8e9b1",
+      "text": "You took your time! 1 and 8 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11e9a4e30c90f8",
+      "text": "You took your time! 1 and 9 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n183b15755db983",
+      "text": "You took your time! 2 and 1 make 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13cf7b8e6b2080",
+      "text": "You took your time! 2 and 2 make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f8b534f621662",
+      "text": "You took your time! 2 and 3 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n161943410ea631",
+      "text": "You took your time! 2 and 4 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d6e41dc7c628e",
+      "text": "You took your time! 2 and 5 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ab1365ae960dc",
+      "text": "You took your time! 2 and 6 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1341c185d70980",
+      "text": "You took your time! 2 and 7 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12d3fed381f804",
+      "text": "You took your time! 2 and 8 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n073f4d772966cc",
+      "text": "You took your time! 3 and 1 make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f7766bac96981",
+      "text": "You took your time! 3 and 2 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b6fc51dd48662",
+      "text": "You took your time! 3 and 3 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b85e0320aa955",
+      "text": "You took your time! 3 and 4 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1cefa0747d249c",
+      "text": "You took your time! 3 and 5 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n18161618026f5d",
+      "text": "You took your time! 3 and 6 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e1cd1034b52b9",
+      "text": "You took your time! 3 and 7 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ef3b6b8a364b1",
+      "text": "You took your time! 4 and 1 make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0603600f6bf8e5",
+      "text": "You took your time! 4 and 2 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04b6cd48bc0989",
+      "text": "You took your time! 4 and 3 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d44e591a40ea1",
+      "text": "You took your time! 4 and 4 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c6c6d8fc83949",
+      "text": "You took your time! 4 and 5 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n009cd2ea5bad25",
+      "text": "You took your time! 4 and 6 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a36843f9f7947",
+      "text": "You took your time! 5 and 1 make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n091f44fcc8899d",
+      "text": "You took your time! 5 and 2 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b67bf4960130d",
+      "text": "You took your time! 5 and 3 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1cbd4954552445",
+      "text": "You took your time! 5 and 4 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b7df58dbc4493",
+      "text": "You took your time! 5 and 5 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b504549d4b4c1",
+      "text": "You took your time! 6 and 1 make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n168a76ad9cd9b8",
+      "text": "You took your time! 6 and 2 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12e3e8decc5857",
+      "text": "You took your time! 6 and 3 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n130487665851d7",
+      "text": "You took your time! 6 and 4 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n097ff0b620138e",
+      "text": "You took your time! 7 and 1 make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e4106e965eae0",
+      "text": "You took your time! 7 and 2 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n130466e4a448b2",
+      "text": "You took your time! 7 and 3 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fb9b7d514c91c",
+      "text": "You took your time! 8 and 1 make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0373034c2507d5",
+      "text": "You took your time! 8 and 2 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05454521f0973b",
+      "text": "You took your time! 9 and 1 make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13b8d0937fb0b0",
+      "text": "You took your time! You found a new way to make 10!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0820c396b25b2b",
+      "text": "You took your time! You found a new way to make 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n071cd87c91014a",
+      "text": "You took your time! You found a new way to make 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n152c1b8d498bce",
+      "text": "You took your time! You found a new way to make 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n081a2787e3cb24",
+      "text": "You took your time! You found a new way to make 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1704d3ffcccf0e",
+      "text": "You took your time! You found a new way to make 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12a00e63e0eec5",
+      "text": "You took your time! You found a new way to make 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02dfdbc2f0fe72",
+      "text": "You took your time! You found the missing number: 10 = 1 + 9!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n18ae26264fb0a9",
+      "text": "You took your time! You found the missing number: 10 = 2 + 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n029266f73e6ec0",
+      "text": "You took your time! You found the missing number: 10 = 3 + 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e2728e747d2ed",
+      "text": "You took your time! You found the missing number: 10 = 4 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0871c3a2ed7843",
+      "text": "You took your time! You found the missing number: 10 = 5 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d8ab79dd5cd98",
+      "text": "You took your time! You found the missing number: 10 = 6 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bf9e79aea42cc",
+      "text": "You took your time! You found the missing number: 10 = 7 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a286906f9d564",
+      "text": "You took your time! You found the missing number: 10 = 8 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11ac9fed4b9520",
+      "text": "You took your time! You found the missing number: 10 = 9 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1dc997003e4bd1",
+      "text": "You took your time! You found the missing number: 2 = 1 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n019b19f79970be",
+      "text": "You took your time! You found the missing number: 3 = 1 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10a8209035db49",
+      "text": "You took your time! You found the missing number: 3 = 2 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0dab145b1900f5",
+      "text": "You took your time! You found the missing number: 4 = 1 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d880453bddeef",
+      "text": "You took your time! You found the missing number: 4 = 2 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n118865c7b82d6b",
+      "text": "You took your time! You found the missing number: 4 = 3 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13c236741c46e6",
+      "text": "You took your time! You found the missing number: 5 = 1 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0723c35029882a",
+      "text": "You took your time! You found the missing number: 5 = 2 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n095d63790f01be",
+      "text": "You took your time! You found the missing number: 5 = 3 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09167c6dabf011",
+      "text": "You took your time! You found the missing number: 5 = 4 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1550c29c7e4a4a",
+      "text": "You took your time! You found the missing number: 6 = 1 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c1821f1f6c6ac",
+      "text": "You took your time! You found the missing number: 6 = 2 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02127b05a360ca",
+      "text": "You took your time! You found the missing number: 6 = 3 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b65751d780844",
+      "text": "You took your time! You found the missing number: 6 = 4 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n194b0a246346c3",
+      "text": "You took your time! You found the missing number: 6 = 5 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ac973c250abf4",
+      "text": "You took your time! You found the missing number: 7 = 1 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1dabff28d78fb7",
+      "text": "You took your time! You found the missing number: 7 = 2 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f851ab835c574",
+      "text": "You took your time! You found the missing number: 7 = 3 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0db653df960731",
+      "text": "You took your time! You found the missing number: 7 = 4 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n136310bfb8bf70",
+      "text": "You took your time! You found the missing number: 7 = 5 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a850926126686",
+      "text": "You took your time! You found the missing number: 7 = 6 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0848e3f89cc22e",
+      "text": "You took your time! You found the missing number: 8 = 1 + 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a2a4294ef0824",
+      "text": "You took your time! You found the missing number: 8 = 2 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n16dfce4f927262",
+      "text": "You took your time! You found the missing number: 8 = 3 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n19f8caea2a0164",
+      "text": "You took your time! You found the missing number: 8 = 4 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13c9b72268f051",
+      "text": "You took your time! You found the missing number: 8 = 5 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1bd5d011136b60",
+      "text": "You took your time! You found the missing number: 8 = 6 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d5fef7d33ea33",
+      "text": "You took your time! You found the missing number: 8 = 7 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09242e6bc8aee5",
+      "text": "You took your time! You found the missing number: 9 = 1 + 8!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a49a08a24b94b",
+      "text": "You took your time! You found the missing number: 9 = 2 + 7!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n012d828e7daedf",
+      "text": "You took your time! You found the missing number: 9 = 3 + 6!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bf1215e59fbf7",
+      "text": "You took your time! You found the missing number: 9 = 4 + 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c1267f2b5643f",
+      "text": "You took your time! You found the missing number: 9 = 5 + 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1448ceea6e0850",
+      "text": "You took your time! You found the missing number: 9 = 6 + 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n064d05f9f52ecf",
+      "text": "You took your time! You found the missing number: 9 = 7 + 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n055c2c80e396b7",
+      "text": "You took your time! You found the missing number: 9 = 8 + 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
       ]
     }
   ]
