@@ -10,9 +10,9 @@ import { PRODUCIBLE_NUMBER_LINE } from "../../player/diagnosers/numberLine";
 export const NUMBER_LINE_KIND_META: Record<KindKeyOf<"number_line_jump">, KindMeta> = {
   "number_line_jump:default": { name: "Vine Swing and Monkey Bed" },
   "number_line_jump:leap": { name: "Leap Frog", row: 29 },
-  "number_line_jump:count_on_from": { name: "Start Here", row: 7, pending: true },
-  "number_line_jump:decades": { name: "Vine Climb by Tens", row: 8, pending: true },
-  "number_line_jump:count_back": { name: "Coconut Countdown", row: 9, pending: true },
+  "number_line_jump:count_on_from": { name: "Start Here", row: 7 },
+  "number_line_jump:decades": { name: "Vine Climb by Tens", row: 8 },
+  "number_line_jump:count_back": { name: "Coconut Countdown", row: 9 },
 };
 
 const HOP_TAGS = PRODUCIBLE_NUMBER_LINE["number_line_jump:default"];
@@ -98,9 +98,91 @@ export function leapFrogItems(): Activity[] {
 }
 
 /**
+ * Start Here at Banana Grove (#7, K.CC.2): Beaker starts on vine n, never on 1, and counts on 1 to 3
+ * hops. Starts run 6 to 17, so the counting on is never from a number a child counts to anyway; the
+ * default vine items already count on from 1 to 5 (contract §2.2). Easiest first: lines within ten,
+ * then the teens; one hop before two before three, then the smaller start.
+ */
+function countOnFromItems(): Activity[] {
+  const rows: { start: number; jump: number }[] = [];
+  for (let start = 6; start <= 17; start++) {
+    for (let jump = 1; jump <= 3; jump++) if (start + jump <= 20) rows.push({ start, jump });
+  }
+  const band = (r: { start: number; jump: number }) => (r.start + r.jump <= 10 ? 0 : 1);
+  rows.sort((x, y) => band(x) - band(y) || x.jump - y.jump || x.start - y.start);
+  return rows.map(({ start, jump }) => ({
+    id: `number_line_jump:count_on_from-${start}-${start + jump}`,
+    type: "number_line_jump",
+    variant: "count_on_from",
+    start,
+    target: start + jump,
+    step: jump,
+    skills: ["number_sense.count_sequence"],
+    // On Beaker's vines within ten; the teen lines are drawn as plain ticks from the start.
+    cpa: start + jump <= 10 ? "concrete" : "pictorial",
+    promptAudio: `count_on.${start}.${start + jump}`,
+    misconceptionTags: [...PRODUCIBLE_NUMBER_LINE["number_line_jump:count_on_from"]],
+  }));
+}
+
+/**
+ * Vine Climb by Tens at Banana Grove (#8, K.CC.1): a vine with a knot every ten (`interval: 10`).
+ * Beaker starts on a ten and climbs 1 to 3 more tens, or from 0 to any ten from 20 to 100. Easiest
+ * first: the smaller target, and for one target the fewer tens to count.
+ */
+function decadesItems(): Activity[] {
+  const rows: { start: number; target: number }[] = [];
+  for (let target = 20; target <= 100; target += 10) rows.push({ start: 0, target });
+  for (let start = 10; start <= 80; start += 10) {
+    for (let tens = 1; tens <= 3; tens++) if (start + tens * 10 <= 100) rows.push({ start, target: start + tens * 10 });
+  }
+  rows.sort((x, y) => x.target - y.target || y.start - x.start);
+  return rows.map(({ start, target }) => ({
+    id: `number_line_jump:decades-${start}-${target}`,
+    type: "number_line_jump",
+    variant: "decades",
+    start,
+    target,
+    step: target - start,
+    interval: 10,
+    skills: ["number_sense.count_sequence"],
+    cpa: target <= 50 ? "concrete" : "pictorial",
+    promptAudio: `decades.${start}.${target}`,
+    misconceptionTags: [...PRODUCIBLE_NUMBER_LINE["number_line_jump:decades"]],
+  }));
+}
+
+/**
+ * Coconut Countdown at Banana Grove (#9, K.CC.2 counting back; one less): Beaker starts on vine 11 to
+ * 20 and counts back 1 to 3. The default bed items already count back within ten (contract §2.2).
+ * Easiest first: one back (one less) for every start, then two back, then three.
+ */
+function countBackItems(): Activity[] {
+  const items: Activity[] = [];
+  for (let jump = 1; jump <= 3; jump++) {
+    for (let start = 11; start <= 20; start++) {
+      items.push({
+        id: `number_line_jump:count_back-${start}-${start - jump}`,
+        type: "number_line_jump",
+        variant: "count_back",
+        start,
+        target: start - jump,
+        step: -jump,
+        skills: ["number_sense.count_sequence", "number_sense.one_more_less"],
+        cpa: jump <= 2 ? "concrete" : "pictorial",
+        promptAudio: `count_back.${start}.${start - jump}`,
+        misconceptionTags: [...PRODUCIBLE_NUMBER_LINE["number_line_jump:count_back"]],
+      });
+    }
+  }
+  return items;
+}
+
+/**
  * The items of the family's Wave 1a kinds, which CONTENT appends after every legacy family so the
- * legacy order (each skill's range ladder) is unchanged. Empty until the first of them ships.
+ * legacy order (each skill's range ladder) is unchanged: Start Here, Vine Climb by Tens, Coconut
+ * Countdown, each easiest first.
  */
 export function numberLineVariants(): Activity[] {
-  return [];
+  return [...countOnFromItems(), ...decadesItems(), ...countBackItems()];
 }
