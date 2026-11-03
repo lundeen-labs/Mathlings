@@ -4,7 +4,7 @@ import { resolve } from "node:path"; // paths from the repo root
 import { describe, expect, it } from "vitest";
 import { LANDS } from "../../story/lands";
 import { ANIMALS, castInfo, NATIVES } from "./roster";
-import { DRAWN, isDrawn, NATIVE_IDS } from "./types";
+import { DRAWN, JUNGLE_IDS, NATIVE_IDS } from "./types";
 
 const ROOT = resolve(import.meta.dirname, "..", ".."); // the repo root
 const VOICES = JSON.parse(readFileSync(resolve(ROOT, "scripts/narration/voices.json"), "utf-8")) as Record<string, { profile?: string; target_hz?: number }>; // each speaker's voice settings
@@ -12,7 +12,7 @@ const VOICES = JSON.parse(readFileSync(resolve(ROOT, "scripts/narration/voices.j
 describe("the cast", () => {
   it("draws exactly the animals whose sprite folders ship", () => {
     const folders = readdirSync(resolve(ROOT, "public/sprites"), { withFileTypes: true }) // every folder under public/sprites
-      .filter((d) => d.isDirectory() && d.name !== "jungle") // animal folders, not the jungle's paintings
+      .filter((d) => d.isDirectory() && d.name !== "jungle" && d.name !== "lands") // animal folders, not the paintings (the jungle's, and every other land's map)
       .map((d) => d.name)
       .sort(); // in a stable order
     expect(folders).toEqual([...DRAWN].sort()); // DRAWN can never claim frames that are not there
@@ -23,7 +23,7 @@ describe("the cast", () => {
     for (const land of LANDS.filter((l) => l.id !== "jungle")) {
       for (const place of land.places) {
         const id = place.guide.cast; // who guides here
-        expect(isDrawn(id), `${place.id} borrows the jungle's ${id}`).toBe(false); // no jungle animal outside the Jungle
+        expect((JUNGLE_IDS as readonly string[]).includes(id), `${place.id} borrows the jungle's ${id}`).toBe(false); // no jungle animal outside the Jungle
         expect(NATIVES[id as keyof typeof NATIVES].land, `${id} does not live in ${land.id}`).toBe(land.id); // it lives in this land
         expect(seen.has(id), `${id} guides both ${seen.get(id)} and ${place.id}`).toBe(false); // one place each
         seen.set(id, place.id); // remember it

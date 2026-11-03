@@ -4,17 +4,23 @@
  * the land's areas as cards (guide, name, "SUBJECT · Topic" card and its progress dot), and the signpost
  * arrows at the edges. Everything fits one screen: more cards than fit are paged with big arrows.
  *
+ * A land with a painted map (`world/landMaps.ts`) is drawn like the Jungle: held sideways, its painting fills the page,
+ * alive, and each area's guide stands on the stage painted for it with its card overhead; upright, the painting is the
+ * page's backdrop behind the cards. A land whose painting is not packed yet shows the cards on the plain page.
+ *
  * A land being painted says so through its host ("Newton is still painting this land!"); its cards show
  * what is coming and are not buttons. A built land's playable areas are buttons that start the area.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { speakText } from "../audio/narration";
 import { PagedGrid } from "../game/PagedGrid";
 import { useMediaQuery } from "../game/viewport";
 import type { StoryState } from "../story/progress";
 import type { Place } from "../story/types";
 import { SUBJECT_LOOK } from "./graph";
+import { LAND_GUIDE_SHARE, landMap, landPlacement } from "./landMaps";
+import { type Bleed, LandBackdrop, LandStation, NO_BLEED } from "./LandPainting";
 import { AreaDot, GlobeButton, HostFace, SubjectBadge, SubjectIcon } from "./pieces";
 import { ARROW_PX, EDGE_OF, edgesWithArrows, Signposts } from "./Signposts";
 import { type AreaDot as AreaDotState, areaDot, guideHello, hostLine, hostVoice, landIsBuilt, mapLand, type SkillProgress, shownSignposts, storyLand } from "./state";
@@ -120,6 +126,34 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
     return () => ro.disconnect(); // stop watching when the page goes
   }, []);
 
+  const map = landMap(landId); // the land's painted map, or null before it is painted
+  const areaRef = useRef<HTMLDivElement | null>(null); // the map area, measured so the painting fits it
+  const hostRef = useRef<HTMLDivElement | null>(null); // the host's row, measured so no guide's card hides under it
+  const [area, setArea] = useState({ w: 1280, h: 720, hostBottom: 64 }); // the map area's size and the host row's bottom edge, CSS px
+  const sectionRef = useRef<HTMLElement | null>(null); // the whole page, for the upright backdrop
+  const [bleed, setBleed] = useState<{ area: Bleed; section: Bleed }>({ area: NO_BLEED, section: NO_BLEED }); // how far each box sits inside the screen's edges
+  useLayoutEffect(() => {
+    const el = areaRef.current; // the map area
+    if (!el) return; // not mounted
+    const measure = () => {
+      const host = hostRef.current; // the host's row
+      const hostBottom = host ? host.getBoundingClientRect().bottom - el.getBoundingClientRect().top : 64; // its bottom, from the area's top
+      setArea({ w: el.clientWidth || 1280, h: el.clientHeight || 720, hostBottom: Math.max(0, Math.round(hostBottom)) }); // read the sizes
+      const screen = el.closest("main")?.getBoundingClientRect(); // the screen the page stands on
+      const gap = (box: Element | null): Bleed => {
+        if (!screen || !box) return NO_BLEED; // nothing to measure against
+        const r = box.getBoundingClientRect(); // the box on screen
+        return { left: Math.max(0, r.left - screen.left), top: Math.max(0, r.top - screen.top), right: Math.max(0, screen.right - r.right), bottom: Math.max(0, screen.bottom - r.bottom) }; // its distance from each screen edge
+      };
+      setBleed({ area: gap(el), section: gap(sectionRef.current) }); // so the painting reaches the screen's edges, past the page's margin
+    };
+    measure(); // once now
+    if (typeof ResizeObserver === "undefined") return; // a test DOM without observers
+    const ro = new ResizeObserver(measure); // and on every resize or rotation
+    ro.observe(el); // watch it
+    return () => ro.disconnect(); // stop when the page goes
+  }, []);
+
   useEffect(() => {
     if (greet && audioEnabled) void speakText(line, hostVoice(landId)); // the host says its line once
   }, [greet, audioEnabled, line, landId]);
@@ -132,9 +166,16 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
     paddingLeft: edges.has("left") ? GUTTER : 0, // clear of the west arrows
     paddingRight: edges.has("right") ? GUTTER : 0, // clear of the east arrows
   };
+  const painted = map !== null && wide; // held sideways with a painting: the areas stand on the map itself
+  const rect = useMemo(
+    () => (painted && map ? landPlacement(map, area.w, area.h, { top: area.hostBottom + 4, bottom: pad.paddingBottom + 4, left: pad.paddingLeft, right: pad.paddingRight }) : null),
+    [painted, map, area.w, area.h, area.hostBottom, pad.paddingBottom, pad.paddingLeft, pad.paddingRight],
+  ); // where the painting goes so every guide and its card fit between the host and the arrows
+  const guideSize = rect && map ? Math.max(48, Math.round(rect.width * LAND_GUIDE_SHARE)) : 0; // a guide's height on screen
 
   return (
-    <section data-testid="land-view" data-land={landId} data-built={built ? "true" : "false"} aria-labelledby="land-title" className="relative flex min-h-0 flex-1 flex-col">
+    <section ref={sectionRef} data-testid="land-view" data-land={landId} data-built={built ? "true" : "false"} data-painted={map ? "true" : "false"} aria-labelledby="land-title" className="relative flex min-h-0 flex-1 flex-col">
+      {map && !wide && <LandBackdrop map={map} rect={null} bleed={bleed.section} calm={calmMode} reducedMotion={reducedMotion} />} {/* upright: the painting behind the cards */}
       {/* The slim header: the globe, the land's name and its subject. Sideways it floats in the top row beside the north arrows. */}
       <header ref={headerRef} className={`z-30 flex h-14 shrink-0 items-center gap-2 ${wide ? "absolute top-0 left-0" : "pr-16"}`}>
         <GlobeButton onOpen={onOpenWorld} /> {/* back to the World map */}
@@ -144,7 +185,8 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
         <SubjectBadge subject={place.subject} compact testId="land-subject" /> {/* the land's subject as its icon (its word is in the label), so a long name never pushes it under the sound button */}
       </header>
       {/* The map area: arrows on its edges, the host and the cards inside. */}
-      <div className="relative min-h-0 flex-1">
+      <div ref={areaRef} className="relative min-h-0 flex-1">
+        {painted && map && <LandBackdrop map={map} rect={rect} bleed={bleed.area} calm={calmMode} reducedMotion={reducedMotion} />} {/* sideways: the painting placed so every stage shows */}
         <Signposts
           landId={landId}
           onGo={onGo}
@@ -162,13 +204,14 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
         />
         <div className="absolute inset-0 flex min-h-0 flex-col gap-1" style={pad}>
           {/* The host and a short line. */}
-          <div data-testid="land-host" className="flex shrink-0 items-center gap-2 self-center">
+          <div ref={hostRef} data-testid="land-host" className="relative z-20 flex shrink-0 items-center gap-2 self-center">
             <HostFace name={place.host.name} sprite={place.host.sprite} size={wide ? 34 : 44} calm={calmMode} reducedMotion={reducedMotion} /> {/* the land's host; smaller held sideways, where height is short */}
             <p className="jg-speech relative m-0 rounded-2xl border-[3px] border-jg-ink bg-white px-3 py-1 text-sm font-bold leading-snug text-jg-ink min-[420px]:text-base short:text-sm">
               {line} {/* e.g. "Newton is still painting this land!" */}
             </p>
           </div>
-          {/* The land's areas, paged so they always fit. */}
+          {/* The land's areas: on its painting when it has one and is held sideways, otherwise as cards, paged so they always fit. */}
+          {!painted && (
           <PagedGrid
             items={land.places}
             keyOf={(p) => p.id}
@@ -183,7 +226,28 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
               return <AreaCard place={p} dot={dot} subject={place.subject} playable={playable} onStart={() => onStartArea(p.id)} onHello={() => audioEnabled && void speakText(guideHello(p), p.guide.cast)} />; // the card; a painted-only card says its guide's hello
             }}
           />
+          )}
         </div>
+        {painted && map && rect && (
+          // The painting's rectangle, with each area's guide on its stage (the stations place themselves by share).
+          <div data-testid="land-map" className="absolute z-10" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
+            {land.places.map((p) => (
+              <LandStation
+                key={p.id}
+                place={p}
+                map={map}
+                subject={place.subject}
+                dot={areaDot(land, p, story, mastery)}
+                playable={built && !p.charted}
+                guideSize={guideSize}
+                calm={calmMode}
+                reducedMotion={reducedMotion}
+                onStart={() => onStartArea(p.id)}
+                onHello={() => audioEnabled && void speakText(guideHello(p), p.guide.cast)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

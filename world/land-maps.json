@@ -1,0 +1,141 @@
+{
+  "_doc": "Each land's painted adventure map (beyond the Jungle, whose map is worldmap/journey.ts). painting: the chosen render in E:/tmp/sprites-raw/world/<painting>.raw.png, packed by `python scripts/sprites/pack.py land <land>` to public/sprites/lands/<land>/map.webp and mask_map.webp. width, height: the painting's size in pixels. stages: for each place id, where its guide's feet rest on the painting, in painting pixels, measured by hand on a 100 px grid laid over the chosen render. Read by world/landMaps.ts (the app) and scripts/sprites/pack.py (the motion mask keeps every stage still).",
+  "reef": {
+    "painting": "land_reef_10",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "shell_beach": {
+        "x": 310,
+        "y": 735
+      },
+      "kelp_forest": {
+        "x": 465,
+        "y": 315
+      },
+      "coral_garden": {
+        "x": 1210,
+        "y": 300
+      },
+      "octopus_cave": {
+        "x": 1330,
+        "y": 745
+      }
+    }
+  },
+  "sky": {
+    "painting": "land_sky_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "cloud_meadow": {
+        "x": 380,
+        "y": 640
+      },
+      "kite_ridge": {
+        "x": 470,
+        "y": 255
+      },
+      "balloon_port": {
+        "x": 1130,
+        "y": 330
+      },
+      "sundial_peak": {
+        "x": 1250,
+        "y": 690
+      }
+    }
+  },
+  "desert": {
+    "painting": "land_desert_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "oasis": {
+        "x": 330,
+        "y": 730
+      },
+      "cactus_garden": {
+        "x": 470,
+        "y": 360
+      },
+      "dune_ridge": {
+        "x": 1200,
+        "y": 360
+      },
+      "sunset_tent": {
+        "x": 1270,
+        "y": 760
+      }
+    }
+  },
+  "mountains": {
+    "painting": "land_mountains_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "switchback_trail": {
+        "x": 350,
+        "y": 650
+      },
+      "pine_hollow": {
+        "x": 540,
+        "y": 380
+      },
+      "snow_lodge": {
+        "x": 1110,
+        "y": 380
+      },
+      "summit_market": {
+        "x": 1250,
+        "y": 690
+      }
+    }
+  },
+  "savanna": {
+    "painting": "land_savanna_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "acacia_shade": {
+        "x": 420,
+        "y": 720
+      },
+      "waterhole": {
+        "x": 520,
+        "y": 380
+      },
+      "termite_towers": {
+        "x": 1080,
+        "y": 360
+      },
+      "baobab_bridge": {
+        "x": 1150,
+        "y": 790
+      }
+    }
+  },
+  "polar": {
+    "painting": "land_polar_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "igloo_village": {
+        "x": 560,
+        "y": 775
+      },
+      "puffin_cliffs": {
+        "x": 400,
+        "y": 280
+      },
+      "aurora_pond": {
+        "x": 1230,
+        "y": 310
+      },
+      "whale_bay": {
+        "x": 1220,
+        "y": 680
+      }
+    }
+  }
+}

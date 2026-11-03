@@ -164,16 +164,32 @@ export function mapPlacement(
   const x1 = Math.max(...pts.map((p) => p.x)) + guide * 0.6;
   const y0 = Math.min(...pts.map((p) => p.y)) - guide;
   const y1 = Math.max(...pts.map((p) => p.y + guide * 0.15), ...stops.map((p) => p.y + guide * 0.1));
+  return fitBox({ x0, y0, x1, y1 }, layout.width, layout.height, viewW, viewH, frame);
+}
+
+/** A box on a painting, in painting pixels. */
+export interface PaintBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/**
+ * Where a painting goes on screen so that `box` (the part of it that must show: every guide and its stage) is as
+ * large as the screen allows between the frame's insets, and centred there. Inputs: the box, the painting's size in
+ * pixels, the screen's size in CSS px and the frame. Returns the painting's rectangle in CSS px. Shared by the
+ * Jungle's map (mapPlacement) and every other land's map (world/landMaps.ts).
+ */
+export function fitBox(box: PaintBox, paintW: number, paintH: number, viewW: number, viewH: number, frame: MapFrame): PaintRect {
   // The banner over the highest guide is a fixed height on screen, whatever the map's scale.
-  const roomH = Math.max(1, viewH - frame.top - frame.bottom - frame.banner);
-  const scale = Math.max(0.05, Math.min(viewW / (x1 - x0), roomH / (y1 - y0)));
-  const width = layout.width * scale;
-  const height = layout.height * scale;
+  const roomH = Math.max(1, viewH - frame.top - frame.bottom - frame.banner); // height left for the box
+  const scale = Math.max(0.05, Math.min(viewW / (box.x1 - box.x0), roomH / (box.y1 - box.y0))); // the largest scale that fits both ways
   return {
-    left: viewW / 2 - ((x0 + x1) / 2) * scale,
-    top: frame.top + frame.banner + roomH / 2 - ((y0 + y1) / 2) * scale,
-    width,
-    height,
+    left: viewW / 2 - ((box.x0 + box.x1) / 2) * scale, // the box centred across
+    top: frame.top + frame.banner + roomH / 2 - ((box.y0 + box.y1) / 2) * scale, // and centred in the room below the banner
+    width: paintW * scale, // the whole painting at that scale
+    height: paintH * scale,
   };
 }
 

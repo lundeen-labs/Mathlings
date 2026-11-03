@@ -272,42 +272,73 @@ SCENE_STILL = [(0.5, 0.6, 0.3)]
 MASK_W = 512
 
 
-def pack_masks(name: str) -> None:
-    """The motion mask of one painting, read by game/environment/LivingPainting.tsx: red is water
-    (it ripples and glints), green is leaves (they sway, more in the canopy than near the ground).
-    Found by colour: saturated cyan-blue is water, saturated green is foliage; the stages are cleared."""
+def motion_mask(im: Image.Image, stills: list[tuple[float, float, float]], pad: tuple[int, int] = (0, 0)) -> Image.Image:
+    """The motion mask of one painting, read by game/environment/LivingPainting.tsx: red is water (it ripples and
+    glints), green is leaves (they sway, more in the canopy than near the ground). Found by colour: saturated cyan-blue
+    is water, saturated green is foliage. Inputs: the image file's picture, the stages to keep still as (x, y, radius)
+    shares of the painting inside the file, and how far the file reaches past that painting (pixels per side).
+    Returns the mask, MASK_W pixels wide."""
     from PIL import ImageFilter
 
-    names = [p.stem.removesuffix("_01") for p in sorted((OUT / "jungle").glob("*_01.webp"))] + ["map_landscape", "map_portrait"]
+    px, py = pad  # the margins painted past the painting
+    iw, ih = im.width - 2 * px, im.height - 2 * py  # the painting inside the file
+    h = round(im.height * MASK_W / im.width)  # the mask's height, same shape as the file
+    hsv = np.asarray(im.convert("RGB").resize((MASK_W, h), Image.LANCZOS).convert("HSV")).astype(np.float32)  # colours at mask size
+    hue, sat, val = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255  # hue in degrees, saturation and value 0-1
+    water = (hue > 170) & (hue < 225) & (sat > 0.35) & (val > 0.35)  # saturated cyan-blue: water
+    leaves = (hue > 65) & (hue < 165) & (sat > 0.3) & (val > 0.18)  # saturated green: foliage
+
+    def soft(a: np.ndarray, r: float) -> np.ndarray:
+        """A boolean area eroded by one pixel and blurred by r pixels, as 0-1 floats."""
+        m = Image.fromarray(a.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(r))  # erode then feather
+        return np.asarray(m).astype(np.float32) / 255  # back to 0-1
+
+    ys, xs = np.mgrid[0:h, 0:MASK_W]  # every mask pixel's row and column
+    u, v = xs / MASK_W, ys / h  # as shares of the file
+    clear = np.ones_like(u)  # 1 where motion is allowed
+    for cx, cy, r in stills:  # each stage
+        cx, cy, r = (cx * iw + px) / im.width, (cy * ih + py) / im.height, r * iw / im.width  # into shares of the file
+        d = np.hypot((u - cx) * MASK_W / h, v - cy) / r  # distance from the stage, in stage radii
+        clear = np.minimum(clear, np.clip(d - 0.8, 0, 1) / 0.4)  # still inside 0.8 radii, fading back to motion by 1.2
+    sway = soft(leaves, 2) * (1 - 0.6 * v) * clear  # leaves sway more near the top
+    rgb = np.stack([soft(water, 2.5) * clear, np.clip(sway, 0, 1), np.zeros_like(u)], -1)  # red water, green leaves, nothing in blue
+    return Image.fromarray((rgb * 255).astype(np.uint8))  # the mask
+
+
+def pack_masks(name: str) -> None:
+    """The Jungle's motion masks (see motion_mask): every jungle scene and the two journey maps, or the one named."""
+    names = [p.stem.removesuffix("_01") for p in sorted((OUT / "jungle").glob("*_01.webp"))] + ["map_landscape", "map_portrait"]  # every jungle painting
     # The map's file is painted past the painting by these margins (scripts/sprites/extend.py PAD).
     pads = {"map_landscape": (576, 144), "map_portrait": (176, 320)}
-    for n in names if name == "all" else [name]:
-        src = OUT / "jungle" / (f"{n}_wide.webp" if n.startswith("map_") else f"{n}_01.webp")
-        im = Image.open(src).convert("RGB")
-        px, py = pads.get(n, (0, 0))
-        iw, ih = im.width - 2 * px, im.height - 2 * py  # the painting inside the file
-        h = round(im.height * MASK_W / im.width)
-        hsv = np.asarray(im.resize((MASK_W, h), Image.LANCZOS).convert("HSV")).astype(np.float32)
-        hue, sat, val = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
-        water = (hue > 170) & (hue < 225) & (sat > 0.35) & (val > 0.35)
-        leaves = (hue > 65) & (hue < 165) & (sat > 0.3) & (val > 0.18)
+    for n in names if name == "all" else [name]:  # each painting asked for
+        src = OUT / "jungle" / (f"{n}_wide.webp" if n.startswith("map_") else f"{n}_01.webp")  # its packed picture
+        out = OUT / "jungle" / f"mask_{n}.webp"  # where its mask goes
+        mask = motion_mask(Image.open(src), STILL.get(n, SCENE_STILL), pads.get(n, (0, 0)))  # its motion
+        mask.save(out, "WEBP", quality=80, method=6)  # written beside the paintings
+        print(f"mask_{n}: {mask.width}x{mask.height}, {out.stat().st_size // 1024} KB")
 
-        def soft(a: np.ndarray, r: float) -> np.ndarray:
-            m = Image.fromarray(a.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(r))
-            return np.asarray(m).astype(np.float32) / 255
 
-        ys, xs = np.mgrid[0:h, 0:MASK_W]
-        u, v = xs / MASK_W, ys / h
-        clear = np.ones_like(u)
-        for cx, cy, r in STILL.get(n, SCENE_STILL):
-            cx, cy, r = (cx * iw + px) / im.width, (cy * ih + py) / im.height, r * iw / im.width
-            d = np.hypot((u - cx) * MASK_W / h, v - cy) / r
-            clear = np.minimum(clear, np.clip(d - 0.8, 0, 1) / 0.4)
-        sway = soft(leaves, 2) * (1 - 0.6 * v) * clear
-        rgb = np.stack([soft(water, 2.5), np.clip(sway, 0, 1), np.zeros_like(u)], -1)
-        out = OUT / "jungle" / f"mask_{n}.webp"
-        Image.fromarray((rgb * 255).astype(np.uint8)).save(out, "WEBP", quality=80, method=6)
-        print(f"mask_{n}: {MASK_W}x{h}, {out.stat().st_size // 1024} KB")
+LAND_MAPS = Path(__file__).resolve().parents[2] / "world" / "land-maps.json"  # every land's chosen map and stages
+
+
+def pack_land(land: str) -> None:
+    """One land's painted map (or every land's, for "all"), from world/land-maps.json: the chosen render as
+    public/sprites/lands/<land>/map.webp, and its motion mask with every guide's stage held still as mask_map.webp."""
+    import json
+
+    maps = {k: v for k, v in json.loads(LAND_MAPS.read_text(encoding="utf-8")).items() if not k.startswith("_")}  # the lands with a chosen map
+    for land_id in maps if land == "all" else [land]:  # each land asked for
+        m = maps[land_id]  # its painting and stages
+        im = Image.open(RAW / "world" / f"{m['painting']}.raw.png").convert("RGB")  # the chosen render
+        if im.size != (m["width"], m["height"]):  # the stages were measured on a painting of this size
+            raise ValueError(f"{m['painting']} is {im.size}, land-maps.json says {m['width']}x{m['height']}")
+        dest = OUT / "lands" / land_id  # its folder
+        dest.mkdir(parents=True, exist_ok=True)
+        im.save(dest / "map.webp", "WEBP", quality=80, method=6)  # the painting
+        stills = [(s["x"] / m["width"], s["y"] / m["height"], 0.07) for s in m["stages"].values()]  # every stage, 7% of the width across
+        motion_mask(im, stills).save(dest / "mask_map.webp", "WEBP", quality=80, method=6)  # its motion
+        kb = sum(f.stat().st_size for f in dest.glob("*.webp")) // 1024  # what the land adds to the download
+        print(f"{land_id}: map and mask from {m['painting']}, {kb} KB")
 
 
 # Lip sync's mouth shapes, in the order of the "mouth" sequence in cast.py (Rhubarb's A to F).
@@ -393,7 +424,7 @@ def pack_mouths(animal: str) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths"])
+    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land"])  # "land": a land's painted map and mask
     ap.add_argument("id")
     ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
     a = ap.parse_args()
@@ -401,6 +432,8 @@ if __name__ == "__main__":
         pack_mouths(a.id)
     elif a.what == "masks":
         pack_masks(a.id)
+    elif a.what == "land":  # a land's painted map and its motion mask
+        pack_land(a.id)
     elif a.what == "world":
         pack_world(a.id, a.painting)
     else:

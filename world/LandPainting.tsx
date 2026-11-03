@@ -1,0 +1,139 @@
+/**
+ * A land's painted adventure map, alive like the Jungle's (`worldmap/JourneyScene.tsx`): the painting fills the screen
+ * on the GPU (`LivingPainting`: its water ripples, its leaves sway, sun rays drift) and each place's guide stands on the
+ * stage painted for it, with a card over its head naming the place, what it teaches and how far the child has come.
+ * The whole place is the button. Decorative parts are hidden from screen readers; each place's button says it all.
+ */
+
+import type { CSSProperties } from "react";
+import { Character } from "../game/characters";
+import { usePoseOnly } from "../game/characters/motionGate";
+import { LivingPainting } from "../game/environment/LivingPainting";
+import type { Place } from "../story/types";
+import type { PaintRect } from "../worldmap/journey";
+import { SUBJECT_LOOK, type Subject } from "./graph";
+import { type LandMap, landMapUrl, landMaskUrl } from "./landMaps";
+import { AreaDot, HostFace, SubjectIcon } from "./pieces";
+import type { AreaDot as AreaDotState } from "./state";
+
+/**
+ * The painting behind a land's page, filling its box. Inputs: the land's id, the map, where the painting goes (null
+ * covers the box), how far it bleeds past its box to the screen's edges, and the motion flags. Returns the living painting, with a plain picture until WebGL draws.
+ */
+/** How far past its box a backdrop reaches on each side, in CSS px: out to the screen's edges, past the page's margin. */
+export interface Bleed {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** No bleed: the backdrop fills its box exactly. */
+export const NO_BLEED: Bleed = { left: 0, top: 0, right: 0, bottom: 0 };
+
+export function LandBackdrop({ map, rect, bleed = NO_BLEED, calm, reducedMotion }: { map: LandMap; rect: PaintRect | null; bleed?: Bleed; calm: boolean; reducedMotion: boolean }) {
+  const still = usePoseOnly(reducedMotion, calm); // motion off in calm mode and with reduced motion
+  const src = landMapUrl(map.landId); // the painting
+  const placed = rect ? { ...rect, left: rect.left + bleed.left, top: rect.top + bleed.top } : null; // the painting's place inside the bled box
+  return (
+    <div aria-hidden="true" data-testid="land-backdrop" data-still={still ? "true" : "false"} style={{ position: "absolute", left: -bleed.left, top: -bleed.top, right: -bleed.right, bottom: -bleed.bottom, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: "#2f6f8f" }}>
+      <LivingPainting
+        src={src}
+        maskSrc={landMaskUrl(map.landId)}
+        rect={placed}
+        aspect={map.width / map.height}
+        still={still}
+        calm={calm}
+        fallback={
+          // Before the first GPU frame, and where WebGL2 is missing: the painting itself, placed the same way.
+          <img src={src} alt="" draggable={false} fetchPriority="high" style={placed ? { position: "absolute", left: placed.left, top: placed.top, width: placed.width, height: placed.height, maxWidth: "none" } : { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        }
+      />
+      {calm && <div style={{ position: "absolute", inset: 0, background: "rgba(255, 255, 255, 0.22)" }} />} {/* calm mode softens the painting */}
+    </div>
+  );
+}
+
+/** What a screen reader hears for each dot state. */
+const DOT_WORDS: Record<AreaDotState, string> = {
+  ring: "not started", // an empty ring
+  half: "started", // a half-filled ring
+  star: "helped", // a star: every skill mastered
+};
+
+/** The soft shadow under a guide's feet, so it stands on the painting rather than floating over it. */
+const GROUND_SHADOW: CSSProperties = { left: "18%", right: "18%", bottom: "-3%", height: "12%", borderRadius: "50%", background: "rgba(20, 30, 40, 0.28)", filter: "blur(3px)" };
+
+export interface LandStationProps {
+  place: Place;
+  map: LandMap;
+  /** The land's subject (its word and colour on the card). */
+  subject: Subject;
+  dot: AreaDotState;
+  /** The area can be played now; otherwise tapping it lets its guide say hello. */
+  playable: boolean;
+  /** The guide's height in CSS px. */
+  guideSize: number;
+  calm: boolean;
+  reducedMotion: boolean;
+  onStart: () => void;
+  onHello: () => void;
+}
+
+/**
+ * One place on a land's map: its guide on its painted stage with the card over its head. Inputs: see
+ * `LandStationProps`. Returns a button placed by the stage's share of the painting, so it stays on its stage at any
+ * scale (the parent box is the painting's rectangle).
+ */
+export function LandStation({ place, map, subject, dot, playable, guideSize, calm, reducedMotion, onStart, onHello }: LandStationProps) {
+  const stage = map.stages[place.id]; // where the guide's feet rest
+  const look = SUBJECT_LOOK[subject]; // the subject's word and colour
+  const topic = place.topic ?? place.name; // what the place teaches
+  const edge = stage.x > map.width * 0.8 ? "right" : stage.x < map.width * 0.2 ? "left" : "middle"; // keep the card inside the map near its edges
+  const label = playable
+    ? `${place.name}: ${look.word}, ${topic}, ${DOT_WORDS[dot]}` // a playable area
+    : `${place.name}: ${look.word}, ${topic}, being painted. Hear ${place.guide.name}.`; // a painted-only area: its guide says hello
+  return (
+    <button
+      type="button"
+      data-testid={`area-${place.id}`}
+      data-dot={dot}
+      data-station=""
+      {...(playable ? { "data-wiggle": "" } : { "data-hello": "" })} // a playable place wiggles; a painted-only one says hello
+      aria-label={label}
+      onClick={playable ? onStart : onHello}
+      className="jg-station jg-card-in absolute flex cursor-pointer flex-col items-center border-0 bg-transparent p-0"
+      style={{ left: `${(stage.x / map.width) * 100}%`, top: `${(stage.y / map.height) * 100}%`, transform: "translate(-50%, -100%)", transformOrigin: "50% 100%" }} // feet on the stage
+    >
+      {/* The card over the guide's head: the place's name, then the subject and topic, and the dot in its corner. */}
+      <span
+        aria-hidden="true" // the button's label says all of this aloud
+        className={`absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
+        style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }} // anchored to the inner side near an edge
+      >
+        <span className="relative flex flex-col items-start whitespace-nowrap rounded-2xl border-2 border-jg-ink/60 bg-white/80 px-2 py-0.5 pr-5 leading-tight text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.25)] backdrop-blur-sm">
+          <span className="absolute top-0.5 right-0.5">
+            <AreaDot state={dot} size={12} /> {/* how far the child has come here */}
+          </span>
+          <span className="text-[0.85rem] font-black short:text-[0.75rem]">{place.name}</span> {/* e.g. Shell Beach */}
+          <span className="flex items-center gap-1 text-[0.7rem] font-black short:text-[0.62rem]">
+            <SubjectIcon subject={subject} size={11} /> {/* the subject's picture */}
+            <span className="rounded-full bg-jg-ink px-1 text-white">{look.word.toUpperCase()}</span> {/* e.g. MATH, on a dark tag */}
+            {topic} {/* e.g. Taking Away */}
+          </span>
+        </span>
+      </span>
+      {/* The guide on its stage, with its shadow. */}
+      <span aria-hidden="true" className="relative block" style={{ width: guideSize, height: guideSize }}>
+        <span className="absolute block" style={GROUND_SHADOW} /> {/* the shadow under its feet */}
+        {place.guide.sprite ? (
+          <Character animal={place.guide.sprite} state="idle" size={guideSize} calm={calm} reducedMotion={reducedMotion} /> // the drawn animal
+        ) : (
+          <span className="absolute inset-x-0 bottom-0 flex justify-center">
+            <HostFace name={place.guide.name} size={Math.round(guideSize * 0.62)} /> {/* not drawn yet: its name tag */}
+          </span>
+        )}
+      </span>
+    </button>
+  );
+}

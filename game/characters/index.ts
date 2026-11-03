@@ -15,4 +15,4 @@ export {
   useCharacterDirector,
 } from "./director";
 export { ANIMALS, type AnimalInfo } from "./roster";
-export { type AnimalId, type CharacterState, STATE_DURATION_MS } from "./types";
+export { type AnimalId, type CharacterState, type JungleId, STATE_DURATION_MS } from "./types";

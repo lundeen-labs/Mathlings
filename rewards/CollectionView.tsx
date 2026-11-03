@@ -11,7 +11,7 @@ import { PagedGrid } from "../game/PagedGrid"; // pages with arrows instead of s
 import { useShortScreen } from "../game/viewport"; // a sideways phone: shorter cards
 import { type CSSProperties, useState } from "react";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
-import type { AnimalId } from "../game/characters/types";
+import type { JungleId } from "../game/characters/types"; // a jungle companion (the region guides and friends are all from the Jungle)
 import { HeartIcon, jungleButton } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { FRIENDS, type Friend, friendshipHearts, PRACTICE } from "./friends";
@@ -25,7 +25,7 @@ export interface CollectionViewProps {
   calmMode?: boolean;
 }
 
-const CARD_COLOUR: Record<AnimalId, string> = {
+const CARD_COLOUR: Record<JungleId, string> = {
   newton: PALETTE.sky,
   beaker: PALETTE.peach,
   rhythm: PALETTE.mint,

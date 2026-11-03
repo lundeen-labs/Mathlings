@@ -1,0 +1,41 @@
+# Land art pipeline
+
+How each land beyond the Jungle gets the Jungle's level of detail: a painted map that moves, every area's own animal
+standing on its painted stage, and each animal drawn and animated in the jungle cast's style. All art is made on the
+local ComfyUI (Qwen-Image 2512 and Qwen-Image-Edit Lightning, 127.0.0.1:8188). It costs nothing, and it keeps the
+style of the existing cast (Tyler, 2026-11-02: "Keep it local").
+
+## The four steps
+
+| Step | Command | Output | Who checks it |
+|---|---|---|---|
+| 1. Render | `bash scripts/sprites/queue_natives.sh > E:/tmp/natives_queue.log 2>&1` | `E:/tmp/sprites-raw/world/land_<land>_1N.raw.png` (3 map candidates per land), `E:/tmp/sprites-raw/<animal>/base0-3` (4 picture candidates per animal), `.../<animal>/v2/*.cut.png` (frames) | the queue skips anything already drawn, so it can be stopped and restarted |
+| 2. Choose | contact sheet; pick the map with no book frame or lettering; pick the animal base that matches the cast's look | `world/land-maps.json` (`painting`); `BASES` in `queue_natives.sh` | Claude, by looking at every candidate |
+| 3. Measure | a 100 px grid laid over the chosen map | `world/land-maps.json` (`stages`: where each guide's feet rest) | `world/landMaps.test.ts`: one stage per place, on the painting, every guide and card fits on a laptop, tablet and sideways phone |
+| 4. Pack | `python scripts/sprites/pack.py land <land>`; `bash scripts/sprites/ship_animal.sh <animal> <base>`, then add the id to `DRAWN_NATIVES` in `game/characters/types.ts` | `public/sprites/lands/<land>/map.webp` + `mask_map.webp`; `public/sprites/<animal>/` | `world/landMaps.test.ts` (files ship); `game/characters/roster.test.ts` (sprite folders and `DRAWN` agree) |
+
+## What the app does with it
+
+- `world/landMaps.ts` reads `land-maps.json`. A land with a row is **painted**.
+- `world/LandView.tsx`, held sideways: the painting fills the screen, alive (`LivingPainting`: water ripples, leaves
+  sway, sun rays drift; the motion mask holds every stage still), placed by `landPlacement` (the same `fitBox` as the
+  Jungle's map). Each area is a `LandStation`: its guide on its stage, the card overhead (name, subject and topic,
+  progress dot). The whole place is the button.
+- Held upright, the painting is the page's backdrop behind the area cards, so the cards stay readable on a narrow screen.
+- A guide whose frames are not packed yet shows its initial on a round name tag; once packed it is the animated sprite.
+- A land with no row yet shows the cards on its biome colour, as before.
+
+## Prompt lessons (`scripts/sprites/cast.py` `land_map`)
+
+- A place's **name** in the prompt comes back as a painted, misspelled sign ("Stop 1. Shell Beach"): only the stage is
+  described.
+- "Storybook" and "adventure map" draw an open book around the picture (7 of the first 18 candidates): the prompt asks for
+  "a cartoon landscape seen like a game's level map ... no book, no paper, no page, no border, no frame".
+- Each place is given a fixed region (`SPOTS`: 4, 5 or 6 places), so every stage lands on its own part of the picture,
+  in path order.
+
+## Running jobs
+
+- GPU jobs run one at a time. Stop the queue before a narration render and restart it after; it resumes where it was.
+- Stopping the queue's shell does not stop its `bash queue_natives.sh` child. List and stop the processes by command line
+  (2026-11-02: two queues ran at once and each ran at 40% speed).

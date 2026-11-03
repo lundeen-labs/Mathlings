@@ -1,5 +1,5 @@
 import type { SkillId } from "../core/types";
-import type { AnimalId } from "../game/characters/types";
+import type { JungleId } from "../game/characters/types"; // a jungle companion (the region guides and friends are all from the Jungle)
 
 /**
  * A collectible creature. Each Mathling is bound 1:1 to a skill in the DAG and
@@ -35,7 +35,7 @@ export interface Region {
   name: string;
   skills: SkillId[];
   /** The jungle animal who guides this station. */
-  guide: AnimalId;
+  guide: JungleId;
 }
 
 export const REGIONS: Region[] = [

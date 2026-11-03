@@ -34,12 +34,39 @@ describe("LandView", () => {
     expect(screen.getByTestId("land-host")).toHaveTextContent("Newton is still painting this land!"); // Dash's line
     const card = screen.getByTestId("area-rhyme_rocks"); // the first area
     expect(card).toHaveTextContent("Rhyme Rocks"); // its name
-    expect(card).toHaveTextContent("READING · Rhymes"); // its topic card
+    expect(card.textContent).toMatch(/READING.*Rhymes/); // its topic (a card's "READING · Rhymes", or the subject tag and topic over a guide on a painted map)
     expect(card).toHaveAttribute("data-dot", "ring"); // not started
     expect(card).toHaveAccessibleName("Rhyme Rocks: Reading, Rhymes, being painted. Hear Dash the Dipper."); // says it cannot be played yet, and who answers
     speakText.mockClear(); // forget the host's greeting
     await userEvent.setup().click(card); // tap the painted card
     expect(speakText).toHaveBeenCalledWith("Bob, bob! I am Dash the Dipper. Say it back to me!", "dash"); // Dash's own hello, in Dash's voice
+  });
+
+  it("draws a painted land held sideways like the Jungle: its living painting, each guide on its stage, every place a button", async () => {
+    renderLand("reef"); // the Coral Reef has a painted map (land-maps.json)
+    expect(screen.getByTestId("land-view")).toHaveAttribute("data-painted", "true"); // the page knows it is painted
+    expect(screen.getByTestId("land-backdrop")).toBeInTheDocument(); // the painting behind the page
+    const onMap = screen.getByTestId("land-map"); // the painting's rectangle
+    for (const id of ["shell_beach", "kelp_forest", "coral_garden", "octopus_cave"]) {
+      expect(onMap).toContainElement(screen.getByTestId(`area-${id}`)); // each place stands on the painting
+    }
+    expect(screen.queryByTestId("land-areas")).toBeNull(); // no card grid on top of it
+    speakText.mockClear(); // forget the host's greeting
+    await userEvent.setup().click(screen.getByRole("button", { name: /^Shell Beach: Math/ })); // tap Shelly's place
+    expect(speakText).toHaveBeenCalledWith(expect.stringContaining("I am Shelly the Hermit Crab."), "shelly"); // Shelly says hello in her own voice
+  });
+
+  it("keeps the cards over the painting when the screen is upright", () => {
+    const original = window.matchMedia; // the default stub
+    window.matchMedia = ((q: string) => ({ matches: q.includes("portrait"), media: q, onchange: null, addListener: vi.fn(), removeListener: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(), dispatchEvent: vi.fn() })) as typeof window.matchMedia; // an upright phone
+    try {
+      renderLand("reef");
+      expect(screen.getByTestId("land-backdrop")).toBeInTheDocument(); // the painting is still the page's backdrop
+      expect(screen.getByTestId("land-areas")).toBeInTheDocument(); // with the cards, readable on a narrow screen
+      expect(screen.queryByTestId("land-map")).toBeNull(); // not the sideways map
+    } finally {
+      window.matchMedia = original; // back to the default stub
+    }
   });
 
   it("takes a signpost: the arrow hands its destination to the shell", async () => {

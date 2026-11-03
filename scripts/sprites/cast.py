@@ -391,18 +391,34 @@ LANDS = _lands()  # land id -> its painting brief
 
 
 def _place_text(p: dict) -> str:
-    """A place as the painter should see it: its name and its stage, with the stage left empty for the guide."""
-    return f"{p['name']}: {p['stage'].rstrip('.')}, left empty as a stage"
+    """A place as the painter should see it: its stage only, left empty for the guide (a place's NAME is left out, because
+    a named place comes back painted with a lettered sign: 2026-11-02, the reef map read "Stop 1. Shell Beach")."""
+    return f"{p['stage'].rstrip('.')}, left empty as a stage"
+
+
+# Where each place is painted on a land's wide map, in path order, by how many places the land has. The app's stage
+# positions (world/landMaps.ts) are measured on the chosen painting; fixing the regions here keeps every place on its
+# own part of the picture, far enough from the others for its guide and card, and keeps the path order readable.
+SPOTS = {
+    4: ["Bottom left", "Top left", "Top right", "Bottom right"],
+    5: ["Bottom left", "Top left", "Centre", "Top right", "Bottom right"],
+    6: ["Bottom left", "Top left", "Top middle", "Bottom middle", "Bottom right", "Top right"],
+}
 
 
 def land_map(land_id: str) -> str:
-    """The adventure map prompt for one land: every place on one wide winding path, in the land's own colours."""
+    """The adventure map prompt for one land: every place on one wide winding path, each in its fixed region, in the land's
+    own colours, painted edge to edge. "Storybook" and "adventure map" drew an open book around the picture (2026-11-02:
+    the reef test, then 7 of the first 18 land candidates), so the prompt asks for a landscape seen like a level map."""
     land = LANDS[land_id]  # the brief
-    stops = ". ".join(f"Stop {i}: {_place_text(p)}" for i, p in enumerate(land["places"].values(), 1))  # the places in path order
-    return (f"A storybook adventure map of {land['name']} for a preschool kids game, like the map in a kids explorer cartoon, "
-            f"seen from above at a gentle tilt. A wide winding path enters at the bottom left and visits "
-            f"{len(land['places'])} big clearly separate places in order. {stops}. Between the places: rich scenery of the "
-            f"land, {land['ambient'].rstrip('.').lower()}. Colours: {land['palette'].rstrip('.').lower()}. " + WORLD_STYLE)
+    places = list(land["places"].values())  # the places in path order
+    spots = SPOTS[len(places)]  # where each one goes
+    stops = ". ".join(f"{where}: {_place_text(p)}" for where, p in zip(spots, places))  # each place in its region
+    return (f"A cartoon landscape of {land['name'].lower()} for a preschool kids game, seen from above at a gentle tilt like a "
+            f"game's level map, the land itself filling the whole picture edge to edge: no book, no paper, no page, no border, no "
+            f"frame. A wide winding path enters at the bottom left and visits {len(places)} big clearly separate places in "
+            f"order. {stops}. Between the places: rich scenery of the land, {land['ambient'].rstrip('.').lower()}. Colours: "
+            f"{land['palette'].rstrip('.').lower()}. " + WORLD_STYLE)
 
 
 def land_scene(place_id: str) -> str:

@@ -18,11 +18,11 @@
  * skill.
  */
 
-import type { AnimalId } from "../game/characters/types";
+import type { JungleId } from "../game/characters/types"; // a jungle companion (the region guides and friends are all from the Jungle)
 import { MATHLINGS, type Mathling, REGIONS } from "./catalog";
 
 export interface Friend {
-  animal: AnimalId;
+  animal: JungleId;
   /** The Mathling ids (one per skill) whose mastery grows this friendship, one heart each. */
   mathlingIds: readonly string[];
   /** How the friendship grows, in a sentence a grown-up can read to a child. */
@@ -49,7 +49,7 @@ export function friendshipHearts(friend: Friend, owned: ReadonlySet<string>): nu
 }
 
 /** The friend whose station a mastered skill belongs to: the animal of the friendship moment. */
-export function guideForMathling(mathling: Mathling): AnimalId {
+export function guideForMathling(mathling: Mathling): JungleId {
   return REGIONS.find((r) => r.id === mathling.region)?.guide ?? "newton";
 }
 

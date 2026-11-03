@@ -4,10 +4,10 @@
  * Animation Theme" as each animal's signature movement.
  */
 
-import type { AnimalId, CastId, NativeId } from "./types"; // the drawn cast, every animal, and the natives
+import type { CastId, JungleId, NativeId } from "./types"; // the jungle companions, every animal, and the natives
 
 export interface AnimalInfo {
-  id: AnimalId;
+  id: JungleId;
   name: string;
   species: string;
   fullName: string;
@@ -19,7 +19,7 @@ export interface AnimalInfo {
   signature: string;
 }
 
-export const ANIMALS: Record<AnimalId, AnimalInfo> = {
+export const ANIMALS: Record<JungleId, AnimalInfo> = {
   newton: {
     id: "newton",
     name: "Newton",
