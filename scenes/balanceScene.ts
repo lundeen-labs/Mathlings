@@ -20,11 +20,21 @@
  * {@link asBalance} (`shownValue` + `shownLabel`) and rendered as static/labelled text;
  * the "balanced / needs more / too many" state is derived from the pan occupant count
  * and surfaced by the adapter as text + `aria-live` (never color alone).
+ *
+ * An unknown OPERAND (Swap Sides "3 + 5 = 5 + ?", Mystery Stone "3 + ? = 8" / "8 − ? = 5") keeps the
+ * same one pan, starting with the missing side's known number on it ({@link BalanceSpec}.mode):
+ *   add   the known operand's stones lie on the pan, locked ({@link lockedPrefill}); the child adds the
+ *         unknown operand's stones, and the answer counts only those;
+ *   take  the first number's stones lie on the pan, removable ({@link placePrefill}, their tray below);
+ *         the child takes stones off, and the answer is how many came off.
+ * Either way the pan's whole load is that side's value, so the beam levels exactly when the box is
+ * right. "? − 3 = 5" has no pan that can hold it and is played only as the sentence; building a
+ * scene for it is a wiring error.
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import { answerKey, type Answer } from "../player/kernel";
-import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
+import { type Scene, type Entity, type SnapTarget, arrangeOccupants, createScene, moveEntityToSnap, tapEntity } from "../interaction/scene";
 import {
   asBalance,
   type BalanceSpec,
@@ -36,6 +46,7 @@ import {
   DISC_R,
 } from "../manipulatives/balanceLayout";
 import { sceneTier, type SceneTier } from "./tier";
+import { lockedPrefill, placePrefill } from "./prefill";
 
 /** The stable id of the single missing-side pan snap. */
 export const PAN_SNAP_ID = "missing-pan";
@@ -146,36 +157,78 @@ function buildTray(supply: number, panX: number, tier: SceneTier): Entity[] {
 export function buildBalanceScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   const spec = asBalanceBuild(activity);
   const tier = sceneTier(cpaLevel);
+  if (spec.mode === "none") throw new Error(`${activity.id}: "${spec.missingLabel}" is played only as the number sentence`);
+  if (spec.mode === "take") return buildTakeScene(spec, tier);
 
   const pan = buildPan(spec.missing);
-  // Supply enough to reach the key with headroom (the key is `shownValue`).
-  const supply = Math.min(PAN_CAPACITY, Math.max(spec.shownValue + 4, 12));
+  // The known operand's stones, already on the pan (none for a whole missing side).
+  const given = lockedPrefill(Array.from({ length: spec.start }, () => pan), spec.start, (i) => ({
+    id: `given-${i}`,
+    kind: "weight",
+    shape: { type: "circle", r: tier === "pictorial" ? DOT_R : WEIGHT_R },
+    a11yLabel: `stone already on the pan ${i + 1}`,
+  }));
+  // Supply enough to reach the key with headroom, without passing the pan's capacity.
+  const supply = Math.min(PAN_CAPACITY - spec.start, Math.max(spec.key + 4, 12));
   const weights = buildTray(supply, pan.pos.x, tier);
 
   const entities = new Map<string, Entity>();
+  for (const g of given) entities.set(g.id, g);
   for (const w of weights) entities.set(w.id, w);
 
   /**
-   * The answer = number of weights currently on the missing pan. We count the pan
-   * snap's occupants, which is exactly the placed-weight count, and matches
+   * The answer = number of weights the child put on the missing pan: the pan's occupants, less the
+   * locked stones that were given. With nothing given that is every stone on the pan, which matches
    * `gradeAnswer`'s `value === answerKey(activity)` check.
    */
-  const deriveAnswer = (s: Scene): Answer => {
-    const p = s.snaps.find((sn) => sn.id === PAN_SNAP_ID);
-    return { kind: "count", value: p ? p.occupants.length : 0 };
-  };
+  const deriveAnswer = (s: Scene): Answer => ({ kind: "count", value: onPan(s, false) });
 
-  return createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer });
+  const scene = createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer });
+  if (spec.start > 0) arrangeOccupants(scene, pan); // the given stones rest on the pan, not on one point
+  return scene;
 }
 
-/** Play the board to `value` the way a child would: `value` weights onto the missing pan. Used by the CPA round-trip test. */
-export function solveTo(scene: Scene, _activity: ActivityOf<"balance_equation">, value: number): void {
-  const weights = [...scene.entities.values()].filter((e) => e.kind === "weight");
+/** The weights on the missing pan: `all` of them, or only the ones the child put there (not the given ones). */
+function onPan(s: Scene, all: boolean): number {
+  const p = s.snaps.find((sn) => sn.id === PAN_SNAP_ID);
+  if (p === undefined) return 0;
+  return all ? p.occupants.length : p.occupants.filter((id) => s.entities.get(id)?.data?.locked !== 1).length;
+}
+
+/**
+ * "8 − ? = 5": the pan starts with the first number's stones (removable, each with its tray spot
+ * below), and the answer is how many the child took off.
+ */
+function buildTakeScene(spec: BalanceSpec, tier: SceneTier): Scene {
+  const pan = buildPan(spec.missing);
+  const weights = buildTray(spec.start, pan.pos.x, tier);
+  const entities = new Map<string, Entity>();
+  for (const w of weights) entities.set(w.id, w);
+  const deriveAnswer = (s: Scene): Answer => ({ kind: "count", value: spec.start - onPan(s, true) });
+  const scene = createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer });
+  // After createScene, so each stone keeps its tray spot as the place a tap sends it back to.
+  placePrefill(scene, weights.map((w) => ({ entityId: w.id, snapId: PAN_SNAP_ID })));
+  return scene;
+}
+
+/**
+ * Play the board to `value` the way a child would: `value` weights onto the missing pan, or, on a
+ * take-away pan, `value` weights taken off it. Used by the CPA round-trip test.
+ */
+export function solveTo(scene: Scene, activity: ActivityOf<"balance_equation">, value: number): void {
+  const weights = [...scene.entities.values()].filter((e) => e.kind === "weight" && e.draggable);
+  if (asBalance(activity).mode === "take") {
+    // A tap on a stone on the pan sends it back to its tray spot: one stone taken off.
+    for (let i = 0; i < value; i++) tapEntity(scene, weights[i].id);
+    return;
+  }
   for (let i = 0; i < value; i++) moveEntityToSnap(scene, weights[i].id, PAN_SNAP_ID);
 }
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"balance_equation">): [number, number] {
   const key = answerKey(activity);
+  // A take-away pan holds only its first number's stones, so the miss is one fewer taken off.
+  if (asBalance(activity).mode === "take") return [key, key - 1];
   return [key, key + 1];
 }

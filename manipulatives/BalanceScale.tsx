@@ -119,8 +119,27 @@ function BalanceBoard({
   );
 
   const knownX = spec.shownSide === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
+  const missingX = spec.missing === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
   const panY = PIVOT_Y + PAN_DROP;
   const knownStones = discPositions(spec.shownValue);
+  // Swap Sides and Mystery Stone write the missing side over its pan too ("5 + ?", "8 − ?").
+  const operand = spec.missingLabel !== "?";
+  const missingCaption = operand ? (
+    <text
+      data-testid="balance-missing-label"
+      x={missingX}
+      y={PIVOT_Y - (pictorial ? 50 : 56)}
+      textAnchor="middle"
+      fontSize={22}
+      fontWeight={900}
+      fill={INK}
+      stroke={pictorial ? undefined : "#FFFFFF"}
+      strokeWidth={pictorial ? undefined : 4}
+      paintOrder={pictorial ? undefined : "stroke"}
+    >
+      {spec.missingLabel}
+    </text>
+  ) : null;
 
   /** The beam turns on the pivot; each pan (and what is drawn on it) hangs from its beam end. */
   const beam = (view: LeverView | null, body: React.ReactNode) => (
@@ -199,6 +218,7 @@ function BalanceBoard({
       <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
         {spec.shownLabel}
       </text>
+      {missingCaption}
     </g>
   ) : (
     <g>
@@ -237,14 +257,29 @@ function BalanceBoard({
       <text x={knownX} y={PIVOT_Y - 56} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
         {spec.shownLabel}
       </text>
+      {missingCaption}
     </g>
   );
+
+  const stones = pictorial ? "dots" : "river stones";
+  const label = !operand
+    ? pictorial
+      ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
+      : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
+    : `${pictorial ? "Balance drawing" : "Log seesaw"}: ${spec.shownLabel} on the ${spec.shownSide} side, ${spec.missingLabel} on the ${spec.missing} side, ${
+        spec.mode === "take" ? `whose pan holds ${spec.start} ${stones} to take off` : `whose pan holds ${spec.start} ${stones}, and more ${stones} to put on it`
+      }`;
 
   return (
     <>
       <p data-testid="balance-known" className="sr-only">
         <span>{spec.shownLabel}</span> <span aria-hidden="true">({spec.shownValue})</span>
       </p>
+      {operand && (
+        <p data-testid="balance-missing" className="sr-only">
+          {spec.missingLabel}
+        </p>
+      )}
       <Stage
         interaction={interaction}
         activity={activity}
@@ -256,11 +291,7 @@ function BalanceBoard({
         tier={tier}
         hintHighlight={hintHighlight}
         snapAliases={snapAliases}
-        label={
-          pictorial
-            ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
-            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
-        }
+        label={label}
         decor={decor}
         lever={lever}
         decorBounds={{ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - PIVOT_Y + 82 }}

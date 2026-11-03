@@ -16,4 +16,21 @@ export const BALANCE_CORRECTIONS: Record<string, Correction> = {
     icon: "🟰",
     cpaHint: "stay",
   },
+  // Swap Sides: the number already beside the box was put in it again.
+  "properties.turnaround-unknown": {
+    tag: "properties.turnaround-unknown",
+    speech: "That number is already on this side. Find the number that swapped over.",
+    caption: "That one is already here. Find the one that swapped.",
+    icon: "🔁",
+    cpaHint: "drop-to-concrete",
+  },
+  // Mystery Stone: the two numbers shown were added when the box needed taking away, or the other way.
+  // Putting the number back in the box shows it either way.
+  "equality.wrong-operation": {
+    tag: "equality.wrong-operation",
+    speech: "Put your number in the box, then check. Do both sides make the same?",
+    caption: "Try your number in the box. Do both sides match?",
+    icon: "🔍",
+    cpaHint: "drop-to-concrete",
+  },
 };

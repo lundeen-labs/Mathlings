@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { buildBalanceScene } from "./balanceScene";
-import type { Activity, Expr } from "../core/types";
+import { buildBalanceScene, keyAndMiss, PAN_SNAP_ID, solveTo } from "./balanceScene";
+import type { Activity, ActivityOf, Expr } from "../core/types";
+import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
+import { nearestSnapInDirection } from "../interaction/backends/DomBackend";
+import { gradeAnswer } from "../player/kernel";
+import { balanceVariants } from "../content/generators/balance";
+import { tiersFor } from "../core/kind";
 
 function makeActivity(left: Expr, right: Expr, missing: "left" | "right"): Activity {
   return {
@@ -84,5 +89,113 @@ describe("buildBalanceScene", () => {
     // shown side is the right expr (2+3 = 5); the missing left pan must hold 5.
     const weights = [...left.entities.values()].filter((e) => e.kind === "weight");
     expect(weights.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+const operand = (left: Expr, right: Expr, missing: "left" | "right", unknown: "left" | "right", variant: "turnaround" | "any_slot" = "any_slot"): ActivityOf<"balance_equation"> => ({
+  id: "probe",
+  type: "balance_equation",
+  variant,
+  left,
+  right,
+  missing,
+  unknown,
+  skills: ["equality.unknown_position"],
+  cpa: "concrete",
+  promptAudio: "a",
+});
+const pan = (s: Scene) => s.snaps.find((sn) => sn.id === PAN_SNAP_ID)!;
+const tray = (s: Scene) => [...s.entities.values()].filter((e) => e.draggable).sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
+
+describe("an unknown operand of a sum (Swap Sides, Mystery Stone +)", () => {
+  const swap = operand({ left: 3, op: "+", right: 5 }, { left: 5, op: "+", right: 3 }, "right", "right", "turnaround"); // 3 + 5 = 5 + ?
+
+  it("starts the missing pan with the known operand's stones, locked and resting on the pan", () => {
+    const scene = buildBalanceScene(swap, "concrete");
+    const given = [...scene.entities.values()].filter((e) => !e.draggable);
+    expect(given).toHaveLength(5);
+    for (const g of given) {
+      expect(g.occupies).toBe(PAN_SNAP_ID);
+      expect(g.data?.locked).toBe(1);
+    }
+    expect(new Set(given.map((g) => `${g.pos.x},${g.pos.y}`)).size).toBe(5); // laid out, not piled on one point
+    expect(pan(scene).occupants).toHaveLength(5);
+    expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 0 }); // the given stones are not the answer
+  });
+
+  it("counts only the stones the child adds, so the beam's full load is the side's value", () => {
+    for (let v = 0; v <= 10; v++) {
+      const scene = buildBalanceScene(swap, "pictorial");
+      solveTo(scene, swap, v);
+      expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: v });
+      expect(pan(scene).occupants).toHaveLength(5 + v);
+      expect(gradeAnswer(swap, scene.deriveAnswer(scene)).correct, `${v} added`).toBe(v === 3);
+    }
+  });
+
+  it("lets the board reach the sum and the number beside the box (the kind's tags), within the pan's room", () => {
+    const tags = new Set<string | undefined>();
+    for (let v = 0; v <= 8; v++) {
+      const scene = buildBalanceScene(swap, "concrete");
+      solveTo(scene, swap, v);
+      tags.add(gradeAnswer(swap, scene.deriveAnswer(scene)).misconceptionTag);
+    }
+    expect(tags).toEqual(new Set([undefined, "equality.off-by-one", "properties.turnaround-unknown", "equality.operator-on-equals"]));
+    for (const a of balanceVariants()) {
+      if (!tiersFor(a).includes("concrete")) continue;
+      const scene = buildBalanceScene(a, "concrete");
+      expect(pan(scene).capacity, a.id).toBeGreaterThanOrEqual(pan(scene).occupants.length + tray(scene).length);
+    }
+  });
+
+  it("keeps every tray stone an ArrowUp below the pan, given stones or not", () => {
+    for (const a of [swap, operand(9, { left: 1, op: "+", right: 8 }, "right", "left")]) {
+      const scene = buildBalanceScene(a, "concrete");
+      for (const e of tray(scene)) expect(nearestSnapInDirection(e, scene.snaps, "up"), e.id).toBe(PAN_SNAP_ID);
+    }
+  });
+});
+
+describe("an unknown second number of a take-away (Mystery Stone \"8 − ? = 5\")", () => {
+  const take = operand({ left: 8, op: "-", right: 3 }, 5, "left", "right");
+
+  it("starts with the first number's stones on the pan, each removable to its tray spot", () => {
+    const scene = buildBalanceScene(take, "concrete");
+    expect(pan(scene).occupants).toHaveLength(8);
+    expect(tray(scene)).toHaveLength(8);
+    expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 0 }); // nothing taken off yet
+    for (const e of tray(scene)) expect(e.occupies).toBe(PAN_SNAP_ID);
+  });
+
+  it("answers with how many came off: three taken off balances 5", () => {
+    for (let v = 0; v <= 8; v++) {
+      const scene = buildBalanceScene(take, "pictorial");
+      solveTo(scene, take, v);
+      expect(pan(scene).occupants).toHaveLength(8 - v);
+      expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: v });
+      expect(gradeAnswer(take, scene.deriveAnswer(scene)).correct).toBe(v === 3);
+    }
+  });
+
+  it("puts a stone taken off back on the pan by key or tap (one fewer taken off)", () => {
+    const scene = buildBalanceScene(take, "concrete");
+    const [stone] = tray(scene);
+    tapEntity(scene, stone.id); // taken off
+    expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 1 });
+    expect(nearestSnapInDirection(stone, scene.snaps, "up")).toBe(PAN_SNAP_ID);
+    moveEntityToSnap(scene, stone.id, PAN_SNAP_ID);
+    expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 0 });
+  });
+
+  it("misses with one fewer taken off, which the pan can always show", () => {
+    expect(keyAndMiss(take)).toEqual([3, 2]);
+  });
+});
+
+describe("an unknown first number of a take-away (\"? − 3 = 5\")", () => {
+  it("has no board: building one is a wiring error (the item is played only as the sentence)", () => {
+    const minuend = operand({ left: 8, op: "-", right: 3 }, 5, "left", "left");
+    expect(tiersFor(minuend)).toEqual(["abstract"]);
+    expect(() => buildBalanceScene(minuend, "concrete")).toThrow(/only as the number sentence/);
   });
 });
