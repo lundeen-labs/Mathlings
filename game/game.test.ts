@@ -138,6 +138,39 @@ describe("story framing + process praise", () => {
     expect(pieceLabel("counter 3", "counter", "froglet")).toBe("little frog 3");
   });
 
+  it("skins every Wave 1a kind's pieces from the catalogue's skin column", () => {
+    // Under the Leaf draws bananas; Coconut Spill stays on the coconut raft with Make Ten.
+    const hidden = { ...mt, variant: "hidden" as const, whole: 8, addend: 5 };
+    const spill = { ...mt, variant: "spill" as const, whole: 7, addend: 3 };
+    expect(skinFor(hidden, "counter")).toBe("banana");
+    expect(skinFor(spill, "counter")).toBe("coconut");
+    expect(skinFor(hidden, "counter", "pictorial")).toBe("dot");
+    // One More Banana is bananas past ten too; a plain teen ten-frame keeps its nuts.
+    const teenFill = { ...teen, variant: "fill_to" as const, prefill: 13 };
+    expect(skinFor(teenFill, "counter")).toBe("banana");
+    expect(skinFor(teen, "counter")).toBe("nut");
+    // Bamboo Bundler's ones are loose bamboo sticks that tie into the bamboo ten.
+    const bundle = { ...bt, variant: "bundle" as const, value: 12, supply: { rods: 0, units: 17 } };
+    expect(skinFor(bundle, "unit")).toBe("cane");
+    expect(skinFor(bundle, "rod")).toBe("bamboo");
+    expect(skinFor(bundle, "unit", "pictorial")).toBe("square");
+    expect(skinFor(bt, "unit")).toBe("nut");
+    // The other Wave 1a kinds keep their type's pieces: stones on the seesaw, the guide on the line.
+    expect(skinFor({ ...bal, variant: "turnaround" as const }, "weight")).toBe("stone");
+    expect(skinFor({ ...bal, variant: "any_slot" as const }, "weight")).toBe("stone");
+    expect(skinFor({ ...nl, variant: "count_on_from" as const }, "marker")).toBe("beaker");
+  });
+
+  it("names Bamboo Bundler's sticks, and a ten joined from them, in its own words", () => {
+    expect(pieceLabel("one cube 3", "unit", "cane")).toBe("bamboo stick 3");
+    expect(pieceLabel("one cube 4 from a ten", "unit", "cane")).toBe("bamboo stick 4 from a bundle");
+    expect(pieceLabel("ten rod (ten ones joined)", "rod", "bamboo", "cane")).toBe(
+      "bamboo stick of ten (ten bamboo sticks joined)",
+    );
+    // the ones' skin only renames a bamboo ten; a nut ten is unchanged
+    expect(pieceLabel("ten rod (ten ones joined)", "rod", "bamboo", "nut")).toBe("bamboo stick of ten (ten nuts joined)");
+  });
+
   it("names every piece in its story's words, keeping what tells pieces apart", () => {
     expect(pieceLabel("counter 3", "counter", "banana")).toBe("banana 3");
     expect(pieceLabel("counter 3", "counter", "dot")).toBe("dot 3");

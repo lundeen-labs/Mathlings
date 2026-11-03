@@ -11,10 +11,11 @@
  *   stone    Seesaw River: smooth river stones on the log seesaw
  *   firefly  Firefly Count: the scattered fireflies a child counts (`game/pieces/Firefly.tsx`)
  *   froglet  Hop On the Log: the little frogs on and onto the log (`game/pieces/Froglet.tsx`)
+ *   cane     Bamboo Bundler: the loose bamboo sticks that tie into a ten (`game/pieces/Cane.tsx`)
  *
  * Each skin is a distinct SHAPE as well as a colour, so nothing is told apart by hue alone. A locked
  * pre-fill (a piece already given, which the child cannot move) keeps its shape with a pale fill and
- * a dashed outline: banana, coconut, nut, stone, firefly, froglet, and the pictorial dot.
+ * a dashed outline: banana, coconut, nut, stone, firefly, froglet, cane, and the pictorial dot.
  *
  * The pictorial tier draws the same pieces as simple marks in ink line: a dot for a banana,
  * coconut or stone (a locked pre-fill is a white dot with a dashed ring), a stick with ten notches
@@ -28,6 +29,7 @@ import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
+import { Cane } from "./pieces/Cane";
 import { Firefly } from "./pieces/Firefly";
 import { Froglet } from "./pieces/Froglet";
 
@@ -288,6 +290,9 @@ export function PieceArt({
       break;
     case "froglet":
       art = square(<Froglet locked={locked} />);
+      break;
+    case "cane":
+      art = square(<Cane locked={locked} />);
       break;
     case "bamboo":
       art = pixels(<Bamboo w={w} h={h} />);

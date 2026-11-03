@@ -257,7 +257,8 @@ export default function Stage({
   const motion = !reducedMotion && !calmMode;
   const theme = boardThemeFor(activity);
   /** A piece's name in its story's words ("banana 3", "Rhythm the frog"). */
-  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinFor(activity, e.kind, tier));
+  const nameOf = (e: Entity) =>
+    pieceLabel(e.a11yLabel, e.kind, skinFor(activity, e.kind, tier), skinFor(activity, "unit", tier));
   const nameRef = useRef(nameOf);
   nameRef.current = nameOf;
   const [demoDismissed, setDemoDismissed] = useState(false);

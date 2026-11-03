@@ -20,15 +20,26 @@ describe("PieceArt", () => {
     }
   });
 
-  it("draws a locked nut, stone, firefly or frog with a dashed outline, and an unlocked one without", () => {
-    for (const skin of ["nut", "stone", "firefly", "froglet", "banana", "coconut"] as const) {
+  it("draws Bamboo Bundler's loose stick as its own upright piece, hidden from screen readers", () => {
+    const { container } = render(<PieceArt skin="cane" w={44} h={44} />);
+    const svg = container.querySelector("svg");
+    expect(svg).not.toBeNull();
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    // one cane with one node ring: drawn apart from the ten-segment bamboo ten
+    expect(container.querySelectorAll("line")).toHaveLength(1);
+    const bamboo = render(<PieceArt skin="bamboo" w={12} h={120} />).container;
+    expect(bamboo.querySelectorAll("line").length).toBeGreaterThan(1);
+  });
+
+  it("draws a locked nut, stone, firefly, frog or cane with a dashed outline, and an unlocked one without", () => {
+    for (const skin of ["nut", "stone", "firefly", "froglet", "cane", "banana", "coconut"] as const) {
       expect(dashed(skin, true), `${skin} locked`).toBeGreaterThan(0);
       expect(dashed(skin, false), `${skin} unlocked`).toBe(0);
     }
   });
 
   it("gives the new skins a prop icon too", () => {
-    for (const skin of ["firefly", "froglet"] as const) {
+    for (const skin of ["firefly", "froglet", "cane"] as const) {
       const { container } = render(<PropIcon skin={skin} />);
       expect(container.querySelector(`[data-prop="${skin}"] svg`), skin).not.toBeNull();
     }

@@ -43,11 +43,11 @@ import { comparePraise, compareStory } from "./stories/compare";
 import { factPraise, factStory } from "./stories/fact";
 
 /**
- * How a scene entity kind is skinned for a given activity. The first ten are the concrete story
+ * How a scene entity kind is skinned for a given activity. The first eleven are the concrete story
  * pieces from the spec's jungle props (the firefly and the little frog are the counters of Firefly
- * Count and Hop On the Log); `dot`, `stick`, `square` and `pin` are the pictorial marks that stand
- * for them (a banana, coconut, stone, firefly or frog is a dot, a bamboo ten is a stick, a nut one is
- * a small square, Rhythm is a plain marker pin).
+ * Count and Hop On the Log, the cane is Bamboo Bundler's loose stick); `dot`, `stick`, `square` and
+ * `pin` are the pictorial marks that stand for them (a banana, coconut, stone, firefly or frog is a
+ * dot, a bamboo ten is a stick, a nut or cane one is a small square, Rhythm is a plain marker pin).
  */
 export type PieceSkin =
   | "banana"
@@ -60,6 +60,7 @@ export type PieceSkin =
   | "stone"
   | "firefly"
   | "froglet"
+  | "cane"
   | "dot"
   | "stick"
   | "square"
@@ -118,16 +119,26 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
 }
 
 /**
- * The concrete counter skin: bananas in Banana Grove, nuts in the teen crates, coconuts on the raft,
- * fireflies to count in Firefly Count and little frogs on the log in Hop On the Log.
+ * The concrete counter skin, from the catalogue's skin column (`docs/curriculum/architecture.md` §4):
+ * bananas in Banana Grove, nuts in the teen crates, coconuts on the raft (Make Ten and Coconut Spill),
+ * fireflies to count in Firefly Count, little frogs on the log in Hop On the Log, and bananas for One
+ * More Banana and Under the Leaf, whatever their size. A kind's rule comes before the size rule, so a
+ * One More Banana basket past ten stays bananas.
  */
 function counterSkin(activity: Activity): PieceSkin {
-  if (activity.type === "make_ten") return "coconut";
-  if (activity.type === "ten_frame_build" && activity.variant === "scatter") return "firefly";
-  if (activity.type === "ten_frame_build" && activity.variant === "join") return "froglet";
-  if (activity.type === "ten_frame_build" && activity.target > 10) return "nut";
-  if (activity.type === "ten_frame_build" && activity.layout === "chain") return "monkey";
+  if (activity.type === "make_ten") return activity.variant === "hidden" ? "banana" : "coconut";
+  if (activity.type !== "ten_frame_build") return "banana";
+  if (activity.variant === "scatter") return "firefly";
+  if (activity.variant === "join") return "froglet";
+  if (activity.variant === "fill_to") return "banana";
+  if (activity.target > 10) return "nut";
+  if (activity.layout === "chain") return "monkey";
   return "banana";
+}
+
+/** The concrete one: a nut, except Bamboo Bundler's loose bamboo sticks, which tie into the ten. */
+function unitSkin(activity: Activity): PieceSkin {
+  return activity.type === "base_ten_compose" && activity.variant === "bundle" ? "cane" : "nut";
 }
 
 /**
@@ -143,7 +154,7 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
     return "plain";
   }
   if (kind === "counter") return counterSkin(activity);
-  if (kind === "unit") return "nut";
+  if (kind === "unit") return unitSkin(activity);
   if (kind === "rod") return "bamboo";
   if (kind === "marker") return numberLineTheme(activity) === "pond" ? "frog" : "beaker";
   if (kind === "weight") return "stone";
@@ -162,6 +173,7 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   stone: "stone",
   firefly: "firefly",
   froglet: "little frog",
+  cane: "bamboo stick",
   dot: "dot",
   stick: "stick of ten",
   square: "square",
@@ -182,14 +194,16 @@ const GENERIC_NOUN: Readonly<Record<string, RegExp>> = {
  * A piece's accessible name in its story's words: the scene's label with the generic noun swapped
  * for the skin ("counter 3" is "banana 3", "ten rod 1" is "bamboo bundle of ten 1", "marker" is
  * "Rhythm the frog"). Whatever follows the noun (a number, "from a ten") is kept, so every name
- * stays unique. A label without a generic noun is returned unchanged.
+ * stays unique. A label without a generic noun is returned unchanged. `ones` is the skin the
+ * activity's ones wear (`skinFor(activity, "unit", tier)`), so a ten made by joining ten ones names
+ * them: "(ten nuts joined)", or "(ten bamboo sticks joined)" in Bamboo Bundler.
  */
-export function pieceLabel(label: string, kind: string, skin: PieceSkin): string {
+export function pieceLabel(label: string, kind: string, skin: PieceSkin, ones: PieceSkin = "nut"): string {
   const generic = GENERIC_NOUN[kind];
   if (generic === undefined || !generic.test(label)) return label;
   let named = label.replace(generic, SKIN_NOUN[skin]);
-  if (skin === "bamboo") named = named.replace("(ten ones joined)", "(ten nuts joined)");
-  if (skin === "nut") named = named.replace(/from a ten$/, "from a bundle");
+  if (skin === "bamboo") named = named.replace("(ten ones joined)", `(ten ${SKIN_NOUN[ones]}s joined)`);
+  if (skin === "nut" || skin === "cane") named = named.replace(/from a ten$/, "from a bundle");
   return named;
 }
 
