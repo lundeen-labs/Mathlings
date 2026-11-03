@@ -31,12 +31,31 @@ The activity-playing engine that sits between the app shell and the manipulative
 - **`registry.ts`** — `Activity["type"] → renderer component` map. Adding an activity kind =
   register one renderer; the engine never changes (spec §7). `getRenderer` returns `null` for an
   unregistered type so the caller can render a safe fallback (spec §17).
+- **`lifecycle.ts`** — the pure activity reducer and the hint-ladder policy. `ladderStep(miss, start)`
+  climbs one rung per miss from `start` (`HintStart`: "nudge", the default, or "strategy" on the
+  session's on-ramp, or "narrowed") and holds at "narrowed"; "worked" is reachable only at
+  `WORKED_EXAMPLE_THRESHOLD` (4) misses whatever the start, so the first miss never auto-solves.
+  `reduceActivity(phase, event, start)`; `useActivityMachine` takes `hintStart` and closes over it.
 - **`ActivityPlayer.tsx`** — mounts the registered renderer for the current activity, grades the
   committed answer via the kernel, shows encouraging color+icon feedback ("not yet" / "yes!"),
   and reports the `Grade` to the session loop via `onComplete`. The tier it shows is `effectiveLevel`
   kept to the item's own tiers (`core/kind.ts` `clampTier`: a compare item stays on its bananas, a
   scatter count never reaches the pad, an unknown minuend is always the sentence), and "Show me with
   ..." appears only when the item has a concrete tier to switch to (`tiersFor`).
+  The session's presentation arrives as four props:
+  - `demonstrate`: the first item of a kind the child has never played. Once the guide's ask has been
+    heard (its bubble time), Newton's bubble shows the item's worked hint (steps and all; re-said about
+    the sentence on the pad) and the guide plays its demonstration, before any try and counting no miss.
+    An answer before it opens cancels it; the session records the try as guided.
+  - `hintStart`: where the ladder starts ("strategy" on the on-ramp).
+  - `cpa`: a tier to start at instead of the authored one and the mastery nudge (the on-ramp's
+    concrete); misses and "Show me with ..." still drop toward concrete.
+  - `host`: the region the child is playing in when the item is a warm-up from another place. The
+    renderer gets `game/guides.ts` `hostedBy(activity, host)`, a copy with the same fields that
+    `boardThemeFor` draws on the host's board (Beaker's basket, Rhythm's raft or Atlas's crates for a
+    cell board); the guide, its voice, the words and the grading stay the item's own.
+  Newton's hint and correction panels are spoken through one stable callback, so a line is said once
+  when its panel opens, not again on each re-render.
 
 ## Public interface
 

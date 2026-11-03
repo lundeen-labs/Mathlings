@@ -12,7 +12,25 @@ Adaptive progression.
   BKT prior, 0.2; a root is 1), and `isReady` at `READY_THRESHOLD` (0.6). It orders what is taught next and
   never locks anything.
 - `bkt.ts` — Bayesian Knowledge Tracing per skill.
-- `select.ts` — next-item selection targeting ~80% predicted success.
-- `facts.ts` — SM-2 spaced-repetition scheduler for fact fluency.
+- `select.ts` — next-item selection targeting ~80% predicted success (`selectNextItem`), with
+  `blendedSuccess` (the BKT and Elo prediction it aims into the band, which the session's on-ramp also
+  reads) and `readinessCost`: `NOT_READY_COST` (0.25) times the share of an item's skills that are not
+  ready, so ready skills are taught first and nothing is ever filtered out.
+- `evidence.ts` — the range behind a mastery claim (`rangeShown`, `gatedPKnown`) and the ladders the
+  learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`;
+  authored order within a band, a stable sort), and `kindLadders` splits that band order into one ladder
+  per kind. `rungCost` targets the next rung of the item's own kind ladder from that kind's solved items
+  (the lowest rung with `floor`, the on-ramp). `solvedFromAttempts` skips guided attempts.
+- `kinds.ts` — the engine's view of an item's kind. Kind rotation: a skill holds its current kind until
+  `KIND_HOLD_SUCCESSES` (2) first-try successes (`KIND_HOLD_COST`, larger than any other difference
+  between two items of one skill, so the hold is exact while the kind has an item), then leans to another
+  kind (`KIND_STAY_COST`); the runs and the kinds seen are rebuilt from the attempt log
+  (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). `bktParamsFor(kind)`: a three-way compare guesses
+  one in three, every other kind 0.1. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
+  (`fact:2+3`), so Five-Finger Facts share the schedule of the same fact to 20.
+- `calibration.ts` — online Elo (item difficulty, learner ability), replayed from the attempt log;
+  guided attempts (the guide demonstrated the answer first) are skipped.
+- `retention.ts` — forgetting and the review bar.
+- `facts.ts` — the DSR (FSRS-lite) scheduler for fact fluency.
 
 Depends on: `core` (and the `Grade` type from `story/types.ts`, type-only).
