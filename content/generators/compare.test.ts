@@ -134,11 +134,10 @@ describe("Number Showdown's words", () => {
     expect(storyFor(bunch, "abstract")).toEqual(storyFor(bunch));
   });
 
-  it("reveals the quantities beneath from the strategy rung on, and says which is bigger only when worked", () => {
+  it("reveals the quantities beneath on every rung, and says which is bigger only when worked", () => {
     for (const a of showdown) {
       const h = hintsFor(a);
-      expect(h.nudge.highlight, a.id).toBeUndefined();
-      for (const step of ["strategy", "narrowed", "worked"] as const) expect(h[step].highlight, `${a.id} ${step}`).toEqual(REVEAL_QUANTITIES);
+      for (const step of ["nudge", "strategy", "narrowed", "worked"] as const) expect(h[step].highlight, `${a.id} ${step}`).toEqual(REVEAL_QUANTITIES);
       for (const step of ["nudge", "strategy", "narrowed"] as const) expect(`${h[step].speech} ${h[step].caption}`, `${a.id} ${step}`).not.toMatch(/\d/);
       expect(h.worked.workedExample?.steps.at(-1)).toBe("Now you try.");
     }

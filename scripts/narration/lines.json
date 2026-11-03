@@ -11057,14 +11057,6 @@
       ]
     },
     {
-      "id": "n1180e4178beb3b",
-      "text": "Look at both numbers. Which number is bigger? Or are they the same?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n19c66f69c05719",
       "text": "Look at the glowing empty spaces. Count them: each one needs one more.",
       "speaker": "newton",
@@ -11099,6 +11091,14 @@
     {
       "id": "n147021452bd6ef",
       "text": "Look under each number and count. When we count, a bigger number comes later.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16e01ea78bfa5e",
+      "text": "Look under each number to see how many. Which number is bigger?",
       "speaker": "newton",
       "kinds": [
         "hint"

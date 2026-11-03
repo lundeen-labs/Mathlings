@@ -59,15 +59,27 @@ It gates animation only — the committed answer is identical with it on or off.
 
 ## NumberLine
 
-Renders `number_line_jump` (`{ start; target; step? }`). A horizontal line of integer ticks
-`0..MAX` (`MAX = max(10, target)`) with a marker that starts at `start`. The child taps a tick to
-hop the marker there, then presses **Done** to commit `{ kind: "position", value: <marker tick> }`.
-`gradeAnswer` checks `value === target`. Dual-path (Pixi `PixiNumberLine.tsx` + DOM ticks);
-`numberLineLayout.ts` holds `asNumberLine` + axis/tick geometry (`tickX`, `canvasSize`).
+Renders `number_line_jump` (`{ start; target; step?; interval? }`) on the shared `Stage`, a thin
+adapter over `scenes/numberLineScene.ts`. A horizontal line from 0 to `max(10, start, target)` (so a
+count back from past ten keeps its start on the line) with a tick every `interval` (default 1; 10 on
+Vine Climb by Tens, whose ticks are the knots 0, 10, 20, …, one `TICK_GAP` apart). The marker starts
+on `start` and the child drags it (or picks it up and hops it with the arrow keys, one tick per hop)
+to a tick, then presses **Done** to commit `{ kind: "position", value: <marker tick> }`. `gradeAnswer`
+checks `value === target`. `numberLineLayout.ts` holds `asNumberLine` (start, target, step, max,
+interval) and the geometry (`tickValues`, `tickX(n, interval)`, `canvasSize(max, interval)`); with no
+interval they are the whole-number line free play's frog log uses. The pictorial tier draws one hop
+arc per tick the marker has moved (`hopArcs(start, at, interval)`).
+
+The board is the place's game (`numberLineTheme`): Rhythm's lily pads (Leap Frog), Beaker's vines
+(counting on, and the three Wave 1a counting lines), or the Five Little Monkeys bed (counting back
+within ten). The Wave 1a kinds, all on the vines at Banana Grove: **Start Here** (`count_on_from`,
+count on 1 to 3 from 6 to 17), **Vine Climb by Tens** (`decades`, `interval: 10`, up to 100) and
+**Coconut Countdown** (`count_back`, back 1 to 3 from 11 to 20). Their asks give the start and the
+count, never the landing.
 
 ## BaseTenBlocks
 
-Renders `base_ten_compose` (`{ value }`, 11–99). **Ported to the `interaction/` runtime** (thin
+Renders `base_ten_compose` (`{ value; supply? }`, 10–99). **Ported to the `interaction/` runtime** (thin
 adapter copying the TenFrame reference): the child *drags* **ten-rods** into a **tens zone** and
 **unit-cubes** into a **ones zone** (`scenes/baseTenScene.ts` builds the two `SnapTarget`s + tray).
 The ones zone is capacity-10, so when it fills with ten units the runtime regroups them
@@ -78,6 +90,14 @@ invariant so the value is conserved across a carry. `gradeAnswer` checks `tens*1
 The accessible DOM mirror (`interaction/backends/DomBackend.tsx`) is always mounted; the Pixi skin is
 `lazy()`-loaded and skipped under `testHarness`. `baseTenLayout.ts` is retained for rod/cube/tray
 geometry; the legacy `PixiBaseTenBlocks.tsx` + stepper path were removed.
+
+The tray is the item's `supply` (`asBaseTen(a).supply`), else `STANDARD_SUPPLY` (9 tens, 10 ones).
+The ones have `supply.units + 10` tray homes: the supplied ones, then ten spare for the ones a ten
+breaks into (`unitHomes(supply)`, `unitHomesBounds(supply)`, `settleBreakZone(scene, tier, supply)`).
+**Bamboo Bundler** (`bundle`, 10–33) supplies loose bamboo sticks only (`rods: 0`, a few more than the
+number): every ten is ten sticks tied into a bundle by the same group-of-ten regroup
+(`regroupOnesZone(scene, tier)` gives the tied ten the tier's body, a tower or a thin stick), so the
+child builds each ten from ones. Its pad sentence writes a 10 per bundle ("10 + 10 + 3 = ?").
 
 ## BalanceScale
 
@@ -102,7 +122,25 @@ Renders `compare_quantity` (`{ a; b }`). Two groups of counter dots side by side
 which group has more (or that they're the same) via three buttons. **DOM-only** (no Pixi) — a single
 choice, so it commits immediately on tap (no Done): `{ kind: "choice", value: "a" | "b" | "equal" }`.
 `gradeAnswer` resolves the expected choice from `a` vs `b`. Each group renders exactly its count as
-dots paired with a visible number + per-group aria-label.
+dots paired with a visible number + per-group aria-label. Bigger Bunch reads no tier.
+
+**Number Showdown** (`variant: "numerals"`) reads `cpaLevel`: two numeral cards that are the choices
+(named "7 is bigger") with **Same** between them, and under each numeral what it stands for: bananas
+when concrete, dots when pictorial, nothing when abstract. When the hint ladder's highlight is
+`REVEAL_QUANTITIES` (`content/hints/compare.ts`, on every rung from the first miss) the quantities show at every
+tier, as dots on the bare numerals; a shown quantity is the card's accessible description ("7 bananas").
+
+## FactRecall
+
+Renders `fact_recall` (`{ fact: [a, op, b] }`): the equation with a box and a number pad of ten
+≥ 56 px keys, **Back** and **Done** (`{ kind: "count", value }`). DOM-only. By tier: the fact as
+coconuts to count (concrete), dots (pictorial), or the bare equation (abstract).
+
+**Five-Finger Facts** (`variant: "within_5"`, every number 0 to 5) draws its concrete tier on hands:
+a sum is two hands with each number's fingers up (index finger first, thumb fifth); a take-away is
+one hand with the first number up and the taken fingers crossed out (pale and dashed, as the dots
+picture crosses out the taken dots), so the
+fingers still up are the answer. Its pictorial and abstract tiers are Quick Facts' dots and equation.
 
 ## The abstract tier (AbstractPad)
 

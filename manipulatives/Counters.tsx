@@ -108,9 +108,8 @@ function quantityWords(count: number, skin: "banana" | "dot"): string {
 /**
  * Number Showdown (`compare_quantity:numerals`) at Jaguar Rocks: two numerals on cards, and the child
  * taps the bigger one, or Same. What each numeral stands for is drawn under it by tier: bananas
- * (concrete), dots (pictorial), nothing at the abstract tier, the numerals alone. From the strategy
- * rung on, the hint reveals the quantities beneath at every tier (`REVEAL_QUANTITIES`), as dots when
- * the tier has none. A card's name is the choice it makes ("7 is bigger"), and a revealed quantity is
+ * (concrete), dots (pictorial), nothing at the abstract tier, the numerals alone. Every hint rung
+ * reveals the quantities beneath at every tier (`REVEAL_QUANTITIES`), as dots when the tier has none. A card's name is the choice it makes ("7 is bigger"), and a revealed quantity is
  * its description, so the numeral is never only a colour or a picture.
  */
 function NumeralShowdown({ spec, level, reveal, onAnswer }: { spec: CompareSpec; level: CpaLevel; reveal: boolean; onAnswer: (a: Answer) => void }) {

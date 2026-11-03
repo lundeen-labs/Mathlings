@@ -105,11 +105,12 @@ describe("FactRecall: Five-Finger Facts (fact_recall:within_5)", () => {
     expect(screen.getByTestId("equation")).toHaveTextContent("2 + 3 =");
   });
 
-  it("draws a take-away on one hand: the first number up, the taken fingers folding down", () => {
+  it("draws a take-away on one hand: the first number up, the taken fingers crossed out", () => {
     render(<FactRecall activity={five(4, "-", 1)} reducedMotion onAnswer={() => {}} />);
-    expect(screen.getByRole("img", { name: "A hand with 4 fingers up, and 1 of them folding down" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "A hand with 4 fingers up, and 1 of them crossed out" })).toBeInTheDocument();
     expect(fingers("hand-a", "up")).toBe(3);
-    expect(fingers("hand-a", "folding")).toBe(1);
+    expect(fingers("hand-a", "taken")).toBe(1);
+    expect(screen.getByTestId("hand-a").querySelector('[data-finger="taken"] path')).not.toBeNull(); // the cross
     expect(fingers("hand-a", "down")).toBe(1);
     expect(screen.getByTestId("hand-a")).toHaveAttribute("data-up", "3");
     expect(screen.queryByTestId("hand-b")).not.toBeInTheDocument();

@@ -13,9 +13,11 @@ export function compareHints(activity: ActivityOf<"compare_quantity">): Record<H
 export const REVEAL_QUANTITIES = { kind: "pulse-snap", snapId: "numeral-quantities" } as const satisfies HintHighlight;
 
 /**
- * Number Showdown: two numerals. The rungs point under the numbers (bananas or dots, whichever the
- * tier draws, so the words are "look under each number"), name the counting-order strategy, and say
- * which is bigger only on the worked rung.
+ * Number Showdown: two numerals. Every rung reveals what is under the numbers (`REVEAL_QUANTITIES`;
+ * bananas or dots, whichever the tier draws, so the words are "look under each number"), from the
+ * first miss on: at the abstract tier the first hint is the only one shown there, since a second miss
+ * drops the item to the pictorial tier. The rungs name the counting-order strategy and say which is
+ * bigger only on the worked rung.
  */
 function compareNumerals(a: number, b: number): Record<HintStep, ResolvedHint> {
   const same = a === b;
@@ -24,8 +26,9 @@ function compareNumerals(a: number, b: number): Record<HintStep, ResolvedHint> {
   return {
     nudge: rung(
       "nudge",
-      "Look at both numbers. Which number is bigger? Or are they the same?",
-      "Which number is bigger? Or are they the same?"
+      "Look under each number to see how many. Which number is bigger?",
+      "Look under each number. Which is bigger, or are they the same?",
+      { highlight: REVEAL_QUANTITIES }
     ),
     strategy: rung(
       "strategy",

@@ -88,51 +88,48 @@ const FINGERS = [
 const KNUCKLE_Y = 66; // where a finger meets the palm
 const FINGER_W = 14;
 
+type FingerState = "up" | "taken" | "down";
+
 /**
- * One cartoon hand in a 100 × 130 box: `up` fingers raised (counted index first, the thumb fifth) and,
- * of those, the last `folding` drawn folding down (short, dashed and pale). Every other finger is down.
+ * One finger, upright from the knuckle line (`top` is its tip), or curled short against the palm when
+ * down. A taken finger keeps its upright shape but pale, dashed and crossed out, as the dots picture
+ * crosses out the taken dots, so the fingers still up are the ones to count.
  */
-function Hand({ up, folding = 0, testId }: { up: number; folding?: number; testId: string }) {
-  const state = (i: number): "up" | "folding" | "down" => (i >= up ? "down" : i >= up - folding ? "folding" : "up");
-  const finger = (i: number, x: number, top: number) => {
-    const s = state(i);
-    const y = s === "up" ? top : KNUCKLE_Y - 14;
-    return (
+function Finger({ state, x, top, h, tilt }: { state: FingerState; x: number; top: number; h?: number; tilt?: string }) {
+  const y = state === "down" ? KNUCKLE_Y - 14 : top;
+  const height = h !== undefined && state !== "down" ? h : KNUCKLE_Y + 6 - y;
+  const taken = state === "taken";
+  return (
+    <g data-finger={state} transform={state === "down" ? undefined : tilt} opacity={taken ? 0.75 : 1}>
       <rect
-        key={i}
-        data-finger={s}
         x={x}
         y={y}
         width={FINGER_W}
-        height={KNUCKLE_Y + 6 - y}
+        height={height}
         rx={7}
-        fill={s === "up" ? PALETTE.golden : PALETTE.lemon}
+        fill={state === "up" ? PALETTE.golden : PALETTE.lemon}
         stroke={INK}
         strokeWidth={3}
-        strokeDasharray={s === "folding" ? "5 4" : undefined}
-        opacity={s === "folding" ? 0.7 : 1}
+        strokeDasharray={taken ? "5 4" : undefined}
       />
-    );
-  };
-  const thumb = state(4);
+      {taken && <path d={`M${x - 4} ${y + 4}L${x + FINGER_W + 4} ${y + height - 10}`} stroke={INK} strokeWidth={4} strokeLinecap="round" />}
+    </g>
+  );
+}
+
+/**
+ * One cartoon hand in a 100 × 130 box: `up` fingers raised (counted index first, the thumb fifth) and,
+ * of those, the last `taken` crossed out (taken away). Every other finger is curled down.
+ */
+function Hand({ up, taken = 0, testId }: { up: number; taken?: number; testId: string }) {
+  const state = (i: number): FingerState => (i >= up ? "down" : i >= up - taken ? "taken" : "up");
   return (
-    <svg data-testid={testId} data-up={up - folding} width={90} height={117} viewBox="0 0 100 130" aria-hidden="true">
-      {FINGERS.map((f, i) => finger(i, f.x, f.top))}
-      {/* the thumb, tilted out from the palm's left side (folded: tucked short against it) */}
-      <rect
-        data-finger={thumb}
-        x={6}
-        y={thumb === "up" ? 58 : 76}
-        width={FINGER_W}
-        height={thumb === "up" ? 40 : 22}
-        rx={7}
-        transform={thumb === "up" ? "rotate(-28 13 98)" : undefined}
-        fill={thumb === "up" ? PALETTE.golden : PALETTE.lemon}
-        stroke={INK}
-        strokeWidth={3}
-        strokeDasharray={thumb === "folding" ? "5 4" : undefined}
-        opacity={thumb === "folding" ? 0.7 : 1}
-      />
+    <svg data-testid={testId} data-up={up - taken} width={110} height={143} viewBox="0 0 100 130" aria-hidden="true">
+      {FINGERS.map((f, i) => (
+        <Finger key={i} state={state(i)} x={f.x} top={f.top} />
+      ))}
+      {/* the thumb, tilted out from the palm's left side (down: tucked short against it) */}
+      <Finger state={state(4)} x={6} top={58} h={40} tilt="rotate(-28 13 98)" />
       <rect x={18} y={KNUCKLE_Y} width={70} height={58} rx={20} fill={PALETTE.golden} stroke={INK} strokeWidth={3} />
     </svg>
   );
@@ -146,10 +143,10 @@ function fingers(n: number): string {
 /**
  * Five-Finger Facts (`fact_recall:within_5`) at the concrete tier: the fact on hands. Adding shows a
  * hand for each number with that many fingers up; taking away shows one hand with the first number up
- * and the taken ones folding down, so the fingers still up are the answer.
+ * and the taken ones crossed out, so the fingers still up are the answer.
  */
 function FactHands({ a, op, b }: { a: number; op: "+" | "-"; b: number }) {
-  const label = op === "+" ? `A hand with ${fingers(a)} up, and a hand with ${fingers(b)} up, to count together` : `A hand with ${fingers(a)} up, and ${b} of them folding down`;
+  const label = op === "+" ? `A hand with ${fingers(a)} up, and a hand with ${fingers(b)} up, to count together` : `A hand with ${fingers(a)} up, and ${b} of them crossed out`;
   return (
     <div data-testid="fact-hands" data-level="concrete" role="img" aria-label={label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
       {op === "+" ? (
@@ -161,7 +158,7 @@ function FactHands({ a, op, b }: { a: number; op: "+" | "-"; b: number }) {
           <Hand up={b} testId="hand-b" />
         </>
       ) : (
-        <Hand up={a} folding={b} testId="hand-a" />
+        <Hand up={a} taken={b} testId="hand-a" />
       )}
     </div>
   );
