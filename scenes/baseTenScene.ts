@@ -33,7 +33,7 @@
  * `createScene({...})` whose `deriveAnswer` maps zone occupancy → the {@link Answer}.
  */
 
-import type { Activity, CpaLevel } from "../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
 import {
   type Scene,
@@ -356,4 +356,20 @@ export function buildBaseTenScene(activity: Activity, cpaLevel: CpaLevel): Scene
   };
 
   return createScene({ entities, snaps, allowPan: false, deriveAnswer });
+}
+
+/**
+ * Play the board to `value` the way a child would: ⌊value/10⌋ rods into the tens zone and
+ * value mod 10 units into the ones zone. Used by the CPA round-trip test.
+ */
+export function solveTo(scene: Scene, _activity: ActivityOf<"base_ten_compose">, value: number): void {
+  const rods = [...scene.entities.values()].filter((e) => e.kind === "rod");
+  const units = [...scene.entities.values()].filter((e) => e.kind === "unit");
+  for (let i = 0; i < Math.floor(value / 10); i++) moveEntityToSnap(scene, rods[i].id, TENS_ZONE);
+  for (let i = 0; i < value % 10; i++) moveEntityToSnap(scene, units[i].id, ONES_ZONE);
+}
+
+/** The answer key, and a neighbouring value the same board can hold. */
+export function keyAndMiss(activity: ActivityOf<"base_ten_compose">): [number, number] {
+  return [activity.value, activity.value % 10 === 9 ? activity.value - 1 : activity.value + 1];
 }

@@ -22,9 +22,9 @@
  * and surfaced by the adapter as text + `aria-live` (never color alone).
  */
 
-import type { Activity, CpaLevel } from "../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
-import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
+import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import {
   asBalance,
   type BalanceSpec,
@@ -166,4 +166,17 @@ export function buildBalanceScene(activity: Activity, cpaLevel: CpaLevel): Scene
   };
 
   return createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer });
+}
+
+/** Play the board to `value` the way a child would: `value` weights onto the missing pan. Used by the CPA round-trip test. */
+export function solveTo(scene: Scene, _activity: ActivityOf<"balance_equation">, value: number): void {
+  const weights = [...scene.entities.values()].filter((e) => e.kind === "weight");
+  for (let i = 0; i < value; i++) moveEntityToSnap(scene, weights[i].id, PAN_SNAP_ID);
+}
+
+/** The answer key, and a neighbouring value the same board can hold. */
+export function keyAndMiss(activity: ActivityOf<"balance_equation">): [number, number] {
+  const e = activity[activity.missing];
+  const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
+  return [key, key + 1];
 }

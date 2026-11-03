@@ -1,12 +1,18 @@
 import { describe, it, expect } from "vitest";
-import type { Activity, CpaLevel } from "../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import { gradeAnswer, type Answer } from "../player/kernel";
 import { moveEntityToSnap, type Scene } from "../interaction/scene";
-import { buildTenFrameScene } from "./tenFrameScene";
-import { buildMakeTenScene } from "./makeTenScene";
-import { buildNumberLineScene } from "./numberLineScene";
-import { buildBaseTenScene, TENS_ZONE, ONES_ZONE } from "./baseTenScene";
-import { buildBalanceScene, PAN_SNAP_ID } from "./balanceScene";
+import { buildTenFrameScene, keyAndMiss as tenFrameKey, solveTo as solveTenFrame } from "./tenFrameScene";
+import { buildMakeTenScene, keyAndMiss as makeTenKey, solveTo as solveMakeTen } from "./makeTenScene";
+import { buildNumberLineScene, keyAndMiss as numberLineKey, solveTo as solveNumberLine } from "./numberLineScene";
+import {
+  buildBaseTenScene,
+  keyAndMiss as baseTenKey,
+  solveTo as solveBaseTen,
+  TENS_ZONE,
+  ONES_ZONE,
+} from "./baseTenScene";
+import { buildBalanceScene, keyAndMiss as balanceKey, solveTo as solveBalance } from "./balanceScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
 import type { SceneTier } from "./tier";
@@ -17,6 +23,9 @@ import type { SceneTier } from "./tier";
  * Answer it marks wrong. Concrete and pictorial play the scene (moves → deriveAnswer);
  * abstract types the number on the pad (entry → answerFromEntry). One table, so a
  * tier can never drift from the grader.
+ *
+ * Each family's scene module exports how its board is solved (`solveTo`) and which values to try
+ * (`keyAndMiss`), so a family that adds a kind teaches this test about it in its own file.
  */
 
 const base = { skills: ["s"], promptAudio: "a" };
@@ -31,101 +40,93 @@ interface Case {
   wrong: number;
 }
 
-function placeInCells(scene: Scene, value: number, firstCell = 0) {
-  const free = [...scene.entities.values()].filter((e) => e.draggable && e.kind === "counter");
-  for (let i = 0; i < value; i++) moveEntityToSnap(scene, free[i].id, `cell-${firstCell + i}`);
-}
-
-function placeTensOnes(scene: Scene, value: number) {
-  const rods = [...scene.entities.values()].filter((e) => e.kind === "rod");
-  const units = [...scene.entities.values()].filter((e) => e.kind === "unit");
-  for (let i = 0; i < Math.floor(value / 10); i++) moveEntityToSnap(scene, rods[i].id, TENS_ZONE);
-  for (let i = 0; i < value % 10; i++) moveEntityToSnap(scene, units[i].id, ONES_ZONE);
-}
-
-function placeOnPan(scene: Scene, value: number) {
-  const weights = [...scene.entities.values()].filter((e) => e.kind === "weight");
-  for (let i = 0; i < value; i++) moveEntityToSnap(scene, weights[i].id, PAN_SNAP_ID);
-}
+const tf7: ActivityOf<"ten_frame_build"> = { ...base, id: "tf7", type: "ten_frame_build", target: 7, frames: 1, cpa: "concrete" };
+const tf13: ActivityOf<"ten_frame_build"> = { ...base, id: "tf13", type: "ten_frame_build", target: 13, frames: 2, cpa: "concrete" };
+const mt6: ActivityOf<"make_ten"> = { ...base, id: "mt6", type: "make_ten", addend: 6, cpa: "concrete" };
+const nl: ActivityOf<"number_line_jump"> = { ...base, id: "nl", type: "number_line_jump", start: 3, target: 7, step: 4, cpa: "pictorial" };
+const nlb: ActivityOf<"number_line_jump"> = { ...base, id: "nlb", type: "number_line_jump", start: 8, target: 5, step: -3, cpa: "pictorial" };
+const bt: ActivityOf<"base_ten_compose"> = { ...base, id: "bt", type: "base_ten_compose", value: 34, cpa: "concrete" };
+const br: ActivityOf<"balance_equation"> = {
+  ...base,
+  id: "br",
+  type: "balance_equation",
+  left: { left: 3, op: "+", right: 4 },
+  right: 7,
+  missing: "right",
+  cpa: "pictorial",
+};
+const bl: ActivityOf<"balance_equation"> = {
+  ...base,
+  id: "bl",
+  type: "balance_equation",
+  left: { left: 2, op: "+", right: 3 },
+  right: 5,
+  missing: "left",
+  cpa: "pictorial",
+};
 
 const cases: Case[] = [
   {
     name: "ten_frame_build 7",
-    activity: { ...base, id: "tf7", type: "ten_frame_build", target: 7, frames: 1, cpa: "concrete" },
+    activity: tf7,
     build: buildTenFrameScene,
-    play: (s, v) => placeInCells(s, v),
+    play: (s, v) => solveTenFrame(s, tf7, v),
     right: 7,
     wrong: 6,
   },
   {
     name: "ten_frame_build 13 (two frames)",
-    activity: { ...base, id: "tf13", type: "ten_frame_build", target: 13, frames: 2, cpa: "concrete" },
+    activity: tf13,
     build: buildTenFrameScene,
-    play: (s, v) => placeInCells(s, v),
+    play: (s, v) => solveTenFrame(s, tf13, v),
     right: 13,
     wrong: 3,
   },
   {
     name: "make_ten 6",
-    activity: { ...base, id: "mt6", type: "make_ten", addend: 6, cpa: "concrete" },
+    activity: mt6,
     build: buildMakeTenScene,
-    play: (s, v) => placeInCells(s, v, 6),
+    play: (s, v) => solveMakeTen(s, mt6, v),
     right: 4,
     wrong: 3, // one short of ten
   },
   {
     name: "number_line_jump 3 → 7",
-    activity: { ...base, id: "nl", type: "number_line_jump", start: 3, target: 7, step: 4, cpa: "pictorial" },
+    activity: nl,
     build: buildNumberLineScene,
-    play: (s, v) => moveEntityToSnap(s, "marker", `tick-${v}`),
+    play: (s, v) => solveNumberLine(s, nl, v),
     right: 7,
     wrong: 8,
   },
   {
     name: "number_line_jump 8 → 5 (back)",
-    activity: { ...base, id: "nlb", type: "number_line_jump", start: 8, target: 5, step: -3, cpa: "pictorial" },
+    activity: nlb,
     build: buildNumberLineScene,
-    play: (s, v) => moveEntityToSnap(s, "marker", `tick-${v}`),
+    play: (s, v) => solveNumberLine(s, nlb, v),
     right: 5,
     wrong: 2,
   },
   {
     name: "base_ten_compose 34",
-    activity: { ...base, id: "bt", type: "base_ten_compose", value: 34, cpa: "concrete" },
+    activity: bt,
     build: buildBaseTenScene,
-    play: placeTensOnes,
+    play: (s, v) => solveBaseTen(s, bt, v),
     right: 34,
     wrong: 43,
   },
   {
     name: "balance_equation 3 + 4 = ?",
-    activity: {
-      ...base,
-      id: "br",
-      type: "balance_equation",
-      left: { left: 3, op: "+", right: 4 },
-      right: 7,
-      missing: "right",
-      cpa: "pictorial",
-    },
+    activity: br,
     build: buildBalanceScene,
-    play: placeOnPan,
+    play: (s, v) => solveBalance(s, br, v),
     right: 7,
     wrong: 6,
   },
   {
     name: "balance_equation ? = 5",
-    activity: {
-      ...base,
-      id: "bl",
-      type: "balance_equation",
-      left: { left: 2, op: "+", right: 3 },
-      right: 5,
-      missing: "left",
-      cpa: "pictorial",
-    },
+    activity: bl,
     build: buildBalanceScene,
-    play: placeOnPan,
+    play: (s, v) => solveBalance(s, bl, v),
     right: 5,
     wrong: 4,
   },
@@ -183,27 +184,27 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
     switch (a.type) {
       case "ten_frame_build": {
         const s = buildTenFrameScene(a, tier);
-        placeInCells(s, value);
+        solveTenFrame(s, a, value);
         return s.deriveAnswer(s);
       }
       case "make_ten": {
         const s = buildMakeTenScene(a, tier);
-        placeInCells(s, value, a.addend);
+        solveMakeTen(s, a, value);
         return s.deriveAnswer(s);
       }
       case "number_line_jump": {
         const s = buildNumberLineScene(a, tier);
-        moveEntityToSnap(s, "marker", `tick-${value}`);
+        solveNumberLine(s, a, value);
         return s.deriveAnswer(s);
       }
       case "base_ten_compose": {
         const s = buildBaseTenScene(a, tier);
-        placeTensOnes(s, value);
+        solveBaseTen(s, a, value);
         return s.deriveAnswer(s);
       }
       case "balance_equation": {
         const s = buildBalanceScene(a, tier);
-        placeOnPan(s, value);
+        solveBalance(s, a, value);
         return s.deriveAnswer(s);
       }
       default:
@@ -215,18 +216,15 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
   function keyAndMiss(a: Activity): [number, number] {
     switch (a.type) {
       case "ten_frame_build":
-        return [a.target, a.target - 1];
+        return tenFrameKey(a);
       case "make_ten":
-        return [10 - a.addend, 9 - a.addend];
+        return makeTenKey(a);
       case "number_line_jump":
-        return [a.target, a.target === 0 ? 1 : a.target - 1];
+        return numberLineKey(a);
       case "base_ten_compose":
-        return [a.value, a.value % 10 === 9 ? a.value - 1 : a.value + 1];
-      case "balance_equation": {
-        const e = a[a.missing];
-        const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
-        return [key, key + 1];
-      }
+        return baseTenKey(a);
+      case "balance_equation":
+        return balanceKey(a);
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }

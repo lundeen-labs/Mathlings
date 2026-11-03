@@ -28,13 +28,14 @@
  * id, which satisfies `gradeAnswer` (value === activity.target) for number_line_jump.
  */
 
-import type { Activity, CpaLevel } from "../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
 import {
   type Scene,
   type Entity,
   type SnapTarget,
   createScene,
+  moveEntityToSnap,
 } from "../interaction/scene";
 import { asNumberLine, tickX, AXIS_Y, MARKER_R } from "../manipulatives/numberLineLayout";
 import { markSize, sceneTier } from "./tier";
@@ -127,4 +128,14 @@ export function buildNumberLineScene(activity: Activity, cpaLevel: CpaLevel): Sc
   };
 
   return createScene({ entities, snaps, allowPan: false, deriveAnswer });
+}
+
+/** Play the board to `value` the way a child would: the marker onto tick `value`. Used by the CPA round-trip test. */
+export function solveTo(scene: Scene, _activity: ActivityOf<"number_line_jump">, value: number): void {
+  moveEntityToSnap(scene, "marker", `tick-${value}`);
+}
+
+/** The answer key, and a neighbouring value the same board can hold. */
+export function keyAndMiss(activity: ActivityOf<"number_line_jump">): [number, number] {
+  return [activity.target, activity.target === 0 ? 1 : activity.target - 1];
 }

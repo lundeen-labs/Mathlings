@@ -24,9 +24,9 @@
  * `deriveAnswer` maps scene occupancy → the {@link Answer} that `gradeAnswer` expects.
  */
 
-import type { Activity, CpaLevel } from "../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
-import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
+import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
 
@@ -203,4 +203,19 @@ export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scen
   };
 
   return createScene({ entities, snaps, allowPan: false, deriveAnswer });
+}
+
+/**
+ * Play the board to `value` the way a child would: the first `value` tray counters into cells 0,
+ * 1, 2... The CPA round-trip test (`sceneDerive.test.ts`) answers every item through this, so each
+ * family knows how its own board is solved.
+ */
+export function solveTo(scene: Scene, _activity: ActivityOf<"ten_frame_build">, value: number): void {
+  const free = [...scene.entities.values()].filter((e) => e.draggable && e.kind === "counter");
+  for (let i = 0; i < value; i++) moveEntityToSnap(scene, free[i].id, `cell-${i}`);
+}
+
+/** The answer key, and a neighbouring value the same board can hold. */
+export function keyAndMiss(activity: ActivityOf<"ten_frame_build">): [number, number] {
+  return [activity.target, activity.target - 1];
 }

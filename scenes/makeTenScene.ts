@@ -23,11 +23,12 @@
  * identical to the ten-frame port, so the DOM mirror and Pixi canvas line up.
  */
 
-import type { Activity, CpaLevel } from "../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
-import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
+import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
+import { lockedPrefill } from "./prefill";
 
 /** Counter radius — fits comfortably inside a {@link CELL}px cell with margin. */
 const COUNTER_R = Math.round(CELL * 0.4); // ~22px for the default 56px cell
@@ -71,30 +72,18 @@ function buildCells(): SnapTarget[] {
 
 /**
  * Build the `addend` LOCKED pre-fill counters and wire them into the first `addend`
- * cell snaps' occupant lists. These represent the number already on the frame: they
- * are `draggable:false`, sit centered in their cell, and carry `data.locked = 1` so
- * {@link buildMakeTenScene}'s `deriveAnswer` can exclude them from the count.
+ * cell snaps' occupant lists ({@link lockedPrefill}). These represent the number already
+ * on the frame: they are `draggable:false`, sit centered in their cell, and carry
+ * `data.locked = 1` so {@link buildMakeTenScene}'s `deriveAnswer` can exclude them from the count.
  */
 function buildPrefills(addend: number, cells: SnapTarget[], tier: SceneTier): Entity[] {
   const r = markSize(COUNTER_R, tier);
-  const prefills: Entity[] = [];
-  for (let i = 0; i < addend; i++) {
-    const cell = cells[i];
-    const id = `prefill-${i}`;
-    prefills.push({
-      id,
-      kind: "counter",
-      pos: { x: cell.pos.x, y: cell.pos.y },
-      shape: { type: "circle", r },
-      draggable: false,
-      occupies: cell.id,
-      a11yLabel: `already on the frame ${i + 1}`,
-      tabIndexOrder: -1, // pre-fills come before the tray and are not focusable as drags
-      data: { locked: 1 },
-    });
-    cell.occupants.push(id); // the cell is now full (capacity 1)
-  }
-  return prefills;
+  return lockedPrefill(cells, addend, (i) => ({
+    id: `prefill-${i}`,
+    kind: "counter",
+    shape: { type: "circle", r },
+    a11yLabel: `already on the frame ${i + 1}`,
+  }));
 }
 
 /**
@@ -176,4 +165,18 @@ export function buildMakeTenScene(activity: Activity, cpaLevel: CpaLevel): Scene
   };
 
   return createScene({ entities, snaps, allowPan: false, deriveAnswer });
+}
+
+/**
+ * Play the board to `value` the way a child would: the first `value` tray counters into the empty
+ * cells after the locked addend (cells `addend`, `addend + 1`, ...). Used by the CPA round-trip test.
+ */
+export function solveTo(scene: Scene, activity: ActivityOf<"make_ten">, value: number): void {
+  const free = [...scene.entities.values()].filter((e) => e.draggable && e.kind === "counter");
+  for (let i = 0; i < value; i++) moveEntityToSnap(scene, free[i].id, `cell-${activity.addend + i}`);
+}
+
+/** The answer key, and a neighbouring value the same board can hold. */
+export function keyAndMiss(activity: ActivityOf<"make_ten">): [number, number] {
+  return [10 - activity.addend, 9 - activity.addend];
 }
