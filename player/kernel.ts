@@ -15,8 +15,8 @@ export type Answer =
   | { kind: "position"; value: number } // number-line landing tick
   | { kind: "choice"; value: Choice } // compare quantity
   | { kind: "compose"; tens: number; ones: number } // base-ten composition
-  // Two parts of a whole (Coconut Spill: "find another way to make 7"). No kind grades it yet, so it is
-  // wrong for every item until the make-ten family adds the partition branch to `gradeAnswer`.
+  // Two parts of a whole (Coconut Spill: "find another way to make 7"): the coconuts in the left shell,
+  // then in the right. Only a spill grades it (`isAnotherWay`); it is wrong for every other kind.
   | { kind: "partition"; parts: number[] };
 
 export interface Grade {
@@ -87,10 +87,41 @@ export function slotValue(
 }
 
 /**
+ * Coconut Spill's rule (contract D4): a true partition of the whole into two parts, each at least one,
+ * that is not the split the child was shown in either order (3 + 4 and 4 + 3 are the same way). With
+ * the parts making the whole, "neither part is the shown addend" rules out both orders of the shown split.
+ */
+export function isAnotherWay(activity: ActivityOf<"make_ten">, answer: Answer): boolean {
+  if (answer.kind !== "partition" || answer.parts.length !== 2) return false;
+  const whole = activity.whole ?? 10;
+  const [p, q] = answer.parts;
+  return p >= 1 && q >= 1 && p + q === whole && p !== activity.addend && q !== activity.addend;
+}
+
+/**
+ * The other way a spill's worked hint shows (and what its answer key names): the split of the whole,
+ * two parts of at least one, that is nearest the shown one (the fewest coconuts moved) and is not the
+ * shown split in either order. On a tie it grows the smaller shell (the left one when they are equal),
+ * the way a tap moves a coconut. Returned as [left shell, right shell]. A whole below 4 has no other way.
+ */
+export function anotherWay(activity: ActivityOf<"make_ten">): [number, number] {
+  const whole = activity.whole ?? 10;
+  const shown = activity.addend;
+  const grow = shown <= whole - shown ? 1 : -1; // the smaller shell's direction wins a tie
+  for (let moved = 1; moved < whole; moved++) {
+    for (const p of [shown + grow * moved, shown - grow * moved]) {
+      if (p >= 1 && p <= whole - 1 && p !== shown && p !== whole - shown) return [p, whole - p];
+    }
+  }
+  throw new Error(`${activity.id}: ${whole} has no second way to split into two parts`);
+}
+
+/**
  * The answer key: what a correct answer carries. One definition, so the grader, the diagnosers, the
  * hint copy, the abstract sentence's box, the praise and the scene tests can never drift apart:
  *   ten_frame_build  the target count (a prefill is part of the count)
- *   make_ten         the missing part, `(whole ?? 10) - addend`
+ *   make_ten         the missing part, `(whole ?? 10) - addend`; for a spill, the left shell of
+ *                    {@link anotherWay} (one correct partition, the right shell being the rest)
  *   number_line_jump the landing tick, `target`
  *   base_ten_compose the value the tens and ones make
  *   fact_recall      the result of the fact
@@ -105,7 +136,7 @@ export function answerKey(activity: Activity): number | Choice {
     case "ten_frame_build":
       return activity.target;
     case "make_ten":
-      return (activity.whole ?? 10) - activity.addend;
+      return activity.variant === "spill" ? anotherWay(activity)[0] : (activity.whole ?? 10) - activity.addend;
     case "number_line_jump":
       return activity.target;
     case "base_ten_compose":
@@ -132,8 +163,15 @@ export function answerKey(activity: Activity): number | Choice {
 export function gradeAnswer(activity: Activity, answer: Answer): Grade {
   let correct: boolean;
   switch (activity.type) {
+    case "make_ten":
+      // A spill is answered in two parts (any other way to make the whole); every other make-ten kind is
+      // "how many more make the whole?", the missing part.
+      correct =
+        activity.variant === "spill"
+          ? isAnotherWay(activity, answer)
+          : answer.kind === "count" && answer.value === answerKey(activity);
+      break;
     case "ten_frame_build":
-    case "make_ten": // "how many more make the whole?": the missing part
     case "fact_recall":
     case "balance_equation": // the hidden side (or operand); the child supplies its value
       correct = answer.kind === "count" && answer.value === answerKey(activity);
