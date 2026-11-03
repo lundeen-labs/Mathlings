@@ -14,17 +14,19 @@
  */
 
 import type { SkillId } from "../core/types";
-import type { AnimalId } from "../game/characters/types";
+import type { AnimalId, CastId } from "../game/characters/types"; // the drawn cast and every animal
 
 /** `open`: playable now (its skills, art and activities ship). `charted`: designed, being built (the child sees it as "being painted"). */
 export type LandStatus = "open" | "charted";
 
 export interface Guide {
-  /** The guide's name ("Shelly the Hermit Crab"). */
+  /** Who the guide is: its cast id, which sets its voice, personality and (once drawn) its sprite. */
+  cast: CastId;
+  /** The guide's name ("Shelly the Hermit Crab"), from the roster. */
   name: string;
   /** The real animal, for the field journal. */
   animal: string;
-  /** A sprite in the app's cast, once the guide has been drawn. */
+  /** The guide's sprite, present once its frames are drawn (always the same id as `cast`). */
   sprite?: AnimalId;
   /** How the guide talks: one sound and one catchphrase (writing rule 7). */
   sound: string;
@@ -105,8 +107,8 @@ export interface Beat {
   kind: BeatKind;
   landId: string;
   placeId?: string;
-  /** Who speaks: a sprite in the cast. */
-  speaker: AnimalId;
+  /** Who speaks, in their own voice: any animal in the cast. */
+  speaker: CastId;
   /** One to three short lines (writing rules: 4 to 10 words each, present tense, no idioms). */
   lines: string[];
   /** The call and response: what the child is asked to do, and the button word for it. */

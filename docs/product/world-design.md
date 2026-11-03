@@ -123,7 +123,7 @@ Each area shows a topic card over its guide's head, such as "MATH · Counting". 
 | Coral Garden | Clementine the Clownfish | MATH · Story Problems |
 | Octopus Cave | Inky the Octopus | MATH · Counting to 120 |
 
-**3. Sky Isles.** Host: **Zen the Sloth**. Math: measuring, time, graphs, skip counting. Trip: hot-air balloon. 4 areas.
+**3. Sky Isles.** Host: **Bluebell the Bluebird**. Math: measuring, time, graphs, skip counting. Trip: hot-air balloon. 4 areas.
 
 | Area | Guide | Topic card |
 |---|---|---|
@@ -132,7 +132,7 @@ Each area shows a topic card over its guide's head, such as "MATH · Counting". 
 | Balloon Port | Hummy the Hummingbird | MATH · Skip Counting |
 | Sundial Peak | Gus the Goose | MATH · Telling Time |
 
-**4. Sunny Desert.** Host: **Pixel the Chameleon**. Math: shapes and equal shares. Trip: camel caravan. 4 areas.
+**4. Sunny Desert.** Host: **Cammie the Camel**. Math: shapes and equal shares. Trip: camel caravan. 4 areas.
 
 | Area | Guide | Topic card |
 |---|---|---|
@@ -141,7 +141,7 @@ Each area shows a topic card over its guide's head, such as "MATH · Counting". 
 | Dune Ridge | Finn the Fennec Fox | MATH · Building Shapes |
 | Sunset Tent | Tilly the Tortoise | MATH · Equal Shares |
 
-**5. Snowy Mountains.** Host: **Atlas the Gorilla**. Math: hundreds, adding and subtracting to 100 and 1,000, money. Trip: mountain train. 4 areas.
+**5. Snowy Mountains.** Host: **Gracie the Mountain Goat**. Math: hundreds, adding and subtracting to 100 and 1,000, money. Trip: mountain train. 4 areas.
 
 | Area | Guide | Topic card |
 |---|---|---|
@@ -161,72 +161,72 @@ Each area shows a topic card over its guide's head, such as "MATH · Counting". 
 
 **7. Polar Ice** (Grade 3). Host: **Frost the Arctic Fox**. Math: area, perimeter, fractions. Trip: icebreaker. 4 areas: Igloo Village (Frost, *Area & Perimeter*), Puffin Cliffs (Poppy, *Unit Fractions*), Aurora Pond (Bo, *Fractions on a Line*), Whale Bay (Bella, *Equal Fractions*).
 
-**8. Starlit Space** (Grade 3 and review). Host: **Newton the Elephant**. Trip: Star Rocket. 4 areas: Moon Garden (Journey, *Rounding*), Planet Parade (Sage, *Elapsed Time*), Comet Slide (Echo, *Line Plots*), Star Bridge (Newton, *Number Patterns*).
+**8. Starlit Space** (Grade 3 and review). Host: **Lumi the Luna Moth**. Trip: Star Rocket. 4 areas: Moon Garden (Lumi, *Rounding*), Planet Parade (Orbit the Owl, *Elapsed Time*), Comet Slide (Nova the Bat, *Line Plots*), Star Bridge (Twinkle the Firefly, *Number Patterns*).
 
 ### Reading (3 lands, 16 areas)
 
 The reading lands follow the order of the Common Core Foundational Skills. *Sounds you hear* comes first, then *letters and sounds*, then *words and stories*.
 
-**9. Word Waterfall.** Host: **Echo the Parrot**. A waterfall canyon pouring off the Sky Isles. Reading: the sounds you hear (phonological awareness). Trip: a leaf raft down the river. 6 areas.
+**9. Word Waterfall.** Host: **Dash the Dipper**. A waterfall canyon pouring off the Sky Isles. Reading: the sounds you hear (phonological awareness). Trip: a leaf raft down the river. 6 areas.
 
 | Area | Guide | Topic card | Skill | Kind | Standard | Wave |
 |---|---|---|---|---|---|---|
-| Rhyme Rocks | Echo the Parrot | READING · Rhymes | reading.pa.rhyme | R01 rhyme_pair | RF.K.2.a | B |
-| Drum Ledge | Rhythm the Frog | READING · Word Beats | reading.pa.syllable | R02 syllable_clap | RF.K.2.b | B |
-| Sound Pools | Zen the Sloth | READING · First, Last & Middle Sounds | reading.pa.initial / final / medial | R04 sound_sort | RF.K.2.d, RF.1.2.c | B |
-| Box Bridge | Atlas the Gorilla | READING · Sounds in a Word | reading.pa.segment | R05 sound_boxes | RF.K.2.d, RF.1.2.d | B |
-| Slide Rapids | Beaker the Monkey | READING · Blending Sounds | reading.pa.blend (new) | R03 onset_rime_slide | RF.K.2.c | D1 |
-| Swap Spring | Pixel the Chameleon | READING · Swapping Sounds | reading.pa.substitute (new) | R06 sound_swap | RF.K.2.e | D1 |
+| Rhyme Rocks | Dash the Dipper | READING · Rhymes | reading.pa.rhyme | R01 rhyme_pair | RF.K.2.a | B |
+| Drum Ledge | Kip the Kingfisher | READING · Word Beats | reading.pa.syllable | R02 syllable_clap | RF.K.2.b | B |
+| Sound Pools | Paddle the Platypus | READING · First, Last & Middle Sounds | reading.pa.initial / final / medial | R04 sound_sort | RF.K.2.d, RF.1.2.c | B |
+| Box Bridge | Sal the Salmon | READING · Sounds in a Word | reading.pa.segment | R05 sound_boxes | RF.K.2.d, RF.1.2.d | B |
+| Slide Rapids | Ripple the River Otter | READING · Blending Sounds | reading.pa.blend (new) | R03 onset_rime_slide | RF.K.2.c | D1 |
+| Swap Spring | Nell the Newt | READING · Swapping Sounds | reading.pa.substitute (new) | R06 sound_swap | RF.K.2.e | D1 |
 
-**10. Alphabet Orchard.** Host: **Palette the Toucan**. An orchard where letters grow like fruit. Reading: letters and their sounds (print and phonics). Trip: a pony cart. 5 areas.
-
-| Area | Guide | Topic card | Skill | Kind | Standard | Wave |
-|---|---|---|---|---|---|---|
-| Letter Garden | Palette the Toucan | READING · Letters | reading.print.letters, reading.phon.letter_sound | R07 letter_match | RF.K.1.d, RF.K.3.a | B |
-| Tile Workshop | Beaker the Monkey | READING · Building Words | reading.phon.cvc_build | R08 tile_build | RF.K.3.a-b, RF.1.3.b | B |
-| Word Ladder | Atlas the Gorilla | READING · Word Chains | reading.phon.word_chain (new) | R09 word_chain | RF.K.3.d | D1 |
-| Vowel Switch | Pixel the Chameleon | READING · Long & Short Vowels | reading.phon.vowels (new) | R10 vowel_switch | RF.1.2.a, RF.1.3.c, RF.2.3.b | D1 |
-| Digraph Docks | Rhythm the Frog | READING · Two Letters, One Sound | reading.phon.digraphs (new) | R11 digraph_magnet | RF.1.3.a | D1 |
-
-**11. Storybook Town.** Host: **Sage the Jaguar**. A little town of libraries and a theatre. Reading: words, sentences and stories. Trip: a town tram. 5 areas.
+**10. Alphabet Orchard.** Host: **Bea the Honeybee**. An orchard where letters grow like fruit. Reading: letters and their sounds (print and phonics). Trip: a pony cart. 5 areas.
 
 | Area | Guide | Topic card | Skill | Kind | Standard | Wave |
 |---|---|---|---|---|---|---|
-| Sight Word Stones | Zen the Sloth | READING · Sight Words | reading.words.sight (new) | R12 sight_word | RF.K.3.c, RF.1.3.g, RF.2.3.f | D1 |
-| Picture Match Market | Palette the Toucan | READING · Read & Match | reading.words.decode (new) | R14 decode_match | RF.1.3.b | D1 |
-| Syllable Mill | Atlas the Gorilla | READING · Big Words | reading.words.multisyllable (new) | R13 syllable_split | RF.1.3.d-f, RF.2.3.c-d | D1 |
-| Act-It-Out Stage | Sage the Jaguar | READING · Sentences | reading.text.sentences (new) | R15 act_it_out | RF.K.4, RF.1.4.a | D1 |
-| Echo Library | Echo the Parrot | READING · Read It Again | reading.text.fluency (new) | R16 echo_read | RF.1.4.b-c, RF.2.4.b | D1 |
+| Letter Garden | Bea the Honeybee | READING · Letters | reading.print.letters, reading.phon.letter_sound | R07 letter_match | RF.K.1.d, RF.K.3.a | B |
+| Tile Workshop | Nutmeg the Squirrel | READING · Building Words | reading.phon.cvc_build | R08 tile_build | RF.K.3.a-b, RF.1.3.b | B |
+| Word Ladder | Inchy the Inchworm | READING · Word Chains | reading.phon.word_chain (new) | R09 word_chain | RF.K.3.d | D1 |
+| Vowel Switch | Hazel the Hedgehog | READING · Long & Short Vowels | reading.phon.vowels (new) | R10 vowel_switch | RF.1.2.a, RF.1.3.c, RF.2.3.b | D1 |
+| Digraph Docks | Dabble the Duck | READING · Two Letters, One Sound | reading.phon.digraphs (new) | R11 digraph_magnet | RF.1.3.a | D1 |
+
+**11. Storybook Town.** Host: **Penny the Pigeon**. A little town of libraries and a theatre. Reading: words, sentences and stories. Trip: a town tram. 5 areas.
+
+| Area | Guide | Topic card | Skill | Kind | Standard | Wave |
+|---|---|---|---|---|---|---|
+| Sight Word Stones | Penny the Pigeon | READING · Sight Words | reading.words.sight (new) | R12 sight_word | RF.K.3.c, RF.1.3.g, RF.2.3.f | D1 |
+| Picture Match Market | Roxie the Raccoon | READING · Read & Match | reading.words.decode (new) | R14 decode_match | RF.1.3.b | D1 |
+| Syllable Mill | Millie the Dormouse | READING · Big Words | reading.words.multisyllable (new) | R13 syllable_split | RF.1.3.d-f, RF.2.3.c-d | D1 |
+| Act-It-Out Stage | Ollie the Opossum | READING · Sentences | reading.text.sentences (new) | R15 act_it_out | RF.K.4, RF.1.4.a | D1 |
+| Echo Library | Mimi the Mockingbird | READING · Read It Again | reading.text.fluency (new) | R16 echo_read | RF.1.4.b-c, RF.2.4.b | D1 |
 
 ### Science (3 lands, 13 areas)
 
-**12. Discovery Grove.** Host: **Journey the Butterfly**. A flowering grove. Science: living things. Trip: Journey's butterfly glider. 4 areas.
+**12. Discovery Grove.** Host: **Dottie the Ladybug**. A flowering grove. Science: living things. Trip: a dandelion glider. 4 areas.
 
 | Area | Guide | Topic card | Kinds | Standards | Wave |
 |---|---|---|---|---|---|
-| Needs Garden | Journey the Butterfly | SCIENCE · What Living Things Need | S12 needs_provider | K-LS1-1, K-ESS3-1 | C |
-| Habitat Hills | Pixel the Chameleon | SCIENCE · Homes for Animals | S13 habitat_sort (counting kinds in D2) | K-ESS3-1, 2-LS4-1 | C / D2 |
-| Seed Trail | Beaker the Monkey | SCIENCE · How Plants Grow | S14 fair_plant_test, S15 seed_pollen_carrier | 2-LS2-1, 2-LS2-2 | D2 |
-| Family Nest | Atlas the Gorilla | SCIENCE · Parents & Babies | S16 parent_young_match | 1-LS3-1, 1-LS1-2, 1-LS1-1 | D2 |
+| Needs Garden | Dottie the Ladybug | SCIENCE · What Living Things Need | S12 needs_provider | K-LS1-1, K-ESS3-1 | C |
+| Habitat Hills | Clover the Rabbit | SCIENCE · Homes for Animals | S13 habitat_sort (counting kinds in D2) | K-ESS3-1, 2-LS4-1 | C / D2 |
+| Seed Trail | Chip the Chipmunk | SCIENCE · How Plants Grow | S14 fair_plant_test, S15 seed_pollen_carrier | 2-LS2-1, 2-LS2-2 | D2 |
+| Family Nest | Rory the Robin | SCIENCE · Parents & Babies | S16 parent_young_match | 1-LS3-1, 1-LS1-2, 1-LS1-1 | D2 |
 
-**13. Tinker Canyon.** Host: **Beaker the Monkey**. A red-rock canyon full of workshops. Science: forces, light, sound, heat and materials. Trip: a mine cart. 5 areas.
-
-| Area | Guide | Topic card | Kinds | Standards | Wave |
-|---|---|---|---|---|---|
-| Push Park | Atlas the Gorilla | SCIENCE · Pushes & Pulls | S1 push_pull, S2 ramp_target | K-PS2-1, K-PS2-2 | C / D2 |
-| Warm Ledge | Zen the Sloth | SCIENCE · Sun & Heat | S3 sun_shade, S11 heat_change | K-PS3-1, K-PS3-2, 2-PS1-4 | C / D2 |
-| Glow Cave | Pixel the Chameleon | SCIENCE · Light | S5 light_dark_see, S6 light_materials | 1-PS4-2, 1-PS4-3 | C / D2 |
-| Drum Hollow | Rhythm the Frog | SCIENCE · Sound & Signals | S4 sound_vibration, S7 signal_pattern | 1-PS4-1, 1-PS4-4 | D2 |
-| Materials Market | Beaker the Monkey | SCIENCE · Materials | S8 material_sort, S9 material_test_pick, S10 rebuild_pieces | 2-PS1-1, 2-PS1-2, 2-PS1-3 | C / D2 |
-
-**14. Rainy Wetlands.** Host: **Rhythm the Frog**. Reed beds, ponds and big skies. Science: weather, the sky, land and water. Trip: a lily-pad canoe. 4 areas.
+**13. Tinker Canyon.** Host: **Bruno the Bighorn**. A red-rock canyon full of workshops. Science: forces, light, sound, heat and materials. Trip: a mine cart. 5 areas.
 
 | Area | Guide | Topic card | Kinds | Standards | Wave |
 |---|---|---|---|---|---|
-| Weather Tower | Rhythm the Frog | SCIENCE · Weather | S17 weather_tally | K-ESS2-1, K-ESS3-2 | D2 |
-| Sun & Moon Hill | Zen the Sloth | SCIENCE · Sun, Moon & Seasons | S18 sky_cycle | 1-ESS1-1, 1-ESS1-2 | D2 |
-| Water Map Bay | Echo the Parrot | SCIENCE · Land & Water | S19 land_water_map | 2-ESS2-2, 2-ESS2-3 | D2 |
-| Washaway Banks | Atlas the Gorilla | SCIENCE · Wind & Water Change Land | S20 erosion_defense | 2-ESS2-1, 2-ESS1-1, K-ESS2-2 | D2 |
+| Push Park | Bruno the Bighorn | SCIENCE · Pushes & Pulls | S1 push_pull, S2 ramp_target | K-PS2-1, K-PS2-2 | C / D2 |
+| Warm Ledge | Sunny the Lizard | SCIENCE · Sun & Heat | S3 sun_shade, S11 heat_change | K-PS3-1, K-PS3-2, 2-PS1-4 | C / D2 |
+| Glow Cave | Ringo the Ringtail | SCIENCE · Light | S5 light_dark_see, S6 light_materials | 1-PS4-2, 1-PS4-3 | C / D2 |
+| Drum Hollow | Tucker the Woodpecker | SCIENCE · Sound & Signals | S4 sound_vibration, S7 signal_pattern | 1-PS4-1, 1-PS4-4 | D2 |
+| Materials Market | Patch the Pack Rat | SCIENCE · Materials | S8 material_sort, S9 material_test_pick, S10 rebuild_pieces | 2-PS1-1, 2-PS1-2, 2-PS1-3 | C / D2 |
+
+**14. Rainy Wetlands.** Host: **Hattie the Heron**. Reed beds, ponds and big skies. Science: weather, the sky, land and water. Trip: a lily-pad canoe. 4 areas.
+
+| Area | Guide | Topic card | Kinds | Standards | Wave |
+|---|---|---|---|---|---|
+| Weather Tower | Hattie the Heron | SCIENCE · Weather | S17 weather_tally | K-ESS2-1, K-ESS3-2 | D2 |
+| Sun & Moon Hill | Moss the Turtle | SCIENCE · Sun, Moon & Seasons | S18 sky_cycle | 1-ESS1-1, 1-ESS1-2 | D2 |
+| Water Map Bay | Zip the Dragonfly | SCIENCE · Land & Water | S19 land_water_map | 2-ESS2-2, 2-ESS2-3 | D2 |
+| Washaway Banks | Benny the Beaver | SCIENCE · Wind & Water Change Land | S20 erosion_defense | 2-ESS2-1, 2-ESS1-1, K-ESS2-2 | D2 |
 
 Proposed science skill ids, one or more per area: `science.life.needs`, `.habitats`, `.diversity`, `.plant_growth`, `.seeds_pollen`, `.parents_young`; `science.phys.push_pull`, `.ramps`, `.sun_warmth`, `.light`, `.light_materials`, `.sound`, `.signals`; `science.matter.properties`, `.choose`, `.rebuild`, `.heat_change`; `science.earth.weather`, `.water_maps`, `.erosion`; `science.space.sky_patterns`. That is 21 ids, replacing the earlier "about 8".
 
@@ -283,32 +283,28 @@ From anywhere, any area is at most three taps away: the globe, then the land, th
 
 ## 5. Hosts and characters
 
-**The rule.** The 10 spec animals are the hosts first. Newton is the world guide, so he also hosts his home (the Jungle) and the finale (Space). Each other spec animal hosts exactly one land. Lands still needing a host promote a guide who is already charted in `story/lands.ts`.
+**The rule (Tyler, 2026-11-02).** *"Each environment should have its own animals that are for that environment. Every individual animal will also have its own voice and tone."* The 10 spec animals live in the Jungle. Every other land is guided only by animals that live there: 57 natives, four to six per land, each guiding one area (`NATIVES` in `game/characters/roster.ts`, cast ids in `game/characters/types.ts`). A land's host is the guide of its first area. Newton is still the world guide: he hosts the Jungle, gives hints everywhere and leads every trip.
 
-| Land | Host | Why this host |
+| Land | Host | Its animals |
 |---|---|---|
-| Mathlings Jungle | **Newton the Elephant** (spec: math) | His home. "Newton's compass" is the Jungle's souvenir, and he leads the way on foot. |
-| Coral Reef | Shelly the Hermit Crab (charted) | Every spec animal hosts elsewhere. Shell Beach sits on the shore, where the signposts stand. |
-| Sky Isles | **Zen the Sloth** (spec: focus) | Measuring and telling time reward slow, careful looking. He hangs from the cloud vines. |
-| Sunny Desert | **Pixel the Chameleon** (spec: problem solving) | A desert reptile who changes shape. Shapes and equal shares are about composing shapes. |
-| Snowy Mountains | **Atlas the Gorilla** (spec: physical) | He climbs from his Tower Cliffs (tens and ones) up into the hundreds. |
-| Sunny Savanna | Mo the Meerkat (charted) | A meerkat stands upright as a lookout, a natural sign-keeper. He already guides Acacia Shade. |
-| Polar Ice | Frost the Arctic Fox (charted) | Guides Igloo Village (Grade 3, later). |
-| Starlit Space | **Newton the Elephant** | The finale. He flies the Star Rocket, and the whole cast guides the areas there. |
-| Word Waterfall | **Echo the Parrot** (spec: language) | Echo repeats sounds and words, which is how a child learns to hear them. He already reads prompts again. |
-| Alphabet Orchard | **Palette the Toucan** (spec: art) | His spec traces shapes in the air with his beak, which is letter tracing. |
-| Storybook Town | **Sage the Jaguar** (spec: reading) | The storyteller with reading glasses, prowling the jungle libraries. |
-| Discovery Grove | **Journey the Butterfly** (spec: growth) | Metamorphosis and growth: what living things need. |
-| Tinker Canyon | **Beaker the Monkey** (spec: science) | The goggles-and-lab-coat experimenter. |
-| Rainy Wetlands | **Rhythm the Frog** (spec: cross-curricular) | Rain, ponds and the sky are a frog's world. |
+| Mathlings Jungle | **Newton the Elephant** | The 10 spec animals |
+| Coral Reef | **Shelly the Hermit Crab** | Shelly the Hermit Crab, Otto the Sea Otter, Clementine the Clownfish, Inky the Octopus |
+| Sky Isles | **Bluebell the Bluebird** | Bluebell the Bluebird, Albert the Albatross, Hummy the Hummingbird, Gus the Goose |
+| Sunny Desert | **Cammie the Camel** | Cammie the Camel, Rosie the Roadrunner, Finn the Fennec Fox, Tilly the Tortoise |
+| Snowy Mountains | **Gracie the Mountain Goat** | Gracie the Mountain Goat, Marty the Marmot, Luna the Snow Leopard, Yuki the Yak |
+| Sunny Savanna | **Mo the Meerkat** | Mo the Meerkat, Gigi the Giraffe, Ziggy the Zebra, Leo the Lion Cub |
+| Polar Ice | **Frost the Arctic Fox** | Frost the Arctic Fox, Poppy the Puffin, Bo the Polar Bear Cub, Bella the Beluga |
+| Starlit Space | **Lumi the Luna Moth** | Lumi the Luna Moth, Orbit the Owl, Nova the Bat, Twinkle the Firefly |
+| Word Waterfall | **Dash the Dipper** | Dash the Dipper, Kip the Kingfisher, Paddle the Platypus, Sal the Salmon, Ripple the River Otter, Nell the Newt |
+| Alphabet Orchard | **Bea the Honeybee** | Bea the Honeybee, Nutmeg the Squirrel, Inchy the Inchworm, Hazel the Hedgehog, Dabble the Duck |
+| Storybook Town | **Penny the Pigeon** | Penny the Pigeon, Roxie the Raccoon, Millie the Dormouse, Ollie the Opossum, Mimi the Mockingbird |
+| Discovery Grove | **Dottie the Ladybug** | Dottie the Ladybug, Clover the Rabbit, Chip the Chipmunk, Rory the Robin |
+| Tinker Canyon | **Bruno the Bighorn** | Bruno the Bighorn, Sunny the Lizard, Ringo the Ringtail, Tucker the Woodpecker, Patch the Pack Rat |
+| Rainy Wetlands | **Hattie the Heron** | Hattie the Heron, Moss the Turtle, Zip the Dragonfly, Benny the Beaver |
 
-**Guides in the reading and science areas come from the same 10 spec animals.** No animal guides more than one area inside a land, and every one of them already has a sprite id (`AnimalId`) and a voice. The global roles carry on in every land: Newton gives hints, Echo reads prompts again, Zen offers a breath, and Journey celebrates mastery.
+**Voices.** Every animal is cloned from its own LibriTTS-R reader (no two share one), nearest its target pitch, with its own energy and pace (`scripts/narration/voices.json`, `pick_voices.py`). Every guide says a hello on its land page (`guideHello` in `world/state.ts`), and every host speaks its land's lines.
 
-**New characters needed: none for K-2.**
-- The reading and science lands need **no new character art** beyond the planned rigs for Sage, Palette and Zen.
-- Two promoted hosts, Shelly and Mo, are already in the "13 charted guides plus Mo" art task.
-- Frost is needed only when Polar Ice (Grade 3) ships. The Grade 3 guides (Gigi, Ziggy, Leo, Poppy, Bo, Bella) follow the same way.
-- Every host needs two new signpost poses, *point* and *wave*, in the glossy 2.5D style.
+**Art.** Each native is drawn exactly like the jungle cast (`NATIVES` in `scripts/sprites/cast.py`: look, body plan, habit and moves), and each land gets the Jungle's set of paintings: an adventure map (`generate.py land <id>`) and a scene per place (`generate.py scene <place>`), built from the same `story/lands.ts` text. Until an animal's frames ship, it shows its name-tag face.
 
 ---
 

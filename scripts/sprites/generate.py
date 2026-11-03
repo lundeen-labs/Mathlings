@@ -12,7 +12,8 @@ Usage (ComfyUI running on 127.0.0.1:8188):
   python scripts/sprites/generate.py frames beaker --base 2 --only idle,welcome
   python scripts/sprites/generate.py background grove --seeds 3 / --base 1
   python scripts/sprites/generate.py world landscape --seeds 6       # the designed adventure map
-  python scripts/sprites/generate.py scene fact_forest --seeds 3      # one place's activity scene
+  python scripts/sprites/generate.py scene fact_forest --seeds 3      # one place's activity scene (any land's place)
+  python scripts/sprites/generate.py land reef --seeds 3              # another land's adventure map, from story/lands.ts
 
 Raw output lands in E:/tmp/sprites-raw/<id>/, never in the repo; `pack.py` aligns and exports WebP.
 """
@@ -167,7 +168,7 @@ def keep(files: list[Path], dest_dir: Path, stem: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene"])
+    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene", "land"])  # "land": a land's adventure map
     ap.add_argument("id", nargs="?")
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--base", type=int, default=0)
@@ -222,11 +223,16 @@ def main() -> None:
                 keep(edit_image(ref, f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
                                 f"jg/sun_{scene}{i}", False, BG_EDIT), dest, f"sunbeams_{i:02d}")
                 print(f"{scene} sunbeams {i}", flush=True)
-    elif a.what in ("world", "scene"):
+    elif a.what in ("world", "scene", "land"):
         # Concept art: `world landscape|portrait` paints the adventure map; `scene <region id>` paints the
         # activity backdrop for one place. Candidates land in sprites-raw/world/.
         dest = RAW / "world"
-        prompt = cast.WORLD_MAP[a.id] if a.what == "world" else cast.WORLD_SCENE[a.id]
+        if a.what == "world":  # the Jungle's map
+            prompt = cast.WORLD_MAP[a.id]
+        elif a.what == "land":  # any other land's map, from story/lands.ts
+            prompt = cast.land_map(a.id)
+        else:  # a place's scene: the Jungle's hand-written ones, else any land's from story/lands.ts
+            prompt = cast.WORLD_SCENE.get(a.id) or cast.land_scene(a.id)
         w, h = (928, 1664) if a.id == "portrait" else (1664, 928)
         for s in range(a.seeds):
             stem = f"{a.what}_{a.id}_{s + a.seed_offset}"

@@ -1,4 +1,36 @@
-export type AnimalId = "newton" | "beaker" | "rhythm" | "atlas" | "pixel" | "palette" | "zen" | "echo" | "sage" | "journey";
+/** The drawn cast: every animal whose sprite frames ship under `public/sprites/<id>/` (the ten jungle animals). */
+export const DRAWN = ["newton", "beaker", "rhythm", "atlas", "pixel", "palette", "zen", "echo", "sage", "journey"] as const; // the folders under public/sprites (roster.test.ts checks they match)
+export type AnimalId = (typeof DRAWN)[number]; // a cast member that can be shown as a sprite
+
+/**
+ * The native animals of the thirteen lands beyond the Jungle, four to six per land, in story order. Each one
+ * has its own personality and voice (`roster.ts` NATIVES, `scripts/narration/voices.json`) and becomes an
+ * `AnimalId` once its frames are drawn and its id moves into DRAWN.
+ */
+export const NATIVE_IDS = [
+  "shelly", "otto", "clementine", "inky", // Coral Reef
+  "bluebell", "albert", "hummy", "gus", // Sky Isles
+  "cammie", "rosie", "finn", "tilly", // Sunny Desert
+  "gracie", "marty", "luna", "yuki", // Snowy Mountains
+  "mo", "gigi", "ziggy", "leo", // Sunny Savanna
+  "frost", "poppy", "bo", "bella", // Polar Ice
+  "lumi", "orbit", "nova", "twinkle", // Starlit Space
+  "dash", "kip", "paddle", "sal", "ripple", "nell", // Word Waterfall
+  "bea", "nutmeg", "inchy", "hazel", "dabble", // Alphabet Orchard
+  "penny", "roxie", "millie", "ollie", "mimi", // Storybook Town
+  "dottie", "clover", "chip", "rory", // Discovery Grove
+  "bruno", "sunny", "ringo", "tucker", "patch", // Tinker Canyon
+  "hattie", "moss", "zip", "benny", // Rainy Wetlands
+] as const;
+export type NativeId = (typeof NATIVE_IDS)[number]; // an animal of a land beyond the Jungle
+
+/** Every animal in the World: the drawn jungle cast and every land's natives. Each speaks in its own voice. */
+export type CastId = AnimalId | NativeId;
+
+/** Whether a cast member's sprite frames ship, so it can be shown as a Character. Input: a cast id. Returns the type guard. */
+export function isDrawn(id: CastId): id is AnimalId {
+  return (DRAWN as readonly string[]).includes(id); // drawn when its id is in the drawn list
+}
 
 export type CharacterState =
   | "idle"

@@ -10,7 +10,7 @@
 
 import { SHOW_UNBUILT_LANDS } from "../core/constants";
 import type { SkillId } from "../core/types";
-import type { AnimalId } from "../game/characters/types";
+import type { CastId } from "../game/characters/types"; // any animal, each with its own voice
 import { landById, LANDS, livePlaces } from "../story/lands";
 import type { StoryState } from "../story/progress";
 import type { Land, Place } from "../story/types";
@@ -138,9 +138,9 @@ export function signpostLabel(sign: Signpost): string {
   return `Go ${DIRECTION_WORD[sign.dir]} to ${land.name}. ${subject}. ${placesWord(land.places.length)}.`; // the full label
 }
 
-/** The voice a land's host speaks in: the host's own sprite voice, or Newton's when the host is not drawn yet. Input: a land id. */
-export function hostVoice(landId: string): AnimalId {
-  return mapLand(landId).host.sprite ?? "newton"; // the host's sprite, else Newton's voice
+/** The voice a land's host speaks in: always the host's own voice, drawn yet or not. Input: a land id. */
+export function hostVoice(landId: string): CastId {
+  return mapLand(landId).host.cast; // every animal has its own voice
 }
 
 /** What the host says when the child takes a signpost, e.g. "This way to Word Waterfall, for reading!" Input: the destination land id. */
@@ -150,12 +150,21 @@ export function signpostLine(to: string): string {
 
 /**
  * What a land's host says on the land's page. Input: a land id. Returns the land's arrival line when it
- * is built, otherwise the being-painted line: "Newton is still painting this land!" (Newton himself says
- * "I am still painting this land!"). Changes nothing.
+ * is built, otherwise the being-painted line, "Newton is still painting this land!", said by the land's own
+ * host (Newton hosts only the Jungle, which has its own map). Changes nothing.
  */
 export function hostLine(landId: string): string {
   if (landIsBuilt(landId)) return storyLand(landId).arrival; // a built land greets the child with its arrival line
-  return mapLand(landId).host.sprite === "newton" ? "I am still painting this land!" : "Newton is still painting this land!"; // the being-painted line
+  return "Newton is still painting this land!"; // the being-painted line, in the host's own voice
+}
+
+/**
+ * What an area's guide says when the child taps its card on a land page, in the guide's own voice: its
+ * sound, its name and its catchphrase, e.g. "Click, clack! I am Shelly the Hermit Crab. Let's look in the
+ * pools!". Input: the area. Returns the line. Changes nothing.
+ */
+export function guideHello(place: Place): string {
+  return `${place.guide.sound} I am ${place.guide.name}. ${place.guide.catchphrase}`; // sound, name, catchphrase
 }
 
 /** One row of the grown-ups' World key: the counts for a subject, a land or the whole World. */
@@ -222,17 +231,19 @@ export interface WorldLine {
   /** The words exactly as spoken. */
   text: string;
   /** Who says it (a cast sprite id). */
-  speaker: AnimalId;
+  speaker: CastId;
 }
 
 /**
  * Every line the World can speak, whatever SHOW_UNBUILT_LANDS is set to, so the narration build renders
- * them all: Newton's World map hello, every land page's host line, and the host's line at both ends of all
- * 19 paths (38 signpost lines). Returns them in a stable order. Changes nothing.
+ * them all: Newton's World map hello, every land page's host line, the host's line at both ends of all
+ * 19 paths (38 signpost lines), and every area guide's hello on its land page. Returns them in a stable
+ * order. Changes nothing.
  */
 export function worldLines(): WorldLine[] {
   const out: WorldLine[] = [{ text: WORLD_HELLO, speaker: "newton" }]; // the World map hello
   for (const land of LANDS) if (land.id !== HOME_LAND) out.push({ text: hostLine(land.id), speaker: hostVoice(land.id) }); // each land page's host line (the Jungle has its own map)
   for (const land of WORLD_LANDS) for (const sign of signpostsOf(land.id)) out.push({ text: signpostLine(sign.to), speaker: hostVoice(land.id) }); // the host at every arrow
-  return out; // in a stable order: hello, pages, arrows
+  for (const land of LANDS) if (land.id !== HOME_LAND) for (const place of land.places) out.push({ text: guideHello(place), speaker: place.guide.cast }); // each guide's hello, in its own voice
+  return out; // in a stable order: hello, pages, arrows, guides
 }

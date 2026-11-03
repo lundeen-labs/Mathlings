@@ -26,6 +26,8 @@
 
 import { REGIONS } from "../rewards/catalog";
 import type { Guide, Land, Place } from "./types";
+import { castInfo } from "../game/characters/roster"; // every animal's name
+import { isDrawn } from "../game/characters/types"; // whether an animal's frames ship
 
 const region = (id: string) => {
   const r = REGIONS.find((x) => x.id === id);
@@ -40,94 +42,46 @@ const jungle = (id: string, rest: Omit<Place, "id" | "name" | "skills">): Place 
   ...rest,
 });
 
-const guide = (g: Guide): Guide => g;
-
-/** A cast guide without the catchphrase, which changes with the place (each place's favour has its own). */
-type CastGuide = Omit<Guide, "catchphrase">;
+/** A guide as written here: its cast id and its words; the name and the sprite come from the roster. */
+type GuideInput = Omit<Guide, "name" | "sprite">;
 
 /**
- * One cast guide in one place: the animal's shared name, sound and sourced fact, plus this place's
- * catchphrase. Input: the guide's base and the catchphrase. Returns the full Guide. Changes nothing.
+ * A place's guide. Input: the guide's cast id, real animal, sound, catchphrase and sourced fact. Returns the
+ * Guide with its full name from the roster ("Shelly the Hermit Crab") and its sprite when the animal is drawn.
+ * Changes nothing.
  */
-const cast = (base: CastGuide, catchphrase: string): Guide => ({ ...base, catchphrase }); // the base with this place's catchphrase
+const guide = (g: GuideInput): Guide => ({ ...g, name: castInfo(g.cast).fullName, ...(isDrawn(g.cast) ? { sprite: g.cast } : {}) }); // name from the roster, sprite once drawn
 
-// The cast guides of the World's new areas, each with a fact checked against the page in factSource.
-const BEAKER: CastGuide = {
-  name: "Beaker the Monkey", // the guide's full name
-  animal: "Monkey", // the real animal, for the field journal
-  sprite: "beaker", // the cast sprite that plays the guide
-  sound: "Ooh!", // Beaker's sound, as in the Jungle
-  fact: "Monkeys use their hands and feet to hold things. Some can hold on with their tails too.", // San Diego Zoo: hands, feet, prehensile tails
-  factSource: "https://animals.sandiegozoo.org/animals/monkey", // the page that says it
-};
-const RHYTHM_CALLS: CastGuide = {
-  name: "Rhythm the Frog", // the guide's full name
-  animal: "Frog", // the real animal
-  sprite: "rhythm", // the cast sprite
-  sound: "Plip, plop!", // Rhythm's sound, as in the Jungle
-  fact: "Each kind of frog has its own call.", // San Diego Zoo: "Each frog species has a different call"
-  factSource: "https://animals.sandiegozoo.org/animals/frog-and-toad", // the page that says it
-};
-const RHYTHM_TADPOLE: CastGuide = { ...RHYTHM_CALLS, fact: "A frog starts life as a tadpole that swims with a tail." }; // San Diego Zoo: eggs hatch into tadpoles with a tail
-const RHYTHM_SKIN: CastGuide = { ...RHYTHM_CALLS, fact: "A frog can soak up water through its skin." }; // San Diego Zoo: frogs "absorb water through wet surfaces"
-const ATLAS: CastGuide = {
-  name: "Atlas the Gorilla", // the guide's full name
-  animal: "Gorilla", // the real animal
-  sprite: "atlas", // the cast sprite
-  sound: "Hmm-hmm.", // Atlas's sound, as in the Jungle
-  fact: "Gorillas build a new nest of leaves to sleep in every night.", // San Diego Zoo: a new nest each night, never the same one twice
-  factSource: "https://animals.sandiegozoo.org/animals/gorilla", // the page that says it
-};
-const PIXEL: CastGuide = {
-  name: "Pixel the Chameleon", // the guide's full name
-  animal: "Chameleon", // the real animal
-  sprite: "pixel", // the cast sprite
-  sound: "Blink, blink!", // Pixel's sound, as in the Jungle
-  fact: "A chameleon moves each eye on its own. It looks two ways at once.", // San Diego Zoo: rotates and focuses each eye separately
-  factSource: "https://animals.sandiegozoo.org/animals/chameleon", // the page that says it
-};
+/** A cast guide without the catchphrase, which changes with the place (each place's favour has its own). */
+type CastGuide = Omit<GuideInput, "catchphrase">;
+
+/**
+ * One cast guide in one place: the animal's shared cast id, sound and sourced fact, plus this place's
+ * catchphrase. Input: the guide's base and the catchphrase. Returns the guide's input. Changes nothing.
+ */
+const cast = (base: CastGuide, catchphrase: string): GuideInput => ({ ...base, catchphrase }); // the base with this place's catchphrase
+
+// The jungle cast guides of the Jungle's three new areas, each with a fact checked against the page in factSource.
 const ZEN_HANG: CastGuide = {
-  name: "Zen the Sloth", // the guide's full name
+  cast: "zen", // Zen the Sloth
   animal: "Sloth", // the real animal
-  sprite: "zen", // the cast sprite
   sound: "Mmm, slowly.", // Zen's soft, slow sound
   fact: "A sloth hangs upside down to eat and to sleep.", // Smithsonian's National Zoo: hangs upside down sleeping and eating
   factSource: "https://nationalzoo.si.edu/animals/two-toed-sloth", // the page that says it
 };
-const ZEN_SWIM: CastGuide = { ...ZEN_HANG, fact: "A sloth moves slowly in the trees, but it is a good swimmer." }; // National Zoo: moves slowly; "surprisingly competent swimmers"
-const ECHO: CastGuide = {
-  name: "Echo the Parrot", // the guide's full name
-  animal: "Parrot", // the real animal
-  sprite: "echo", // the cast sprite
-  sound: "Squawk!", // Echo's sound, as in Starlit Space
-  fact: "Some parrots can learn to copy words they hear.", // San Diego Zoo: African grays mimic hundreds of sounds, some over 700 words
-  factSource: "https://animals.sandiegozoo.org/animals/parrot", // the page that says it
-};
 const PALETTE_BEAK: CastGuide = {
-  name: "Palette the Toucan", // the guide's full name
+  cast: "palette", // Palette the Toucan
   animal: "Toucan", // the real animal
-  sprite: "palette", // the cast sprite
   sound: "Kraa!", // Palette's croaking call
   fact: "A toucan's big beak is light. It can sit on thin branches to reach fruit.", // San Diego Zoo: a light bill lets it perch on the thinnest branches
   factSource: "https://animals.sandiegozoo.org/animals/toucan", // the page that says it
 };
-const PALETTE_NAILS: CastGuide = { ...PALETTE_BEAK, fact: "A toucan's beak is made of the same stuff as your fingernails." }; // San Diego Zoo: keratin, like our hair and fingernails
 const SAGE_SPOTS: CastGuide = {
-  name: "Sage the Jaguar", // the guide's full name
+  cast: "sage", // Sage the Jaguar
   animal: "Jaguar", // the real animal
-  sprite: "sage", // the cast sprite
-  sound: "Mrrr.", // Sage's sound, as in Starlit Space
+  sound: "Mrrr.", // Sage's soft growl
   fact: "Every jaguar has its own pattern of spots.", // San Diego Zoo: "Each jaguar's spot pattern is unique"
   factSource: "https://animals.sandiegozoo.org/animals/jaguar", // the page that says it
-};
-const SAGE_SWIM: CastGuide = { ...SAGE_SPOTS, fact: "Jaguars are strong swimmers and like the water." }; // San Diego Zoo: "They enjoy a good dip and are strong swimmers"
-const JOURNEY: CastGuide = {
-  name: "Journey the Butterfly", // the guide's full name
-  animal: "Butterfly", // the real animal
-  sprite: "journey", // the cast sprite
-  sound: "Flutter!", // Journey's sound, as in Starlit Space
-  fact: "A caterpillar changes into a butterfly inside a hard case.", // San Diego Zoo: a hard casing, the chrysalis, forms around the caterpillar
-  factSource: "https://animals.sandiegozoo.org/animals/butterfly-moth-and-skipper", // the page that says it
 };
 
 export const LANDS: readonly Land[] = [
@@ -148,9 +102,8 @@ export const LANDS: readonly Land[] = [
       jungle("number_meadow", {
         topic: "Counting", // the topic card over the guide: MATH · Counting
         guide: guide({
-          name: "Beaker the Monkey",
+          cast: "beaker", // Beaker the Monkey
           animal: "Monkey",
-          sprite: "beaker",
           sound: "Ooh!",
           catchphrase: "Wow, let's count!",
           fact: "Monkeys use their hands and feet to hold things. Some can hold on with their tails too.",
@@ -164,9 +117,8 @@ export const LANDS: readonly Land[] = [
       jungle("fact_forest", {
         topic: "Adding to 20", // the topic card over the guide: MATH · Adding to 20
         guide: guide({
-          name: "Rhythm the Frog",
+          cast: "rhythm", // Rhythm the Frog
           animal: "Frog",
-          sprite: "rhythm",
           sound: "Plip, plop!",
           catchphrase: "Hop, hop, hooray!",
           fact: "A frog starts life as a tadpole that swims with a tail.",
@@ -180,9 +132,8 @@ export const LANDS: readonly Land[] = [
       jungle("place_valley", {
         topic: "Tens & Ones", // the topic card over the guide: MATH · Tens & Ones
         guide: guide({
-          name: "Atlas the Gorilla",
+          cast: "atlas", // Atlas the Gorilla
           animal: "Gorilla",
-          sprite: "atlas",
           sound: "Hmm-hmm.",
           catchphrase: "Let's build it together.",
           fact: "Gorillas build a new nest of leaves to sleep in every night.",
@@ -196,9 +147,8 @@ export const LANDS: readonly Land[] = [
       jungle("balance_bay", {
         topic: "Equal Sides", // the topic card over the guide: MATH · Equal Sides
         guide: guide({
-          name: "Pixel the Chameleon",
+          cast: "pixel", // Pixel the Chameleon
           animal: "Chameleon",
-          sprite: "pixel",
           sound: "Blink, blink!",
           catchphrase: "A puzzle for us!",
           fact: "A chameleon moves each eye on its own. It looks two ways at once.",
@@ -267,7 +217,7 @@ export const LANDS: readonly Land[] = [
         name: "Shell Beach",
         topic: "Taking Away", // the topic card over the guide: MATH · Taking Away
         guide: guide({
-          name: "Shelly the Hermit Crab",
+          cast: "shelly", // Shelly the Hermit Crab
           animal: "Hermit crab",
           sound: "Click, clack!",
           catchphrase: "Let's look in the pools!",
@@ -285,7 +235,7 @@ export const LANDS: readonly Land[] = [
         name: "Kelp Forest",
         topic: "Subtracting to 20", // the topic card over the guide: MATH · Subtracting to 20
         guide: guide({
-          name: "Otto the Sea Otter",
+          cast: "otto", // Otto the Sea Otter
           animal: "Sea otter",
           sound: "Splish!",
           catchphrase: "Hold on, float together!",
@@ -303,7 +253,7 @@ export const LANDS: readonly Land[] = [
         name: "Coral Garden",
         topic: "Story Problems", // the topic card over the guide: MATH · Story Problems
         guide: guide({
-          name: "Clementine the Clownfish",
+          cast: "clementine", // Clementine the Clownfish
           animal: "Clownfish",
           sound: "Bloop!",
           catchphrase: "Swim with me!",
@@ -321,7 +271,7 @@ export const LANDS: readonly Land[] = [
         name: "Octopus Cave",
         topic: "Counting to 120", // the topic card over the guide: MATH · Counting to 120
         guide: guide({
-          name: "Inky the Octopus",
+          cast: "inky", // Inky the Octopus
           animal: "Octopus",
           sound: "Wiggle, wiggle!",
           catchphrase: "Eight arms, lots of counting!",
@@ -355,7 +305,7 @@ export const LANDS: readonly Land[] = [
         name: "Cloud Meadow",
         topic: "Graphs", // the topic card over the guide: MATH · Graphs
         guide: guide({
-          name: "Bluebell the Bluebird",
+          cast: "bluebell", // Bluebell the Bluebird
           animal: "Bluebird",
           sound: "Tweet, tweet!",
           catchphrase: "Let's sort them out!",
@@ -373,7 +323,7 @@ export const LANDS: readonly Land[] = [
         name: "Kite Ridge",
         topic: "Measuring Length", // the topic card over the guide: MATH · Measuring Length
         guide: guide({
-          name: "Albert the Albatross",
+          cast: "albert", // Albert the Albatross
           animal: "Albatross",
           sound: "Whoosh!",
           catchphrase: "Let's measure it!",
@@ -391,7 +341,7 @@ export const LANDS: readonly Land[] = [
         name: "Balloon Port",
         topic: "Skip Counting", // the topic card over the guide: MATH · Skip Counting
         guide: guide({
-          name: "Hummy the Hummingbird",
+          cast: "hummy", // Hummy the Hummingbird
           animal: "Hummingbird",
           sound: "Hmmmmm!",
           catchphrase: "Quick count, by fives!",
@@ -409,7 +359,7 @@ export const LANDS: readonly Land[] = [
         name: "Sundial Peak",
         topic: "Telling Time", // the topic card over the guide: MATH · Telling Time
         guide: guide({
-          name: "Gus the Goose",
+          cast: "gus", // Gus the Goose
           animal: "Bar-headed goose",
           sound: "Honk!",
           catchphrase: "Right on time!",
@@ -443,7 +393,7 @@ export const LANDS: readonly Land[] = [
         name: "Oasis",
         topic: "Shapes", // the topic card over the guide: MATH · Shapes
         guide: guide({
-          name: "Cammie the Camel",
+          cast: "cammie", // Cammie the Camel
           animal: "Camel",
           sound: "Hrrumph!",
           catchphrase: "Find the shape!",
@@ -461,7 +411,7 @@ export const LANDS: readonly Land[] = [
         name: "Cactus Garden",
         topic: "Shape Sides & Corners", // the topic card over the guide: MATH · Shape Sides & Corners
         guide: guide({
-          name: "Rosie the Roadrunner",
+          cast: "rosie", // Rosie the Roadrunner
           animal: "Roadrunner",
           sound: "Beep, beep!",
           catchphrase: "Count the sides!",
@@ -479,7 +429,7 @@ export const LANDS: readonly Land[] = [
         name: "Dune Ridge",
         topic: "Building Shapes", // the topic card over the guide: MATH · Building Shapes
         guide: guide({
-          name: "Finn the Fennec Fox",
+          cast: "finn", // Finn the Fennec Fox
           animal: "Fennec fox",
           sound: "Yip!",
           catchphrase: "Let's fit them together!",
@@ -497,7 +447,7 @@ export const LANDS: readonly Land[] = [
         name: "Sunset Tent",
         topic: "Equal Shares", // the topic card over the guide: MATH · Equal Shares
         guide: guide({
-          name: "Tilly the Tortoise",
+          cast: "tilly", // Tilly the Tortoise
           animal: "Desert tortoise",
           sound: "Slow and steady.",
           catchphrase: "Fair shares for all!",
@@ -531,7 +481,7 @@ export const LANDS: readonly Land[] = [
         name: "Switchback Trail",
         topic: "Hundreds", // the topic card over the guide: MATH · Hundreds
         guide: guide({
-          name: "Gracie the Mountain Goat",
+          cast: "gracie", // Gracie the Mountain Goat
           animal: "Mountain goat",
           sound: "Maa!",
           catchphrase: "One big step at a time!",
@@ -549,7 +499,7 @@ export const LANDS: readonly Land[] = [
         name: "Pine Hollow",
         topic: "Adding to 100", // the topic card over the guide: MATH · Adding to 100
         guide: guide({
-          name: "Marty the Marmot",
+          cast: "marty", // Marty the Marmot
           animal: "Marmot",
           sound: "Wheep!",
           catchphrase: "Stack them up!",
@@ -567,7 +517,7 @@ export const LANDS: readonly Land[] = [
         name: "Snow Lodge",
         topic: "Subtracting to 100", // the topic card over the guide: MATH · Subtracting to 100
         guide: guide({
-          name: "Luna the Snow Leopard",
+          cast: "luna", // Luna the Snow Leopard
           animal: "Snow leopard",
           sound: "Prrr.",
           catchphrase: "Let's work it out.",
@@ -585,7 +535,7 @@ export const LANDS: readonly Land[] = [
         name: "Summit Market",
         topic: "Money", // the topic card over the guide: MATH · Money
         guide: guide({
-          name: "Yuki the Yak",
+          cast: "yuki", // Yuki the Yak
           animal: "Yak",
           sound: "Mmmrr.",
           catchphrase: "Count your coins!",
@@ -619,7 +569,7 @@ export const LANDS: readonly Land[] = [
         name: "Acacia Shade",
         topic: "Odd, Even & Arrays", // the topic card over the guide: MATH · Odd, Even & Arrays
         guide: guide({
-          name: "Mo the Meerkat",
+          cast: "mo", // Mo the Meerkat
           animal: "Meerkat",
           sound: "Peep!",
           catchphrase: "Rows and rows!",
@@ -637,7 +587,7 @@ export const LANDS: readonly Land[] = [
         name: "Waterhole",
         topic: "Equal Groups", // the topic card over the guide: MATH · Equal Groups
         guide: guide({
-          name: "Gigi the Giraffe",
+          cast: "gigi", // Gigi the Giraffe
           animal: "Giraffe",
           sound: "Hmm-mmm.",
           catchphrase: "Groups of the same!",
@@ -655,7 +605,7 @@ export const LANDS: readonly Land[] = [
         name: "Termite Towers",
         topic: "Sharing & Grouping", // the topic card over the guide: MATH · Sharing & Grouping
         guide: guide({
-          name: "Ziggy the Zebra",
+          cast: "ziggy", // Ziggy the Zebra
           animal: "Zebra",
           sound: "Neigh!",
           catchphrase: "Share it out!",
@@ -673,7 +623,7 @@ export const LANDS: readonly Land[] = [
         name: "Baobab Bridge",
         topic: "Times Facts", // the topic card over the guide: MATH · Times Facts
         guide: guide({
-          name: "Leo the Lion Cub",
+          cast: "leo", // Leo the Lion Cub
           animal: "Lion",
           sound: "Rrroar!",
           catchphrase: "Break it into easy parts!",
@@ -707,7 +657,7 @@ export const LANDS: readonly Land[] = [
         name: "Igloo Village",
         topic: "Area & Perimeter", // the topic card over the guide: MATH · Area & Perimeter
         guide: guide({
-          name: "Frost the Arctic Fox",
+          cast: "frost", // Frost the Arctic Fox
           animal: "Arctic fox",
           sound: "Yip, yip!",
           catchphrase: "Cover every square!",
@@ -725,7 +675,7 @@ export const LANDS: readonly Land[] = [
         name: "Puffin Cliffs",
         topic: "Unit Fractions", // the topic card over the guide: MATH · Unit Fractions
         guide: guide({
-          name: "Poppy the Puffin",
+          cast: "poppy", // Poppy the Puffin
           animal: "Atlantic puffin",
           sound: "Purr-uh!",
           catchphrase: "One equal part!",
@@ -743,7 +693,7 @@ export const LANDS: readonly Land[] = [
         name: "Aurora Pond",
         topic: "Fractions on a Line", // the topic card over the guide: MATH · Fractions on a Line
         guide: guide({
-          name: "Bo the Polar Bear Cub",
+          cast: "bo", // Bo the Polar Bear Cub
           animal: "Polar bear",
           sound: "Hruff!",
           catchphrase: "Hop along the floes!",
@@ -761,7 +711,7 @@ export const LANDS: readonly Land[] = [
         name: "Whale Bay",
         topic: "Equal Fractions", // the topic card over the guide: MATH · Equal Fractions
         guide: guide({
-          name: "Bella the Beluga",
+          cast: "bella", // Bella the Beluga
           animal: "Beluga whale",
           sound: "Wheee-oo!",
           catchphrase: "Same size, new name!",
@@ -795,18 +745,17 @@ export const LANDS: readonly Land[] = [
         name: "Moon Garden",
         topic: "Rounding", // the topic card over the guide: MATH · Rounding
         guide: guide({
-          name: "Journey the Butterfly",
-          animal: "Butterfly",
-          sprite: "journey",
-          sound: "Flutter!",
-          catchphrase: "Which is closer?",
-          fact: "A butterfly can taste with its feet. It lands on a leaf to check it.",
-          factSource: "https://www.nps.gov/articles/wild-world-of-insects.htm",
+          cast: "lumi", // Lumi the Luna Moth, who lives here
+          animal: "Luna moth", // the real animal
+          sound: "Flit, flit!", // its sound
+          catchphrase: "Which is closer?", // this place's catchphrase
+          fact: "A grown-up luna moth has tiny mouthparts and does not eat.", // checked against the page below
+          factSource: "https://mdc.mo.gov/discover-nature/field-guide/luna-moth", // the page that says it
         }),
         stage: "The rim of a moon crater full of moon flowers.",
         props: "Craters along a number line; round to the nearest crater.",
         skills: ["base_ten.round"],
-        need: "Journey lands on the nearest crater. Which one is it?",
+        need: "Lumi lands on the nearest crater. Which one is it?",
         thanks: "You rounded to the closest number!",
       },
       {
@@ -814,18 +763,17 @@ export const LANDS: readonly Land[] = [
         name: "Planet Parade",
         topic: "Elapsed Time", // the topic card over the guide: MATH · Elapsed Time
         guide: guide({
-          name: "Sage the Jaguar",
-          animal: "Jaguar",
-          sprite: "sage",
-          sound: "Mrrr.",
-          catchphrase: "How long did it take?",
-          fact: "Jaguars are strong swimmers and like the water.",
-          factSource: "https://animals.sandiegozoo.org/animals/jaguar",
+          cast: "orbit", // Orbit the Owl, who lives here
+          animal: "Owl", // the real animal
+          sound: "Hoo-hoo!", // its sound
+          catchphrase: "How long did it take?", // this place's catchphrase
+          fact: "An owl can turn its head most of the way around.", // checked against the page below
+          factSource: "https://animals.sandiegozoo.org/animals/owl", // the page that says it
         }),
         stage: "The ring of a big friendly planet.",
         props: "Planets turning on a time line: start, end, how long.",
         skills: ["time.elapsed"],
-        need: "The planets go round in a parade. Sage times the trip.",
+        need: "The planets go round in a parade. Orbit times the trip.",
         thanks: "You counted on from the start time to the end!",
       },
       {
@@ -833,18 +781,17 @@ export const LANDS: readonly Land[] = [
         name: "Comet Slide",
         topic: "Line Plots", // the topic card over the guide: MATH · Line Plots
         guide: guide({
-          name: "Echo the Parrot",
-          animal: "Parrot",
-          sprite: "echo",
-          sound: "Squawk!",
-          catchphrase: "Mark it on the line!",
-          fact: "Some parrots can learn to copy words they hear.",
-          factSource: "https://animals.sandiegozoo.org/animals/parrot",
+          cast: "nova", // Nova the Bat, who lives here
+          animal: "Bat", // the real animal
+          sound: "Eep, eep!", // its sound
+          catchphrase: "Mark it on the line!", // this place's catchphrase
+          fact: "Bats are the only mammals that can fly.", // checked against the page below
+          factSource: "https://animals.sandiegozoo.org/animals/bat", // the page that says it
         }),
         stage: "The bright tail of a slow comet.",
         props: "Comet tails measured and marked on a line plot.",
         skills: ["data.line_plot"],
-        need: "Echo measured the comet tails. Let's mark them on a line.",
+        need: "Nova measured the comet tails. Let's mark them on a line.",
         thanks: "Your line plot shows every comet!",
       },
       {
@@ -852,13 +799,12 @@ export const LANDS: readonly Land[] = [
         name: "Star Bridge",
         topic: "Number Patterns", // the topic card over the guide: MATH · Number Patterns
         guide: guide({
-          name: "Newton the Elephant",
-          animal: "Elephant",
-          sprite: "newton",
-          sound: "Toot!",
-          catchphrase: "Find the rule!",
-          fact: "An elephant uses its trunk to smell, drink, lift and touch.",
-          factSource: "https://animals.sandiegozoo.org/animals/elephant",
+          cast: "twinkle", // Twinkle the Firefly, who lives here
+          animal: "Firefly", // the real animal
+          sound: "Glow, glow!", // its sound
+          catchphrase: "Find the rule!", // this place's catchphrase
+          fact: "Each kind of firefly flashes its own pattern of light.", // checked against the page below
+          factSource: "https://home.nps.gov/grsm/learn/nature/firefly-flash-patterns.htm", // the page that says it
         }),
         stage: "The deck of a bridge made of stars.",
         props: "Star patterns that follow a rule; one favour from every land.",
@@ -886,41 +832,69 @@ export const LANDS: readonly Land[] = [
         id: "rhyme_rocks", // stable id
         name: "Rhyme Rocks", // the area's name
         topic: "Rhymes", // the topic card: READING · Rhymes
-        guide: guide(cast(ECHO, "Say it back to me!")), // Echo, who repeats sounds and words
-        stage: "A flat rock beside the falling water.", // where Echo stands
+        guide: guide({
+          cast: "dash", // Dash the Dipper, who lives here
+          animal: "American dipper", // the real animal
+          sound: "Bob, bob!", // its sound
+          catchphrase: "Say it back to me!", // this place's catchphrase
+          fact: "A dipper is a small bird that walks underwater to find food.", // checked against the page below
+          factSource: "https://www.nps.gov/articles/000/klmn_american-dipper.htm", // the page that says it
+        }),
+        stage: "A flat rock beside the falling water.", // where Dash stands
         props: "Picture stones in pairs that rhyme, like cat and hat, bee and tree.", // R01 rhyme_pair
         skills: ["reading.pa.rhyme"], // RF.K.2.a
-        need: "Echo's rhyme stones are mixed up. Which ones rhyme?", // what the place needs
+        need: "Dash's rhyme stones are mixed up. Which ones rhyme?", // what the place needs
         thanks: "Every pair rhymes! You listened to the end of each word.", // said when the area is helped
       },
       {
         id: "drum_ledge", // stable id
         name: "Drum Ledge", // the area's name
         topic: "Word Beats", // the topic card: READING · Word Beats
-        guide: guide(cast(RHYTHM_CALLS, "Clap the beats with me!")), // Rhythm, the pond musician
-        stage: "A ledge of drum-shaped stones beside the spray.", // where Rhythm stands
+        guide: guide({
+          cast: "kip", // Kip the Kingfisher, who lives here
+          animal: "Belted kingfisher", // the real animal
+          sound: "Rattle-tat!", // its sound
+          catchphrase: "Clap the beats with me!", // this place's catchphrase
+          fact: "A kingfisher dives into the water to catch fish. Its call is a long rattle.", // checked against the page below
+          factSource: "https://home.nps.gov/grca/learn/nature/belted-kingfisher.htm", // the page that says it
+        }),
+        stage: "A ledge of drum-shaped stones beside the spray.", // where Kip stands
         props: "Log drums to tap, one beat for each part of a word.", // R02 syllable_clap
         skills: ["reading.pa.syllable"], // RF.K.2.b
-        need: "Rhythm wants a drum song. How many beats are in each word?", // what the place needs
+        need: "Kip wants a drum song. How many beats are in each word?", // what the place needs
         thanks: "You tapped every beat! Each part of the word got one tap.", // said when the area is helped
       },
       {
         id: "sound_pools", // stable id
         name: "Sound Pools", // the area's name
         topic: "First, Last & Middle Sounds", // the topic card: READING · First, Last & Middle Sounds
-        guide: guide(cast(ZEN_HANG, "Listen slowly, one sound at a time.")), // Zen, who listens slowly
-        stage: "A smooth stone between three still pools.", // where Zen rests
+        guide: guide({
+          cast: "paddle", // Paddle the Platypus, who lives here
+          animal: "Platypus", // the real animal
+          sound: "Paddle, paddle!", // its sound
+          catchphrase: "Listen slowly, one sound at a time.", // this place's catchphrase
+          fact: "A platypus shuts its eyes and ears under water. It finds food with its bill.", // checked against the page below
+          factSource: "https://animals.sandiegozoo.org/animals/platypus", // the page that says it
+        }),
+        stage: "A smooth stone between three still pools.", // where Paddle rests
         props: "Three pools for the first, middle and last sound; picture pebbles to drop in.", // R04 sound_sort
         skills: ["reading.pa.initial", "reading.pa.final", "reading.pa.medial"], // RF.K.2.d and RF.1.2.c
-        need: "Zen's pebbles need a pool. Where do you hear the sound?", // what the place needs
+        need: "Paddle's pebbles need a pool. Where do you hear the sound?", // what the place needs
         thanks: "Every pebble is in its pool! You listened for each sound.", // said when the area is helped
       },
       {
         id: "box_bridge", // stable id
         name: "Box Bridge", // the area's name
         topic: "Sounds in a Word", // the topic card: READING · Sounds in a Word
-        guide: guide(cast(ATLAS, "One sound in each box!")), // Atlas, the builder
-        stage: "The end of a rope bridge across the river.", // where Atlas stands
+        guide: guide({
+          cast: "sal", // Sal the Salmon, who lives here
+          animal: "Salmon", // the real animal
+          sound: "Swish!", // its sound
+          catchphrase: "One sound in each box!", // this place's catchphrase
+          fact: "Salmon leap up waterfalls to swim back to where they were born.", // checked against the page below
+          factSource: "https://www.nps.gov/places/000/salmon-cascades.htm", // the page that says it
+        }),
+        stage: "The end of a rope bridge across the river.", // where Sal stands
         props: "Bridge planks as sound boxes, one counter pushed in for each sound.", // R05 sound_boxes
         skills: ["reading.pa.segment"], // RF.K.2.d and RF.1.2.d
         need: "The bridge needs planks. Each sound in a word fills one.", // what the place needs
@@ -930,22 +904,36 @@ export const LANDS: readonly Land[] = [
         id: "slide_rapids", // stable id
         name: "Slide Rapids", // the area's name
         topic: "Blending Sounds", // the topic card: READING · Blending Sounds
-        guide: guide(cast(BEAKER, "Slide the sounds together!")), // Beaker, the energetic explorer
-        stage: "A wet rock at the top of a smooth water slide.", // where Beaker stands
+        guide: guide({
+          cast: "ripple", // Ripple the River Otter, who lives here
+          animal: "River otter", // the real animal
+          sound: "Wheee!", // its sound
+          catchphrase: "Slide the sounds together!", // this place's catchphrase
+          fact: "River otters like to slide down snowy banks.", // checked against the page below
+          factSource: "https://www.fws.gov/media/otter-slide-snow-two-rivers-refuge", // the page that says it
+        }),
+        stage: "A wet rock at the top of a smooth water slide.", // where Ripple stands
         props: "A first-sound raft and an end-sound raft that slide together into one word.", // R03 onset_rime_slide
         skills: ["reading.pa.blend"], // RF.K.2.c
-        need: "Beaker's rafts are apart. Slide the sounds together to make a word.", // what the place needs
+        need: "Ripple's rafts are apart. Slide the sounds together to make a word.", // what the place needs
         thanks: "Splash! You joined the sounds and said the whole word.", // said when the area is helped
       },
       {
         id: "swap_spring", // stable id
         name: "Swap Spring", // the area's name
         topic: "Swapping Sounds", // the topic card: READING · Swapping Sounds
-        guide: guide(cast(PIXEL, "Change one sound, make a new word!")), // Pixel, who changes
-        stage: "A mossy stone in a bubbling spring.", // where Pixel sits
+        guide: guide({
+          cast: "nell", // Nell the Newt, who lives here
+          animal: "Newt", // the real animal
+          sound: "Blip!", // its sound
+          catchphrase: "Change one sound, make a new word!", // this place's catchphrase
+          fact: "A newt can grow back a lost leg.", // checked against the page below
+          factSource: "https://www.nationalgeographic.com/science/article/newt-healing-factors-unaffected-by-age-and-injury", // the page that says it
+        }),
+        stage: "A mossy stone in a bubbling spring.", // where Nell sits
         props: "Sound bubbles: pop one sound out of a word and a new one in.", // R06 sound_swap
         skills: ["reading.pa.substitute"], // RF.K.2.e
-        need: "Pixel changes colour. Can you change one sound in a word?", // what the place needs
+        need: "Nell loves to change. Can you change one sound in a word?", // what the place needs
         thanks: "Hat turned into hot! You swapped one sound to make a new word.", // said when the area is helped
       },
     ],
@@ -968,55 +956,90 @@ export const LANDS: readonly Land[] = [
         id: "letter_garden", // stable id
         name: "Letter Garden", // the area's name
         topic: "Letters", // the topic card: READING · Letters
-        guide: guide(cast(PALETTE_BEAK, "Trace it with me!")), // Palette, who traces shapes in the air
-        stage: "A painted bench under the biggest letter tree.", // where Palette perches
+        guide: guide({
+          cast: "bea", // Bea the Honeybee, who lives here
+          animal: "Honeybee", // the real animal
+          sound: "Buzz, buzz!", // its sound
+          catchphrase: "Trace it with me!", // this place's catchphrase
+          fact: "A honeybee dances to show other bees where flowers are.", // checked against the page below
+          factSource: "https://www.nationalgeographic.com/science/article/bee-ware-bees-use-warning-buzz-to-refute-the-waggle-dance", // the page that says it
+        }),
+        stage: "A painted bench under the biggest letter tree.", // where Bea perches
         props: "Letter fruit, big and small, and a picture basket for each letter's sound.", // R07 letter_match
         skills: ["reading.print.letters", "reading.phon.letter_sound"], // RF.K.1.d and RF.K.3.a
-        need: "Palette's letter fruit fell down. Which basket does each one go in?", // what the place needs
+        need: "Bea's letter fruit fell down. Which basket does each one go in?", // what the place needs
         thanks: "Every letter is in its basket! You matched each letter to its sound.", // said when the area is helped
       },
       {
         id: "tile_workshop", // stable id
         name: "Tile Workshop", // the area's name
         topic: "Building Words", // the topic card: READING · Building Words
-        guide: guide(cast(BEAKER, "Let's build a word!")), // Beaker, the experimenter
-        stage: "A workbench in an old apple barn.", // where Beaker works
+        guide: guide({
+          cast: "nutmeg", // Nutmeg the Squirrel, who lives here
+          animal: "Squirrel", // the real animal
+          sound: "Chitter-chatter!", // its sound
+          catchphrase: "Let's build a word!", // this place's catchphrase
+          fact: "A squirrel builds a round nest of leaves in a tall tree.", // checked against the page below
+          factSource: "https://www.nps.gov/articles/000/douglas-s-squirrel.htm", // the page that says it
+        }),
+        stage: "A workbench in an old apple barn.", // where Nutmeg works
         props: "Wooden letter tiles to slide into three word slots under a picture.", // R08 tile_build
         skills: ["reading.phon.cvc_build"], // RF.K.3.a-b and RF.1.3.b
-        need: "Beaker has a picture and empty slots. Can you build its word?", // what the place needs
+        need: "Nutmeg has a picture and empty slots. Can you build its word?", // what the place needs
         thanks: "You built the word, one sound and one tile at a time!", // said when the area is helped
       },
       {
         id: "word_ladder", // stable id
         name: "Word Ladder", // the area's name
         topic: "Word Chains", // the topic card: READING · Word Chains
-        guide: guide(cast(ATLAS, "One step, one new word.")), // Atlas, the careful climber
-        stage: "A strong ladder leaning on an apple tree.", // where Atlas stands
+        guide: guide({
+          cast: "inchy", // Inchy the Inchworm, who lives here
+          animal: "Inchworm", // the real animal
+          sound: "Inch, inch!", // its sound
+          catchphrase: "One step, one new word.", // this place's catchphrase
+          fact: "An inchworm pulls its back end up, then stretches out.", // checked against the page below
+          factSource: "https://mdc.mo.gov/discover-nature/field-guide/chickweed-geometer", // the page that says it
+        }),
+        stage: "A strong ladder leaning on an apple tree.", // where Inchy stands
         props: "Ladder rungs where each step changes one letter: cat, cot, dot.", // R09 word_chain
         skills: ["reading.phon.word_chain"], // RF.K.3.d
-        need: "Atlas climbs a word ladder. Each step changes one letter.", // what the place needs
+        need: "Inchy climbs a word ladder. Each step changes one letter.", // what the place needs
         thanks: "You reached the top! Each new word changed just one letter.", // said when the area is helped
       },
       {
         id: "vowel_switch", // stable id
         name: "Vowel Switch", // the area's name
         topic: "Long & Short Vowels", // the topic card: READING · Long & Short Vowels
-        guide: guide(cast(PIXEL, "Listen to the middle sound!")), // Pixel, who changes
-        stage: "A stone switch beside the orchard pond.", // where Pixel sits
+        guide: guide({
+          cast: "hazel", // Hazel the Hedgehog, who lives here
+          animal: "Hedgehog", // the real animal
+          sound: "Snuffle, snuffle!", // its sound
+          catchphrase: "Listen to the middle sound!", // this place's catchphrase
+          fact: "A hedgehog rolls up into a prickly ball to stay safe.", // checked against the page below
+          factSource: "https://animals.sandiegozoo.org/animals/hedgehog", // the page that says it
+        }),
+        stage: "A stone switch beside the orchard pond.", // where Hazel sits
         props: "Word signs with a switch: add an e, and cap turns into cape.", // R10 vowel_switch
         skills: ["reading.phon.vowels"], // RF.1.2.a, RF.1.3.c and RF.2.3.b
-        need: "Pixel's word signs keep changing. Is the vowel long or short?", // what the place needs
+        need: "Hazel's word signs keep changing. Is the vowel long or short?", // what the place needs
         thanks: "You heard the vowel change, short and then long!", // said when the area is helped
       },
       {
         id: "digraph_docks", // stable id
         name: "Digraph Docks", // the area's name
         topic: "Two Letters, One Sound", // the topic card: READING · Two Letters, One Sound
-        guide: guide(cast(RHYTHM_TADPOLE, "Two letters, one sound!")), // Rhythm, by the pond
-        stage: "A wooden dock on the orchard pond.", // where Rhythm sits
+        guide: guide({
+          cast: "dabble", // Dabble the Duck, who lives here
+          animal: "Duck", // the real animal
+          sound: "Quack, quack!", // its sound
+          catchphrase: "Two letters, one sound!", // this place's catchphrase
+          fact: "A duck has oily feathers that keep it dry in the water.", // checked against the page below
+          factSource: "https://kids.nationalgeographic.com/animals/birds/facts/mallard-duck", // the page that says it
+        }),
+        stage: "A wooden dock on the orchard pond.", // where Dabble sits
         props: "Letter magnets that stick in pairs: sh, ch, th and wh.", // R11 digraph_magnet
         skills: ["reading.phon.digraphs"], // RF.1.3.a
-        need: "Rhythm's boats need names. Some letters stick together in pairs.", // what the place needs
+        need: "Dabble's boats need names. Some letters stick together in pairs.", // what the place needs
         thanks: "You found the pairs! Two letters can make one sound.", // said when the area is helped
       },
     ],
@@ -1039,55 +1062,90 @@ export const LANDS: readonly Land[] = [
         id: "sight_word_stones", // stable id
         name: "Sight Word Stones", // the area's name
         topic: "Sight Words", // the topic card: READING · Sight Words
-        guide: guide(cast(ZEN_SWIM, "Look, say, and remember.")), // Zen, who walks slowly
-        stage: "A sunny step on the stone path into town.", // where Zen rests
+        guide: guide({
+          cast: "penny", // Penny the Pigeon, who lives here
+          animal: "Pigeon", // the real animal
+          sound: "Coo, coo!", // its sound
+          catchphrase: "Look, say, and remember.", // this place's catchphrase
+          fact: "Pigeons are very good at finding their way home.", // checked against the page below
+          factSource: "https://www.audubon.org/magazine/how-do-pigeons-find-their-way-home", // the page that says it
+        }),
+        stage: "A sunny step on the stone path into town.", // where Penny rests
         props: "Path stones, each with a word to know at a look: the, is, said.", // R12 sight_word
         skills: ["reading.words.sight"], // RF.K.3.c, RF.1.3.g and RF.2.3.f
-        need: "Zen walks slowly on the word stones. Can you read each one?", // what the place needs
+        need: "Penny walks on the word stones. Can you read each one?", // what the place needs
         thanks: "You read every stone! You know those words at a look.", // said when the area is helped
       },
       {
         id: "picture_match_market", // stable id
         name: "Picture Match Market", // the area's name
         topic: "Read & Match", // the topic card: READING · Read & Match
-        guide: guide(cast(PALETTE_NAILS, "Read it, then find it!")), // Palette, the artist
-        stage: "A striped stall in the market square.", // where Palette perches
+        guide: guide({
+          cast: "roxie", // Roxie the Raccoon, who lives here
+          animal: "Raccoon", // the real animal
+          sound: "Chirr, chirr!", // its sound
+          catchphrase: "Read it, then find it!", // this place's catchphrase
+          fact: "A raccoon feels for food with its front paws.", // checked against the page below
+          factSource: "https://www.nps.gov/media/video/view.htm?id=6BBD3D7B-1FA0-4D95-8729-10CE2BC72B27", // the page that says it
+        }),
+        stage: "A striped stall in the market square.", // where Roxie perches
         props: "Word labels to read and match to pictures of fruit and toys.", // R14 decode_match
         skills: ["reading.words.decode"], // RF.1.3.b
-        need: "Palette's labels came off. Read each word and find its picture.", // what the place needs
+        need: "Roxie's labels came off. Read each word and find its picture.", // what the place needs
         thanks: "Every label is back! You sounded out each word.", // said when the area is helped
       },
       {
         id: "syllable_mill", // stable id
         name: "Syllable Mill", // the area's name
         topic: "Big Words", // the topic card: READING · Big Words
-        guide: guide(cast(ATLAS, "Big words, small parts!")), // Atlas, who carries the sacks
-        stage: "The door of a turning windmill.", // where Atlas stands
+        guide: guide({
+          cast: "millie", // Millie the Dormouse, who lives here
+          animal: "Dormouse", // the real animal
+          sound: "Squeak!", // its sound
+          catchphrase: "Big words, small parts!", // this place's catchphrase
+          fact: "A dormouse uses its whiskers to feel its way in the dark.", // checked against the page below
+          factSource: "https://www.snexplores.org/article/whisker", // the page that says it
+        }),
+        stage: "The door of a turning windmill.", // where Millie stands
         props: "Big word sacks that split into parts: pump and kin, rab and bit.", // R13 syllable_split
         skills: ["reading.words.multisyllable"], // RF.1.3.d-f and RF.2.3.c-d
-        need: "Atlas carries big word sacks. Split each word into parts to read it.", // what the place needs
+        need: "Millie carries big word sacks. Split each word into parts to read it.", // what the place needs
         thanks: "You read the big words, one part at a time!", // said when the area is helped
       },
       {
         id: "act_it_out_stage", // stable id
         name: "Act-It-Out Stage", // the area's name
         topic: "Sentences", // the topic card: READING · Sentences
-        guide: guide(cast(SAGE_SWIM, "Read it, then act it!")), // Sage, the storyteller
-        stage: "The front of the little town theatre.", // where Sage stands
+        guide: guide({
+          cast: "ollie", // Ollie the Opossum, who lives here
+          animal: "Opossum", // the real animal
+          sound: "Ta-da!", // its sound
+          catchphrase: "Read it, then act it!", // this place's catchphrase
+          fact: "A scared opossum can fall over and lie very still.", // checked against the page below
+          factSource: "https://animals.sandiegozoo.org/animals/opossum", // the page that says it
+        }),
+        stage: "The front of the little town theatre.", // where Ollie stands
         props: "Sentence cards to read and then act out: The cat naps.", // R15 act_it_out
         skills: ["reading.text.sentences"], // RF.K.4 and RF.1.4.a
-        need: "Sage's play needs actors. Read each sentence and act it out.", // what the place needs
+        need: "Ollie's play needs actors. Read each sentence and act it out.", // what the place needs
         thanks: "Bravo! You read each sentence and showed what it says.", // said when the area is helped
       },
       {
         id: "echo_library", // stable id
         name: "Echo Library", // the area's name
         topic: "Read It Again", // the topic card: READING · Read It Again
-        guide: guide(cast(ECHO, "Read it again, with me!")), // Echo, who reads prompts again
-        stage: "A cosy reading nook in the library.", // where Echo perches
+        guide: guide({
+          cast: "mimi", // Mimi the Mockingbird, who lives here
+          animal: "Mockingbird", // the real animal
+          sound: "Tweedle-dee!", // its sound
+          catchphrase: "Read it again, with me!", // this place's catchphrase
+          fact: "A mockingbird can copy the songs of many other birds.", // checked against the page below
+          factSource: "https://nationalzoo.si.edu/animals/northern-mockingbird", // the page that says it
+        }),
+        stage: "A cosy reading nook in the library.", // where Mimi perches
         props: "Short stories to hear, then read again, smooth and clear.", // R16 echo_read
         skills: ["reading.text.fluency"], // RF.1.4.b-c and RF.2.4.b
-        need: "Echo reads a page aloud. Can you read it back to him?", // what the place needs
+        need: "Mimi reads a page aloud. Can you read it back to her?", // what the place needs
         thanks: "You read it again, smooth and clear!", // said when the area is helped
       },
     ],
@@ -1098,7 +1156,7 @@ export const LANDS: readonly Land[] = [
     name: "Discovery Grove", // the land's name
     status: "charted", // designed, being painted
     teaches: "What plants and animals need, homes for animals, how many kinds live in a place, how plants grow and spread, and how babies are like their parents.", // life science, K-LS1-1 to 2-LS4-1
-    vehicle: "Journey's butterfly glider, floating down the flower path.", // the short trip there
+    vehicle: "A dandelion glider, floating down the flower path.", // the short trip there
     souvenir: "a pair of petal wings", // the keepsake for helping every area
     palette: "Blossom pink, leaf green, sunny yellow, sky blue.", // mood colours of the painting
     ambient: "Petals drift, leaves sway, butterflies flutter, dew sparkles.", // what the living painting moves
@@ -1110,8 +1168,15 @@ export const LANDS: readonly Land[] = [
         id: "needs_garden", // stable id
         name: "Needs Garden", // the area's name
         topic: "What Living Things Need", // the topic card: SCIENCE · What Living Things Need
-        guide: guide(cast(JOURNEY, "What does it need to grow?")), // Journey, the guide of growth
-        stage: "A big flower that opens like a stage.", // where Journey lands
+        guide: guide({
+          cast: "dottie", // Dottie the Ladybug, who lives here
+          animal: "Ladybug", // the real animal
+          sound: "Tip, tap!", // its sound
+          catchphrase: "What does it need to grow?", // this place's catchphrase
+          fact: "A ladybug eats tiny bugs called aphids that hurt plants.", // checked against the page below
+          factSource: "https://www.nationalgeographic.com/animals/invertebrates/facts/ladybugs", // the page that says it
+        }),
+        stage: "A big flower that opens like a stage.", // where Dottie lands
         props: "Water, sunlight, food and shelter cards to give to plants and animals.", // S12 needs_provider
         skills: ["science.life.needs"], // K-LS1-1 and K-ESS3-1
         need: "The garden looks tired. Give each living thing what it needs.", // what the place needs
@@ -1121,8 +1186,15 @@ export const LANDS: readonly Land[] = [
         id: "habitat_hills", // stable id
         name: "Habitat Hills", // the area's name
         topic: "Homes for Animals", // the topic card: SCIENCE · Homes for Animals
-        guide: guide(cast(PIXEL, "Who lives here?")), // Pixel, who fits in anywhere
-        stage: "A sunny rock on top of a grassy hill.", // where Pixel sits
+        guide: guide({
+          cast: "clover", // Clover the Rabbit, who lives here
+          animal: "Rabbit", // the real animal
+          sound: "Thump, thump!", // its sound
+          catchphrase: "Who lives here?", // this place's catchphrase
+          fact: "Some wild rabbits live together in tunnels under the ground.", // checked against the page below
+          factSource: "https://www.nwf.org/Magazines/National-Wildlife/2013/North-American-Rabbits-Slideshow", // the page that says it
+        }),
+        stage: "A sunny rock on top of a grassy hill.", // where Clover sits
         props: "Animal cards to move to a pond, a forest or a desert home, then count the kinds.", // S13 habitat_sort
         skills: ["science.life.habitats", "science.life.diversity"], // K-ESS3-1 and 2-LS4-1
         need: "The animals are lost. Help each one find its home.", // what the place needs
@@ -1132,19 +1204,33 @@ export const LANDS: readonly Land[] = [
         id: "seed_trail", // stable id
         name: "Seed Trail", // the area's name
         topic: "How Plants Grow", // the topic card: SCIENCE · How Plants Grow
-        guide: guide(cast(BEAKER, "Let's test it!")), // Beaker, the experimenter
-        stage: "A potting bench at the start of the trail.", // where Beaker works
+        guide: guide({
+          cast: "chip", // Chip the Chipmunk, who lives here
+          animal: "Chipmunk", // the real animal
+          sound: "Chip, chip!", // its sound
+          catchphrase: "Let's test it!", // this place's catchphrase
+          fact: "A chipmunk carries seeds in pouches in its cheeks.", // checked against the page below
+          factSource: "https://kids.nationalgeographic.com/animals/mammals/facts/chipmunk", // the page that says it
+        }),
+        stage: "A potting bench at the start of the trail.", // where Chip works
         props: "Seed pots with and without water or light; bees and birds that carry seeds and pollen.", // S14 fair_plant_test, S15 seed_pollen_carrier
         skills: ["science.life.plant_growth", "science.life.seeds_pollen"], // 2-LS2-1 and 2-LS2-2
-        need: "Beaker's seeds are not sprouting. Let's test what plants need.", // what the place needs
+        need: "Chip's seeds are not sprouting. Let's test what plants need.", // what the place needs
         thanks: "The seeds sprout! You tested one change at a time.", // said when the area is helped
       },
       {
         id: "family_nest", // stable id
         name: "Family Nest", // the area's name
         topic: "Parents & Babies", // the topic card: SCIENCE · Parents & Babies
-        guide: guide(cast(ATLAS, "Let's find the families.")), // Atlas, the gentle protector
-        stage: "A wide branch beside a big nest.", // where Atlas sits
+        guide: guide({
+          cast: "rory", // Rory the Robin, who lives here
+          animal: "Robin", // the real animal
+          sound: "Cheer-up!", // its sound
+          catchphrase: "Let's find the families.", // this place's catchphrase
+          fact: "Mother and father robins both feed their baby birds.", // checked against the page below
+          factSource: "https://nationalzoo.si.edu/animals/american-robin", // the page that says it
+        }),
+        stage: "A wide branch beside a big nest.", // where Rory sits
         props: "Baby and grown-up animal cards to match by how they look and act.", // S16 parent_young_match
         skills: ["science.life.parents_young"], // 1-LS3-1, 1-LS1-2 and 1-LS1-1
         need: "The babies are looking for their parents. Can you match them?", // what the place needs
@@ -1170,55 +1256,90 @@ export const LANDS: readonly Land[] = [
         id: "push_park", // stable id
         name: "Push Park", // the area's name
         topic: "Pushes & Pulls", // the topic card: SCIENCE · Pushes & Pulls
-        guide: guide(cast(ATLAS, "Push it, or pull it?")), // Atlas, the strong one
-        stage: "A flat rock at the bottom of a ramp.", // where Atlas stands
+        guide: guide({
+          cast: "bruno", // Bruno the Bighorn, who lives here
+          animal: "Bighorn sheep", // the real animal
+          sound: "Baa-bump!", // its sound
+          catchphrase: "Push it, or pull it?", // this place's catchphrase
+          fact: "Bighorn rams bump their horns together to see who is stronger.", // checked against the page below
+          factSource: "https://www.nps.gov/thro/learn/nature/bighorn-sheep.htm", // the page that says it
+        }),
+        stage: "A flat rock at the bottom of a ramp.", // where Bruno stands
         props: "Carts, balls and a ramp to push, pull and roll toward a flag.", // S1 push_pull, S2 ramp_target
         skills: ["science.phys.push_pull", "science.phys.ramps"], // K-PS2-1 and K-PS2-2
-        need: "Atlas wants to move the carts. Push or pull to reach the flag.", // what the place needs
+        need: "Bruno wants to move the carts. Push or pull to reach the flag.", // what the place needs
         thanks: "You moved every cart! A bigger push made it go farther.", // said when the area is helped
       },
       {
         id: "warm_ledge", // stable id
         name: "Warm Ledge", // the area's name
         topic: "Sun & Heat", // the topic card: SCIENCE · Sun & Heat
-        guide: guide(cast(ZEN_HANG, "Feel the sun, slowly.")), // Zen, who rests in the shade
-        stage: "A shady branch over a sunny ledge.", // where Zen hangs
+        guide: guide({
+          cast: "sunny", // Sunny the Lizard, who lives here
+          animal: "Lizard", // the real animal
+          sound: "Ahh, sunshine!", // its sound
+          catchphrase: "Feel the sun, slowly.", // this place's catchphrase
+          fact: "A lizard lies in the sun to warm up its body.", // checked against the page below
+          factSource: "https://home.nps.gov/zion/learn/nature/reptiles.htm", // the page that says it
+        }),
+        stage: "A shady rock beside a sunny ledge.", // where Sunny hangs
         props: "Rocks in sun and shade, umbrellas, and ice and butter that change when warmed.", // S3 sun_shade, S11 heat_change
         skills: ["science.phys.sun_warmth", "science.matter.heat_change"], // K-PS3-1, K-PS3-2 and 2-PS1-4
-        need: "Zen is too hot in the sun. Can you make some shade?", // what the place needs
+        need: "Sunny is too hot in the sun. Can you make some shade?", // what the place needs
         thanks: "You made cool shade! The sun warms what it shines on.", // said when the area is helped
       },
       {
         id: "glow_cave", // stable id
         name: "Glow Cave", // the area's name
         topic: "Light", // the topic card: SCIENCE · Light
-        guide: guide(cast(PIXEL, "Let the light shine in!")), // Pixel, with eyes that look two ways
-        stage: "A rock at the mouth of a dark cave.", // where Pixel sits
+        guide: guide({
+          cast: "ringo", // Ringo the Ringtail, who lives here
+          animal: "Ringtail", // the real animal
+          sound: "Peep, peep!", // its sound
+          catchphrase: "Let the light shine in!", // this place's catchphrase
+          fact: "A ringtail has big eyes that help it see at night.", // checked against the page below
+          factSource: "https://www.nps.gov/tont/learn/nature/predators.htm", // the page that says it
+        }),
+        stage: "A rock at the mouth of a dark cave.", // where Ringo sits
         props: "A lantern, and glass, paper and wood to put in the light's path.", // S5 light_dark_see, S6 light_materials
         skills: ["science.phys.light", "science.phys.light_materials"], // 1-PS4-2 and 1-PS4-3
-        need: "The cave is dark. Pixel needs light to see.", // what the place needs
+        need: "The cave is dark. Ringo needs light to see.", // what the place needs
         thanks: "You lit the cave! Some things let light through, and some block it.", // said when the area is helped
       },
       {
         id: "drum_hollow", // stable id
         name: "Drum Hollow", // the area's name
         topic: "Sound & Signals", // the topic card: SCIENCE · Sound & Signals
-        guide: guide(cast(RHYTHM_CALLS, "Feel the drum shake!")), // Rhythm, the musician
-        stage: "A hollow log drum in the canyon wall.", // where Rhythm sits
+        guide: guide({
+          cast: "tucker", // Tucker the Woodpecker, who lives here
+          animal: "Woodpecker", // the real animal
+          sound: "Rat-a-tat!", // its sound
+          catchphrase: "Feel the drum shake!", // this place's catchphrase
+          fact: "A woodpecker drums on wood to talk to other woodpeckers.", // checked against the page below
+          factSource: "https://www.audubon.org/magazine/ask-kenn-can-i-identify-woodpeckers-their-drumming", // the page that says it
+        }),
+        stage: "A hollow log drum in the canyon wall.", // where Tucker sits
         props: "Drums and strings that shake to make sound; a lantern to send signals.", // S4 sound_vibration, S7 signal_pattern
         skills: ["science.phys.sound", "science.phys.signals"], // 1-PS4-1 and 1-PS4-4
-        need: "Rhythm wants to send a message across the canyon. Use sound or light!", // what the place needs
+        need: "Tucker wants to send a message across the canyon. Use sound or light!", // what the place needs
         thanks: "Your signal reached across! Sound comes from things that shake.", // said when the area is helped
       },
       {
         id: "materials_market", // stable id
         name: "Materials Market", // the area's name
         topic: "Materials", // the topic card: SCIENCE · Materials
-        guide: guide(cast(BEAKER, "What is it made of?")), // Beaker, the scientist
-        stage: "A crate stall in the canyon market.", // where Beaker works
+        guide: guide({
+          cast: "patch", // Patch the Pack Rat, who lives here
+          animal: "Pack rat", // the real animal
+          sound: "Ooh, shiny!", // its sound
+          catchphrase: "What is it made of?", // this place's catchphrase
+          fact: "A pack rat collects sticks and many other things for its nest.", // checked against the page below
+          factSource: "https://www.nps.gov/orpi/learn/nature/packrat.htm", // the page that says it
+        }),
+        stage: "A crate stall in the canyon market.", // where Patch works
         props: "Wood, metal, cloth and plastic to sort, test and build with.", // S8 material_sort, S9 material_test_pick, S10 rebuild_pieces
         skills: ["science.matter.properties", "science.matter.choose", "science.matter.rebuild"], // 2-PS1-1, 2-PS1-2 and 2-PS1-3
-        need: "Beaker's stall is mixed up. Sort things by what they are made of.", // what the place needs
+        need: "Patch's stall is mixed up. Sort things by what they are made of.", // what the place needs
         thanks: "You sorted and tested every piece! Now we can build with them.", // said when the area is helped
       },
     ],
@@ -1241,44 +1362,72 @@ export const LANDS: readonly Land[] = [
         id: "weather_tower", // stable id
         name: "Weather Tower", // the area's name
         topic: "Weather", // the topic card: SCIENCE · Weather
-        guide: guide(cast(RHYTHM_SKIN, "Rain or shine, let's count!")), // Rhythm, who loves the rain
-        stage: "The top step of a wooden weather tower.", // where Rhythm sits
+        guide: guide({
+          cast: "hattie", // Hattie the Heron, who lives here
+          animal: "Great blue heron", // the real animal
+          sound: "Frahnk!", // its sound
+          catchphrase: "Rain or shine, let's count!", // this place's catchphrase
+          fact: "A heron stands very still in the water to catch fish.", // checked against the page below
+          factSource: "https://www.audubon.org/field-guide/bird/great-blue-heron", // the page that says it
+        }),
+        stage: "The top step of a wooden weather tower.", // where Hattie sits
         props: "Weather pictures to tally: sunny, cloudy, rainy, windy and snowy days.", // S17 weather_tally
         skills: ["science.earth.weather"], // K-ESS2-1 and K-ESS3-2
-        need: "Rhythm keeps a weather chart. Count the sunny and rainy days.", // what the place needs
+        need: "Hattie keeps a weather chart. Count the sunny and rainy days.", // what the place needs
         thanks: "Your tally shows the weather! You counted every day.", // said when the area is helped
       },
       {
         id: "sun_moon_hill", // stable id
         name: "Sun & Moon Hill", // the area's name
         topic: "Sun, Moon & Seasons", // the topic card: SCIENCE · Sun, Moon & Seasons
-        guide: guide(cast(ZEN_SWIM, "Watch the sky, slowly.")), // Zen, the patient watcher
-        stage: "A branch on the tree at the top of the hill.", // where Zen hangs
+        guide: guide({
+          cast: "moss", // Moss the Turtle, who lives here
+          animal: "Painted turtle", // the real animal
+          sound: "Plunk!", // its sound
+          catchphrase: "Watch the sky, slowly.", // this place's catchphrase
+          fact: "In winter, a painted turtle buries itself deep in the mud.", // checked against the page below
+          factSource: "https://www.nps.gov/bica/learn/nature/painted-turtle.htm", // the page that says it
+        }),
+        stage: "A flat log at the top of the hill.", // where Moss hangs
         props: "The sun, the moon and the stars to place in day and night skies; daylight in each season.", // S18 sky_cycle
         skills: ["science.space.sky_patterns"], // 1-ESS1-1 and 1-ESS1-2
-        need: "Zen watches the sky. Where will the sun be next?", // what the place needs
+        need: "Moss watches the sky. Where will the sun be next?", // what the place needs
         thanks: "You found the sky's pattern! It comes again and again.", // said when the area is helped
       },
       {
         id: "water_map_bay", // stable id
         name: "Water Map Bay", // the area's name
         topic: "Land & Water", // the topic card: SCIENCE · Land & Water
-        guide: guide(cast(ECHO, "Where is the water?")), // Echo, who flies over the bay
-        stage: "A post at the end of a boardwalk over the bay.", // where Echo perches
+        guide: guide({
+          cast: "zip", // Zip the Dragonfly, who lives here
+          animal: "Dragonfly", // the real animal
+          sound: "Zzzip!", // its sound
+          catchphrase: "Where is the water?", // this place's catchphrase
+          fact: "A dragonfly can fly up, down, forward and even backward.", // checked against the page below
+          factSource: "https://blog.nwf.org/2013/08/why-dragonflies-would-make-brilliant-spies/", // the page that says it
+        }),
+        stage: "A post at the end of a boardwalk over the bay.", // where Zip perches
         props: "Map pieces of land, ponds, rivers and sea to place.", // S19 land_water_map
         skills: ["science.earth.water_maps"], // 2-ESS2-2 and 2-ESS2-3
-        need: "Echo flies over the bay. Help him make a map of land and water.", // what the place needs
+        need: "Zip flies over the bay. Help him make a map of land and water.", // what the place needs
         thanks: "Your map shows every pond and river!", // said when the area is helped
       },
       {
         id: "washaway_banks", // stable id
         name: "Washaway Banks", // the area's name
         topic: "Wind & Water Change Land", // the topic card: SCIENCE · Wind & Water Change Land
-        guide: guide(cast(ATLAS, "Let's build it strong.")), // Atlas, the builder
-        stage: "A muddy bank beside the river.", // where Atlas stands
+        guide: guide({
+          cast: "benny", // Benny the Beaver, who lives here
+          animal: "Beaver", // the real animal
+          sound: "Slap, slap!", // its sound
+          catchphrase: "Let's build it strong.", // this place's catchphrase
+          fact: "A beaver builds a dam with sticks and mud.", // checked against the page below
+          factSource: "https://nationalzoo.si.edu/animals/beaver", // the page that says it
+        }),
+        stage: "A muddy bank beside the river.", // where Benny stands
         props: "Sand, rocks, plants and walls to stop wind and water carrying the land away.", // S20 erosion_defense
         skills: ["science.earth.erosion"], // 2-ESS2-1, 2-ESS1-1 and K-ESS2-2
-        need: "The river washes the bank away. Atlas needs it to stay.", // what the place needs
+        need: "The river washes the bank away. Benny needs it to stay.", // what the place needs
         thanks: "The bank holds! Your rocks and plants keep the land in place.", // said when the area is helped
       },
     ],

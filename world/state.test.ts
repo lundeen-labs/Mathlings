@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { SHOW_UNBUILT_LANDS } from "../core/constants";
 import { LANDS } from "../story/lands";
 import { storyState } from "../story/progress";
-import { WORLD_LANDS, signpostsOf } from "./graph";
+import { HOME_LAND, WORLD_LANDS, signpostsOf } from "./graph";
 import { PAINTED_LANDS } from "./pieces";
-import { areaDot, hostLine, landDots, landIsBuilt, landLabel, percent, shownLands, shownSignposts, signpostLabel, signpostLine, storyLand, worldKey, worldLines } from "./state";
+import { areaDot, guideHello, hostLine, hostVoice, landDots, landIsBuilt, landLabel, mapLand, percent, shownLands, shownSignposts, signpostLabel, signpostLine, storyLand, worldKey, worldLines } from "./state";
 
 const story = storyState({ pKnown: {} }); // a child with nothing mastered
 
@@ -50,13 +50,24 @@ describe("world state", () => {
     expect(signpostLine("waterfall")).toBe("This way to Word Waterfall, for reading!"); // the host's line
   });
 
-  it("has a being-painted line for every unbuilt land, Newton's own in the first person", () => {
-    expect(hostLine("reef")).toBe("Newton is still painting this land!"); // a host other than Newton
-    expect(hostLine("space")).toBe("I am still painting this land!"); // Newton hosts Starlit Space
+  it("has a being-painted line for every unbuilt land, said by the land's own host", () => {
+    expect(hostLine("reef")).toBe("Newton is still painting this land!"); // Shelly's line
+    expect(hostLine("space")).toBe("Newton is still painting this land!"); // Lumi hosts Starlit Space now
+    expect(hostVoice("space")).toBe("lumi"); // in Lumi's own voice
   });
 
-  it("lists 52 World lines: the hello, 13 land pages and 38 signposts", () => {
-    expect(worldLines()).toHaveLength(1 + 13 + 38); // world-design §2: 38 arrows
+  it("gives every land a host that lives there, and every guide a hello in its own voice", () => {
+    for (const land of LANDS.filter((l) => l.id !== HOME_LAND)) { // Newton hosts the Jungle, his home
+      const host = mapLand(land.id).host; // the land's host
+      expect(land.places.some((p) => p.guide.cast === host.cast)).toBe(true); // the host is one of the land's own guides
+    }
+    const shell = LANDS.find((l) => l.id === "reef")!.places[0]; // Shell Beach
+    expect(guideHello(shell)).toBe("Click, clack! I am Shelly the Hermit Crab. Let's look in the pools!"); // sound, name, catchphrase
+    expect(worldLines()).toContainEqual({ text: guideHello(shell), speaker: "shelly" }); // rendered in Shelly's voice
+  });
+
+  it("lists 109 World lines: the hello, 13 land pages, 38 signposts and 57 guide hellos", () => {
+    expect(worldLines()).toHaveLength(1 + 13 + 38 + 57); // world-design §2: 38 arrows; 57 areas beyond the Jungle
   });
 
   it("counts the World key from the data: 3 subjects, 14 lands, 64 areas", () => {

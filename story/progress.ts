@@ -19,7 +19,7 @@
 
 import { MASTERY_THRESHOLD } from "../core/constants";
 import type { SkillId } from "../core/types";
-import type { AnimalId } from "../game/characters/types";
+import type { CastId } from "../game/characters/types"; // any animal, each with its own voice
 import { SKILL_DAG } from "../mastery/dag";
 import { LANDS, livePlaces } from "./lands"; // the World's lands, and the filter that skips charted areas
 import type { Beat, Land, Place } from "./types";
@@ -93,7 +93,7 @@ export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): S
   return { places, helpedLands, currentLand, stamps, souvenirs };
 }
 
-const speakerOf = (place: Place): AnimalId => place.guide.sprite ?? "newton";
+const speakerOf = (place: Place): CastId => place.guide.cast; // the place's own guide, in its own voice
 
 /** The next place in story order that is open and not yet helped. */
 function nextOpenPlace(state: StoryState, lands: readonly Land[]): Place | undefined {

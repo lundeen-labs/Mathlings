@@ -11,6 +11,9 @@
 import { useEffect, useRef } from "react";
 import { speakText, stopSpeaking } from "../audio/narration";
 import { Character } from "../game/characters";
+import { castInfo } from "../game/characters/roster"; // the speaker's full name
+import { isDrawn } from "../game/characters/types"; // whether the speaker's frames ship
+import { HostFace } from "../world/pieces"; // the name-tag face for an animal not drawn yet
 import { jungleButton } from "../game/environment/ui";
 import { beatSpeech } from "./progress";
 import type { Beat } from "./types";
@@ -75,7 +78,11 @@ export function StoryMoment({ beat, onDone, reducedMotion = false, calmMode = fa
         className="jg-pop jg-plaque flex w-full max-w-2xl flex-col items-center gap-4 px-5 py-5 sm:flex-row sm:items-end"
       >
         <span aria-hidden="true" className="-mb-2 block shrink-0">
-          <Character animal={beat.speaker} state="welcome" size={150} reducedMotion={reducedMotion} calm={calmMode} />
+          {isDrawn(beat.speaker) ? (
+            <Character animal={beat.speaker} state="welcome" size={150} reducedMotion={reducedMotion} calm={calmMode} /> // the drawn speaker, waving hello
+          ) : (
+            <HostFace name={castInfo(beat.speaker).fullName} size={150} /> // a speaker not drawn yet: its name-tag face
+          )}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div id={titleId} className="flex flex-col gap-1.5">

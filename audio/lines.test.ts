@@ -79,9 +79,10 @@ describe("allNarrationLines", () => {
   it("lists the World's lines in their hosts' voices, tagged world", () => {
     const byId = new Map(lines.map((line) => [line.id, line])); // every line by id
     expect(byId.get(narrationLineId("This way to Word Waterfall, for reading!", "newton"))?.kinds).toContain("world"); // Newton at the Jungle's east arrow
-    expect(byId.get(narrationLineId("Newton is still painting this land!", "echo"))?.kinds).toContain("world"); // Echo on Word Waterfall's page
-    expect(byId.get(narrationLineId("This way to Coral Reef, for math!", "newton"))?.speaker).toBe("newton"); // Shelly is not drawn yet, so Newton speaks for her land
-    expect(lines.filter((line) => line.kinds.includes("world"))).toHaveLength(47); // 52 World lines, 47 different (a host says the same words at two arrows of one land)
+    expect(byId.get(narrationLineId("Newton is still painting this land!", "dash"))?.kinds).toContain("world"); // Dash on Word Waterfall's page
+    expect(byId.get(narrationLineId("This way to Mathlings Jungle, for math!", "shelly"))?.speaker).toBe("shelly"); // Shelly speaks at her own land's arrows, drawn or not
+    expect(byId.get(narrationLineId("Click, clack! I am Shelly the Hermit Crab. Let's look in the pools!", "shelly"))?.kinds).toContain("world"); // her hello on the Reef's page
+    expect(lines.filter((line) => line.kinds.includes("world"))).toHaveLength(109); // 109 World lines, all different now that every land has its own host and every guide its own hello
   });
 
   it("is deterministic, so a re-run writes an identical file", () => {

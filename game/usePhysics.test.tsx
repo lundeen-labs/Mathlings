@@ -92,7 +92,7 @@ describe("physics on the stage: the scene changes at once, the drawing travels",
     fireEvent.pointerMove(stage, { pointerId: 7, clientX: from.clientX + 40, clientY: from.clientY - 40, timeStamp: 16 });
     fireEvent.pointerMove(stage, { pointerId: 7, ...to, timeStamp: 32 });
     // mid-drag the berry is lifted (scaled up) and still catching up with the hand
-    expect(node("counter-0").style.transform).toMatch(/scale\(1\.\d*[1-9]\d*\)$/);
+    await waitFor(() => expect(node("counter-0").style.transform).toMatch(/scale\(1\.\d*[1-9]\d*\)$/), { timeout: 2000 }); // the lift grows over animation frames, so wait for one to run while the hand still holds it
     fireEvent.pointerUp(stage, { pointerId: 7, ...to, button: 0, timeStamp: 48 });
     expect(screen.getByTestId("snap-cell-7")).toHaveAttribute("aria-label", "cell 8: filled, 1 of 1");
     await waitFor(() => expect(node("counter-0").style.transform).toBe(expected), { timeout: 4000 });

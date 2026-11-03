@@ -6,6 +6,9 @@ import userEvent from "@testing-library/user-event";
 import { storyState } from "../story/progress";
 import { signpostsOf, WORLD_LANDS } from "./graph";
 import LandView from "./LandView";
+
+const { speakText } = vi.hoisted(() => ({ speakText: vi.fn<(text: string, speaker?: string) => Promise<void>>(async () => {}) })); // records what is said, and in whose voice
+vi.mock("../audio/narration", () => ({ speakText, stopSpeaking: vi.fn() })); // no audio in the test DOM
 import { Signposts } from "./Signposts";
 
 const story = storyState({ pKnown: {} }); // a child with nothing mastered
@@ -13,7 +16,7 @@ const story = storyState({ pKnown: {} }); // a child with nothing mastered
 /** Draw a land's page. Returns its handlers. */
 function renderLand(landId: string) {
   const handlers = { onOpenWorld: vi.fn(), onGo: vi.fn<(to: string) => void>(), onStartArea: vi.fn<(id: string) => void>() }; // records taps
-  render(<LandView landId={landId} story={story} mastery={{}} {...handlers} reducedMotion />); // the page, still
+  render(<LandView landId={landId} story={story} mastery={{}} {...handlers} audioEnabled reducedMotion />); // the page, still, with speech on
   return handlers; // for the tap tests
 }
 
@@ -26,14 +29,17 @@ describe("LandView", () => {
     expect(onOpenWorld).toHaveBeenCalledTimes(1); // opens the World map
   });
 
-  it("has the host say the land is being painted, and its cards are not buttons", () => {
+  it("has the host say the land is being painted, and a painted card lets its own guide say hello", async () => {
     renderLand("waterfall");
-    expect(screen.getByTestId("land-host")).toHaveTextContent("Newton is still painting this land!"); // Echo's line
+    expect(screen.getByTestId("land-host")).toHaveTextContent("Newton is still painting this land!"); // Dash's line
     const card = screen.getByTestId("area-rhyme_rocks"); // the first area
-    expect(card.tagName).not.toBe("BUTTON"); // not tappable while painted
     expect(card).toHaveTextContent("Rhyme Rocks"); // its name
     expect(card).toHaveTextContent("READING · Rhymes"); // its topic card
     expect(card).toHaveAttribute("data-dot", "ring"); // not started
+    expect(card).toHaveAccessibleName("Rhyme Rocks: Reading, Rhymes, being painted. Hear Dash the Dipper."); // says it cannot be played yet, and who answers
+    speakText.mockClear(); // forget the host's greeting
+    await userEvent.setup().click(card); // tap the painted card
+    expect(speakText).toHaveBeenCalledWith("Bob, bob! I am Dash the Dipper. Say it back to me!", "dash"); // Dash's own hello, in Dash's voice
   });
 
   it("takes a signpost: the arrow hands its destination to the shell", async () => {

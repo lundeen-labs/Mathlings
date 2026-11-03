@@ -345,6 +345,14 @@
       ]
     },
     {
+      "id": "n16f5f24b7f8e5d",
+      "text": "Ahh, sunshine! I am Sunny the Lizard. Feel the sun, slowly.",
+      "speaker": "sunny",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n0893cf00c1c0ec",
       "text": "Almost balanced! Add or take one to make both sides the same.",
       "speaker": "newton",
@@ -377,11 +385,51 @@
       ]
     },
     {
+      "id": "n16aba653cac55d",
+      "text": "Baa-bump! I am Bruno the Bighorn. Push it, or pull it?",
+      "speaker": "bruno",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n026dfa9779251a",
+      "text": "Beep, beep! I am Rosie the Roadrunner. Count the sides!",
+      "speaker": "rosie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n0189d06726b258",
       "text": "Blink, blink! I miss you! Come and play at Seesaw River again? Tap Seesaw River to visit.",
       "speaker": "pixel",
       "kinds": [
         "story"
+      ]
+    },
+    {
+      "id": "n01499fdfefe8e6",
+      "text": "Blip! I am Nell the Newt. Change one sound, make a new word!",
+      "speaker": "nell",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1db20a6a9892ca",
+      "text": "Bloop! I am Clementine the Clownfish. Swim with me!",
+      "speaker": "clementine",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1a865d6cda511c",
+      "text": "Bob, bob! I am Dash the Dipper. Say it back to me!",
+      "speaker": "dash",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -1097,6 +1145,14 @@
       ]
     },
     {
+      "id": "n08c764f8f8f994",
+      "text": "Buzz, buzz! I am Bea the Honeybee. Trace it with me!",
+      "speaker": "bea",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n10a7c2807e5118",
       "text": "Can you help me? What number goes in the box?",
       "speaker": "atlas",
@@ -1142,6 +1198,54 @@
       "speaker": "newton",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n08dd5319fe60d2",
+      "text": "Cheer-up! I am Rory the Robin. Let's find the families.",
+      "speaker": "rory",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n14d32644e48f66",
+      "text": "Chip, chip! I am Chip the Chipmunk. Let's test it!",
+      "speaker": "chip",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n07de0d54a5dac4",
+      "text": "Chirr, chirr! I am Roxie the Raccoon. Read it, then find it!",
+      "speaker": "roxie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n00fb02e9e27ae1",
+      "text": "Chitter-chatter! I am Nutmeg the Squirrel. Let's build a word!",
+      "speaker": "nutmeg",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n00ee38f9feadd9",
+      "text": "Click, clack! I am Shelly the Hermit Crab. Let's look in the pools!",
+      "speaker": "shelly",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0dd0b9afad9a5d",
+      "text": "Coo, coo! I am Penny the Pigeon. Look, say, and remember.",
+      "speaker": "penny",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -1449,6 +1553,14 @@
       ]
     },
     {
+      "id": "n1f048fbc9bc4e9",
+      "text": "Eep, eep! I am Nova the Bat. Mark it on the line!",
+      "speaker": "nova",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n1ac1592ce13b20",
       "text": "Every row makes ten! You found the missing part each time. A Lily Pond stamp goes in your journal!",
       "speaker": "rhythm",
@@ -1497,6 +1609,30 @@
       ]
     },
     {
+      "id": "n17d5cb0d0ce9d3",
+      "text": "Flit, flit! I am Lumi the Luna Moth. Which is closer?",
+      "speaker": "lumi",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n01572a2fb5d954",
+      "text": "Frahnk! I am Hattie the Heron. Rain or shine, let's count!",
+      "speaker": "hattie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0ac75bf4c19a60",
+      "text": "Glow, glow! I am Twinkle the Firefly. Find the rule!",
+      "speaker": "twinkle",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n09fbfdea20df0b",
       "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Atlas needs help. Then a Mathling can come home! Tap Tower Cliffs to help!",
       "speaker": "newton",
@@ -1542,6 +1678,38 @@
       "speaker": "atlas",
       "kinds": [
         "story"
+      ]
+    },
+    {
+      "id": "n0e2670ebf2c9f5",
+      "text": "Hmm-mmm. I am Gigi the Giraffe. Groups of the same!",
+      "speaker": "gigi",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n03ec6db658b3b9",
+      "text": "Hmmmmm! I am Hummy the Hummingbird. Quick count, by fives!",
+      "speaker": "hummy",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n194490d98d1a6f",
+      "text": "Honk! I am Gus the Goose. Right on time!",
+      "speaker": "gus",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0e9656592cf84a",
+      "text": "Hoo-hoo! I am Orbit the Owl. How long did it take?",
+      "speaker": "orbit",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -5169,9 +5337,25 @@
       ]
     },
     {
-      "id": "n120f6bd921e286",
-      "text": "I am still painting this land!",
-      "speaker": "newton",
+      "id": "n059737e3f6f15a",
+      "text": "Hrrumph! I am Cammie the Camel. Find the shape!",
+      "speaker": "cammie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0c9b867d177a90",
+      "text": "Hruff! I am Bo the Polar Bear Cub. Hop along the floes!",
+      "speaker": "bo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n00a75868ac5a9e",
+      "text": "Inch, inch! I am Inchy the Inchworm. One step, one new word.",
+      "speaker": "inchy",
       "kinds": [
         "world"
       ]
@@ -7785,6 +7969,14 @@
       ]
     },
     {
+      "id": "n182ff7dde10a7e",
+      "text": "Maa! I am Gracie the Mountain Goat. One big step at a time!",
+      "speaker": "gracie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n086fe8ff1b5040",
       "text": "Make both sides even! Put dots on the empty side.",
       "speaker": "pixel",
@@ -7798,6 +7990,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n127d46dd458364",
+      "text": "Mmmrr. I am Yuki the Yak. Count your coins!",
+      "speaker": "yuki",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -7833,81 +8033,113 @@
       ]
     },
     {
-      "id": "n0bd6256c2e845f",
-      "text": "Newton is still painting this land!",
-      "speaker": "atlas",
+      "id": "n11fd1e52448751",
+      "text": "Neigh! I am Ziggy the Zebra. Share it out!",
+      "speaker": "ziggy",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n163475e683d8f1",
+      "id": "n09aba3c5146783",
       "text": "Newton is still painting this land!",
-      "speaker": "beaker",
+      "speaker": "bea",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n077c8dbf8638af",
+      "id": "n1a1490525b6c6b",
       "text": "Newton is still painting this land!",
-      "speaker": "echo",
+      "speaker": "bluebell",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n06c7ddb1a9c3dd",
+      "id": "n03357277b59c5d",
       "text": "Newton is still painting this land!",
-      "speaker": "journey",
+      "speaker": "bruno",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0deea7fef7cd13",
+      "id": "n0642b2eb3dc851",
       "text": "Newton is still painting this land!",
-      "speaker": "newton",
+      "speaker": "cammie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n16a8cdfab4f3c9",
+      "id": "n196950ce8a7d4a",
       "text": "Newton is still painting this land!",
-      "speaker": "palette",
+      "speaker": "dash",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0fa859f71473d0",
+      "id": "n0cb4b8c66d8e2a",
       "text": "Newton is still painting this land!",
-      "speaker": "pixel",
+      "speaker": "dottie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n03d0e38b701436",
+      "id": "n10da282a0a85cb",
       "text": "Newton is still painting this land!",
-      "speaker": "rhythm",
+      "speaker": "frost",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n1f550d74ece071",
+      "id": "n12f8a79396140f",
       "text": "Newton is still painting this land!",
-      "speaker": "sage",
+      "speaker": "gracie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0cfa59e713431d",
+      "id": "n0b97dbb3ea2661",
       "text": "Newton is still painting this land!",
-      "speaker": "zen",
+      "speaker": "hattie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n16d39f25c7ce81",
+      "text": "Newton is still painting this land!",
+      "speaker": "lumi",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n12980104b94f5b",
+      "text": "Newton is still painting this land!",
+      "speaker": "mo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0b5ac2356ec4f6",
+      "text": "Newton is still painting this land!",
+      "speaker": "penny",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1214c04d643d58",
+      "text": "Newton is still painting this land!",
+      "speaker": "shelly",
       "kinds": [
         "world"
       ]
@@ -8609,11 +8841,43 @@
       ]
     },
     {
+      "id": "n047b0ec3a50a0a",
+      "text": "Ooh, shiny! I am Patch the Pack Rat. What is it made of?",
+      "speaker": "patch",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n04c922888534ac",
       "text": "Ooh, two banana bunches! Which bunch has more? Or are they the same?",
       "speaker": "beaker",
       "kinds": [
         "ask"
+      ]
+    },
+    {
+      "id": "n1bf08c8c242bb9",
+      "text": "Paddle, paddle! I am Paddle the Platypus. Listen slowly, one sound at a time.",
+      "speaker": "paddle",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n057a9aee46b1f2",
+      "text": "Peep! I am Mo the Meerkat. Rows and rows!",
+      "speaker": "mo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n187d20f0d252ad",
+      "text": "Peep, peep! I am Ringo the Ringtail. Let the light shine in!",
+      "speaker": "ringo",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -8697,11 +8961,59 @@
       ]
     },
     {
+      "id": "n0c0139bd024009",
+      "text": "Plunk! I am Moss the Turtle. Watch the sky, slowly.",
+      "speaker": "moss",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0b221451095686",
+      "text": "Prrr. I am Luna the Snow Leopard. Let's work it out.",
+      "speaker": "luna",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0e9a15946c78fc",
+      "text": "Purr-uh! I am Poppy the Puffin. One equal part!",
+      "speaker": "poppy",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n008d932a1d1749",
       "text": "Put one in each space, filling from the top-left in order.",
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n02033b696e7aa7",
+      "text": "Quack, quack! I am Dabble the Duck. Two letters, one sound!",
+      "speaker": "dabble",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n194e3115a8c40d",
+      "text": "Rat-a-tat! I am Tucker the Woodpecker. Feel the drum shake!",
+      "speaker": "tucker",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1c4314cb69caf7",
+      "text": "Rattle-tat! I am Kip the Kingfisher. Clap the beats with me!",
+      "speaker": "kip",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -12609,6 +12921,38 @@
       ]
     },
     {
+      "id": "n0c252bbc2b2385",
+      "text": "Rrroar! I am Leo the Lion Cub. Break it into easy parts!",
+      "speaker": "leo",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1f29ec018d22dc",
+      "text": "Slap, slap! I am Benny the Beaver. Let's build it strong.",
+      "speaker": "benny",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0a811f991e4118",
+      "text": "Slow and steady. I am Tilly the Tortoise. Fair shares for all!",
+      "speaker": "tilly",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n094f1a42fe8a5b",
+      "text": "Snuffle, snuffle! I am Hazel the Hedgehog. Listen to the middle sound!",
+      "speaker": "hazel",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n1cf7ecaa7e93fc",
       "text": "So close! Count on carefully from the bigger number.",
       "speaker": "newton",
@@ -12622,6 +12966,22 @@
       "speaker": "newton",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n17ce6107edbb14",
+      "text": "Splish! I am Otto the Sea Otter. Hold on, float together!",
+      "speaker": "otto",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n1f7b90e0259f93",
+      "text": "Squeak! I am Millie the Dormouse. Big words, small parts!",
+      "speaker": "millie",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -19041,6 +19401,22 @@
       ]
     },
     {
+      "id": "n0eb3ec160b04f9",
+      "text": "Swish! I am Sal the Salmon. One sound in each box!",
+      "speaker": "sal",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n034011a29f7a48",
+      "text": "Ta-da! I am Ollie the Opossum. Read it, then act it!",
+      "speaker": "ollie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n0ff4b6d2a235f9",
       "text": "Tap me if you want to hear it again!",
       "speaker": "atlas",
@@ -20681,33 +21057,49 @@
       ]
     },
     {
-      "id": "n1191e01e0daab3",
+      "id": "n187f03d30f59fb",
       "text": "This way to Alphabet Orchard, for reading!",
-      "speaker": "echo",
+      "speaker": "bluebell",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n06b6b8f04b6186",
+      "id": "n167a3f188aa6c2",
       "text": "This way to Alphabet Orchard, for reading!",
-      "speaker": "sage",
+      "speaker": "dash",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0b0dc68a1ae124",
+      "id": "n059245709ce858",
       "text": "This way to Alphabet Orchard, for reading!",
-      "speaker": "zen",
+      "speaker": "penny",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n1a0824863b34b4",
+      "id": "n0591c4763ac303",
       "text": "This way to Coral Reef, for math!",
-      "speaker": "atlas",
+      "speaker": "gracie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0b9950110135da",
+      "text": "This way to Coral Reef, for math!",
+      "speaker": "hattie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0a4ae41d627aff",
+      "text": "This way to Coral Reef, for math!",
+      "speaker": "mo",
       "kinds": [
         "world"
       ]
@@ -20721,17 +21113,17 @@
       ]
     },
     {
-      "id": "n0fd0569d9efc73",
-      "text": "This way to Coral Reef, for math!",
-      "speaker": "rhythm",
+      "id": "n1dfa1611d1f175",
+      "text": "This way to Discovery Grove, for science!",
+      "speaker": "bruno",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n1b91049ae3c788",
+      "id": "n03e025ffbb6f6e",
       "text": "This way to Discovery Grove, for science!",
-      "speaker": "beaker",
+      "speaker": "hattie",
       "kinds": [
         "world"
       ]
@@ -20745,81 +21137,89 @@
       ]
     },
     {
-      "id": "n10fea3336444c0",
-      "text": "This way to Discovery Grove, for science!",
-      "speaker": "rhythm",
-      "kinds": [
-        "world"
-      ]
-    },
-    {
-      "id": "n0debbd4b9baebe",
+      "id": "n05b5bf781a8a09",
       "text": "This way to Mathlings Jungle, for math!",
-      "speaker": "echo",
+      "speaker": "bluebell",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n1b6c8ce798e8d9",
+      "id": "n0ed80892fc6126",
       "text": "This way to Mathlings Jungle, for math!",
-      "speaker": "journey",
+      "speaker": "dash",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0b5e414d485715",
+      "id": "n1933565aa662be",
       "text": "This way to Mathlings Jungle, for math!",
-      "speaker": "newton",
+      "speaker": "dottie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n1d6967e6ac4bed",
+      "id": "n12031e50505344",
       "text": "This way to Mathlings Jungle, for math!",
-      "speaker": "zen",
+      "speaker": "shelly",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0316876d744cbe",
+      "id": "n14ba3aea2c74d5",
       "text": "This way to Polar Ice, for math!",
-      "speaker": "atlas",
+      "speaker": "gracie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n04a5ea4dcf0c48",
+      "id": "n0452a8f1770a51",
       "text": "This way to Rainy Wetlands, for science!",
-      "speaker": "journey",
+      "speaker": "cammie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n182c9c92e77bd6",
+      "id": "n00af28e823721b",
       "text": "This way to Rainy Wetlands, for science!",
-      "speaker": "newton",
+      "speaker": "dottie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0c9dba3edf7a1c",
+      "id": "n103d137da3e22c",
       "text": "This way to Rainy Wetlands, for science!",
-      "speaker": "pixel",
+      "speaker": "shelly",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n042a6135c9e927",
+      "id": "n1f513c6d634a26",
       "text": "This way to Sky Isles, for math!",
-      "speaker": "atlas",
+      "speaker": "bea",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n03829304ab73a2",
+      "text": "This way to Sky Isles, for math!",
+      "speaker": "gracie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n121391de035e6b",
+      "text": "This way to Sky Isles, for math!",
+      "speaker": "lumi",
       "kinds": [
         "world"
       ]
@@ -20833,105 +21233,113 @@
       ]
     },
     {
-      "id": "n13229303e077db",
-      "text": "This way to Sky Isles, for math!",
-      "speaker": "palette",
-      "kinds": [
-        "world"
-      ]
-    },
-    {
-      "id": "n0c48800547140a",
+      "id": "n107dc86f705c37",
       "text": "This way to Snowy Mountains, for math!",
-      "speaker": "newton",
+      "speaker": "bluebell",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n08ec2037fa1820",
+      "id": "n150a962595c3dc",
       "text": "This way to Snowy Mountains, for math!",
-      "speaker": "zen",
+      "speaker": "frost",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0d982131026ed6",
+      "id": "n0797dc015dbdbc",
+      "text": "This way to Snowy Mountains, for math!",
+      "speaker": "shelly",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n05445ff6798f2e",
       "text": "This way to Starlit Space, for math!",
-      "speaker": "zen",
+      "speaker": "bluebell",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n08bedf8aecac50",
+      "id": "n10c62d5a8d991b",
       "text": "This way to Storybook Town, for reading!",
-      "speaker": "echo",
+      "speaker": "bea",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n11389c95af4901",
+      "id": "n16ea5be305083d",
       "text": "This way to Storybook Town, for reading!",
-      "speaker": "palette",
+      "speaker": "dash",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n00a24ed94b1e08",
+      "id": "n0e6ec1061be059",
       "text": "This way to Sunny Desert, for math!",
-      "speaker": "newton",
+      "speaker": "hattie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0d4787743f4cbd",
+      "id": "n0e54021b4d533e",
       "text": "This way to Sunny Desert, for math!",
-      "speaker": "rhythm",
+      "speaker": "mo",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n1f77611e7bf37e",
+      "id": "n083beaf4807a98",
       "text": "This way to Sunny Savanna, for math!",
-      "speaker": "newton",
+      "speaker": "cammie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n07044166eadda6",
+      "id": "n0ff8098afe332f",
       "text": "This way to Sunny Savanna, for math!",
-      "speaker": "pixel",
+      "speaker": "shelly",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n05fbb285239aac",
+      "id": "n12e4196e620c43",
       "text": "This way to Tinker Canyon, for science!",
-      "speaker": "echo",
+      "speaker": "dash",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n144eced7a841da",
+      "id": "n17d4edb1de3950",
       "text": "This way to Tinker Canyon, for science!",
-      "speaker": "journey",
+      "speaker": "dottie",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n0de7a009b5e150",
+      "id": "n19db6ce6c00088",
       "text": "This way to Word Waterfall, for reading!",
-      "speaker": "beaker",
+      "speaker": "bea",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0124612d22bc5e",
+      "text": "This way to Word Waterfall, for reading!",
+      "speaker": "bruno",
       "kinds": [
         "world"
       ]
@@ -20945,17 +21353,41 @@
       ]
     },
     {
-      "id": "n02144a35442c44",
+      "id": "n0373df8d1bedc1",
       "text": "This way to Word Waterfall, for reading!",
-      "speaker": "palette",
+      "speaker": "penny",
       "kinds": [
         "world"
       ]
     },
     {
-      "id": "n044e2a1f6343fa",
-      "text": "This way to Word Waterfall, for reading!",
-      "speaker": "sage",
+      "id": "n162cab8a2c59e9",
+      "text": "Thump, thump! I am Clover the Rabbit. Who lives here?",
+      "speaker": "clover",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0e246c2cdd7419",
+      "text": "Tip, tap! I am Dottie the Ladybug. What does it need to grow?",
+      "speaker": "dottie",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n19eede8b236f16",
+      "text": "Tweedle-dee! I am Mimi the Mockingbird. Read it again, with me!",
+      "speaker": "mimi",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n19cbcb11a236b7",
+      "text": "Tweet, tweet! I am Bluebell the Bluebird. Let's sort them out!",
+      "speaker": "bluebell",
       "kinds": [
         "world"
       ]
@@ -29201,6 +29633,14 @@
       ]
     },
     {
+      "id": "n158594e00177c6",
+      "text": "Wheee! I am Ripple the River Otter. Slide the sounds together!",
+      "speaker": "ripple",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n13b2e3b33a6ea0",
       "text": "Wheee! Swing me to 1! Drag me along the vines.",
       "speaker": "beaker",
@@ -29281,9 +29721,41 @@
       ]
     },
     {
+      "id": "n12e460752c63e0",
+      "text": "Wheee-oo! I am Bella the Beluga. Same size, new name!",
+      "speaker": "bella",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0767303b441dbc",
+      "text": "Wheep! I am Marty the Marmot. Stack them up!",
+      "speaker": "marty",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
       "id": "n1ee1fd88307bb8",
       "text": "Where shall we go? Tap a land!",
       "speaker": "newton",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n17f7e2616b5ecc",
+      "text": "Whoosh! I am Albert the Albatross. Let's measure it!",
+      "speaker": "albert",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0680284884e663",
+      "text": "Wiggle, wiggle! I am Inky the Octopus. Eight arms, lots of counting!",
+      "speaker": "inky",
       "kinds": [
         "world"
       ]
@@ -30662,6 +31134,22 @@
       "speaker": "beaker",
       "kinds": [
         "praise"
+      ]
+    },
+    {
+      "id": "n1814d1d6e6d0ee",
+      "text": "Yip! I am Finn the Fennec Fox. Let's fit them together!",
+      "speaker": "finn",
+      "kinds": [
+        "world"
+      ]
+    },
+    {
+      "id": "n0edfcd450b5370",
+      "text": "Yip, yip! I am Frost the Arctic Fox. Cover every square!",
+      "speaker": "frost",
+      "kinds": [
+        "world"
       ]
     },
     {
@@ -36966,6 +37454,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n00b7be883f7695",
+      "text": "Zzzip! I am Zip the Dragonfly. Where is the water?",
+      "speaker": "zip",
+      "kinds": [
+        "world"
       ]
     }
   ]

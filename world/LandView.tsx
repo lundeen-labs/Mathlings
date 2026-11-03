@@ -17,7 +17,7 @@ import type { Place } from "../story/types";
 import { SUBJECT_LOOK } from "./graph";
 import { AreaDot, GlobeButton, HostFace, SubjectBadge, SubjectIcon } from "./pieces";
 import { ARROW_PX, EDGE_OF, edgesWithArrows, Signposts } from "./Signposts";
-import { type AreaDot as AreaDotState, areaDot, hostLine, hostVoice, landIsBuilt, mapLand, type SkillProgress, shownSignposts, storyLand } from "./state";
+import { type AreaDot as AreaDotState, areaDot, guideHello, hostLine, hostVoice, landIsBuilt, mapLand, type SkillProgress, shownSignposts, storyLand } from "./state";
 
 export interface LandViewProps {
   /** The land this page shows. */
@@ -55,7 +55,7 @@ const GUTTER = ARROW_PX + 4; // 68 px
  * dot, the land's subject, whether it can be played, and how to start it. Returns a button for a playable
  * area and a plain card otherwise.
  */
-function AreaCard({ place, dot, subject, playable, onStart }: { place: Place; dot: AreaDotState; subject: ReturnType<typeof mapLand>["subject"]; playable: boolean; onStart: () => void }) {
+function AreaCard({ place, dot, subject, playable, onStart, onHello }: { place: Place; dot: AreaDotState; subject: ReturnType<typeof mapLand>["subject"]; playable: boolean; onStart: () => void; onHello: () => void }) {
   const look = SUBJECT_LOOK[subject]; // the subject's word and colour
   const inside = (
     <>
@@ -87,10 +87,10 @@ function AreaCard({ place, dot, subject, playable, onStart }: { place: Place; do
     );
   }
   return (
-    // Being painted: a plain card that shows what is coming.
-    <div data-testid={`area-${place.id}`} data-dot={dot} className={`${frame} opacity-90`}>
+    // Being painted: the card cannot be played yet, so tapping it lets the area's guide say hello in its own voice.
+    <button type="button" data-testid={`area-${place.id}`} data-dot={dot} data-hello="" aria-label={`${place.name}: ${look.word}, ${place.topic ?? place.name}, being painted. Hear ${place.guide.name}.`} onClick={onHello} className={`${frame} cursor-pointer opacity-90`}>
       {inside} {/* the card's contents */}
-    </div>
+    </button>
   );
 }
 
@@ -180,7 +180,7 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
             renderItem={(p) => {
               const dot = areaDot(land, p, story, mastery); // this area's dot
               const playable = built && !p.charted; // a live area of a built land
-              return <AreaCard place={p} dot={dot} subject={place.subject} playable={playable} onStart={() => onStartArea(p.id)} />; // the card
+              return <AreaCard place={p} dot={dot} subject={place.subject} playable={playable} onStart={() => onStartArea(p.id)} onHello={() => audioEnabled && void speakText(guideHello(p), p.guide.cast)} />; // the card; a painted-only card says its guide's hello
             }}
           />
         </div>

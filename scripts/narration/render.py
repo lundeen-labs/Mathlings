@@ -204,10 +204,27 @@ TARGET_LUFS = -18.0  # integrated loudness of every clip (AES TD1008 speech targ
 PEAK_CEILING = 10 ** (-1.5 / 20)  # sample peak ceiling, -1.5 dBFS, so loudness gain never clips
 
 
+VOICES_JSON = Path(__file__).with_name("voices.json")  # each speaker's tone: energy and pace (Tyler, 2026-11-02: "its own voice and tone")
+_TONES: dict[str, tuple[float, float]] | None = None  # speaker -> (energy, pace), read once
+
+
+def tone_of(speaker: str) -> tuple[float, float]:
+    """A speaker's (energy, pace) from voices.json; 1.0 and 1.0 when unset, which leaves the line kind's settings unchanged."""
+    global _TONES
+    if _TONES is None:  # first call: read the table
+        _TONES = {k: (float(v.get("energy", 1.0)), float(v.get("pace", 1.0))) for k, v in load_voices(VOICES_JSON).items()}
+    return _TONES.get(speaker, (1.0, 1.0))  # a speaker without a row keeps the plain settings
+
+
 def emotion_for(line: dict) -> tuple[float, float]:
-    """The (exaggeration, cfg_weight) for a line: the most excited of its kinds wins (praise beats hint)."""
+    """The (exaggeration, cfg_weight) for a line: the most excited of its kinds wins (praise beats hint), scaled by
+    the speaker's own tone: energy multiplies the exaggeration, pace multiplies cfg_weight (lower is slower)."""
     levels = [EMOTION[k] for k in line.get("kinds", []) if k in EMOTION]  # the settings of every kind it has
-    return max(levels, key=lambda v: v[0]) if levels else (0.6, 0.5)  # most expressive, or warm by default
+    ex, cfg = max(levels, key=lambda v: v[0]) if levels else (0.6, 0.5)  # most expressive, or warm by default
+    energy, pace = tone_of(line.get("speaker", "narrator"))  # this animal's tone
+    if energy == 1.0 and pace == 1.0:  # the jungle cast: exactly the settings already rendered, so their cache keys stay
+        return ex, cfg
+    return round(min(2.0, ex * energy), 3), round(min(1.0, cfg * pace), 3)  # within Chatterbox's useful ranges
 
 
 def stretch_filter(method: str, tempo: float) -> str | None:

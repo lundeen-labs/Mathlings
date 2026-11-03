@@ -7,7 +7,21 @@
  * stays in `story/lands.ts`, keyed by the same ids.
  */
 
-import type { AnimalId } from "../game/characters/types";
+import { castInfo } from "../game/characters/roster"; // every animal's full name
+import { type AnimalId, type CastId, isDrawn } from "../game/characters/types"; // the drawn cast, every animal, and which are drawn
+
+/** A land's host: one of the land's own animals, who greets the child and speaks at its signposts in its own voice. */
+export interface Host {
+  /** Who the host is (sets the voice). */
+  cast: CastId;
+  /** The host's full name, from the roster ("Shelly the Hermit Crab"). */
+  name: string;
+  /** The host's sprite, present once its frames are drawn. */
+  sprite?: AnimalId;
+}
+
+/** A host from its cast id. Input: a cast id. Returns its name from the roster and its sprite when drawn. Changes nothing. */
+const host = (cast: CastId): Host => ({ cast, name: castInfo(cast).fullName, ...(isDrawn(cast) ? { sprite: cast } : {}) }); // derived, so the name can never disagree with the roster
 
 /** The three subjects of the World. */
 export type Subject = "math" | "reading" | "science";
@@ -39,7 +53,7 @@ export interface WorldLand {
   /** The one subject the land is home to. */
   subject: Subject;
   /** The host who stands at the land's signposts (world-design §5). */
-  host: { name: string; sprite?: AnimalId };
+  host: Host;
   /** Column on the landscape grid, 1 to 5 (west to east). */
   col: number;
   /** Row on the landscape grid: 0 is the sky band above the map, 1 to 3 run north to south. */
@@ -48,20 +62,20 @@ export interface WorldLand {
 
 /** The 14 lands, in the design's grid (world-design §2). Starlit Space floats in row 0 above Sky Isles. */
 export const WORLD_LANDS: readonly WorldLand[] = [
-  { id: "space", subject: "math", host: { name: "Newton the Elephant", sprite: "newton" }, col: 3, row: 0 }, // above Sky Isles
-  { id: "polar", subject: "math", host: { name: "Frost the Arctic Fox" }, col: 1, row: 1 }, // north-west corner
-  { id: "mountains", subject: "math", host: { name: "Atlas the Gorilla", sprite: "atlas" }, col: 2, row: 1 }, // north
-  { id: "sky", subject: "math", host: { name: "Zen the Sloth", sprite: "zen" }, col: 3, row: 1 }, // north, above the Jungle
-  { id: "orchard", subject: "reading", host: { name: "Palette the Toucan", sprite: "palette" }, col: 4, row: 1 }, // north-east
-  { id: "town", subject: "reading", host: { name: "Sage the Jaguar", sprite: "sage" }, col: 5, row: 1 }, // far north-east
-  { id: "savanna", subject: "math", host: { name: "Mo the Meerkat" }, col: 1, row: 2 }, // west
-  { id: "reef", subject: "math", host: { name: "Shelly the Hermit Crab" }, col: 2, row: 2 }, // west of the Jungle
-  { id: "jungle", subject: "math", host: { name: "Newton the Elephant", sprite: "newton" }, col: 3, row: 2 }, // the middle, where the child starts
-  { id: "waterfall", subject: "reading", host: { name: "Echo the Parrot", sprite: "echo" }, col: 4, row: 2 }, // east of the Jungle
-  { id: "desert", subject: "math", host: { name: "Pixel the Chameleon", sprite: "pixel" }, col: 1, row: 3 }, // south-west
-  { id: "wetlands", subject: "science", host: { name: "Rhythm the Frog", sprite: "rhythm" }, col: 2, row: 3 }, // south
-  { id: "grove", subject: "science", host: { name: "Journey the Butterfly", sprite: "journey" }, col: 3, row: 3 }, // south of the Jungle
-  { id: "canyon", subject: "science", host: { name: "Beaker the Monkey", sprite: "beaker" }, col: 4, row: 3 }, // south-east
+  { id: "space", subject: "math", host: host("lumi"), col: 3, row: 0 }, // above Sky Isles
+  { id: "polar", subject: "math", host: host("frost"), col: 1, row: 1 }, // north-west corner
+  { id: "mountains", subject: "math", host: host("gracie"), col: 2, row: 1 }, // north
+  { id: "sky", subject: "math", host: host("bluebell"), col: 3, row: 1 }, // north, above the Jungle
+  { id: "orchard", subject: "reading", host: host("bea"), col: 4, row: 1 }, // north-east
+  { id: "town", subject: "reading", host: host("penny"), col: 5, row: 1 }, // far north-east
+  { id: "savanna", subject: "math", host: host("mo"), col: 1, row: 2 }, // west
+  { id: "reef", subject: "math", host: host("shelly"), col: 2, row: 2 }, // west of the Jungle
+  { id: "jungle", subject: "math", host: host("newton"), col: 3, row: 2 }, // the middle, where the child starts
+  { id: "waterfall", subject: "reading", host: host("dash"), col: 4, row: 2 }, // east of the Jungle
+  { id: "desert", subject: "math", host: host("cammie"), col: 1, row: 3 }, // south-west
+  { id: "wetlands", subject: "science", host: host("hattie"), col: 2, row: 3 }, // south
+  { id: "grove", subject: "science", host: host("dottie"), col: 3, row: 3 }, // south of the Jungle
+  { id: "canyon", subject: "science", host: host("bruno"), col: 4, row: 3 }, // south-east
 ];
 
 /** One two-way path: an arrow at `from` pointing `dir`, and the reverse arrow at `to`. */
