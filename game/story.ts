@@ -24,18 +24,23 @@
  * pieces (bananas, coconuts, nuts, bamboo, Rhythm, river stones); the pictorial tier names the
  * plain marks ("Put 7 dots in the ten-frame"); the abstract tier asks for the number in the box and
  * praises with the finished sentence ("6 + 4 = 10").
+ *
+ * Each family's copy lives in `stories/<family>.ts` (`<family>Story(activity, level)` and
+ * `<family>Praise(activity, lead, level)`), so a family package edits only its own file; this module
+ * dispatches on type and keeps what every family shares: the piece skins, the first-try cheer and
+ * the screen-reader names.
  */
 
 import type { Activity, CpaLevel } from "../core/types";
 import type { SceneTier } from "../scenes/tier";
-import {
-  abstractSentence,
-  correctEntry,
-  filledSentence,
-  isSpatialActivity,
-  type SpatialActivity,
-} from "../manipulatives/abstractSentence";
 import { type JungleRegionId, numberLineTheme, regionByType } from "./guides";
+import { tenFramePraise, tenFrameStory } from "./stories/tenFrame";
+import { makeTenPraise, makeTenStory } from "./stories/makeTen";
+import { numberLinePraise, numberLineStory } from "./stories/numberLine";
+import { baseTenPraise, baseTenStory } from "./stories/baseTen";
+import { balancePraise, balanceStory } from "./stories/balance";
+import { comparePraise, compareStory } from "./stories/compare";
+import { factPraise, factStory } from "./stories/fact";
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -69,10 +74,6 @@ export interface Story {
   pieces: string;
 }
 
-function plural(n: number, one: string, many: string): string {
-  return n === 1 ? one : many;
-}
-
 /** The guide's opener on a first-try success: it names the work, never the child. */
 export const FIRST_TRY_CHEER: Record<JungleRegionId, string> = {
   number_meadow: "Wow!",
@@ -86,158 +87,26 @@ function praiseLead(activity: Activity, firstTry: boolean): string {
   return firstTry ? `${FIRST_TRY_CHEER[regionByType(activity)]} ` : "You kept trying! ";
 }
 
-/** The ask for a spatial activity drawn as marks (pictorial) or written as a sentence (abstract). */
-function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete">): Story {
-  if (level === "abstract") {
-    return { ask: "Can you help me? What number goes in the box?", icon: "🔢", prop: "plain", pieces: "numbers" };
-  }
-  switch (activity.type) {
-    case "ten_frame_build":
-      return {
-        ask: `Let's draw it! Put ${activity.target} ${plural(activity.target, "dot", "dots")} in the ten-frame.`,
-        icon: "✏️",
-        prop: "dot",
-        pieces: "dots",
-      };
-    case "make_ten":
-      return {
-        ask: `${activity.addend} ${plural(activity.addend, "dot is", "dots are")} in the ten-frame. Add dots to fill it up to 10!`,
-        icon: "✏️",
-        prop: "dot",
-        pieces: "dots",
-      };
-    case "number_line_jump":
-      return {
-        ask: `Hop to ${activity.target}! Move the marker along the number line.`,
-        icon: "✏️",
-        prop: "pin",
-        pieces: "hops",
-      };
-    case "base_ten_compose":
-      return {
-        ask: `Let's build ${activity.value}! Use sticks of ten and single squares.`,
-        icon: "✏️",
-        prop: "stick",
-        pieces: "sticks and squares",
-      };
-    case "balance_equation":
-      return {
-        ask: "Make both sides even! Put dots on the empty side.",
-        icon: "⚖️",
-        prop: "dot",
-        pieces: "dots",
-      };
-    default: {
-      const _exhaustive: never = activity;
-      return _exhaustive;
-    }
-  }
-}
-
 /**
  * The guide's ask for an activity at the CPA level it is shown at (default concrete). Fact recall
  * and compare have one presentation, so their copy ignores it.
  */
 export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Story {
-  if (level !== "concrete" && isSpatialActivity(activity)) return tierStory(activity, level);
   switch (activity.type) {
-    case "ten_frame_build": {
-      const n = activity.target;
-      if (n > 10) {
-        return {
-          ask: `Let's fill my crates with ${n} nuts together. Ten nuts fill one crate.`,
-          icon: "🥜",
-          prop: "nut",
-          pieces: "nuts",
-        };
-      }
-      if (activity.layout === "chain") {
-        return {
-          ask: `Ooh! A barrel of monkeys! Hook ${n} ${plural(n, "monkey", "monkeys")} onto the branch!`,
-          icon: "🐒",
-          prop: "monkey",
-          pieces: "monkeys",
-        };
-      }
-      return {
-        ask: `Ooh, bananas! Put ${n} ${plural(n, "banana", "bananas")} in my basket!`,
-        icon: "🍌",
-        prop: "banana",
-        pieces: "bananas",
-      };
-    }
+    case "ten_frame_build":
+      return tenFrameStory(activity, level);
     case "make_ten":
-      return {
-        ask: `Plip, plop! ${activity.addend} ${plural(activity.addend, "coconut is", "coconuts are")} on my raft. Add more to fill it up to 10!`,
-        icon: "🥥",
-        prop: "coconut",
-        pieces: "coconuts",
-      };
-    case "number_line_jump": {
-      const { start, target } = activity;
-      const step = target - start;
-      switch (numberLineTheme(activity)) {
-        case "bed": {
-          const fell = -step;
-          return {
-            ask: `${start} little monkeys jumping on the bed! ${fell} fell off and bumped ${fell === 1 ? "his head" : "their heads"}. Hop me back: how many are still jumping?`,
-            icon: "🐒",
-            prop: "monkey",
-            pieces: "monkeys",
-          };
-        }
-        case "vines":
-          return {
-            ask:
-              start === 0
-                ? `Wheee! Swing me to ${target}! Drag me along the vines.`
-                : `Ooh! I'm on vine ${start}. Swing ${step} more! Where do I land?`,
-            icon: "🐒",
-            prop: "beaker",
-            pieces: "swings",
-          };
-        default:
-          return {
-            ask:
-              target === 10 && start > 0
-                ? `Plip, plop! I'm on lily pad ${start}. Leap frog to lily pad 10!`
-                : `Leap frog! I'm on lily pad ${start}. Leap ${step} more! Where do I land?`,
-            icon: "🐸",
-            prop: "frog",
-            pieces: "leaps",
-          };
-      }
-    }
+      return makeTenStory(activity, level);
+    case "number_line_jump":
+      return numberLineStory(activity, level);
     case "base_ten_compose":
-      return {
-        ask: `Let's build ${activity.value} together. Bamboo sticks are tens and nuts are ones.`,
-        icon: "🎋",
-        prop: "bamboo",
-        pieces: "bamboo and nuts",
-      };
+      return baseTenStory(activity, level);
     case "balance_equation":
-      return {
-        ask: "A puzzle for us! Put stones on the empty side until the seesaw is level.",
-        icon: "⚖️",
-        prop: "stone",
-        pieces: "stones",
-      };
+      return balanceStory(activity, level);
     case "compare_quantity":
-      return {
-        ask: "Ooh, two banana bunches! Which bunch has more? Or are they the same?",
-        icon: "🍌",
-        prop: "banana",
-        pieces: "bunches",
-      };
-    case "fact_recall": {
-      const [a, op, b] = activity.fact;
-      return {
-        ask: `Ribbit, ribbit! What is ${a} ${op === "+" ? "plus" : "minus"} ${b}?`,
-        icon: "🐸",
-        prop: "coconut",
-        pieces: "numbers",
-      };
-    }
+      return compareStory(activity, level);
+    case "fact_recall":
+      return factStory(activity, level);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -314,11 +183,6 @@ export function pieceLabel(label: string, kind: string, skin: PieceSkin): string
   return named;
 }
 
-function balanceValue(activity: Extract<Activity, { type: "balance_equation" }>): number {
-  const side = activity.missing === "right" ? activity.left : activity.right;
-  return typeof side === "number" ? side : side.op === "+" ? side.left + side.right : side.left - side.right;
-}
-
 /**
  * Process praise for a correct answer. A first try opens with the guide's cheer, which names the
  * work ("Steady work!"); `firstTry === false` leads with the persistence ("You kept trying!"),
@@ -327,47 +191,21 @@ function balanceValue(activity: Extract<Activity, { type: "balance_equation" }>)
  */
 export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel = "concrete"): string {
   const lead = praiseLead(activity, firstTry);
-  if (level === "abstract" && isSpatialActivity(activity)) {
-    const sentence = filledSentence(abstractSentence(activity), correctEntry(activity));
-    return `${lead}You found the missing number: ${sentence}!`;
-  }
-  if (level === "pictorial" && activity.type === "ten_frame_build") {
-    return `${lead}You put in ${activity.target} ${plural(activity.target, "dot", "dots")}, one at a time!`;
-  }
-  if (level === "pictorial" && activity.type === "number_line_jump") {
-    return `${lead}You hopped the marker to ${activity.target}!`;
-  }
   switch (activity.type) {
-    case "ten_frame_build": {
-      const n = activity.target;
-      if (n > 10) return `${lead}You filled the crates with ${n} nuts, one at a time!`;
-      if (activity.layout === "chain") return `${lead}You hooked ${n} ${plural(n, "monkey", "monkeys")}, one at a time!`;
-      return `${lead}You put in ${n} ${plural(n, "banana", "bananas")}, one at a time!`;
-    }
+    case "ten_frame_build":
+      return tenFramePraise(activity, lead, level);
     case "make_ten":
-      return `${lead}${activity.addend} and ${10 - activity.addend} make 10!`;
+      return makeTenPraise(activity, lead, level);
     case "number_line_jump":
-      switch (numberLineTheme(activity)) {
-        case "bed":
-          return `${lead}${activity.start} take away ${activity.start - activity.target} leaves ${activity.target} ${plural(activity.target, "monkey", "monkeys")} on the bed!`;
-        case "vines":
-          return `${lead}You swung me to ${activity.target}, one vine at a time!`;
-        default:
-          return `${lead}You leaped Rhythm to lily pad ${activity.target}!`;
-      }
-    case "base_ten_compose": {
-      const tens = Math.floor(activity.value / 10);
-      const ones = activity.value % 10;
-      return `${lead}${tens} ${plural(tens, "ten", "tens")} and ${ones} ${plural(ones, "one", "ones")} make ${activity.value}!`;
-    }
+      return numberLinePraise(activity, lead, level);
+    case "base_ten_compose":
+      return baseTenPraise(activity, lead, level);
     case "balance_equation":
-      return `${lead}Both sides are ${balanceValue(activity)}. The seesaw is level!`;
+      return balancePraise(activity, lead, level);
     case "compare_quantity":
-      return `${lead}You looked carefully at ${activity.a} and ${activity.b}!`;
-    case "fact_recall": {
-      const [a, op, b] = activity.fact;
-      return `${lead}${a} ${op} ${b} = ${op === "+" ? a + b : a - b}!`;
-    }
+      return comparePraise(activity, lead, level);
+    case "fact_recall":
+      return factPraise(activity, lead, level);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
