@@ -14,7 +14,7 @@
  * with capacity high enough for any K-2 key; dropping inside its magnetic radius snaps
  * the weight to the pan and marks it occupied. The committed answer is the number of
  * weights currently on the pan — identical to what the old renderer produced, so
- * `gradeAnswer` (value === evalExpr(activity[activity.missing])) is unchanged.
+ * `gradeAnswer` (value === answerKey(activity), the missing side's value) is unchanged.
  *
  * The KNOWN side (the fixed weights, e.g. `3 + 4`) is described to the adapter via
  * {@link asBalance} (`shownValue` + `shownLabel`) and rendered as static/labelled text;
@@ -23,7 +23,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import type { Answer } from "../player/kernel";
+import { answerKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import {
   asBalance,
@@ -158,7 +158,7 @@ export function buildBalanceScene(activity: Activity, cpaLevel: CpaLevel): Scene
   /**
    * The answer = number of weights currently on the missing pan. We count the pan
    * snap's occupants, which is exactly the placed-weight count, and matches
-   * `gradeAnswer`'s `value === evalExpr(activity[activity.missing])` check.
+   * `gradeAnswer`'s `value === answerKey(activity)` check.
    */
   const deriveAnswer = (s: Scene): Answer => {
     const p = s.snaps.find((sn) => sn.id === PAN_SNAP_ID);
@@ -176,7 +176,6 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"balance_equation">,
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"balance_equation">): [number, number] {
-  const e = activity[activity.missing];
-  const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
+  const key = answerKey(activity);
   return [key, key + 1];
 }

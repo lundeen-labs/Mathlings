@@ -1,17 +1,17 @@
 import type { ActivityOf, HintStep, Op } from "../../core/types";
+import { answerKey } from "../../player/kernel";
 import { rung, type ResolvedHint } from "./shared";
 
 /** The fact-recall family's four-rung ladder. */
 export function factHints(activity: ActivityOf<"fact_recall">): Record<HintStep, ResolvedHint> {
-  return factRecall(activity.fact[0], activity.fact[1], activity.fact[2]);
+  return factRecall(activity.fact[0], activity.fact[1], activity.fact[2], answerKey(activity));
 }
 
 function opWord(op: Op): string {
   return op === "+" ? "plus" : "minus";
 }
 
-function factRecall(a: number, op: Op, b: number): Record<HintStep, ResolvedHint> {
-  const result = op === "+" ? a + b : a - b;
+function factRecall(a: number, op: Op, b: number, result: number): Record<HintStep, ResolvedHint> {
   const bigger = Math.max(a, b);
   const smaller = Math.min(a, b);
   const word = opWord(op);

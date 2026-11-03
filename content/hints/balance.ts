@@ -1,28 +1,22 @@
 import type { ActivityOf, Expr, HintStep } from "../../core/types";
+import { answerKey, slotValue } from "../../player/kernel";
 import { rung, type ResolvedHint } from "./shared";
 
 /** The balance family's four-rung ladder. */
 export function balanceHints(activity: ActivityOf<"balance_equation">): Record<HintStep, ResolvedHint> {
-  return balanceEquation(activity.left, activity.right, activity.missing);
-}
-
-function evalExpr(e: Expr): number {
-  return typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
+  return balanceEquation(activity);
 }
 
 function exprText(e: Expr): string {
   return typeof e === "number" ? String(e) : `${e.left} ${e.op} ${e.right}`;
 }
 
-function balanceEquation(
-  left: Expr,
-  right: Expr,
-  missing: "left" | "right"
-): Record<HintStep, ResolvedHint> {
-  const known = missing === "left" ? right : left;
-  const knownVal = evalExpr(known);
-  const answer = evalExpr(missing === "left" ? left : right);
-  const knownText = exprText(known);
+function balanceEquation(activity: ActivityOf<"balance_equation">): Record<HintStep, ResolvedHint> {
+  const { missing } = activity;
+  const knownSide = missing === "left" ? "right" : "left";
+  const knownVal = slotValue(activity, knownSide);
+  const answer = answerKey(activity);
+  const knownText = exprText(activity[knownSide]);
   return {
     nudge: rung(
       "nudge",

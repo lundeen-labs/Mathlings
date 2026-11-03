@@ -107,10 +107,10 @@ dots paired with a visible number + per-group aria-label.
 ## The abstract tier (AbstractPad)
 
 At the abstract CPA tier a spatial activity is answered on `AbstractPad.tsx`: a number sentence with
-one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSentence`,
-`answerFromEntry` and `correctEntry` switch on type and call the family's builder in
-`sentences/<family>.ts` (`tenFrame`, `makeTen`, `numberLine`, `baseTen`, `balance`: each exports
-`<family>Sentence`, `<family>Answer`, `<family>Key`). The text helpers (`filledSentence`,
+one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSentence` and
+`answerFromEntry` switch on type and call the family's builder in `sentences/<family>.ts` (`tenFrame`,
+`makeTen`, `numberLine`, `baseTen`, `balance`: each exports `<family>Sentence` and `<family>Answer`);
+`correctEntry`, the number in the box, is the kernel's `answerKey`. The text helpers (`filledSentence`,
 `sentenceText`, `spokenSentence`) and `abstractHint` stay in `abstractSentence.ts`; the token model
 (`SentenceToken`, `AbstractSentence`, `num`, `op`, `UNKNOWN`) is in `sentences/shared.ts` and the two
 types are re-exported from `abstractSentence.ts`. Each family's sentence-shape tests sit beside it.

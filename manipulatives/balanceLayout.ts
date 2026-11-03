@@ -1,13 +1,5 @@
 import type { Activity, Expr } from "../core/types";
-
-/**
- * Local evaluator for an `Expr` (number or `{ left, op, right }`). Mirrors the
- * private helper in `player/kernel.ts`; defined here so this module pulls in no
- * private grading helpers — the renderer narrows + describes, the kernel grades.
- */
-function evalExpr(e: Expr): number {
-  return typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
-}
+import { slotValue } from "../player/kernel";
 
 /** Human-readable label for an `Expr`: a number renders bare, an expr as `a op b`. */
 function labelExpr(e: Expr): string {
@@ -19,7 +11,10 @@ export interface BalanceSpec {
   missing: "left" | "right";
   /** The opposite (known) pan that is shown to the child. */
   shownSide: "left" | "right";
-  /** Numeric weight on the known pan (also the answer key, since content is balanced). */
+  /**
+   * Numeric weight on the known pan: that side's value (`slotValue`). When the whole missing side is
+   * the unknown it is also the answer key, since content is balanced.
+   */
   shownValue: number;
   /** Display label for the known pan (e.g. "3 + 4" or "7"). */
   shownLabel: string;
@@ -35,7 +30,7 @@ export function asBalance(activity: Activity): BalanceSpec {
   return {
     missing: activity.missing,
     shownSide,
-    shownValue: evalExpr(shownExpr),
+    shownValue: slotValue(activity, shownSide),
     shownLabel: labelExpr(shownExpr),
   };
 }

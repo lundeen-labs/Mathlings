@@ -1,4 +1,5 @@
 import type { ActivityOf, CpaLevel } from "../../core/types";
+import { answerKey } from "../../player/kernel";
 import type { Story } from "../story";
 
 type Fact = ActivityOf<"fact_recall">;
@@ -16,5 +17,5 @@ export function factStory(activity: Fact, _level: CpaLevel): Story {
 
 export function factPraise(activity: Fact, lead: string, _level: CpaLevel): string {
   const [a, op, b] = activity.fact;
-  return `${lead}${a} ${op} ${b} = ${op === "+" ? a + b : a - b}!`;
+  return `${lead}${a} ${op} ${b} = ${answerKey(activity)}!`;
 }

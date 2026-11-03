@@ -25,7 +25,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import type { Answer } from "../player/kernel";
+import { answerKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
@@ -217,5 +217,6 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"ten_frame_build">, 
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"ten_frame_build">): [number, number] {
-  return [activity.target, activity.target - 1];
+  const key = answerKey(activity);
+  return [key, key - 1];
 }

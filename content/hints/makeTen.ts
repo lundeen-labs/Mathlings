@@ -1,13 +1,13 @@
 import type { ActivityOf, HintStep } from "../../core/types";
+import { answerKey } from "../../player/kernel";
 import { isAre, range, rung, type ResolvedHint } from "./shared";
 
 /** The make-ten family's four-rung ladder. */
 export function makeTenHints(activity: ActivityOf<"make_ten">): Record<HintStep, ResolvedHint> {
-  return makeTen(activity.addend);
+  return makeTen(activity.addend, answerKey(activity));
 }
 
-function makeTen(addend: number): Record<HintStep, ResolvedHint> {
-  const complement = 10 - addend;
+function makeTen(addend: number, complement: number): Record<HintStep, ResolvedHint> {
   return {
     nudge: rung(
       "nudge",

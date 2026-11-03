@@ -1,4 +1,5 @@
 import type { ActivityOf, CpaLevel } from "../../core/types";
+import { slotValue } from "../../player/kernel";
 import type { Story } from "../story";
 import { abstractPraise, abstractStory } from "./shared";
 
@@ -23,12 +24,8 @@ export function balanceStory(_activity: Balance, level: CpaLevel): Story {
   };
 }
 
-function balanceValue(activity: Balance): number {
-  const side = activity.missing === "right" ? activity.left : activity.right;
-  return typeof side === "number" ? side : side.op === "+" ? side.left + side.right : side.left - side.right;
-}
-
 export function balancePraise(activity: Balance, lead: string, level: CpaLevel): string {
   if (level === "abstract") return abstractPraise(activity, lead);
-  return `${lead}Both sides are ${balanceValue(activity)}. The seesaw is level!`;
+  const shown = activity.missing === "right" ? "left" : "right"; // the side that was already there
+  return `${lead}Both sides are ${slotValue(activity, shown)}. The seesaw is level!`;
 }

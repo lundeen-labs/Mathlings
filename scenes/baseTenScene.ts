@@ -34,7 +34,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import type { Answer } from "../player/kernel";
+import { answerKey, type Answer } from "../player/kernel";
 import {
   type Scene,
   type Entity,
@@ -371,5 +371,6 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"base_ten_compose">,
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"base_ten_compose">): [number, number] {
-  return [activity.value, activity.value % 10 === 9 ? activity.value - 1 : activity.value + 1];
+  const key = answerKey(activity);
+  return [key, key % 10 === 9 ? key - 1 : key + 1];
 }

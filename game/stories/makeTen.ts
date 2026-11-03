@@ -1,4 +1,5 @@
 import type { ActivityOf, CpaLevel } from "../../core/types";
+import { answerKey } from "../../player/kernel";
 import type { Story } from "../story";
 import { abstractPraise, abstractStory, plural } from "./shared";
 
@@ -25,5 +26,5 @@ export function makeTenStory(activity: MakeTen, level: CpaLevel): Story {
 
 export function makeTenPraise(activity: MakeTen, lead: string, level: CpaLevel): string {
   if (level === "abstract") return abstractPraise(activity, lead);
-  return `${lead}${activity.addend} and ${10 - activity.addend} make 10!`;
+  return `${lead}${activity.addend} and ${answerKey(activity)} make 10!`;
 }

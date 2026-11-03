@@ -56,6 +56,35 @@ const rows: Row[] = [
     answer: { kind: "count", value: 1 },
     expected: undefined,
   },
+  // ---- an unknown operand: 3 + 5 = 5 + ? (the box is 3) ----
+  {
+    name: "equality off-by-one measured from the unknown operand (box 3, answered 4)",
+    activity: {
+      ...base,
+      id: "bt",
+      type: "balance_equation",
+      left: { left: 3, op: "+", right: 5 },
+      right: { left: 5, op: "+", right: 3 },
+      missing: "right",
+      unknown: "right",
+    },
+    answer: { kind: "count", value: 4 },
+    expected: "equality.off-by-one",
+  },
+  {
+    name: "equality operator-on-equals with an unknown operand (answered the side's total, 8)",
+    activity: {
+      ...base,
+      id: "bt",
+      type: "balance_equation",
+      left: { left: 3, op: "+", right: 5 },
+      right: { left: 5, op: "+", right: 3 },
+      missing: "right",
+      unknown: "right",
+    },
+    answer: { kind: "count", value: 8 },
+    expected: "equality.operator-on-equals",
+  },
 ];
 
 describe("diagnose", () => {

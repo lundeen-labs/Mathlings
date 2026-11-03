@@ -1,12 +1,12 @@
 import type { Activity } from "../core/types";
-import type { Answer } from "../player/kernel";
+import { answerKey, type Answer } from "../player/kernel";
 import type { ResolvedHint } from "../content/hintLibrary";
 import type { AbstractSentence, SentenceToken } from "./sentences/shared";
-import { tenFrameAnswer, tenFrameKey, tenFrameSentence } from "./sentences/tenFrame";
-import { makeTenAnswer, makeTenKey, makeTenSentence } from "./sentences/makeTen";
-import { numberLineAnswer, numberLineKey, numberLineSentence } from "./sentences/numberLine";
-import { baseTenAnswer, baseTenKey, baseTenSentence } from "./sentences/baseTen";
-import { balanceAnswer, balanceKey, balanceSentence } from "./sentences/balance";
+import { tenFrameAnswer, tenFrameSentence } from "./sentences/tenFrame";
+import { makeTenAnswer, makeTenSentence } from "./sentences/makeTen";
+import { numberLineAnswer, numberLineSentence } from "./sentences/numberLine";
+import { baseTenAnswer, baseTenSentence } from "./sentences/baseTen";
+import { balanceAnswer, balanceSentence } from "./sentences/balance";
 
 // The token model lives with the family sentence builders in `sentences/shared.ts`.
 export type { AbstractSentence, SentenceToken };
@@ -33,8 +33,9 @@ export type { AbstractSentence, SentenceToken };
  * `abstractHint` re-says each hint rung about the sentence, because the generated
  * ladder talks about the board (cells, hops, rods), which the pad does not show.
  *
- * Each family's sentence, entry → Answer mapping and box value live in
- * `sentences/<family>.ts`; the three functions here only dispatch on type.
+ * Each family's sentence and entry → Answer mapping live in `sentences/<family>.ts`;
+ * the two functions here only dispatch on type. The box's value is the kernel's
+ * `answerKey`, the one key the grader checks.
  */
 
 export type SpatialActivity = Extract<
@@ -106,23 +107,7 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
 
 /** The number that belongs in the box — the answer key `gradeAnswer` checks, as an entry. */
 export function correctEntry(activity: Activity): number {
-  const a = asSpatial(activity);
-  switch (a.type) {
-    case "ten_frame_build":
-      return tenFrameKey(a);
-    case "make_ten":
-      return makeTenKey(a);
-    case "number_line_jump":
-      return numberLineKey(a);
-    case "base_ten_compose":
-      return baseTenKey(a);
-    case "balance_equation":
-      return balanceKey(a);
-    default: {
-      const _exhaustive: never = a;
-      return _exhaustive;
-    }
-  }
+  return answerKey(asSpatial(activity));
 }
 
 function sentenceWith(sentence: AbstractSentence, box: string): string {

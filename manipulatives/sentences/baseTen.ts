@@ -15,8 +15,3 @@ export function baseTenSentence(a: BaseTen): AbstractSentence {
 export function baseTenAnswer(_a: BaseTen, value: number): Answer {
   return { kind: "compose", tens: Math.floor(value / 10), ones: value % 10 };
 }
-
-/** The number that belongs in the box. */
-export function baseTenKey(a: BaseTen): number {
-  return a.value;
-}

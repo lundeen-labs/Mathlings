@@ -29,7 +29,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import type { Answer } from "../player/kernel";
+import { answerKey, type Answer } from "../player/kernel";
 import {
   type Scene,
   type Entity,
@@ -137,5 +137,6 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"number_line_jump">,
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"number_line_jump">): [number, number] {
-  return [activity.target, activity.target === 0 ? 1 : activity.target - 1];
+  const key = answerKey(activity);
+  return [key, key === 0 ? 1 : key - 1];
 }

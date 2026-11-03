@@ -15,8 +15,3 @@ export function tenFrameSentence(a: TenFrame): AbstractSentence {
 export function tenFrameAnswer(_a: TenFrame, value: number): Answer {
   return { kind: "count", value };
 }
-
-/** The number that belongs in the box. */
-export function tenFrameKey(a: TenFrame): number {
-  return a.target;
-}

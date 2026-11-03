@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { gradeAnswer } from "./kernel";
+import { answerKey, gradeAnswer, slotValue, type Answer } from "./kernel";
 import type { Activity } from "../core/types";
+import { CONTENT } from "../content/index";
 
 const base = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
 
@@ -74,5 +75,76 @@ describe("gradeAnswer", () => {
       "fact.added-not-subtracted",
     );
     expect(gradeAnswer(fr, { kind: "count", value: 5 }).misconceptionTag).toBeUndefined();
+  });
+
+  it("grades a make_ten with its own whole: the missing part of that whole", () => {
+    const a: Activity = { ...base, id: "13", type: "make_ten", variant: "hidden", whole: 8, addend: 5 };
+    expect(gradeAnswer(a, { kind: "count", value: 3 }).correct).toBe(true);
+    expect(gradeAnswer(a, { kind: "count", value: 5 }).correct).toBe(false); // 10 - 5 would be wrong here
+  });
+
+  it("grades a balance item with an unknown operand against that operand", () => {
+    // 3 + 5 = 5 + ? : the box is the right operand of the right side, 3 (not the side's 8)
+    const turn: Activity = {
+      ...base, id: "14", type: "balance_equation", variant: "turnaround",
+      left: { left: 3, op: "+", right: 5 }, right: { left: 5, op: "+", right: 3 }, missing: "right", unknown: "right",
+    };
+    expect(gradeAnswer(turn, { kind: "count", value: 3 }).correct).toBe(true);
+    expect(gradeAnswer(turn, { kind: "count", value: 8 }).correct).toBe(false);
+  });
+
+  it("grades a partition answer wrong for every kind until its family adds a branch", () => {
+    for (const item of CONTENT) {
+      expect(gradeAnswer(item, { kind: "partition", parts: [3, 4] }), item.id).toEqual({ correct: false, misconceptionTag: undefined });
+    }
+  });
+});
+
+describe("answerKey", () => {
+  it("is the value a correct answer carries, for every type", () => {
+    expect(answerKey({ ...base, id: "t", type: "ten_frame_build", target: 7, frames: 1 })).toBe(7);
+    expect(answerKey({ ...base, id: "m", type: "make_ten", addend: 6 })).toBe(4);
+    expect(answerKey({ ...base, id: "w", type: "make_ten", whole: 5, addend: 2 })).toBe(3);
+    expect(answerKey({ ...base, id: "n", type: "number_line_jump", start: 8, target: 5, step: -3 })).toBe(5);
+    expect(answerKey({ ...base, id: "b", type: "base_ten_compose", value: 34 })).toBe(34);
+    expect(answerKey({ ...base, id: "f", type: "fact_recall", fact: [12, "-", 9] })).toBe(3);
+    expect(answerKey({ ...base, id: "c", type: "compare_quantity", a: 2, b: 9 })).toBe("b");
+    expect(answerKey({ ...base, id: "e", type: "compare_quantity", a: 4, b: 4 })).toBe("equal");
+    expect(answerKey({ ...base, id: "l", type: "balance_equation", left: 7, right: { left: 3, op: "+", right: 4 }, missing: "left" })).toBe(7);
+    expect(answerKey({ ...base, id: "u", type: "balance_equation", left: { left: 8, op: "-", right: 3 }, right: 5, missing: "left", unknown: "left" })).toBe(8);
+  });
+
+  it("is exactly what the grader accepts on every CONTENT item", () => {
+    for (const item of CONTENT) {
+      const key = answerKey(item);
+      const answer: Answer =
+        item.type === "compare_quantity"
+          ? { kind: "choice", value: answerKey(item) }
+          : item.type === "number_line_jump"
+            ? { kind: "position", value: answerKey(item) }
+            : item.type === "base_ten_compose"
+              ? { kind: "compose", tens: Math.floor(answerKey(item) / 10), ones: answerKey(item) % 10 }
+              : { kind: "count", value: answerKey(item) };
+      expect(gradeAnswer(item, answer).correct, `${item.id} key ${String(key)}`).toBe(true);
+    }
+  });
+});
+
+describe("slotValue", () => {
+  const turn = {
+    ...base, id: "s", type: "balance_equation" as const,
+    left: { left: 3, op: "+" as const, right: 5 }, right: { left: 5, op: "+" as const, right: 3 }, missing: "right" as const,
+  };
+
+  it("is a whole side's value, or one operand of that side", () => {
+    expect(slotValue(turn, "left")).toBe(8);
+    expect(slotValue(turn, "right")).toBe(8);
+    expect(slotValue(turn, "right", "left")).toBe(5);
+    expect(slotValue(turn, "right", "right")).toBe(3);
+    expect(slotValue({ ...turn, left: { left: 9, op: "-", right: 1 } }, "left")).toBe(8);
+  });
+
+  it("refuses an operand of a side that is a plain number", () => {
+    expect(() => slotValue({ ...turn, right: 8 }, "right", "left")).toThrow(/no operand/);
   });
 });

@@ -17,14 +17,14 @@
  * occupant is a non-locked entity. Equivalently this is (occupied cells − addend),
  * but counting non-locked occupants is robust to which cells got filled. The result
  * equals `10-addend` exactly when correct — matching `gradeAnswer`'s make_ten check
- * (`value === 10 - activity.addend`).
+ * (`value === answerKey(activity)`, the missing part of the whole).
  *
  * Geometry reuses `manipulatives/layout.ts` (the shared single-frame ten-frame grid),
  * identical to the ten-frame port, so the DOM mirror and Pixi canvas line up.
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import type { Answer } from "../player/kernel";
+import { answerKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
@@ -178,5 +178,6 @@ export function solveTo(scene: Scene, activity: ActivityOf<"make_ten">, value: n
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"make_ten">): [number, number] {
-  return [10 - activity.addend, 9 - activity.addend];
+  const key = answerKey(activity);
+  return [key, key - 1];
 }

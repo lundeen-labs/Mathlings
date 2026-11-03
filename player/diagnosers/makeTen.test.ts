@@ -39,6 +39,19 @@ const rows: Row[] = [
     answer: { kind: "count", value: 1 },
     expected: undefined,
   },
+  // ---- the off-by-one is measured from the missing part of the item's own whole (8 = 5 + 3) ----
+  {
+    name: "maketen off-by-one against the whole's missing part (whole 8, part 3, answered 4)",
+    activity: { ...base, id: "mt8", type: "make_ten", whole: 8, addend: 5 },
+    answer: { kind: "count", value: 4 },
+    expected: "maketen.off-by-one",
+  },
+  {
+    name: "not an off-by-one against ten's missing part (whole 8: answered 6 is 10 - 5 + 1)",
+    activity: { ...base, id: "mt8", type: "make_ten", whole: 8, addend: 5 },
+    answer: { kind: "count", value: 6 },
+    expected: undefined,
+  },
 ];
 
 describe("diagnose", () => {

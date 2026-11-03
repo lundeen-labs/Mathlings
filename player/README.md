@@ -6,7 +6,13 @@ The activity-playing engine that sits between the app shell and the manipulative
 
 - **`kernel.ts`** — the `Answer` union (what a child commits), `Grade`, the `RendererProps`
   interface every renderer implements, and `gradeAnswer(activity, answer)` — the single,
-  total source of truth for correctness across all activity types.
+  total source of truth for correctness across all activity types. `answerKey(activity)` is the
+  one answer key (the target, the missing part of `whole ?? 10`, the landing tick, the value, the
+  fact's result, the balance box, the side with more): the diagnosers, the hint copy, the abstract
+  box (`correctEntry`), the praise and the scene solvers all read it, so they cannot drift from the
+  grader. `slotValue(activity, side, operand?)` is a balance side's value or one operand of it (the
+  `unknown` field). The `partition` answer (two parts of a whole) exists in the union but no kind
+  grades it yet: it is wrong for every item until the make-ten family adds its branch.
 - **`diagnose.ts`** — `diagnose(activity, answer)`, the wrong answer → misconception tag the kernel
   attaches to a miss, and `PRODUCIBLE_TAGS` (every tag a type can emit). `diagnose` only dispatches
   on type: each family's checks live in **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`,

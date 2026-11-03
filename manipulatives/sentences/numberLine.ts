@@ -18,8 +18,3 @@ export function numberLineSentence(a: NumberLine): AbstractSentence {
 export function numberLineAnswer(_a: NumberLine, value: number): Answer {
   return { kind: "position", value };
 }
-
-/** The number that belongs in the box. */
-export function numberLineKey(a: NumberLine): number {
-  return a.target;
-}

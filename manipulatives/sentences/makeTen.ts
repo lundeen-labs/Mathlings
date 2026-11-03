@@ -13,8 +13,3 @@ export function makeTenSentence(a: MakeTen): AbstractSentence {
 export function makeTenAnswer(_a: MakeTen, value: number): Answer {
   return { kind: "count", value };
 }
-
-/** The number that belongs in the box. */
-export function makeTenKey(a: MakeTen): number {
-  return 10 - a.addend;
-}
