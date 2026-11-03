@@ -17,7 +17,15 @@ in children).
   can't drift). Mathling ids are save keys and never change; a test pins the list.
 - **`rewardCatalog.ts`** — every sticker, character, background and theme with its earning rule (58 items).
   A place opened before its painting ships (Jaguar Rocks, Hammock Hollow) has its stickers but no
-  background yet.
+  background yet. `SKILL_STICKER_ORDER` lists each place's skills in the order they joined it; a skill
+  sticker's picture and its page in the sticker book follow that order, so a skill inserted into a place
+  (count_sequence at Banana Grove in Wave 1a) goes last and never repaints a sticker a child owns.
+- **`earn.ts`** — the earning engine: `earnedItems(mastery, owned)` returns the catalogue items newly
+  earned, only ever adding. A place or land rule asks only for the skills that have at least one item
+  to play (`placeSkills`, `landSkills`, the story's `placeGoal`), so a skill with nothing to play yet
+  (Quick looks until Wave 1b) never blocks a thank-you sticker or the Jungle. `stampsKept(owned)` reads
+  the places and lands already helped from the rewards owned, so the story keeps those stamps when a
+  place later asks for more.
 - **`award.ts`** — pure, deterministic award logic over `MasteryState`:
   - `earnedMathlings(mastery)` — every Mathling whose skill has BKT `P(known) ≥ MASTERY_THRESHOLD`.
   - `newlyEarned(mastery, owned)` — earned minus already-collected; what to surface + persist after a
@@ -30,7 +38,10 @@ each with friendship hearts. `friends.ts` says which mastered skills grow which 
 station guides with their station's skills, so Sage and Zen grow with Jaguar Rocks and Hammock Hollow;
 Newton with the four gateway checkpoints; Palette with each station's first skill; Journey with every
 skill, and so on), read straight from the stored Mathling ids, so progress saved before the jungle revamp
-keeps its friendships. `FriendshipMoment.tsx` is the banner shown when a skill is mastered: the station's guide
+keeps its friendships. One exception: in Wave 1a Sage's and Zen's hearts were re-keyed to their own new
+places' skills, so a save from before shows their hearts empty (Sage had counted the last skill of each
+of the four first places, Zen the making-ten and tens-and-ones skills) until the child masters Jaguar
+Rocks or Hammock Hollow skills. `FriendshipMoment.tsx` is the banner shown when a skill is mastered: the station's guide
 plays its level-3 celebration with Journey the Butterfly, and the words praise the practising.
 
 ## Persistence

@@ -24,7 +24,7 @@ import { SKILL_DAG } from "../mastery/dag"; // the skill graph: labels for skill
 import { LANDS } from "../story/lands"; // places and lands: their names for the plain-words rules
 import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // which painted scene each Jungle place plays in
 import type { AnimalId } from "../game/characters/types"; // the ten cast animals that have sprite frames
-import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog"; // the Mathlings and the live Jungle regions
+import { MATHLINGS, REGIONS, type Region, mathlingForSkill } from "./catalog"; // the Mathlings and the live Jungle regions
 import { PRACTICE } from "./friends"; // each Mathling's skill as the thing a child practises ("making ten")
 import type { ArtRef, EarnRule, RewardItem } from "./rewardTypes"; // the catalogue's shapes
 
@@ -131,12 +131,40 @@ function region(placeId: string) {
   return found; // the region: its name, skills and guide
 }
 
-/** Celebration sequences used for a place's skill stickers, by the skill's position in its place. */
+/** Celebration sequences used for a place's skill stickers, by the order the skill joined its place. */
 const SKILL_STICKER_SEQUENCE: readonly SpriteSequence[] = ["celebrate1", "celebrate2", "celebrate3"]; // first, second, third skill
+
+/**
+ * The order skills joined each Jungle place, which fixes each skill sticker's picture and its place in
+ * the sticker book. `REGIONS` lists a place's skills in teaching order, which changes when a skill is
+ * inserted (count_sequence went in second at Banana Grove in Wave 1a); keying the art on that order
+ * would repaint stickers a child already owns. A skill that joins a place later goes at the end of its
+ * list here. Holds every skill of every region, in any order of regions (a test checks both).
+ */
+export const SKILL_STICKER_ORDER: Readonly<Record<string, readonly string[]>> = {
+  number_meadow: ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "number_sense.count_sequence"], // count_sequence joined in Wave 1a
+  fact_forest: ["fluency.make_ten", "fluency.add_within_20"],
+  place_valley: ["place_value.teen", "place_value.two_digit"],
+  balance_bay: ["equality.relation", "equality.unknown_position"], // unknown_position joined in Wave 1a
+  jaguar_rocks: ["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"], // opened in Wave 1a
+  hammock_hollow: ["operations.join_separate_10", "operations.number_bonds_10", "operations.story_problems_10", "fluency.within_5"], // opened in Wave 1a
+};
+
+/**
+ * A region's skills in the order they joined it. Input: a region. Returns its `SKILL_STICKER_ORDER`
+ * list; throws at load when the list is missing or does not hold exactly the region's skills, so a
+ * skill added to `REGIONS` without its sticker order fails loudly. Changes nothing.
+ */
+function stickerOrder(r: Region): readonly string[] {
+  const order = SKILL_STICKER_ORDER[r.id]; // the joining order written above
+  const same = order !== undefined && order.length === r.skills.length && r.skills.every((s) => order.includes(s)); // the same skills
+  if (!same) throw new Error(`rewardCatalog: SKILL_STICKER_ORDER.${r.id} must list exactly the skills of ${r.name}`); // fails at import
+  return order;
+}
 
 /** One sticker per Jungle skill, pictured by its place's guide celebrating. */
 const SKILL_STICKERS: RewardItem[] = REGIONS.flatMap((r) =>
-  r.skills.map((skill, i) => {
+  stickerOrder(r).map((skill, i) => {
     const mathling = mathlingForSkill(skill); // the Mathling whose concept names the sticker
     return item({
       id: `sticker.skill.${mathling?.id ?? skill}`, // e.g. "sticker.skill.tenny"

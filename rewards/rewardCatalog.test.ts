@@ -11,11 +11,12 @@ import { SKILL_DAG } from "../mastery/dag"; // the skills that exist
 import { LANDS, livePlaces } from "../story/lands"; // the places and lands that exist
 import { frameUrl } from "../game/characters/sprites"; // the app's own sprite URL builder
 import { sceneUrl } from "../game/environment/JungleBackdrop"; // the app's own scene URL builder
-import { MATHLINGS } from "./catalog"; // the 17 Mathlings the characters must mirror
+import { MATHLINGS, REGIONS } from "./catalog"; // the 17 Mathlings the characters must mirror, and the Jungle places
 import {
   BACKGROUNDS, // scenery items
   CHARACTERS, // Mathling companions
   REWARD_CATALOGUE, // every item
+  SKILL_STICKER_ORDER, // the order skills joined each place
   STICKERS, // sticker items
   THEMES, // theme items
   describeRule, // the plain-words rule writer
@@ -49,6 +50,30 @@ describe("rewards/rewardCatalog", () => {
     expect(places).toEqual(["background.number_meadow", "background.fact_forest", "background.place_valley", "background.balance_bay"]);
     expect(rewardById("sticker.place.jaguar_rocks")?.rule).toEqual({ type: "placeHelped", place: "jaguar_rocks" }); // its thank-you sticker still counts
     expect(rewardById("sticker.place.hammock_hollow")?.rule).toEqual({ type: "placeHelped", place: "hammock_hollow" });
+  });
+
+  it("keeps the picture of every skill sticker a child could own before Wave 1a", () => {
+    // The art at 56bc625, before count_sequence went in second at Banana Grove: a saved sticker never changes its picture.
+    const before: Record<string, string> = {
+      "sticker.skill.tally": "sprites/beaker/celebrate1_01.webp",
+      "sticker.skill.howmany": "sprites/beaker/celebrate2_01.webp",
+      "sticker.skill.moreless": "sprites/beaker/celebrate3_01.webp",
+      "sticker.skill.tenny": "sprites/rhythm/celebrate1_01.webp",
+      "sticker.skill.sumo": "sprites/rhythm/celebrate2_01.webp",
+      "sticker.skill.teenie": "sprites/atlas/celebrate1_01.webp",
+      "sticker.skill.rodney": "sprites/atlas/celebrate2_01.webp",
+      "sticker.skill.equa": "sprites/pixel/celebrate1_01.webp",
+    };
+    for (const [id, file] of Object.entries(before)) expect(rewardById(id)?.art.file, id).toBe(file); // same picture as before
+    const book = STICKERS.filter((s) => s.id.startsWith("sticker.skill.")).map((s) => s.id); // the sticker book's skill pages, in order
+    expect(book.filter((id) => id in before)).toEqual(Object.keys(before)); // and in the same order as before
+  });
+
+  it("lists exactly each place's skills in the order they joined it, new skills last", () => {
+    expect(Object.keys(SKILL_STICKER_ORDER)).toEqual(REGIONS.map((r) => r.id)); // one list per Jungle place
+    for (const r of REGIONS) expect([...SKILL_STICKER_ORDER[r.id]].sort(), r.id).toEqual([...r.skills].sort()); // the same skills
+    expect(SKILL_STICKER_ORDER.number_meadow.at(-1)).toBe("number_sense.count_sequence"); // joined Banana Grove in Wave 1a
+    expect(SKILL_STICKER_ORDER.balance_bay.at(-1)).toBe("equality.unknown_position"); // joined Seesaw River in Wave 1a
   });
 
   it("reuses the 17 Mathlings as characters with the same ids, names and skills", () => {
