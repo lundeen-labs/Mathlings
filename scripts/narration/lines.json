@@ -377,6 +377,14 @@
       ]
     },
     {
+      "id": "n07584dda204624",
+      "text": "Banana Grove. Math, counting. Let's explore Banana Grove!",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
       "id": "n0189d06726b258",
       "text": "Blink, blink! I miss you! Come and play at Seesaw River again? Tap Seesaw River to visit.",
       "speaker": "pixel",
@@ -1494,6 +1502,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n1ce6f587abb45c",
+      "text": "Hammock Hollow. Math, adding and taking away. Let's explore Hammock Hollow!",
+      "speaker": "newton",
+      "kinds": [
+        "map"
       ]
     },
     {
@@ -5177,6 +5193,14 @@
       ]
     },
     {
+      "id": "n17803bd83bcb08",
+      "text": "Jaguar Rocks. Math, more and less. Let's explore Jaguar Rocks!",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
       "id": "n1944f9ee3b7246",
       "text": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
       "speaker": "rhythm",
@@ -7046,6 +7070,14 @@
       "speaker": "newton",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n0ff7fbc942cfcf",
+      "text": "Lily Pond. Math, adding to 20. Let's explore Lily Pond!",
+      "speaker": "newton",
+      "kinds": [
+        "map"
       ]
     },
     {
@@ -12606,6 +12638,14 @@
       "speaker": "rhythm",
       "kinds": [
         "ask"
+      ]
+    },
+    {
+      "id": "n1fc4905733b2c1",
+      "text": "Seesaw River. Math, equal sides. Let's explore Seesaw River!",
+      "speaker": "newton",
+      "kinds": [
+        "map"
       ]
     },
     {
@@ -20958,6 +20998,46 @@
       "speaker": "sage",
       "kinds": [
         "world"
+      ]
+    },
+    {
+      "id": "n0ceef2d8f73f8f",
+      "text": "Tower Cliffs. Math, tens and ones. Let's explore Tower Cliffs!",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n1c45d3dca505ea",
+      "text": "Want to visit Banana Grove?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n1925ba995cb3a6",
+      "text": "Want to visit Lily Pond?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n03203be716b947",
+      "text": "Want to visit Seesaw River?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n15835e4b7c76c4",
+      "text": "Want to visit Tower Cliffs?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
       ]
     },
     {
