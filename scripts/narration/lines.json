@@ -345,6 +345,14 @@
       ]
     },
     {
+      "id": "n1a7fb98ec9dbde",
+      "text": "Adding zero puts up no more fingers, so nothing changes.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0893cf00c1c0ec",
       "text": "Almost balanced! Add or take one to make both sides the same.",
       "speaker": "newton",
@@ -2241,6 +2249,14 @@
       ]
     },
     {
+      "id": "n08271289048eeb",
+      "text": "Count under one number, then the other. Tap the one with more, or Same.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c445134019ced",
       "text": "Each hop is ten more. Start at 0 and hop 10 tens. Where does the marker land?",
       "speaker": "beaker",
@@ -2609,6 +2625,14 @@
       ]
     },
     {
+      "id": "n0495ae148271bd",
+      "text": "Every row makes ten! You found the missing part each time. A Lily Pond stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "rhythm",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1392e36fc8bfb7",
       "text": "Fill it up to ten, then count the empty spaces you filled.",
       "speaker": "newton",
@@ -2673,11 +2697,339 @@
       ]
     },
     {
+      "id": "n0bcb23a78dd60f",
+      "text": "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Zen needs help. Then a Mathling can come home! Tap Hammock Hollow to help!",
+      "speaker": "newton",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1505c54b9e5626",
       "text": "Hmm-hmm. I miss you! Come and play at Tower Cliffs again? Tap Tower Cliffs to visit.",
       "speaker": "atlas",
       "kinds": [
         "story"
+      ]
+    },
+    {
+      "id": "n19dfaba101d576",
+      "text": "Hold up 0 fingers on one hand and 1 finger on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15f911782b29af",
+      "text": "Hold up 0 fingers on one hand and 2 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ab8c25884c85b",
+      "text": "Hold up 0 fingers on one hand and 3 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0051f632785a1a",
+      "text": "Hold up 0 fingers on one hand and 4 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d2a2d120f4172",
+      "text": "Hold up 0 fingers on one hand and 5 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n103f52314486a0",
+      "text": "Hold up 1 finger on one hand and 0 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e1b24f5b5d539",
+      "text": "Hold up 1 finger on one hand and 1 finger on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18f27a385d4172",
+      "text": "Hold up 1 finger on one hand and 2 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11c2375f40fffa",
+      "text": "Hold up 1 finger on one hand and 3 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01054f7b54a059",
+      "text": "Hold up 1 finger on one hand and 4 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n136b462dce7bcf",
+      "text": "Hold up 1 finger. Fold down 0. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ddc18fd5cf9ad",
+      "text": "Hold up 1 finger. Fold down 1. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0540b17bb8b9a6",
+      "text": "Hold up 2 fingers on one hand and 0 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n036f59e7fa1375",
+      "text": "Hold up 2 fingers on one hand and 1 finger on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e217cd25f3e1a",
+      "text": "Hold up 2 fingers on one hand and 2 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d121bd174978d",
+      "text": "Hold up 2 fingers on one hand and 3 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17222e42c31afd",
+      "text": "Hold up 2 fingers. Fold down 0. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a9737b481f2eb",
+      "text": "Hold up 2 fingers. Fold down 1. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0720a1f4c17be7",
+      "text": "Hold up 2 fingers. Fold down 2. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1834cef49fab04",
+      "text": "Hold up 3 fingers on one hand and 0 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n141b6d48ab2177",
+      "text": "Hold up 3 fingers on one hand and 1 finger on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06e5ef7272dbd6",
+      "text": "Hold up 3 fingers on one hand and 2 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19c0763b4f002f",
+      "text": "Hold up 3 fingers. Fold down 0. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n091d9c400dbfce",
+      "text": "Hold up 3 fingers. Fold down 1. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a971b2b2b78d8",
+      "text": "Hold up 3 fingers. Fold down 2. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01bc08d95143a6",
+      "text": "Hold up 3 fingers. Fold down 3. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e834d80410082",
+      "text": "Hold up 4 fingers on one hand and 0 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a7f4901ee3b36",
+      "text": "Hold up 4 fingers on one hand and 1 finger on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0124a48a8af638",
+      "text": "Hold up 4 fingers. Fold down 0. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07c28db91b5543",
+      "text": "Hold up 4 fingers. Fold down 1. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e3bd3be7c9a41",
+      "text": "Hold up 4 fingers. Fold down 2. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15eb7d96325c59",
+      "text": "Hold up 4 fingers. Fold down 3. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e429cd871e1e5",
+      "text": "Hold up 4 fingers. Fold down 4. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n193f0984e4c0d1",
+      "text": "Hold up 5 fingers on one hand and 0 fingers on the other. Count all the fingers up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f28d865ce0ff4",
+      "text": "Hold up 5 fingers. Fold down 0. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n181d8fcc8c4a53",
+      "text": "Hold up 5 fingers. Fold down 1. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a89c45dbaf20d",
+      "text": "Hold up 5 fingers. Fold down 2. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n198ead2b1a2444",
+      "text": "Hold up 5 fingers. Fold down 3. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n012d83c40a0a8b",
+      "text": "Hold up 5 fingers. Fold down 4. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1dfae8ebe85db8",
+      "text": "Hold up 5 fingers. Fold down 5. Count the fingers still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
       ]
     },
     {
@@ -8625,6 +8977,966 @@
       ]
     },
     {
+      "id": "n0f4c32b6aabfe0",
+      "text": "Let's go slowly. What is 0 plus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n14714bbfab7e19",
+      "text": "Let's go slowly. What is 0 plus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1ce77c072cc64a",
+      "text": "Let's go slowly. What is 0 plus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0c582deef68362",
+      "text": "Let's go slowly. What is 0 plus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n09b96e09fafa7b",
+      "text": "Let's go slowly. What is 0 plus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0bbfbfaac181e5",
+      "text": "Let's go slowly. What is 0 plus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n107b3ed66a4829",
+      "text": "Let's go slowly. What is 0 plus 3?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d9e065aa6f86a",
+      "text": "Let's go slowly. What is 0 plus 3? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1050a8d59fe62d",
+      "text": "Let's go slowly. What is 0 plus 3? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e39c47ff056c5",
+      "text": "Let's go slowly. What is 0 plus 4?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f82c2f74d09ae",
+      "text": "Let's go slowly. What is 0 plus 4? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n07e2f5240ce156",
+      "text": "Let's go slowly. What is 0 plus 4? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n01166b017fdcb6",
+      "text": "Let's go slowly. What is 0 plus 5?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n063c0ba7af41ab",
+      "text": "Let's go slowly. What is 0 plus 5? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n18366e203276bf",
+      "text": "Let's go slowly. What is 0 plus 5? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1bc1569f30d516",
+      "text": "Let's go slowly. What is 1 minus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0970fad3126df9",
+      "text": "Let's go slowly. What is 1 minus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1e98a78680ab72",
+      "text": "Let's go slowly. What is 1 minus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1395614b3c0564",
+      "text": "Let's go slowly. What is 1 minus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0d4eef36aa733d",
+      "text": "Let's go slowly. What is 1 minus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1bba25db85484a",
+      "text": "Let's go slowly. What is 1 minus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0de3e4c1d53548",
+      "text": "Let's go slowly. What is 1 plus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n14df4e96698949",
+      "text": "Let's go slowly. What is 1 plus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1630ac05088766",
+      "text": "Let's go slowly. What is 1 plus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0699aeb6016fef",
+      "text": "Let's go slowly. What is 1 plus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n102fc40d7187df",
+      "text": "Let's go slowly. What is 1 plus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e97f14d601aba",
+      "text": "Let's go slowly. What is 1 plus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0aa5a658868592",
+      "text": "Let's go slowly. What is 1 plus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n18c83948137ce6",
+      "text": "Let's go slowly. What is 1 plus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0af77c343b71f2",
+      "text": "Let's go slowly. What is 1 plus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0a3aefef9a022a",
+      "text": "Let's go slowly. What is 1 plus 3?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n135e4729d833d6",
+      "text": "Let's go slowly. What is 1 plus 3? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12407e1f7adfbf",
+      "text": "Let's go slowly. What is 1 plus 3? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1488c4e1404042",
+      "text": "Let's go slowly. What is 1 plus 4?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n031687e40dd8dd",
+      "text": "Let's go slowly. What is 1 plus 4? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ef783be1cd417",
+      "text": "Let's go slowly. What is 1 plus 4? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1b6b1ae8bf5948",
+      "text": "Let's go slowly. What is 2 minus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0a886e7706faef",
+      "text": "Let's go slowly. What is 2 minus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0aca35c9b42662",
+      "text": "Let's go slowly. What is 2 minus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d71e8ebac1ff2",
+      "text": "Let's go slowly. What is 2 minus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c16e3f17bb77e",
+      "text": "Let's go slowly. What is 2 minus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n113214ebb1f830",
+      "text": "Let's go slowly. What is 2 minus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16b5811e2628f0",
+      "text": "Let's go slowly. What is 2 minus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1ca806ced9fc68",
+      "text": "Let's go slowly. What is 2 minus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n00d02d27d63372",
+      "text": "Let's go slowly. What is 2 minus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n10804cd05dfeb1",
+      "text": "Let's go slowly. What is 2 plus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0f77835292b46e",
+      "text": "Let's go slowly. What is 2 plus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n09444d5bd9deae",
+      "text": "Let's go slowly. What is 2 plus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n18aec253b37794",
+      "text": "Let's go slowly. What is 2 plus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n195e460d5ea46d",
+      "text": "Let's go slowly. What is 2 plus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1be667dc0f1c75",
+      "text": "Let's go slowly. What is 2 plus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0cd744fd0f61e3",
+      "text": "Let's go slowly. What is 2 plus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n00500e8d6ec2c4",
+      "text": "Let's go slowly. What is 2 plus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d3805f7d21330",
+      "text": "Let's go slowly. What is 2 plus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1da7fffe0cf4f0",
+      "text": "Let's go slowly. What is 2 plus 3?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n119839ed2a226b",
+      "text": "Let's go slowly. What is 2 plus 3? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n079fb88bf7c92a",
+      "text": "Let's go slowly. What is 2 plus 3? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n14e9ba62a92934",
+      "text": "Let's go slowly. What is 3 minus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n01edcebcb4e08e",
+      "text": "Let's go slowly. What is 3 minus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n025886b7b4ba0e",
+      "text": "Let's go slowly. What is 3 minus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n03eef8876bb7c1",
+      "text": "Let's go slowly. What is 3 minus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b389e827cbc67",
+      "text": "Let's go slowly. What is 3 minus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12ca11add855e9",
+      "text": "Let's go slowly. What is 3 minus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0a666028f16898",
+      "text": "Let's go slowly. What is 3 minus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0c41e6a0713e96",
+      "text": "Let's go slowly. What is 3 minus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1eb1dd11c22127",
+      "text": "Let's go slowly. What is 3 minus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n02a58ed8c41519",
+      "text": "Let's go slowly. What is 3 minus 3?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0f375253746758",
+      "text": "Let's go slowly. What is 3 minus 3? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1243a2196e6747",
+      "text": "Let's go slowly. What is 3 minus 3? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ab3664801c259",
+      "text": "Let's go slowly. What is 3 plus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n013ac57187e653",
+      "text": "Let's go slowly. What is 3 plus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d6df850e40245",
+      "text": "Let's go slowly. What is 3 plus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f2b414d24f4f4",
+      "text": "Let's go slowly. What is 3 plus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n010380c4976886",
+      "text": "Let's go slowly. What is 3 plus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1659b51da8b843",
+      "text": "Let's go slowly. What is 3 plus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0621075290ef97",
+      "text": "Let's go slowly. What is 3 plus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n00ed2a6dfe0744",
+      "text": "Let's go slowly. What is 3 plus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n120a2db68b2248",
+      "text": "Let's go slowly. What is 3 plus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0be26d99acf4fd",
+      "text": "Let's go slowly. What is 4 minus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1240292bf93cc5",
+      "text": "Let's go slowly. What is 4 minus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0edc9d18ed3b7b",
+      "text": "Let's go slowly. What is 4 minus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n07ffe95b1486e6",
+      "text": "Let's go slowly. What is 4 minus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0cd05a8eb4c877",
+      "text": "Let's go slowly. What is 4 minus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n103063598c53a9",
+      "text": "Let's go slowly. What is 4 minus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12b84897891908",
+      "text": "Let's go slowly. What is 4 minus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e2c48e1ce8cd4",
+      "text": "Let's go slowly. What is 4 minus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0a7c348aa79795",
+      "text": "Let's go slowly. What is 4 minus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0da51b071e511e",
+      "text": "Let's go slowly. What is 4 minus 3?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n093b306f1ea9b9",
+      "text": "Let's go slowly. What is 4 minus 3? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1fb47075832e6a",
+      "text": "Let's go slowly. What is 4 minus 3? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n117e60c0ed7f98",
+      "text": "Let's go slowly. What is 4 minus 4?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e228d002b9b05",
+      "text": "Let's go slowly. What is 4 minus 4? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n029593eb9f9e18",
+      "text": "Let's go slowly. What is 4 minus 4? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n11d0481a001c17",
+      "text": "Let's go slowly. What is 4 plus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0b8f4a1179075f",
+      "text": "Let's go slowly. What is 4 plus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n13d5beaf24d92b",
+      "text": "Let's go slowly. What is 4 plus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1e093dd32c0370",
+      "text": "Let's go slowly. What is 4 plus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0168c99897c655",
+      "text": "Let's go slowly. What is 4 plus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1784a34a6fc2f4",
+      "text": "Let's go slowly. What is 4 plus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19daa8c1d4589f",
+      "text": "Let's go slowly. What is 5 minus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1689a823396c86",
+      "text": "Let's go slowly. What is 5 minus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n177a9191fe61bb",
+      "text": "Let's go slowly. What is 5 minus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1ff72108e21f4a",
+      "text": "Let's go slowly. What is 5 minus 1?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1b691dd67237d1",
+      "text": "Let's go slowly. What is 5 minus 1? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n14ddc429227bfa",
+      "text": "Let's go slowly. What is 5 minus 1? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n127093de9634a9",
+      "text": "Let's go slowly. What is 5 minus 2?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0aea8b92ea7531",
+      "text": "Let's go slowly. What is 5 minus 2? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0cf16ba0f0fe4c",
+      "text": "Let's go slowly. What is 5 minus 2? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0bd532fd2d91da",
+      "text": "Let's go slowly. What is 5 minus 3?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n060ae896ecc4bf",
+      "text": "Let's go slowly. What is 5 minus 3? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1952f434b85185",
+      "text": "Let's go slowly. What is 5 minus 3? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0fefdf8d723324",
+      "text": "Let's go slowly. What is 5 minus 4?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d05325379ee53",
+      "text": "Let's go slowly. What is 5 minus 4? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0d8dda75d9b260",
+      "text": "Let's go slowly. What is 5 minus 4? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1241c81fbae99e",
+      "text": "Let's go slowly. What is 5 minus 5?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1fc2626869eaa6",
+      "text": "Let's go slowly. What is 5 minus 5? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n00d7cc71feab8f",
+      "text": "Let's go slowly. What is 5 minus 5? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0486c2b43e4a65",
+      "text": "Let's go slowly. What is 5 plus 0?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1259ac6de937e0",
+      "text": "Let's go slowly. What is 5 plus 0? Look at the dots.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n03ccbc06512ce2",
+      "text": "Let's go slowly. What is 5 plus 0? Look at the fingers.",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1f106f9586483e",
       "text": "Let's make 10 with loose bamboo sticks together. Ten sticks tie into one bundle.",
       "speaker": "atlas",
@@ -9745,8 +11057,48 @@
       ]
     },
     {
+      "id": "n1180e4178beb3b",
+      "text": "Look at both numbers. Which number is bigger? Or are they the same?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n19c66f69c05719",
       "text": "Look at the glowing empty spaces. Count them: each one needs one more.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cd889d420ce8e",
+      "text": "Look closely at the two numbers. Which number is bigger? Or are they the same?",
+      "speaker": "sage",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ed968e0c07859",
+      "text": "Look closely at the two numbers. Which number is bigger? Or are they the same? The bananas show how many.",
+      "speaker": "sage",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e02f43851e363",
+      "text": "Look closely at the two numbers. Which number is bigger? Or are they the same? The dots show how many.",
+      "speaker": "sage",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n147021452bd6ef",
+      "text": "Look under each number and count. When we count, a bigger number comes later.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -9961,6 +11313,14 @@
       ]
     },
     {
+      "id": "n1c8836b8f43b2d",
+      "text": "Mmm, slowly. I miss you! Come and play at Hammock Hollow again? Tap Hammock Hollow to visit.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n0023c7df1ae9a7",
       "text": "Mrrr. I miss you! Come and play at Jaguar Rocks again? Tap Jaguar Rocks to visit.",
       "speaker": "sage",
@@ -10003,6 +11363,14 @@
     {
       "id": "n00c4e2da8d8a0e",
       "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "beaker",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1324b852411c4a",
+      "text": "My baskets are full! You counted every banana, one at a time. A Banana Grove stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
       "speaker": "beaker",
       "kinds": [
         "story"
@@ -16585,6 +17953,14 @@
       ]
     },
     {
+      "id": "n02e286f112e8d0",
+      "text": "Start at 1 and count back 1, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n15a922828aacf6",
       "text": "Start at 1 and count back 1.",
       "speaker": "newton",
@@ -16595,6 +17971,14 @@
     {
       "id": "n1da3b25f790679",
       "text": "Start at 1 and count on 0 more.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11553cf99cc411",
+      "text": "Start at 1 and count on 1 more, one finger at a time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19225,8 +20609,24 @@
       ]
     },
     {
+      "id": "n11daae477cb4a0",
+      "text": "Start at 2 and count back 1, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c5cccce25ff11",
       "text": "Start at 2 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c031d13ec414c",
+      "text": "Start at 2 and count back 2, folding one finger each time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19249,6 +20649,14 @@
       ]
     },
     {
+      "id": "n09b54225506557",
+      "text": "Start at 2 and count on 1 more, one finger at a time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n12fec971cc9c8c",
       "text": "Start at 2 and count on 1 more.",
       "speaker": "newton",
@@ -19259,6 +20667,14 @@
     {
       "id": "n0cb4fda72d31ed",
       "text": "Start at 2 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02b896046d6fa4",
+      "text": "Start at 2 and count on 2 more, one finger at a time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19657,6 +21073,14 @@
       ]
     },
     {
+      "id": "n0a6f61642cbaa7",
+      "text": "Start at 3 and count back 1, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0108249e78692c",
       "text": "Start at 3 and count back 1.",
       "speaker": "newton",
@@ -19665,8 +21089,24 @@
       ]
     },
     {
+      "id": "n1b509a2d1d13b8",
+      "text": "Start at 3 and count back 2, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n147dca1ba11479",
       "text": "Start at 3 and count back 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n013ba02ddbaff5",
+      "text": "Start at 3 and count back 3, folding one finger each time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19689,6 +21129,14 @@
       ]
     },
     {
+      "id": "n10b4820480d3ba",
+      "text": "Start at 3 and count on 1 more, one finger at a time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0fa2c10b0a9343",
       "text": "Start at 3 and count on 1 more.",
       "speaker": "newton",
@@ -19699,6 +21147,14 @@
     {
       "id": "n12ccabd7540a65",
       "text": "Start at 3 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05b735800e7ccb",
+      "text": "Start at 3 and count on 2 more, one finger at a time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19913,8 +21369,24 @@
       ]
     },
     {
+      "id": "n01a2655c69a424",
+      "text": "Start at 4 and count back 1, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n094e80f1caea11",
       "text": "Start at 4 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ee91a022c0196",
+      "text": "Start at 4 and count back 2, folding one finger each time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19929,8 +21401,24 @@
       ]
     },
     {
+      "id": "n03ab06bd6a51cf",
+      "text": "Start at 4 and count back 3, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n054573b08b253d",
       "text": "Start at 4 and count back 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e9ec877cc35cb",
+      "text": "Start at 4 and count back 4, folding one finger each time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -19947,6 +21435,14 @@
     {
       "id": "n1856cc6e0cd61b",
       "text": "Start at 4 and count on 0 more.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n050d3fa7e8d413",
+      "text": "Start at 4 and count on 1 more, one finger at a time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -20193,8 +21689,24 @@
       ]
     },
     {
+      "id": "n173891dfd1a19f",
+      "text": "Start at 5 and count back 1, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n10d7aabf0c5613",
       "text": "Start at 5 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09529506a064b6",
+      "text": "Start at 5 and count back 2, folding one finger each time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -20209,6 +21721,14 @@
       ]
     },
     {
+      "id": "n0a0132e817d827",
+      "text": "Start at 5 and count back 3, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n09dced5f3209c9",
       "text": "Start at 5 and count back 3.",
       "speaker": "newton",
@@ -20217,8 +21737,24 @@
       ]
     },
     {
+      "id": "n1985c5ea996923",
+      "text": "Start at 5 and count back 4, folding one finger each time.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1279da0f8c5592",
       "text": "Start at 5 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e40ae94a7037e",
+      "text": "Start at 5 and count back 5, folding one finger each time.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -24345,6 +25881,14 @@
       ]
     },
     {
+      "id": "n093856265e5f41",
+      "text": "Taking away zero folds no fingers down, so nothing changes.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0ff4b6d2a235f9",
       "text": "Tap me if you want to hear it again!",
       "speaker": "atlas",
@@ -24372,6 +25916,22 @@
       "id": "n11bf7494675c17",
       "text": "Tap me if you want to hear it again!",
       "speaker": "rhythm",
+      "kinds": [
+        "nudge"
+      ]
+    },
+    {
+      "id": "n1bd41c6f91e326",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "sage",
+      "kinds": [
+        "nudge"
+      ]
+    },
+    {
+      "id": "n199eea87715386",
+      "text": "Tap me if you want to hear it again!",
+      "speaker": "zen",
       "kinds": [
         "nudge"
       ]
@@ -26673,6 +28233,14 @@
       ]
     },
     {
+      "id": "n0df33ccd952116",
+      "text": "The seesaw is balanced! You made both sides equal. A Seesaw River stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "pixel",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n0fbdd3822de264",
       "text": "The tens and ones got swapped. The tens go first — they're the long sticks.",
       "speaker": "newton",
@@ -26723,6 +28291,14 @@
     {
       "id": "n16b439389f2e39",
       "text": "The tower stands tall! You put the tens and the ones in their places. A Tower Cliffs stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "atlas",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1f2f479049631b",
+      "text": "The tower stands tall! You put the tens and the ones in their places. A Tower Cliffs stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
       "speaker": "atlas",
       "kinds": [
         "story"
@@ -27033,6 +28609,46 @@
       ]
     },
     {
+      "id": "n0f3225955f9dc4",
+      "text": "Watch: 0 fingers and 1 finger make 1 finger. So 0 plus 1 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07f0972eed0f11",
+      "text": "Watch: 0 fingers and 2 fingers make 2 fingers. So 0 plus 2 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1fde773d429b99",
+      "text": "Watch: 0 fingers and 3 fingers make 3 fingers. So 0 plus 3 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a584208563763",
+      "text": "Watch: 0 fingers and 4 fingers make 4 fingers. So 0 plus 4 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n158a875737b9b8",
+      "text": "Watch: 0 fingers and 5 fingers make 5 fingers. So 0 plus 5 is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n045529590ef6f1",
       "text": "Watch: 1 + 1 equals 2, so the missing part must make the other side 2 too — that's 2. Now you try.",
       "speaker": "newton",
@@ -27067,6 +28683,46 @@
     {
       "id": "n0eebed765e11f5",
       "text": "Watch: 1 + 5 equals 6, so the missing part must make the other side 6 too — that's 6. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04034de5c3f7f2",
+      "text": "Watch: 1 finger and 0 fingers make 1 finger. So 1 plus 0 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e5f4f24a2b609",
+      "text": "Watch: 1 finger and 1 finger make 2 fingers. So 1 plus 1 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n018798cc8c0908",
+      "text": "Watch: 1 finger and 2 fingers make 3 fingers. So 1 plus 2 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b4b1613c00c0f",
+      "text": "Watch: 1 finger and 3 fingers make 4 fingers. So 1 plus 3 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0dc246370e206c",
+      "text": "Watch: 1 finger and 4 fingers make 5 fingers. So 1 plus 4 is 5. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -27217,6 +28873,38 @@
       ]
     },
     {
+      "id": "n13e7184ed3cd66",
+      "text": "Watch: 2 fingers and 0 fingers make 2 fingers. So 2 plus 0 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n098991e22bcb81",
+      "text": "Watch: 2 fingers and 1 finger make 3 fingers. So 2 plus 1 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04e54cb62fe0b3",
+      "text": "Watch: 2 fingers and 2 fingers make 4 fingers. So 2 plus 2 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11f17381d32d9c",
+      "text": "Watch: 2 fingers and 3 fingers make 5 fingers. So 2 plus 3 is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1b70906fff4872",
       "text": "Watch: 20 is 2 tens and 0 ones. I place 2 long sticks and 0 singles. Now you try.",
       "speaker": "newton",
@@ -27337,6 +29025,14 @@
       ]
     },
     {
+      "id": "n13ea58c133e55f",
+      "text": "Watch: 3 and 3 are the same number, so tap Same. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0099d30c2e9fa1",
       "text": "Watch: 3 are filled, so I count the empty spaces — that's 7 more to make ten. Now you try.",
       "speaker": "newton",
@@ -27347,6 +29043,30 @@
     {
       "id": "n168453911fe834",
       "text": "Watch: 3 equals 3, so the missing part must make the other side 3 too — that's 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ff1c840d3872c",
+      "text": "Watch: 3 fingers and 0 fingers make 3 fingers. So 3 plus 0 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07f064d8254023",
+      "text": "Watch: 3 fingers and 1 finger make 4 fingers. So 3 plus 1 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1934f6b6d2f2ad",
+      "text": "Watch: 3 fingers and 2 fingers make 5 fingers. So 3 plus 2 is 5. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -27489,6 +29209,22 @@
       ]
     },
     {
+      "id": "n05b6200303f73e",
+      "text": "Watch: 4 fingers and 0 fingers make 4 fingers. So 4 plus 0 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1502d58be6b4e8",
+      "text": "Watch: 4 fingers and 1 finger make 5 fingers. So 4 plus 1 is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n14cfd915884d65",
       "text": "Watch: 40 is 4 tens and 0 ones. I place 4 long sticks and 0 singles. Now you try.",
       "speaker": "newton",
@@ -27625,6 +29361,14 @@
       ]
     },
     {
+      "id": "n0a48992f9941c7",
+      "text": "Watch: 5 fingers and 0 fingers make 5 fingers. So 5 plus 0 is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0e90e0b204ee2e",
       "text": "Watch: 50 is 5 tens and 0 ones. I place 5 long sticks and 0 singles. Now you try.",
       "speaker": "newton",
@@ -27699,6 +29443,14 @@
     {
       "id": "n0b281bcbaeedc5",
       "text": "Watch: 59 is 5 tens and 9 ones. I place 5 long sticks and 9 singles. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0650fd0946f121",
+      "text": "Watch: 6 and 6 are the same number, so tap Same. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -27993,6 +29745,14 @@
       ]
     },
     {
+      "id": "n13ccb976288f2f",
+      "text": "Watch: 9 and 9 are the same number, so tap Same. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n06f8e05fd7f762",
       "text": "Watch: 9 are filled, so I count the empty spaces — that's 1 more to make ten. Now you try.",
       "speaker": "newton",
@@ -28281,6 +30041,190 @@
       ]
     },
     {
+      "id": "n052514de4d4f54",
+      "text": "Watch: I count 1, then on to 2. 2 comes later, so 2 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0045901c57fb22",
+      "text": "Watch: I count 1, then on to 3. 3 comes later, so 3 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f274a32dc0d70",
+      "text": "Watch: I count 1, then on to 5. 5 comes later, so 5 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0baab78f7a790f",
+      "text": "Watch: I count 2, then on to 3. 3 comes later, so 3 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16820a5a5ae664",
+      "text": "Watch: I count 2, then on to 4. 4 comes later, so 4 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0764001cf8be31",
+      "text": "Watch: I count 2, then on to 6. 6 comes later, so 6 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04a6c0391521f9",
+      "text": "Watch: I count 3, then on to 4. 4 comes later, so 4 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00347e9d14752c",
+      "text": "Watch: I count 3, then on to 5. 5 comes later, so 5 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14193b2b707b0c",
+      "text": "Watch: I count 3, then on to 7. 7 comes later, so 7 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n117aa35984c187",
+      "text": "Watch: I count 4, then on to 5. 5 comes later, so 5 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n193e1b12bf6cea",
+      "text": "Watch: I count 4, then on to 6. 6 comes later, so 6 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05adf92d569aeb",
+      "text": "Watch: I count 4, then on to 8. 8 comes later, so 8 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bee8a9a61e1bc",
+      "text": "Watch: I count 5, then on to 6. 6 comes later, so 6 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0eca4d3810fc34",
+      "text": "Watch: I count 5, then on to 7. 7 comes later, so 7 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a226159ee0885",
+      "text": "Watch: I count 5, then on to 9. 9 comes later, so 9 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06b765f440ee0d",
+      "text": "Watch: I count 6, then on to 10. 10 comes later, so 10 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n158aebdd8d8a49",
+      "text": "Watch: I count 6, then on to 7. 7 comes later, so 7 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0026668de6071e",
+      "text": "Watch: I count 6, then on to 8. 8 comes later, so 8 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17a6a90e1eba9c",
+      "text": "Watch: I count 7, then on to 8. 8 comes later, so 8 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c0d0952a812d5",
+      "text": "Watch: I count 7, then on to 9. 9 comes later, so 9 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cdc1809ea0161",
+      "text": "Watch: I count 8, then on to 10. 10 comes later, so 10 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n084301967ab663",
+      "text": "Watch: I count 8, then on to 9. 9 comes later, so 9 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e2836639850d6",
+      "text": "Watch: I count 9, then on to 10. 10 comes later, so 10 is bigger. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0ed82bd238ced9",
       "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 1 single left over. That is 11. Now you try.",
       "speaker": "newton",
@@ -28467,6 +30411,166 @@
     {
       "id": "n13b870efd1b2bf",
       "text": "Watch: I count ten singles in, and they join into a long stick. I make 3 long sticks, with no singles left over. That is 30. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13e06c0c62db20",
+      "text": "Watch: I hold up 1 finger and fold 0 down. 1 finger is still up. So 1 minus 0 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0df8af9cb65a6d",
+      "text": "Watch: I hold up 1 finger and fold 1 down. 0 fingers are still up. So 1 minus 1 is 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d8c5d13f5a4b7",
+      "text": "Watch: I hold up 2 fingers and fold 0 down. 2 fingers are still up. So 2 minus 0 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f245ad904df98",
+      "text": "Watch: I hold up 2 fingers and fold 1 down. 1 finger is still up. So 2 minus 1 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0771ecd7ee9ef7",
+      "text": "Watch: I hold up 2 fingers and fold 2 down. 0 fingers are still up. So 2 minus 2 is 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0766d9924e7f84",
+      "text": "Watch: I hold up 3 fingers and fold 0 down. 3 fingers are still up. So 3 minus 0 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0da3603e972578",
+      "text": "Watch: I hold up 3 fingers and fold 1 down. 2 fingers are still up. So 3 minus 1 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01331a3cc65b30",
+      "text": "Watch: I hold up 3 fingers and fold 2 down. 1 finger is still up. So 3 minus 2 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d015103da761f",
+      "text": "Watch: I hold up 3 fingers and fold 3 down. 0 fingers are still up. So 3 minus 3 is 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0348c8250312cd",
+      "text": "Watch: I hold up 4 fingers and fold 0 down. 4 fingers are still up. So 4 minus 0 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0366c6e03c00c8",
+      "text": "Watch: I hold up 4 fingers and fold 1 down. 3 fingers are still up. So 4 minus 1 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ec1a681d192e2",
+      "text": "Watch: I hold up 4 fingers and fold 2 down. 2 fingers are still up. So 4 minus 2 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fd605a7dc65d7",
+      "text": "Watch: I hold up 4 fingers and fold 3 down. 1 finger is still up. So 4 minus 3 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0014cc4af4eefd",
+      "text": "Watch: I hold up 4 fingers and fold 4 down. 0 fingers are still up. So 4 minus 4 is 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0db3854351d9d5",
+      "text": "Watch: I hold up 5 fingers and fold 0 down. 5 fingers are still up. So 5 minus 0 is 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1476ec0d8b5b1d",
+      "text": "Watch: I hold up 5 fingers and fold 1 down. 4 fingers are still up. So 5 minus 1 is 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14e1d5ec8902ee",
+      "text": "Watch: I hold up 5 fingers and fold 2 down. 3 fingers are still up. So 5 minus 2 is 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n034eb0c214c786",
+      "text": "Watch: I hold up 5 fingers and fold 3 down. 2 fingers are still up. So 5 minus 3 is 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00ffa7c08fe15e",
+      "text": "Watch: I hold up 5 fingers and fold 4 down. 1 finger is still up. So 5 minus 4 is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0af03c28570249",
+      "text": "Watch: I hold up 5 fingers and fold 5 down. 0 fingers are still up. So 5 minus 5 is 0. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35017,8 +37121,24 @@
       ]
     },
     {
+      "id": "n1a9fb3444b5c54",
+      "text": "What is 0 plus 1? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1dc6df9ccc2309",
       "text": "What is 0 plus 2? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n132f990b2d83ff",
+      "text": "What is 0 plus 2? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35033,6 +37153,14 @@
       ]
     },
     {
+      "id": "n0196216e49d272",
+      "text": "What is 0 plus 3? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n04754cc912dc70",
       "text": "What is 0 plus 4? Think it through — you've got this.",
       "speaker": "newton",
@@ -35041,8 +37169,24 @@
       ]
     },
     {
+      "id": "n08de87605c31f0",
+      "text": "What is 0 plus 4? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a976de0433896",
       "text": "What is 0 plus 5? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09ce8407a43cb0",
+      "text": "What is 0 plus 5? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35089,6 +37233,14 @@
       ]
     },
     {
+      "id": "n0d984042e71833",
+      "text": "What is 1 minus 0? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1193440a2a8288",
       "text": "What is 1 minus 1? Think it through — you've got this.",
       "speaker": "newton",
@@ -35097,8 +37249,24 @@
       ]
     },
     {
+      "id": "n11ff4d0c2d486d",
+      "text": "What is 1 minus 1? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0f83a6352b9c52",
       "text": "What is 1 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17733b18f7b425",
+      "text": "What is 1 plus 0? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35121,8 +37289,24 @@
       ]
     },
     {
+      "id": "n01a16ae541bd91",
+      "text": "What is 1 plus 1? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1627b0d58fbd44",
       "text": "What is 1 plus 2? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12ba5f91633af1",
+      "text": "What is 1 plus 2? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35137,8 +37321,24 @@
       ]
     },
     {
+      "id": "n06ef839ad91575",
+      "text": "What is 1 plus 3? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0114e1f3ffca2f",
       "text": "What is 1 plus 4? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ec3534060afae",
+      "text": "What is 1 plus 4? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36161,8 +38361,24 @@
       ]
     },
     {
+      "id": "n0e2af3ea72c809",
+      "text": "What is 2 minus 0? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1bc104d6bc2b1c",
       "text": "What is 2 minus 1? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08d23da54f4967",
+      "text": "What is 2 minus 1? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36177,8 +38393,24 @@
       ]
     },
     {
+      "id": "n1f63d8532b9a03",
+      "text": "What is 2 minus 2? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n011acd82219b99",
       "text": "What is 2 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11f21a50c82a75",
+      "text": "What is 2 plus 0? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36201,6 +38433,14 @@
       ]
     },
     {
+      "id": "n186721cec7f3d1",
+      "text": "What is 2 plus 1? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1ada76eeb7152e",
       "text": "What is 2 plus 2? Think it through — you've got this.",
       "speaker": "newton",
@@ -36209,8 +38449,24 @@
       ]
     },
     {
+      "id": "n0161e154327f20",
+      "text": "What is 2 plus 2? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0d39f828122bb8",
       "text": "What is 2 plus 3? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0caf735a563cdc",
+      "text": "What is 2 plus 3? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36361,8 +38617,24 @@
       ]
     },
     {
+      "id": "n1dac2e43889caa",
+      "text": "What is 3 minus 0? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c0d7f4675ee6d",
       "text": "What is 3 minus 1? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00c0dca8130fa2",
+      "text": "What is 3 minus 1? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36377,6 +38649,14 @@
       ]
     },
     {
+      "id": "n08fc158c103262",
+      "text": "What is 3 minus 2? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1b597371b7dd9b",
       "text": "What is 3 minus 3? Think it through — you've got this.",
       "speaker": "newton",
@@ -36385,8 +38665,24 @@
       ]
     },
     {
+      "id": "n0b49ffb41adad8",
+      "text": "What is 3 minus 3? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1b4863aafb34f3",
       "text": "What is 3 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1576a77ac5ff63",
+      "text": "What is 3 plus 0? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36409,8 +38705,24 @@
       ]
     },
     {
+      "id": "n10c6d61dbed511",
+      "text": "What is 3 plus 1? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1b0cfda4ad5aa4",
       "text": "What is 3 plus 2? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n086eb80b3591d4",
+      "text": "What is 3 plus 2? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36481,8 +38793,24 @@
       ]
     },
     {
+      "id": "n0ed9c12b8d117b",
+      "text": "What is 4 minus 0? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1a6ac31a2b8ccf",
       "text": "What is 4 minus 1? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0384c20c7bc633",
+      "text": "What is 4 minus 1? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36497,8 +38825,24 @@
       ]
     },
     {
+      "id": "n1222c6cfd7302e",
+      "text": "What is 4 minus 2? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a971f07fb8699",
       "text": "What is 4 minus 3? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14369a5d1487c3",
+      "text": "What is 4 minus 3? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36513,8 +38857,24 @@
       ]
     },
     {
+      "id": "n0bc2ec840d3aa1",
+      "text": "What is 4 minus 4? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n04eb9b3f5f9781",
       "text": "What is 4 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f058666271ff9",
+      "text": "What is 4 plus 0? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36531,6 +38891,14 @@
     {
       "id": "n1eaf4a41e1bcd9",
       "text": "What is 4 plus 1? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1feb955cdd5a26",
+      "text": "What is 4 plus 1? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36609,8 +38977,24 @@
       ]
     },
     {
+      "id": "n0e87f20cbad101",
+      "text": "What is 5 minus 0? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n01e0c58dde5a2f",
       "text": "What is 5 minus 1? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06c19dda4c5b6c",
+      "text": "What is 5 minus 1? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36625,8 +39009,24 @@
       ]
     },
     {
+      "id": "n1a081691a4c35a",
+      "text": "What is 5 minus 2? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n12259cd90da04c",
       "text": "What is 5 minus 3? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16d571e8fa34e3",
+      "text": "What is 5 minus 3? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36641,6 +39041,14 @@
       ]
     },
     {
+      "id": "n1d9dfab40a9ab7",
+      "text": "What is 5 minus 4? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n137da5116ef5ca",
       "text": "What is 5 minus 5? Think it through — you've got this.",
       "speaker": "newton",
@@ -36649,8 +39057,24 @@
       ]
     },
     {
+      "id": "n10eb35bcb51122",
+      "text": "What is 5 minus 5? You can show it on your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0f598f5c2e4d8b",
       "text": "What is 5 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n164724210582ba",
+      "text": "What is 5 plus 0? You can show it on your fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -41177,6 +43601,54 @@
       ]
     },
     {
+      "id": "n0963ab7fb4c3c5",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal!",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0a793d53056b20",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Atlas needs you next, at Tower Cliffs.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n1ed4af9e6f1539",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Beaker needs you next, at Banana Grove.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0484e8bb37da75",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Pixel needs you next, at Seesaw River.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n08b2ef1b29d83f",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Rhythm needs you next, at Lily Pond.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
+      "id": "n0c4897d3237203",
+      "text": "You counted what came in and what rolled out! A Hammock Hollow stamp goes in your journal! Sage needs you next, at Jaguar Rocks.",
+      "speaker": "zen",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n18f11960e24c98",
       "text": "You found one more, one less, and the bigger number! A Jaguar Rocks stamp goes in your journal!",
       "speaker": "sage",
@@ -41217,6 +43689,14 @@
       ]
     },
     {
+      "id": "n1261f086ceb3e9",
+      "text": "You found one more, one less, and the bigger number! A Jaguar Rocks stamp goes in your journal! Zen needs you next, at Hammock Hollow.",
+      "speaker": "sage",
+      "kinds": [
+        "story"
+      ]
+    },
+    {
       "id": "n1447197f67c1b3",
       "text": "You helped every friend in the jungle! Newton's compass shows the way to the sea. You earned Newton's compass! Coral Reef is being painted for us now.",
       "speaker": "newton",
@@ -41241,6 +43721,14 @@
       ]
     },
     {
+      "id": "n1098b37ef71930",
+      "text": "You kept trying! 0 + 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1bcaa510b6591f",
       "text": "You kept trying! 0 + 10 = 10!",
       "speaker": "rhythm",
@@ -41257,9 +43745,25 @@
       ]
     },
     {
+      "id": "n1e95dd4e36b3d1",
+      "text": "You kept trying! 0 + 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n109bb94156473e",
       "text": "You kept trying! 0 + 3 = 3!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1389dfce38a9b5",
+      "text": "You kept trying! 0 + 3 = 3!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -41273,9 +43777,25 @@
       ]
     },
     {
+      "id": "n0e45e3c99cf0fd",
+      "text": "You kept trying! 0 + 4 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0f4f292a224b2e",
       "text": "You kept trying! 0 + 5 = 5!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n180c553869fa14",
+      "text": "You kept trying! 0 + 5 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -41321,6 +43841,86 @@
       ]
     },
     {
+      "id": "n0326004c1e5353",
+      "text": "You kept trying! 0 and 1 more make 1 finger up. 0 + 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n134c6e05f806d4",
+      "text": "You kept trying! 0 and 2 more make 2 fingers up. 0 + 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00d52e1e12c37c",
+      "text": "You kept trying! 0 and 3 more make 3 fingers up. 0 + 3 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01552601a1f286",
+      "text": "You kept trying! 0 and 4 more make 4 fingers up. 0 + 4 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07951c46eb1775",
+      "text": "You kept trying! 0 and 5 more make 5 fingers up. 0 + 5 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e5246ccabd603",
+      "text": "You kept trying! 0 fingers are still up. 1 - 1 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04af4fc9e1a845",
+      "text": "You kept trying! 0 fingers are still up. 2 - 2 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n023fc7bb30dba5",
+      "text": "You kept trying! 0 fingers are still up. 3 - 3 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b8328759d911f",
+      "text": "You kept trying! 0 fingers are still up. 4 - 4 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a7c114690d51a",
+      "text": "You kept trying! 0 fingers are still up. 5 - 5 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0115f7740321c7",
       "text": "You kept trying! 1 + 0 = 1!",
       "speaker": "rhythm",
@@ -41329,9 +43929,25 @@
       ]
     },
     {
+      "id": "n0c81d891d41967",
+      "text": "You kept trying! 1 + 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0fd867735b933d",
       "text": "You kept trying! 1 + 1 = 2!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n062aa85bbf07f7",
+      "text": "You kept trying! 1 + 1 = 2!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -41353,6 +43969,14 @@
       ]
     },
     {
+      "id": "n01838f875f4088",
+      "text": "You kept trying! 1 + 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1b7fca09c558a5",
       "text": "You kept trying! 1 + 3 = 4!",
       "speaker": "rhythm",
@@ -41361,9 +43985,25 @@
       ]
     },
     {
+      "id": "n0b69b435efecc6",
+      "text": "You kept trying! 1 + 3 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0c126e00c8ede0",
       "text": "You kept trying! 1 + 4 = 5!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1be8fed90e6714",
+      "text": "You kept trying! 1 + 4 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -41417,9 +44057,65 @@
       ]
     },
     {
+      "id": "n18a9c583b81f69",
+      "text": "You kept trying! 1 - 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n180e5fa55a8195",
       "text": "You kept trying! 1 - 1 = 0!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ee43eebcbf53e",
+      "text": "You kept trying! 1 - 1 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c56b837a489f5",
+      "text": "You kept trying! 1 and 0 more make 1 finger up. 1 + 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n065446e4fd3394",
+      "text": "You kept trying! 1 and 1 more make 2 fingers up. 1 + 1 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a06f885fb6e67",
+      "text": "You kept trying! 1 and 2 more make 3 fingers up. 1 + 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07b1d302135b43",
+      "text": "You kept trying! 1 and 3 more make 4 fingers up. 1 + 3 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n042ae5af5ca3cb",
+      "text": "You kept trying! 1 and 4 more make 5 fingers up. 1 + 4 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -41508,6 +44204,46 @@
       "id": "n137813af91626c",
       "text": "You kept trying! 1 bundle of ten makes 10!",
       "speaker": "atlas",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0441534f8b6780",
+      "text": "You kept trying! 1 finger is still up. 1 - 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n007abfe359b658",
+      "text": "You kept trying! 1 finger is still up. 2 - 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n113d1ef709b516",
+      "text": "You kept trying! 1 finger is still up. 3 - 2 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n157effc71ca72e",
+      "text": "You kept trying! 1 finger is still up. 4 - 3 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15398ef99255af",
+      "text": "You kept trying! 1 finger is still up. 5 - 4 = 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -41836,6 +44572,30 @@
       "id": "n0e22e10c43b27d",
       "text": "You kept trying! 10 - 9 = 1!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e29339ccca92f",
+      "text": "You kept trying! 10 is bigger than 6!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11682c5e9f580c",
+      "text": "You kept trying! 10 is bigger than 8!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a05693ac64b59",
+      "text": "You kept trying! 10 is bigger than 9!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -42673,9 +45433,25 @@
       ]
     },
     {
+      "id": "n106aee9f502490",
+      "text": "You kept trying! 2 + 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1462764ba1813b",
       "text": "You kept trying! 2 + 1 = 3!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a0f1424edae7c",
+      "text": "You kept trying! 2 + 1 = 3!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -42697,9 +45473,25 @@
       ]
     },
     {
+      "id": "n1948cc978a8db1",
+      "text": "You kept trying! 2 + 2 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n03fb934bfbd1e9",
       "text": "You kept trying! 2 + 3 = 5!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n020a022c822fca",
+      "text": "You kept trying! 2 + 3 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -42761,6 +45553,14 @@
       ]
     },
     {
+      "id": "n1001ed6e11acd8",
+      "text": "You kept trying! 2 - 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1427b78151e365",
       "text": "You kept trying! 2 - 1 = 1!",
       "speaker": "rhythm",
@@ -42769,9 +45569,57 @@
       ]
     },
     {
+      "id": "n14463fc8d922f7",
+      "text": "You kept trying! 2 - 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n182f4a95a3ea9c",
       "text": "You kept trying! 2 - 2 = 0!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15d553ee215810",
+      "text": "You kept trying! 2 - 2 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b0d3e932f0c9c",
+      "text": "You kept trying! 2 and 0 more make 2 fingers up. 2 + 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bdcfc0a54b93e",
+      "text": "You kept trying! 2 and 1 more make 3 fingers up. 2 + 1 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04263c638b4aac",
+      "text": "You kept trying! 2 and 2 more make 4 fingers up. 2 + 2 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1638f17198a577",
+      "text": "You kept trying! 2 and 3 more make 5 fingers up. 2 + 3 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -42860,6 +45708,46 @@
       "id": "n032aede7d4eb0b",
       "text": "You kept trying! 2 bundles of ten make 20!",
       "speaker": "atlas",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13616868b0d8b9",
+      "text": "You kept trying! 2 fingers are still up. 2 - 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c36fb4d3bddd8",
+      "text": "You kept trying! 2 fingers are still up. 3 - 1 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03e7ca1c222d81",
+      "text": "You kept trying! 2 fingers are still up. 4 - 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02613d2abc9b28",
+      "text": "You kept trying! 2 fingers are still up. 5 - 3 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11fc50d0875116",
+      "text": "You kept trying! 2 is bigger than 1!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -43121,9 +46009,25 @@
       ]
     },
     {
+      "id": "n176e80e3454d5b",
+      "text": "You kept trying! 3 + 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0a6b231cc0e503",
       "text": "You kept trying! 3 + 1 = 4!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a20ff48c5a673",
+      "text": "You kept trying! 3 + 1 = 4!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43140,6 +46044,14 @@
       "id": "n0d074810c7aa9c",
       "text": "You kept trying! 3 + 2 = 5!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b156dc49109a6",
+      "text": "You kept trying! 3 + 2 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43209,9 +46121,25 @@
       ]
     },
     {
+      "id": "n08ad0f842ed272",
+      "text": "You kept trying! 3 - 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n05669a3b784323",
       "text": "You kept trying! 3 - 1 = 2!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e8cdbbfc8e9b4",
+      "text": "You kept trying! 3 - 1 = 2!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43225,9 +46153,57 @@
       ]
     },
     {
+      "id": "n0d486547933aad",
+      "text": "You kept trying! 3 - 2 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n09eb6089ff3d2e",
       "text": "You kept trying! 3 - 3 = 0!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n057e26e1941c27",
+      "text": "You kept trying! 3 - 3 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n043282a99268de",
+      "text": "You kept trying! 3 and 0 more make 3 fingers up. 3 + 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d62abc4f52436",
+      "text": "You kept trying! 3 and 1 more make 4 fingers up. 3 + 1 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0041535fb1445b",
+      "text": "You kept trying! 3 and 2 more make 5 fingers up. 3 + 2 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ccbf13b22b7d6",
+      "text": "You kept trying! 3 and 3 are the same number!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -43268,6 +46244,46 @@
       "id": "n1843f951e1f194",
       "text": "You kept trying! 3 bundles of ten make 30!",
       "speaker": "atlas",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14f21e449684e6",
+      "text": "You kept trying! 3 fingers are still up. 3 - 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08f24283d41d94",
+      "text": "You kept trying! 3 fingers are still up. 4 - 1 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c045a1398de59",
+      "text": "You kept trying! 3 fingers are still up. 5 - 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bbb1ec7743631",
+      "text": "You kept trying! 3 is bigger than 1!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01d1962e19d2ba",
+      "text": "You kept trying! 3 is bigger than 2!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -43393,9 +46409,25 @@
       ]
     },
     {
+      "id": "n18f3c8390c9df7",
+      "text": "You kept trying! 4 + 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n06007e1ea432ba",
       "text": "You kept trying! 4 + 1 = 5!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0240b6f10cc870",
+      "text": "You kept trying! 4 + 1 = 5!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43481,9 +46513,25 @@
       ]
     },
     {
+      "id": "n0460c3cc09e54b",
+      "text": "You kept trying! 4 - 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1441f341eae27b",
       "text": "You kept trying! 4 - 1 = 3!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1676ee743fc138",
+      "text": "You kept trying! 4 - 1 = 3!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43497,9 +46545,25 @@
       ]
     },
     {
+      "id": "n036fc2de284318",
+      "text": "You kept trying! 4 - 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n10f57b197b0760",
       "text": "You kept trying! 4 - 3 = 1!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ed2cd8b9fa74e",
+      "text": "You kept trying! 4 - 3 = 1!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43513,9 +46577,65 @@
       ]
     },
     {
+      "id": "n0781948d31f7db",
+      "text": "You kept trying! 4 - 4 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1bb56367213b27",
+      "text": "You kept trying! 4 and 0 more make 4 fingers up. 4 + 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13ad539ef0522d",
+      "text": "You kept trying! 4 and 1 more make 5 fingers up. 4 + 1 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n17ea7d35fecb67",
       "text": "You kept trying! 4 and 6 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10eeeeda34d18f",
+      "text": "You kept trying! 4 fingers are still up. 4 - 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00a4739ab58508",
+      "text": "You kept trying! 4 fingers are still up. 5 - 1 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a8ea97963605c",
+      "text": "You kept trying! 4 is bigger than 2!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0633b81f857016",
+      "text": "You kept trying! 4 is bigger than 3!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -43609,6 +46729,14 @@
       ]
     },
     {
+      "id": "n1924df35b82913",
+      "text": "You kept trying! 5 + 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n18d5834140f569",
       "text": "You kept trying! 5 + 1 = 6!",
       "speaker": "rhythm",
@@ -43697,9 +46825,25 @@
       ]
     },
     {
+      "id": "n177c2bf2dbd70b",
+      "text": "You kept trying! 5 - 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n007ec3312ea0a0",
       "text": "You kept trying! 5 - 1 = 4!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fd1b461e92714",
+      "text": "You kept trying! 5 - 1 = 4!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43713,9 +46857,25 @@
       ]
     },
     {
+      "id": "n0fc944b8bbbe7d",
+      "text": "You kept trying! 5 - 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0373ef3bd88040",
       "text": "You kept trying! 5 - 3 = 2!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06ea3dd08ef2f2",
+      "text": "You kept trying! 5 - 3 = 2!",
+      "speaker": "zen",
       "kinds": [
         "praise"
       ]
@@ -43729,6 +46889,14 @@
       ]
     },
     {
+      "id": "n079736bc3a5d6b",
+      "text": "You kept trying! 5 - 4 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n04ef9ce9ef57ab",
       "text": "You kept trying! 5 - 5 = 0!",
       "speaker": "rhythm",
@@ -43737,9 +46905,57 @@
       ]
     },
     {
+      "id": "n0d7e8a2ab628c5",
+      "text": "You kept trying! 5 - 5 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fc830f716f509",
+      "text": "You kept trying! 5 and 0 more make 5 fingers up. 5 + 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n057ab1d80f2d3e",
       "text": "You kept trying! 5 and 5 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ea8f7b1639be2",
+      "text": "You kept trying! 5 fingers are still up. 5 - 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1bf630e707e59f",
+      "text": "You kept trying! 5 is bigger than 1!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d82aa9d2f2761",
+      "text": "You kept trying! 5 is bigger than 3!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n010569c4c7c83d",
+      "text": "You kept trying! 5 is bigger than 4!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -44004,6 +47220,38 @@
       "id": "n0d958c4f191f31",
       "text": "You kept trying! 6 and 4 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n107e22ac11fd11",
+      "text": "You kept trying! 6 and 6 are the same number!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d3ee13c43d546",
+      "text": "You kept trying! 6 is bigger than 2!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1046932112bad9",
+      "text": "You kept trying! 6 is bigger than 4!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01e826489da66c",
+      "text": "You kept trying! 6 is bigger than 5!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -44276,6 +47524,30 @@
       "id": "n0b42846cebfc3f",
       "text": "You kept trying! 7 and 3 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n17ebc4a4e6aaa2",
+      "text": "You kept trying! 7 is bigger than 3!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n117daeef979ac3",
+      "text": "You kept trying! 7 is bigger than 5!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n166b95a7233703",
+      "text": "You kept trying! 7 is bigger than 6!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -44556,6 +47828,30 @@
       "id": "n1b0e2f51ebb9cf",
       "text": "You kept trying! 8 and 2 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b8e7791598e63",
+      "text": "You kept trying! 8 is bigger than 4!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f5addde1680cd",
+      "text": "You kept trying! 8 is bigger than 6!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e913686a8ca82",
+      "text": "You kept trying! 8 is bigger than 7!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -44844,6 +48140,38 @@
       "id": "n14666248b0822c",
       "text": "You kept trying! 9 and 1 make 10!",
       "speaker": "rhythm",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b5352767d71d8",
+      "text": "You kept trying! 9 and 9 are the same number!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12d193a069648d",
+      "text": "You kept trying! 9 is bigger than 5!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d1d079ce6e235",
+      "text": "You kept trying! 9 is bigger than 7!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03cb3ead6a2e72",
+      "text": "You kept trying! 9 is bigger than 8!",
+      "speaker": "sage",
       "kinds": [
         "praise"
       ]
@@ -50217,6 +53545,214 @@
       ]
     },
     {
+      "id": "n0967509a271540",
+      "text": "You looked closely! 10 is bigger than 6!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11ef1f15da5264",
+      "text": "You looked closely! 10 is bigger than 8!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ea6ddb2dbdb3b",
+      "text": "You looked closely! 10 is bigger than 9!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1be41423470dd2",
+      "text": "You looked closely! 2 is bigger than 1!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fd9158437cf68",
+      "text": "You looked closely! 3 and 3 are the same number!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02b9dc0b6978f9",
+      "text": "You looked closely! 3 is bigger than 1!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e9ad5bd00dcee",
+      "text": "You looked closely! 3 is bigger than 2!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09f89083cfc7cc",
+      "text": "You looked closely! 4 is bigger than 2!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b5f7223829662",
+      "text": "You looked closely! 4 is bigger than 3!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1346e3f81e7318",
+      "text": "You looked closely! 5 is bigger than 1!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1211b339bb1457",
+      "text": "You looked closely! 5 is bigger than 3!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n179e265820b989",
+      "text": "You looked closely! 5 is bigger than 4!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a9a2f7ca03b5e",
+      "text": "You looked closely! 6 and 6 are the same number!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n102f268b38df96",
+      "text": "You looked closely! 6 is bigger than 2!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0432fd06be1d7f",
+      "text": "You looked closely! 6 is bigger than 4!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1684d807d36139",
+      "text": "You looked closely! 6 is bigger than 5!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ab55a4cf2aeda",
+      "text": "You looked closely! 7 is bigger than 3!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06ca1a7728762a",
+      "text": "You looked closely! 7 is bigger than 5!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06f35cbf0178ce",
+      "text": "You looked closely! 7 is bigger than 6!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b9bf3fb22c6bc",
+      "text": "You looked closely! 8 is bigger than 4!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1608217aa09a4c",
+      "text": "You looked closely! 8 is bigger than 6!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13e5454c0e3e22",
+      "text": "You looked closely! 8 is bigger than 7!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02f68a3b7f3627",
+      "text": "You looked closely! 9 and 9 are the same number!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11b265e2881de0",
+      "text": "You looked closely! 9 is bigger than 5!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ab7aab49f40d1",
+      "text": "You looked closely! 9 is bigger than 7!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f945f0e6b1e53",
+      "text": "You looked closely! 9 is bigger than 8!",
+      "speaker": "sage",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1d41ea9e78bb25",
       "text": "You need 1. Fill 1 space.",
       "speaker": "newton",
@@ -50374,6 +53910,646 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n1547cf63ae44d9",
+      "text": "You took your time! 0 + 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d472170f75be5",
+      "text": "You took your time! 0 + 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1145f4419fc4e4",
+      "text": "You took your time! 0 + 3 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n115fb647fbc69a",
+      "text": "You took your time! 0 + 4 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15257ef6751e95",
+      "text": "You took your time! 0 + 5 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n190076fd7cdb9d",
+      "text": "You took your time! 0 and 1 more make 1 finger up. 0 + 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0af3ea9e85ab40",
+      "text": "You took your time! 0 and 2 more make 2 fingers up. 0 + 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0be8f3605d8258",
+      "text": "You took your time! 0 and 3 more make 3 fingers up. 0 + 3 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f8574d341c5c0",
+      "text": "You took your time! 0 and 4 more make 4 fingers up. 0 + 4 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b204b6bc9f7d2",
+      "text": "You took your time! 0 and 5 more make 5 fingers up. 0 + 5 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0544a3a5fa62d8",
+      "text": "You took your time! 0 fingers are still up. 1 - 1 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d476513d3ca56",
+      "text": "You took your time! 0 fingers are still up. 2 - 2 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1107a502ffd279",
+      "text": "You took your time! 0 fingers are still up. 3 - 3 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04fa61449569bb",
+      "text": "You took your time! 0 fingers are still up. 4 - 4 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13e10d4fff9098",
+      "text": "You took your time! 0 fingers are still up. 5 - 5 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n125f7b86f55dcc",
+      "text": "You took your time! 1 + 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fe20da76414a4",
+      "text": "You took your time! 1 + 1 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15e975fb15ead3",
+      "text": "You took your time! 1 + 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b509c90397150",
+      "text": "You took your time! 1 + 3 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02693c899bc5a7",
+      "text": "You took your time! 1 + 4 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00ef4f5f67bdc3",
+      "text": "You took your time! 1 - 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12294a47c27bab",
+      "text": "You took your time! 1 - 1 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f7401f61d86d5",
+      "text": "You took your time! 1 and 0 more make 1 finger up. 1 + 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14677092a99953",
+      "text": "You took your time! 1 and 1 more make 2 fingers up. 1 + 1 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09821d604c43e2",
+      "text": "You took your time! 1 and 2 more make 3 fingers up. 1 + 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14ecfc6307f757",
+      "text": "You took your time! 1 and 3 more make 4 fingers up. 1 + 3 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1874899316d65a",
+      "text": "You took your time! 1 and 4 more make 5 fingers up. 1 + 4 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10eddaf63c8469",
+      "text": "You took your time! 1 finger is still up. 1 - 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03b7af8b3ea588",
+      "text": "You took your time! 1 finger is still up. 2 - 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f7f4e88c41d21",
+      "text": "You took your time! 1 finger is still up. 3 - 2 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02cb07385af140",
+      "text": "You took your time! 1 finger is still up. 4 - 3 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1726c40802e5f9",
+      "text": "You took your time! 1 finger is still up. 5 - 4 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14b7e950ac26ae",
+      "text": "You took your time! 2 + 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n17a30a0a38aa92",
+      "text": "You took your time! 2 + 1 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14c5368671f294",
+      "text": "You took your time! 2 + 2 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07dd9c2afba144",
+      "text": "You took your time! 2 + 3 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ccdde0c91835d",
+      "text": "You took your time! 2 - 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1931aaee029998",
+      "text": "You took your time! 2 - 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08ea1184cc26e8",
+      "text": "You took your time! 2 - 2 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n024a2dad90c53c",
+      "text": "You took your time! 2 and 0 more make 2 fingers up. 2 + 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a4751044315f2",
+      "text": "You took your time! 2 and 1 more make 3 fingers up. 2 + 1 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n142f55f0258a14",
+      "text": "You took your time! 2 and 2 more make 4 fingers up. 2 + 2 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ca86ac81dfbb3",
+      "text": "You took your time! 2 and 3 more make 5 fingers up. 2 + 3 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n062a4f3fa7cb78",
+      "text": "You took your time! 2 fingers are still up. 2 - 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08160e6ed9296d",
+      "text": "You took your time! 2 fingers are still up. 3 - 1 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d1d4b5f3adccf",
+      "text": "You took your time! 2 fingers are still up. 4 - 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0165745dfd2674",
+      "text": "You took your time! 2 fingers are still up. 5 - 3 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1141773dabcd27",
+      "text": "You took your time! 3 + 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fb30cbda79394",
+      "text": "You took your time! 3 + 1 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02c3bf6e7bb813",
+      "text": "You took your time! 3 + 2 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15a0a827cd99fb",
+      "text": "You took your time! 3 - 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1be77cc76b9ab9",
+      "text": "You took your time! 3 - 1 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13c20983dd373f",
+      "text": "You took your time! 3 - 2 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n194b94d6eb9368",
+      "text": "You took your time! 3 - 3 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fb81e2090613f",
+      "text": "You took your time! 3 and 0 more make 3 fingers up. 3 + 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11e604c8d6efc9",
+      "text": "You took your time! 3 and 1 more make 4 fingers up. 3 + 1 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06e0228ca7be5b",
+      "text": "You took your time! 3 and 2 more make 5 fingers up. 3 + 2 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n022a49e55c9a8d",
+      "text": "You took your time! 3 fingers are still up. 3 - 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01da2d12b81288",
+      "text": "You took your time! 3 fingers are still up. 4 - 1 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0845185cea55ab",
+      "text": "You took your time! 3 fingers are still up. 5 - 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00f2ddf6be60c4",
+      "text": "You took your time! 4 + 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a6f68a8eabff2",
+      "text": "You took your time! 4 + 1 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08610242f2a077",
+      "text": "You took your time! 4 - 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n116d4282e9aeaa",
+      "text": "You took your time! 4 - 1 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c4b73375ccdc7",
+      "text": "You took your time! 4 - 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n069f4686a3ae52",
+      "text": "You took your time! 4 - 3 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01bd5815ce83e1",
+      "text": "You took your time! 4 - 4 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0469213e753308",
+      "text": "You took your time! 4 and 0 more make 4 fingers up. 4 + 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08f19474476cc5",
+      "text": "You took your time! 4 and 1 more make 5 fingers up. 4 + 1 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1545215b8ad145",
+      "text": "You took your time! 4 fingers are still up. 4 - 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1cf0badac0292b",
+      "text": "You took your time! 4 fingers are still up. 5 - 1 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n120a4cbe7dca0b",
+      "text": "You took your time! 5 + 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0eca33365b8708",
+      "text": "You took your time! 5 - 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0642592d997c58",
+      "text": "You took your time! 5 - 1 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n154579d5615004",
+      "text": "You took your time! 5 - 2 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c785e1e18711f",
+      "text": "You took your time! 5 - 3 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1eea2ba9080fbf",
+      "text": "You took your time! 5 - 4 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04ebeeb5907fdc",
+      "text": "You took your time! 5 - 5 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a7d5922871bd2",
+      "text": "You took your time! 5 and 0 more make 5 fingers up. 5 + 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0af2d134139249",
+      "text": "You took your time! 5 fingers are still up. 5 - 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
       ]
     }
   ]

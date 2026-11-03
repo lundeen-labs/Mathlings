@@ -82,3 +82,63 @@ describe("FactRecall tiers", () => {
     expect(screen.queryByTestId("fact-picture")).not.toBeInTheDocument();
   });
 });
+
+describe("FactRecall: Five-Finger Facts (fact_recall:within_5)", () => {
+  const five = (a: number, op: "+" | "-", b: number): Activity => ({
+    id: `fact_recall:within_5-${a}${op}${b}`,
+    type: "fact_recall",
+    variant: "within_5",
+    fact: [a, op, b],
+    skills: ["fluency.within_5"],
+    cpa: "concrete",
+    promptAudio: "a",
+  });
+  const fingers = (testId: string, state: string) => screen.getByTestId(testId).querySelectorAll(`[data-finger="${state}"]`).length;
+
+  it("draws a sum on two hands, one for each number, before the bare fact", () => {
+    render(<FactRecall activity={five(2, "+", 3)} reducedMotion onAnswer={() => {}} />);
+    expect(screen.getByRole("img", { name: "A hand with 2 fingers up, and a hand with 3 fingers up, to count together" })).toBeInTheDocument();
+    expect(fingers("hand-a", "up")).toBe(2);
+    expect(fingers("hand-a", "down")).toBe(3);
+    expect(fingers("hand-b", "up")).toBe(3);
+    expect(screen.queryByTestId("fact-picture")).not.toBeInTheDocument();
+    expect(screen.getByTestId("equation")).toHaveTextContent("2 + 3 =");
+  });
+
+  it("draws a take-away on one hand: the first number up, the taken fingers folding down", () => {
+    render(<FactRecall activity={five(4, "-", 1)} reducedMotion onAnswer={() => {}} />);
+    expect(screen.getByRole("img", { name: "A hand with 4 fingers up, and 1 of them folding down" })).toBeInTheDocument();
+    expect(fingers("hand-a", "up")).toBe(3);
+    expect(fingers("hand-a", "folding")).toBe(1);
+    expect(fingers("hand-a", "down")).toBe(1);
+    expect(screen.getByTestId("hand-a")).toHaveAttribute("data-up", "3");
+    expect(screen.queryByTestId("hand-b")).not.toBeInTheDocument();
+  });
+
+  it("uses all five fingers, thumb last, for 5", () => {
+    render(<FactRecall activity={five(5, "-", 0)} reducedMotion onAnswer={() => {}} />);
+    expect(fingers("hand-a", "up")).toBe(5);
+  });
+
+  it("draws dots at the pictorial tier and the bare fact at the abstract tier, the same pad", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const { unmount } = render(<FactRecall activity={five(1, "+", 3)} cpaLevel="pictorial" reducedMotion onAnswer={() => {}} />);
+    expect(screen.getByTestId("fact-picture")).toHaveAttribute("data-level", "pictorial");
+    expect(screen.queryByTestId("fact-hands")).not.toBeInTheDocument();
+    unmount();
+    render(<FactRecall activity={five(1, "+", 3)} cpaLevel="abstract" reducedMotion onAnswer={onAnswer} />);
+    expect(screen.queryByTestId("fact-hands")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("fact-picture")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("pad-4"));
+    await user.click(screen.getByTestId("fact-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 4 });
+  });
+
+  it("leaves Quick Facts on coconuts at the concrete tier", () => {
+    const quick: Activity = { id: "fact:2+3", type: "fact_recall", fact: [2, "+", 3], skills: ["fluency.add_within_20"], cpa: "concrete", promptAudio: "a" };
+    render(<FactRecall activity={quick} reducedMotion onAnswer={() => {}} />);
+    expect(screen.getByTestId("fact-picture")).toHaveAttribute("data-level", "concrete");
+    expect(screen.queryByTestId("fact-hands")).not.toBeInTheDocument();
+  });
+});

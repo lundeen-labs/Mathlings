@@ -78,9 +78,100 @@ function FactPicture({ a, op, b, level }: { a: number; op: "+" | "-"; b: number;
   );
 }
 
+/** The fingers in counting order: index, middle, ring, little finger, then the thumb. */
+const FINGERS = [
+  { x: 24, top: 16 }, // index
+  { x: 40, top: 8 }, // middle
+  { x: 56, top: 14 }, // ring
+  { x: 72, top: 26 }, // little finger
+] as const;
+const KNUCKLE_Y = 66; // where a finger meets the palm
+const FINGER_W = 14;
+
+/**
+ * One cartoon hand in a 100 × 130 box: `up` fingers raised (counted index first, the thumb fifth) and,
+ * of those, the last `folding` drawn folding down (short, dashed and pale). Every other finger is down.
+ */
+function Hand({ up, folding = 0, testId }: { up: number; folding?: number; testId: string }) {
+  const state = (i: number): "up" | "folding" | "down" => (i >= up ? "down" : i >= up - folding ? "folding" : "up");
+  const finger = (i: number, x: number, top: number) => {
+    const s = state(i);
+    const y = s === "up" ? top : KNUCKLE_Y - 14;
+    return (
+      <rect
+        key={i}
+        data-finger={s}
+        x={x}
+        y={y}
+        width={FINGER_W}
+        height={KNUCKLE_Y + 6 - y}
+        rx={7}
+        fill={s === "up" ? PALETTE.golden : PALETTE.lemon}
+        stroke={INK}
+        strokeWidth={3}
+        strokeDasharray={s === "folding" ? "5 4" : undefined}
+        opacity={s === "folding" ? 0.7 : 1}
+      />
+    );
+  };
+  const thumb = state(4);
+  return (
+    <svg data-testid={testId} data-up={up - folding} width={90} height={117} viewBox="0 0 100 130" aria-hidden="true">
+      {FINGERS.map((f, i) => finger(i, f.x, f.top))}
+      {/* the thumb, tilted out from the palm's left side (folded: tucked short against it) */}
+      <rect
+        data-finger={thumb}
+        x={6}
+        y={thumb === "up" ? 58 : 76}
+        width={FINGER_W}
+        height={thumb === "up" ? 40 : 22}
+        rx={7}
+        transform={thumb === "up" ? "rotate(-28 13 98)" : undefined}
+        fill={thumb === "up" ? PALETTE.golden : PALETTE.lemon}
+        stroke={INK}
+        strokeWidth={3}
+        strokeDasharray={thumb === "folding" ? "5 4" : undefined}
+        opacity={thumb === "folding" ? 0.7 : 1}
+      />
+      <rect x={18} y={KNUCKLE_Y} width={70} height={58} rx={20} fill={PALETTE.golden} stroke={INK} strokeWidth={3} />
+    </svg>
+  );
+}
+
+/** "1 finger", "3 fingers". */
+function fingers(n: number): string {
+  return `${n} ${n === 1 ? "finger" : "fingers"}`;
+}
+
+/**
+ * Five-Finger Facts (`fact_recall:within_5`) at the concrete tier: the fact on hands. Adding shows a
+ * hand for each number with that many fingers up; taking away shows one hand with the first number up
+ * and the taken ones folding down, so the fingers still up are the answer.
+ */
+function FactHands({ a, op, b }: { a: number; op: "+" | "-"; b: number }) {
+  const label = op === "+" ? `A hand with ${fingers(a)} up, and a hand with ${fingers(b)} up, to count together` : `A hand with ${fingers(a)} up, and ${b} of them folding down`;
+  return (
+    <div data-testid="fact-hands" data-level="concrete" role="img" aria-label={label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      {op === "+" ? (
+        <>
+          <Hand up={a} testId="hand-a" />
+          <span aria-hidden="true" style={{ fontSize: 40, fontWeight: 900, color: INK }}>
+            +
+          </span>
+          <Hand up={b} testId="hand-b" />
+        </>
+      ) : (
+        <Hand up={a} folding={b} testId="hand-a" />
+      )}
+    </div>
+  );
+}
+
 export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallProps) {
   const spec = asFactRecall(activity);
   const level = cpaLevel ?? spec.cpa;
+  /** Five-Finger Facts draws the concrete fact on hands; Quick Facts on coconuts. */
+  const onHands = spec.variant === "within_5" && level === "concrete";
   const [a, op, b] = spec.fact;
   const [input, setInput] = useState("");
 
@@ -108,7 +199,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
       data-testid="fact-recall"
       style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}
     >
-      {level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} />}
+      {onHands ? <FactHands a={a} op={op} b={b} /> : level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} />}
 
       {/* Equation display */}
       <div
