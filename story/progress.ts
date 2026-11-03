@@ -1,6 +1,7 @@
 /**
- * Where the child is in the story, derived from skill mastery and nothing else (so the story can
- * never disagree with the learning engine), and which story moment is due on the map.
+ * Where the child is in the story, derived from skill mastery, the stamps already earned and which
+ * skills have items to play, and nothing else (so the story can never disagree with the learning
+ * engine or the rewards), and which story moment is due on the map.
  *
  * Place states: `helped` (every skill it asks for mastered: a stamp), `open` (playable now; every live
  * place of an open land is, since nothing is ever locked), `charted` (its land is still being built,

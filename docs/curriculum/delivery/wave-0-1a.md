@@ -235,9 +235,10 @@ Zero new activity items. Everything after F0 only adds content inside files it o
   compare_numerals "Comparing numbers", subitize "Quick looks", join_separate_10 "Adding & taking away",
   story_problems_10 "Story problems", number_bonds_10 "Two parts, one whole", within_5 "Facts to 5",
   unknown_position "Missing numbers". `mastery/dag.test.ts` pins the full edge list.
-- **Places.** Jaguar Rocks keeps its designed `need`, `props` and `thanks` (about quick looks): `thanks` is said only
-  once all three skills, subitize included, are mastered, and `need` is shown nowhere today. Only its topic is
-  interim ("More & Less"). Lily Pond's `warmUp` lists `count_sequence`, which is not in Lily Pond's prerequisite
+- **Places.** Jaguar Rocks keeps its designed `need` and `props` (about quick looks; `need` is shown nowhere today).
+  Its topic ("More & Less") and its `thanks` ("You found one more, one less, and the bigger number!") are interim:
+  under the goal rule below, one more, one less and comparing numbers help it before Quick looks ships, so the
+  quick-looks thanks ("You saw how many in one quick look!") returns with the topic in 1b. Lily Pond's `warmUp` lists `count_sequence`, which is not in Lily Pond's prerequisite
   closure until `count_on` lands in 1b, so the story test checks that a warm-up skill is an engine skill homed in a
   live place, is not one of the place's own, and never needs one of them (not "is in the closure").
 - **Journey.** Interim stages inside the box the four painted stages span, so `mapPlacement` is unchanged (tested):
@@ -248,6 +249,10 @@ Zero new activity items. Everything after F0 only adds content inside files it o
   signpost's tap centre is covered. On phones some cards still sit over a neighbour's guide or card (the cards are
   a third of a phone map's width): **P2's label chip** (at most 1.6 times the guide's width, two lines, collision
   nudge) is what clears them. The first spots tried hid Seesaw River's card on 1024x768 and on every sideways phone.
+  Seen live: at 390x844 Newton stands over the MATH pill of Hammock Hollow's card, and at 667x375 the Hammock
+  Hollow and Seesaw River cards stack a few pixels apart beside Zen. **INT check:** on the six fit phones, no
+  station card's subject pill is covered by Newton or by another card (an `elementFromPoint` probe at the pill's
+  centre, beside `check:fit`'s tap-centre check).
 - **No items yet.** Jaguar Rocks and Hammock Hollow have no items until P3/P4/P5 land, so their sessions serve
   nothing and the shell shows the existing empty-state screen ("Nothing to practise here right now..."): no crash, no
   fallback to the whole CONTENT. `shell/session.test.ts`'s region tests iterate the regions that have items and check
@@ -258,11 +263,47 @@ Zero new activity items. Everything after F0 only adds content inside files it o
   relayout reads 0; nothing is cut at rest). The row now keeps 8% of room on its right, so the pop stays inside the
   frame on every phone. `e2e/fit-probe.mjs` accepts the empty-state screen, and measures the map 1.2 s after it
   appears, once the stations' entrance (`jg-card-in`, 620 ms plus 80 ms a station) has settled.
+  **Interim, until each place's first items ship:** the empty-state copy ("Come back later and there will be more to
+  review!") is written for a place with nothing due, and reads oddly for a place a child has never played; the
+  stations stay tappable (D1). The grown-ups' World key counts only places with at least one activity as "Playable
+  now" (`world/state.ts`), so it reads 4 today and 6 once both places have items. No copy change was made, since the
+  screen is unreachable again once P3, P4 and P5 land.
 - **Rewards.** Stickers 28, characters 17, backgrounds 6 (`REGION_VARIANT` keeps its four painted places; a place
   without a painting gets no background yet), catalogue 58. `STICKER_MILESTONES` [1, 3, 5, 7] and `THEME_MILESTONES`
   [2, 4, 6, 8] are kept (their ids are saved). FRIENDS: Sage [peeka, oneup, biggie], Zen [hopsy, bondi, fable, fivey],
   Beaker gains nexty, Pixel riddle, Palette (first skill of each place) peeka and hopsy. On existing saves Sage's and
   Zen's hearts now count their places' skills instead of the old cross-station lists: an owner-visible change.
+  A skill sticker's picture and book page follow `SKILL_STICKER_ORDER` (the order skills joined each place, new
+  skills last), not the teaching order in `REGIONS`, so inserting count_sequence second at Banana Grove repaints no
+  sticker a child owns (a test pins the eight pre-Wave-1a stickers to their 56bc625 art). A later wave that adds a
+  skill to a place appends it to that place's list; the catalogue refuses to load otherwise.
+- **What a place asks for, and stamps that stay (owner decision, default taken).** Opening the two places and
+  inserting count_sequence and unknown_position into Banana Grove and Seesaw River made `storyState` and the place
+  and land rewards need every skill of a place, items or not. Measured on a save with the eight first skills
+  mastered: 4 stamps, the Jungle and Newton's compass at 56bc625, 2 stamps and no souvenir at `8f78a3c`; and since
+  subitize has no kind until 1b, nobody could stamp Jaguar Rocks or finish the Jungle during 1a, and Newton's story
+  asks pointed every advanced child at Jaguar Rocks for good. The default taken, mirroring section 2.3 item 5:
+  - A place asks only for its skills that some item trains (`story/progress.ts` `placeGoal`, over
+    `content/index.ts` `SKILLS_WITH_ITEMS`); a land is helped when every live place with a goal is. A place with no
+    items is never thanked, named as the next place or visited. The place and land rewards use the same goal
+    (`rewards/earn.ts` `placeSkills`, `landSkills`). The World key's "Playable now" uses it too.
+  - A stamp once earned stays: `storyState` takes `placesKept` and `landsKept`, which `shell/App.tsx` reads from the
+    owned thank-you stickers, place backgrounds and land sticker or map (`stampsKept`).
+  - Effect today (no Wave 1a items yet): the eight-skill save shows its 4 stamps, the Jungle and the souvenir as at
+    56bc625; the narration line set equals 56bc625's (4,621 lines, 0 pending), because the 24 lines this step had
+    added were all moments of the two new places, which join the narration when their first items ship.
+  - Effect after INT (every skill but subitize has items): the same save keeps its stamps, the Jungle sticker and
+    map and the souvenir only through the stickers it owns. A save that mastered the eight skills before the
+    rewards catalogue existed (2026-11-02) and never played since owns no thank-you stickers, and would show 2
+    stamps and no souvenir until it masters count_sequence and unknown_position; it is awarded the stickers by its
+    first session before the items ship, since the goal is then the eight skills. A fresh save can stamp Jaguar
+    Rocks with one more, one less and comparing numbers, and finish the Jungle (sticker, map, souvenir, farewell),
+    without subitize. When Quick looks ships in 1b, Jaguar Rocks asks for it too; stamps already earned stay.
+  - Pinned by `story/story.test.ts` (the eight-skill save before and after Wave 1a's items, with and without owned
+    stickers; a fresh save without Quick looks), `rewards/earn.test.ts` and `shell/App.test.tsx` (the journal keeps a
+    stamp from an owned sticker). **Owner override:** to require every skill of a place regardless of items, drop
+    the `placeGoal` filter (one function); to let stamps follow mastery alone, stop passing `placesKept`/`landsKept`
+    from App. Either is a one-file change.
 - **Shell and world.** `game/environment/JungleBackdrop.tsx` `regionVariant(id)` is the one fallback (the jungle path
   for an unpainted place); `shell/App.tsx` uses it at both call sites. `STATION_LOOK` keeps only `colour` and the
   spoken `practise`; `stationLabel(id)` reads subject and topic from the Place, and `world/LandView.tsx` reads them
@@ -273,6 +314,11 @@ Zero new activity items. Everything after F0 only adds content inside files it o
   `content/kinds.ts` (F0-only); `KindMeta` gains `concreteOnly` and `minItems`. Invariant 2 computes the tiers a child
   can reach through `effectiveLevel` and `clampTier`, not the authored tiers. The item-floor overrides are pinned to
   the three legacy kinds: a package that needs one asks the owner, and INT edits the pin.
+- **make_ten's second kind (P4).** INT's exact `VARIETY_PENDING` list leaves `fluency.make_ten` out, so it must reach
+  two kinds in 1a. Its second kind comes from P4: tag every whole-10 item of Under the Leaf (#33 hidden) and Coconut
+  Spill (#32 spill) `skills: ["operations.number_bonds_10", "fluency.make_ten"]` (home skill first, so `regionOf`
+  keeps them at Hammock Hollow), then drop make_ten's `VARIETY_PENDING` entry. If P4 ships no whole-10 items, INT adds
+  `fluency.make_ten` to the exact list with a wave and a reason instead.
 - **Closure from below found two dead tags.** Leap Frog declared `numberline.added-not-subtracted` but only leaps
   forward: dropped from its list. `equality.operator-on-equals` is dead on every whole-side balance item (the
   expression's sum is the key); it stays declared, in the exact `UNPRODUCED` ratchet in
@@ -289,8 +335,9 @@ Zero new activity items. Everything after F0 only adds content inside files it o
 - **Godot.** The projection holds only default-kind items, so `skills.json` is byte-identical to its pre-F0.5 state
   and `story.json` loses exactly the 32 chain/leap records. `scripts/regions.json` holds all six live regions with
   their guides.
-- **Bundle.** The entry chunk is 185,678 B gzip after F0.6 and the map and shell fixes (97% of 191,350 B: 5,672 B of
-  headroom), less than the 5-11 KB the scouts estimated for the 13 kinds: expect D5's lazy split before INT.
+- **Bundle.** The entry chunk is 186,144 B gzip after F0.6, the map and shell fixes and the goal rule (97% of
+  191,350 B: 5,206 B of headroom), less than the 5-11 KB the scouts estimated for the 13 kinds: expect D5's lazy
+  split before INT.
 
 ### Parallel packages (after F0; disjoint file ownership)
 

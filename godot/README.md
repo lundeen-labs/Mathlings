@@ -2,8 +2,10 @@
 
 The K-2 math game rebuilt as a Godot 4.7 game (GDScript, Compatibility renderer, so the
 same project exports to Windows, macOS, Linux, Android, iOS and the web). It plays the
-same seven activity types, uses the same skill graph and the same BKT mastery model as the
-web app in the parent folder.
+same seven activity types and the same BKT mastery model as the web app in the parent folder,
+on a projection of its skill graph: `npm run godot:data` exports only the default-kind items
+(no `variant`), the skills they train (the first 8 of the web app's 17) and the 4 regions that
+home them, so Godot's own graph and regions match without GDScript edits.
 
 ## Play
 
