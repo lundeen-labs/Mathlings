@@ -98,17 +98,18 @@ function MakeTenBoard(props: MakeTenProps & { tier: SceneTier }) {
   let aside: React.ReactNode = null;
   if (variant === "hidden") {
     const noun = pictorial ? "dots" : "bananas";
+    const seenNoun = addend === 1 ? noun.slice(0, -1) : noun; // "1 banana", "5 bananas"
     const last = seenPosition(Math.min(addend, 5) - 1);
     const rows = addend > 5 ? 2 : 1;
     const seen = { x: 2, y: 2, w: last.x + CELL / 2 + 10, h: rows * (CELL + 8) + 12 };
-    label = `${addend} ${noun} you can see, a leaf with some hiding under it, and ${noun} to put on the leaf`;
+    label = `${addend} ${seenNoun} you can see, a leaf with some hiding under it, and ${noun} to put on the leaf`;
     const blade = leafSize(ZONE);
     decor = <LeafBoard seen={seen} leaf={LEAF_CENTER} zone={ZONE} pictorial={pictorial} hot={heldOver(scene, LEAF_ID)} />;
     decorBounds = { x: 0, y: LEAF_CENTER.y - blade.h / 2 - 6, w: LEAF_CENTER.x + blade.w / 2 + 10, h: blade.h + 12 };
     // The pieces in sight are drawn, not buttons, so their count is said in words.
     aside = (
       <p data-testid="hidden-seen" className="sr-only">
-        You can see {addend} {addend === 1 ? noun.slice(0, -1) : noun}. There are {whole} in all.
+        You can see {addend} {seenNoun}. There are {whole} in all.
       </p>
     );
   } else if (variant === "spill") {

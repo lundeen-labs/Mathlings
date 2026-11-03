@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MakeTen from "./MakeTen";
+import { LeafBoard, ShellsBoard } from "../game/decor/makeTen";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 
@@ -172,9 +173,29 @@ describe("Under the Leaf", () => {
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 3 });
   });
 
-  it("glows the leaf while a banana is held over it (shape and colour), not at rest", () => {
+  it("says one banana in sight in the singular", () => {
+    render(<MakeTen activity={bond("hidden", 2, 1)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("hidden-seen")).toHaveTextContent("You can see 1 banana. There are 2 in all.");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringMatching(/^1 banana you can see,/));
+  });
+
+  it("draws no drop glow while every banana is at rest", () => {
     render(<MakeTen activity={bond("hidden", 6, 2)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
     expect(screen.queryByTestId("zone-glow")).not.toBeInTheDocument();
+  });
+
+  it("the boards' drop glow is a halo plus a dashed ink ring (a shape, never colour alone)", () => {
+    const { container } = render(
+      <svg>
+        <LeafBoard seen={{ x: 0, y: 0, w: 100, h: 60 }} leaf={{ x: 300, y: 80 }} zone={{ w: 260, h: 120 }} pictorial={false} hot />
+        <ShellsBoard shells={[{ x: 150, y: 70 }, { x: 460, y: 70 }]} zone={{ w: 260, h: 120 }} sand={{ x0: 60, x1: 540, y: 220 }} pictorial hot={[false, true]} />
+      </svg>,
+    );
+    const glows = screen.getAllByTestId("zone-glow");
+    expect(glows).toHaveLength(2); // the leaf, and the right shell only
+    for (const g of glows) expect(g.querySelector("[stroke-dasharray]")).not.toBeNull();
+    expect(container.querySelector('[data-board="leaf"]')).toHaveAttribute("data-tier", "concrete");
+    expect(container.querySelector('[data-board="shells"]')).toHaveAttribute("data-tier", "pictorial");
   });
 
   it("draws an outline leaf and dots at the pictorial tier, and the sentence on the pad at the abstract one", () => {
