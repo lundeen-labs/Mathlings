@@ -7,6 +7,15 @@ This folder provides child-friendly speech narration and dynamic audio synthesis
 - **Web Audio API Synth**: Synthesizes success and retry chime sound effects dynamically using oscillator nodes. No external assets required.
 - **Howler.js compatibility**: Ready to extend with Howler audio sprites.
 
+## Rendered narration and the pending ledger
+- `lines.ts` (`allNarrationLines`) lists every line the app can say; each line's id hashes its speaker and text
+  (`lineId.ts`). Lines with a clip in `public/audio/narration.json` play from the Howler sprite (`sprite.ts`); the rest
+  play in an on-device voice (`narration.ts` `speakText`).
+- New copy cannot be rendered outside Tyler's machine, so `npm run narration:lines` lists every unrendered line in
+  `scripts/narration/pending.json`. `lines.test.ts` checks that the ledger is complete and not stale, that the sprite
+  holds no orphan clips, and that the 597 legacy items' copy and speakers are unchanged. Procedure:
+  `scripts/narration/PIPELINE.md`.
+
 ## Interface
 - `speakPrompt(activity: Activity): void`
 - `playSuccessChime(): void`

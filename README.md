@@ -75,6 +75,23 @@ Vitest config lives inside `vite.config.ts` (single shared config — no separat
 
 **Current test status:** 60 test files (verified), 476 tests passing per the latest game-engine-rebuild docs. By repo convention every test file imports `{ describe, it, expect, vi }` from `"vitest"` explicitly even though globals are enabled — match that.
 
+### Gates (there is no CI; run these before every push)
+
+```bash
+npm run verify              # typecheck, unit tests, lint, knip (dead code), build, bundle budget
+npm run gates               # verify, then the Playwright + axe e2e suite (one worker), then Lighthouse
+npm run gates -- --keep-going   # run every gate even after one fails, then report
+```
+
+`npm run gates` (`scripts/gates.mjs`) leaves `e2e/visual.spec.ts` out unless `MATHLINGS_VISUAL=1` (its pixel baselines
+come from the pinned Playwright docker image). `MATHLINGS_BROWSER_SHIM` names a Playwright browsers folder for the e2e
+step; by default it uses the agent container's chromium-1208 shim when that folder exists, and Playwright's own browsers
+otherwise. Godot's GUT suite needs a Godot binary: `bash godot/tools/verify.sh --tests-only`.
+
+Two guards protect saved data and rendered audio: `content/ids.test.ts` keeps every activity id of 617a3f8 alive (ids key
+the attempt log, Elo, solved sets and fact slots), and `audio/lines.test.ts` keeps the narration pending-render ledger
+honest and the legacy items' spoken copy frozen (see `scripts/narration/PIPELINE.md`).
+
 ## Status
 
 Active development toward v1 (band = K-2).

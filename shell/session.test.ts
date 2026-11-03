@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
 import { createSession, type Session } from "./session";
 import { getOwnedRewards, openMathlingsDB } from "../persistence/db"; // read saved rewards back
+import { storyFor } from "../game/story"; // the ask the child sees and hears
 
 const open: Session[] = [];
 const track = (s: Session): Session => (open.push(s), s);
@@ -22,6 +23,18 @@ describe("session loop", () => {
     expect(first).not.toBeNull();
     // A cold-start learner can only be served a root (no-prerequisite) skill.
     expect(first?.skills).toContain("number_sense.count");
+  });
+
+  it("opens Banana Grove on a plain ten-frame for a brand-new learner (the item the e2e suite plays)", async () => {
+    // e2e/helpers.ts startNumberMeadow: play, a11y, privacy, physics and visual all assume a fresh
+    // profile's first Banana Grove item is an empty basket ten-frame whose ask names a number and whose
+    // pieces are placed with Tab and Enter. Selection changes must keep this green.
+    const meadow = track(await createSession(undefined, "number_meadow"));
+    const first = meadow.current();
+    expect(first?.type).toBe("ten_frame_build");
+    expect(first?.id).toMatch(/^ten_frame_build:\d+$/); // the basket, not the monkey chains or another variant
+    expect(first && "variant" in first ? first.variant : undefined).toBeUndefined();
+    expect(storyFor(first!).ask).toMatch(/\d/); // askedCount() reads the number from the prompt
   });
 
   it("advances to a different item after a correct answer", async () => {
