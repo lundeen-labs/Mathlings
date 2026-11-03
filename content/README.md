@@ -15,18 +15,36 @@ The curriculum as typed data.
 - `kinds.ts` — the per-kind tables gathered from the families: `KIND_META` and `PRODUCIBLE_TAGS` (both
   `Record<KindKey, …>`, so a kind without an entry is a compile error) and `producibleTags(item)`. A `pending` kind
   is declared but not built: it has no items (`validateContent` rejects one) and lists no tags. The 13 Wave 1a kinds
-  are pending until their family packages clear the flag.
+  are pending until their family packages clear the flag. A kind's `concreteOnly` says why it reaches one CPA tier
+  only (Bigger Bunch) and `minItems` lowers its item floor with a reason (the three legacy kinds whose counts are
+  fixed by design). Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
+  `MIN_KINDS_PER_PLACE` (3), and `VARIETY_PENDING`, the skills and live places short of kinds today, each with the
+  wave that fixes it and why.
+- `curriculum.test.ts` — the curriculum invariants that need the skill graph or the places (architecture §5.1):
+  1 variety ("no new violator" against `VARIETY_PENDING` while the Wave 1a packages land; INT makes it exact),
+  2 tiers (every kind reaches two CPA tiers through the real CPA policy, or says why not), 7 every item's skills are
+  engine skills homed in a live place, 8 the item floor. Invariant 3 (grading) is `player/kernel.equivalence.test.ts`,
+  the standards codes are `mastery/dag.test.ts`.
 - `hintLibrary.ts` — `hintsFor(activity)`, the four-rung hint ladder, dispatched by type to `hints/<family>.ts`
   (the copy). `hints/shared.ts` holds `ResolvedHint` (re-exported from `hintLibrary.ts`) and the rung helpers
   more than one family uses (`rung`, `range`, `counted`, `isAre`).
 - `misconceptions.ts` — `CORRECTIONS` (tag → spoken and shown correction) and `correctionFor`. `CORRECTIONS` is a
   spread of the family tables in `corrections/<family>.ts`; a test fails if two families claim the same tag.
-- `index.ts` — assembled `CONTENT` set + `validateContent` (schema, no pending kind, `checkKind`, id uniqueness,
-  balanced sides, misconception closure against `producibleTags(item)`, hint coverage). `CONTENT` is the `GENERATORS`
-  registry flattened: the legacy families first in their historical order (each skill's range ladder, and the Godot
-  export's order), then every family's `<family>Variants()`. `checkKind` holds the rules that relate two fields, which a zod union member
-  cannot: the chain layout goes with the chain kind, an addend is below its whole (10 by default), and an unknown
-  operand needs an expression on the missing side.
+- `index.ts` — assembled `CONTENT` set + `validateContent` (no timer key, schema, no pending kind, `checkKind`,
+  `checkId`, id uniqueness, balanced sides, misconception closure against `producibleTags(item)`, hint coverage).
+  `CONTENT` is the `GENERATORS` registry flattened: the legacy families first in their historical order (each skill's
+  range ladder, and the Godot export's order), then every family's `<family>Variants()`.
+  - Invariant 4 (no timers): `TIMER_KEY` refuses any key, at any depth, that would time a child (`timeLimit`,
+    `countdown`, `expiresAt`, `deadline`, `timer`, `timeout`), before the schema runs; it never matches `hour` or
+    `minute`, which the Wave 3 clock kinds will use.
+  - `checkKind` holds each kind's payload rules, which a zod union member cannot: a kind's own field is required on
+    it and refused everywhere else (`prefill` on fill_to and join, `scatterSeed` on scatter, `whole` on spill and
+    hidden, `supply` on bundle, `unknown` on turnaround and any_slot, an `interval` other than 1 on decades); the
+    chain layout goes with the chain kind; an addend is below its whole; the frames hold the biggest count; a number
+    line's `step` is `target - start`; and each Wave 1a kind's arithmetic (one more or one less, a join within 10,
+    a scatter of 1 to 10, decades on the interval's ticks, forward and backward lines, a bundle tray of loose ones,
+    facts within 5, a turnaround a + b = b + a with an operand in the box).
+  - `checkId`: a variant item's id is `${type}:${variant}-<parameters>`, and a default item's id never looks like one.
 - `ids.test.ts` + `__fixtures__/ids-617a3f8.json` — the id freeze. An id keys a child's saved history (attempt log,
   Elo difficulty, solved sets, fact slots), so the 597 ids of commit 617a3f8 must all stay in `CONTENT`, each under
   its type's prefix. New ids may be added; none may be renamed or removed.
