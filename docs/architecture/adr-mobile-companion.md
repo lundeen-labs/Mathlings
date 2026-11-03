@@ -65,6 +65,6 @@ If cloud sync (pull request #2) ships after the COPPA review (LG04), both are re
 - One accessible codebase serves web, PWA and both stores; the e2e suite gains phone viewports (LG13).
 - Phones in landscape are short (375-412 px tall): the stage layout must keep every touch target at
   least 56 CSS px there (LG12).
-- iOS builds need macOS: they run on a GitHub Actions macOS runner (M09), which needs working GitHub
-  Actions billing on this private repository.
+- iOS builds need macOS: they are built on a Mac with Xcode (M09). The repository has no GitHub
+  Actions since 2026-11-03 (GitHub is version control only), so there is no macOS CI runner.
 - The Godot build's future is decided separately (LG10); it is no longer needed for mobile.
