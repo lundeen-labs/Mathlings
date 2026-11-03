@@ -146,32 +146,41 @@ export function spokenSentence(sentence: AbstractSentence, entry?: string): stri
   return entry !== undefined && entry !== "" ? text : `${text}?`;
 }
 
+const SAME_AMOUNT = "The equals sign means both sides are the same amount.";
+
 /**
- * How to work a sentence out, in counting words, without saying the answer:
- *   "a + b = ?" / "a − b = ?" (either side) → start at a and count on / back b;
- *   "a + ? = c"                            → start at a and count on to c;
- *   "? = n" / "n = ?"                      → the equals sign means the same amount.
+ * How to work a sentence out, in counting words, without saying the answer. A count is named only
+ * when counting gives the box's number; anything else gets the equals-sign sentence, never a count
+ * that would lead to a wrong number:
+ *   "a + b = ?" / "a − b = ?" (the box is a whole side) → start at a and count on / back b;
+ *   "a + ? = c"                                         → start at a and count on to c;
+ *   "a − ? = c" (or c smaller than a)                   → start at a and count back to c;
+ *   "a + b = b + ?", "? − b = c", "? = n", "n = ?"       → the equals sign means the same amount.
+ * Counting the known side of "3 + 5 = 5 + ?" would land on 8, the operator-on-equals misconception,
+ * so a box inside a sum on one side never gets a count. A family whose kind needs another strategy
+ * (counting by tens) sets `strategy` on its sentence instead.
  */
 function sentenceStrategy(sentence: AbstractSentence): string {
   const eq = sentence.tokens.findIndex((t) => t.kind === "operator" && t.symbol === "=");
   const sides = [sentence.tokens.slice(0, eq), sentence.tokens.slice(eq + 1)];
-  const known = sides.find((s) => s.length === 3 && s.every((t) => t.kind !== "unknown"));
-  if (known !== undefined) {
-    const [a, o, b] = known;
+  const boxed = sides.find((s) => s.some((t) => t.kind === "unknown"));
+  const other = sides.find((s) => s !== boxed);
+  if (boxed === undefined || other === undefined) return SAME_AMOUNT;
+  if (boxed.length === 1 && other.length === 3) {
+    const [a, o, b] = other;
     if (a.kind === "number" && o.kind === "operator" && b.kind === "number") {
       return `Start at ${a.value} and count ${o.symbol === "-" ? "back" : "on"} ${b.value}.`;
     }
   }
-  const partial = sides.find((s) => s.length === 3);
-  const other = sides.find((s) => s !== partial);
-  if (partial !== undefined && other?.length === 1) {
-    const [a] = partial;
+  if (boxed.length === 3 && other.length === 1) {
+    const [a, o, box] = boxed;
     const [c] = other;
-    if (a.kind === "number" && c.kind === "number") {
-      return `Start at ${a.value} and count on until you reach ${c.value}.`;
+    if (a.kind === "number" && o.kind === "operator" && box.kind === "unknown" && c.kind === "number") {
+      const back = o.symbol === "-" || c.value < a.value;
+      return `Start at ${a.value} and count ${back ? "back" : "on"} until you reach ${c.value}.`;
     }
   }
-  return "The equals sign means both sides are the same amount.";
+  return SAME_AMOUNT;
 }
 
 /**

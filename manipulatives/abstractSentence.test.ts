@@ -252,6 +252,56 @@ describe("abstractHint — the hint ladder re-said about the sentence on the pad
     expect(generic.caption).toBe("Start at 0 and count on 40.");
   });
 
+  /**
+   * The number a counting strategy leads to: "Start at 3 and count on 5." counts to 8, and "Start at 8
+   * and count back until you reach 5." takes 3 counts (a count on towards a smaller number comes out
+   * negative). `undefined` when the strategy names no count.
+   */
+  function countedTo(strategy: string): number | undefined {
+    const by = /^Start at (\d+) and count (on|back) (\d+)\.$/.exec(strategy);
+    if (by !== null) return by[2] === "on" ? Number(by[1]) + Number(by[3]) : Number(by[1]) - Number(by[3]);
+    const until = /^Start at (\d+) and count (on|back) until you reach (\d+)\.$/.exec(strategy);
+    if (until !== null) return until[2] === "on" ? Number(until[3]) - Number(until[1]) : Number(until[1]) - Number(until[3]);
+    return undefined;
+  }
+
+  it("a strategy that names a count always counts to the number in the box (every pad item)", () => {
+    let counted = 0;
+    for (const a of onPad) {
+      const strategy = abstractHint(a, selectHint(a, "strategy")).caption;
+      const n = countedTo(strategy);
+      if (n === undefined) continue;
+      counted += 1;
+      expect(n, `${a.id}: ${strategy}`).toBe(correctEntry(a));
+    }
+    expect(counted).toBeGreaterThan(0);
+  });
+
+  it("never counts the known side, or counts on towards a smaller number, when the box is an operand", () => {
+    const same = "The equals sign means both sides are the same amount.";
+    const cases: { sentence: SentenceToken[]; key: number; strategy: string }[] = [
+      // Swap Sides: counting 3 + 5 lands on 8, the operator-on-equals answer
+      { sentence: [num(3), op("+"), num(5), op("="), num(5), op("+"), UNKNOWN], key: 3, strategy: same },
+      { sentence: [num(5), op("+"), UNKNOWN, op("="), num(3), op("+"), num(5)], key: 3, strategy: same },
+      // Mystery Stone: take-away counts back, and an unknown minuend is not a count from the known side
+      { sentence: [num(8), op("-"), UNKNOWN, op("="), num(5)], key: 3, strategy: "Start at 8 and count back until you reach 5." },
+      { sentence: [num(5), op("="), num(8), op("-"), UNKNOWN], key: 3, strategy: "Start at 8 and count back until you reach 5." },
+      { sentence: [UNKNOWN, op("-"), num(3), op("="), num(5)], key: 8, strategy: same },
+      { sentence: [UNKNOWN, op("+"), num(2), op("="), num(6)], key: 4, strategy: same },
+      // Under the Leaf: the part hiding is the count from the shown part up to the whole
+      { sentence: [num(8), op("="), num(5), op("+"), UNKNOWN], key: 3, strategy: "Start at 5 and count on until you reach 8." },
+    ];
+    for (const { sentence, key, strategy } of cases) {
+      const [, strategyRung, narrowed, worked] = rungs({ tokens: sentence, maxDigits: 2 }, key);
+      expect(strategyRung.caption).toBe(strategy);
+      expect(narrowed.caption).toBe(`The glowing box is the number to find. ${strategy}`);
+      expect(worked.speech).toBe(`Watch: ${strategy} The box is ${key}. Now you try.`);
+      const n = countedTo(strategy);
+      if (n !== undefined) expect(n, strategy).toBe(key);
+      expect(`${strategyRung.speech} ${narrowed.speech} ${worked.speech}`).not.toMatch(/count on 5|count on until you reach 5/);
+    }
+  });
+
   it("abstractHint is sentenceHint over the item's own sentence and key", () => {
     for (const a of onPad) {
       for (const step of steps) {
