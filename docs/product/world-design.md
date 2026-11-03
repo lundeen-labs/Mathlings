@@ -258,6 +258,13 @@ A land's map works like today's jungle map. It has a painted scene, the trail, a
 - **Signpost arrows at the edges.** Each arrow is a wooden sign shaped as an arrow pointing off the map. It carries the neighbour's subject icon and its host's face, with a 56 px or larger tap target. The **host stands at the signposts** and waves. When two arrows share one edge, they stack.
 - **The World button.** A globe button in a corner, always present, opens the World map.
 
+**Built (2026-11-02): all 13 lands are painted.** Each land's map is one painting made on the local engine
+(`docs/product/land-art-pipeline.md`), with every area's stage measured on it (`world/land-maps.json`). Held sideways,
+the land's page is that painting, moving like the Jungle's (water ripples, leaves sway, sun rays drift), with each
+area's guide on its stage and the topic card over its head; the whole place is the button. Held upright, the painting
+is the page's backdrop behind the area cards. The path between places is painted, not walked: the Jungle's walking
+Newton stays a Jungle feature.
+
 ### How the child moves
 
 1. **Tap a land on the World map.** Newton rides that land's vehicle there. The trip lasts under 2 seconds and a tap skips it. With reduced motion or calm mode, it is a 300 ms crossfade. The child arrives on that land's map.

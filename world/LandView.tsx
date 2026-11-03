@@ -139,11 +139,18 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
       const host = hostRef.current; // the host's row
       const hostBottom = host ? host.getBoundingClientRect().bottom - el.getBoundingClientRect().top : 64; // its bottom, from the area's top
       setArea({ w: el.clientWidth || 1280, h: el.clientHeight || 720, hostBottom: Math.max(0, Math.round(hostBottom)) }); // read the sizes
-      const screen = el.closest("main")?.getBoundingClientRect(); // the screen the page stands on
-      const gap = (box: Element | null): Bleed => {
+      const screen = el.closest("main"); // the screen the page stands on
+      const gap = (box: HTMLElement | null): Bleed => {
         if (!screen || !box) return NO_BLEED; // nothing to measure against
-        const r = box.getBoundingClientRect(); // the box on screen
-        return { left: Math.max(0, r.left - screen.left), top: Math.max(0, r.top - screen.top), right: Math.max(0, screen.right - r.right), bottom: Math.max(0, screen.bottom - r.bottom) }; // its distance from each screen edge
+        let left = 0; // the box's distance from the screen's left edge
+        let top = 0; // and from its top edge
+        // Offsets, not on-screen rectangles: they ignore the slide-in animation's transform, which is still running
+        // when the page is first measured and would leave a strip of the screen bare.
+        for (let n: HTMLElement | null = box; n && n !== screen; n = n.offsetParent as HTMLElement | null) {
+          left += n.offsetLeft; // step out to the next positioned ancestor
+          top += n.offsetTop;
+        }
+        return { left: Math.max(0, left), top: Math.max(0, top), right: Math.max(0, screen.clientWidth - left - box.offsetWidth), bottom: Math.max(0, screen.clientHeight - top - box.offsetHeight) }; // its distance from each screen edge
       };
       setBleed({ area: gap(el), section: gap(sectionRef.current) }); // so the painting reaches the screen's edges, past the page's margin
     };

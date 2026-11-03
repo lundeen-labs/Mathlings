@@ -60,6 +60,7 @@ import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
 import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
 import { HOME_LAND } from "../world/graph"; // the Jungle, where the child starts
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
+import { landMap } from "../world/landMaps"; // whether a land has its painted map
 import { landIsBuilt } from "../world/state"; // whether a land has anything to play yet
 import { TripFade } from "../world/Trip"; // the fade between lands
 
@@ -763,8 +764,15 @@ export default function App() {
 
   if (view === "land") {
     return (
-      // A land's page stands in front of its own painting (muted while the land is being painted).
-      <Screen view={`land-${currentLandId}`} calm={calm} reducedMotion={reducedMotion} backdrop={<BiomePainting landId={currentLandId} muted={!landIsBuilt(currentLandId)} />}>
+      // A land's page stands in front of its own painting: the land's painted map, which LandView draws edge to edge
+      // (so the screen behind it is only a plain colour, sparing the GPU a picture no one sees), or else its biome
+      // picture (muted while the land is being painted).
+      <Screen
+        view={`land-${currentLandId}`}
+        calm={calm}
+        reducedMotion={reducedMotion}
+        backdrop={landMap(currentLandId) ? <div aria-hidden="true" className="absolute inset-0 bg-[#2f6f8f]" /> : <BiomePainting landId={currentLandId} muted={!landIsBuilt(currentLandId)} />}
+      >
         <div className="absolute top-0 right-0 z-30">{soundButton}</div> {/* the sound button, top-right as on every map */}
         <LandView
           key={currentLandId}

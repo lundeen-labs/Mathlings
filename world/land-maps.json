@@ -137,5 +137,186 @@
         "y": 680
       }
     }
+  },
+  "waterfall": {
+    "painting": "land_waterfall_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "rhyme_rocks": {
+        "x": 310,
+        "y": 640
+      },
+      "drum_ledge": {
+        "x": 300,
+        "y": 255
+      },
+      "sound_pools": {
+        "x": 850,
+        "y": 230
+      },
+      "box_bridge": {
+        "x": 850,
+        "y": 700
+      },
+      "slide_rapids": {
+        "x": 1300,
+        "y": 575
+      },
+      "swap_spring": {
+        "x": 1390,
+        "y": 320
+      }
+    }
+  },
+  "orchard": {
+    "painting": "land_orchard_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "letter_garden": {
+        "x": 290,
+        "y": 725
+      },
+      "tile_workshop": {
+        "x": 420,
+        "y": 325
+      },
+      "word_ladder": {
+        "x": 900,
+        "y": 575
+      },
+      "vowel_switch": {
+        "x": 1200,
+        "y": 370
+      },
+      "digraph_docks": {
+        "x": 1370,
+        "y": 745
+      }
+    }
+  },
+  "town": {
+    "painting": "land_town_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "sight_word_stones": {
+        "x": 330,
+        "y": 650
+      },
+      "picture_match_market": {
+        "x": 380,
+        "y": 335
+      },
+      "syllable_mill": {
+        "x": 830,
+        "y": 555
+      },
+      "act_it_out_stage": {
+        "x": 1250,
+        "y": 360
+      },
+      "echo_library": {
+        "x": 1350,
+        "y": 775
+      }
+    }
+  },
+  "grove": {
+    "painting": "land_grove_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "needs_garden": {
+        "x": 350,
+        "y": 680
+      },
+      "habitat_hills": {
+        "x": 420,
+        "y": 330
+      },
+      "seed_trail": {
+        "x": 1220,
+        "y": 380
+      },
+      "family_nest": {
+        "x": 1420,
+        "y": 755
+      }
+    }
+  },
+  "space": {
+    "painting": "land_space_14",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "moon_garden": {
+        "x": 460,
+        "y": 790
+      },
+      "planet_parade": {
+        "x": 590,
+        "y": 360
+      },
+      "comet_slide": {
+        "x": 1150,
+        "y": 370
+      },
+      "star_bridge": {
+        "x": 1180,
+        "y": 700
+      }
+    }
+  },
+  "canyon": {
+    "painting": "land_canyon_11",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "push_park": {
+        "x": 300,
+        "y": 740
+      },
+      "warm_ledge": {
+        "x": 380,
+        "y": 320
+      },
+      "glow_cave": {
+        "x": 830,
+        "y": 530
+      },
+      "drum_hollow": {
+        "x": 1360,
+        "y": 400
+      },
+      "materials_market": {
+        "x": 1300,
+        "y": 760
+      }
+    }
+  },
+  "wetlands": {
+    "painting": "land_wetlands_12",
+    "width": 1664,
+    "height": 928,
+    "stages": {
+      "weather_tower": {
+        "x": 215,
+        "y": 545
+      },
+      "sun_moon_hill": {
+        "x": 450,
+        "y": 290
+      },
+      "water_map_bay": {
+        "x": 1300,
+        "y": 360
+      },
+      "washaway_banks": {
+        "x": 1350,
+        "y": 770
+      }
+    }
   }
 }
