@@ -8,6 +8,8 @@ import { openMathlingsDB, putChoice, putMastery } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
 import { loadSettings } from "../settings/settings";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
+import { CONTENT } from "../content/index";
+import { REGIONS } from "../rewards/catalog";
 
 beforeEach(async () => {
   await deleteDB("mathlings");
@@ -252,6 +254,23 @@ describe("App shell", () => {
 
     await user.click(screen.getByTestId("collection-back"));
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
+  });
+
+  it("opens a place whose activities have not shipped yet on the empty-state screen, never another place's items", async () => {
+    // Jaguar Rocks and Hammock Hollow opened with Wave 1a before their families ship their items.
+    const empty = REGIONS.filter((r) => !CONTENT.some((c) => c.skills.some((s) => r.skills.includes(s))));
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    for (const region of empty) {
+      await user.click(screen.getByTestId(`region-${region.id}`));
+      expect(await screen.findByText(/Nothing to practise here right now/), region.id).toBeInTheDocument();
+      expect(screen.queryByTestId("board"), region.id).not.toBeInTheDocument(); // no item borrowed from another place
+      await user.click(screen.getByRole("button", { name: "Back to the map" }));
+      expect(await screen.findByTestId("world-map"), region.id).toBeInTheDocument();
+    }
+    await user.click(screen.getByTestId("region-number_meadow")); // a place with items still plays
+    expect(await screen.findByTestId("board")).toBeInTheDocument();
   });
 
   it("travels the World: Jungle -> globe -> World map -> Coral Reef -> east arrow -> Jungle map", async () => {

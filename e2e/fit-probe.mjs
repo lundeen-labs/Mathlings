@@ -75,6 +75,9 @@ for (const vp of VIEWPORTS) {
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); // phone-like
   const page = await context.newPage();
   await openMap(page, rows, vp);
+  // Let the stations finish sliding in (jg-card-in: 620 ms, 80 ms later per station; six stations take about
+  // 1 s), so the check sees where each one rests, not one passing over its neighbour on the way up.
+  await page.waitForTimeout(1200);
   const blocked = await blockedOn(page); // stations, the globe and the Jungle's signposts
   rows.push({ vp: vp.name, screen: "map", ...(await measure(page)), blocked: blocked.join(" ") || "-" }); // the home screen
   await page.getByTestId("globe-button").press("Enter"); // the World map
