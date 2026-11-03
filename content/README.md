@@ -3,7 +3,10 @@
 The curriculum as typed data.
 
 - `schema.ts` — Zod schema for `Activity`, with a compile-time consistency check against `core/types`.
-- `generators.ts` — programmatic item families (ten-frame, make-ten, fact recall, base-ten, balance).
+- `generators/` — programmatic item families, one module per activity family: `tenFrame`, `makeTen`, `numberLine`
+  (number-line jumps and Leap Frog), `baseTen`, `balance`, `compare`, `fact`. `generators/index.ts` re-exports them;
+  each family's tests sit beside it (`<family>.test.ts`, shared assertions in `testHelpers.ts`). A family package edits
+  only its own module, so two packages never touch the same generator file.
 - `index.ts` — assembled `CONTENT` set + `validateContent` (schema + id uniqueness).
 - `ids.test.ts` + `__fixtures__/ids-617a3f8.json` — the id freeze. An id keys a child's saved history (attempt log,
   Elo difficulty, solved sets, fact slots), so the 597 ids of commit 617a3f8 must all stay in `CONTENT`, each under
