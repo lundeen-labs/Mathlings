@@ -126,6 +126,35 @@ describe("Stage — the unified play surface", () => {
     expect(transforms.size).toBe(3);
     expect(screen.getByTestId("snap-ones-zone")).toHaveAttribute("aria-label", "ones zone: filled, 3 of 10");
   });
+
+  it("names the ones and a ten joined from them in the activity's own pieces: nuts, or Bamboo Bundler's sticks", async () => {
+    const user = userEvent.setup();
+    const joinedName = async (activity: Activity, ones: string) => {
+      const { unmount } = render(<BaseTenBlocks activity={activity} reducedMotion onAnswer={vi.fn()} />);
+      // a one's name starts with its noun; the bamboo tens ("bamboo stick of ten") are not ones
+      const isOne = (label: string) => label.startsWith(`${ones} `) && !label.startsWith("bamboo stick of ten");
+      const free = () =>
+        screen
+          .getAllByTestId("entity-node")
+          .filter((n) => isOne(n.getAttribute("aria-label") ?? "") && /,\s*free/.test(n.textContent ?? ""));
+      expect(free().length).toBeGreaterThanOrEqual(10);
+      for (let i = 0; i < 10; i++) {
+        free()[0].focus();
+        await user.keyboard("{Enter}{Enter}");
+      }
+      await act(async () => {});
+      const joined = screen
+        .getAllByTestId("entity-node")
+        .map((n) => n.getAttribute("aria-label") ?? "")
+        .filter((label) => label.includes("joined"));
+      unmount();
+      return joined;
+    };
+    const plain: Activity = { ...tf, id: "bt10", type: "base_ten_compose", value: 10 } as Activity;
+    const bundle: Activity = { ...tf, id: "bundle10", type: "base_ten_compose", variant: "bundle", value: 10 } as Activity;
+    expect(await joinedName(plain, "nut")).toEqual(["bamboo stick of ten (ten nuts joined)"]);
+    expect(await joinedName(bundle, "bamboo stick")).toEqual(["bamboo stick of ten (ten bamboo sticks joined)"]);
+  });
 });
 
 const nl: Activity = {
