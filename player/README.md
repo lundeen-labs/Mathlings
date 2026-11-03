@@ -19,6 +19,15 @@ The activity-playing engine that sits between the app shell and the manipulative
   `balance`), with that family's diagnosis table in `diagnosers/<family>.test.ts`. Each family module
   also exports `PRODUCIBLE_<FAMILY>`, every tag it can emit per kind (`Record<KindKeyOf<T>, …>`; a
   pending kind lists none); `content/kinds.ts` gathers them into `PRODUCIBLE_TAGS` and `producibleTags`.
+- **`answerSpace.ts`** — the grader's property-test oracle (curriculum invariant 3, "accept every correct
+  form"): `answerSpace(item)`, every answer a child could commit (and samples of the other answer kinds),
+  and `isCorrectByMath(item, answer)`, which substitutes the answer into the item's arithmetic and never
+  calls `gradeAnswer` or `answerKey`. It already holds Coconut Spill to the contract's true partition (two
+  parts, each at least one, making the whole, not the shown split in either order).
+  `kernel.equivalence.test.ts` holds the grader to it for every CONTENT item and answer, and checks
+  diagnosis closure from below: a wrong answer's tag is always one its kind declares, and every declared tag
+  is produced by some wrong answer (one known exception, `equality.operator-on-equals` on whole-side balance
+  items, is listed in the test until Mystery Stone's operand boxes make it reachable).
 - **`registry.ts`** — `Activity["type"] → renderer component` map. Adding an activity kind =
   register one renderer; the engine never changes (spec §7). `getRenderer` returns `null` for an
   unregistered type so the caller can render a safe fallback (spec §17).

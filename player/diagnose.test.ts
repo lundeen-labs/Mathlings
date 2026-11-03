@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ALL_KINDS } from "../core/kind";
+import { CONTENT } from "../content/index";
 import { PRODUCIBLE_TEN_FRAME } from "./diagnosers/tenFrame";
 import { PRODUCIBLE_NUMBER_LINE } from "./diagnosers/numberLine";
 import { PRODUCIBLE_MAKE_TEN } from "./diagnosers/makeTen";
@@ -36,6 +37,12 @@ describe("the per-kind producible tags", () => {
 
   it("Barrel of Monkeys and Leap Frog are diagnosed like their type's default kind", () => {
     expect(PRODUCIBLE_TEN_FRAME["ten_frame_build:chain"]).toEqual(PRODUCIBLE_TEN_FRAME["ten_frame_build:default"]);
-    expect(PRODUCIBLE_NUMBER_LINE["number_line_jump:leap"]).toEqual(PRODUCIBLE_NUMBER_LINE["number_line_jump:default"]);
+    // Leap Frog only leaps forward, so of the default line's tags it lacks just the one about taking away.
+    expect(PRODUCIBLE_NUMBER_LINE["number_line_jump:leap"]).toEqual(
+      PRODUCIBLE_NUMBER_LINE["number_line_jump:default"].filter((tag) => tag !== "numberline.added-not-subtracted"),
+    );
+    const leaps = CONTENT.filter((c) => c.type === "number_line_jump" && c.variant === "leap");
+    expect(leaps.length).toBeGreaterThan(0);
+    for (const leap of leaps) if (leap.type === "number_line_jump") expect(leap.target, leap.id).toBeGreaterThan(leap.start);
   });
 });

@@ -15,7 +15,9 @@ const HOP_TAGS: readonly string[] = [
  */
 export const PRODUCIBLE_NUMBER_LINE: Record<KindKeyOf<"number_line_jump">, readonly string[]> = {
   "number_line_jump:default": HOP_TAGS,
-  "number_line_jump:leap": HOP_TAGS, // Leap Frog's hops are diagnosed like any other
+  // Leap Frog's hops are diagnosed like any other, but it only ever leaps forward, so it can never show
+  // adding where the hop should take away (the closure test in player/kernel.equivalence.test.ts).
+  "number_line_jump:leap": HOP_TAGS.filter((tag) => tag !== "numberline.added-not-subtracted"),
   "number_line_jump:count_on_from": [],
   "number_line_jump:decades": [],
   "number_line_jump:count_back": [],
