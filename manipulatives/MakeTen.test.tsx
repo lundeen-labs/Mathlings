@@ -186,7 +186,8 @@ describe("Under the Leaf", () => {
 
   it("the boards' drop glow is a halo plus a dashed ink ring (a shape, never colour alone)", () => {
     const { container } = render(
-      <svg>
+      // aria-hidden, as the Stage's own board layer is (the boards are decoration)
+      <svg aria-hidden="true">
         <LeafBoard seen={{ x: 0, y: 0, w: 100, h: 60 }} leaf={{ x: 300, y: 80 }} zone={{ w: 260, h: 120 }} pictorial={false} hot />
         <ShellsBoard shells={[{ x: 150, y: 70 }, { x: 460, y: 70 }]} zone={{ w: 260, h: 120 }} sand={{ x0: 60, x1: 540, y: 220 }} pictorial hot={[false, true]} />
       </svg>,
