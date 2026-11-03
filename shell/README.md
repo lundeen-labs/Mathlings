@@ -14,7 +14,8 @@ between the DOM app and the engine.
   stretch practice all come up empty the least recently served item is replayed (`leastRecentlyServed`),
   so `current()` is null only for an empty pool. A place whose skills have no items yet (Jaguar Rocks and
   Hammock Hollow, opened with Wave 1a before their families ship) has an empty pool, never the whole
-  content: `App` shows its empty-state screen ("Nothing to practise here right now"), sized to fit a phone.
+  content: `App` shows its empty-state screen ("Nothing to practise here right now"), whose row keeps 8% of room on
+  its right so Newton's bubble pops in (to about 108% of its width) without passing the screen's edge.
   `Session` exposes `current` / `submit` / `mastery` / `owned` / `close`. **Note:** when given a shared
   `db`, the session reuses that connection, so the shell does **not** call `close()` on it (that would
   close the shared db) — the shell closes the db once on unmount.

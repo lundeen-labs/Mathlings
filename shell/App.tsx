@@ -45,7 +45,6 @@ import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, regionVariant } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
-import { useMediaQuery, useShortScreen } from "../game/viewport"; // sideways- and upright-phone detection
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
@@ -542,8 +541,6 @@ export default function App() {
   }, []);
 
   const calm = settings.calmMode;
-  const shortScreen = useShortScreen(); // a sideways phone: the empty-state screen shows a smaller Newton so it fits
-  const narrowScreen = useMediaQuery("(max-width: 639px)"); // an upright phone: the same, a little less small
   const buddyItem = choices.companion ? rewardById(choices.companion) : undefined; // the buddy picked in My Jungle
   const buddy = buddyItem ? { src: rewardArtUrl(buddyItem), name: buddyItem.name } : undefined; // its picture and name, for the map title
   const speechOn = AUDIO_FEATURE_ENABLED && settings.audio; // the World's hosts speak only when sound is on
@@ -696,14 +693,18 @@ export default function App() {
     if (!activity) {
       return (
         <Screen background={backgroundId} view="activity-empty" variant={variant} calm={calm} reducedMotion={reducedMotion}>
-          {/* Also what a place shows before its activities ship (Jaguar Rocks, Hammock Hollow), so it fits a phone:
-              a smaller Newton on a sideways phone, a tighter gap and smaller words on narrow or short screens. */}
-          <div className="mx-auto flex max-w-2xl flex-col items-center gap-6 max-sm:gap-3 short:gap-2">
-            <HostSpeech animal="newton" state="celebrate1" size={shortScreen ? 64 : narrowScreen ? 88 : 112} reducedMotion={reducedMotion} calm={calm}>
-              <output className="block text-xl font-bold leading-snug max-sm:text-lg short:text-base">
-                Nothing to practise here right now. Come back later and there will be more to review!
-              </output>
-            </HostSpeech>
+          {/* Also what a place shows before its activities ship (Jaguar Rocks, Hammock Hollow). Its long line makes
+              the bubble as wide as the row, and the bubble pops in from its bottom-left corner to about 108% of its
+              width (jg-pop: 105% at the keyframe, plus its timing curve's overshoot), so the row keeps 8% of room on
+              its right: the pop stays inside the screen, where a phone's frame would otherwise cut its edge. */}
+          <div className="mx-auto flex max-w-2xl flex-col items-center gap-6">
+            <div className="w-full pr-[8%]">
+              <HostSpeech animal="newton" state="celebrate1" reducedMotion={reducedMotion} calm={calm}>
+                <output className="block text-xl font-bold leading-snug">
+                  Nothing to practise here right now. Come back later and there will be more to review!
+                </output>
+              </HostSpeech>
+            </div>
             <button type="button" data-wiggle="" onClick={goHome} className={jungleButton.primary}>
               Back to the map
             </button>
