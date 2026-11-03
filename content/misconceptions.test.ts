@@ -24,6 +24,23 @@ describe("CORRECTIONS", () => {
     }
   });
 
+  it("is the union of the family tables, and no two families claim the same tag", async () => {
+    const tables = await Promise.all([
+      import("./corrections/tenFrame").then((m) => m.TEN_FRAME_CORRECTIONS),
+      import("./corrections/makeTen").then((m) => m.MAKE_TEN_CORRECTIONS),
+      import("./corrections/compare").then((m) => m.COMPARE_CORRECTIONS),
+      import("./corrections/numberLine").then((m) => m.NUMBER_LINE_CORRECTIONS),
+      import("./corrections/baseTen").then((m) => m.BASE_TEN_CORRECTIONS),
+      import("./corrections/fact").then((m) => m.FACT_CORRECTIONS),
+      import("./corrections/balance").then((m) => m.BALANCE_CORRECTIONS),
+    ]);
+    const keys = tables.flatMap((t) => Object.keys(t));
+    // A tag in two tables would let the later spread silently replace the earlier copy.
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(Object.keys(CORRECTIONS)).toEqual(keys);
+    for (const t of tables) for (const [tag, c] of Object.entries(t)) expect(CORRECTIONS[tag]).toBe(c);
+  });
+
   it("routes the conceptual reversals to drop-to-concrete", () => {
     const reversals = [
       "baseten.tens-ones-swapped",

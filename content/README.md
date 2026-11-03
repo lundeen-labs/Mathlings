@@ -10,6 +10,8 @@ The curriculum as typed data.
 - `hintLibrary.ts` — `hintsFor(activity)`, the four-rung hint ladder, dispatched by type to `hints/<family>.ts`
   (the copy). `hints/shared.ts` holds `ResolvedHint` (re-exported from `hintLibrary.ts`) and the rung helpers
   more than one family uses (`rung`, `range`, `counted`, `isAre`).
+- `misconceptions.ts` — `CORRECTIONS` (tag → spoken and shown correction) and `correctionFor`. `CORRECTIONS` is a
+  spread of the family tables in `corrections/<family>.ts`; a test fails if two families claim the same tag.
 - `index.ts` — assembled `CONTENT` set + `validateContent` (schema + id uniqueness).
 - `ids.test.ts` + `__fixtures__/ids-617a3f8.json` — the id freeze. An id keys a child's saved history (attempt log,
   Elo difficulty, solved sets, fact slots), so the 597 ids of commit 617a3f8 must all stay in `CONTENT`, each under
