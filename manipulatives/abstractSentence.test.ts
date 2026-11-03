@@ -13,15 +13,7 @@ import {
   spokenSentence,
   type SentenceToken,
 } from "./abstractSentence";
-
-const base = { skills: ["s"], promptAudio: "a", cpa: "abstract" as const };
-
-/** Render tokens as plain text ("5 + 2 = ?") for compact assertions. */
-function text(tokens: SentenceToken[]): string {
-  return tokens
-    .map((t) => (t.kind === "number" ? String(t.value) : t.kind === "operator" ? t.symbol : "?"))
-    .join(" ");
-}
+import { base } from "./sentences/testHelpers";
 
 const tf = (target: number): Activity => ({
   ...base,
@@ -31,57 +23,9 @@ const tf = (target: number): Activity => ({
   frames: target > 10 ? 2 : 1,
 });
 
+// Each family's own sentence shape is tested beside its builder: sentences/<family>.test.ts.
+
 describe("abstractSentence", () => {
-  it("ten_frame_build anchors to 5 and 10: (t-1)+1 up to 5, 5+(t-5) to 10, 10+(t-10) for teens", () => {
-    expect(text(abstractSentence(tf(1)).tokens)).toBe("0 + 1 = ?");
-    expect(text(abstractSentence(tf(4)).tokens)).toBe("3 + 1 = ?");
-    expect(text(abstractSentence(tf(5)).tokens)).toBe("4 + 1 = ?");
-    expect(text(abstractSentence(tf(6)).tokens)).toBe("5 + 1 = ?");
-    expect(text(abstractSentence(tf(10)).tokens)).toBe("5 + 5 = ?");
-    expect(text(abstractSentence(tf(13)).tokens)).toBe("10 + 3 = ?");
-    expect(text(abstractSentence(tf(20)).tokens)).toBe("10 + 10 = ?");
-  });
-
-  it("every ten-frame sentence sums to the target (the answer is the target)", () => {
-    for (let t = 1; t <= 20; t++) {
-      const [x, , y] = abstractSentence(tf(t)).tokens;
-      expect(x.kind === "number" && y.kind === "number" && x.value + y.value).toBe(t);
-    }
-  });
-
-  it("make_ten: addend + ? = 10", () => {
-    const a: Activity = { ...base, id: "mt", type: "make_ten", addend: 6 };
-    expect(text(abstractSentence(a).tokens)).toBe("6 + ? = 10");
-  });
-
-  it("number_line_jump: start + n = ? forward, start - n = ? back", () => {
-    const fwd: Activity = { ...base, id: "f", type: "number_line_jump", start: 3, target: 7, step: 4 };
-    const back: Activity = { ...base, id: "b", type: "number_line_jump", start: 8, target: 5, step: -3 };
-    expect(text(abstractSentence(fwd).tokens)).toBe("3 + 4 = ?");
-    expect(text(abstractSentence(back).tokens)).toBe("8 - 3 = ?");
-  });
-
-  it("base_ten_compose: tens*10 + ones = ?", () => {
-    const a: Activity = { ...base, id: "bt", type: "base_ten_compose", value: 34 };
-    expect(text(abstractSentence(a).tokens)).toBe("30 + 4 = ?");
-    const round: Activity = { ...base, id: "bt", type: "base_ten_compose", value: 70 };
-    expect(text(abstractSentence(round).tokens)).toBe("70 + 0 = ?");
-  });
-
-  it("balance_equation: both sides, the missing side as ?", () => {
-    const right: Activity = {
-      ...base,
-      id: "r",
-      type: "balance_equation",
-      left: { left: 3, op: "+", right: 4 },
-      right: 7,
-      missing: "right",
-    };
-    const left: Activity = { ...right, id: "l", missing: "left" } as Activity;
-    expect(text(abstractSentence(right).tokens)).toBe("3 + 4 = ?");
-    expect(text(abstractSentence(left).tokens)).toBe("? = 7");
-  });
-
   it("every sentence has exactly one unknown and allows two digits", () => {
     const items: Activity[] = [
       tf(7),

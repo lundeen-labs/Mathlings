@@ -1,6 +1,15 @@
-import type { Activity, Expr } from "../core/types";
+import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 import type { ResolvedHint } from "../content/hintLibrary";
+import type { AbstractSentence, SentenceToken } from "./sentences/shared";
+import { tenFrameAnswer, tenFrameKey, tenFrameSentence } from "./sentences/tenFrame";
+import { makeTenAnswer, makeTenKey, makeTenSentence } from "./sentences/makeTen";
+import { numberLineAnswer, numberLineKey, numberLineSentence } from "./sentences/numberLine";
+import { baseTenAnswer, baseTenKey, baseTenSentence } from "./sentences/baseTen";
+import { balanceAnswer, balanceKey, balanceSentence } from "./sentences/balance";
+
+// The token model lives with the family sentence builders in `sentences/shared.ts`.
+export type { AbstractSentence, SentenceToken };
 
 /**
  * The ABSTRACT CPA tier for the five spatial activities, as pure data: the number
@@ -23,23 +32,15 @@ import type { ResolvedHint } from "../content/hintLibrary";
  *
  * `abstractHint` re-says each hint rung about the sentence, because the generated
  * ladder talks about the board (cells, hops, rods), which the pad does not show.
+ *
+ * Each family's sentence, entry → Answer mapping and box value live in
+ * `sentences/<family>.ts`; the three functions here only dispatch on type.
  */
 
 export type SpatialActivity = Extract<
   Activity,
   { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" }
 >;
-
-export type SentenceToken =
-  | { kind: "number"; value: number }
-  | { kind: "operator"; symbol: "+" | "-" | "=" }
-  | { kind: "unknown" };
-
-export interface AbstractSentence {
-  tokens: SentenceToken[];
-  /** The most digits the answer can have (the pad stops accepting digits after this). */
-  maxDigits: number;
-}
 
 const SPATIAL_TYPES: ReadonlySet<Activity["type"]> = new Set([
   "ten_frame_build",
@@ -61,43 +62,20 @@ export function asSpatial(activity: Activity): SpatialActivity {
   return activity;
 }
 
-const num = (value: number): SentenceToken => ({ kind: "number", value });
-const op = (symbol: "+" | "-" | "="): SentenceToken => ({ kind: "operator", symbol });
-const UNKNOWN: SentenceToken = { kind: "unknown" };
-
-function exprTokens(e: Expr): SentenceToken[] {
-  return typeof e === "number" ? [num(e)] : [num(e.left), op(e.op), num(e.right)];
-}
-
 /** The number sentence for an activity's abstract tier. */
 export function abstractSentence(activity: Activity): AbstractSentence {
   const a = asSpatial(activity);
   switch (a.type) {
-    case "ten_frame_build": {
-      const t = a.target;
-      const [x, y] = t <= 5 ? [t - 1, 1] : t <= 10 ? [5, t - 5] : [10, t - 10];
-      return { tokens: [num(x), op("+"), num(y), op("="), UNKNOWN], maxDigits: 2 };
-    }
+    case "ten_frame_build":
+      return tenFrameSentence(a);
     case "make_ten":
-      return { tokens: [num(a.addend), op("+"), UNKNOWN, op("="), num(10)], maxDigits: 2 };
-    case "number_line_jump": {
-      const forward = a.target >= a.start;
-      const distance = Math.abs(a.target - a.start);
-      return {
-        tokens: [num(a.start), op(forward ? "+" : "-"), num(distance), op("="), UNKNOWN],
-        maxDigits: 2,
-      };
-    }
-    case "base_ten_compose": {
-      const tens = Math.floor(a.value / 10);
-      const ones = a.value % 10;
-      return { tokens: [num(tens * 10), op("+"), num(ones), op("="), UNKNOWN], maxDigits: 2 };
-    }
-    case "balance_equation": {
-      const left = a.missing === "left" ? [UNKNOWN] : exprTokens(a.left);
-      const right = a.missing === "right" ? [UNKNOWN] : exprTokens(a.right);
-      return { tokens: [...left, op("="), ...right], maxDigits: 2 };
-    }
+      return makeTenSentence(a);
+    case "number_line_jump":
+      return numberLineSentence(a);
+    case "base_ten_compose":
+      return baseTenSentence(a);
+    case "balance_equation":
+      return balanceSentence(a);
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -110,13 +88,15 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
   const a = asSpatial(activity);
   switch (a.type) {
     case "ten_frame_build":
+      return tenFrameAnswer(a, value);
     case "make_ten":
-    case "balance_equation":
-      return { kind: "count", value };
+      return makeTenAnswer(a, value);
     case "number_line_jump":
-      return { kind: "position", value };
+      return numberLineAnswer(a, value);
     case "base_ten_compose":
-      return { kind: "compose", tens: Math.floor(value / 10), ones: value % 10 };
+      return baseTenAnswer(a, value);
+    case "balance_equation":
+      return balanceAnswer(a, value);
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -124,24 +104,20 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
   }
 }
 
-function evalExpr(e: Expr): number {
-  return typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
-}
-
 /** The number that belongs in the box — the answer key `gradeAnswer` checks, as an entry. */
 export function correctEntry(activity: Activity): number {
   const a = asSpatial(activity);
   switch (a.type) {
     case "ten_frame_build":
-      return a.target;
+      return tenFrameKey(a);
     case "make_ten":
-      return 10 - a.addend;
+      return makeTenKey(a);
     case "number_line_jump":
-      return a.target;
+      return numberLineKey(a);
     case "base_ten_compose":
-      return a.value;
+      return baseTenKey(a);
     case "balance_equation":
-      return evalExpr(a[a.missing]);
+      return balanceKey(a);
     default: {
       const _exhaustive: never = a;
       return _exhaustive;

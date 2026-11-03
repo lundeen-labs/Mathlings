@@ -104,6 +104,17 @@ choice, so it commits immediately on tap (no Done): `{ kind: "choice", value: "a
 `gradeAnswer` resolves the expected choice from `a` vs `b`. Each group renders exactly its count as
 dots paired with a visible number + per-group aria-label.
 
+## The abstract tier (AbstractPad)
+
+At the abstract CPA tier a spatial activity is answered on `AbstractPad.tsx`: a number sentence with
+one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSentence`,
+`answerFromEntry` and `correctEntry` switch on type and call the family's builder in
+`sentences/<family>.ts` (`tenFrame`, `makeTen`, `numberLine`, `baseTen`, `balance`: each exports
+`<family>Sentence`, `<family>Answer`, `<family>Key`). The text helpers (`filledSentence`,
+`sentenceText`, `spokenSentence`) and `abstractHint` stay in `abstractSentence.ts`; the token model
+(`SentenceToken`, `AbstractSentence`, `num`, `op`, `UNKNOWN`) is in `sentences/shared.ts` and the two
+types are re-exported from `abstractSentence.ts`. Each family's sentence-shape tests sit beside it.
+
 ## Layout
 
 `layout.ts` holds the ten-frame geometry (`COLS`, `ROWS`, `CELL`, `cellLayout`, `canvasSize`) and
