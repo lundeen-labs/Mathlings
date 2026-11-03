@@ -142,19 +142,19 @@ describe("story progress", () => {
   const all = (ids: string[]) => Object.fromEntries(ids.map((s) => [s, 0.99]));
   const jungleSkills = livePlaces(LANDS[0]).flatMap((p) => p.skills); // the skills of the Jungle's four live places
 
-  it("starts with Newton's prologue and only Banana Grove open", () => {
+  it("starts with Newton's prologue pointing at Banana Grove, with every live Jungle place open", () => {
     const state = storyState({ pKnown: {} });
-    expect(state.places.number_meadow).toBe("open");
-    expect([state.places.fact_forest, state.places.place_valley, state.places.balance_bay]).toEqual(["waiting", "waiting", "waiting"]);
+    expect(livePlaces(LANDS[0]).map((p) => state.places[p.id])).toEqual(["open", "open", "open", "open"]); // nothing is locked
+    expect(Object.values(state.places)).not.toContain("waiting"); // the old locked state is gone
     expect(state.places.shell_beach).toBe("charted");
     const beat = nextBeat({ pKnown: {} }, new Set());
     expect(beat?.key).toBe("prologue");
-    expect(beat?.ask?.placeId).toBe("number_meadow");
+    expect(beat?.ask?.placeId).toBe("number_meadow"); // the first place in story order
   });
 
   it("keeps the Jungle's charted areas out of every story state and moment", () => {
-    const state = storyState({ pKnown: {}, bypassLocks: true }); // even with the grown-up's unlock
-    for (const id of ["jaguar_rocks", "toucan_treetops", "hammock_hollow"]) expect(state.places[id], id).toBe("charted"); // never open, never waiting
+    const state = storyState({ pKnown: {} });
+    for (const id of ["jaguar_rocks", "toucan_treetops", "hammock_hollow"]) expect(state.places[id], id).toBe("charted"); // never open
     expect(livePlaces(LANDS[0])).toHaveLength(4); // the journey's four stations
     const keys = allStoryBeats().map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`); // every moment the narration renders, with the places it names
     expect(keys.some((k) => /jaguar_rocks|toucan_treetops|hammock_hollow/.test(k))).toBe(false); // no moment names a charted area
@@ -201,9 +201,9 @@ describe("story progress", () => {
     expect(dueBeats({ ...input, today: "2026-10-19" }).find((b) => b.kind === "visit_back")?.key).toBe("visit_back:2026-10-19");
   });
 
-  it("opens every place of an open land with the grown-up's unlock, never a charted one", () => {
-    const state = storyState({ pKnown: {}, bypassLocks: true });
-    expect(livePlaces(LANDS[0]).every((p) => state.places[p.id] === "open")).toBe(true); // every live place opens
+  it("opens every live place of an open land from the start, never a charted one", () => {
+    const state = storyState({ pKnown: {} });
+    expect(livePlaces(LANDS[0]).every((p) => state.places[p.id] === "open")).toBe(true); // every live place is open
     expect(LANDS[0].places.filter((p) => p.charted).every((p) => state.places[p.id] === "charted")).toBe(true); // a charted area never does
     expect(state.places.kelp_forest).toBe("charted");
   });

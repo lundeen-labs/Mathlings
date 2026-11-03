@@ -2,7 +2,6 @@ import type { Activity, SkillId } from "../core/types";
 import { BKT_DEFAULTS, SUCCESS_BAND } from "../core/constants";
 import type { BktParams, BktState } from "./bkt";
 import { isMastered } from "./bkt";
-import { isUnlocked } from "./dag";
 
 export type MasteryState = Record<SkillId, BktState>;
 
@@ -30,22 +29,17 @@ export function selectNextItem(
    * skill-level model. Omitting it preserves the pure BKT behaviour.
    */
   eloSuccess?: (a: Activity) => number,
-  bypassLocks?: boolean,
   /** Optional extra distance per item (the ladder rung, see `mastery/evidence.ts`). */
   cost?: (a: Activity) => number,
 ): Activity | null {
   if (candidates.length === 0) return null;
   const target = (SUCCESS_BAND.min + SUCCESS_BAND.max) / 2;
 
-  // Spec §157: select among unlocked, non-mastered skills. A candidate is
-  // playable only if every skill it exercises is unlocked (all prerequisites
-  // mastered) OR we bypass locks AND not every skill is already mastered.
+  // Nothing is locked (Tyler, 2026-10-31: every area open, always): any candidate is playable
+  // unless every skill it exercises is already mastered. Prerequisites never hide a skill; any
+  // preference for skills whose prerequisites are known belongs in `cost`, not in this filter.
   const mastered = masteredSet(mastery);
-  const playable = candidates.filter(
-    (c) =>
-      (bypassLocks || c.skills.every((s) => isUnlocked(s, mastered))) &&
-      !c.skills.every((s) => mastered.has(s)),
-  );
+  const playable = candidates.filter((c) => !c.skills.every((s) => mastered.has(s)));
   if (playable.length === 0) return null;
 
   let best: Activity | null = null;

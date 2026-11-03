@@ -7,12 +7,11 @@
  * the trail and Beaker's vine lab hangs over the grove.
  *
  * Each station is one button: the guide, with a see-through card over its head saying the subject and
- * topic taught there ("MATH Counting"); the place's name is spoken, not printed. Every place is open (ALL_AREAS_OPEN): no
- * counters and no padlocks; Newton waits at the suggested next place instead.
+ * topic taught there ("MATH Counting"); the place's name is spoken, not printed. Every place is open, always: no
+ * locks, no counters and no padlocks; Newton waits at the suggested next place instead.
  */
 
 import { type CSSProperties, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ALL_AREAS_OPEN } from "../core/constants";
 import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import { ClockContext } from "../game/characters/clock";
@@ -20,12 +19,11 @@ import { usePoseOnly } from "../game/characters/motionGate";
 import { HOME_LAND } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map
 import { GlobeButton } from "../world/pieces"; // the button that opens the World map
 import { Signposts } from "../world/Signposts"; // the Jungle's signpost arrows to its neighbours
-import { jungleButton, LockIcon } from "../game/environment/ui";
+import { jungleButton } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { useMediaQuery, useShortScreen } from "../game/viewport";
 import { type BktState, isMastered } from "../mastery/bkt";
-import { isUnlocked, prerequisitesOf } from "../mastery/dag";
-import { type MasteryState, masteredSet } from "../mastery/select";
+import type { MasteryState } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
 import { buildTrail, type JourneyLayout, LANDSCAPE, lengthAtControl, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, type Trail, walkFrame } from "./journey";
 import { MapBackdrop } from "./JourneyScene";
@@ -39,8 +37,6 @@ export interface WorldMapViewProps {
   onOpenSettings: () => void;
   /** Open free play (the no-fail sandbox). The button only shows when this is given. */
   onOpenSandbox?: () => void;
-  /** Grown-up override: every region playable regardless of prerequisites. */
-  bypassLocks?: boolean;
   reducedMotion?: boolean;
   calmMode?: boolean;
   /** The station the child just came back from: keyboard focus returns to it instead of the page top. */
@@ -55,31 +51,6 @@ export interface WorldMapViewProps {
   greeting?: string;
   /** The buddy the child picked in My Jungle: its picture and name, shown small in the title. */
   buddy?: { src: string; name: string };
-}
-
-/**
- * Is a region playable? Mirrors the item selector exactly: an item is offered only
- * when ALL its skills are unlocked, so a region is open when at least one of its
- * skills is unlocked (or the grown-up bypass is on). A locked region used to look
- * tappable and open a dead-end "nothing to practice" page.
- */
-export function regionUnlocked(skills: SkillId[], mastery: MasteryState, bypassLocks = false): boolean {
-  if (bypassLocks) return true;
-  const mastered = masteredSet(mastery);
-  return skills.some((s) => isUnlocked(s, mastered));
-}
-
-/** The region a locked region is waiting on (the home of its first unmet prerequisite). */
-export function blockingRegion(skills: SkillId[], mastery: MasteryState): string | null {
-  const mastered = masteredSet(mastery);
-  for (const s of skills) {
-    for (const pre of prerequisitesOf(s)) {
-      if (mastered.has(pre)) continue;
-      const home = REGIONS.find((r) => r.skills.includes(pre));
-      if (home) return home.name;
-    }
-  }
-  return null;
 }
 
 /** Count region skills the learner has mastered. */
@@ -103,13 +74,11 @@ export const STATION_LOOK: Record<string, { colour: string; subject: string; top
 };
 
 /**
- * Where Newton starts: the first open station that is not finished yet (so he is already standing
- * where the child will most likely play), or the first station.
+ * Where Newton starts: the first station, in trail order, that is not finished yet (so he is already
+ * standing where the child will most likely play), or the first station.
  */
-export function startStation(mastery: MasteryState, bypassLocks = false): string {
-  const next = REGIONS.find(
-    (r) => regionUnlocked(r.skills, mastery, bypassLocks) && regionProgress(mastery, r.skills) < r.skills.length,
-  );
+export function startStation(mastery: MasteryState): string {
+  const next = REGIONS.find((r) => regionProgress(mastery, r.skills) < r.skills.length);
   return (next ?? REGIONS[0]).id;
 }
 
@@ -242,8 +211,6 @@ interface StationProps {
   layout: JourneyLayout;
   /** The guide's height on screen, in CSS px (a share of the map's drawn width). */
   guideSize: number;
-  open: boolean;
-  waitingOn: string | null;
   focused: boolean;
   /** Reduced motion or calm mode: the focused place changes size at once instead of growing. */
   still: boolean;
@@ -256,10 +223,10 @@ interface StationProps {
 /**
  * One place on the map, like a storybook adventure map: the region's guide stands on the stage
  * painted for it (Rhythm on the giant lily pad, Beaker on the grove's platform), with a small
- * banner over its head naming the place and how far the child has come. The whole place is the
- * button. A locked place keeps its guide, faded, with a padlock on the banner.
+ * banner over its head saying what it teaches. The whole place is the button, and every place is
+ * always open.
  */
-function Station({ region, index, layout, guideSize, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
+function Station({ region, index, layout, guideSize, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow;
   const stage = layout.stages[region.id];
   const guide = ANIMALS[region.guide];
@@ -289,10 +256,8 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
       data-focused={focused ? "true" : "false"}
       data-wiggle=""
       // Read aloud as the place and what it teaches, e.g. "Banana Grove: Math, Counting".
-      aria-label={`${region.name}: ${look.subject}, ${look.topic}${open ? "" : `, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`}`}
+      aria-label={`${region.name}: ${look.subject}, ${look.topic}`}
       aria-describedby={`practise-${region.id}`}
-      aria-disabled={open ? undefined : true}
-      data-locked={open ? undefined : "true"}
       onClick={onChoose}
       onMouseEnter={onFocusStation}
       onTouchStart={onFocusStation}
@@ -309,7 +274,7 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
         <span
           data-testid={`topic-${region.id}`}
           aria-hidden="true" // the button's own label already says all of this aloud
-          className={`relative flex flex-col items-center whitespace-nowrap rounded-2xl border-2 border-jg-ink/60 bg-white/75 px-2.5 py-0.5 leading-tight text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.25)] backdrop-blur-sm short:px-2 short:py-0 ${focused && open ? "jg-pulse" : ""}`}
+          className={`relative flex flex-col items-center whitespace-nowrap rounded-2xl border-2 border-jg-ink/60 bg-white/75 px-2.5 py-0.5 leading-tight text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.25)] backdrop-blur-sm short:px-2 short:py-0 ${focused ? "jg-pulse" : ""}`}
         >
           {/* first line: a subject tag and the topic, the part a grown-up scans for */}
           <span className="flex items-center gap-1.5 text-[0.95rem] font-black short:gap-1 short:text-[0.8rem]">
@@ -327,7 +292,7 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
       {/* the guide on its stage */}
       <span aria-hidden="true" className="relative block" style={{ width: guideSize, height: guideSize }}>
         <span className="absolute block" style={GROUND_SHADOW} />
-        <span className="relative block" style={{ opacity: open ? 1 : 0.75, filter: open ? undefined : "saturate(0.45)" }}>
+        <span className="relative block">
           <Character animal={region.guide} state={guideState} pulse={pulse} size={guideSize} calm={calm} reducedMotion={reducedMotion} />
         </span>
       </span>
@@ -342,7 +307,6 @@ export default function WorldMapView({
   onOpenJournal,
   onOpenSettings,
   onOpenSandbox,
-  bypassLocks = ALL_AREAS_OPEN, // every area open unless a caller asks otherwise
   reducedMotion = false,
   calmMode = false,
   returnTo = null,
@@ -359,8 +323,7 @@ export default function WorldMapView({
   const layout = useLayout();
   const trail = useMemo(() => buildTrail(layout.controls), [layout]);
   const still = usePoseOnly(reducedMotion, calmMode);
-  const [active, setActive] = useState(() => startStation(mastery, bypassLocks));
-  const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [active, setActive] = useState(() => startStation(mastery));
 
   const stopIndex = layout.stops[active] ?? 1;
   // The painting fills the screen (`mapPlacement`); the stations are laid over the same rectangle, and
@@ -434,52 +397,24 @@ export default function WorldMapView({
         style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       >
         <TrailHost layout={layout} trail={trail} target={target} station={active} size={guideSize} still={still} calm={calmMode} reducedMotion={reducedMotion} />
-        {REGIONS.map((region, index) => {
-          const open = regionUnlocked(region.skills, mastery, bypassLocks);
-          const waitingOn = open ? null : blockingRegion(region.skills, mastery);
-          return (
-            <Station
-              key={region.id}
-              region={region}
-              index={index}
-              layout={layout}
-              guideSize={guideSize}
-              open={open}
-              waitingOn={waitingOn}
-              focused={active === region.id}
-              still={still}
-              calm={calmMode}
-              reducedMotion={reducedMotion}
-              onFocusStation={() => setActive(region.id)}
-              onChoose={() => {
-                setActive(region.id);
-                if (open) {
-                  setLockedNotice(null);
-                  onStartRegion(region.id);
-                } else {
-                  setLockedNotice(`${region.name} opens after a little more practice in ${waitingOn ?? "the grove"}. Keep going!`);
-                }
-              }}
-            />
-          );
-        })}
-        {lockedNotice && (
-          // Laid over the clearing (or pinned to the bottom of a phone screen) so it never pushes the map
-          // or the buttons below it out of view.
-          <div
-            className={`pointer-events-none z-40 flex justify-center px-3 ${layout.name === "portrait" ? "fixed inset-x-0 bottom-4" : "absolute inset-x-0"}`}
-            style={layout.name === "portrait" ? undefined : { top: pctY(layout, layout.props.noticeY) }}
-          >
-            <output
-              key={lockedNotice}
-              data-testid="locked-notice"
-              className="jg-pop jg-plaque pointer-events-auto m-0 flex max-w-xl items-center gap-2 px-5 py-3 text-lg font-black"
-            >
-              <LockIcon size={26} />
-              {lockedNotice}
-            </output>
-          </div>
-        )}
+        {REGIONS.map((region, index) => (
+          <Station
+            key={region.id}
+            region={region}
+            index={index}
+            layout={layout}
+            guideSize={guideSize}
+            focused={active === region.id}
+            still={still}
+            calm={calmMode}
+            reducedMotion={reducedMotion}
+            onFocusStation={() => setActive(region.id)}
+            onChoose={() => {
+              setActive(region.id);
+              onStartRegion(region.id); // every place is open: a tap always plays
+            }}
+          />
+        ))}
       </div>
 
 

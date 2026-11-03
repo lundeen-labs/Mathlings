@@ -19,6 +19,8 @@ interface Settings { calmMode: boolean; reducedMotion: boolean; audio: boolean }
   `prefers-reduced-motion` signal — when either is on, the app suppresses non-essential
   animation regardless of the OS setting.
 - **`audio`** gates narration and sound effects.
+- There is no unlock setting: every area is open, always. A record saved while `bypassLocks` existed
+  (before 2026-11-03) still loads; the schema drops the old key.
 
 `loadSettings` validates the persisted record with `safeParse`; missing or invalid data falls
 back to `DEFAULT_SETTINGS`, and a partial/legacy record has its individually-valid boolean

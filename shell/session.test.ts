@@ -1,7 +1,9 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
-import { createSession, type Session } from "./session";
+import { createSession, leastRecentlyServed, type Session } from "./session";
+import { CONTENT } from "../content/index";
+import { REGIONS } from "../rewards/catalog";
 import { getOwnedRewards, openMathlingsDB } from "../persistence/db"; // read saved rewards back
 import { storyFor } from "../game/story"; // the ask the child sees and hears
 
@@ -21,7 +23,7 @@ describe("session loop", () => {
     const s = track(await createSession());
     const first = s.current();
     expect(first).not.toBeNull();
-    // A cold-start learner can only be served a root (no-prerequisite) skill.
+    // Nothing is locked, but with nothing known yet the curriculum's first rung (counting) still comes first.
     expect(first?.skills).toContain("number_sense.count");
   });
 
@@ -80,13 +82,37 @@ describe("session loop", () => {
   });
 
   it("scopes the pool to a region when a regionId is given", async () => {
-    // Balance Bay's only skill (equality.relation) is locked at cold start, so a
-    // region-scoped cold-start session has nothing playable there.
-    const bay = track(await createSession(undefined, "balance_bay"));
-    expect(bay.current()).toBeNull();
-    // Number Meadow's root skill is unlocked, so it serves an item.
-    const meadow = track(await createSession(undefined, "number_meadow"));
-    expect(meadow.current()).not.toBeNull();
+    for (const region of REGIONS) {
+      const s = track(await createSession(undefined, region.id));
+      const item = s.current();
+      expect(item, region.id).not.toBeNull();
+      expect(item!.skills.some((skill) => region.skills.includes(skill)), `${region.id} serves ${item!.id}`).toBe(true);
+      s.close();
+      await deleteDB("mathlings"); // the next region starts from a fresh profile too
+    }
+  });
+
+  it("never locks a region: every region serves an item at a cold start and keeps serving over 60 answers", async () => {
+    // Seesaw River's only skill (equality.relation) sits four prerequisites deep; it used to serve
+    // nothing (null) until those were mastered. Mixed answers cover new learning, misses and stretch.
+    for (const region of REGIONS) {
+      const s = track(await createSession(undefined, region.id));
+      expect(s.current(), `${region.id} at a cold start`).not.toBeNull();
+      for (let i = 0; i < 60; i += 1) {
+        await s.submit({ correct: i % 5 !== 4 });
+        expect(s.current(), `${region.id} after ${i + 1} answers`).not.toBeNull();
+      }
+      s.close();
+      await deleteDB("mathlings");
+    }
+  });
+
+  it("the last resort replays the item served longest ago, never-served items first", () => {
+    const [a, b, c] = CONTENT;
+    expect(leastRecentlyServed([], new Map())).toBeNull(); // only an empty pool serves nothing
+    expect(leastRecentlyServed([a, b, c], new Map([[a.id, 2], [b.id, 0], [c.id, 1]]))?.id).toBe(b.id);
+    expect(leastRecentlyServed([a, b, c], new Map([[a.id, 2], [c.id, 1]]))?.id).toBe(b.id); // b never served
+    expect(leastRecentlyServed([a, b], new Map())).toBe(a); // ties go to pool order
   });
 
   it("resurfaces mastered skills for spaced review after time passes (no dead-end)", async () => {
@@ -129,7 +155,7 @@ describe("session loop", () => {
   });
 
   it("does not master a skill from three right answers on one easy item; it climbs the skill first", async () => {
-    const s1 = track(await createSession(undefined, "number_meadow", undefined, true));
+    const s1 = track(await createSession(undefined, "number_meadow"));
     const seen: string[] = [];
     for (let i = 0; i < 3; i += 1) {
       seen.push(s1.current()!.id);
@@ -140,7 +166,7 @@ describe("session loop", () => {
   });
 
   it("predicts mastery with the same rule it records", async () => {
-    const s1 = track(await createSession(undefined, "number_meadow", undefined, true));
+    const s1 = track(await createSession(undefined, "number_meadow"));
     for (let i = 0; i < 30 && s1.current(); i += 1) {
       const predicted = s1.wouldMaster(true);
       const before = new Set(Object.keys(s1.mastery()).filter((k) => s1.mastery()[k as never].pKnown >= 0.95));

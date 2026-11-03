@@ -36,15 +36,15 @@ describe("item selection", () => {
   });
 
   it("blends in observed item difficulty (Elo) when a predictor is supplied", () => {
-    // Two candidates on the same skill (identical BKT prediction). The Elo
-    // predictor says "near" is right at the band midpoint and "far" is too easy,
-    // so the difficulty-aware selector must prefer "near".
-    const candidates = [item("near", "number_sense.count"), item("far", "number_sense.count")];
-    candidates[0].skills = ["number_sense.count"];
-    candidates[1].skills = ["number_sense.cardinality"];
+    // Two candidates on the same skill, whose BKT prediction sits at the band midpoint (~0.80).
+    // The Elo predictor says "near" is right at the midpoint and "far" is too easy, so the
+    // difficulty-aware selector must prefer "near". (This used to give one candidate a locked
+    // skill, so the lock, not Elo, made the choice; now the two differ only in Elo.)
+    const candidates = [item("far", "number_sense.count"), item("near", "number_sense.count")];
+    const mastery: MasteryState = { "number_sense.count": { pKnown: 0.857 } };
+    expect(selectNextItem(candidates, mastery)?.id).toBe("far"); // without Elo it is a tie: the first one
     const elo = (a: Activity) => (a.id === "near" ? 0.8 : 0.99);
-    const chosen = selectNextItem(candidates, {}, undefined, elo);
-    expect(chosen?.id).toBe("near");
+    expect(selectNextItem(candidates, mastery, undefined, elo)?.id).toBe("near");
   });
 
   it("uses the BKT prior for skills with no recorded state", () => {
@@ -52,19 +52,15 @@ describe("item selection", () => {
     expect(chosen?.id).toBe("x");
   });
 
-  it("never selects an item whose skill is locked (prereqs unmastered)", () => {
-    // Nothing mastered => only root skills (no prereqs) are unlocked.
-    // place_value.two_digit has a prereq chain, so it is locked.
-    const candidates = [
-      item("locked", "place_value.two_digit"),
-      item("root", "number_sense.count"),
-    ];
-    const chosen = selectNextItem(candidates, {});
-    expect(chosen?.id).toBe("root");
+  it("never hides a skill behind its prerequisites: nothing mastered, a deep skill is still served", () => {
+    // place_value.two_digit sits three prerequisites deep; with nothing mastered it used to be locked
+    // and the selector returned null. Every area is open now, so it is playable like any other skill.
+    expect(selectNextItem([item("deep", "place_value.two_digit")], {})?.id).toBe("deep");
+    expect(selectNextItem([item("gate", "equality.relation")], {})?.id).toBe("gate");
   });
 
   it("never selects an item all of whose skills are already mastered", () => {
-    // Both skills are unlocked roots; one is mastered, the other is not.
+    // Two candidates; one's skill is mastered, the other's is not.
     const candidates = [
       item("mastered", "number_sense.count"),
       item("fresh", "number_sense.count"),

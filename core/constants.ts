@@ -78,13 +78,6 @@ export const CALIBRATION_DEFAULTS = {
  * for blocks). Fallback wins over progression when both apply.
  */
 /**
- * Every map area is open, always (Tyler, 2026-10-31: "All areas should be unlocked 24/7"). The skill
- * graph still orders what a session serves first and the map still suggests where to go next; it no
- * longer stops a child from walking anywhere. Overrides the saved `bypassLocks` setting.
- */
-export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks or "after X" badges anywhere
-
-/**
  * Show every land of the World, built or not (Tyler, 2026-11-01: he wants to SEE the whole world now).
  * true: all 14 lands are on the World map and have a page; a land with no playable area is shown as
  * "being painted" (a paintbrush mark and a muted painting, never a padlock) and is still tappable, and

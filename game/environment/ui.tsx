@@ -79,18 +79,6 @@ export function HostSpeech({ animal, state, pulse = 0, size = 112, reducedMotion
   );
 }
 
-/** A padlock: the shape says "locked", so it never relies on colour. */
-export function LockIcon({ size = 22 }: { size?: number }) {
-  return (
-    <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24">
-      <path d="M 7,11 V 8 a 5,5 0 0 1 10,0 v 3" fill="none" stroke={PALETTE.ink} strokeWidth={2.6} strokeLinecap="round" />
-      <rect x={4.5} y={10.5} width={15} height={11} rx={3} fill={PALETTE.golden} stroke={PALETTE.ink} strokeWidth={2.2} />
-      <circle cx={12} cy={15.2} r={1.7} fill={PALETTE.ink} />
-      <path d="M 12,16 V 18.4" stroke={PALETTE.ink} strokeWidth={2} strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** A heart, filled or only outlined: the fill and the dashed outline (not the colour) say whether it is earned. */
 export function HeartIcon({ filled, size = 24 }: { filled: boolean; size?: number }) {
   return (

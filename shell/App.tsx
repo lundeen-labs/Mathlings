@@ -51,12 +51,11 @@ import { isDueForReview } from "../mastery/retention";
 import { dueBeats, localDay, nextBeat, storyState } from "../story/progress";
 import { StoryMoment } from "../story/StoryMoment";
 import type { Beat } from "../story/types";
-import { regionUnlocked } from "../worldmap/WorldMapView";
 import type { Mathling } from "../rewards/index";
 import { MATHLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
-import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
+import { AUDIO_FEATURE_ENABLED } from "../core/constants";
 import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
 import { HOME_LAND } from "../world/graph"; // the Jungle, where the child starts
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
@@ -197,8 +196,6 @@ export default function App() {
 
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  // Every area is open (ALL_AREAS_OPEN); the saved grown-up toggle only matters if that is ever turned off.
-  const openAllAreas = ALL_AREAS_OPEN || settings.bypassLocks;
   const [mastery, setMastery] = useState<MasteryState>({});
   const [owned, setOwned] = useState<ReadonlySet<string>>(new Set());
   const [view, setView] = useState<View>("home");
@@ -296,26 +293,27 @@ export default function App() {
   const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
   // Skills whose Mathling is collected count as helped for good, even after a review slip.
   const earned = useMemo(() => new Set(MATHLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
-  const story = useMemo(() => storyState({ pKnown, earned, bypassLocks: openAllAreas }), [pKnown, earned, openAllAreas]);
+  const story = useMemo(() => storyState({ pKnown, earned }), [pKnown, earned]);
   const beat = useMemo(
     () =>
       ready && view === "home" && !gateOpen
-        ? nextBeat({ pKnown, earned, dueReview, bypassLocks: openAllAreas, today: localDay() }, storySeen)
+        ? nextBeat({ pKnown, earned, dueReview, today: localDay() }, storySeen)
         : null,
-    [ready, view, gateOpen, pKnown, earned, dueReview, openAllAreas, storySeen],
+    [ready, view, gateOpen, pKnown, earned, dueReview, storySeen],
   );
 
+  // Every area is open, always: a tap on any place starts a session there.
   const startRegion = useCallback(async (regionId: string) => {
     const db = dbRef.current;
     if (!db) return;
-    const s = await createSession(db, regionId, undefined, openAllAreas);
+    const s = await createSession(db, regionId);
     sessionRef.current = s;
     setRegionId(regionId);
     setActivity(s.current());
     setCelebration([]);
     setServed(0);
     setView("activity");
-  }, [openAllAreas]);
+  }, []);
 
   // The answer is recorded as the celebration opens (so leaving mid-beat keeps it), and the next
   // item is shown when the beat ends. Whether it masters a skill is read before it is recorded.
@@ -349,7 +347,7 @@ export default function App() {
   const endTrip = useCallback(() => setTrip(null), []); // the fade finished or was skipped
 
   // A story moment was answered or closed: it is seen for good. "Let's go!" walks straight into its
-  // place when that place is open (a review visit or the next place the guide pointed to).
+  // place (a review visit or the next place the guide pointed to); every place is open.
   const finishBeat = useCallback(
     (done: Beat, go: boolean) => {
       // Old review-visit keys are dropped (only today's matters), so the list never grows day by day.
@@ -359,9 +357,9 @@ export default function App() {
       const db = dbRef.current;
       if (db) void putSetting(db, STORY_SEEN_KEY, [...next]);
       const target = go ? REGIONS.find((r) => r.id === done.ask?.placeId) : undefined;
-      if (target && regionUnlocked(target.skills, mastery, openAllAreas)) void startRegion(target.id);
+      if (target) void startRegion(target.id);
     },
-    [mastery, openAllAreas, startRegion, storySeen],
+    [startRegion, storySeen],
   );
 
   const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
@@ -797,7 +795,6 @@ export default function App() {
         onOpenJournal={() => setView("journal")}
         onOpenSandbox={() => setView("sandbox")}
         onOpenSettings={() => setGateOpen(true)}
-        bypassLocks={openAllAreas}
         reducedMotion={reducedMotion}
         calmMode={calm}
         returnTo={regionId}

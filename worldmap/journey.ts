@@ -47,11 +47,6 @@ export interface JourneyLayout {
   stages: Record<string, Point>;
   /** A guide's height as a share of the map's width (bigger on the phone map, which is narrower). */
   guideShare: number;
-  /** Where the props stand. */
-  props: {
-    /** Where the locked-station notice sits (the open clearing in the middle of the map). */
-    noticeY: number;
-  };
 }
 
 export const LANDSCAPE: JourneyLayout = {
@@ -79,9 +74,6 @@ export const LANDSCAPE: JourneyLayout = {
     balance_bay: { x: 1462, y: 684 },
   },
   guideShare: 0.1,
-  props: {
-    noticeY: 470,
-  },
 };
 
 export const PORTRAIT: JourneyLayout = {
@@ -112,9 +104,6 @@ export const PORTRAIT: JourneyLayout = {
     balance_bay: { x: 860, y: 258 },
   },
   guideShare: 0.2,
-  props: {
-    noticeY: 1200,
-  },
 };
 
 

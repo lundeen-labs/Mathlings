@@ -44,41 +44,6 @@ describe("WorldMapView", () => {
     expect(onStartRegion).toHaveBeenCalledWith("number_meadow");
   });
 
-  it("if locks are ever switched back on, a locked place says what to finish first and tapping it explains", async () => {
-    const user = userEvent.setup();
-    const { onStartRegion } = renderMap({}, { bypassLocks: false }); // the fallback path, not the default
-    const forest = screen.getByTestId("region-fact_forest");
-    expect(forest).toHaveAttribute("aria-disabled", "true");
-    expect(forest).toHaveAccessibleName("Lily Pond: Math, Adding to 20, locked: practise more in Banana Grove first");
-    await user.click(forest);
-    expect(onStartRegion).not.toHaveBeenCalled();
-    expect(screen.getByTestId("locked-notice")).toHaveTextContent(
-      "Lily Pond opens after a little more practice in Banana Grove. Keep going!",
-    );
-    // It is laid over the map, so it never pushes the map or the buttons below it off the screen.
-    expect(screen.getByTestId("journey")).toContainElement(screen.getByTestId("locked-notice"));
-    expect(screen.getByTestId("locked-notice").parentElement?.className).toMatch(/(^| )(absolute|fixed)( |$)/);
-  });
-
-  it("with locks switched back on, a region opens once its prerequisite is mastered", async () => {
-    const user = userEvent.setup();
-    const { onStartRegion } = renderMap(
-      { "number_sense.count": known, "number_sense.cardinality": known },
-      { bypassLocks: false }, // the fallback path, not the default
-    );
-    await user.click(screen.getByTestId("region-fact_forest"));
-    expect(onStartRegion).toHaveBeenCalledWith("fact_forest");
-    expect(screen.getByTestId("region-balance_bay")).toHaveAttribute("aria-disabled", "true");
-  });
-
-  it("bypassLocks makes every region playable", async () => {
-    const user = userEvent.setup();
-    const { onStartRegion } = renderMap({}, { bypassLocks: true });
-    await user.click(screen.getByTestId("region-balance_bay"));
-    expect(onStartRegion).toHaveBeenCalledWith("balance_bay");
-    expect(screen.queryAllByTestId(/^lock-badge-/)).toHaveLength(0);
-  });
-
   it("Collection and Grown-ups entries fire their callbacks", async () => {
     const user = userEvent.setup();
     const { onOpenCollection, onOpenSettings } = renderMap({});
@@ -94,14 +59,26 @@ describe("WorldMapView", () => {
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
-  it("by default every place is open, even with nothing mastered", async () => {
+  it("every place is open, even with nothing mastered: no lock marks, and every tap plays", async () => {
     const user = userEvent.setup();
-    const { onStartRegion } = renderMap({}); // no mastery at all, default props
+    const { onStartRegion } = renderMap({}); // no mastery at all
     for (const region of REGIONS) {
-      expect(screen.getByTestId(`region-${region.id}`)).not.toHaveAttribute("aria-disabled"); // nothing is locked
+      const station = screen.getByTestId(`region-${region.id}`);
+      expect(station, region.id).not.toHaveAttribute("aria-disabled"); // nothing is locked
+      expect(station, region.id).not.toHaveAttribute("data-locked");
+      expect(station, region.id).not.toHaveAccessibleName(/locked|practise more/i);
+      await user.click(station);
+      expect(onStartRegion, region.id).toHaveBeenLastCalledWith(region.id); // opens straight away
     }
-    await user.click(screen.getByTestId("region-balance_bay")); // the last place on the trail
-    expect(onStartRegion).toHaveBeenCalledWith("balance_bay"); // opens straight away
+    expect(onStartRegion).toHaveBeenCalledTimes(REGIONS.length);
+    expect(screen.queryByTestId("locked-notice")).toBeNull(); // no "opens after more practice" notice
+  });
+
+  it("shows no numerals on the map apart from the topics, whatever the learner has mastered", () => {
+    renderMap({ "number_sense.count": known, "number_sense.cardinality": known, "number_sense.compare": known });
+    const map = screen.getByTestId("world-map").cloneNode(true) as HTMLElement;
+    for (const topic of map.querySelectorAll('[data-testid^="topic-"]')) topic.remove(); // "Adding to 20" names a topic, not a count
+    expect(map.textContent).not.toMatch(/\d/);
   });
 
   it("renders one region card per catalog region", () => {
@@ -134,7 +111,7 @@ describe("WorldMapView", () => {
     expect(screen.getByTestId("map-host").querySelector('[data-animal="newton"]')).not.toBeNull();
   });
 
-  it("Newton starts at the first open station that is not finished", () => {
+  it("Newton starts at the first station, in trail order, that is not finished", () => {
     expect(startStation({})).toBe("number_meadow");
     expect(
       startStation({
@@ -143,7 +120,8 @@ describe("WorldMapView", () => {
         "number_sense.compare": known,
       }),
     ).toBe("fact_forest");
-    expect(startStation({}, true)).toBe("number_meadow");
+    const all = Object.fromEntries(REGIONS.flatMap((r) => r.skills).map((s) => [s, known]));
+    expect(startStation(all)).toBe(REGIONS[0].id); // everything finished: back at the first station
   });
 
   it("Newton hops along the trail to the station the child points at, then greets them", () => {

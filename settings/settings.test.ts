@@ -23,7 +23,7 @@ describe("settings persistence", () => {
 
   it("round-trips a full settings object", async () => {
     const db = await openMathlingsDB();
-    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true, placementDone: true, playMotion: true, volume: 0.4 };
+    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, placementDone: true, playMotion: true, volume: 0.4 };
     await saveSettings(db, s);
     expect(await loadSettings(db)).toEqual(s);
     db.close();
@@ -59,8 +59,26 @@ describe("settings persistence", () => {
 
   it("a record written before the warm-up existed loads with placementDone false", async () => {
     const db = await openMathlingsDB();
-    await putSetting(db, SETTINGS_KEY, { calmMode: false, reducedMotion: true, audio: true, bypassLocks: false });
+    await putSetting(db, SETTINGS_KEY, { calmMode: false, reducedMotion: true, audio: true });
     expect(await loadSettings(db)).toEqual({ ...DEFAULT_SETTINGS, reducedMotion: true, placementDone: false });
+    db.close();
+  });
+
+  it("a record saved while the unlock setting existed loads cleanly, without the old key", async () => {
+    const db = await openMathlingsDB();
+    // Exactly what the app wrote before 2026-11-03: every field, including bypassLocks (on or off).
+    for (const bypassLocks of [true, false]) {
+      const legacy = { calmMode: true, reducedMotion: false, audio: true, bypassLocks, placementDone: true, playMotion: false, volume: 0.3 };
+      await putSetting(db, SETTINGS_KEY, legacy);
+      const loaded = await loadSettings(db);
+      expect(loaded).toEqual({ calmMode: true, reducedMotion: false, audio: true, placementDone: true, playMotion: false, volume: 0.3 });
+      expect(loaded).not.toHaveProperty("bypassLocks");
+    }
+    // A dirty legacy record (one bad field) goes through the salvage path, which drops it too.
+    await putSetting(db, SETTINGS_KEY, { calmMode: "yes", audio: false, bypassLocks: true });
+    const salvaged = await loadSettings(db);
+    expect(salvaged).toEqual({ ...DEFAULT_SETTINGS, audio: false });
+    expect(salvaged).not.toHaveProperty("bypassLocks");
     db.close();
   });
 });

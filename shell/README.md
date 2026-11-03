@@ -5,11 +5,14 @@ between the DOM app and the engine.
 
 ## Responsibility
 
-- **`session.ts`** — the learning loop. `createSession(db?, regionId?)` hydrates per-skill mastery
-  and the collected-Mathling set from IndexedDB, picks a DAG-aware item (`selectNextItem`, optionally
+- **`session.ts`** — the learning loop. `createSession(db?, regionId?, now?)` hydrates per-skill mastery
+  and the collected-Mathling set from IndexedDB, picks an item (`selectNextItem`, optionally
   scoped to one world-map region's skills), and on `submit()` updates BKT, persists, **awards any
   Mathlings whose skill just crossed the mastery threshold** (deterministic, persisted, returned for a
-  celebration), and advances. The just-served item is excluded from the next pick (anti-repeat).
+  celebration), and advances. The last three items are excluded from the next pick (anti-repeat).
+  Nothing is locked: every region serves an item from a cold start, and when new learning, review and
+  stretch practice all come up empty the least recently served item is replayed (`leastRecentlyServed`),
+  so `current()` is null only for an empty pool.
   `Session` exposes `current` / `submit` / `mastery` / `owned` / `close`. **Note:** when given a shared
   `db`, the session reuses that connection, so the shell does **not** call `close()` on it (that would
   close the shared db) — the shell closes the db once on unmount.
@@ -22,7 +25,7 @@ between the DOM app and the engine.
 
 ## Public interface
 
-`createSession(db?, regionId?)` → `Session` ({ `current`, `submit`, `mastery`, `owned`, `close` });
+`createSession(db?, regionId?, now?)` → `Session` ({ `current`, `submit`, `mastery`, `wouldMaster`, `owned`, `close` });
 `<App>` (default export).
 
 ## Depends on

@@ -11,7 +11,9 @@
 import { PagedGrid } from "../game/PagedGrid"; // pages with arrows instead of scrolling
 import { useState } from "react";
 import { Character } from "../game/characters";
-import { jungleButton, LockIcon, StarIcon } from "../game/environment/ui";
+import { jungleButton, StarIcon } from "../game/environment/ui";
+import { NotYetIcon } from "../rewards/rewardArt"; // the dashed "not yet" mark, never a padlock
+import { PaintbrushMark } from "../world/pieces"; // the "being painted" sign
 import { LANDS } from "./lands";
 import type { PlaceState, StoryState } from "./progress";
 import type { Land } from "./types";
@@ -26,7 +28,6 @@ export interface JournalViewProps {
 const BADGE: Record<PlaceState, string> = {
   helped: "Stamp!",
   open: "Helping now",
-  waiting: "Not yet",
   charted: "Coming soon",
 };
 
@@ -36,8 +37,8 @@ function capital(s: string): string {
 
 /** One place on a land's page: its guide, its name and its badge; the guide's fact is read to a screen reader. */
 function PlaceCard({ land, place, story, reducedMotion, calm }: { land: Land; place: Land["places"][number]; story: StoryState; reducedMotion: boolean; calm: boolean }) {
-  const state = story.places[place.id]; // helped, open or waiting
-  const met = state === "helped" || state === "open"; // the child has met this guide
+  const state = story.places[place.id]; // helped, open or charted
+  const met = state === "helped" || state === "open"; // the child can meet this guide (every live place is open)
   return (
     <div data-testid={`journal-place-${place.id}`} data-state={state} className="flex h-full items-center gap-2 rounded-[20px] border-[3px] border-jg-ink bg-white p-2">
       <span aria-hidden="true" className="block shrink-0" style={{ opacity: met ? 1 : 0.55, filter: met ? undefined : "saturate(0.3)" }}>
@@ -50,7 +51,7 @@ function PlaceCard({ land, place, story, reducedMotion, calm }: { land: Land; pl
       <span className="flex min-w-0 flex-col">
         <strong className="truncate text-base leading-tight">{place.name}</strong>
         <span className="flex items-center gap-1 text-sm font-black">
-          {state === "helped" ? <StarIcon size={18} /> : state === "waiting" ? <LockIcon size={16} /> : null}
+          {state === "helped" ? <StarIcon size={18} /> : null}
           {BADGE[state]}
         </span>
         <span className="sr-only">
@@ -81,7 +82,7 @@ function LandPage({ land, story, reducedMotion, calm }: { land: Land; story: Sto
         renderItem={(place) => <PlaceCard land={land} place={place} story={story} reducedMotion={reducedMotion} calm={calm} />}
       />
       <p data-testid={`journal-souvenir-${land.id}`} className="m-0 flex items-center justify-center gap-2 text-base font-black">
-        {helped ? <StarIcon size={20} /> : <LockIcon size={18} />}
+        {helped ? <StarIcon size={20} /> : <NotYetIcon size={18} />}
         {helped ? capital(land.souvenir) : <span className="sr-only">Souvenir: help every place to earn {land.souvenir}</span>}
         <span aria-hidden="true">{helped ? "" : capital(land.souvenir)}</span>
       </p>
@@ -119,7 +120,7 @@ export default function JournalView({ story, onBack, reducedMotion = false, calm
           <span aria-hidden="true">◀</span>
         </button>
         <h2 data-testid={`journal-tab-${land.id}`} aria-current="page" className="jg-plaque m-0 flex min-w-40 items-center justify-center gap-1 px-4 py-1 text-xl font-black">
-          {land.status === "charted" && <LockIcon size={18} />}
+          {land.status === "charted" && <PaintbrushMark size={20} />}
           {land.name}
         </h2>
         <button type="button" data-testid="journal-next-land" aria-label="Next land" disabled={index >= LANDS.length - 1} onClick={() => setLandId(LANDS[index + 1].id)} className={arrow}>

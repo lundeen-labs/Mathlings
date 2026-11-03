@@ -1,4 +1,3 @@
-import { ALL_AREAS_OPEN } from "../core/constants";
 import { Character } from "../game/characters";
 import { jungleButton } from "../game/environment/ui";
 import type { Settings } from "./settings";
@@ -101,17 +100,6 @@ export default function SettingsView({ settings, onChange, onBack, soundAvailabl
           description="Play voices and sound effects."
           on={settings.audio}
           onToggle={() => onChange({ ...settings, audio: !settings.audio })}
-        />
-      )}
-
-      {/* Shown only if areas can ever be locked again; with ALL_AREAS_OPEN every area is always open. */}
-      {!ALL_AREAS_OPEN && (
-        <ToggleRow
-          testid="toggle-bypass-locks"
-          label="Unlock all worlds"
-          description="Play any math activity immediately, bypassing prerequisites."
-          on={settings.bypassLocks}
-          onToggle={() => onChange({ ...settings, bypassLocks: !settings.bypassLocks })}
         />
       )}
 

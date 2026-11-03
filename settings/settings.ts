@@ -13,12 +13,13 @@ import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
  * request stays the default, and the in-app Reduce motion switch still wins.
  * `volume` (0 to 1) scales every sound the game makes: narration, the device-voice
  * fallback and the chimes. `audio: false` is mute; the volume is kept for when sound returns.
+ * There is no unlock setting: every area is open, always. A record saved while one existed
+ * (`bypassLocks`) still loads; the schema drops the old key.
  */
 export interface Settings {
   calmMode: boolean;
   reducedMotion: boolean;
   audio: boolean;
-  bypassLocks: boolean;
   placementDone: boolean;
   playMotion: boolean;
   volume: number; // 0 (silent) to 1 (full); the on-screen quieter/louder buttons step it
@@ -31,7 +32,6 @@ export const DEFAULT_SETTINGS: Settings = {
   calmMode: false,
   reducedMotion: false,
   audio: true,
-  bypassLocks: false,
   placementDone: false,
   playMotion: false,
   volume: DEFAULT_VOLUME, // 60%: comfortable on a phone at normal media volume
@@ -44,7 +44,6 @@ export const settingsSchema = z.object({
   calmMode: z.boolean(),
   reducedMotion: z.boolean(),
   audio: z.boolean(),
-  bypassLocks: z.boolean().catch(false),
   // Backward-compatible: a record written before the warm-up existed reads as
   // "not done". The shell's first-launch rule (placement/placement.ts
   // `needsPlacement`) still treats any learner with mastery rows as placed.
@@ -70,7 +69,7 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
   if (raw && typeof raw === "object") {
     const r = raw as Record<string, unknown>;
     const result: Settings = { ...DEFAULT_SETTINGS };
-    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone", "playMotion"] as const) {
+    for (const key of ["calmMode", "reducedMotion", "audio", "placementDone", "playMotion"] as const) {
       if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
     }
     // The volume is the one number: keep it only when it is a real 0..1 value.

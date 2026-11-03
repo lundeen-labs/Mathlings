@@ -2,10 +2,10 @@
  * Where the child is in the story, derived from skill mastery and nothing else (so the story can
  * never disagree with the learning engine), and which story moment is due on the map.
  *
- * Place states: `helped` (every skill mastered: a stamp), `open` (at least one skill has all its
- * prerequisites mastered: the map's own unlock rule), `waiting` (locked), `charted` (its land is
- * still being built, or the place is a charted area of an open land). A land is helped when every
- * live place in it is: a charted area (`Place.charted`) counts toward nothing until it ships.
+ * Place states: `helped` (every skill mastered: a stamp), `open` (playable now; every live place of
+ * an open land is, since nothing is ever locked), `charted` (its land is still being built, or the
+ * place is a charted area of an open land). A land is helped when every live place in it is: a
+ * charted area (`Place.charted`) counts toward nothing until it ships.
  *
  * Story moments (beats), shown one at a time on the map, each once:
  *   prologue      Newton tells why the Mathlings are hiding and points at the first place.
@@ -20,11 +20,10 @@
 import { MASTERY_THRESHOLD } from "../core/constants";
 import type { SkillId } from "../core/types";
 import type { AnimalId } from "../game/characters/types";
-import { SKILL_DAG } from "../mastery/dag";
 import { LANDS, livePlaces } from "./lands"; // the World's lands, and the filter that skips charted areas
 import type { Beat, Land, Place } from "./types";
 
-export type PlaceState = "helped" | "open" | "waiting" | "charted";
+export type PlaceState = "helped" | "open" | "charted";
 
 export interface StoryInput {
   /** P(known) per skill. */
@@ -36,8 +35,6 @@ export interface StoryInput {
    * mastery bar after one review slip; a stamp, once earned, is never taken back.
    */
   earned?: ReadonlySet<SkillId>;
-  /** The grown-up's "unlock all" setting opens every place of an open land. */
-  bypassLocks?: boolean;
   /** Today's date as YYYY-MM-DD, for the once-a-day review visit. */
   today?: string;
 }
@@ -58,16 +55,10 @@ export function masteredSkills(pKnown: Readonly<Record<SkillId, number>>): Set<S
   return new Set(Object.entries(pKnown).filter(([, p]) => p >= MASTERY_THRESHOLD).map(([s]) => s));
 }
 
-function skillOpen(skill: SkillId, mastered: ReadonlySet<SkillId>): boolean {
-  const node = SKILL_DAG[skill];
-  return node !== undefined && node.prerequisites.every((p) => mastered.has(p));
-}
-
-export function placeState(land: Land, place: Place, mastered: ReadonlySet<SkillId>, bypassLocks = false): PlaceState {
+export function placeState(land: Land, place: Place, mastered: ReadonlySet<SkillId>): PlaceState {
   if (land.status !== "open" || place.charted) return "charted"; // a land being built, or a designed area not playable yet
   if (place.skills.length > 0 && place.skills.every((s) => mastered.has(s))) return "helped";
-  if (bypassLocks || place.skills.some((s) => skillOpen(s, mastered))) return "open";
-  return "waiting";
+  return "open"; // nothing is locked: every live place of an open land can be played
 }
 
 export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): StoryState {
@@ -79,7 +70,7 @@ export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): S
   const souvenirs: string[] = [];
   for (const land of lands) {
     for (const p of land.places) {
-      places[p.id] = placeState(land, p, mastered, input.bypassLocks);
+      places[p.id] = placeState(land, p, mastered);
       if (places[p.id] === "helped") stamps.push(p.id);
     }
     const live = livePlaces(land); // the places that count: charted areas never do
@@ -202,8 +193,8 @@ export function beatSpeech(beat: Beat): string {
 
 /**
  * Every story moment the open lands can show, for the narration renderer: each combination of
- * helped places (with and without the grown-up's unlock), and a review visit to each place. The
- * moments are built by the same `dueBeats`, so what is rendered is exactly what is said.
+ * helped places, and a review visit to each place. The moments are built by the same `dueBeats`,
+ * so what is rendered is exactly what is said.
  */
 export function allStoryBeats(lands: readonly Land[] = LANDS): Beat[] {
   const open = lands.filter((l) => l.status === "open").flatMap(livePlaces); // live places of open lands: charted areas say nothing yet
@@ -211,11 +202,9 @@ export function allStoryBeats(lands: readonly Land[] = LANDS): Beat[] {
   for (let mask = 0; mask < 1 << open.length; mask++) {
     const helped = open.filter((_, i) => mask & (1 << i));
     const pKnown = Object.fromEntries(helped.flatMap((p) => p.skills.map((s) => [s, 0.99])));
-    for (const bypassLocks of [false, true]) {
-      for (const due of [null, ...open]) {
-        const input: StoryInput = { pKnown, bypassLocks, today: "day", ...(due ? { dueReview: new Set(due.skills) } : {}) };
-        for (const beat of dueBeats(input, lands)) byKey.set(`${beat.speaker}|${beatSpeech(beat)}`, beat);
-      }
+    for (const due of [null, ...open]) {
+      const input: StoryInput = { pKnown, today: "day", ...(due ? { dueReview: new Set(due.skills) } : {}) };
+      for (const beat of dueBeats(input, lands)) byKey.set(`${beat.speaker}|${beatSpeech(beat)}`, beat);
     }
   }
   return [...byKey.values()];

@@ -40,8 +40,25 @@ export function bktParamsFor(type: Activity["type"]): BktParams {
   return { ...BKT_DEFAULTS, pGuess: 0.1 };
 }
 
+/**
+ * The pool item served longest ago (never-served items first, then pool order), or null for an
+ * empty pool. The session's last resort, so a non-empty pool always has something to play.
+ */
+export function leastRecentlyServed(pool: readonly Activity[], servedAt: ReadonlyMap<string, number>): Activity | null {
+  let best: Activity | null = null;
+  let bestAt = Infinity;
+  for (const c of pool) {
+    const at = servedAt.get(c.id) ?? -1; // never served: before every serve
+    if (at < bestAt) {
+      bestAt = at;
+      best = c;
+    }
+  }
+  return best;
+}
+
 export interface Session {
-  /** The activity the learner should see now, or null if nothing is playable. */
+  /** The activity the learner should see now; null only when the session's pool holds no items. */
   current(): Activity | null;
   /**
    * Record the outcome of the current activity: update BKT + the spaced-review
@@ -67,15 +84,16 @@ export interface Session {
  *     bar, or a fact whose spaced-repetition slot is due.
  * When nothing is learnable or due, it serves stretch practice from the region's
  * mastered skills, so a learner who has "finished" a region keeps playing instead
- * of dead-ending; it returns `null` only for a region with no playable items. An optional `regionId` scopes the pool to
- * one world-map cluster; an injectable `now` clock makes the time-based review
- * logic deterministic in tests.
+ * of dead-ending. Nothing is locked: every region serves an item from a cold start,
+ * and if every other stream comes up empty the least recently served item is played
+ * again, so `current()` is null only for an empty pool. An optional `regionId` scopes
+ * the pool to one world-map cluster; an injectable `now` clock makes the time-based
+ * review logic deterministic in tests.
  */
 export async function createSession(
   db?: IDBPDatabase<MathlingsDB>,
   regionId?: string,
   now: () => number = () => Date.now(),
-  bypassLocks?: boolean,
 ): Promise<Session> {
   const database = db ?? (await openMathlingsDB());
 
@@ -115,6 +133,8 @@ export async function createSession(
   const ladders = skillLadders(CONTENT);
   const recent: string[] = [];
   let sinceReview = 0;
+  const servedAt = new Map<string, number>(); // item id -> the serve count when it was last served
+  let serves = 0;
 
   /** BKT's update for one skill, held under the threshold until its range is shown. */
   function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
@@ -179,7 +199,14 @@ export async function createSession(
     return open.find((c) => !c.skills.every((s) => solved.get(s)?.has(c.id))) ?? open[0] ?? null;
   }
 
+  /** The next item to serve, remembered as served now. */
   function pick(): Activity | null {
+    const item = choose();
+    if (item) servedAt.set(item.id, serves++);
+    return item;
+  }
+
+  function choose(): Activity | null {
     const nowMs = now();
     const pool = basePool.filter((c) => !recent.includes(c.id));
     const newItem = selectNextItem(
@@ -187,7 +214,6 @@ export async function createSession(
       mastery,
       undefined,
       (a) => expectedSuccess(elo, a.id),
-      bypassLocks,
       (a) => rungCost(a, solved, ladders),
     );
     const reviewItem = pickReview(nowMs);
@@ -202,8 +228,9 @@ export async function createSession(
       sinceReview += 1;
       return newItem;
     }
-    // Nothing learnable or due: keep practising the region's mastered skills.
-    return reviewItem ?? pickStretch();
+    // Nothing learnable or due: keep practising the region's mastered skills, and when every
+    // item has just been played (a pool no bigger than the recent window), replay the oldest.
+    return reviewItem ?? pickStretch() ?? leastRecentlyServed(basePool, servedAt);
   }
 
   let current = pick();

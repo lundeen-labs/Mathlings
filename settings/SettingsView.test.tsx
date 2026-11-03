@@ -25,7 +25,7 @@ describe("SettingsView", () => {
   });
 
   it("reflects aria-checked from props", () => {
-    renderView({ calmMode: true, reducedMotion: false, audio: true, bypassLocks: false });
+    renderView({ calmMode: true, reducedMotion: false, audio: true });
     expect(screen.getByTestId("toggle-calm")).toHaveAttribute("aria-checked", "true");
     expect(screen.getByTestId("toggle-reduced-motion")).toHaveAttribute("aria-checked", "false");
     expect(screen.getByTestId("toggle-audio")).toHaveAttribute("aria-checked", "true");
@@ -56,16 +56,17 @@ describe("SettingsView", () => {
     expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_SETTINGS, audio: false });
   });
 
-  it("hides the unlock toggle while every area is always open", () => {
-    renderView({ bypassLocks: false }); // even a saved "locked" setting shows no toggle
-    expect(screen.queryByTestId("toggle-bypass-locks")).toBeNull(); // ALL_AREAS_OPEN makes it meaningless
+  it("has no unlock toggle: every area is always open", () => {
+    renderView();
+    expect(screen.queryByTestId("toggle-bypass-locks")).toBeNull();
+    expect(screen.queryByText(/unlock/i)).toBeNull();
   });
 
   it("flips only the targeted field, preserving the others", async () => {
     const user = userEvent.setup();
-    const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false, bypassLocks: false });
+    const { onChange } = renderView({ calmMode: true, reducedMotion: true, audio: false });
     await user.click(screen.getByTestId("toggle-audio"));
-    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, bypassLocks: false, placementDone: false, playMotion: false, volume: 0.6 });
+    expect(onChange).toHaveBeenCalledWith({ calmMode: true, reducedMotion: true, audio: true, placementDone: false, playMotion: false, volume: 0.6 });
   });
 
   it("Back/Done calls onBack", async () => {

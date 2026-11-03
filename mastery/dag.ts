@@ -22,10 +22,6 @@ export function prerequisitesOf(id: SkillId): SkillId[] {
   return SKILL_DAG[id]?.prerequisites ?? [];
 }
 
-export function isUnlocked(id: SkillId, masteredIds: ReadonlySet<SkillId>): boolean {
-  return prerequisitesOf(id).every((p) => masteredIds.has(p));
-}
-
 export function hasCycle(dag: Record<SkillId, SkillNode>): boolean {
   const visiting = new Set<SkillId>();
   const done = new Set<SkillId>();
