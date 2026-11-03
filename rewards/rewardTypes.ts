@@ -47,16 +47,17 @@ type MissingRuleType = Exclude<EarnRuleType, (typeof EARN_RULE_TYPES)[number]>; 
 export const EARN_RULE_TYPES_COMPLETE: [MissingRuleType] extends [never] ? true : never = true; // true only when the list is complete
 
 /** Where an item's picture comes from: an animal's sprite frame or a painted jungle scene, both already shipped. */
-export type ArtSource = "character-sprite" | "jungle-scene"; // `public/sprites/<animal>/` or `public/sprites/jungle/`
+export type PictureSource = "character-sprite" | "jungle-scene"; // `public/sprites/<animal>/` or `public/sprites/jungle/`
 
 /**
  * An item's picture: a file the app already ships under `public/`, so no reward points at art that
- * does not exist (`rewardCatalog.test.ts` checks every file on disk).
+ * does not exist (`rewardCatalog.test.ts` checks every file on disk). Or, for a Mathling whose creature
+ * is not drawn yet, a name card: the card shows the creature's name only, never invented art
+ * (`docs/curriculum/architecture.md` §2.3 step 5), and has no file (`file` is empty).
  */
-export interface ArtRef {
-  source: ArtSource; // which family of shipped art the file belongs to
-  file: string; // the path inside `public/`, e.g. "sprites/jungle/grove_01.webp"
-}
+export type ArtRef =
+  | { source: PictureSource; file: string } // a shipped picture: the path inside `public/`, e.g. "sprites/jungle/grove_01.webp"
+  | { source: "name-card"; file: "" }; // no picture yet: the name alone
 
 /** One thing a child can own. */
 export interface RewardItem {

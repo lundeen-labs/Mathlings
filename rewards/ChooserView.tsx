@@ -16,7 +16,7 @@ import { PagedGrid } from "../game/PagedGrid"; // pages with arrows instead of s
 import { jungleButton } from "../game/environment/ui"; // the shared button looks
 import { isAvailable } from "./earn"; // whether an item can be chosen (always owned, or earned)
 import { BACKGROUNDS, CHARACTERS, describeRule, THEMES } from "./rewardCatalog"; // the items per kind, and rules in words
-import { ChosenIcon, PaletteIcon, PlaceIcon, rewardArtUrl } from "./rewardArt"; // picture URLs and the state icons
+import { ChosenIcon, hasPicture, NameCard, PaletteIcon, PlaceIcon, rewardArtUrl } from "./rewardArt"; // picture URLs, name cards and the state icons
 import { DEFAULT_THEME_ID } from "./applyTheme"; // the theme used when nothing is chosen
 import type { RewardItem } from "./rewardTypes"; // the catalogue item shape
 
@@ -111,16 +111,23 @@ function ChoiceCard({ item, available, chosen, ruleId, onPick }: { item: RewardI
       onClick={onPick} // the shell saves and applies the pick
       className={`jg-friend flex h-full w-full flex-col items-center gap-1 overflow-hidden rounded-[20px] p-1.5 text-center text-jg-ink ${available ? "cursor-pointer" : ""} ${frame}`} // a card that fills its grid cell
     >
-      <img
-        src={rewardArtUrl(item)} // the item's picture, a file the app ships
-        alt="" // decorative: the name below says what it is
-        aria-hidden="true" // keep the picture out of the reading order
-        draggable={false} // a tap should not start an image drag
-        className={`min-h-0 w-full flex-1 rounded-[12px] ${isScene ? "object-cover" : "object-contain"}`} // the picture takes the room left by the words
-        style={available ? undefined : { filter: "saturate(0.2)", opacity: 0.45 }} // not yet: faded and greyed
-      />
-      {/* The item's name, read by everyone */}
-      <strong className="text-sm leading-tight short:text-xs">{item.name}</strong>
+      {hasPicture(item) ? (
+        <>
+          <img
+            src={rewardArtUrl(item)} // the item's picture, a file the app ships
+            alt="" // decorative: the name below says what it is
+            aria-hidden="true" // keep the picture out of the reading order
+            draggable={false} // a tap should not start an image drag
+            className={`min-h-0 w-full flex-1 rounded-[12px] ${isScene ? "object-cover" : "object-contain"}`} // the picture takes the room left by the words
+            style={available ? undefined : { filter: "saturate(0.2)", opacity: 0.45 }} // not yet: faded and greyed
+          />
+          {/* The item's name, read by everyone */}
+          <strong className="text-sm leading-tight short:text-xs">{item.name}</strong>
+        </>
+      ) : (
+        // A Mathling not drawn yet: its name on the card, in the picture's place, read by everyone.
+        <NameCard name={item.name} faded={!available} />
+      )}
       {chosen && (
         // The current pick: a tick and the word, so it never rests on colour.
         <span data-testid="chosen-mark" className="flex items-center gap-1 text-sm font-black leading-none">

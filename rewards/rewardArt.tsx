@@ -1,17 +1,44 @@
 /**
  * Shared pieces for the "My Jungle" screens (sticker book, chooser, tabs): the URL of a reward's
- * picture, a count said in words, and the small icons that tell state by shape, not colour.
+ * picture, the name card of a Mathling with no picture yet, a count said in words, and the small icons
+ * that tell state by shape, not colour.
  */
 
 import { PALETTE } from "../game/palette"; // ink and fill colours shared with the rest of the jungle
 import type { RewardItem } from "./rewardTypes"; // the catalogue item shape
 
+/** Whether an item has a picture to show; a name card has only its name. Input: a catalogue item. */
+export function hasPicture(item: RewardItem): boolean {
+  return item.art.source !== "name-card"; // every other source is a shipped file
+}
+
 /**
  * The URL of an item's picture. Input: a catalogue item. Returns the app's base URL joined to the
- * item's file under `public/` (the same way `frameUrl` and `sceneUrl` build theirs). Changes nothing.
+ * item's file under `public/` (the same way `frameUrl` and `sceneUrl` build theirs), or an empty
+ * string for a name card, which has no picture (the map's title then shows the buddy's name).
+ * Changes nothing.
  */
 export function rewardArtUrl(item: RewardItem): string {
+  if (!hasPicture(item)) return ""; // a name card: nothing to load
   return `${import.meta.env.BASE_URL}${item.art.file}`; // e.g. "/sprites/jungle/grove_01.webp"
+}
+
+/**
+ * The card of a Mathling whose creature is not drawn yet (`docs/curriculum/architecture.md` §2.3 step 5):
+ * its name alone, set large on a plain warm card, never an invented drawing or a borrowed animal. Inputs:
+ * the name and whether the card is not earned yet (then softened like a faded picture). Returns the card;
+ * its name is the text a screen reader reads.
+ */
+export function NameCard({ name, faded = false }: { name: string; faded?: boolean }) {
+  return (
+    <span
+      data-shape="name-card"
+      className="flex min-h-0 w-full flex-1 items-center justify-center rounded-[12px] border-2 border-jg-ink/40 bg-jg-lemon px-1 text-center text-xl font-black leading-tight text-jg-ink short:text-base"
+      style={faded ? { opacity: 0.55 } : undefined}
+    >
+      {name}
+    </span>
+  );
 }
 
 /** Words for zero to nineteen, so counts are read without numerals. */
