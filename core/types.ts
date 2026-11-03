@@ -26,6 +26,9 @@ export type Activity =
 
 export type ActivityType = Activity["type"];
 
+/** One member of the union, narrowed by type: what a per-family module (hints, story, diagnosis) takes. */
+export type ActivityOf<T extends ActivityType> = Extract<Activity, { type: T }>;
+
 /**
  * One graded interaction, appended to the on-device response log. This is the
  * raw trace the continuous-learning engine learns from — the substrate for
