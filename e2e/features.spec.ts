@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { openWarmUp, openWorldMap, passGate, placeByKeyboard } from "./helpers";
+
+/** Every live Jungle region, in map order (scripts/regions.json, written from REGIONS by `npm run godot:data`). */
+const REGIONS: { id: string; name: string }[] = JSON.parse(readFileSync(new URL("../scripts/regions.json", import.meta.url), "utf8")).regions;
 
 test.describe("first launch warm-up", () => {
   test("skipping it lands on the map, and it does not come back on the next launch", async ({ page }) => {
@@ -51,8 +55,9 @@ test.describe("play-together cards", () => {
     await passGate(page);
     const cards = page.getByTestId("coplay");
     await expect(cards).toBeVisible();
-    for (const region of ["Banana Grove", "Lily Pond", "Tower Cliffs", "Seesaw River"]) {
-      await expect(cards).toContainText(region);
+    expect(REGIONS.length).toBeGreaterThanOrEqual(6); // the six live Jungle places since Wave 1a
+    for (const region of REGIONS) {
+      await expect(cards.getByTestId(`coplay-card-${region.id}`)).toContainText(region.name);
     }
   });
 });

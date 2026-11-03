@@ -1,7 +1,8 @@
 /**
  * The TypeScript source of truth, flattened to the plain JSON the Godot build checks
- * itself against (godot/test/test_parity.gd). `npm run godot:data` writes it to
- * godot/data/; scripts/godot-data.test.ts fails the build when the committed files go stale.
+ * itself against (godot/test/test_parity.gd), projected onto the kinds Godot plays
+ * (`godotItems`). `npm run godot:data` writes it to godot/data/; scripts/godot-data.test.ts
+ * fails the build when the committed files go stale.
  *
  * Pure: no filesystem access, so the export script and the drift guard share one builder.
  */
@@ -53,12 +54,30 @@ interface GodotData {
 
 /**
  * Fields every Activity shares; everything else is a type-specific parameter. `variant` names the
- * item's kind (core/kind.ts), not a parameter Godot plays: Godot plays the kinds it implements from
- * their own parameters (Barrel of Monkeys keeps `layout: "chain"`), so the export stays byte-identical.
+ * item's kind (core/kind.ts), not a parameter Godot plays.
  */
 const SHARED_FIELDS = new Set(["id", "type", "variant", "skills", "cpa", "promptAudio", "misconceptionTags"]);
 
+/**
+ * The projection onto what the Godot build plays (contract `docs/curriculum/delivery/wave-0-1a.md` §2.1):
+ * Godot stays at its seven original kinds, the default kind of each type. So the export holds only
+ * default-kind items (no `variant`: Barrel of Monkeys, Leap Frog and every Wave 1a kind stay out), the
+ * skills those items use, the prerequisite edges between those skills, and the regions that home one
+ * of them, each listing only those skills. Godot's own skill graph and four regions then match by
+ * construction, with no GDScript edit, however far the TypeScript curriculum grows.
+ */
+export function godotItems(): Activity[] {
+  return CONTENT.filter((activity) => activity.variant === undefined);
+}
+
+/** The skills the exported items use, in SKILL_DAG order. */
+function godotSkills(): Set<string> {
+  const used = new Set(godotItems().flatMap((activity) => activity.skills));
+  return new Set(Object.keys(SKILL_DAG).filter((id) => used.has(id)));
+}
+
 export function buildSkillsExport(): SkillsExport {
+  const exported = godotSkills();
   const regionOf = new Map<string, string>();
   for (const region of REGIONS) {
     for (const skill of region.skills) {
@@ -66,36 +85,37 @@ export function buildSkillsExport(): SkillsExport {
       regionOf.set(skill, region.id);
     }
   }
-
-  const skills = Object.values(SKILL_DAG).map((node): SkillRecord => {
-    const regionId = regionOf.get(node.id);
-    if (regionId === undefined) throw new Error(`Skill ${node.id} belongs to no region`);
-    return {
-      skill_id: node.id,
-      label: node.label,
-      prerequisite_skill_ids: [...node.prerequisites],
-      is_gateway: node.gateway === true,
-      region_id: regionId,
-    };
-  });
-
   for (const skill of regionOf.keys()) {
     if (!(skill in SKILL_DAG)) throw new Error(`Region lists unknown skill ${skill}`);
   }
+
+  const skills = Object.values(SKILL_DAG)
+    .filter((node) => exported.has(node.id))
+    .map((node): SkillRecord => {
+      const regionId = regionOf.get(node.id);
+      if (regionId === undefined) throw new Error(`Skill ${node.id} belongs to no region`);
+      return {
+        skill_id: node.id,
+        label: node.label,
+        prerequisite_skill_ids: node.prerequisites.filter((pre) => exported.has(pre)),
+        is_gateway: node.gateway === true,
+        region_id: regionId,
+      };
+    });
 
   return {
     skills,
     regions: REGIONS.map((region) => ({
       region_id: region.id,
       region_name: region.name,
-      skill_ids: [...region.skills],
-    })),
+      skill_ids: region.skills.filter((skill) => exported.has(skill)),
+    })).filter((region) => region.skill_ids.length > 0),
   };
 }
 
 export function buildStoryExport(): StoryExport {
   return {
-    activities: CONTENT.map((activity): StoryRecord => {
+    activities: godotItems().map((activity): StoryRecord => {
       const parameters: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(activity)) {
         if (!SHARED_FIELDS.has(key)) parameters[key] = value;

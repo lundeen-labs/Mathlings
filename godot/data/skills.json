@@ -29,8 +29,7 @@
       "skill_id": "fluency.make_ten",
       "label": "Make ten",
       "prerequisite_skill_ids": [
-        "number_sense.cardinality",
-        "operations.number_bonds_10"
+        "number_sense.cardinality"
       ],
       "is_gateway": false,
       "region_id": "fact_forest"
@@ -70,85 +69,6 @@
       ],
       "is_gateway": true,
       "region_id": "balance_bay"
-    },
-    {
-      "skill_id": "number_sense.count_sequence",
-      "label": "Count forward from any number",
-      "prerequisite_skill_ids": [
-        "number_sense.count"
-      ],
-      "is_gateway": false,
-      "region_id": "number_meadow"
-    },
-    {
-      "skill_id": "number_sense.one_more_less",
-      "label": "One more and one less",
-      "prerequisite_skill_ids": [
-        "number_sense.cardinality"
-      ],
-      "is_gateway": false,
-      "region_id": "jaguar_rocks"
-    },
-    {
-      "skill_id": "number_sense.compare_numerals",
-      "label": "Compare two numbers",
-      "prerequisite_skill_ids": [
-        "number_sense.compare"
-      ],
-      "is_gateway": false,
-      "region_id": "jaguar_rocks"
-    },
-    {
-      "skill_id": "number_sense.subitize",
-      "label": "Quick looks: see how many at once",
-      "prerequisite_skill_ids": [],
-      "is_gateway": false,
-      "region_id": "jaguar_rocks"
-    },
-    {
-      "skill_id": "operations.join_separate_10",
-      "label": "Add to and take from within 10",
-      "prerequisite_skill_ids": [
-        "number_sense.cardinality"
-      ],
-      "is_gateway": false,
-      "region_id": "hammock_hollow"
-    },
-    {
-      "skill_id": "operations.story_problems_10",
-      "label": "Story problems within 10",
-      "prerequisite_skill_ids": [
-        "operations.join_separate_10"
-      ],
-      "is_gateway": false,
-      "region_id": "hammock_hollow"
-    },
-    {
-      "skill_id": "operations.number_bonds_10",
-      "label": "Number bonds: two parts make a whole",
-      "prerequisite_skill_ids": [
-        "operations.join_separate_10"
-      ],
-      "is_gateway": false,
-      "region_id": "hammock_hollow"
-    },
-    {
-      "skill_id": "fluency.within_5",
-      "label": "Add and subtract within 5",
-      "prerequisite_skill_ids": [
-        "operations.number_bonds_10"
-      ],
-      "is_gateway": false,
-      "region_id": "hammock_hollow"
-    },
-    {
-      "skill_id": "equality.unknown_position",
-      "label": "Find the missing number anywhere",
-      "prerequisite_skill_ids": [
-        "equality.relation"
-      ],
-      "is_gateway": false,
-      "region_id": "balance_bay"
     }
   ],
   "regions": [
@@ -157,7 +77,6 @@
       "region_name": "Banana Grove",
       "skill_ids": [
         "number_sense.count",
-        "number_sense.count_sequence",
         "number_sense.cardinality",
         "number_sense.compare"
       ]
@@ -182,27 +101,7 @@
       "region_id": "balance_bay",
       "region_name": "Seesaw River",
       "skill_ids": [
-        "equality.relation",
-        "equality.unknown_position"
-      ]
-    },
-    {
-      "region_id": "jaguar_rocks",
-      "region_name": "Jaguar Rocks",
-      "skill_ids": [
-        "number_sense.subitize",
-        "number_sense.one_more_less",
-        "number_sense.compare_numerals"
-      ]
-    },
-    {
-      "region_id": "hammock_hollow",
-      "region_name": "Hammock Hollow",
-      "skill_ids": [
-        "operations.join_separate_10",
-        "operations.number_bonds_10",
-        "operations.story_problems_10",
-        "fluency.within_5"
+        "equality.relation"
       ]
     }
   ]

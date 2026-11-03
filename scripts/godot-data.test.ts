@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
 import { SKILL_DAG } from "../mastery/dag";
 import { FIRST_TRY_CHEER } from "../game/story";
-import { buildGodotData, buildSkillsExport, buildStoryExport, serializeGodotData } from "./godot-data";
+import { buildGodotData, buildSkillsExport, buildStoryExport, godotItems, serializeGodotData } from "./godot-data";
 
 const dataDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "godot", "data");
 
@@ -24,11 +24,12 @@ describe("godot/data drift guard", () => {
 });
 
 describe("godot data export", () => {
-  it("exports every skill with its prerequisites, gateway flag and one home region", () => {
+  it("exports every skill an exported item uses, with its prerequisites among them, gateway flag and one home region", () => {
     const { skills, regions } = buildSkillsExport();
-    expect(skills.map((s) => s.skill_id)).toEqual(Object.keys(SKILL_DAG));
+    const used = new Set(godotItems().flatMap((a) => a.skills));
+    expect(skills.map((s) => s.skill_id)).toEqual(Object.keys(SKILL_DAG).filter((id) => used.has(id)));
     for (const skill of skills) {
-      expect(skill.prerequisite_skill_ids).toEqual(SKILL_DAG[skill.skill_id].prerequisites);
+      expect(skill.prerequisite_skill_ids).toEqual(SKILL_DAG[skill.skill_id].prerequisites.filter((pre) => used.has(pre)));
       expect(skill.is_gateway).toBe(SKILL_DAG[skill.skill_id].gateway === true);
       const home = regions.find((r) => r.region_id === skill.region_id);
       expect(home?.skill_ids).toContain(skill.skill_id);
@@ -39,11 +40,35 @@ describe("godot data export", () => {
       "place_value.two_digit",
       "equality.relation",
     ]);
+    for (const region of regions) for (const skill of region.skill_ids) expect(used.has(skill), `${region.region_id} ${skill}`).toBe(true);
   });
 
-  it("exports the story copy of every CONTENT activity, once, in CONTENT order", () => {
+  it("projects onto Godot's own graph and four regions, however far the curriculum grows", () => {
+    // godot/scripts/core/skills.gd: the eight original skills, their edges and the four regions, unchanged
+    // by Wave 1a's new skills, edges (make ten's number bonds) and places (Jaguar Rocks, Hammock Hollow).
+    const { skills, regions } = buildSkillsExport();
+    expect(Object.fromEntries(skills.map((s) => [s.skill_id, s.prerequisite_skill_ids]))).toEqual({
+      "number_sense.count": [],
+      "number_sense.cardinality": ["number_sense.count"],
+      "number_sense.compare": ["number_sense.cardinality"],
+      "fluency.make_ten": ["number_sense.cardinality"],
+      "fluency.add_within_20": ["fluency.make_ten"],
+      "place_value.teen": ["number_sense.cardinality"],
+      "place_value.two_digit": ["place_value.teen"],
+      "equality.relation": ["fluency.add_within_20"],
+    });
+    expect(regions.map((r) => [r.region_id, r.skill_ids])).toEqual([
+      ["number_meadow", ["number_sense.count", "number_sense.cardinality", "number_sense.compare"]],
+      ["fact_forest", ["fluency.make_ten", "fluency.add_within_20"]],
+      ["place_valley", ["place_value.teen", "place_value.two_digit"]],
+      ["balance_bay", ["equality.relation"]],
+    ]);
+  });
+
+  it("exports the story copy of every default-kind activity, once, in CONTENT order", () => {
     const { activities } = buildStoryExport();
-    expect(activities.map((a) => a.activity_id)).toEqual(CONTENT.map((a) => a.id));
+    expect(activities.map((a) => a.activity_id)).toEqual(CONTENT.filter((a) => a.variant === undefined).map((a) => a.id));
+    expect(godotItems().every((a) => a.variant === undefined)).toBe(true);
     expect(new Set(activities.map((a) => a.activity_type)).size).toBe(7);
     for (const record of activities) {
       expect(record.story_ask).not.toBe("");
@@ -70,11 +95,11 @@ describe("godot data export", () => {
     }
   });
 
-  it("leaves the kind word out of the parameters (Barrel of Monkeys keeps its chain layout)", () => {
+  it("leaves every variant kind out: Barrel of Monkeys and Leap Frog are not Godot kinds", () => {
     const { activities } = buildStoryExport();
-    const chain = activities.find((a) => a.activity_id === "ten_frame_build:chain-4");
-    expect(chain?.parameters).toEqual({ target: 4, frames: 1, layout: "chain" });
-    const leap = activities.find((a) => a.activity_id === "number_line_jump:leap-5-11");
-    expect(leap?.parameters).toEqual({ start: 5, target: 11, step: 6 });
+    expect(activities.filter((a) => a.activity_id.startsWith("ten_frame_build:chain-"))).toEqual([]);
+    expect(activities.filter((a) => a.activity_id.startsWith("number_line_jump:leap-"))).toEqual([]);
+    expect(CONTENT.length - activities.length).toBe(CONTENT.filter((a) => a.variant !== undefined).length); // only the variant kinds are dropped
+    for (const record of activities) expect(record.parameters).not.toHaveProperty("variant");
   });
 });

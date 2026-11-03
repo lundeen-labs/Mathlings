@@ -1,0 +1,34 @@
+{
+  "regions": [
+    {
+      "id": "number_meadow",
+      "name": "Banana Grove",
+      "guide": "beaker"
+    },
+    {
+      "id": "fact_forest",
+      "name": "Lily Pond",
+      "guide": "rhythm"
+    },
+    {
+      "id": "place_valley",
+      "name": "Tower Cliffs",
+      "guide": "atlas"
+    },
+    {
+      "id": "balance_bay",
+      "name": "Seesaw River",
+      "guide": "pixel"
+    },
+    {
+      "id": "jaguar_rocks",
+      "name": "Jaguar Rocks",
+      "guide": "sage"
+    },
+    {
+      "id": "hammock_hollow",
+      "name": "Hammock Hollow",
+      "guide": "zen"
+    }
+  ]
+}

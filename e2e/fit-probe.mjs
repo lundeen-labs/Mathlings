@@ -1,11 +1,13 @@
 // Measures whether every Mathlings screen fits a phone without scrolling, in portrait and landscape.
 //
 // Usage: node e2e/fit-probe.mjs [baseURL]   (default http://127.0.0.1:4173, a `vite preview` of dist/)
-// For each viewport it walks the map, the first activity of every place, the same activity after a
+// For each viewport it walks the map, the first activity of every place (or its empty-state screen while
+// the place has no activities yet), the same activity after a
 // wrong answer (hint panel open), the World map, two land pages (Coral Reef, Word Waterfall), free play, the
 // collection and the grown-up gate, and prints how many
 // pixels the page overflows vertically and horizontally and whether the Done button is fully visible.
 // Exit code 1 when anything overflows, so it can gate a change.
+import { readFileSync } from "node:fs"; // reads the region list
 import { chromium } from "@playwright/test"; // headless browser
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:4173"; // the app under test
@@ -17,7 +19,8 @@ const VIEWPORTS = [ // visible CSS pixel areas (browser bars already subtracted)
   { name: "iphone-landscape", width: 844, height: 340 }, // iPhone 14 landscape in Safari
   { name: "phone-landscape-large", width: 932, height: 400 }, // large phone landscape
 ];
-const REGIONS = ["number_meadow", "fact_forest", "place_valley", "balance_bay"]; // the four places (rewards/catalog.ts REGIONS)
+// Every live Jungle place, in map order: scripts/regions.json, written from rewards/catalog.ts REGIONS by `npm run godot:data`.
+const REGIONS = JSON.parse(readFileSync(new URL("../scripts/regions.json", import.meta.url), "utf8")).regions.map((r) => r.id);
 
 /** Overflow in pixels of the page and whether the Done button (if any) sits fully inside the viewport. */
 async function measure(page) {
@@ -88,9 +91,11 @@ for (const vp of VIEWPORTS) {
   await openMap(page); // back to the Jungle map
   for (const region of REGIONS) { // first activity of each place, then with a hint showing
     await page.getByTestId(`region-${region}`).press("Enter"); // keyboard: a covered station is reported by the map check, not here
-    await page.getByTestId("board").waitFor();
+    // A place whose activities have not shipped yet opens on the empty-state screen instead of a board.
+    await page.locator('[data-testid="board"], [data-testid="screen"][data-view="activity-empty"]').first().waitFor();
     await page.waitForTimeout(1200); // let the entrance animation settle (cards slide in)
-    rows.push({ vp: vp.name, screen: `${region}`, ...(await measure(page)) });
+    const empty = (await page.getByTestId("board").count()) === 0; // nothing to play here yet
+    rows.push({ vp: vp.name, screen: empty ? `${region} (no activities yet)` : `${region}`, ...(await measure(page)) });
     const done = page.getByRole("button", { name: /done/i }).first(); // answer without doing anything: a miss
     if (await done.count()) {
       await done.press("Enter"); // keyboard: the measurement is the point even if it is off-screen
