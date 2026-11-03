@@ -517,6 +517,57 @@ def pack(lines: list[dict], paths: dict[str, Path], out_dir: Path, work: Path) -
         print(f"  {name}: {(out_dir / name).stat().st_size / 1_048_576:.2f} MiB")
 
 
+CREDITS_JSON = Path(__file__).with_name("voice-credits.json")  # each speaker's reader and that reader's measured pitch
+STORYTELLER = "narrator"  # the one voice that stays a human storyteller; every animal becomes a cartoon (toon.py)
+
+
+def toon_job(job: tuple[str, str, dict[str, float]]) -> None:
+    """One clip into its cartoon voice, for a worker process. Input: (source WAV, destination WAV, toon settings).
+    Writes the destination atomically (a partial file first), so an interrupted run never leaves a broken clip."""
+    sys.path.insert(0, str(Path(__file__).parent))  # toon.py sits beside this file
+    import toon  # the WORLD vocoder transform; imported here so the Kokoro path never needs pyworld
+
+    src, dst, settings = job  # what to convert, where to, and how
+    audio, sr = sf.read(src, dtype="float32")  # the human-voiced clip
+    partial = Path(dst).with_suffix(".partial.wav")  # written first
+    sf.write(partial, toon.cartoonise(audio, sr, **settings), sr, subtype="PCM_16")  # the cartoon voice
+    os.replace(partial, dst)  # then put in place in one step
+
+
+def cartoon_clips(lines: list[dict], paths: dict[str, Path], workers: int = 16) -> dict[str, Path]:
+    """Every animal's clip in its cartoon voice (Tyler, 2026-11-03: "way more animated and cute, not actual human like").
+    Inputs: the lines and id -> human-voiced clip. Returns id -> the clip to pack: a cartoon copy cached beside each
+    animal's clip (named by its settings, so changed settings make new copies), and the narrator's clip unchanged.
+    The settings come from each speaker's reader pitch (voice-credits.json) and tone energy (voices.json)."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    sys.path.insert(0, str(Path(__file__).parent))  # toon.py sits beside this file
+    import toon
+
+    credits = json.loads(CREDITS_JSON.read_text(encoding="utf-8"))  # speaker -> reader, with its median pitch
+    out: dict[str, Path] = {}  # id -> the clip that ships
+    jobs: list[tuple[str, str, dict[str, float]]] = []  # cartoon copies still to make
+    for line in lines:
+        speaker = line.get("speaker", STORYTELLER)  # whose line it is
+        src = paths[line["id"]]  # the human-voiced clip
+        if speaker == STORYTELLER:  # the storyteller keeps the human voice
+            out[line["id"]] = src
+            continue
+        settings = toon.toon_settings(float(credits[speaker]["median_f0_hz"]), tone_of(speaker)[0])  # this animal's cartoon
+        key = hashlib.sha1(json.dumps([toon.VERSION, settings], sort_keys=True).encode()).hexdigest()[:10]  # names the settings
+        dst = src.with_name(f"{src.stem}.toon-{key}.wav")  # its cartoon copy
+        out[line["id"]] = dst
+        if not dst.exists():  # not made yet
+            jobs.append((str(src), str(dst), settings))
+    print(f"cartoon voices: {len(out)} clips, {len(jobs)} to convert")
+    if jobs:
+        with ProcessPoolExecutor(max_workers=workers) as pool:  # WORLD is CPU-bound: one clip per core
+            for done, _ in enumerate(pool.map(toon_job, jobs, chunksize=8), 1):
+                if done % 500 == 0:  # progress now and then
+                    print(f"  {done}/{len(jobs)}", flush=True)
+    return out
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -562,9 +613,11 @@ def main() -> int:
         paths = synthesise(lines, args.cache, voices)
     if args.synth_only:  # a parallel worker: the supervisor runs lip sync and packing once every clip exists
         return 0
-    mouths = all_mouths(lines, paths)
+    mouths = all_mouths(lines, paths)  # lip sync from the clearly spoken human clips; the cartoon copies keep their timing
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "narration-mouth.json").write_text(json.dumps(mouths, separators=(",", ":")) + "\n", encoding="utf-8")
+    if args.engine == "chatterbox":  # every animal's line in its cartoon voice; the narrator stays the storyteller
+        paths = cartoon_clips(lines, paths)
 
     # Skip the encode when the clip set, order and settings are unchanged.
     signature = hashlib.sha256(

@@ -31,6 +31,22 @@ line is shown in the Grown-up area. Emotion follows the line's kind (`EMOTION` i
 
 Every clip is then normalised to -18 LUFS, with peaks kept under -1.5 dBFS.
 
+**Cartoon voices (2026-11-03).** Tyler: *"the voices need to be way more animated and cute, not actual human like."*
+After lip sync, every animal's clip is turned into a cartoon voice by `toon.py` (the WORLD vocoder, `pyworld`), on the
+CPU, with no re-recording. The narrator stays a human storyteller. Three changes, set per animal from its reader's
+measured pitch (`voice-credits.json`) and its tone (`voices.json` `energy`):
+
+| Change | Biggest animal (95 Hz reader) | Smallest animal (270 Hz reader) |
+|---|---|---|
+| Pitch raised to | about 165 Hz (+9.5 semitones) | about 390 Hz (+6.5 semitones) |
+| Throat made smaller (formants up) | 10% | 18% |
+| Tune made bouncier (pitch swings widened) | 30% (calm animals) to 50% (lively animals) | same |
+
+Timing is unchanged, so the lip-sync cues measured on the clear human clip still match. Cartoon copies are cached beside
+each clip as `<clip>.toon-<settings>.wav`; changing `toon_settings` or bumping `toon.VERSION` makes new ones. UTMOS
+(predicted human naturalness, 1 to 5) fell from 4.0-4.5 to 2.4-4.2 on seven sample animals. A lower score is expected
+for a voice that should not sound human; the smallest animals score lowest, and they are the first to listen to.
+
 **Rendering in parallel under a GPU cap.** One Chatterbox worker leaves the GPU about 20% busy, because its
 token loop is single-threaded Python. So `npm run narration:build` runs `render_parallel.py`, which works like this:
 
