@@ -36,6 +36,7 @@ import { speakTextWithName } from "../audio/speakWithName"; // says a line with 
 import { type ChoiceKey, type Choices, effectiveChoice } from "../rewards/ChooserView"; // the child's picks
 import { applyTheme } from "../rewards/applyTheme"; // sets the chosen colour theme on the page
 import { rewardById } from "../rewards/rewardCatalog"; // a reward's name and picture, by id
+import { stampsKept } from "../rewards/earn"; // the places and lands already helped, read from the rewards owned
 import { rewardArtUrl } from "../rewards/rewardArt"; // the URL of a reward's picture
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
@@ -121,11 +122,13 @@ const STORY_SEEN_KEY = "storySeen";
  * The story's saved memory: the moments already shown, and the mastered skills due for review.
  * A learner from before the story existed (progress but no saved moments) is not greeted with a
  * backlog of thank-yous: the moments already earned count as seen; the prologue still plays.
+ * `ownedIds` are the collected Mathlings; `rewardIds` every reward owned (its thank-you stickers keep stamps).
  */
 async function loadStoryMemory(
   db: IDBPDatabase<MathlingsDB>,
   masteryRows: readonly { skill: SkillId; pKnown: number; lastSeenAt?: number }[],
   ownedIds: readonly string[],
+  rewardIds: ReadonlySet<string>,
 ): Promise<{ seen: Set<string>; due: Set<SkillId> }> {
   const raw = await getSetting(db, STORY_SEEN_KEY);
   const now = Date.now();
@@ -135,7 +138,10 @@ async function loadStoryMemory(
   if (Array.isArray(raw)) return { seen: new Set(raw.filter((k): k is string => typeof k === "string")), due };
   const pKnown = Object.fromEntries(masteryRows.map((r) => [r.skill, r.pKnown]));
   const earned = new Set(MATHLINGS.filter((m) => ownedIds.includes(m.id)).map((m) => m.skill));
-  const backlog = dueBeats({ pKnown, earned }).filter((b) => b.kind === "place_helped" || b.kind === "land_helped").map((b) => b.key);
+  const kept = stampsKept(rewardIds); // stamps earned before stay earned
+  const backlog = dueBeats({ pKnown, earned, placesKept: kept.places, landsKept: kept.lands })
+    .filter((b) => b.kind === "place_helped" || b.kind === "land_helped")
+    .map((b) => b.key);
   return { seen: new Set(backlog), due };
 }
 
@@ -233,12 +239,17 @@ export default function App() {
       const m: MasteryState = {};
       for (const row of masteryRows) m[row.skill] = { pKnown: row.pKnown };
       const collected = await getCollection(database);
-      const { seen, due } = await loadStoryMemory(database, masteryRows, collected.map((c) => c.id));
+      const ownedRewards = await getOwnedRewards(database); // every reward earned so far (its thank-you stickers keep stamps)
+      const { seen, due } = await loadStoryMemory(
+        database,
+        masteryRows,
+        collected.map((c) => c.id),
+        new Set(ownedRewards.map((r) => r.id)),
+      );
       const attempts = await database.count("attempts");
       const profile = await getProfile(database); // the child's name, when given
       const recording = await getNameAudio(database); // its recording, when made
       const nameAsked = (await getSetting(database, NAME_ASKED_KEY)) === true; // the name screen has been shown before
-      const ownedRewards = await getOwnedRewards(database); // every reward earned so far
       const picks = (await getChoices(database)) as Choices; // the child's saved picks
       if (!live) {
         database.close();
@@ -293,13 +304,19 @@ export default function App() {
   const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
   // Skills whose Mathling is collected count as helped for good, even after a review slip.
   const earned = useMemo(() => new Set(MATHLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
-  const story = useMemo(() => storyState({ pKnown, earned }), [pKnown, earned]);
+  // Places and lands helped before keep their stamps when a place later asks for more (a skill with
+  // nothing to play gained items): read from the thank-you stickers, backgrounds and land sticker owned.
+  const kept = useMemo(() => stampsKept(rewardIds), [rewardIds]);
+  const story = useMemo(
+    () => storyState({ pKnown, earned, placesKept: kept.places, landsKept: kept.lands }),
+    [pKnown, earned, kept],
+  );
   const beat = useMemo(
     () =>
       ready && view === "home" && !gateOpen
-        ? nextBeat({ pKnown, earned, dueReview, today: localDay() }, storySeen)
+        ? nextBeat({ pKnown, earned, placesKept: kept.places, landsKept: kept.lands, dueReview, today: localDay() }, storySeen)
         : null,
-    [ready, view, gateOpen, pKnown, earned, dueReview, storySeen],
+    [ready, view, gateOpen, pKnown, earned, kept, dueReview, storySeen],
   );
 
   // Every area is open, always: a tap on any place starts a session there.
@@ -529,12 +546,13 @@ export default function App() {
     const collected = await getCollection(db);
     setOwned(new Set(collected.map((c) => c.id)));
     setSettings(await loadSettings(db));
-    const { seen, due } = await loadStoryMemory(db, masteryRows, collected.map((c) => c.id));
+    const restoredRewards = new Set((await getOwnedRewards(db)).map((r) => r.id)); // the restored rewards
+    const { seen, due } = await loadStoryMemory(db, masteryRows, collected.map((c) => c.id), restoredRewards);
     setStorySeen(seen);
     setDueReview(due);
     setChildName((await getProfile(db))?.name ?? null); // the name, as the backup left it
     setNameAudio(await getNameAudio(db)); // and its recording
-    setRewardIds(new Set((await getOwnedRewards(db)).map((r) => r.id))); // the restored rewards
+    setRewardIds(restoredRewards); // the restored rewards
     const picks = (await getChoices(db)) as Choices; // the restored picks
     setChoices(picks); // in effect at once
     applyTheme(effectiveChoice(picks, "theme") ?? "theme.default"); // with their colours

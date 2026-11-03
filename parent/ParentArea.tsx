@@ -22,7 +22,7 @@ export interface ParentAreaProps {
 const KEY_COLUMNS = [
   { head: "Lands", how: "Lands in this subject (or 1 for a land), from the World map's 14 lands." }, // lands
   { head: "Areas", how: "Places in those lands, built or still being painted, counted from the story's land list." }, // areas
-  { head: "Playable now", how: "Areas a child can play today: the places of open lands that are not marked as still being designed." }, // playable areas
+  { head: "Playable now", how: "Areas a child can play today: the places of open lands that are not marked as still being designed and have at least one activity." }, // playable areas
   { head: "Skills mastered", how: "Different skills taught in those areas that your child has mastered (95% sure or more, or earned for good), divided by all the different skills taught there, as a whole percentage." }, // mastery share
 ] as const;
 

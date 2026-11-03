@@ -234,7 +234,10 @@ export const LANDS: readonly Land[] = [
         stage: "A flat, sunny rock on the jaguar's rocky hill.", // where Sage stands
         props: "Spot cards and dice dots, shown for a moment, to see at a glance.", // what the favours are made of
         need: "Sage shows his spots for a moment. How many did you see?", // what the place needs
-        thanks: "You saw how many in one quick look!", // said when the area is helped
+        // Interim thanks, like the topic: quick looks have nothing to play until Wave 1b, so the area is
+        // helped by one more, one less and comparing numbers (story/progress.ts placeGoal). With the
+        // quick-looks kinds it becomes "You saw how many in one quick look!" again.
+        thanks: "You found one more, one less, and the bigger number!", // said when the area is helped
       }),
       {
         id: "toucan_treetops", // stable id (docs/curriculum/architecture.md)

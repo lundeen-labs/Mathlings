@@ -8,11 +8,17 @@ import { MASTERY_THRESHOLD } from "../core/constants"; // the P(known) at which 
 import { SKILL_DAG } from "../mastery/dag"; // every skill
 import type { MasteryState } from "../mastery/select"; // BKT state per skill
 import { REGIONS } from "./catalog"; // the Jungle places and their skills
-import { earnedItems, isAvailable, isRuleMet, landSkills, placeSkills } from "./earn"; // the engine under test
+import { SKILLS_WITH_ITEMS } from "../content/index"; // the skills with something to play today
+import { earnedItems, isAvailable, isRuleMet, landSkills, placeSkills, stampsKept } from "./earn"; // the engine under test
 import { REWARD_CATALOGUE, rewardById } from "./rewardCatalog"; // the catalogue it reads
 import type { RewardItem } from "./rewardTypes"; // the item shape
 
-const ALL_SKILLS = Object.keys(SKILL_DAG); // the 8 Jungle skills
+const ALL_SKILLS = Object.keys(SKILL_DAG); // the 17 Jungle skills
+const EVERY_SKILL = new Set(ALL_SKILLS); // as if every skill had items to play
+/** The 8 skills that had items before Wave 1a (what a save from then could master). */
+const FIRST_EIGHT = ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20", "place_value.teen", "place_value.two_digit", "equality.relation"];
+/** Wave 1a as integrated: every skill has items except Quick looks, whose kinds ship in Wave 1b. */
+const WAVE_1A = new Set(ALL_SKILLS.filter((s) => s !== "number_sense.subitize"));
 
 /** Mastery with the given skills mastered and every other skill just below the threshold. */
 function masteryOf(mastered: readonly string[]): MasteryState {
@@ -69,7 +75,8 @@ describe("rewards/earn", () => {
   });
 
   it("unlocks the Jungle land rewards only when every live Jungle skill is mastered", () => {
-    expect(landSkills("jungle").sort()).toEqual([...ALL_SKILLS].sort()); // the Jungle's live places cover the 8 skills
+    expect(landSkills("jungle", EVERY_SKILL).sort()).toEqual([...ALL_SKILLS].sort()); // the Jungle's live places cover the 17 skills
+    expect(landSkills("jungle").sort()).toEqual(ALL_SKILLS.filter((s) => SKILLS_WITH_ITEMS.has(s)).sort()); // today: those with items
     const missingOne = ids(earnedItems(masteryOf(ALL_SKILLS.slice(1)), new Set())); // 7 of 8
     expect(missingOne).not.toContain("sticker.land.jungle"); // not yet
     const all = ids(earnedItems(masteryOf(ALL_SKILLS), new Set())); // all 8
@@ -102,7 +109,7 @@ describe("rewards/earn", () => {
   it("treats unknown or charted places and lands as never helped", () => {
     expect(placeSkills("no_such_place")).toEqual([]); // unknown place
     expect(placeSkills("toucan_treetops")).toEqual([]); // a charted Jungle area counts toward nothing
-    expect(placeSkills("jaguar_rocks")).toEqual(["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"]); // opened with Wave 1a: it counts now
+    expect(placeSkills("jaguar_rocks", EVERY_SKILL)).toEqual(["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"]); // opened with Wave 1a: it counts
     expect(landSkills("no_such_land")).toEqual([]); // unknown land
     expect(isRuleMet({ type: "placeHelped", place: "no_such_place" }, new Set(ALL_SKILLS))).toBe(false); // nothing to help
     expect(isRuleMet({ type: "landHelped", land: "no_such_land" }, new Set(ALL_SKILLS))).toBe(false); // nothing to help
@@ -111,11 +118,43 @@ describe("rewards/earn", () => {
   it("only adds: the newly earned list grows monotonically as mastery grows", () => {
     let owned = new Set<string>(); // nothing owned at the start
     for (let n = 1; n <= ALL_SKILLS.length; n++) {
-      const fresh = earnedItems(masteryOf(ALL_SKILLS.slice(0, n)), owned); // master one more skill
+      const fresh = earnedItems(masteryOf(ALL_SKILLS.slice(0, n)), owned, REWARD_CATALOGUE, EVERY_SKILL); // master one more skill, every skill playable
       for (const r of fresh) expect(owned.has(r.id)).toBe(false); // each award is new
       owned = new Set([...owned, ...ids(fresh)]); // persist the award
     }
     const earnable = REWARD_CATALOGUE.filter((r) => r.rule.type !== "alwaysOwned"); // everything that can be earned
-    expect([...owned].sort()).toEqual(ids(earnable).sort()); // mastering every skill earns the whole catalogue
+    expect([...owned].sort()).toEqual(ids(earnable).sort()); // once every skill has items, mastering them all earns the whole catalogue
+  });
+
+  it("asks a place and the land only for the skills that have something to play", () => {
+    // Today: a place's goal is exactly its skills that some item trains.
+    for (const r of REGIONS) expect(placeSkills(r.id), r.id).toEqual(r.skills.filter((s) => SKILLS_WITH_ITEMS.has(s)));
+    // Before any Wave 1a items (the eight first skills playable): a save with those eight keeps every
+    // place reward it earned before, and the Jungle; the two new places, with nothing to play, ask nothing.
+    const before = new Set(FIRST_EIGHT);
+    const eight = ids(earnedItems(masteryOf(FIRST_EIGHT), new Set(), REWARD_CATALOGUE, before));
+    for (const id of ["sticker.place.number_meadow", "sticker.place.fact_forest", "sticker.place.place_valley", "sticker.place.balance_bay", "sticker.land.jungle", "background.jungle_map"]) {
+      expect(eight, id).toContain(id);
+    }
+    expect(eight).not.toContain("sticker.place.jaguar_rocks"); // nothing to play there yet
+    expect(eight).not.toContain("sticker.place.hammock_hollow");
+    // Wave 1a integrated: Quick looks still has no items, so it never blocks Jaguar Rocks or the Jungle.
+    const allButQuickLooks = ALL_SKILLS.filter((s) => s !== "number_sense.subitize");
+    const fresh = ids(earnedItems(masteryOf(allButQuickLooks), new Set(), REWARD_CATALOGUE, WAVE_1A));
+    expect(fresh).toContain("sticker.place.jaguar_rocks"); // one more, one less and comparing numbers are enough
+    expect(fresh).toContain("sticker.land.jungle"); // and the whole Jungle can be helped
+    expect(fresh).not.toContain("peeka"); // the Quick looks Mathling still waits for its skill
+    // A skill with items blocks its place until mastered: the eight-skill save misses count_sequence.
+    const old = ids(earnedItems(masteryOf(FIRST_EIGHT), new Set(), REWARD_CATALOGUE, WAVE_1A));
+    expect(old).not.toContain("sticker.place.number_meadow");
+  });
+
+  it("reads the stamps a child keeps from the place and land rewards they own", () => {
+    const kept = stampsKept(new Set(["sticker.place.number_meadow", "background.fact_forest", "sticker.land.jungle", "tally", "sticker.skill.tally", "no_such_item"]));
+    expect([...kept.places].sort()).toEqual(["fact_forest", "number_meadow"]); // a thank-you sticker or a place's background
+    expect([...kept.lands]).toEqual(["jungle"]); // the land sticker
+    expect(stampsKept(new Set(["background.jungle_map"])).lands).toEqual(new Set(["jungle"])); // the whole map says the same
+    const none = stampsKept(new Set()); // nothing owned
+    expect(none.places.size + none.lands.size).toBe(0); // nothing kept
   });
 });

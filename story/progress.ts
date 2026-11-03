@@ -2,10 +2,17 @@
  * Where the child is in the story, derived from skill mastery and nothing else (so the story can
  * never disagree with the learning engine), and which story moment is due on the map.
  *
- * Place states: `helped` (every skill mastered: a stamp), `open` (playable now; every live place of
- * an open land is, since nothing is ever locked), `charted` (its land is still being built, or the
- * place is a charted area of an open land). A land is helped when every live place in it is: a
- * charted area (`Place.charted`) counts toward nothing until it ships.
+ * Place states: `helped` (every skill it asks for mastered: a stamp), `open` (playable now; every live
+ * place of an open land is, since nothing is ever locked), `charted` (its land is still being built,
+ * or the place is a charted area of an open land). A land is helped when every live place that asks
+ * for something is: a charted area (`Place.charted`) counts toward nothing until it ships.
+ *
+ * What a place asks for is its goal (`placeGoal`): its skills that have at least one item to play
+ * (`content/index.ts` `SKILLS_WITH_ITEMS`). A skill with nothing to play yet (Quick looks, until its
+ * kinds ship in Wave 1b) asks nothing, so it never blocks a stamp, and a place with nothing to play
+ * yet is never named as the next one to visit. A goal grows as items ship, so a stamp once earned is
+ * kept: the places and lands whose thank-you sticker, background or land sticker the child owns stay
+ * helped (`placesKept`, `landsKept`, from `rewards/earn.ts` `stampsKept`). Nothing is ever taken back.
  *
  * Story moments (beats), shown one at a time on the map, each once:
  *   prologue      Newton tells why the Mathlings are hiding and points at the first place.
@@ -17,6 +24,7 @@
  * Mastery decides the order; nothing is gated by time, and nothing is lost by skipping a moment.
  */
 
+import { SKILLS_WITH_ITEMS } from "../content/index"; // the skills with at least one item to play
 import { MASTERY_THRESHOLD } from "../core/constants";
 import type { SkillId } from "../core/types";
 import type { AnimalId } from "../game/characters/types";
@@ -35,6 +43,15 @@ export interface StoryInput {
    * mastery bar after one review slip; a stamp, once earned, is never taken back.
    */
   earned?: ReadonlySet<SkillId>;
+  /**
+   * Places whose stamp was earned before (the child owns their thank-you sticker or background). They
+   * stay helped when their goal later grows, because a skill that had nothing to play gained items.
+   */
+  placesKept?: ReadonlySet<string>;
+  /** Lands helped before (the child owns their land sticker or map): helped for good. */
+  landsKept?: ReadonlySet<string>;
+  /** Skills with at least one item to play; `SKILLS_WITH_ITEMS` by default. Tests pass a later wave's set. */
+  playable?: ReadonlySet<SkillId>;
   /** Today's date as YYYY-MM-DD, for the once-a-day review visit. */
   today?: string;
 }
@@ -55,26 +72,41 @@ export function masteredSkills(pKnown: Readonly<Record<SkillId, number>>): Set<S
   return new Set(Object.entries(pKnown).filter(([, p]) => p >= MASTERY_THRESHOLD).map(([s]) => s));
 }
 
-export function placeState(land: Land, place: Place, mastered: ReadonlySet<SkillId>): PlaceState {
+/**
+ * What a place asks the child to master today: its skills that have at least one item to play, in
+ * the place's own order. Inputs: the place and the playable skills (`SKILLS_WITH_ITEMS` by default).
+ * Returns an empty list for a place with nothing to play yet. Changes nothing.
+ */
+export function placeGoal(place: Place, playable: ReadonlySet<SkillId> = SKILLS_WITH_ITEMS): SkillId[] {
+  return place.skills.filter((s) => playable.has(s)); // a skill with nothing to play asks nothing
+}
+
+export function placeState(land: Land, place: Place, mastered: ReadonlySet<SkillId>, playable: ReadonlySet<SkillId> = SKILLS_WITH_ITEMS): PlaceState {
   if (land.status !== "open" || place.charted) return "charted"; // a land being built, or a designed area not playable yet
-  if (place.skills.length > 0 && place.skills.every((s) => mastered.has(s))) return "helped";
+  const goal = placeGoal(place, playable); // what the place asks for today
+  if (goal.length > 0 && goal.every((s) => mastered.has(s))) return "helped";
   return "open"; // nothing is locked: every live place of an open land can be played
 }
 
 export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): StoryState {
   const mastered = masteredSkills(input.pKnown);
   for (const s of input.earned ?? []) mastered.add(s);
+  const playable = input.playable ?? SKILLS_WITH_ITEMS;
   const places: Record<string, PlaceState> = {};
   const helpedLands: string[] = [];
   const stamps: string[] = [];
   const souvenirs: string[] = [];
   for (const land of lands) {
     for (const p of land.places) {
-      places[p.id] = placeState(land, p, mastered);
+      const state = placeState(land, p, mastered, playable);
+      places[p.id] = state === "open" && input.placesKept?.has(p.id) ? "helped" : state; // a stamp once earned is kept
       if (places[p.id] === "helped") stamps.push(p.id);
     }
-    const live = livePlaces(land); // the places that count: charted areas never do
-    if (land.status === "open" && live.length > 0 && live.every((p) => places[p.id] === "helped")) {
+    // The places that count: live ones that ask for something today, or whose stamp is kept. Charted
+    // areas never count, and neither does a place with nothing to play yet.
+    const asking = livePlaces(land).filter((p) => places[p.id] === "helped" || placeGoal(p, playable).length > 0);
+    const helped = asking.length > 0 && asking.every((p) => places[p.id] === "helped");
+    if (land.status === "open" && (helped || input.landsKept?.has(land.id))) {
       helpedLands.push(land.id);
       souvenirs.push(land.souvenir);
     }
@@ -86,9 +118,12 @@ export function storyState(input: StoryInput, lands: readonly Land[] = LANDS): S
 
 const speakerOf = (place: Place): AnimalId => place.guide.sprite ?? "newton";
 
-/** The next place in story order that is open and not yet helped. */
-function nextOpenPlace(state: StoryState, lands: readonly Land[]): Place | undefined {
-  for (const land of lands) for (const p of land.places) if (state.places[p.id] === "open") return p;
+/**
+ * The next place in story order that is open, not yet helped, and has something to play: a place
+ * whose skills have no items yet is never named (the child would find nothing there).
+ */
+function nextOpenPlace(state: StoryState, lands: readonly Land[], playable: ReadonlySet<SkillId>): Place | undefined {
+  for (const land of lands) for (const p of land.places) if (state.places[p.id] === "open" && placeGoal(p, playable).length > 0) return p;
   return undefined;
 }
 
@@ -101,9 +136,10 @@ export function localDay(date: Date = new Date()): string {
 /** Every story moment that is due now, in the order they should be shown. */
 export function dueBeats(input: StoryInput, lands: readonly Land[] = LANDS): Beat[] {
   const state = storyState(input, lands);
+  const playable = input.playable ?? SKILLS_WITH_ITEMS;
   const beats: Beat[] = [];
   const first = lands[0];
-  const firstPlace = nextOpenPlace(state, lands);
+  const firstPlace = nextOpenPlace(state, lands, playable);
   beats.push({
     key: "prologue",
     kind: "prologue",
@@ -132,7 +168,7 @@ export function dueBeats(input: StoryInput, lands: readonly Land[] = LANDS): Bea
     }
     for (const place of land.places) {
       if (state.places[place.id] !== "helped") continue;
-      const next = nextOpenPlace(state, lands);
+      const next = nextOpenPlace(state, lands, playable);
       beats.push({
         key: `place_helped:${place.id}`,
         kind: "place_helped",
@@ -194,16 +230,22 @@ export function beatSpeech(beat: Beat): string {
 /**
  * Every story moment the open lands can show, for the narration renderer: each combination of
  * helped places, and a review visit to each place. The moments are built by the same `dueBeats`,
- * so what is rendered is exactly what is said.
+ * so what is rendered is exactly what is said. Only places with something to play take part (a
+ * place with no items yet is never helped, named or visited), so a place's moments join the
+ * narration when its first items ship. Inputs: the lands and the playable skills (both default to
+ * today's). Changes nothing.
  */
-export function allStoryBeats(lands: readonly Land[] = LANDS): Beat[] {
-  const open = lands.filter((l) => l.status === "open").flatMap(livePlaces); // live places of open lands: charted areas say nothing yet
+export function allStoryBeats(lands: readonly Land[] = LANDS, playable: ReadonlySet<SkillId> = SKILLS_WITH_ITEMS): Beat[] {
+  const open = lands
+    .filter((l) => l.status === "open")
+    .flatMap(livePlaces) // live places of open lands: charted areas say nothing yet
+    .filter((p) => placeGoal(p, playable).length > 0); // and only those with something to play
   const byKey = new Map<string, Beat>();
   for (let mask = 0; mask < 1 << open.length; mask++) {
     const helped = open.filter((_, i) => mask & (1 << i));
     const pKnown = Object.fromEntries(helped.flatMap((p) => p.skills.map((s) => [s, 0.99])));
     for (const due of [null, ...open]) {
-      const input: StoryInput = { pKnown, today: "day", ...(due ? { dueReview: new Set(due.skills) } : {}) };
+      const input: StoryInput = { pKnown, playable, today: "day", ...(due ? { dueReview: new Set(due.skills) } : {}) };
       for (const beat of dueBeats(input, lands)) byKey.set(`${beat.speaker}|${beatSpeech(beat)}`, beat);
     }
   }

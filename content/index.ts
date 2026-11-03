@@ -1,4 +1,4 @@
-import type { Activity, HintStep } from "../core/types";
+import type { Activity, HintStep, SkillId } from "../core/types";
 import { slotValue } from "../player/kernel";
 import { activitySchema } from "./schema";
 import {
@@ -262,3 +262,11 @@ function assembleContent(): Activity[] {
 
 // Validated at module load — importing this module throws on invalid content.
 export const CONTENT: Activity[] = assembleContent();
+
+/**
+ * Every skill that at least one item trains (any of an item's skills, not only its home one). A skill
+ * outside this set has nothing to play yet, so a place or land asks nothing of the child for it: the
+ * story's stamps, the place and land rewards and the World key's playable count all read this
+ * (contract §2.3 item 5 applies the same rule to Newton's pick).
+ */
+export const SKILLS_WITH_ITEMS: ReadonlySet<SkillId> = new Set(CONTENT.flatMap((item) => item.skills));

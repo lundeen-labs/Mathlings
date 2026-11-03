@@ -4,7 +4,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { deleteDB } from "idb";
 import App from "./App";
-import { openMathlingsDB, putChoice, putMastery } from "../persistence/db";
+import { openMathlingsDB, putChoice, putMastery, putOwnedReward } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
 import { loadSettings } from "../settings/settings";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
@@ -159,6 +159,19 @@ describe("App shell", () => {
     await skipName(user); // the name screen is new to them, so it is offered once
     expect(await screen.findByTestId("world-map")).toBeInTheDocument();
     expect(screen.queryByTestId("placement")).not.toBeInTheDocument();
+  });
+
+  it("keeps a place's stamp in the journal when the child owns its thank-you sticker, whatever mastery says now", async () => {
+    const user = userEvent.setup();
+    const db = await openMathlingsDB();
+    await putMastery(db, "number_sense.count", { pKnown: 0.5 }); // Banana Grove is not helped by mastery today
+    await putOwnedReward(db, { id: "sticker.place.number_meadow", kind: "sticker", earnedAt: 1 }); // but it was helped once
+    db.close();
+    render(<App />);
+    await skipName(user);
+    await user.click(await screen.findByTestId("open-journal"));
+    expect(await screen.findByTestId("journal-place-number_meadow")).toHaveAttribute("data-state", "helped"); // the stamp stays
+    expect(screen.getByTestId("journal-place-fact_forest")).not.toHaveAttribute("data-state", "helped"); // nothing else is stamped
   });
 
   it("finishing the warm-up seeds the passed gates' prerequisites at 0.6 and writes nothing else", async () => {

@@ -1,8 +1,9 @@
 // The World's words and numbers: every land shown (SHOW_UNBUILT_LANDS), one dot per area with the right shape,
 // labels with counts in words, the 52 spoken lines, and the grown-ups' World key totals.
 import { describe, expect, it } from "vitest";
+import { CONTENT } from "../content/index"; // every item: which skills have something to play
 import { SHOW_UNBUILT_LANDS } from "../core/constants";
-import { LANDS } from "../story/lands";
+import { LANDS, livePlaces } from "../story/lands";
 import { storyState } from "../story/progress";
 import { WORLD_LANDS, signpostsOf } from "./graph";
 import { PAINTED_LANDS } from "./pieces";
@@ -63,7 +64,12 @@ describe("world state", () => {
     const rows = worldKey(new Set()); // nothing mastered
     const total = rows[rows.length - 1]; // the whole World
     expect(total).toMatchObject({ kind: "total", subjects: 3, lands: 14, areas: 64, mastered: 0 }); // world-design §1 table
-    expect(total.playable).toBe(6); // the Jungle's six live places (Jaguar Rocks and Hammock Hollow opened with Wave 1a)
+    // Playable: the Jungle's live places with something to play. The four first places always count;
+    // Jaguar Rocks and Hammock Hollow (opened with Wave 1a) count once their first items ship.
+    const withItems = new Set(CONTENT.flatMap((c) => c.skills)); // the skills some item trains
+    const playable = livePlaces(storyLand("jungle")).filter((p) => p.skills.some((s) => withItems.has(s))).map((p) => p.id);
+    expect(playable).toEqual(expect.arrayContaining(["number_meadow", "fact_forest", "place_valley", "balance_bay"]));
+    expect(total.playable).toBe(playable.length);
     const subjects = rows.filter((r) => r.kind === "subject"); // one row per subject
     expect(subjects.map((r) => [r.name, r.lands, r.areas])).toEqual([["Math", 8, 35], ["Reading", 3, 16], ["Science", 3, 13]]); // world-design §1 table
     const grove = storyLand("jungle").places[0]; // Banana Grove's skills

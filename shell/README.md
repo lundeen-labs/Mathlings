@@ -26,6 +26,11 @@ between the DOM app and the engine.
   (kid-facing, ungated), and a grown-up area (`parent` hub → `settings` / export-restore) **guarded by
   the parental gate**. Registers all five renderers at module load, loads settings (calm mode →
   `html[data-calm]`; `reducedMotion` = OS ‖ setting), and surfaces a Mathling celebration banner.
+  The story (map moments, journal, the grown-ups' learning path) is derived from mastery plus the
+  rewards owned: `stampsKept(rewardIds)` passes the places and lands already helped (their thank-you
+  sticker, background or land sticker is owned) as `placesKept` / `landsKept`, so a stamp stays when a
+  place later asks for more (a skill that had nothing to play gained items). The owned rewards are read
+  at boot, after a restore and when My Jungle opens; during play the stamps follow mastery.
   `src/App.tsx` re-exports this as the app entry.
 
 ## Public interface

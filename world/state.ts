@@ -12,7 +12,7 @@ import { SHOW_UNBUILT_LANDS } from "../core/constants";
 import type { SkillId } from "../core/types";
 import type { AnimalId } from "../game/characters/types";
 import { landById, LANDS, livePlaces } from "../story/lands";
-import type { StoryState } from "../story/progress";
+import { placeGoal, type StoryState } from "../story/progress"; // the story state, and what a place asks for today
 import type { Land, Place } from "../story/types";
 import { HOME_LAND, type Direction, type Signpost, SUBJECT_LOOK, signpostsOf, WORLD_LANDS, type WorldLand, worldLand } from "./graph";
 
@@ -170,7 +170,7 @@ export interface WorldKeyRow {
   lands: number;
   /** How many areas (places) those lands hold, built or not. */
   areas: number;
-  /** How many of those areas can be played today: live areas of open lands. */
+  /** How many of those areas can be played today: live areas of open lands with at least one item to play. */
   playable: number;
   /** How many different skills those areas teach. */
   skills: number;
@@ -193,7 +193,7 @@ export function worldKey(mastered: ReadonlySet<SkillId>): WorldKeyRow[] {
       subjects, // subjects covered
       lands: lands.length, // lands covered
       areas: lands.reduce((n, l) => n + l.places.length, 0), // every area, built or not
-      playable: lands.reduce((n, l) => n + (l.status === "open" ? livePlaces(l).length : 0), 0), // live areas of open lands
+      playable: lands.reduce((n, l) => n + (l.status === "open" ? livePlaces(l).filter((p) => placeGoal(p).length > 0).length : 0), 0), // live areas of open lands with something to play
       skills: skills.size, // different skills
       mastered: [...skills].filter((s) => mastered.has(s)).length, // of those, the ones mastered
     };

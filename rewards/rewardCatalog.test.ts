@@ -11,7 +11,7 @@ import { SKILL_DAG } from "../mastery/dag"; // the skills that exist
 import { LANDS, livePlaces } from "../story/lands"; // the places and lands that exist
 import { frameUrl } from "../game/characters/sprites"; // the app's own sprite URL builder
 import { sceneUrl } from "../game/environment/JungleBackdrop"; // the app's own scene URL builder
-import { MATHLINGS } from "./catalog"; // the 8 Mathlings the characters must mirror
+import { MATHLINGS } from "./catalog"; // the 17 Mathlings the characters must mirror
 import {
   BACKGROUNDS, // scenery items
   CHARACTERS, // Mathling companions
@@ -27,6 +27,7 @@ import { landSkills, placeSkills } from "./earn"; // skill resolution for place 
 import { REWARD_KINDS } from "./rewardTypes"; // the four kinds
 
 const PUBLIC_DIR = resolve(__dirname, "../public"); // where shipped art lives
+const EVERY_SKILL = new Set(Object.keys(SKILL_DAG)); // as if every skill had items to play
 
 describe("rewards/rewardCatalog", () => {
   it("gives every item a unique id across all kinds", () => {
@@ -50,7 +51,7 @@ describe("rewards/rewardCatalog", () => {
     expect(rewardById("sticker.place.hammock_hollow")?.rule).toEqual({ type: "placeHelped", place: "hammock_hollow" });
   });
 
-  it("reuses the 8 Mathlings as characters with the same ids, names and skills", () => {
+  it("reuses the 17 Mathlings as characters with the same ids, names and skills", () => {
     expect(CHARACTERS.map((c) => c.id)).toEqual(MATHLINGS.map((m) => m.id)); // same ids, same order: old saves keep working
     for (const m of MATHLINGS) {
       const c = rewardById(m.id); // the character item for this Mathling
@@ -70,17 +71,19 @@ describe("rewards/rewardCatalog", () => {
     const livePlaceIds = new Set(LANDS.flatMap((l) => livePlaces(l).map((p) => p.id))); // places that count today
     const landIds = new Set(LANDS.map((l) => l.id)); // every land
     for (const r of REWARD_CATALOGUE) {
+      // Whether it can be helped once every skill has items (today a place whose skills have none yet,
+      // such as Jaguar Rocks before One More Banana ships, asks for nothing and waits).
       if (r.rule.type === "placeHelped") {
         expect(livePlaceIds.has(r.rule.place), r.id).toBe(true); // the place exists and is live
-        const skills = placeSkills(r.rule.place); // what helping it means
+        const skills = placeSkills(r.rule.place, EVERY_SKILL); // what helping it means
         expect(skills.length, r.id).toBeGreaterThan(0); // it can be helped
-        for (const s of skills) expect(SKILL_DAG[s], `${r.id} ${s}`).toBeDefined(); // every skill is playable
+        for (const s of skills) expect(SKILL_DAG[s], `${r.id} ${s}`).toBeDefined(); // every skill is in the graph
       }
       if (r.rule.type === "landHelped") {
         expect(landIds.has(r.rule.land), r.id).toBe(true); // the land exists
-        const skills = landSkills(r.rule.land); // what helping it means
+        const skills = landSkills(r.rule.land, EVERY_SKILL); // what helping it means
         expect(skills.length, r.id).toBeGreaterThan(0); // it can be helped
-        for (const s of skills) expect(SKILL_DAG[s], `${r.id} ${s}`).toBeDefined(); // every skill is playable
+        for (const s of skills) expect(SKILL_DAG[s], `${r.id} ${s}`).toBeDefined(); // every skill is in the graph
       }
     }
   });

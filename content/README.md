@@ -33,7 +33,9 @@ The curriculum as typed data.
 - `index.ts` — assembled `CONTENT` set + `validateContent` (no timer key, schema, no pending kind, `checkKind`,
   `checkId`, id uniqueness, balanced sides, misconception closure against `producibleTags(item)`, hint coverage).
   `CONTENT` is the `GENERATORS` registry flattened: the legacy families first in their historical order (each skill's
-  range ladder, and the Godot export's order), then every family's `<family>Variants()`.
+  range ladder, and the Godot export's order), then every family's `<family>Variants()`. `SKILLS_WITH_ITEMS` is every
+  skill some item trains: a place asks the child only for those (`story/progress.ts` `placeGoal`), so the story's
+  stamps, the place and land rewards and the World key's playable count grow as each family ships its items.
   - Invariant 4 (no timers): `TIMER_KEY` refuses any key, at any depth, that would time a child (`timeLimit`,
     `countdown`, `expiresAt`, `deadline`, `timer`, `timeout`), before the schema runs; it never matches `hour` or
     `minute`, which the Wave 3 clock kinds will use.

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { CONTENT } from "../content/index"; // every item: which skills have something to play
 import { SKILL_DAG } from "../mastery/dag";
 import { REGIONS } from "../rewards/catalog";
 import { WORLD_LANDS } from "../world/graph"; // the World map's 14 lands, to match against the story's
 import { LANDS, livePlaces } from "./lands"; // the story's lands, and the filter that skips charted areas
-import { allStoryBeats, dueBeats, localDay, nextBeat, storyState } from "./progress"; // allStoryBeats: what the narration renders
+import { allStoryBeats, dueBeats, localDay, nextBeat, placeGoal, storyState } from "./progress"; // allStoryBeats: what the narration renders
 import { CHARTED_SKILLS } from "./skills";
 import { BANNED_CHILD_WORDS, TERMS } from "./terms"; // the banned words, and the frozen terminology table (story bible §3)
 
@@ -175,9 +176,59 @@ describe("the saga's lands", () => {
   });
 });
 
+/** As if every skill had items to play. */
+const EVERY_SKILL: ReadonlySet<string> = new Set(Object.keys(SKILL_DAG));
+/** The 8 skills that had items before Wave 1a: what a save from then mastered. */
+const FIRST_EIGHT = ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20", "place_value.teen", "place_value.two_digit", "equality.relation"];
+/** Wave 1a as integrated: every skill has items except Quick looks, whose kinds ship in Wave 1b. */
+const WAVE_1A: ReadonlySet<string> = new Set(Object.keys(SKILL_DAG).filter((s) => s !== "number_sense.subitize"));
+
 describe("story progress", () => {
   const all = (ids: string[]) => Object.fromEntries(ids.map((s) => [s, 0.99]));
   const jungleSkills = livePlaces(LANDS[0]).flatMap((p) => p.skills); // the skills of the Jungle's six live places
+  const FIRST_FOUR = ["number_meadow", "fact_forest", "place_valley", "balance_bay"]; // the places a save before Wave 1a could help
+
+  // An existing save with the eight first skills mastered (owner decision, wave-0-1a.md "F0.5 and F0.6 as built").
+  it("keeps an eight-skill save's four stamps, the Jungle and its souvenir while the new skills have no items", () => {
+    const state = storyState({ pKnown: all(FIRST_EIGHT), playable: new Set(FIRST_EIGHT) }); // before any Wave 1a items ship
+    expect(state.stamps).toEqual(FIRST_FOUR); // as before Wave 1a: the new places ask nothing yet
+    expect(state.helpedLands).toEqual(["jungle"]);
+    expect(state.souvenirs).toEqual(["Newton's compass"]);
+    expect(state.places.jaguar_rocks).toBe("open"); // playable on the map, never stamped or named yet
+    expect(state.places.hammock_hollow).toBe("open");
+    const asks = dueBeats({ pKnown: all(FIRST_EIGHT), playable: new Set(FIRST_EIGHT) }).flatMap((b) => (b.ask ? [b.ask.placeId] : []));
+    expect(asks.filter((id) => id === "jaguar_rocks" || id === "hammock_hollow")).toEqual([]); // Newton never sends the child where there is nothing to play
+  });
+
+  it("keeps those stamps through the rewards the save owns once Wave 1a's items ship", () => {
+    const pKnown = all(FIRST_EIGHT);
+    const bare = storyState({ pKnown, playable: WAVE_1A }); // count_sequence and unknown_position now have items
+    expect(bare.stamps).toEqual(["fact_forest", "place_valley"]); // by mastery alone, two places now ask for more
+    expect(bare.helpedLands).toEqual([]);
+    const placesKept = new Set(FIRST_FOUR); // the thank-you stickers the save earned before
+    const kept = storyState({ pKnown, playable: WAVE_1A, placesKept, landsKept: new Set(["jungle"]) });
+    expect(kept.stamps).toEqual(FIRST_FOUR); // a stamp, once earned, is never taken back
+    expect(kept.helpedLands).toEqual(["jungle"]);
+    expect(kept.souvenirs).toEqual(["Newton's compass"]);
+    const next = nextBeat({ pKnown, playable: WAVE_1A, placesKept, landsKept: new Set(["jungle"]) }, new Set(["prologue", ...FIRST_FOUR.map((p) => `place_helped:${p}`), "land_helped:jungle"]));
+    expect(next).toBeNull(); // no thank-you is said twice
+    const prologue = dueBeats({ pKnown, playable: WAVE_1A, placesKept })[0];
+    expect(prologue.ask?.placeId).toBe("jaguar_rocks"); // the next place with something to play
+  });
+
+  it("lets a fresh save help Jaguar Rocks and the whole Jungle while Quick looks has no items", () => {
+    const pKnown = all(Object.keys(SKILL_DAG).filter((s) => s !== "number_sense.subitize")); // everything Wave 1a plays
+    const state = storyState({ pKnown, playable: WAVE_1A });
+    expect(state.places.jaguar_rocks).toBe("helped"); // one more, one less and comparing numbers are enough
+    expect(state.helpedLands).toEqual(["jungle"]); // the Jungle can be finished
+    expect(dueBeats({ pKnown, playable: WAVE_1A }).some((b) => b.key === "land_helped:jungle")).toBe(true); // with its farewell
+    expect(storyState({ pKnown, playable: EVERY_SKILL }).places.jaguar_rocks).toBe("open"); // once Quick looks plays, it asks for that too
+  });
+
+  it("asks of each place today exactly its skills that some item trains", () => {
+    const withItems = new Set(CONTENT.flatMap((c) => c.skills)); // computed here, not read from the module under test
+    for (const p of livePlaces(LANDS[0])) expect(placeGoal(p), p.id).toEqual(p.skills.filter((s) => withItems.has(s)));
+  });
 
   it("starts with Newton's prologue pointing at Banana Grove, with every live Jungle place open", () => {
     const state = storyState({ pKnown: {} });
@@ -196,7 +247,15 @@ describe("story progress", () => {
     expect(livePlaces(LANDS[0])).toHaveLength(6); // the journey's six stations
     const keys = allStoryBeats().map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`); // every moment the narration renders, with the places it names
     expect(keys.some((k) => /toucan_treetops/.test(k))).toBe(false); // no moment names the charted area
-    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(keys.some((k) => k.includes(`place_helped:${id}`)), id).toBe(true); // the new places have their thank-you moments
+  });
+
+  it("gives the new places their moments once their skills have items, and names none before", () => {
+    const moments = (playable: ReadonlySet<string>) => allStoryBeats(LANDS, playable).map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`);
+    const later = moments(EVERY_SKILL); // every skill playable
+    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(later.some((k) => k.includes(`place_helped:${id}`)), id).toBe(true); // their thank-you moments
+    const before = moments(new Set(FIRST_EIGHT)); // only the eight first skills playable
+    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(before.some((k) => k.includes(id)), id).toBe(false); // never thanked, named or visited
+    expect(before.some((k) => k.startsWith("land_helped:jungle"))).toBe(true); // the Jungle can still be helped
   });
 
   it("thanks the child for a helped place, stamps it, and points to the next open place", () => {
@@ -227,7 +286,8 @@ describe("story progress", () => {
       shown.push(b.key);
       seen.add(b.key);
     }
-    expect(shown).toEqual(["prologue", ...livePlaces(LANDS[0]).map((p) => `place_helped:${p.id}`), "land_helped:jungle"]); // four stamps, then the souvenir
+    const asking = livePlaces(LANDS[0]).filter((p) => placeGoal(p).length > 0); // the places with something to play today
+    expect(shown).toEqual(["prologue", ...asking.map((p) => `place_helped:${p.id}`), "land_helped:jungle"]); // a stamp each, then the souvenir
   });
 
   it("asks the child back to a place once a day when a mastered skill is due for review", () => {
