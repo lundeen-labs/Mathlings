@@ -1,15 +1,84 @@
-import { defineConfig } from "vitest/config";
+import { rmSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { AUDIO_FEATURE_ENABLED } from "./core/constants";
+import { narrationWorkbox } from "./scripts/narration/workbox";
+
+/**
+ * The Content-Security-Policy the shipped app runs under. `connect-src 'self'` is the
+ * technical form of "no network calls to anyone else", and nothing outside the app's own
+ * origin may load a script, font, image or frame. `style-src` keeps 'unsafe-inline' because
+ * React writes inline `style` attributes on every game piece.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "media-src 'self' blob: data:",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+].join("; ");
+
+/**
+ * Injects the policy as a `<meta http-equiv>` tag into the built index.html, straight after
+ * the charset declaration so it is in force before the first script or stylesheet request.
+ * Build only: the dev server is exempt because Vite's React refresh preamble is an inline script.
+ */
+function contentSecurityPolicy(): Plugin {
+  const tag = `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`;
+  return {
+    name: "mathlings-content-security-policy",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html) {
+        const charset = /<meta charset="[^"]*"\s*\/?>/i;
+        if (!charset.test(html)) throw new Error("index.html needs a <meta charset> for the CSP tag to follow");
+        return html.replace(charset, (match) => `${match}
+    ${tag}`);
+      },
+    },
+  };
+}
+
+/**
+ * While audio is switched off, the 95 MB narration sprite in `public/audio` is never requested,
+ * so it is removed from the build output instead of being uploaded with every deploy.
+ */
+function dropSilentAudio(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "mathlings-drop-silent-audio",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    writeBundle() {
+      if (!AUDIO_FEATURE_ENABLED) rmSync(resolve(outDir, "audio"), { recursive: true, force: true });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
+    contentSecurityPolicy(),
+    dropSilentAudio(),
     react(),
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "a11y/fonts/atkinson-regular.woff2"],
+      // Narration sprite caching follows the audio kill switch (see the module).
+      workbox: narrationWorkbox(AUDIO_FEATURE_ENABLED),
+      includeAssets: ["favicon.ico", "apple-touch-icon.png"],
       manifest: {
         name: "Mathlings",
         short_name: "Mathlings",

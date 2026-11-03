@@ -94,11 +94,41 @@ describe("buildMakeTenScene", () => {
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 2 });
   });
 
-  it("threads cpaLevel without altering the answer (concrete is the implemented path)", () => {
-    const scene = buildMakeTenScene(makeActivity(2), "abstract");
+  it("pictorial: same cells, pre-fills and answer rule, with counters shrunk to dot marks", () => {
+    const concrete = buildMakeTenScene(makeActivity(2), "concrete");
+    const scene = buildMakeTenScene(makeActivity(2), "pictorial");
+    expect(scene.snaps.map((s) => s.id)).toEqual(concrete.snaps.map((s) => s.id));
+    const r = (sc: typeof scene, id: string) => {
+      const shape = sc.entities.get(id)!.shape;
+      return shape.type === "circle" ? shape.r : 0;
+    };
+    expect(r(scene, "counter-0")).toBeLessThan(r(concrete, "counter-0"));
+    expect(r(scene, "prefill-0")).toBeLessThan(r(concrete, "prefill-0"));
     const counters = trayCounterIds(scene);
     const empties = emptyCellIds(2);
     counters.forEach((cid, k) => moveEntityToSnap(scene, cid, empties[k]));
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 8 });
+  });
+
+  it("abstract is answered on the AbstractPad, so building a scene for it throws", () => {
+    expect(() => buildMakeTenScene(makeActivity(2), "abstract")).toThrow(/AbstractPad/);
+  });
+});
+
+describe("the make-ten tray", () => {
+  it("never stacks one counter on another, for every addend and tier", () => {
+    for (let addend = 0; addend <= 9; addend++) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const pieces = [...buildMakeTenScene(makeActivity(addend), tier).entities.values()].filter((e) => e.draggable);
+        for (let i = 0; i < pieces.length; i++) {
+          for (let j = i + 1; j < pieces.length; j++) {
+            const a = pieces[i];
+            const b = pieces[j];
+            const r = a.shape.type === "circle" ? a.shape.r : 0;
+            expect(Math.hypot(a.pos.x - b.pos.x, a.pos.y - b.pos.y), `make_ten:${addend} ${tier} ${a.id}/${b.id}`).toBeGreaterThanOrEqual(2 * r);
+          }
+        }
+      }
+    }
   });
 });

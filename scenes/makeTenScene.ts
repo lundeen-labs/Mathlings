@@ -27,6 +27,7 @@ import type { Activity, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
+import { markSize, sceneTier, type SceneTier } from "./tier";
 
 /** Counter radius — fits comfortably inside a {@link CELL}px cell with margin. */
 const COUNTER_R = Math.round(CELL * 0.4); // ~22px for the default 56px cell
@@ -62,6 +63,7 @@ function buildCells(): SnapTarget[] {
       occupants: [],
       accepts: ["counter"],
       a11yLabel: `cell ${i + 1}`,
+      size: { w: CELL, h: CELL },
     });
   }
   return cells;
@@ -73,7 +75,8 @@ function buildCells(): SnapTarget[] {
  * are `draggable:false`, sit centered in their cell, and carry `data.locked = 1` so
  * {@link buildMakeTenScene}'s `deriveAnswer` can exclude them from the count.
  */
-function buildPrefills(addend: number, cells: SnapTarget[]): Entity[] {
+function buildPrefills(addend: number, cells: SnapTarget[], tier: SceneTier): Entity[] {
+  const r = markSize(COUNTER_R, tier);
   const prefills: Entity[] = [];
   for (let i = 0; i < addend; i++) {
     const cell = cells[i];
@@ -82,7 +85,7 @@ function buildPrefills(addend: number, cells: SnapTarget[]): Entity[] {
       id,
       kind: "counter",
       pos: { x: cell.pos.x, y: cell.pos.y },
-      shape: { type: "circle", r: COUNTER_R },
+      shape: { type: "circle", r },
       draggable: false,
       occupies: cell.id,
       a11yLabel: `already on the frame ${i + 1}`,
@@ -104,19 +107,24 @@ function buildPrefills(addend: number, cells: SnapTarget[]): Entity[] {
  * so the keyboard user can fill every slot. (The ten-frame port leaned on surplus
  * supply for this; aligning the tray to the empty cells is the cleaner guarantee.)
  */
-function buildTray(emptyCells: SnapTarget[]): Entity[] {
+function buildTray(emptyCells: SnapTarget[], tier: SceneTier): Entity[] {
   const { height } = canvasSize(1);
+  const r = markSize(COUNTER_R, tier);
   const trayTop = height + TRAY_GAP;
+  // Empty cells in both rows of the frame share x positions, so a counter for a bottom-row cell
+  // sits on a second tray row instead of on top of the counter for the cell above it.
+  const topRowY = Math.min(...emptyCells.map((c) => c.pos.y));
   const counters: Entity[] = [];
   for (let i = 0; i < emptyCells.length; i++) {
+    const secondRow = emptyCells[i].pos.y > topRowY;
     counters.push({
       id: `counter-${i}`,
       kind: "counter",
       pos: {
         x: emptyCells[i].pos.x, // directly under its target empty cell
-        y: trayTop,
+        y: trayTop + (secondRow ? 2 * r + 10 : 0),
       },
-      shape: { type: "circle", r: COUNTER_R },
+      shape: { type: "circle", r },
       draggable: true,
       occupies: null,
       a11yLabel: `counter ${i + 1}`,
@@ -129,24 +137,22 @@ function buildTray(emptyCells: SnapTarget[]): Entity[] {
 /**
  * Compose the make-ten scene for an activity at a CPA level.
  *
- * cpaLevel branching: `concrete` is the full draggable-counter runtime (the only
- * path the engine emits at K-2 entry). The param is accepted and threaded so the
- * adapter can pass it down; the pictorial/abstract VISUAL variants are a follow-up.
- *
- * TODO(cpa): pictorial → show the addend as drawn dots + a count-up of needed dots
- * (no tray); abstract → "addend + ? = 10" with a keypad commit. Both are additive: a
- * different entity/snap build keyed on `cpaLevel`, same `deriveAnswer` contract.
+ * Tiers: `concrete` shows the addend as locked coconuts on the raft and a tray of coconuts to
+ * add; `pictorial` keeps the same cells, the same locked pre-fills and the same
+ * drag/tap moves with every counter shrunk to a dot mark (the Stage draws locked
+ * pre-fills as dashed light dots, added counters as solid dots). The answer rule is
+ * identical at both tiers. `abstract` is answered on the AbstractPad ("6 + ? = 10"),
+ * so the renderer never builds a scene for it and {@link sceneTier} rejects it here.
  */
 export function buildMakeTenScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   const spec = asMakeTen(activity);
-  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
-  void cpaLevel;
+  const tier = sceneTier(cpaLevel);
 
   const snaps = buildCells();
-  const prefills = buildPrefills(spec.addend, snaps);
+  const prefills = buildPrefills(spec.addend, snaps, tier);
   // The empty (non-pre-filled) cells the child fills; tray = one counter per empty.
   const emptyCells = snaps.filter((sn) => sn.occupants.length === 0);
-  const counters = buildTray(emptyCells);
+  const counters = buildTray(emptyCells, tier);
 
   const entities = new Map<string, Entity>();
   for (const e of prefills) entities.set(e.id, e);

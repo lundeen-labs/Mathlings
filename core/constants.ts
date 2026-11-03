@@ -1,3 +1,12 @@
+/**
+ * Product-level audio kill switch. Off from 2026-10-14 ("get rid of the audio for now"); back on
+ * 2026-10-18 (Tyler: "we need add audio for these animals ... when the animals talk the audio lines
+ * up with mouth movement"): every animal speaks in its own voice and lip-syncs (`audio/mouth.ts`).
+ * While false the app makes no sound at all and hides every audio control; the grown-up's Sound
+ * setting still mutes it per device.
+ */
+export const AUDIO_FEATURE_ENABLED = true;
+
 export const MASTERY_THRESHOLD = 0.95;
 
 export const SUCCESS_BAND = { min: 0.75, max: 0.85 } as const;
@@ -68,5 +77,48 @@ export const CALIBRATION_DEFAULTS = {
  * concrete on repeated misses (a struggling child should always be able to reach
  * for blocks). Fallback wins over progression when both apply.
  */
+/**
+ * Every map area is open, always (Tyler, 2026-10-31: "All areas should be unlocked 24/7"). The skill
+ * graph still orders what a session serves first and the map still suggests where to go next; it no
+ * longer stops a child from walking anywhere. Overrides the saved `bypassLocks` setting.
+ */
+export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks or "after X" badges anywhere
+
+/**
+ * Show every land of the World, built or not (Tyler, 2026-11-01: he wants to SEE the whole world now).
+ * true: all 14 lands are on the World map and have a page; a land with no playable area is shown as
+ * "being painted" (a paintbrush mark and a muted painting, never a padlock) and is still tappable, and
+ * every signpost arrow is drawn. false: the design's Wave 0 rule (docs/product/world-design.md §4,
+ * "Hidden until shipped"): a land appears only once it has a playable area, and arrows to hidden lands
+ * are not drawn.
+ */
+export const SHOW_UNBUILT_LANDS: boolean = true; // true: the whole world is visible; false: only shipped lands
+
+/**
+ * How fast every voice speaks, as a playback rate (1 = as recorded). Tyler, 2026-11-01: "slow down 0.5",
+ * then "the voice still sounds kind of robotish". Measured on the new human-reference voices (UTMOS
+ * naturalness, 1-5, E:/tools/chatterbox-audition/slow_experiment.py): as recorded 4.40, at 0.8 4.36,
+ * at 0.7 4.26, at 0.6 4.04, at 0.5 3.51. Stretching speech to half speed is what made it sound
+ * robotic, so 0.7 is the slowest rate that keeps it natural (each line takes 43% longer). Lower this
+ * one number for slower speech; no re-render is needed.
+ * The recorded narration plays at this rate with its pitch kept (browsers preserve pitch when slowing
+ * audio), and the device-voice fallback speaks at the same rate. Timings that wait for a line to finish
+ * divide the recorded length by this rate.
+ */
+export const NARRATION_RATE = 0.7; // 70% speed: slow and clear for little kids, still natural
+
 export const CPA_FALLBACK_MISSES = 2 as const; // misses before stepping one level toward concrete
 export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to present one step more abstract
+
+/*
+ * The guide's task bubble on the play screen (Tyler, 2026-11-01: "the screen needs to focus on the
+ * activity itself ... the task ... is displayed long enough to be read, and then disappears ... after
+ * every few seconds of not completing, says click on me to explain the problem again").
+ */
+export const TASK_BUBBLE_MIN_MS = 4000; // the task bubble never closes sooner than this
+export const TASK_BUBBLE_MAX_MS = 15000; // nor stays longer than this on its own
+export const READING_MS_PER_WORD = 400; // a slow early reader's pace (150 words a minute), for a grown-up reading aloud
+export const SPOKEN_TAIL_MS = 1500; // the bubble stays this long after the spoken line ends
+export const NUDGE_FIRST_MS = 12000; // quiet time on a task before the guide offers to explain again
+export const NUDGE_REPEAT_MS = 20000; // and again after this much more quiet time
+export const NUDGE_SHOW_MS = 4000; // how long the "tap me" bubble stays up

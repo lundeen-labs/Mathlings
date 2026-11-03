@@ -1,42 +1,55 @@
 /**
- * Pan-balance manipulative — ported to the new `interaction/` direct-manipulation
- * runtime. A thin adapter over {@link buildBalanceScene}, copying the REFERENCE
- * ten-frame port ({@link import("./TenFrame").default}) verbatim:
- *  1. `level = cpaLevel ?? activity.cpa`.
- *  2. `useInteraction(() => buildBalanceScene(activity, level), onAnswer, { reducedMotion })`.
- *  3. Render `<DomBackend />` ALWAYS — the canonical accessible mirror.
- *  4. Render the lazy `<PixiBackend />` only when NOT in the test harness.
- *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
+ * Balance scale on Seesaw River: a log seesaw on a boulder, with the known side's
+ * woven pan already loaded (its river stones are drawn, its expression labelled); the
+ * child puts stones on the empty pan until the log levels. Pixel the Chameleon lies
+ * along the log, each half the colour of its side, and turns one colour from nose to
+ * tail when both sides weigh the same. The beam is a real lever (the stage's physics): it tilts from the
+ * torque of the stones resting on each pan, the pans ride up and down on its ends,
+ * and it wobbles and settles level when both sides weigh the same. The visible
+ * "balanced / needs more / too many" read-out says the same thing in words. Plays on
+ * the shared {@link Stage}.
  *
- * The interaction is now DRAG a weight from the tray onto the missing pan (replacing
- * the old +/- stepper). The committed answer is the number of weights on the pan;
- * `gradeAnswer` (value === evalExpr(activity[activity.missing])) is unchanged.
+ * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
+ *   concrete  — a wooden seesaw with grey stones;
+ *   pictorial — the same pan, moves, tilt and read-out drawn as an ink line drawing
+ *               with plain dots for weights (the known side's weights are the same dots);
+ *   abstract  — the sentence only, missing side as "?" ("3 + 4 = ?"), on the
+ *               {@link AbstractPad}.
+ * The board is keyed on the tier, so a tier change builds a fresh scene.
  *
- * Balance read-out: the "balanced / needs more / too many" state is derived from the
- * pan occupant count vs the KNOWN side's value ({@link asBalance}) and surfaced as
- * VISIBLE text in an `aria-live="polite"` region AND fed to the DOM mirror's own live
- * region — never color alone (spec non-negotiable).
- *
- * Reduced-motion fix: the legacy renderer's beam tilt ran a raw animation that ignored
- * `reducedMotion`. Here the beam angle is driven through {@link tilt} from
- * `interaction/tween.ts`, which is reduced-motion-gated (set-the-target-and-done in a
- * single step). Enqueuing it through `enqueueAnimation` routes it into the one rAF
- * loop, so under reducedMotion there is no rAF-driven motion at all — the bug is fixed
- * structurally, not by an ad-hoc `if`.
+ * Hint highlight: the hint copy names the missing side ("balance-right"); here that
+ * is the one missing pan, so it is aliased to the pan snap for the ring.
  */
 
-import { Suspense, lazy, useEffect, useMemo, useRef } from "react";
+import { useId, useMemo } from "react";
+import type { LeverView, StageLever } from "../game/usePhysics";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import DomBackend from "../interaction/backends/DomBackend";
-import { tilt } from "../interaction/tween";
 import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
-import { asBalance, MAX_TILT } from "./balanceLayout";
+import type { SceneTier } from "../scenes/tier";
+import {
+  asBalance,
+  BEAM_HALF,
+  BEAM_H,
+  PAN_DROP,
+  PAN_HALF_W,
+  PAN_H,
+  PIVOT_X,
+  PIVOT_Y,
+  FULCRUM_HALF_W,
+  FLOOR_Y,
+  SCENE_W,
+  SCENE_H,
+  discPositions,
+  DISC_R,
+} from "./balanceLayout";
+import Stage from "../game/Stage";
+import DoneButton from "../game/DoneButton";
+import AbstractPad from "./AbstractPad";
+import { Boulder, LogBeam, PixelOnLog, RiverBed, WovenPan } from "../game/boards";
+import { PALETTE } from "../game/palette";
 
-// Lazy-import the Pixi backend so the @pixi/react graph is only pulled in when the
-// WebGL skin actually renders. The DOM/test path never mounts it. STATIC import here
-// would break the headless test env (react-reconciler resolution) — keep it lazy.
-const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
+const INK = PALETTE.ink;
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
@@ -45,86 +58,225 @@ function balanceState(placed: number, key: number): BalanceState {
   return placed < key ? "needs more" : "too many";
 }
 
+/** Icon beside the state words — meaning is in the words, never colour alone. */
+const STATE_ICON: Record<BalanceState, string> = {
+  balanced: "⚖️",
+  "needs more": "⬆️",
+  "too many": "⬇️",
+};
+
 export interface BalanceScaleProps extends RendererProps {
-  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
+  /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
-export default function BalanceScale({
+export default function BalanceScale(props: BalanceScaleProps) {
+  const level = props.cpaLevel ?? props.activity.cpa;
+  return (
+    <div data-testid="balance" data-tier={level}>
+      {level === "abstract" ? <AbstractPad {...props} /> : <BalanceBoard key={level} {...props} tier={level} />}
+    </div>
+  );
+}
+
+function BalanceBoard({
   activity,
   reducedMotion,
+  calmMode,
+  celebrating,
+  onUntouchedDone,
+  bigCelebration,
+  demonstrating,
   onAnswer,
-  cpaLevel,
-  testHarness,
-}: BalanceScaleProps) {
-  // asBalance throws on the wrong activity type (the union narrow) BEFORE the hook
-  // builds the scene, so a misrouted activity surfaces as a render error like the
-  // ten-frame port's guard. shownValue is the answer key; shownLabel labels the pan.
+  onSceneEvent,
+  hintHighlight,
+  tier,
+}: BalanceScaleProps & { tier: SceneTier }) {
+  // asBalance throws on the wrong activity type before the scene is built.
   const spec = useMemo(() => asBalance(activity), [activity]);
-  const level = cpaLevel ?? activity.cpa;
-
-  const { scene, version, domProps, pixiProps, commit, enqueueAnimation } = useInteraction(
-    () => buildBalanceScene(activity, level),
-    onAnswer,
-    { reducedMotion },
-  );
-
-  // Read the live pan count off the scene; `version` re-reads it on every mutation.
-  const placed = useMemo(() => {
-    const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
-    return pan ? pan.occupants.length : 0;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, version]);
-
+  const pictorial = tier === "pictorial";
+  const snapAliases = useMemo(() => ({ [`balance-${spec.missing}`]: [PAN_SNAP_ID] }), [spec.missing]);
+  const interaction = useInteraction(() => buildBalanceScene(activity, tier), onAnswer, {
+    reducedMotion,
+    calmMode,
+    onEvent: onSceneEvent,
+  });
+  const { scene } = interaction;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
+  const placed = pan ? pan.occupants.length : 0;
   const state = balanceState(placed, spec.shownValue);
 
-  // Beam tilt, reduced-motion-gated. The angle is consumed by the Pixi beam visual;
-  // the DOM mirror needs none. Enqueue a fresh `tilt()` whenever the imbalance sign
-  // changes so the beam eases to level/heavier — under reducedMotion this is a single
-  // set-and-done step (no rAF motion). This is the structural fix for the legacy bug
-  // where the beam animated regardless of the reduced-motion preference.
-  const beamAngle = useRef(0);
-  const setBeamAngle = useRef((a: number) => {
-    beamAngle.current = a;
-  }).current;
-  useEffect(() => {
-    // right pan heavier → positive tilt; sign only (magnitude clamped to MAX_TILT).
-    const diff = spec.missing === "right" ? placed - spec.shownValue : spec.shownValue - placed;
-    const target = diff === 0 ? 0 : Math.sign(diff) * MAX_TILT;
-    enqueueAnimation(tilt(setBeamAngle, target, { reducedMotion }));
-  }, [placed, spec.missing, spec.shownValue, reducedMotion, enqueueAnimation, setBeamAngle]);
+  // The known side's weight is drawn (not pieces); the missing side's weight is the stones on its pan.
+  const lever: StageLever = useMemo(
+    () => ({
+      pivot: { x: PIVOT_X, y: PIVOT_Y },
+      arm: BEAM_HALF,
+      left: spec.missing === "left" ? { snapId: PAN_SNAP_ID, fixed: 0 } : { snapId: null, fixed: spec.shownValue },
+      right: spec.missing === "right" ? { snapId: PAN_SNAP_ID, fixed: 0 } : { snapId: null, fixed: spec.shownValue },
+    }),
+    [spec],
+  );
+
+  const knownX = spec.shownSide === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
+  const panY = PIVOT_Y + PAN_DROP;
+  const knownStones = discPositions(spec.shownValue);
+
+  /** The beam turns on the pivot; each pan (and what is drawn on it) hangs from its beam end. */
+  const beam = (view: LeverView | null, body: React.ReactNode) => (
+    <g
+      data-testid="balance-beam"
+      data-lever-part="beam"
+      data-angle={view?.restAngle ?? 0}
+      transform={`rotate(${(view?.angle ?? 0).toFixed(3)} ${PIVOT_X} ${PIVOT_Y})`}
+    >
+      {body}
+    </g>
+  );
+  const hangPan = (view: LeverView | null, x: number, body: React.ReactNode) => {
+    const side = x < PIVOT_X ? "left" : "right";
+    const o = view === null ? { x: 0, y: 0 } : side === "left" ? view.left : view.right;
+    return (
+      <g key={x} data-lever-part={`pan-${side}`} transform={`translate(${o.x.toFixed(3)} ${o.y.toFixed(3)})`}>
+        {body}
+      </g>
+    );
+  };
+
+  const decor = (view: LeverView | null) => pictorial ? (
+    <g>
+      <line x1={0} y1={FLOOR_Y} x2={SCENE_W} y2={FLOOR_Y} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+      <path
+        d={`M ${PIVOT_X - FULCRUM_HALF_W} ${FLOOR_Y} L ${PIVOT_X} ${PIVOT_Y} L ${PIVOT_X + FULCRUM_HALF_W} ${FLOOR_Y} Z`}
+        fill="#ffffff"
+        stroke={INK}
+        strokeWidth={2.5}
+      />
+      {beam(
+        view,
+        <line
+          x1={PIVOT_X - BEAM_HALF - 10}
+          y1={PIVOT_Y}
+          x2={PIVOT_X + BEAM_HALF + 10}
+          y2={PIVOT_Y}
+          stroke={INK}
+          strokeWidth={4}
+          strokeLinecap="round"
+        />,
+      )}
+      {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) =>
+        hangPan(
+          view,
+          x,
+          <>
+            <line x1={x} y1={PIVOT_Y} x2={x} y2={panY} stroke={INK} strokeWidth={1.5} />
+            <line
+              x1={x - PAN_HALF_W}
+              y1={panY}
+              x2={x + PAN_HALF_W}
+              y2={panY}
+              stroke={INK}
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+            {/* The known side's weights, drawn as the same plain dots the child moves. */}
+            {x === knownX &&
+              knownStones.map((p, i) => (
+                <circle
+                  key={i}
+                  data-testid="known-dot"
+                  cx={knownX + p.x}
+                  cy={panY + PAN_H / 2 + p.y}
+                  r={DISC_R}
+                  fill={PALETTE.sky}
+                  stroke={INK}
+                  strokeWidth={1.8}
+                />
+              ))}
+          </>,
+        ),
+      )}
+      <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
+        {spec.shownLabel}
+      </text>
+    </g>
+  ) : (
+    <g>
+      <RiverBed width={SCENE_W} floorY={FLOOR_Y} />
+      <Boulder cx={PIVOT_X} top={PIVOT_Y} bottom={FLOOR_Y + 4} halfWidth={FULCRUM_HALF_W + 6} />
+      {beam(
+        view,
+        <>
+          <LogBeam cx={PIVOT_X} cy={PIVOT_Y} half={BEAM_HALF} thick={BEAM_H} />
+          <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />
+        </>,
+      )}
+      {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) =>
+        hangPan(
+          view,
+          x,
+          <>
+            <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />
+            {/* The known side's river stones, already resting on its pan. */}
+            {x === knownX &&
+              knownStones.map((p, i) => (
+                <ellipse
+                  key={i}
+                  cx={knownX + p.x}
+                  cy={panY + PAN_H / 2 + p.y}
+                  rx={DISC_R}
+                  ry={DISC_R * 0.82}
+                  fill="#B7C0CB"
+                  stroke={INK}
+                  strokeWidth={1.8}
+                />
+              ))}
+          </>,
+        ),
+      )}
+      <text x={knownX} y={PIVOT_Y - 56} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+        {spec.shownLabel}
+      </text>
+    </g>
+  );
 
   return (
-    <div data-testid="balance" style={{ position: "relative" }}>
-      {/* Known (shown) side: static, labelled — the fixed weights the child matches. */}
-      <p data-testid="balance-known" style={{ textAlign: "center", fontWeight: 700, margin: "4px 0" }}>
+    <>
+      <p data-testid="balance-known" className="sr-only">
         <span>{spec.shownLabel}</span> <span aria-hidden="true">({spec.shownValue})</span>
       </p>
-
-      {/* Always-mounted accessible DOM mirror — pan snap + draggable weights + keyboard.
-          We keep its own `liveMessage` (pickup/aim/drop announcements); the balance
-          read-out below is a SEPARATE polite region for the balanced/needs-more state. */}
-      <DomBackend {...domProps} />
-
-      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
-      {!testHarness && (
-        <Suspense fallback={null}>
-          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
-        </Suspense>
-      )}
-
-      {/* Balance read-out — VISIBLE text in a polite live region (never color-only). */}
-      <p
-        data-testid="balance-state"
-        aria-live="polite"
-        style={{ textAlign: "center", marginTop: 8, fontWeight: 700 }}
-      >
-        {state}
-      </p>
-
-      <button type="button" data-testid="balance-done" onClick={commit}>
-        Done
-      </button>
-    </div>
+      <Stage
+        interaction={interaction}
+        activity={activity}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
+        tier={tier}
+        hintHighlight={hintHighlight}
+        snapAliases={snapAliases}
+        label={
+          pictorial
+            ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
+            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
+        }
+        decor={decor}
+        lever={lever}
+        decorBounds={{ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - PIVOT_Y + 82 }}
+      />
+      {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. */}
+      <div className="flex flex-wrap items-end justify-center gap-x-6">
+        <p
+          data-testid="balance-state"
+          aria-live="polite"
+          className="m-0 mb-3 flex w-fit items-center justify-center gap-2 rounded-full border-[3px] border-jg-ink bg-white px-5 py-1 text-xl font-black text-jg-ink"
+        >
+          <span aria-hidden="true">{STATE_ICON[state]}</span>
+          {state}
+        </p>
+        <DoneButton testId="balance-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
+      </div>
+    </>
   );
 }

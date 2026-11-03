@@ -11,7 +11,7 @@ export function predictSuccess(state: BktState, params: BktParams = BKT_DEFAULTS
 }
 
 /** Skills the learner has mastered, derived from BKT state by P(known) >= threshold. */
-function masteredSet(mastery: MasteryState): Set<SkillId> {
+export function masteredSet(mastery: MasteryState): Set<SkillId> {
   const set = new Set<SkillId>();
   for (const skill of Object.keys(mastery) as SkillId[]) {
     if (isMastered(mastery[skill])) set.add(skill);
@@ -31,6 +31,8 @@ export function selectNextItem(
    */
   eloSuccess?: (a: Activity) => number,
   bypassLocks?: boolean,
+  /** Optional extra distance per item (the ladder rung, see `mastery/evidence.ts`). */
+  cost?: (a: Activity) => number,
 ): Activity | null {
   if (candidates.length === 0) return null;
   const target = (SUCCESS_BAND.min + SUCCESS_BAND.max) / 2;
@@ -57,7 +59,7 @@ export function selectNextItem(
     // available (equal weight) — observed difficulty refines the prediction.
     const elo = eloSuccess?.(candidate);
     const mean = elo === undefined ? skillMean : (skillMean + elo) / 2;
-    const dist = Math.abs(mean - target);
+    const dist = Math.abs(mean - target) + (cost?.(candidate) ?? 0);
     if (dist < bestDist) {
       bestDist = dist;
       best = candidate;

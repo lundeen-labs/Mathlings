@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
 import { createSession, type Session } from "./session";
+import { getOwnedRewards, openMathlingsDB } from "../persistence/db"; // read saved rewards back
 
 const open: Session[] = [];
 const track = (s: Session): Session => (open.push(s), s);
@@ -52,6 +53,19 @@ describe("session loop", () => {
     expect(s2.owned().has("tally")).toBe(true);
   });
 
+  it("saves the rewards a mastered skill earns: its character and its sticker, once each", async () => {
+    const s = track(await createSession()); // a new learner
+    for (let i = 0; i < 40 && !s.owned().has("tally"); i += 1) await s.submit({ correct: true }); // master counting
+    s.close(); // done playing
+    const db = await openMathlingsDB(); // read the store directly
+    const owned = await getOwnedRewards(db); // every reward saved
+    db.close(); // tidy up
+    const ids = owned.map((r) => r.id); // their ids
+    expect(ids).toContain("tally"); // the Mathling, as an owned character
+    expect(ids).toContain("sticker.skill.tally"); // the counting sticker
+    expect(new Set(ids).size).toBe(ids.length); // nothing saved twice
+  });
+
   it("scopes the pool to a region when a regionId is given", async () => {
     // Balance Bay's only skill (equality.relation) is locked at cold start, so a
     // region-scoped cold-start session has nothing playable there.
@@ -70,12 +84,14 @@ describe("session loop", () => {
 
     // Master the whole Number Meadow region (count → cardinality → compare).
     const s1 = track(await createSession(undefined, "number_meadow", now));
-    for (let i = 0; i < 300 && s1.current(); i += 1) {
+    for (let i = 0; i < 60; i += 1) {
       await s1.submit({ correct: true });
     }
-    // Everything in-region is mastered and was just practised → nothing is due
-    // *right now*, so the session correctly has nothing to serve at this instant.
-    expect(s1.current()).toBeNull();
+    const skills = ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] as const;
+    for (const skill of skills) expect(s1.mastery()[skill].pKnown).toBeGreaterThanOrEqual(0.95);
+    // Nothing is due right now, but the finished region still serves stretch practice
+    // from its mastered skills instead of a dead end.
+    expect(s1.current()).not.toBeNull();
     s1.close();
 
     // Come back two months later. Retention has decayed below the review bar, so
@@ -97,5 +113,27 @@ describe("session loop", () => {
     // A fresh session reads the persisted mastery back.
     const s2 = track(await createSession());
     expect(s2.mastery()[skill].pKnown).toBeCloseTo(after, 10);
+  });
+
+  it("does not master a skill from three right answers on one easy item; it climbs the skill first", async () => {
+    const s1 = track(await createSession(undefined, "number_meadow", undefined, true));
+    const seen: string[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      seen.push(s1.current()!.id);
+      await s1.submit({ correct: true });
+    }
+    expect(new Set(seen).size).toBe(3);
+    expect(s1.mastery()["number_sense.count"].pKnown).toBeLessThan(0.95);
+  });
+
+  it("predicts mastery with the same rule it records", async () => {
+    const s1 = track(await createSession(undefined, "number_meadow", undefined, true));
+    for (let i = 0; i < 30 && s1.current(); i += 1) {
+      const predicted = s1.wouldMaster(true);
+      const before = new Set(Object.keys(s1.mastery()).filter((k) => s1.mastery()[k as never].pKnown >= 0.95));
+      await s1.submit({ correct: true });
+      const after = Object.keys(s1.mastery()).filter((k) => s1.mastery()[k as never].pKnown >= 0.95 && !before.has(k));
+      expect(predicted).toBe(after.length > 0);
+    }
   });
 });

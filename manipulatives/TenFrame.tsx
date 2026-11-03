@@ -1,73 +1,133 @@
 /**
- * Ten-frame manipulative — the REFERENCE adapter for the new `interaction/`
- * runtime. This is a thin shell: it builds the ten-frame {@link Scene} (see
- * {@link buildTenFrameScene}), binds it with {@link useInteraction}, and co-renders
- * the two backends. ALL interaction logic (drag, magnetic snap, keyboard placement,
- * answer derivation) lives in the runtime — this component owns none of it.
+ * Ten-frame manipulative — the reference adapter. It builds the ten-frame
+ * {@link Scene} ({@link buildTenFrameScene}), binds it with {@link useInteraction},
+ * and plays it on the shared {@link Stage}: in Banana Grove the child drags (or taps)
+ * bananas into the ten pockets of Beaker's woven basket; a teen number on Tower Cliffs
+ * fills Atlas's wooden crates with nuts, one crate per ten. All gesture, keyboard and
+ * answer logic lives in the runtime + stage; this component only supplies the decor
+ * and the Done button.
  *
- * The adapter pattern the other 6 renderer ports copy verbatim:
- *  1. `level = cpaLevel ?? activity.cpa` — honor the explicit CPA level, else the item's.
- *  2. `useInteraction(() => buildXScene(activity, level), onAnswer, { reducedMotion })`
- *     — lazy scene build (the hook inits it exactly once; re-keyed per item at the App
- *     level via `key={activity.id}`).
- *  3. Render `<DomBackend {...domProps} />` ALWAYS — the canonical accessible mirror.
- *  4. Render `<PixiBackend {...pixiProps} reducedMotion={...} />` only when NOT in the
- *     test harness — the visual skin, which self-guards WebGL and `aria-hidden`s its canvas.
- *  5. A "Done" button calls `commit` to derive + hand up the {@link Answer}.
+ * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
+ *   concrete  — bananas into a basket (nuts into crates for teen numbers);
+ *   pictorial — the same cells and moves drawn as dots in an ink-outlined frame;
+ *   abstract  — the sentence only ("5 + 2 = ?") on the {@link AbstractPad}.
+ * The board is keyed on the tier, so a tier change (progression, a fallback after
+ * misses, "Show me with blocks") builds a fresh scene at the new tier.
  *
- * `testHarness` (kept exactly as the legacy renderer exposed it) forces the DOM-only
- * path: tests exercise the accessible mirror without loading Pixi/WebGL, so the suite
- * stays deterministic and headless. The mirror IS the interaction surface for
- * keyboard / switch / screen-reader users, so testing it is testing the real path.
+ * `testHarness` is kept for API compatibility with the earlier Pixi build (it forced
+ * the DOM path); the stage is DOM/SVG only now, so it has no effect.
  */
 
-import { Suspense, lazy } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import DomBackend from "../interaction/backends/DomBackend";
-import { buildTenFrameScene } from "../scenes/tenFrameScene";
+import { buildTenFrameScene, CHAIN, chainCellCenter, chainSize } from "../scenes/tenFrameScene";
+import type { SceneTier } from "../scenes/tier";
+import { canvasSize, cellLayout, CELL, CELLS_PER_FRAME, GAP, PAD, ROWS } from "./layout";
+import { PALETTE } from "../game/palette";
 
-// Lazy-import the Pixi backend so the @pixi/react + react-reconciler graph is only
-// pulled in when the WebGL skin actually renders. The DOM/test path (testHarness)
-// never mounts it, so it never pays that import cost — and the headless test
-// environment never has to resolve react-reconciler. The other ports copy this line.
-const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
+const INK = PALETTE.ink;
+import Stage from "../game/Stage";
+import DoneButton from "../game/DoneButton";
+import AbstractPad from "./AbstractPad";
+import { BasketFrame, CrateFrame, MonkeyBranch } from "../game/boards";
 
 export interface TenFrameProps extends RendererProps {
-  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
+  /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
-export default function TenFrame({
+export default function TenFrame(props: TenFrameProps) {
+  const level = props.cpaLevel ?? props.activity.cpa;
+  return (
+    <div data-testid="ten-frame" data-tier={level}>
+      {level === "abstract" ? <AbstractPad {...props} /> : <TenFrameBoard key={level} {...props} tier={level} />}
+    </div>
+  );
+}
+
+function TenFrameBoard({
   activity,
   reducedMotion,
+  calmMode,
+  celebrating,
+  onUntouchedDone,
+  bigCelebration,
+  demonstrating,
   onAnswer,
-  cpaLevel,
-  testHarness,
-}: TenFrameProps) {
-  // Honor an explicit CPA level, else the activity's own. The hook builds the scene
-  // once (lazy ref); a per-item remount via App-level `key={activity.id}` rebuilds it.
-  const level = cpaLevel ?? activity.cpa;
-
-  const { domProps, pixiProps, commit } = useInteraction(
-    () => buildTenFrameScene(activity, level),
-    onAnswer,
-    { reducedMotion },
-  );
+  onSceneEvent,
+  hintHighlight,
+  tier,
+}: TenFrameProps & { tier: SceneTier }) {
+  const interaction = useInteraction(() => buildTenFrameScene(activity, tier), onAnswer, {
+    reducedMotion,
+    calmMode,
+    onEvent: onSceneEvent,
+  });
+  const frames = activity.type === "ten_frame_build" ? activity.frames : 1;
+  const { width, height } = canvasSize(frames);
+  const pictorial = tier === "pictorial";
+  const chain = activity.type === "ten_frame_build" && activity.layout === "chain" && frames === 1;
 
   return (
-    <div data-testid="ten-frame" style={{ position: "relative" }}>
-      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
-      <DomBackend {...domProps} />
-      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
-      {!testHarness && (
-        <Suspense fallback={null}>
-          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
-        </Suspense>
-      )}
-      <button type="button" data-testid="tenframe-done" onClick={commit}>
-        Done
-      </button>
-    </div>
+    <>
+      <Stage
+        interaction={interaction}
+        activity={activity}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
+        tier={tier}
+        hintHighlight={hintHighlight}
+        label={
+          chain
+            ? pictorial
+              ? "Two columns of five spaces, and dots to put in them"
+              : "A branch with two chains of five hooks, and little monkeys to hook on"
+            : pictorial
+            ? frames === 2
+              ? "Two ten-frames with ten spaces each, and dots to put in them"
+              : "Ten-frame with ten spaces, and dots to put in it"
+            : frames === 2
+              ? "Two nut crates with ten spaces each, and nuts to put in them"
+              : "Banana basket with ten spaces, and bananas to put in it"
+        }
+        decor={
+          chain ? (
+            <g>
+              {pictorial ? (
+                [0, 1].map((c) => {
+                  const top = chainCellCenter(c * 5);
+                  return <rect key={c} x={top.x - CELL / 2 - 6} y={top.y - CELL / 2 - 6} width={CELL + 12} height={5 * CHAIN.link + 8} rx={6} fill="#ffffff" stroke={INK} strokeWidth={2.5} />;
+                })
+              ) : (
+                <MonkeyBranch x0={chainCellCenter(0).x - CELL / 2} x1={chainCellCenter(5).x + CELL / 2} y={CHAIN.top - 18} />
+              )}
+            </g>
+          ) : (
+          <g>
+            {/* one frame per ten, so a teen number reads as "a full ten and some more" */}
+            {Array.from({ length: frames }, (_, f) => {
+              const box = {
+                x: 2,
+                y: cellLayout(f * CELLS_PER_FRAME).y - PAD / 2 - 2,
+                w: width - 4,
+                h: ROWS * CELL + (ROWS - 1) * GAP + PAD + 4,
+              };
+              if (pictorial) {
+                return (
+                  <rect key={f} {...box} width={box.w} height={box.h} rx={6} fill="#ffffff" stroke={INK} strokeWidth={2.5} />
+                );
+              }
+              return frames === 2 ? <CrateFrame key={f} {...box} /> : <BasketFrame key={f} {...box} />;
+            })}
+          </g>
+          )
+        }
+        decorBounds={chain ? { x: -60, y: 0, w: chainSize().width + 120, h: chainSize().height } : { x: 0, y: 0, w: width, h: height }}
+      />
+      <DoneButton testId="tenframe-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
+    </>
   );
 }

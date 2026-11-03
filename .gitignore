@@ -17,6 +17,7 @@ test-results/
 .vitest/
 .playwright-mcp/
 mathlings-*.png
+!public/mathlings-icon-*.png
 
 # Env / secrets
 .env
@@ -46,3 +47,18 @@ android/app/build/
 
 # Tooling scratch (Superpowers brainstorm session state)
 .superpowers/
+
+notebooks/research.duckdb*
+notebooks/__marimo__/
+
+# Lighthouse CI reports
+.lighthouseci/
+
+# Rendered narration sprite (93 MiB). Rebuild with `npm run narration:build`; narration.json stays tracked
+public/audio/narration.webm
+public/audio/narration.mp3
+
+__pycache__/
+
+# Firebase CLI deploy cache (file hashes from the last hosting deploy; machine-local)
+.firebase/

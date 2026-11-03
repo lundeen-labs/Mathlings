@@ -1,0 +1,154 @@
+/* ------------------------------------------------------------------ *
+ * Colour themes (expansion plan §4, item kind "theme"): one token set per THEMES item in
+ * rewards/rewardCatalog.ts, switched by <html data-theme="<id without the theme. prefix>">,
+ * which rewards/applyTheme.ts sets. Each block overrides only the --color-jg-* custom
+ * properties that the Tailwind @theme in src/index.css defines, so every bg-jg-* /
+ * text-jg-* / border-jg-* utility follows the chosen theme without touching a component.
+ *
+ * Contrast (checked by a11y/themes.test.ts against WCAG 2.2, 4.5:1 for text):
+ * - ink on white and ink on every light fill (purple ... golden, teal) is at least 4.5:1;
+ * - canopy and bark on white are at least 4.5:1.
+ * Colour never carries meaning alone in this app (icons, shapes and words do), so a theme
+ * only changes the look. The high-contrast set is built from the Okabe-Ito colours.
+ * Accessibility is never a reward: default, calm and high_contrast are always available.
+ * ------------------------------------------------------------------ */
+
+/* Jungle (theme.default): the app's own colours, restated so data-theme="default" matches src/index.css. */
+html[data-theme="default"] {
+  --color-jg-purple: #b79ced; /* soft purple fill */
+  --color-jg-orange: #f5a04a; /* warm orange fill */
+  --color-jg-sky: #8fd3f4; /* sky blue fill */
+  --color-jg-lemon: #fff07a; /* lemon yellow fill */
+  --color-jg-mint: #a8e6cf; /* mint fill, also the page floor */
+  --color-jg-coral: #ff8a80; /* coral pink fill */
+  --color-jg-lavender: #d9c8f5; /* lavender fill */
+  --color-jg-peach: #ffd3b0; /* peach fill */
+  --color-jg-aqua: #7fe0d8; /* aqua fill */
+  --color-jg-lightRed: #ff9e9e; /* light red fill */
+  --color-jg-teal: #1f9e9a; /* teal accent */
+  --color-jg-turquoise: #3cc8c0; /* turquoise accent */
+  --color-jg-golden: #ffc93c; /* golden primary buttons */
+  --color-jg-ink: #2b2340; /* text and outlines */
+  --color-jg-canopy: #2e7d5b; /* deep foliage green */
+  --color-jg-bark: #7a5233; /* trunks and wood */
+}
+
+/* Calm (theme.calm): low-chroma, soft fills that lower visual stimulation; always available. */
+html[data-theme="calm"] {
+  --color-jg-purple: #c9bfe0; /* greyed purple */
+  --color-jg-orange: #e8c39e; /* soft sand orange */
+  --color-jg-sky: #bcd6e6; /* pale grey-blue */
+  --color-jg-lemon: #f2ead0; /* cream */
+  --color-jg-mint: #cfe3d8; /* pale sage, the page floor */
+  --color-jg-coral: #e9c2bd; /* dusty pink */
+  --color-jg-lavender: #e2dcef; /* pale lilac */
+  --color-jg-peach: #f1dccb; /* pale peach */
+  --color-jg-aqua: #c3e2de; /* pale sea green */
+  --color-jg-lightRed: #ecc9c9; /* dusty rose */
+  --color-jg-teal: #7fa9a5; /* muted teal */
+  --color-jg-turquoise: #9cc7c3; /* muted turquoise */
+  --color-jg-golden: #ecd49a; /* soft gold buttons */
+  --color-jg-ink: #33303d; /* softer near-black text */
+  --color-jg-canopy: #4a6b5a; /* muted foliage */
+  --color-jg-bark: #6e5a49; /* muted wood */
+}
+
+/* High contrast (theme.high_contrast): pure black ink on Okabe-Ito colours and their light tints; always available. */
+html[data-theme="high_contrast"] {
+  --color-jg-purple: #e3b3cf; /* light tint of Okabe-Ito reddish purple #CC79A7 */
+  --color-jg-orange: #e69f00; /* Okabe-Ito orange */
+  --color-jg-sky: #56b4e9; /* Okabe-Ito sky blue */
+  --color-jg-lemon: #f0e442; /* Okabe-Ito yellow */
+  --color-jg-mint: #9fdcc8; /* light tint of Okabe-Ito bluish green #009E73, the page floor */
+  --color-jg-coral: #f0a46b; /* light tint of Okabe-Ito vermillion #D55E00 */
+  --color-jg-lavender: #ece6ff; /* near-white lilac card fill */
+  --color-jg-peach: #ffe6cc; /* near-white peach card fill */
+  --color-jg-aqua: #a6dcf5; /* light tint of Okabe-Ito sky blue */
+  --color-jg-lightRed: #eec1d9; /* light tint of Okabe-Ito reddish purple */
+  --color-jg-teal: #009e73; /* Okabe-Ito bluish green */
+  --color-jg-turquoise: #56b4e9; /* Okabe-Ito sky blue */
+  --color-jg-golden: #f0e442; /* Okabe-Ito yellow buttons */
+  --color-jg-ink: #000000; /* black text and outlines, 21:1 on white */
+  --color-jg-canopy: #005a3f; /* dark bluish green */
+  --color-jg-bark: #5c3a1e; /* dark wood */
+}
+
+/* Rainy Season (theme.rainy_season): cool rain-washed greens and blues; earned at 2 skills mastered. */
+html[data-theme="rainy_season"] {
+  --color-jg-purple: #b3b8e8; /* rain-cloud periwinkle */
+  --color-jg-orange: #e8b57a; /* wet clay orange */
+  --color-jg-sky: #9cc9e8; /* rain-sky blue */
+  --color-jg-lemon: #e6eba6; /* pale moss yellow */
+  --color-jg-mint: #a9dcc4; /* wet leaf green, the page floor */
+  --color-jg-coral: #eaa79f; /* rain-faded coral */
+  --color-jg-lavender: #d3d8f0; /* mist lilac */
+  --color-jg-peach: #efd3bd; /* damp sand */
+  --color-jg-aqua: #8fd2d4; /* puddle aqua */
+  --color-jg-lightRed: #e9b3b8; /* faded rose */
+  --color-jg-teal: #529fab; /* rain teal */
+  --color-jg-turquoise: #5bb5bd; /* stream turquoise */
+  --color-jg-golden: #efcf6a; /* raincoat yellow buttons */
+  --color-jg-ink: #1e2a3a; /* storm-blue ink */
+  --color-jg-canopy: #2b6a55; /* dripping canopy */
+  --color-jg-bark: #5e4b3c; /* wet bark */
+}
+
+/* Starry Night (theme.starry_night): twilight blues and starlight gold, kept light so ink stays readable; earned at 4. */
+html[data-theme="starry_night"] {
+  --color-jg-purple: #b9a8f0; /* dusk violet */
+  --color-jg-orange: #f2b56b; /* lantern orange */
+  --color-jg-sky: #a9bff5; /* evening sky */
+  --color-jg-lemon: #fbefa0; /* moonlight */
+  --color-jg-mint: #b8d9e6; /* moonlit mist, the page floor */
+  --color-jg-coral: #f5a3b3; /* sunset pink */
+  --color-jg-lavender: #d6d0f7; /* night lilac */
+  --color-jg-peach: #f3d5c4; /* warm glow */
+  --color-jg-aqua: #9ed6ea; /* glow-worm blue */
+  --color-jg-lightRed: #f2b0c2; /* rose dusk */
+  --color-jg-teal: #7894dc; /* night teal-blue */
+  --color-jg-turquoise: #7aa8e0; /* starlit water */
+  --color-jg-golden: #ffd75e; /* star gold buttons */
+  --color-jg-ink: #141a33; /* midnight navy ink */
+  --color-jg-canopy: #2f4f7a; /* night canopy */
+  --color-jg-bark: #4b3a5e; /* night bark */
+}
+
+/* Festival (theme.festival): bright party pinks, purples and gold; earned at 6. */
+html[data-theme="festival"] {
+  --color-jg-purple: #d1a3f0; /* party purple */
+  --color-jg-orange: #ffa94d; /* marigold orange */
+  --color-jg-sky: #7fcff7; /* bunting blue */
+  --color-jg-lemon: #ffe96b; /* confetti yellow */
+  --color-jg-mint: #9eecc0; /* garland green, the page floor */
+  --color-jg-coral: #ff8fab; /* festival pink */
+  --color-jg-lavender: #ecc8f7; /* lantern lilac */
+  --color-jg-peach: #ffc9a8; /* sweet peach */
+  --color-jg-aqua: #7ee8e0; /* streamer aqua */
+  --color-jg-lightRed: #ff9fb8; /* balloon pink */
+  --color-jg-teal: #2fa3b0; /* drum teal */
+  --color-jg-turquoise: #3fd0c6; /* ribbon turquoise */
+  --color-jg-golden: #ffcc33; /* gold buttons */
+  --color-jg-ink: #2a1838; /* plum ink */
+  --color-jg-canopy: #7a2d6e; /* festival magenta foliage */
+  --color-jg-bark: #7a3f1f; /* drum-wood brown */
+}
+
+/* Autumn (theme.autumn): warm leaf oranges, ochres and olive; earned at 8. */
+html[data-theme="autumn"] {
+  --color-jg-purple: #c9a6c9; /* heather */
+  --color-jg-orange: #ec9a4a; /* falling-leaf orange */
+  --color-jg-sky: #b5cfd8; /* cool autumn sky */
+  --color-jg-lemon: #f7e19a; /* straw yellow */
+  --color-jg-mint: #c9d9a8; /* dry grass green, the page floor */
+  --color-jg-coral: #ef9a7a; /* rust coral */
+  --color-jg-lavender: #e4d2dc; /* faded lilac */
+  --color-jg-peach: #f6cfa8; /* pumpkin cream */
+  --color-jg-aqua: #a9d1c4; /* sage aqua */
+  --color-jg-lightRed: #eba79a; /* rosehip */
+  --color-jg-teal: #7da38a; /* olive teal */
+  --color-jg-turquoise: #8fbfa8; /* lichen */
+  --color-jg-golden: #f2b33d; /* amber buttons */
+  --color-jg-ink: #2e1f14; /* dark walnut ink */
+  --color-jg-canopy: #5b6b2a; /* olive foliage */
+  --color-jg-bark: #7a3f1c; /* chestnut bark */
+}

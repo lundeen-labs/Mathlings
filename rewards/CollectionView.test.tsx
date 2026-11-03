@@ -2,42 +2,52 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import CollectionView from "./CollectionView";
-import { MATHLINGS } from "./catalog";
+import { FRIENDS } from "./friends";
 
-describe("CollectionView", () => {
-  it("reveals an owned Mathling and locks the rest", () => {
-    render(<CollectionView owned={new Set(["tally"])} onBack={vi.fn()} />);
-
-    const tally = screen.getByTestId("mathling-tally");
-    expect(tally).toHaveAttribute("data-owned", "true");
-    expect(tally).toHaveTextContent("Tally");
-    expect(tally.getAttribute("aria-label")).toMatch(/Tally/);
-
-    // Pick any Mathling that isn't owned.
-    const locked = MATHLINGS.find((m) => m.id !== "tally")!;
-    const lockedCard = screen.getByTestId(`mathling-${locked.id}`);
-    expect(lockedCard).toHaveAttribute("data-owned", "false");
-    expect(lockedCard.getAttribute("aria-label")).toMatch(/locked/i);
+describe("CollectionView (Jungle Friends)", () => {
+  it("shows all ten jungle animals, met or not", () => {
+    render(<CollectionView owned={new Set()} onBack={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Jungle Friends" })).toBeInTheDocument();
+    expect(screen.getAllByTestId(/^friend-/)).toHaveLength(10);
+    for (const f of FRIENDS) expect(screen.getByTestId(`friend-${f.animal}`)).toHaveAttribute("data-met", "false");
   });
 
-  it("shows the collected count as 'N of total'", () => {
+  it("a mastered skill grows its friendships by a heart each, said in words as well as hearts", () => {
     render(<CollectionView owned={new Set(["tally"])} onBack={vi.fn()} />);
-    const count = screen.getByTestId("collection-count");
-    expect(count).toHaveTextContent(`1 of ${MATHLINGS.length}`);
+    const beaker = screen.getByTestId("friend-beaker");
+    expect(beaker).toHaveAttribute("data-met", "true");
+    expect(beaker).toHaveTextContent("Beaker the Monkey");
+    expect(beaker).toHaveTextContent("1 of 3 friendship hearts");
+    expect(beaker.querySelectorAll('svg[data-filled="true"]')).toHaveLength(1);
+    expect(beaker.querySelectorAll('svg[data-filled="false"]')).toHaveLength(2);
+    // Counting is a checkpoint (Newton), a first skill (Palette) and a skill (Journey).
+    expect(screen.getByTestId("friend-newton")).toHaveTextContent("1 of 4 friendship hearts");
+    expect(screen.getByTestId("friend-rhythm")).toHaveTextContent("Not met yet");
+    expect(screen.getByTestId("friend-rhythm")).toHaveTextContent("Master making ten to meet Rhythm.");
+  });
+
+  it("counts the friends met", () => {
+    render(<CollectionView owned={new Set(["tally"])} onBack={vi.fn()} />);
+    // tally grows Newton, Beaker, Palette and Journey.
+    expect(screen.getByTestId("collection-count")).toHaveTextContent("4 of 10 friends met");
+  });
+
+  it("tapping a friend makes them wave (a met friend celebrates)", async () => {
+    const user = userEvent.setup();
+    render(<CollectionView owned={new Set(["tally"])} onBack={vi.fn()} />);
+    const beaker = screen.getByTestId("friend-beaker");
+    await user.click(beaker);
+    expect(beaker.querySelector('[data-testid="character"]')).toHaveAttribute("data-state", "celebrate2");
+    const atlas = screen.getByTestId("friend-atlas");
+    await user.click(atlas);
+    expect(atlas.querySelector('[data-testid="character"]')).toHaveAttribute("data-state", "welcome");
   });
 
   it("calls onBack when the Back button is pressed", async () => {
     const user = userEvent.setup();
     const onBack = vi.fn();
     render(<CollectionView owned={new Set()} onBack={onBack} />);
-
     await user.click(screen.getByTestId("collection-back"));
     expect(onBack).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders one card per Mathling regardless of owned set", () => {
-    render(<CollectionView owned={new Set(["tally", "equa"])} onBack={vi.fn()} />);
-    expect(screen.getAllByTestId(/^mathling-/)).toHaveLength(MATHLINGS.length);
-    expect(MATHLINGS).toHaveLength(8);
   });
 });

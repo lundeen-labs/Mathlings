@@ -90,11 +90,20 @@ describe("buildNumberLineScene", () => {
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "position", value: 5 });
   });
 
-  it("accepts (and threads) the cpaLevel parameter without throwing for every level", () => {
-    for (const level of ["concrete", "pictorial", "abstract"] as const) {
-      const scene = buildNumberLineScene(makeActivity(0, 8), level);
-      expect(scene.snaps.length).toBeGreaterThan(0);
-    }
+  it("builds the same ticks at concrete and pictorial; the pictorial marker is a smaller plain mark", () => {
+    const concrete = buildNumberLineScene(makeActivity(0, 8), "concrete");
+    const pictorial = buildNumberLineScene(makeActivity(0, 8), "pictorial");
+    expect(pictorial.snaps.map((s) => s.id)).toEqual(concrete.snaps.map((s) => s.id));
+    const r = (s: typeof concrete) => {
+      const shape = s.entities.get("marker")!.shape;
+      return shape.type === "circle" ? shape.r : 0;
+    };
+    expect(r(pictorial)).toBeLessThan(r(concrete));
+    expect(pictorial.entities.get("marker")!.constraint).toEqual(concrete.entities.get("marker")!.constraint);
+  });
+
+  it("abstract is answered on the AbstractPad, so building a scene for it throws", () => {
+    expect(() => buildNumberLineScene(makeActivity(0, 8), "abstract")).toThrow(/AbstractPad/);
   });
 
   it("throws on a non number_line_jump activity", () => {

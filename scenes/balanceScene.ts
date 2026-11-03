@@ -35,18 +35,24 @@ import {
   PAN_DROP,
   DISC_R,
 } from "../manipulatives/balanceLayout";
+import { sceneTier, type SceneTier } from "./tier";
 
 /** The stable id of the single missing-side pan snap. */
 export const PAN_SNAP_ID = "missing-pan";
 
 /** Weight disc radius for the draggable entities (matches the layout's disc size). */
 const WEIGHT_R = DISC_R + 4; // a touch larger than a stacked disc so it's grabbable
+/** Pictorial weights are plain dots the size of the known side's drawn dots. */
+const DOT_R = DISC_R + 1;
 
 /**
  * Magnetic capture radius for the pan. Generous so an imprecise child drop still
  * clicks onto the pan plate — the "magnetic snap" the spec calls for.
  */
-const PAN_SNAP_R = 64;
+const PAN_SNAP_R = 84;
+
+/** Drawn footprint of the pan's resting area; its bottom edge is the pan plate. */
+const PAN_ZONE = { w: 128, h: 96 } as const;
 
 /** Pan capacity — comfortably above any K-2 balance key (teens at most). */
 const PAN_CAPACITY = 20;
@@ -76,7 +82,9 @@ function buildPan(missing: "left" | "right"): SnapTarget {
   const { x, y } = panCenter(missing);
   return {
     id: PAN_SNAP_ID,
-    pos: { x, y },
+    // Zone centre sits half a zone above the plate so stones rest ON the pan.
+    pos: { x, y: y - PAN_ZONE.h / 2 },
+    size: { w: PAN_ZONE.w, h: PAN_ZONE.h },
     radius: PAN_SNAP_R,
     capacity: PAN_CAPACITY,
     occupants: [],
@@ -97,7 +105,8 @@ const TRAY_PER_ROW = 4;
  * to its tray "home" (the kernel records `_homeX/_homeY` on
  * {@link import("../interaction/scene").beginDrag}).
  */
-function buildTray(supply: number, panX: number): Entity[] {
+function buildTray(supply: number, panX: number, tier: SceneTier): Entity[] {
+  const r = tier === "pictorial" ? DOT_R : WEIGHT_R;
   const trayTop = SCENE_H + TRAY_GAP;
   const perRow = Math.min(TRAY_PER_ROW, supply);
   const rowWidth = (perRow - 1) * TRAY_PITCH;
@@ -113,7 +122,7 @@ function buildTray(supply: number, panX: number): Entity[] {
         x: startX + col * TRAY_PITCH,
         y: trayTop + row * (WEIGHT_R * 2 + 10),
       },
-      shape: { type: "circle", r: WEIGHT_R },
+      shape: { type: "circle", r },
       draggable: true,
       occupies: null,
       a11yLabel: `weight ${i + 1}`,
@@ -127,27 +136,21 @@ function buildTray(supply: number, panX: number): Entity[] {
 /**
  * Compose the balance scene for an activity at a CPA level.
  *
- * cpaLevel branching: `concrete` is the full draggable-weight runtime (the primary
- * path and the only one the engine currently emits at K-2 entry). The param is
- * accepted and threaded for all levels so the adapter can pass it down, but the
- * pictorial/abstract VISUAL variants are a follow-up (see TODO below) — we render
- * the same draggable scene rather than fake a finished pictorial/abstract surface.
- *
- * TODO(cpa): pictorial → render the missing pan pre-filled with non-draggable drawn
- * discs up to the key (a "is it balanced?" read, no tray) and ask the child to
- * confirm; abstract → a numeral keypad commit against the shown expression. Both are
- * additive: a different entity/snap build keyed on `cpaLevel`, same `deriveAnswer`
- * contract. Tracked for the CPA pass.
+ * Tiers: `concrete` is a wooden seesaw with stones; `pictorial` keeps the same pan,
+ * the same tray and the same moves with each stone drawn as a plain dot (the
+ * renderer draws the scale as a line drawing and the known side as the same dots).
+ * The answer rule is identical at both tiers. `abstract` is answered on the
+ * AbstractPad ("3 + 4 = ?"), so the renderer never builds a scene for it and
+ * {@link sceneTier} rejects it here.
  */
 export function buildBalanceScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   const spec = asBalanceBuild(activity);
-  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
-  void cpaLevel;
+  const tier = sceneTier(cpaLevel);
 
   const pan = buildPan(spec.missing);
   // Supply enough to reach the key with headroom (the key is `shownValue`).
   const supply = Math.min(PAN_CAPACITY, Math.max(spec.shownValue + 4, 12));
-  const weights = buildTray(supply, pan.pos.x);
+  const weights = buildTray(supply, pan.pos.x, tier);
 
   const entities = new Map<string, Entity>();
   for (const w of weights) entities.set(w.id, w);

@@ -24,3 +24,10 @@ added — no layout break either way.
   GitHub mirror (download the binary, do NOT hotlink the CDN).
 
 No binary font is committed here by design — it is added during asset setup.
+
+## Bold
+
+`atkinson-bold.woff2` is the 700 weight, Latin subset, taken from the
+`@fontsource/atkinson-hyperlegible` 5.3.0 npm package (same OFL licence as above).
+Headings and buttons ask for weight 900; the browser uses this face instead of
+synthesising a fake bold from the regular.

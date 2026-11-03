@@ -1,4 +1,11 @@
 @import "tailwindcss";
+/* The colour themes a child picks in My Jungle (html[data-theme=...], set by rewards/applyTheme.ts); their selectors outrank @theme's :root tokens wherever they sit. */
+@import "../a11y/themes.css";
+
+/* A phone held sideways (360-430 CSS px tall). Keep in step with SHORT_SCREEN_QUERY in game/viewport.ts. */
+@custom-variant short (@media (max-height: 500px));
+/* A small upright phone (640 CSS px tall or less, e.g. 360x560 with the browser's bars): forms tighten their gaps and type. */
+@custom-variant compact (@media (max-height: 640px));
 
 /* ------------------------------------------------------------------ *
  * Accessibility design tokens (spec §11)
@@ -23,6 +30,25 @@
     "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
 
+  /* Jungle palette (game/palette.ts is the source; palette.test.ts keeps these in step).
+     Ages 3-5 base, ages 6-9 accents, ink for text, canopy and bark for the jungle. */
+  --color-jg-purple: #b79ced;
+  --color-jg-orange: #f5a04a;
+  --color-jg-sky: #8fd3f4;
+  --color-jg-lemon: #fff07a;
+  --color-jg-mint: #a8e6cf;
+  --color-jg-coral: #ff8a80;
+  --color-jg-lavender: #d9c8f5;
+  --color-jg-peach: #ffd3b0;
+  --color-jg-aqua: #7fe0d8;
+  --color-jg-lightRed: #ff9e9e;
+  --color-jg-teal: #1f9e9a;
+  --color-jg-turquoise: #3cc8c0;
+  --color-jg-golden: #ffc93c;
+  --color-jg-ink: #2b2340;
+  --color-jg-canopy: #2e7d5b;
+  --color-jg-bark: #7a5233;
+
   /* Larger base type for early readers (>= 18px). */
   --text-base: 1.125rem;
   --text-base--line-height: 1.5;
@@ -38,13 +64,25 @@
   src: url("/a11y/fonts/atkinson-regular.woff2") format("woff2");
 }
 
+/* The real bold (OFL, Latin subset, from @fontsource/atkinson-hyperlegible 5.3.0). Headings and
+   buttons ask for 900; the browser picks this 700 face instead of smearing the regular into a
+   fake bold, which distorts the letterforms the typeface was chosen for. */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/a11y/fonts/atkinson-bold.woff2") format("woff2");
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: 1.5;
     color: var(--color-ink);
-    background-color: var(--color-bg);
+    /* Jungle floor mint: what shows past the end of the fixed jungle backdrop on long screens. */
+    background-color: var(--color-jg-mint);
   }
 
   html,
@@ -64,19 +102,20 @@
     -webkit-user-select: none;
   }
 
-  /* Comfortable touch targets baseline (>= 44px) for tap surfaces. */
+  /* Touch targets for small hands (>= 56px) on every tap surface. */
   button,
   [role="button"] {
-    min-height: 44px;
-    min-inline-size: 44px;
+    min-height: 56px;
+    min-inline-size: 56px;
     touch-action: manipulation;
   }
 
-  /* Honor the OS reduced-motion request — kill animation/transition motion. */
+  /* Honor the OS reduced-motion request — kill animation/transition motion — unless a grown-up
+     turned on "Play animations" for this device (html[data-motion="full"], settings playMotion). */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
@@ -106,100 +145,190 @@
 }
 
 /* ------------------------------------------------------------------ *
- * World-map scene animations (home screen)
- * Respects prefers-reduced-motion via the base layer kill-switch above.
+ * Jungle world (game/environment, worldmap, rewards, the shell's screens).
+ * Tyler's ages 3-5 and 6-9 animation preferences: slide-in (and slide-and-bounce)
+ * view transitions, soft pop-ups, softly pulsing primary buttons, wiggle on tap,
+ * sparkles, progress bars that fill with sparkles. The backdrop's own cycles
+ * (leaf sway, sunbeams, butterflies, bubbling) are written by
+ * game/environment/frames.ts. Every animation here is cut by the reduced-motion
+ * switches above and switched off by calm mode below.
  * ------------------------------------------------------------------ */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+.jg-btn {
+  box-shadow: 0 5px 0 rgba(43, 35, 64, 0.28);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+  touch-action: manipulation;
 }
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-4deg); }
-  75% { transform: rotate(4deg); }
-}
-@keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.4); }
-  70% { box-shadow: 0 0 0 12px rgba(46, 125, 50, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); }
-}
-@keyframes gradient-shift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.jg-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(43, 35, 64, 0.28); }
+.jg-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(43, 35, 64, 0.28); }
+/* A two-tone ring (white inside, ink outside) reads on the dark jungle and on white cards alike. */
+.jg-btn:focus-visible,
+.jg-station:focus-visible,
+.jg-friend:focus-visible,
+[data-testid="entity-node"]:focus-visible {
+  outline: 4px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--color-jg-ink);
 }
 
-.animate-float { animation: float 3s ease-in-out infinite; }
-.animate-wiggle { animation: wiggle 2s ease-in-out infinite; }
-.animate-pulse-ring { animation: pulse-ring 2s ease-out infinite; }
-.animate-gradient { 
-  background-size: 200% 200%;
-  animation: gradient-shift 8s ease infinite;
+@keyframes jg-pulse {
+  0%, 100% { box-shadow: 0 5px 0 rgba(43, 35, 64, 0.28), 0 0 0 0 rgba(255, 201, 60, 0.55); }
+  50% { box-shadow: 0 5px 0 rgba(43, 35, 64, 0.28), 0 0 0 12px rgba(255, 201, 60, 0); }
+}
+.jg-pulse { animation: jg-pulse 2.6s ease-in-out infinite; }
+
+@keyframes jg-wiggle {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -6deg; }
+  45% { rotate: 5deg; }
+  70% { rotate: -3deg; }
+  88% { rotate: 1.5deg; }
+}
+.jg-wiggling { animation: jg-wiggle 460ms ease-in-out; }
+
+/* Five Little Monkeys: the monkeys still on the bed bounce (stopped by reduce motion and calm mode). */
+@keyframes bed-bounce {
+  0%, 100% { translate: 0 0; }
+  45% { translate: 0 -9px; }
+}
+.bed-bounce { animation: bed-bounce 700ms ease-in-out infinite; }
+html[data-calm="true"] .bed-bounce { animation: none; }
+
+@keyframes jg-pop {
+  0% { scale: 0.7; opacity: 0; }
+  60% { scale: 1.05; opacity: 1; }
+  100% { scale: 1; }
+}
+.jg-pop { animation: jg-pop 440ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: 0% 100%; }
+
+@keyframes jg-view-in {
+  0% { translate: 56px 0; opacity: 0; }
+  65% { translate: -8px 0; opacity: 1; }
+  100% { translate: 0 0; }
+}
+.jg-view-in { animation: jg-view-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes jg-card-in {
+  0% { translate: 0 36px; opacity: 0; }
+  60% { translate: 0 -6px; opacity: 1; }
+  80% { translate: 0 2px; }
+  100% { translate: 0 0; }
+}
+.jg-card-in { animation: jg-card-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+
+/* The speech bubble's tail points at the host animal on its left. */
+.jg-speech::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  bottom: 18px;
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  border-left: 3px solid var(--color-jg-ink);
+  border-bottom: 3px solid var(--color-jg-ink);
+  transform: rotate(45deg) skew(8deg, 8deg);
+  border-bottom-left-radius: 4px;
+}
+
+.jg-fill { transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* A plaque that keeps words readable over the jungle. */
+.jg-plaque {
+  background: rgba(255, 255, 255, 0.92);
+  border: 3px solid var(--color-jg-ink);
+  border-radius: 28px;
+  box-shadow: 0 6px 0 rgba(43, 35, 64, 0.2);
+  color: var(--color-jg-ink);
+}
+
+html[data-calm="true"] .jg-pulse,
+html[data-calm="true"] .jg-wiggling,
+html[data-calm="true"] .jg-pop,
+html[data-calm="true"] .jg-view-in,
+html[data-calm="true"] .jg-card-in,
+html[data-calm="true"] .jg-twinkle,
+html[data-calm="true"] .jg-fill,
+html[data-calm="true"] .jg-btn { animation: none; transition: none; }
+
+/* Still screens show every entrance at its resting place at once (the kill switch above
+   shortens animations but would keep a staggered delay). */
+html[data-reduce-motion="true"] .jg-card-in,
+html[data-reduce-motion="true"] .jg-view-in,
+html[data-reduce-motion="true"] .jg-pop,
+html[data-calm="true"] .jg-card-in { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .jg-card-in,
+  html:not([data-motion="full"]) .jg-view-in,
+  html:not([data-motion="full"]) .jg-pop { animation: none; }
 }
 
 /* ------------------------------------------------------------------ *
- * Mathlings World Map Path & Mascot Animations
+ * Game feel — the play stage + Pip the companion (game/).
+ * Every keyframe below is stopped by the reduced-motion kill-switches at the
+ * top of this file (OS query + html[data-reduce-motion]); calm mode drops the
+ * celebratory ones too. The faces/poses still change, so meaning survives.
  * ------------------------------------------------------------------ */
-@keyframes crawl {
-  to {
-    stroke-dashoffset: -20;
-  }
+/* A piece's art squashes, stretches and wiggles about its base: game/usePhysics.ts
+   writes its transform from the physics world (never under reduced motion or calm mode). */
+.piece-art { display: block; transform-origin: 50% 85%; }
+
+@keyframes slot-hot { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.slot-hot { animation: slot-hot 700ms ease-in-out infinite; }
+
+/* Hint ring (game/Stage.tsx, manipulatives/AbstractPad.tsx): the slots or the
+   unknown box a "narrowed" hint points at. The component only adds this class when
+   motion is allowed; the kill-switches above and the calm rule below also stop it. */
+@keyframes hint-ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.6; }
 }
-.animate-crawl {
-  stroke-dasharray: 8, 8;
-  animation: crawl 1.5s linear infinite;
+.hint-ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hint-ring-pulse 1100ms ease-in-out infinite;
 }
 
-@keyframes mascot-idle {
-  0%, 100% {
-    transform: scale(1) translateY(0);
-  }
-  50% {
-    transform: scale(1.04, 0.96) translateY(-2px);
-  }
+@keyframes board-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  45% { transform: translateX(7px); }
+  70% { transform: translateX(-4px); }
 }
-.animate-mascot-idle {
-  animation: mascot-idle 1.8s ease-in-out infinite;
-  transform-origin: bottom center;
-}
+.board-nudge { animation: board-nudge 420ms ease-in-out; }
 
-@keyframes mascot-hop {
-  0%, 100% {
-    transform: translateY(0) scale(1, 1);
-  }
-  30% {
-    transform: translateY(-28px) scale(0.9, 1.1);
-  }
-  50% {
-    transform: translateY(-32px) scale(1, 1);
-  }
-  70% {
-    transform: translateY(-24px) scale(1.1, 0.9);
-  }
+/* Pip */
+.pip { transform-origin: 50% 90%; }
+.pip-lids { transform: scaleY(0); transform-origin: 50% 0; transform-box: fill-box; }
+@keyframes pip-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, 0.97); } }
+@keyframes pip-blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+@keyframes pip-munch {
+  0% { transform: scale(1, 1); } 25% { transform: scale(1.12, 0.86); }
+  50% { transform: scale(0.94, 1.08); } 75% { transform: scale(1.06, 0.94); } 100% { transform: scale(1, 1); }
 }
-.animate-mascot-hop {
-  animation: mascot-hop 0.6s ease-in-out;
-  transform-origin: bottom center;
+@keyframes pip-shrug { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-7deg); } 70% { transform: rotate(5deg); } }
+@keyframes pip-think { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes pip-cheer {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.12, 0.85); }
+  45% { transform: translateY(-26px) scale(0.92, 1.1); }
+  75% { transform: translateY(0) scale(1.1, 0.9); }
 }
+.pip-idle, .pip-watch { animation: pip-breathe 2.6s ease-in-out infinite; }
+.pip-idle .pip-lids, .pip-watch .pip-lids, .pip-think .pip-lids { animation: pip-blink 4.2s linear infinite; }
+.pip-munch { animation: pip-munch 480ms ease-out; }
+.pip-shrug { animation: pip-shrug 480ms ease-in-out; }
+.pip-think { animation: pip-think 2.4s ease-in-out infinite; }
+.pip-cheer { animation: pip-cheer 700ms ease-in-out infinite; }
 
-@keyframes float-island-1 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+@keyframes praise-pop {
+  0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); }
 }
-@keyframes float-island-2 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-@keyframes float-island-3 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes float-island-4 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
+.praise-pop { animation: praise-pop 420ms cubic-bezier(.34,1.56,.64,1); }
 
-.animate-island-1 { animation: float-island-1 4.5s ease-in-out infinite; }
-.animate-island-2 { animation: float-island-2 5.5s ease-in-out infinite; }
-.animate-island-3 { animation: float-island-3 4.8s ease-in-out infinite; }
-.animate-island-4 { animation: float-island-4 5.2s ease-in-out infinite; }
+html[data-calm="true"] .pip,
+html[data-calm="true"] .pip-lids,
+html[data-calm="true"] .praise-pop,
+html[data-calm="true"] .pip-cheer,
+html[data-calm="true"] .board-nudge,
+html[data-calm="true"] .slot-hot,
+html[data-calm="true"] .hint-ring-pulse { animation: none; }

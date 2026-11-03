@@ -126,3 +126,29 @@ describe("hintsFor", () => {
     expect(nl.narrowed.highlight!.kind).toBe("pulse-ticks");
   });
 });
+
+describe("the narrowed rung scaffolds without stating the answer", () => {
+  it("make ten does not name how many more", async () => {
+    const { CONTENT } = await import("./index");
+    for (const a of CONTENT) {
+      if (a.type !== "make_ten") continue;
+      const h = hintsFor(a).narrowed;
+      expect(`${h.speech} ${h.caption}`).not.toMatch(new RegExp(`\b${10 - a.addend}\b`));
+    }
+  });
+
+  it("base ten does not spell out the sticks and singles", async () => {
+    const { CONTENT } = await import("./index");
+    for (const a of CONTENT) {
+      if (a.type !== "base_ten_compose") continue;
+      const h = hintsFor(a).narrowed;
+      expect(`${h.speech} ${h.caption}`).not.toMatch(/\d+ long stick|\d+ single|\d+ tens? and/);
+    }
+  });
+
+  it("an addition fact with a zero gets a worked example that has something to show", () => {
+    const steps = hintsFor({ id: "f", skills: ["fluency.add_within_20"], cpa: "abstract", promptAudio: "a", type: "fact_recall", fact: [0, "+", 5] } as Activity).worked.workedExample!.steps;
+    expect(steps.join(" ")).not.toMatch(/: \./);
+    expect(steps.join(" ")).toContain("zero changes nothing");
+  });
+});

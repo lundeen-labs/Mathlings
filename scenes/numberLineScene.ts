@@ -37,6 +37,7 @@ import {
   createScene,
 } from "../interaction/scene";
 import { asNumberLine, tickX, AXIS_Y, MARKER_R } from "../manipulatives/numberLineLayout";
+import { markSize, sceneTier } from "./tier";
 
 /**
  * Magnetic capture radius for a tick. Half the inter-tick pitch (≈22px for the
@@ -71,22 +72,18 @@ function tickValueOf(snapId: string): number | null {
 /**
  * Compose the number-line scene for an activity at a CPA level.
  *
- * cpaLevel branching: `concrete` is the full draggable-marker runtime (the primary
- * path and the only one the engine currently emits at K-2 entry). The param is
- * accepted and threaded for all levels so the adapter can pass it down, but the
- * pictorial/abstract VISUAL variants are a follow-up (see TODO below) — we render
- * the same draggable scene rather than fake a finished pictorial/abstract surface.
- *
- * TODO(cpa): pictorial → render the line with the jump arcs from `start` drawn as
- * non-interactive hops to read off the landing tick; abstract → a numeral keypad
- * commit. Both are additive: a different entity/snap build keyed on `cpaLevel`,
- * same `deriveAnswer` contract. Tracked for the CPA pass.
+ * Tiers: `concrete` is the frog on lily pads along a log; `pictorial` keeps the
+ * same ticks, the same axis constraint and the same drag/arrow-key moves with the
+ * frog shrunk to a plain marker (the renderer draws a plain line with tick marks,
+ * and one hop arc per number from `start` to wherever the marker sits, so the jump
+ * is drawn as it is made). The answer rule is identical at both tiers. `abstract`
+ * is answered on the AbstractPad ("3 + 4 = ?"), so the renderer never builds a
+ * scene for it and {@link sceneTier} rejects it here.
  */
 export function buildNumberLineScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   // asNumberLine narrows the union (throws on the wrong type) and derives `max`.
   const spec = asNumberLine(activity);
-  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
-  void cpaLevel;
+  const tier = sceneTier(cpaLevel);
 
   const snaps = buildTicks(spec.max);
 
@@ -96,7 +93,7 @@ export function buildNumberLineScene(activity: Activity, cpaLevel: CpaLevel): Sc
     id: "marker",
     kind: "marker",
     pos: { x: tickX(spec.start), y: AXIS_Y },
-    shape: { type: "circle", r: MARKER_R },
+    shape: { type: "circle", r: markSize(MARKER_R, tier) },
     draggable: true,
     constraint: {
       type: "axis",

@@ -14,12 +14,6 @@
 import type { Scene } from "../scene";
 import type { PointerSample } from "../pointer";
 
-/** Marker interface for an interaction backend (documentation-only for now). */
-export interface InteractionBackend {
-  readonly scene: Scene;
-  readonly version: number;
-}
-
 /**
  * The pointer-handler bag {@link useInteraction} produces and {@link PixiBackend}
  * spreads onto the canvas: each takes a scene-space {@link PointerSample} (the

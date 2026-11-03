@@ -26,7 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DomBackendProps } from "./backend";
 import type { Entity, SnapTarget } from "../scene";
 
-const MIN_HIT = 44; // px — minimum accessible target
+const MIN_HIT = 56; // px — minimum touch target for small hands
 
 /** Half-extent of an entity's shape in each axis (for centering its box). */
 function halfExtent(e: Entity): { hw: number; hh: number } {
@@ -58,9 +58,9 @@ function kindGlyph(kind: Entity["kind"]): string {
   }
 }
 
-type Dir = "up" | "down" | "left" | "right";
+export type Dir = "up" | "down" | "left" | "right";
 
-const ARROW_DIR: Record<string, Dir | undefined> = {
+export const ARROW_DIR: Record<string, Dir | undefined> = {
   ArrowUp: "up",
   ArrowDown: "down",
   ArrowLeft: "left",
@@ -73,7 +73,7 @@ const ARROW_DIR: Record<string, Dir | undefined> = {
  * direction test uses the dominant axis displacement so ArrowRight requires the
  * snap to be predominantly to the right. Returns the snap id or null.
  */
-function nearestSnapInDirection(entity: Entity, snaps: SnapTarget[], dir: Dir): string | null {
+export function nearestSnapInDirection(entity: Entity, snaps: SnapTarget[], dir: Dir): string | null {
   let best: { id: string; d: number } | null = null;
   for (const snap of snaps) {
     if (!snap.accepts.includes(entity.kind)) continue;
@@ -162,6 +162,7 @@ export default function DomBackend({
   const message = liveMessage ?? autoMessage;
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: the mirror is an absolutely positioned overlay on the board, not a form group; <fieldset> would change its layout and semantics.
     <div
       data-testid="dom-mirror"
       role="group"
@@ -175,6 +176,7 @@ export default function DomBackend({
           ? `filled, ${snap.occupants.length} of ${snap.capacity}`
           : "empty";
         return (
+          // biome-ignore lint/a11y/useSemanticElements: a snap region is an absolutely positioned, pointer-transparent area over the board, not a form group.
           <div
             key={snap.id}
             data-testid={`snap-${snap.id}`}

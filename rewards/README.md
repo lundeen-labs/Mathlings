@@ -18,6 +18,15 @@ in children).
   - `newlyEarned(mastery, owned)` — earned minus already-collected; what to surface + persist after a
     mastery update.
 
+## Jungle Friends
+
+The child sees the collection as **Jungle Friends** (`CollectionView.tsx`): Tyler's ten jungle animals,
+each with friendship hearts. `friends.ts` says which mastered skills grow which friendship (station
+guides with their station's skills, Newton with the four gateway checkpoints, Journey with every skill,
+and so on), read straight from the stored Mathling ids, so progress saved before the jungle revamp keeps
+its friendships. `FriendshipMoment.tsx` is the banner shown when a skill is mastered: the station's guide
+plays its level-3 celebration with Journey the Butterfly, and the words praise the practising.
+
 ## Persistence
 
 Collected Mathling ids live in the IndexedDB `collection` store (`{ id, unlockedAt }`), already in the
@@ -26,4 +35,5 @@ after each mastery update and persists any new ids via `putCollected`.
 
 ## Depends on
 
-`core/` (SkillId), `mastery/` (isMastered, MasteryState). No UI, no persistence imports — pure domain.
+`core/` (SkillId), `mastery/` (isMastered, MasteryState); the views use `game/characters` and
+`game/environment`. No persistence imports.

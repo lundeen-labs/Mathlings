@@ -17,9 +17,9 @@ export interface HintPanelProps {
 
 /**
  * Presentational hint surface for the graduated-hint ladder (spec §8). It renders
- * the *already-resolved* hint for the current rung — it does NOT pick the rung
- * (that's the lifecycle's `ladderStep`) and is NOT yet wired into `ActivityPlayer`
- * (integration is a later step); this is built and unit-tested standalone.
+ * the *already-resolved* hint for the current rung; it does NOT pick the rung
+ * (that's the lifecycle's `ladderStep`). `ActivityPlayer` shows it beside Newton
+ * the Elephant: the patient teacher gives every hint.
  *
  * A11y: `role="status"` (the panel is a live region for the spoken/captioned
  * hint), `data-hint-step` exposes the current rung for tests + styling. Feedback
@@ -42,13 +42,14 @@ export function HintPanel({ hint, audioEnabled, onReplay, onSpeak }: HintPanelPr
   const isWorked = hint.step === "worked" && hint.workedExample !== undefined;
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: <output> only allows phrasing content, and this live region holds block children.
     <div
       role="status"
       data-testid="hint-panel"
       data-hint-step={hint.step}
-      className="flex flex-col items-center gap-3 py-4 px-5 rounded-2xl bg-sky-50 border-3 border-sky-300 max-w-md mx-auto"
+      className="flex flex-col items-start gap-3 rounded-[24px] border-[3px] border-jg-ink bg-[#F5F0FF] px-5 py-4 text-jg-ink"
     >
-      <p className="text-lg font-bold flex items-center gap-2 m-0 text-sky-950">
+      <p className="m-0 flex items-center gap-2 text-xl font-bold">
         <span aria-hidden="true" className="text-2xl">
           {hint.icon}
         </span>
@@ -56,24 +57,24 @@ export function HintPanel({ hint, audioEnabled, onReplay, onSpeak }: HintPanelPr
       </p>
 
       {isWorked && (
-        <ol className="list-decimal list-inside text-left text-base text-sky-900 m-0 self-stretch flex flex-col gap-1">
+        <ol className="m-0 flex list-inside list-decimal flex-col gap-1 self-stretch text-left text-lg">
           {hint.workedExample!.steps.map((step, i) => (
             <li key={i}>{step}</li>
           ))}
         </ol>
       )}
 
-      <button
-        type="button"
-        data-testid="hint-replay"
-        aria-label="Hear the hint"
-        onClick={onReplay}
-        className="flex items-center justify-center min-w-12 min-h-12 rounded-full border-3 border-sky-400 bg-sky-200 text-sky-900 text-xl cursor-pointer transition-all duration-150 hover:scale-105 active:scale-95"
-      >
-        <span aria-hidden="true">🔊</span>
-      </button>
+      {onReplay && (
+        <button
+          type="button"
+          data-testid="hint-replay"
+          aria-label="Hear the hint"
+          onClick={onReplay}
+          className="flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-full border-[3px] border-jg-ink bg-jg-lavender text-xl text-jg-ink transition-all duration-150 hover:scale-105 active:scale-95"
+        >
+          <span aria-hidden="true">🔊</span>
+        </button>
+      )}
     </div>
   );
 }
-
-export default HintPanel;

@@ -1,62 +1,89 @@
 /**
- * Make-ten manipulative — ported to the new `interaction/` runtime, structurally
- * identical to {@link import("./TenFrame").default}. A 2×5 ten-frame with the first
- * `addend` cells PRE-FILLED by locked counters; the child drags the COMPLEMENT of
- * new counters from the tray into the empty cells to make ten. All interaction
- * (drag, magnetic snap, keyboard placement, answer derivation) lives in the runtime
- * + the scene ({@link buildMakeTenScene}); this component owns none of it.
+ * Make-ten on Lily Pond: Rhythm's bamboo raft starts with `addend` coconuts already
+ * aboard (locked: dashed, lighter, not movable); the child adds the complement. Same
+ * stage + runtime as the ten-frame; the answer counts only the pieces the child added
+ * (see makeTenScene).
  *
- * Same adapter pattern the other ports use: build the scene at the effective CPA
- * level, bind it with {@link useInteraction}, always render the accessible DOM mirror,
- * render the lazy Pixi skin only outside the test harness, and a "Done" button commits
- * the derived {@link Answer} (the child-added count) up to the player.
+ * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
+ *   concrete  — coconuts onto a raft with ten spaces;
+ *   pictorial — the same cells and moves drawn as dots in an ink-outlined frame;
+ *   abstract  — the sentence only ("6 + ? = 10") on the {@link AbstractPad}.
+ * The board is keyed on the tier, so a tier change builds a fresh scene.
  */
 
-import { Suspense, lazy } from "react";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import DomBackend from "../interaction/backends/DomBackend";
 import { buildMakeTenScene } from "../scenes/makeTenScene";
-
-// Lazy-import the Pixi backend (see TenFrame): the @pixi/react graph is only pulled
-// in when the WebGL skin renders. The DOM/test path (testHarness) never mounts it,
-// so the headless test environment never resolves react-reconciler.
-const PixiBackend = lazy(() => import("../interaction/backends/PixiBackend"));
+import type { SceneTier } from "../scenes/tier";
+import { canvasSize } from "./layout";
+import Stage from "../game/Stage";
+import DoneButton from "../game/DoneButton";
+import AbstractPad from "./AbstractPad";
+import { RaftFrame } from "../game/boards";
+import { PALETTE } from "../game/palette";
 
 export interface MakeTenProps extends RendererProps {
-  /** Force the accessible DOM-only path (tests / no-WebGL). Mirrors the legacy prop. */
+  /** Kept for API compatibility; the stage is always the DOM/SVG path. */
   testHarness?: boolean;
 }
 
-export default function MakeTen({
+export default function MakeTen(props: MakeTenProps) {
+  const level = props.cpaLevel ?? props.activity.cpa;
+  return (
+    <div data-testid="make-ten" data-tier={level}>
+      {level === "abstract" ? <AbstractPad {...props} /> : <MakeTenBoard key={level} {...props} tier={level} />}
+    </div>
+  );
+}
+
+function MakeTenBoard({
   activity,
   reducedMotion,
+  calmMode,
+  celebrating,
+  onUntouchedDone,
+  bigCelebration,
+  demonstrating,
   onAnswer,
-  cpaLevel,
-  testHarness,
-}: MakeTenProps) {
-  // Honor an explicit CPA level, else the activity's own.
-  const level = cpaLevel ?? activity.cpa;
-
-  const { domProps, pixiProps, commit } = useInteraction(
-    () => buildMakeTenScene(activity, level),
-    onAnswer,
-    { reducedMotion },
-  );
+  onSceneEvent,
+  hintHighlight,
+  tier,
+}: MakeTenProps & { tier: SceneTier }) {
+  const interaction = useInteraction(() => buildMakeTenScene(activity, tier), onAnswer, {
+    reducedMotion,
+    calmMode,
+    onEvent: onSceneEvent,
+  });
+  const { width, height } = canvasSize(1);
+  const pictorial = tier === "pictorial";
 
   return (
-    <div data-testid="make-ten" style={{ position: "relative" }}>
-      {/* Always-mounted accessible DOM mirror — the canonical a11y + keyboard surface. */}
-      <DomBackend {...domProps} />
-      {/* Visual Pixi skin (self-guards WebGL, aria-hidden). Lazy + skipped in tests. */}
-      {!testHarness && (
-        <Suspense fallback={null}>
-          <PixiBackend {...pixiProps} reducedMotion={reducedMotion} />
-        </Suspense>
-      )}
-      <button type="button" data-testid="maketen-done" onClick={commit}>
-        Done
-      </button>
-    </div>
+    <>
+      <Stage
+        interaction={interaction}
+        activity={activity}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        celebrating={celebrating}
+        bigCelebration={bigCelebration}
+        demonstrating={demonstrating}
+        tier={tier}
+        hintHighlight={hintHighlight}
+        label={
+          pictorial
+            ? "Ten-frame with ten spaces, some already filled, and dots to add"
+            : "Bamboo raft with ten spaces, some coconuts already on it, and coconuts to add"
+        }
+        decor={
+          pictorial ? (
+            <rect x={2} y={2} width={width - 4} height={height - 4} rx={6} fill="#ffffff" stroke={PALETTE.ink} strokeWidth={2.5} />
+          ) : (
+            <RaftFrame x={2} y={2} w={width - 4} h={height - 4} />
+          )
+        }
+        decorBounds={{ x: 0, y: 0, w: width, h: height }}
+      />
+      <DoneButton testId="maketen-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
+    </>
   );
 }

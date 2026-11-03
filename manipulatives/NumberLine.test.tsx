@@ -22,7 +22,7 @@ function makeActivity(start: number, target: number, step?: number): Activity {
 function markerNode(): HTMLElement {
   const marker = screen
     .getAllByTestId("entity-node")
-    .find((n) => n.getAttribute("aria-label") === "marker");
+    .find((n) => /^(Beaker the monkey|Rhythm the frog)$/.test(n.getAttribute("aria-label") ?? ""));
   if (marker === undefined) throw new Error("marker entity node not found");
   return marker;
 }
@@ -63,7 +63,27 @@ describe("NumberLine (direct-manipulation, DOM mirror path)", () => {
     for (let n = 0; n <= 10; n++) {
       expect(screen.getByTestId(`snap-tick-${n}`)).toBeInTheDocument();
     }
-    expect(markerNode().getAttribute("aria-label")).toBe("marker");
+    // Counting on in Banana Grove: Beaker swings along the vine.
+    expect(markerNode().getAttribute("aria-label")).toBe("Beaker the monkey");
+  });
+
+  it("is Leap Frog at Lily Pond: Rhythm on the lily pads", () => {
+    const leap: Activity = { ...makeActivity(7, 13, 6), skills: ["fluency.add_within_20"] };
+    render(<NumberLine activity={leap} reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(markerNode().getAttribute("aria-label")).toBe("Rhythm the frog");
+    expect(document.querySelector('[data-board="pond"]')).not.toBeNull();
+  });
+
+  it("is Five Little Monkeys counting back: the bed holds the start, and the ones that fell sit beside it", async () => {
+    const user = userEvent.setup();
+    render(<NumberLine activity={makeActivity(5, 3, -2)} reducedMotion onAnswer={vi.fn()} testHarness />);
+    const bed = () => document.querySelector('[data-board="bed"]');
+    expect(bed()?.getAttribute("data-on-bed")).toBe("5");
+    expect(bed()?.getAttribute("data-fell")).toBe("0");
+    markerNode().focus();
+    await user.keyboard("{Enter}{ArrowLeft}{Enter}");
+    expect(bed()?.getAttribute("data-on-bed")).toBe("4");
+    expect(bed()?.getAttribute("data-fell")).toBe("1");
   });
 
   it("an untouched line commits the start tick", async () => {

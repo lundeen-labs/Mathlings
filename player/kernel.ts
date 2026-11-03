@@ -1,3 +1,4 @@
+import type { SceneEvent } from "../interaction/scene";
 import type { Activity, CpaLevel, Expr, HintHighlight } from "../core/types";
 import { diagnose } from "./diagnose";
 
@@ -36,6 +37,27 @@ export interface RendererProps {
    * don't support overlays simply ignore it.
    */
   hintHighlight?: HintHighlight;
+  /** Calm / low-stimulation mode — the stage drops particles and celebration motion. */
+  calmMode?: boolean;
+  /**
+   * True through the celebration beat. The board stays on screen (non-interactive)
+   * and celebrates — confetti, placed pieces dance — instead of vanishing.
+   */
+  celebrating?: boolean;
+  /**
+   * Done pressed before the child moved anything. The player answers with a hint instead of
+   * grading an empty board as a miss. Without it (the warm-up), an untouched board commits as usual.
+   */
+  onUntouchedDone?: () => void;
+  /** Every pickup / drop on the board, for the guide to notice (each one counts as a touch). */
+  onSceneEvent?: (ev: SceneEvent) => void;
+  /**
+   * True while the guide demonstrates how to play (the first item of a session): a board draws a
+   * see-through piece carried to its slot and back. Renderers without a board ignore it.
+   */
+  demonstrating?: boolean;
+  /** True through the celebration of a mastered skill: the board throws the big confetti burst. */
+  bigCelebration?: boolean;
 }
 
 function evalExpr(e: Expr): number {

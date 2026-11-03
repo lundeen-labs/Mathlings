@@ -28,6 +28,7 @@ import type { Activity, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
+import { markSize, sceneTier, type SceneTier } from "./tier";
 
 /** Counter radius — fits comfortably inside a {@link CELL}px cell with margin. */
 const COUNTER_R = Math.round(CELL * 0.4); // ~22px for the default 56px cell
@@ -70,9 +71,66 @@ function buildCells(frames: 1 | 2): SnapTarget[] {
       occupants: [],
       accepts: ["counter"],
       a11yLabel: `cell ${i + 1}`,
+      size: { w: CELL, h: CELL },
     });
   }
   return cells;
+}
+
+/**
+ * Barrel of Monkeys (`layout: "chain"`): the ten-frame stood on its side. Two chains of five links
+ * hang from a branch, so a placed monkey hooks under the one above it and the 5-and-5 structure of
+ * the ten-frame is kept (left chain first, top to bottom). The supply waits to the right.
+ */
+export const CHAIN = {
+  /** Distance between the two chains' centres. */
+  colGap: 96,
+  /** Height of one link (a monkey hooks onto the one above). */
+  link: 52,
+  /** Where the first link hangs below the branch. */
+  top: 46,
+  /** Left edge of the first chain's slots. */
+  left: 24,
+} as const;
+
+export function chainCellCenter(index: number): { x: number; y: number } {
+  const col = Math.floor(index / 5);
+  const row = index % 5;
+  return { x: CHAIN.left + CELL / 2 + col * CHAIN.colGap, y: CHAIN.top + CELL / 2 + row * CHAIN.link };
+}
+
+/** The chains' drawn width and height (the branch spans it). */
+export function chainSize(): { width: number; height: number } {
+  return { width: CHAIN.left * 2 + CELL + CHAIN.colGap, height: CHAIN.top + 5 * CHAIN.link + 16 };
+}
+
+function buildChainCells(): SnapTarget[] {
+  return Array.from({ length: CELLS_PER_FRAME }, (_, i) => ({
+    id: `cell-${i}`,
+    pos: chainCellCenter(i),
+    radius: CELL_SNAP_R,
+    capacity: 1,
+    occupants: [],
+    accepts: ["counter"],
+    a11yLabel: `link ${i + 1}`,
+    size: { w: CELL, h: CELL },
+  }));
+}
+
+/** The monkeys waiting beside the chains, in rows of five. */
+function buildChainTray(tier: SceneTier): Entity[] {
+  const { width } = chainSize();
+  const r = markSize(COUNTER_R, tier);
+  return Array.from({ length: CELLS_PER_FRAME }, (_, i) => ({
+    id: `counter-${i}`,
+    kind: "counter",
+    pos: { x: width + 30 + COUNTER_R + (i % 5) * TRAY_PITCH, y: CHAIN.top + CELL / 2 + Math.floor(i / 5) * (COUNTER_R * 2 + 18) },
+    shape: { type: "circle" as const, r },
+    draggable: true,
+    occupies: null,
+    a11yLabel: `counter ${i + 1}`,
+    tabIndexOrder: i,
+  }));
 }
 
 /**
@@ -82,10 +140,11 @@ function buildCells(frames: 1 | 2): SnapTarget[] {
  * (the kernel records `_homeX/_homeY` on {@link import("../interaction/scene").beginDrag}).
  * Counters are laid out in rows the same width as the frame.
  */
-function buildTray(frames: 1 | 2, supply: number): Entity[] {
+function buildTray(frames: 1 | 2, supply: number, tier: SceneTier): Entity[] {
   const { width, height } = canvasSize(frames);
   const perRow = Math.max(1, Math.floor((width - COUNTER_R) / TRAY_PITCH));
   const trayTop = height + TRAY_GAP;
+  const r = markSize(COUNTER_R, tier);
   const counters: Entity[] = [];
   for (let i = 0; i < supply; i++) {
     const row = Math.floor(i / perRow);
@@ -97,7 +156,7 @@ function buildTray(frames: 1 | 2, supply: number): Entity[] {
         x: COUNTER_R + col * TRAY_PITCH,
         y: trayTop + row * (COUNTER_R * 2 + 12),
       },
-      shape: { type: "circle", r: COUNTER_R },
+      shape: { type: "circle", r },
       draggable: true,
       occupies: null,
       a11yLabel: `counter ${i + 1}`,
@@ -111,27 +170,21 @@ function buildTray(frames: 1 | 2, supply: number): Entity[] {
 /**
  * Compose the ten-frame scene for an activity at a CPA level.
  *
- * cpaLevel branching: `concrete` is the full draggable-counter runtime (the
- * primary path and the only one the engine currently emits at K-2 entry). The
- * param is accepted and threaded for all levels so the adapter can pass it down,
- * but the pictorial/abstract VISUAL variants are a follow-up (see TODO below) —
- * we deliberately render the same draggable scene rather than fake a finished
- * pictorial/abstract surface.
- *
- * TODO(cpa): pictorial → render cells pre-filled with non-draggable drawn dots up
- * to `target` (a "count what's shown" read, no tray); abstract → a single numeral
- * read-out with a keypad commit. Both are additive: a different entity/snap build
- * keyed on `cpaLevel`, same `deriveAnswer` contract. Tracked for the CPA pass.
+ * Tiers: `concrete` lays out banana-sized counters (nuts for teen numbers); `pictorial` lays out the same
+ * cells, the same tray and the same drag/tap moves with counters shrunk to dot
+ * marks (the Stage draws them as plain dots). The answer rule is identical at both
+ * tiers. `abstract` is answered on the AbstractPad (the sentence "5 + 2 = ?"), so
+ * the renderer never builds a scene for it and {@link sceneTier} rejects it here.
  */
 export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scene {
   const spec = asTenFrameBuild(activity);
-  // cpaLevel is threaded; concrete is the implemented visual. See TODO(cpa) above.
-  void cpaLevel;
+  const tier = sceneTier(cpaLevel);
 
-  const snaps = buildCells(spec.frames);
+  const chain = spec.layout === "chain" && spec.frames === 1;
+  const snaps = chain ? buildChainCells() : buildCells(spec.frames);
   // One counter per cell so the supply never limits the child.
   const supply = spec.frames * CELLS_PER_FRAME;
-  const counters = buildTray(spec.frames, supply);
+  const counters = chain ? buildChainTray(tier) : buildTray(spec.frames, supply, tier);
 
   const entities = new Map<string, Entity>();
   for (const c of counters) entities.set(c.id, c);

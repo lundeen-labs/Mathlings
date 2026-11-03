@@ -1,4 +1,20 @@
-import type { Activity } from "../core/types";
+import type { Activity, CpaLevel } from "../core/types";
+import { guideFor } from "../game/guides";
+import { storyFor } from "../game/story";
+import { narrationLineId } from "./lineId";
+import { startMouth, stopMouth } from "./mouth";
+import { masterVolume } from "./volume";
+import { NARRATION_RATE } from "../core/constants";
+import { stopNameClip } from "./nameClip"; // stops the child's name when any speech is stopped (a function-only cycle with nameClip, safe in ES modules)
+import {
+  loadNarrationSprite,
+  playSpriteLine,
+  spriteLineDurationMs,
+  spriteMouthCues,
+  spritePositionMs,
+  spriteStatus,
+  stopSprite,
+} from "./sprite";
 
 let audioCtx: AudioContext | null = null;
 
@@ -35,7 +51,7 @@ export function playSuccessChime(): void {
 
     // Soft envelope to avoid clicks
     gain.gain.setValueAtTime(0, now + index * 0.1);
-    gain.gain.linearRampToValueAtTime(0.12, now + index * 0.1 + 0.02);
+    gain.gain.linearRampToValueAtTime(0.12 * masterVolume(), now + index * 0.1 + 0.02); // peak scaled by the player's volume
     gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + duration);
 
     osc.connect(gain);
@@ -63,7 +79,7 @@ export function playRetryChime(): void {
     osc.frequency.value = freq;
 
     gain.gain.setValueAtTime(0, now + index * 0.15);
-    gain.gain.linearRampToValueAtTime(0.1, now + index * 0.15 + 0.03);
+    gain.gain.linearRampToValueAtTime(0.1 * masterVolume(), now + index * 0.15 + 0.03); // peak scaled by the player's volume
     gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + duration);
 
     osc.connect(gain);
@@ -99,48 +115,146 @@ export function getActivityPromptText(activity: Activity): string {
   }
 }
 
-/**
- * Speak arbitrary text aloud (hints, misconception corrections, any pre-reader
- * prompt) using the Web Speech API. Cancels any in-flight utterance first so the
- * latest message wins. A no-op where SpeechSynthesis is unavailable (SSR/tests).
- */
-export function speakText(text: string): void {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
-  if (!text) return;
+/** How long a spoken line waits for the sprite to finish loading before it falls back. */
+const SPRITE_WAIT_MS = 1200;
+/** How long the fallback waits for Chrome to publish its (asynchronously loaded) voices. */
+const VOICES_WAIT_MS = 500;
 
-  // Stop any active speech so the newest line is the one heard.
-  window.speechSynthesis.cancel();
+/** Bumped by every speak/stop so a line that was waiting on a load never speaks late. */
+let speechGeneration = 0;
+
+function speechSynthesisAvailable(): boolean {
+  return typeof window !== "undefined" && "speechSynthesis" in window && !!window.speechSynthesis;
+}
+
+/** Resolve after `ms`, or as soon as `settle` is called by the work being awaited. */
+function waitFor(ms: number, subscribe: (done: () => void) => () => void): Promise<void> {
+  return new Promise((resolve) => {
+    let unsubscribe = () => {};
+    const timer = setTimeout(() => {
+      unsubscribe();
+      resolve();
+    }, ms);
+    unsubscribe = subscribe(() => {
+      clearTimeout(timer);
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
+/**
+ * The voices that run on this device. A voice with `localService === false` streams
+ * the text to a remote server, which this app never does (no data leaves the
+ * device), so remote voices are never used. Chrome publishes its voice list
+ * asynchronously, so an empty list waits briefly for `voiceschanged`.
+ */
+export async function onDeviceVoices(): Promise<SpeechSynthesisVoice[]> { // shared by narration and the child's name (audio/nameClip.ts): one privacy filter
+  const synth = window.speechSynthesis;
+  if (synth.getVoices().length === 0) {
+    await waitFor(VOICES_WAIT_MS, (done) => {
+      synth.addEventListener("voiceschanged", done);
+      return () => synth.removeEventListener("voiceschanged", done);
+    });
+  }
+  return synth.getVoices().filter((voice) => voice.localService);
+}
+
+/** A warm, natural-sounding English voice among the on-device ones. */
+export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined { // shared voice choice
+  const english = voices.filter((voice) => voice.lang.startsWith("en"));
+  return (
+    english.find((v) => v.name.includes("Natural") || v.name.includes("Zira") || v.name.includes("Google")) ??
+    english[0]
+  );
+}
+
+/**
+ * Last-resort narration when the sprite has no clip for a line (or never loaded):
+ * the browser's Web Speech API, restricted to on-device voices. With no on-device
+ * voice the app stays silent rather than send text to a remote synthesiser.
+ */
+async function speakWithDeviceVoice(text: string, speaker: string, generation: number): Promise<void> {
+  if (!speechSynthesisAvailable()) return;
+  const voice = pickVoice(await onDeviceVoices());
+  if (voice === undefined || generation !== speechGeneration) return;
 
   const utterance = new SpeechSynthesisUtterance(text);
-
-  // Try to find a warm, natural English voice.
-  const voices = window.speechSynthesis.getVoices();
-  const preferredVoice =
-    voices.find(
-      (v) =>
-        v.lang.startsWith("en") &&
-        (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Zira")),
-    ) || voices.find((v) => v.lang.startsWith("en"));
-
-  if (preferredVoice) {
-    utterance.voice = preferredVoice;
-  }
-
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
   // Kid-friendly speech properties.
-  utterance.rate = 0.9; // Slightly slower, clear
+  utterance.rate = NARRATION_RATE; // the same slow speed as the recorded voices (NARRATION_RATE)
   utterance.pitch = 1.15; // Slightly higher pitch, friendly
-
+  utterance.volume = masterVolume(); // the player's volume, not the device's full speech volume
+  // No mouth cues for a device voice: the speaker talks on a steady rhythm until the line ends.
+  let startedAt = 0;
+  let done = false;
+  utterance.onstart = () => {
+    startedAt = performance.now();
+    startMouth(speaker, null, () => (done ? null : performance.now() - startedAt));
+  };
+  utterance.onend = () => {
+    done = true;
+    stopMouth();
+  };
   window.speechSynthesis.speak(utterance);
 }
 
-/** Speaks the activity prompt out loud (the pre-reader instruction). */
-export function speakPrompt(activity: Activity): void {
-  speakText(getActivityPromptText(activity));
+/**
+ * Speak arbitrary text aloud (prompts, hints, misconception corrections, praise).
+ * The line is looked up by id in the pre-rendered Kokoro sprite; a line the sprite
+ * lacks, or a sprite that fails to load, falls back to an on-device Web Speech
+ * voice. Cancels anything already speaking first so the latest message wins. A
+ * no-op where neither path is available (SSR/tests).
+ */
+export async function speakText(text: string, speaker = "narrator"): Promise<void> {
+  if (typeof window === "undefined" || !text) return;
+
+  // Stop whatever is speaking so the newest line is the one heard.
+  stopSpeaking();
+  const generation = speechGeneration;
+  const id = narrationLineId(text, speaker);
+
+  if (spriteStatus() === "idle") void loadNarrationSprite();
+  if (spriteStatus() === "loading") {
+    await waitFor(SPRITE_WAIT_MS, (done) => {
+      void loadNarrationSprite().then(done);
+      return () => {};
+    });
+    if (generation !== speechGeneration) return;
+  }
+
+  if (spriteStatus() === "ready" && playSpriteLine(id)) {
+    startMouth(speaker, spriteMouthCues(id), () => spritePositionMs(id));
+    return;
+  }
+  await speakWithDeviceVoice(text, speaker, generation);
 }
 
-/** Stop any current speech. */
+/**
+ * How long the sprite takes to say this text, or null when the sprite is not
+ * loaded or has no clip for it (the Web Speech fallback has no known length).
+ * Lets the celebration beat stay up until the praise has been heard.
+ */
+export function narrationDurationMs(text: string, speaker = "narrator"): number | null {
+  return spriteLineDurationMs(narrationLineId(text, speaker));
+}
+
+/** Speaks the activity prompt out loud in its guide's voice: the same words shown on screen. */
+export function speakPrompt(activity: Activity, level: CpaLevel = "concrete", speaker: string = guideFor(activity)): void {
+  void speakText(storyFor(activity, level).ask, speaker);
+}
+
+/** The stop counter: it rises every time speech is stopped or a new line starts (audio/speakWithName.ts gives way when it changes). */
+export function speechGenerationNow(): number {
+  return speechGeneration; // read-only view of the counter
+}
+
+/** Stop any current speech, from the sprite, the Web Speech fallback or the child's name clip. */
 export function stopSpeaking(): void {
-  if (typeof window !== "undefined" && window.speechSynthesis) {
-    window.speechSynthesis.cancel();
-  }
+  speechGeneration += 1;
+  stopNameClip(); // the child's name, when it is playing (audio/nameClip.ts)
+  stopSprite();
+  stopMouth();
+  if (speechSynthesisAvailable()) window.speechSynthesis.cancel();
 }

@@ -1,4 +1,5 @@
 import type { SkillId } from "../core/types";
+import type { AnimalId } from "../game/characters/types";
 
 /**
  * A collectible creature. Each Mathling is bound 1:1 to a skill in the DAG and
@@ -23,18 +24,25 @@ export interface Mathling {
   gateway: boolean;
 }
 
-/** A world-map region — a cluster of related skills (spec §12 "regions ≈ skill clusters"). */
+/**
+ * A world-map region — a cluster of related skills (spec §12 "regions ≈ skill clusters"), shown
+ * on the jungle journey map as a station with its guide from Tyler's jungle cast
+ * (`docs/plans/2026-10-16-jungle-revamp.md`). The ids are stable (saved progress and the Godot
+ * build key on them); the names are what the child reads.
+ */
 export interface Region {
   id: string;
   name: string;
   skills: SkillId[];
+  /** The jungle animal who guides this station. */
+  guide: AnimalId;
 }
 
 export const REGIONS: Region[] = [
-  { id: "number_meadow", name: "Number Meadow", skills: ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] },
-  { id: "fact_forest", name: "Fact Forest", skills: ["fluency.make_ten", "fluency.add_within_20"] },
-  { id: "place_valley", name: "Place Valley", skills: ["place_value.teen", "place_value.two_digit"] },
-  { id: "balance_bay", name: "Balance Bay", skills: ["equality.relation"] },
+  { id: "number_meadow", name: "Banana Grove", guide: "beaker", skills: ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] },
+  { id: "fact_forest", name: "Lily Pond", guide: "rhythm", skills: ["fluency.make_ten", "fluency.add_within_20"] },
+  { id: "place_valley", name: "Tower Cliffs", guide: "atlas", skills: ["place_value.teen", "place_value.two_digit"] },
+  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation"] },
 ];
 
 /**

@@ -17,11 +17,11 @@ function makeActivity(target: number, frames: 1 | 2): Activity {
   };
 }
 
-/** All draggable counter buttons in the DOM mirror, in tab order. */
+/** All draggable banana buttons in the DOM mirror, in tab order. */
 function counterNodes(): HTMLElement[] {
   return screen
     .getAllByTestId("entity-node")
-    .filter((n) => n.getAttribute("aria-label")?.startsWith("counter"));
+    .filter((n) => n.getAttribute("aria-label")?.startsWith("banana"));
 }
 
 /**
@@ -63,7 +63,7 @@ describe("TenFrame (direct-manipulation, DOM mirror path)", () => {
     const counters = counterNodes();
     expect(counters.length).toBeGreaterThanOrEqual(7);
     for (const c of counters) {
-      expect(c.getAttribute("aria-label")).toMatch(/counter/i);
+      expect(c.getAttribute("aria-label")).toMatch(/^banana \d+$/);
     }
   });
 

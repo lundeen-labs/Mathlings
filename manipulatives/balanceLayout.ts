@@ -72,19 +72,6 @@ export const DISC_GAP = 4;
 export const DISCS_PER_ROW = 5;
 
 /**
- * Beam tilt in radians given the two pan counts. The beam tips toward the
- * heavier pan and sits level when the counts are equal. We only use the SIGN of
- * the difference (magnitude is clamped) so the visual reads as "balanced" vs
- * "tilts left/right" — correctness never depends on the angle.
- */
-export const MAX_TILT = 0.18; // ~10 degrees
-export function beamTilt(leftCount: number, rightCount: number): number {
-  const diff = rightCount - leftCount; // right heavier -> right end drops -> positive rotation
-  if (diff === 0) return 0;
-  return Math.sign(diff) * MAX_TILT;
-}
-
-/**
  * Local-space disc positions for `count` weights on a pan, laid out in rows of
  * `DISCS_PER_ROW` stacking upward from the pan plate. Origin is the pan center.
  */

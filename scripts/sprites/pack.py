@@ -1,0 +1,407 @@
+"""Align the rendered frames and export them as the WebP sprites the app plays.
+
+Each frame was drawn by editing the animal's base picture, so the character can drift a few pixels
+between frames. Played in sequence that drift reads as jitter, so every frame is registered to the
+base: its feet line (the lowest opaque row) and the horizontal centre of its lower body are moved
+onto the base's, and one scale per animal (the base's height filling 80% of the square) is applied
+to every frame. The result is a 264 px square WebP with transparency, twice the largest size the app
+draws (132 px), so it stays sharp on a tablet.
+
+The idle breathing loop is not drawn by the model at all: its four frames are the base picture itself,
+stretched upward from the feet by 0, 1.2, 2.2 and 1.2%, so the breath can never change the pose or
+drop a prop (it did for five animals before 2026-10-17).
+
+Usage:
+  python scripts/sprites/pack.py animal beaker
+  python scripts/sprites/pack.py background grove   # the scene's 4 sunbeam frames
+  python scripts/sprites/pack.py world grove scene_number_meadow_1   # a designed scene's 4 light frames
+  python scripts/sprites/pack.py masks all   # the motion masks the living painting animates
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import cast  # noqa: E402
+from generate import FRAMES, REF_FILL  # noqa: E402
+
+RAW = Path(r"E:\tmp\sprites-raw")
+OUT = Path(__file__).resolve().parents[2] / "public" / "sprites"
+SIZE = 264
+# The idle loop: the base stretched upward from its feet line by these amounts, one per frame.
+BREATH = (0.0, 0.012, 0.022, 0.012)
+FILL = 0.80  # the base picture's height as a share of the square
+FEET = 0.93  # where the feet line sits, from the top
+
+
+def anchor(im: Image.Image) -> tuple[float, float, float]:
+    """(centre x of the lower body, feet line y, opaque height) of an RGBA image."""
+    a = np.asarray(im.getchannel("A"), dtype=np.float32) / 255.0
+    rows = np.where(a.max(axis=1) > 0.5)[0]
+    top, bottom = rows.min(), rows.max()
+    height = bottom - top + 1
+    band = a[int(bottom - height * 0.3) : bottom + 1]
+    xs = np.arange(a.shape[1], dtype=np.float32)
+    cx = float((band.sum(axis=0) * xs).sum() / max(band.sum(), 1e-6))
+    return cx, float(bottom), float(height)
+
+
+def place(im: Image.Image, scale: float, cx: float, feet: float) -> Image.Image:
+    w, h = im.size
+    small = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    canvas.alpha_composite(small, (round(SIZE / 2 - cx * scale), round(SIZE * FEET - feet * scale)))
+    return canvas
+
+
+def clean(im: Image.Image) -> Image.Image:
+    """Drop faint halo pixels the cut-out leaves at the edge (alpha under 6%)."""
+    r, g, b, a = im.split()
+    a = a.point(lambda v: 0 if v < 16 else v)
+    return Image.merge("RGBA", (r, g, b, a))
+
+
+def head(im: Image.Image) -> tuple[float, float, float]:
+    """(centre x, top y, width) of the head: the median opaque row span in the band 8-28% of the way
+    down from the top of the figure. Feet and tails leave the picture when an edit drifts larger, but
+    the head is always drawn whole, so it is the stable landmark to register on."""
+    a = np.asarray(im.getchannel("A")) > 128
+    rows = np.where(a.any(axis=1))[0]
+    top, bottom = rows.min(), rows.max()
+    h = bottom - top + 1
+    spans = []
+    for y in range(int(top + 0.08 * h), int(top + 0.28 * h) + 1):
+        xs = np.where(a[y])[0]
+        if len(xs):
+            spans.append((xs.min(), xs.max()))
+    left = float(np.median([l for l, _ in spans]))
+    right = float(np.median([r for _, r in spans]))
+    return (left + right) / 2, float(top), right - left + 1
+
+
+def pack_animal(animal: str) -> None:
+    src = RAW / animal
+    chosen = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
+    base = clean(Image.open(src / f"base{chosen}.cut.png").convert("RGBA"))
+    bcx, bfeet, bh = anchor(base)
+    hx, htop, hw = head(base)
+    scale = SIZE * FILL / bh
+    dest = OUT / animal
+    dest.mkdir(parents=True, exist_ok=True)
+    total = 0
+    problems: list[str] = []
+    for seq, phrases in cast.sequences(animal).items():
+        if seq == "mouth":
+            continue  # packed by pack_mouths
+        for i in range(1, len(phrases) + 1):
+            p = dest / f"{seq}_{i:02d}.webp"
+            if seq == "idle":
+                out = breathe(base, scale, bcx, bfeet, BREATH[(i - 1) % len(BREATH)])
+            else:
+                f = src / FRAMES / f"{animal}_{seq}_{i:02d}.cut.png"
+                im = clean(Image.open(f).convert("RGBA"))
+                problems += [f"{f.name}: {why}" for why in faults(im)]
+                fx, ftop, fw = head(im)
+                # Registration on the head: an edit can redraw the whole picture a little larger or
+                # smaller and shifted, so each frame is rescaled until its head is the base's width and
+                # moved so its head sits where the base's head sits. The frame is drawn from the base
+                # shrunk onto a smaller canvas, so the expected ratio is the base side over the drawn
+                # base's side. The edit model draws a frame up to about 1.4 times larger than its
+                # reference (Atlas's heads measured 1.33 times on 2026-10-17), so the measured head is
+                # trusted anywhere from 0.55 to 1.4 of that; only a head far outside it (turned away, an
+                # arm across the band) falls back to the expected ratio.
+                expect = base.width / (im.width * REF_FILL)
+                k = hw / fw if 0.55 < (hw / fw) / expect < 1.4 else expect
+
+                def tall(o: Image.Image) -> float:
+                    """The packed figure's height against the packed base's."""
+                    return anchor(o)[2] / (bh * scale)
+
+                out = place_head(im, scale * k, fx, ftop, hx * scale, htop * scale, bcx * scale, bfeet * scale)
+                # Wings or a prop raised above the head fill the band the head is measured in, so the
+                # frame registers far too small or too large (Echo's spread wings packed at 30% of his
+                # height). Such a frame falls back to the expected scale, stood on the base's feet line:
+                # its head cannot be found, but its feet can, and its height says when to.
+                if not 0.75 < tall(out) < 1.35:
+                    acx, afeet, _ = anchor(im)
+                    big = Image.new("RGBA", (SIZE * 3, SIZE * 3), (0, 0, 0, 0))
+                    sm = im.resize((max(1, round(im.width * scale * expect)), max(1, round(im.height * scale * expect))), Image.LANCZOS)
+                    big.paste(sm, (round(SIZE + SIZE / 2 - acx * scale * expect), round(SIZE + SIZE * FEET - afeet * scale * expect)), sm)
+                    out = fit(big)
+                    k = expect
+                # The base's own height, measured on the packed frame, against the base's: a frame
+                # still far off (a head measured wrongly and no fallback possible) is drawn again.
+                if not 0.6 < tall(out) < 1.6:
+                    problems.append(f"{f.name}: drawn at {tall(out):.0%} of the base's height")
+            out.save(p, "WEBP", quality=82, method=6)
+            total += p.stat().st_size
+    print(f"{animal}: {total // 1024} KB")
+    for line in problems:
+        print(f"  RE-ROLL {line}")
+
+
+def breathe(base: Image.Image, scale: float, bcx: float, bfeet: float, stretch: float) -> Image.Image:
+    """The base laid out like every frame, stretched upward from its feet line by `stretch`."""
+    w, h = base.size
+    small = base.resize((max(1, round(w * scale)), max(1, round(h * scale * (1 + stretch)))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    canvas.paste(small, (round(SIZE / 2 - bcx * scale), round(SIZE * FEET - bfeet * scale * (1 + stretch))), small)
+    return canvas
+
+
+def faults(im: Image.Image) -> list[str]:
+    """What is wrong with a raw frame that registration cannot fix, so it must be drawn again: the
+    body touching the canvas edge (cut off), or a white cut-out remnant over 1,500 px."""
+    a = np.asarray(im.getchannel("A")) > 128
+    out = []
+    if a[-1].sum() > 20:
+        out.append("cut off at the bottom")
+    if a[:, 0].sum() > 20 or a[:, -1].sum() > 20 or a[0].sum() > 20:
+        out.append("touches a side or the top")
+    rgb = np.asarray(im.convert("RGB")).astype(int)
+    white = a & (rgb.min(axis=2) > 235)
+    if white.sum() > 1500:
+        from scipy import ndimage
+
+        # A remnant of the white background touches the transparent area directly; white that belongs
+        # to the character (Beaker's coat, eye highlights) sits inside its dark outline.
+        edge = ndimage.binary_dilation(~a, iterations=2)
+        lab, n = ndimage.label(white)
+        sizes = np.bincount(lab.ravel())
+        touching = np.unique(lab[edge & white])
+        # The thin white rim some frames draw round the outline measures up to about 1,000 px; the
+        # remnants the audit found were 1,880 to 11,695 px.
+        if any(sizes[k] > 1500 for k in touching if k):
+            out.append("white cut-out remnant")
+    return out
+
+
+def place_head(im, s, fx, ftop, bhx, bhtop, bcx, bfeet) -> Image.Image:
+    """Scale by s, then put the frame's head (fx, ftop) on the base head's spot in the base layout
+    (the base is laid out with its lower-body centre at the middle and its feet on the FEET line).
+    Drawn on a canvas three squares wide, so `fit` can see what would fall outside the square."""
+    w, h = im.size
+    small = im.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)
+    big = Image.new("RGBA", (SIZE * 3, SIZE * 3), (0, 0, 0, 0))
+    ox = SIZE + SIZE / 2 - bcx + bhx - fx * s
+    oy = SIZE + SIZE * FEET - bfeet + bhtop - ftop * s
+    big.paste(small, (round(ox), round(oy)), small)
+    return fit(big)
+
+
+# The gap kept between a figure and the edge of its square, in pixels.
+MARGIN = 3
+
+
+def fit(big: Image.Image) -> Image.Image:
+    """The middle square of `big`. When the figure reaches past it (wings spread wide, a bamboo bundle
+    held over the head: Echo's and Atlas's celebrations were cut off on 2026-10-17), the whole figure
+    is shrunk about its feet until it fits, so it stays standing on the same spot."""
+    a = np.asarray(big.getchannel("A")) > 16
+    rows, cols = np.where(a.any(axis=1))[0], np.where(a.any(axis=0))[0]
+    if not len(rows):
+        return big.crop((SIZE, SIZE, 2 * SIZE, 2 * SIZE))
+    x0, x1, y0, y1 = cols.min() - SIZE, cols.max() - SIZE, rows.min() - SIZE, rows.max() - SIZE
+    fx, fy = SIZE / 2, SIZE * FEET
+    k = 1.0
+    if x0 < MARGIN:
+        k = min(k, (fx - MARGIN) / (fx - x0))
+    if x1 > SIZE - 1 - MARGIN:
+        k = min(k, (SIZE - 1 - MARGIN - fx) / (x1 - fx))
+    if y0 < MARGIN:
+        k = min(k, (fy - MARGIN) / (fy - y0))
+    if y1 > SIZE - 1 - MARGIN:
+        k = min(k, (SIZE - 1 - MARGIN - fy) / max(y1 - fy, 1e-6))
+    if k < 1.0:
+        n = round(SIZE * 3 * k)
+        small = big.resize((n, n), Image.LANCZOS)
+        cx, cy = SIZE + fx, SIZE + fy  # the feet point, in big's coordinates, stays put
+        out = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        out.paste(small, (round(cx - cx * k), round(cy - cy * k)), small)
+        big = out
+    return big.crop((SIZE, SIZE, 2 * SIZE, 2 * SIZE))
+
+
+def pack_background(scene: str) -> None:
+    src = RAW / "background" / scene / FRAMES
+    dest = OUT / "jungle"
+    dest.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for i in range(1, 5):
+        im = Image.open(src / f"sunbeams_{i:02d}.raw.png").convert("RGB")
+        if im.width < im.height * 3 // 2:
+            raise SystemExit(f"{scene} sunbeams {i} is {im.width}x{im.height}: a background must stay wide, re-render it")
+        im.thumbnail((1600, 1600), Image.LANCZOS)
+        p = dest / f"{scene}_{i:02d}.webp"
+        im.save(p, "WEBP", quality=78, method=6)
+        total += p.stat().st_size
+    print(f"{scene}: 4 sunbeam frames, {total // 1024} KB")
+
+
+# The 4 sunbeam phases made in code from one painting (normal, brighter, peak, returning), so the light
+# can change while the composition never does.
+LIGHT = (1.0, 1.04, 1.08, 1.04)
+
+
+def pack_world(variant: str, painting: str) -> None:
+    """One of the designed world paintings (sprites-raw/world/<painting>.raw.png) as the 4 light frames of
+    a jungle scene: `journey` (every screen off the map) or a region's place (grove, pond, cliffs, river)."""
+    from PIL import ImageEnhance
+
+    im = Image.open(RAW / "world" / f"{painting}.raw.png").convert("RGB")
+    dest = OUT / "jungle"
+    total = 0
+    for i, k in enumerate(LIGHT, 1):
+        p = dest / f"{variant}_{i:02d}.webp"
+        ImageEnhance.Brightness(im).enhance(k).save(p, "WEBP", quality=78, method=6)
+        total += p.stat().st_size
+    print(f"{variant}: 4 light frames from {painting}, {total // 1024} KB")
+
+
+# Where each painting's guides stand (the map's stages from worldmap/journey.ts, the scenes' board
+# stage), as (x, y, radius) shares of the painting. Nothing sways there, so a guide never floats.
+STILL = {
+    "map_landscape": [(380 / 1664, 708 / 928, 0.09), (440 / 1664, 268 / 928, 0.09), (1150 / 1664, 272 / 928, 0.09), (1462 / 1664, 684 / 928, 0.09)],
+    "map_portrait": [(465 / 928, 1372 / 1664, 0.12), (520 / 928, 842 / 1664, 0.12), (390 / 928, 458 / 1664, 0.12), (860 / 928, 258 / 1664, 0.12)],
+}
+SCENE_STILL = [(0.5, 0.6, 0.3)]
+MASK_W = 512
+
+
+def pack_masks(name: str) -> None:
+    """The motion mask of one painting, read by game/environment/LivingPainting.tsx: red is water
+    (it ripples and glints), green is leaves (they sway, more in the canopy than near the ground).
+    Found by colour: saturated cyan-blue is water, saturated green is foliage; the stages are cleared."""
+    from PIL import ImageFilter
+
+    names = [p.stem.removesuffix("_01") for p in sorted((OUT / "jungle").glob("*_01.webp"))] + ["map_landscape", "map_portrait"]
+    # The map's file is painted past the painting by these margins (scripts/sprites/extend.py PAD).
+    pads = {"map_landscape": (576, 144), "map_portrait": (176, 320)}
+    for n in names if name == "all" else [name]:
+        src = OUT / "jungle" / (f"{n}_wide.webp" if n.startswith("map_") else f"{n}_01.webp")
+        im = Image.open(src).convert("RGB")
+        px, py = pads.get(n, (0, 0))
+        iw, ih = im.width - 2 * px, im.height - 2 * py  # the painting inside the file
+        h = round(im.height * MASK_W / im.width)
+        hsv = np.asarray(im.resize((MASK_W, h), Image.LANCZOS).convert("HSV")).astype(np.float32)
+        hue, sat, val = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+        water = (hue > 170) & (hue < 225) & (sat > 0.35) & (val > 0.35)
+        leaves = (hue > 65) & (hue < 165) & (sat > 0.3) & (val > 0.18)
+
+        def soft(a: np.ndarray, r: float) -> np.ndarray:
+            m = Image.fromarray(a.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(r))
+            return np.asarray(m).astype(np.float32) / 255
+
+        ys, xs = np.mgrid[0:h, 0:MASK_W]
+        u, v = xs / MASK_W, ys / h
+        clear = np.ones_like(u)
+        for cx, cy, r in STILL.get(n, SCENE_STILL):
+            cx, cy, r = (cx * iw + px) / im.width, (cy * ih + py) / im.height, r * iw / im.width
+            d = np.hypot((u - cx) * MASK_W / h, v - cy) / r
+            clear = np.minimum(clear, np.clip(d - 0.8, 0, 1) / 0.4)
+        sway = soft(leaves, 2) * (1 - 0.6 * v) * clear
+        rgb = np.stack([soft(water, 2.5), np.clip(sway, 0, 1), np.zeros_like(u)], -1)
+        out = OUT / "jungle" / f"mask_{n}.webp"
+        Image.fromarray((rgb * 255).astype(np.uint8)).save(out, "WEBP", quality=80, method=6)
+        print(f"mask_{n}: {MASK_W}x{h}, {out.stat().st_size // 1024} KB")
+
+
+# Lip sync's mouth shapes, in the order of the "mouth" sequence in cast.py (Rhubarb's A to F).
+MOUTHS = ("A", "B", "C", "D", "E", "F")
+
+
+def pack_mouths(animal: str) -> None:
+    """The six talking frames of an animal: its resting frame with only the mouth changed.
+
+    Each mouth drawing is registered to the base like any frame, then nudged a few pixels until its
+    face lies exactly on the base's face. Only the region that differs around the mouth is kept (the
+    largest changed area in the lower half of the head, grown a little and feathered) and laid onto
+    the base, so eyes, ears, body and outline never move while the animal talks.
+    """
+    from PIL import ImageFilter
+    from scipy import ndimage
+
+    src = RAW / animal
+    chosen = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
+    base = clean(Image.open(src / f"base{chosen}.cut.png").convert("RGBA"))
+    bcx, bfeet, bh = anchor(base)
+    hx, htop, hw = head(base)
+    scale = SIZE * FILL / bh
+    rest = breathe(base, scale, bcx, bfeet, 0.0)
+    rest_a = np.asarray(rest).astype(np.float32)
+    # The face box on the packed base: the head's width across, from a third of the way down.
+    fx, ftop, fw = hx * scale + SIZE / 2 - bcx * scale, htop * scale + SIZE * FEET - bfeet * scale, hw * scale
+    y0, y1 = int(ftop + fw * 0.25), int(min(SIZE, ftop + fw * 1.15))
+    x0, x1 = int(max(0, fx - fw * 0.55)), int(min(SIZE, fx + fw * 0.55))
+    dest = OUT / animal
+    total = 0
+    for i, shape in enumerate(MOUTHS, 1):
+        f = src / FRAMES / f"{animal}_mouth_{i:02d}.cut.png"
+        im = clean(Image.open(f).convert("RGBA"))
+        mx, mtop, mw = head(im)
+        expect = base.width / (im.width * REF_FILL)
+        k = hw / mw if 0.55 < (hw / mw) / expect < 1.4 else expect
+        moved = np.asarray(place_head(im, scale * k, mx, mtop, hx * scale, htop * scale, bcx * scale, bfeet * scale)).astype(np.float32)
+        # Fine alignment on the face box: the shift (within 8 px) that best matches the base.
+        best, shift = None, (0, 0)
+        ref = rest_a[y0:y1, x0:x1]
+        for dy in range(-8, 9):
+            for dx in range(-8, 9):
+                cand = np.roll(np.roll(moved, dy, axis=0), dx, axis=1)[y0:y1, x0:x1]
+                err = float(np.abs(cand - ref).mean())
+                if best is None or err < best:
+                    best, shift = err, (dy, dx)
+        moved = np.roll(np.roll(moved, shift[0], axis=0), shift[1], axis=1)
+        diff = np.abs(moved[..., :3] - rest_a[..., :3]).sum(-1) + np.abs(moved[..., 3] - rest_a[..., 3])
+        # Where the mouth is: the centre of the strongest change below the eyes. The edit can also
+        # recolour fur or redraw the eyes (Atlas's EH and AH did), so the patch is not "everything
+        # that changed": it is a feathered oval around the mouth, sized to the head, and nothing
+        # outside it ever comes from the edit.
+        my0 = int(ftop + fw * 0.45)
+        strong = np.zeros(diff.shape, bool)
+        strong[my0:y1, x0:x1] = diff[my0:y1, x0:x1] > 150
+        if strong.sum() > 30:
+            cy, cx = ndimage.center_of_mass(strong)
+        else:
+            cy, cx = ftop + fw * 0.8, fx
+        yy, xx = np.mgrid[0:SIZE, 0:SIZE]
+        rx, ry = fw * 0.26, fw * 0.2
+        d = np.hypot((xx - cx) / rx, (yy - cy) / ry)
+        soft = np.clip((1.15 - d) / 0.3, 0, 1)
+        keep = soft > 0
+        alpha = Image.fromarray((soft * 255).astype(np.uint8))
+        # Colour-match the patch to the resting face at its rim, so a recoloured edit leaves no oval.
+        rim = (soft > 0) & (soft < 0.6) & (moved[..., 3] > 200) & (rest_a[..., 3] > 200)
+        # Only rim pixels that already roughly agree count (a recoloured patch of fur would skew it),
+        # the median resists outliers, and the shift is capped so it can only nudge, never repaint.
+        close = rim & (np.abs(rest_a[..., :3] - moved[..., :3]).sum(-1) < 90)
+        if close.sum() > 20:
+            shift_rgb = np.clip(np.median(rest_a[..., :3][close] - moved[..., :3][close], axis=0), -20, 20)
+            moved[..., :3] = moved[..., :3] + shift_rgb
+        out = rest.copy()
+        out.paste(Image.fromarray(moved.clip(0, 255).astype(np.uint8), "RGBA"), (0, 0), alpha)
+        p = dest / f"mouth_{shape}.webp"
+        out.save(p, "WEBP", quality=82, method=6)
+        total += p.stat().st_size
+        print(f"  mouth_{shape}: shift {shift}, mouth area {int(keep.sum())} px")
+    print(f"{animal} mouths: {total // 1024} KB")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths"])
+    ap.add_argument("id")
+    ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
+    a = ap.parse_args()
+    if a.what == "mouths":
+        pack_mouths(a.id)
+    elif a.what == "masks":
+        pack_masks(a.id)
+    elif a.what == "world":
+        pack_world(a.id, a.painting)
+    else:
+        {"animal": pack_animal, "background": pack_background}[a.what](a.id)

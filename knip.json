@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/main.tsx",
+    "e2e/**/*.ts",
+    "e2e/**/*.mjs",
+    "scripts/**/*.{ts,mjs}",
+    "**/*.test.{ts,tsx}"
+  ],
+  "project": [
+    "**/*.{ts,tsx,mjs}",
+    "!godot/**",
+    "!notebooks/**",
+    "!docs/**",
+    "!public/**",
+    "!dist/**",
+    "!android/**",
+    "!ios/**"
+  ],
+  "ignore": [
+    "godot/**",
+    "notebooks/**",
+    "docs/**",
+    "public/**",
+    "dist/**"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "tailwindcss",
+    "@capacitor/ios"
+  ]
+}
