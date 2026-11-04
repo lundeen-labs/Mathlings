@@ -5,6 +5,11 @@ import { PALETTE } from "../game/palette";
 import { useShortScreen } from "../game/viewport";
 
 const INK = PALETTE.ink;
+/**
+ * A paper plate under the fact's words and signs, so they read the same over any painting behind the play
+ * screen (Hammock Hollow has no painting of its own and plays over the journey map's dark bush).
+ */
+const PLATE = { background: "#FFFFFF", border: `3px solid ${PALETTE.ink}`, borderRadius: 14 } as const;
 
 type FactSpec = Extract<Activity, { type: "fact_recall" }>;
 
@@ -76,6 +81,7 @@ function FactPicture({ a, op, b, level, short }: { a: number; op: "+" | "-"; b: 
       width={total + 4}
       height={Math.max(rows(a), adding ? rows(b) : 0) * gap + 4}
     >
+      <rect data-testid="fact-picture-plate" x={0} y={0} width={total + 4} height={Math.max(rows(a), adding ? rows(b) : 0) * gap + 4} rx={10} fill="#FFFFFF" />
       {group(a, 0, adding ? a : a - b, "a")}
       {adding && (
         <>
@@ -169,7 +175,7 @@ function FactHands({ a, op, b, short }: { a: number; op: "+" | "-"; b: number; s
       {op === "+" ? (
         <>
           <Hand up={a} testId="hand-a" height={height} />
-          <span aria-hidden="true" style={{ fontSize: short ? 28 : 40, fontWeight: 900, color: INK }}>
+          <span aria-hidden="true" style={{ ...PLATE, fontSize: short ? 28 : 40, fontWeight: 900, color: INK, padding: "0 10px" }}>
             +
           </span>
           <Hand up={b} testId="hand-b" height={height} />
@@ -231,11 +237,13 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
         <div
           data-testid="equation"
           style={{
+            ...PLATE,
             fontSize: short ? 36 : 48,
             fontWeight: 900,
             color: INK,
             textAlign: "center",
             letterSpacing: short ? 2 : 4,
+            padding: short ? "0 10px" : "2px 14px",
           }}
         >
           {a} {opSymbol} {b} ={" "}

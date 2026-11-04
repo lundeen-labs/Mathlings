@@ -109,11 +109,13 @@ export default function AbstractPad({
       <p className="sr-only" data-testid="abstract-spoken">
         {spokenSentence(sentence)}
       </p>
+      {/* On a paper plate, so the sentence reads the same over any painting behind the play screen (the two
+          places with no painting of their own play over the journey map's dark bush; wave review, 2026-11-04). */}
       <div
         data-testid="abstract-sentence"
         aria-hidden="true"
         className="flex flex-wrap items-center justify-center gap-3"
-        style={{ fontSize: 56, fontWeight: 900, color: INK, lineHeight: 1.1 }}
+        style={{ fontSize: 56, fontWeight: 900, color: INK, lineHeight: 1.1, background: "#FFFFFF", border: `3px solid ${INK}`, borderRadius: 18, padding: "4px 16px" }}
       >
         {sentence.tokens.map((t, i) =>
           t.kind === "unknown" ? (

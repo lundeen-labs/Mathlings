@@ -30,6 +30,13 @@ describe("AbstractPad — the abstract tier", () => {
     expect(screen.getByTestId("abstract-spoken")).toHaveTextContent("6 plus what number equals 10?");
   });
 
+  it("sets the sentence on an opaque paper plate, so a dark painting behind the play screen never shows through", () => {
+    render(<AbstractPad activity={makeTen} reducedMotion onAnswer={vi.fn()} />);
+    const plate = screen.getByTestId("abstract-sentence");
+    expect(plate.style.background).toMatch(/#ffffff|rgb\(255, 255, 255\)/i);
+    expect(plate.style.borderRadius).not.toBe("");
+  });
+
   it("is a tap pad: ten digit keys of at least 56px, Clear and Back, no text input", () => {
     render(<AbstractPad activity={makeTen} reducedMotion onAnswer={vi.fn()} />);
     expect(document.querySelector("input")).toBeNull();

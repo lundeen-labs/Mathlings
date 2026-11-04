@@ -35,6 +35,12 @@ describe("FactRecall", () => {
     expect(screen.getByTestId("answer-display")).toHaveTextContent("?");
   });
 
+  it("sets the equation and the dots on opaque paper plates, so a dark painting never shows through the words", () => {
+    render(<FactRecall activity={factActivity} cpaLevel="pictorial" reducedMotion={false} onAnswer={vi.fn()} />);
+    expect(screen.getByTestId("equation").style.background).toMatch(/#ffffff|rgb\(255, 255, 255\)/i);
+    expect(screen.getByTestId("fact-picture-plate")).toHaveAttribute("fill", "#FFFFFF");
+  });
+
   it("renders all 10 number pad keys", () => {
     render(<FactRecall activity={factActivity} reducedMotion={false} onAnswer={vi.fn()} />);
     for (let d = 0; d <= 9; d++) {
