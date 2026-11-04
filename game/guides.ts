@@ -195,6 +195,8 @@ export function boardThemeFor(activity: Activity): BoardTheme {
 function ownBoard(activity: Activity): BoardTheme {
   switch (activity.type) {
     case "ten_frame_build":
+      // One More Banana keeps Sage's basket at every size: its teen items are bananas, never Atlas's crates.
+      if (activity.variant === "fill_to") return "basket";
       return activity.target > 10 ? "crate" : activity.layout === "chain" ? "chain" : "basket";
     case "make_ten":
       return "raft";

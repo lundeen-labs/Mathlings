@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
+import { kindKey } from "../core/kind";
 import type { Activity } from "../core/types";
 import { REGIONS } from "../rewards/catalog";
 import { boardHostOf, boardThemeFor, guideFor, hostedBy, JUNGLE_REGIONS, numberLineTheme, regionByType, regionOf } from "./guides";
@@ -134,6 +135,12 @@ describe("the jungle guides", () => {
       // A teen ten-frame keeps its crates wherever it is played.
       const teen: Activity = { ...counting, target: 14, frames: 2, skills: ["place_value.teen"] };
       expect(boardThemeFor(hostedBy(teen, "fact_forest"))).toBe("crate");
+    });
+
+    it("draws One More Banana on the basket at every size, its teen baskets too, never on Atlas's crates", () => {
+      const fillTo = CONTENT.filter((c) => kindKey(c) === "ten_frame_build:fill_to");
+      expect(fillTo.some((c) => c.type === "ten_frame_build" && c.target > 10)).toBe(true); // the teen baskets this is about
+      for (const item of fillTo) expect(boardThemeFor(item), item.id).toBe("basket");
     });
 
     it("hosting by the item's own place, or by a place that is not a Jungle region, changes nothing", () => {
