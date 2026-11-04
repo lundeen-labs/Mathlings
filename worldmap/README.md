@@ -70,7 +70,8 @@ Newton's pick and the always-open rule of `docs/curriculum/architecture.md` §3.
     "Let's explore Tower Cliffs!" and then its subject and topic ("Math, tens and ones.", `mapLines.ts`
     `tapLine`). With that line's recorded clip ready the map holds the start for the clip's length (at most
     `TAP_HOLD_MAX_MS`, 4 s; a second tap goes at once); with no clip yet (the line is in the pending-render
-    ledger), or sound off, the place opens at once. The welcome comes first so a hold cut at 4 s, when the
+    ledger, or the sprite has not loaded), or sound off, Newton says nothing and the place opens at once: a
+    device voice gives no end signal, so its line would be cut by the activity's first ask. The welcome comes first so a hold cut at 4 s, when the
     activity's own opening line takes over, can only cut the topic (a test checks the welcome fits at
     Newton's recorded pace).
   - `STATION_LOOK` keeps the spoken "practise" sentence; `startStation` is where Newton starts when there

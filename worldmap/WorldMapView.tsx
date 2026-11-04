@@ -1150,7 +1150,10 @@ export default function WorldMapView({
 
   // A tap: Newton welcomes the child there, the same for every place, and reads the station's label. With
   // its recorded clip ready he holds the start until he has said it, at most `TAP_HOLD_MAX_MS` (the welcome
-  // comes first, so a cut never lands in it); a second tap goes at once; with no clip the place opens straight away.
+  // comes first, so a cut never lands in it); a second tap goes at once. With no clip (a line still waiting
+  // in the narration ledger, or the sprite not loaded) he says nothing and the place opens straight away:
+  // the device voice gives no end signal, so the line would be cut by the activity's first ask a moment
+  // later, and that ask is the better first thing to hear.
   const holding = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   useEffect(() => () => {
     if (holding.current) clearTimeout(holding.current.timer); // leaving the map: nothing starts late
@@ -1168,9 +1171,9 @@ export default function WorldMapView({
       setSaid({ text: welcomeLine(id), regionId: id });
       if (!audioEnabled) return start(id);
       const line = tapLine(id);
-      void speakText(line, MAP_VOICE);
       const hold = narrationDurationMs(line, MAP_VOICE); // the clip's length, or null with no clip yet
-      if (hold === null) return start(id);
+      if (hold === null) return start(id); // nothing said: a line that would be cut is not started
+      void speakText(line, MAP_VOICE);
       holding.current = { id, timer: setTimeout(() => start(id), Math.min(hold, TAP_HOLD_MAX_MS)) };
     },
     [audioEnabled, onStartRegion],

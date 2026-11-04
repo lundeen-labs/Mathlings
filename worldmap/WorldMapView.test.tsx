@@ -405,6 +405,7 @@ describe("WorldMapView: Newton's pick", () => {
 
   it("gives every chosen place the same welcome, the pick or not, and never says not ready", async () => {
     const user = userEvent.setup();
+    vi.mocked(narrationDurationMs).mockReturnValue(1); // the tap lines' clips are recorded (and short)
     for (const id of ["number_meadow", "place_valley"]) {
       const view = renderMap({}, { suggested: "number_meadow", reducedMotion: true, audioEnabled: true });
       vi.mocked(speakText).mockClear();
@@ -415,9 +416,18 @@ describe("WorldMapView: Newton's pick", () => {
       expect(said, id).toEqual([`Let's explore ${name}! Math, ${id === "number_meadow" ? "counting" : "tens and ones"}.`]); // the welcome, then the label
       expect(said.join(" "), id).not.toMatch(/not ready|first|locked/i);
       for (const w of BANNED_CHILD_WORDS) expect(said.join(" ").toLowerCase(), id).not.toMatch(new RegExp(`\\b${w}\\b`));
-      expect(view.onStartRegion, id).toHaveBeenCalledWith(id); // no clip yet: it opens at once
+      await waitFor(() => expect(view.onStartRegion, id).toHaveBeenCalledWith(id)); // once the 1 ms clip has been said
       view.unmount();
     }
+  });
+
+  it("with no clip for the tap line yet, says nothing and opens the place at once, so no welcome is cut off", async () => {
+    const user = userEvent.setup(); // narrationDurationMs is null: the line still waits in the narration ledger
+    const { onStartRegion } = renderMap({}, { suggested: "number_meadow", reducedMotion: true, audioEnabled: true });
+    vi.mocked(speakText).mockClear(); // Newton's offer at his pick is not the tap's
+    await user.click(screen.getByTestId("region-jaguar_rocks"));
+    expect(onStartRegion).toHaveBeenCalledWith("jaguar_rocks"); // straight to the place, whose ask is heard first
+    expect(speakText).not.toHaveBeenCalled(); // a device voice would be stopped by that ask within a second
   });
 
   it("with the tap line's clip recorded, holds the start while Newton says it; a second tap goes at once", () => {

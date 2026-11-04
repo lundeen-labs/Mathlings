@@ -530,7 +530,6 @@ Assumptions 2 and 4 can be measured from the existing `attempts` log once wave 1
 - Coconut Spill by taps alone moves coconuts into one shell only (drag and keyboard work both ways); it needs a per-scene tap target in the interaction runtime.
 - The first-launch warm-up logs no attempts, so a kind it played is demonstrated again on the first visit.
 - Selection predicts success with `BKT_DEFAULTS` while BKT updates with `bktParamsFor(kind)` (pGuess 1/3 for compare): the selector, the warm-up rule and the logged prediction use a different model from the one that moves P(known).
-- Until Tyler renders the pending ledger, Newton's tap welcome on the map is cut within a second by the activity's opening line (the place opens at once when no clip length is known).
 - The first-of-kind demonstration shows the worked rung's past-tense caption ("Filled 2 spaces ...") over an empty board.
 - The grown-ups' reason names a skill by its topic ("make ten"), the chooser by its phrase ("making ten"); the chooser's longer phrases break the reason's 14-word cap, so aligning them needs a new sentence frame.
 - `game/pieces/Cane.tsx` is a placeholder; Coconut Countdown has no falling-coconut decor; a pictorial locked dot (Hop On the Log) looks like an empty space.
