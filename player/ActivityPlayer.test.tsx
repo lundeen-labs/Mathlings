@@ -690,6 +690,18 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(guideState()).toBe("idle");
   });
 
+  it("the hint area lets a press through its empty parts: only its panels and buttons take presses", () => {
+    // After a miss the area is a column as wide as the corner allows; the drop-to-concrete button is
+    // shorter than it, and the room beside it lies over the board's lower left (Done, on a tablet).
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    const area = screen.getByTestId("hint-area");
+    expect(area.className).toMatch(/(^|\s)pointer-events-none(\s|$)/);
+    expect(area.className).toMatch(/(^|\s)\*:pointer-events-auto(\s|$)/); // every panel and button inside still answers
+    expect(area.className).not.toMatch(/(^|\s)pointer-events-auto(\s|$)/);
+    expect(area.children.length).toBeGreaterThan(0);
+  });
+
   it("misses climb the support states: encourage, then the hint gesture with Newton, then Zen's breath", () => {
     play();
     fireEvent.click(screen.getByText("wrong"));

@@ -174,7 +174,9 @@ export function GuideCorner(props: GuideCornerProps) {
         </Bubble>
       )}
       {open === "hint" && hint !== null && (
-        <div data-testid="hint-area" data-animal={hintGuide} className={`${motion ? "bubble-pop " : ""}pointer-events-auto mb-2 flex w-[min(92vw,30rem)] flex-col gap-2`}>
+        // The area itself takes no presses, only its panels and buttons do: the gaps between them and the
+        // room beside a short button (the drop to concrete) let a tap through to the board under it (Done).
+        <div data-testid="hint-area" data-animal={hintGuide} className={`${motion ? "bubble-pop " : ""}pointer-events-none mb-2 flex w-[min(92vw,30rem)] flex-col gap-2 *:pointer-events-auto`}>
           {hint}
         </div>
       )}
