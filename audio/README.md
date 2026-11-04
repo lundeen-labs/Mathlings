@@ -12,8 +12,15 @@ This folder provides child-friendly speech narration and dynamic audio synthesis
   (`lineId.ts`). Lines with a clip in `public/audio/narration.json` play from the Howler sprite (`sprite.ts`); the rest
   play in an on-device voice (`narration.ts` `speakText`). An item's ask and praise are listed at each tier its kind
   can be played at (`core/kind.ts` `tiersFor`), its pad hints only when one of them is abstract. Lines that belong to
-  no item come from hook modules owned by their packages, so no package edits `lines.ts`: `worldmap/mapLines.ts`
-  (`mapLines`, kind `map`) and `shell/sessionLines.ts` (`sessionLines`, kind `session`), both empty for now.
+  no item come from hook modules owned by their packages, so no package edits `lines.ts`:
+  - `worldmap/mapLines.ts` `mapLines` (kind `map`): Newton's offer for each place he can suggest, and each
+    station's tap line, in Newton's voice.
+  - `shell/sessionLines.ts` `sessionLines` (kind `session`): Newton's offer of an easier place during a session,
+    one line per place it can name.
+  - `shell/sessionLines.ts` `hostedAskLines(items)` (kind `hosted`): a warm-up's ask where it is drawn on another
+    place's board and names that board ("Put 6 bananas in the crate!"), at each tier its kind is played at, in the
+    item's own guide's voice. Its own ask stays listed with the item; the hosted copy is new copy, so it is kept
+    out of the frozen legacy-copy check.
 - New copy cannot be rendered outside Tyler's machine, so `npm run narration:lines` lists every unrendered line in
   `scripts/narration/pending.json`. `lines.test.ts` checks that the ledger is complete and not stale, that the sprite
   holds no orphan clips, and that the 597 legacy items' copy and speakers are unchanged. Procedure:
