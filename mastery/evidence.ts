@@ -236,6 +236,13 @@ export interface RungOptions {
    * its easiest item that makes a real worked example. It wins over `floor`.
    */
   fresh?: boolean;
+  /**
+   * The skills the climb is measured for: the area's own (the session passes its region's skills). An
+   * item that also trains a skill homed elsewhere (Number Showdown's numerals beside Banana Grove's
+   * comparing) climbs only the area's skill, so the other skill's lower height never pulls it back down
+   * the ladder. An item with none of these skills is measured for all of its own. Omitted: all of them.
+   */
+  skills?: ReadonlySet<SkillId>;
 }
 
 /**
@@ -246,13 +253,15 @@ export interface RungOptions {
  * it rotates through. With `fresh` the target is the kind's demonstration rung, with `floor` the lowest
  * rung (see {@link RungOptions}). Added to the success-band distance, so within one kind the learner
  * climbs instead of replaying item 1, while across skills the band still decides. Averaged over the
- * item's skills.
+ * item's skills, or over those among `skills` when it has any.
  */
-export function rungCost(item: Activity, solved: Solved, ladders: KindLadders, { floor = false, fresh = false }: RungOptions = {}): number {
+export function rungCost(item: Activity, solved: Solved, ladders: KindLadders, { floor = false, fresh = false, skills }: RungOptions = {}): number {
   if (item.skills.length === 0) return 0;
   const kind = kindKey(item);
+  const own = skills ? item.skills.filter((s) => skills.has(s)) : [];
+  const measured = own.length > 0 ? own : item.skills;
   let cost = 0;
-  for (const s of item.skills) {
+  for (const s of measured) {
     const done = solved.get(s);
     if (done?.has(item.id)) cost += SOLVED_PENALTY;
     const ladder = ladders.get(s)?.get(kind);
@@ -263,5 +272,5 @@ export function rungCost(item: Activity, solved: Solved, ladders: KindLadders, {
     const at = ladder.at.get(item.id);
     if (at !== undefined) cost += (Math.abs(at - target) / top) * RUNG_WEIGHT;
   }
-  return cost / item.skills.length;
+  return cost / measured.length;
 }

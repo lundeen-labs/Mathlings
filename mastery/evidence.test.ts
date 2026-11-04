@@ -95,6 +95,24 @@ describe("mastery evidence", () => {
     expect(kindsReachingRange(real, CONTENT).get("fluency.make_ten")).toContain("make_ten:default");
   });
 
+  it("climbs an item that trains two skills by the area's own skill when it is given", () => {
+    // Four lines, each training comparing numerals and comparing. Comparing has climbed to the top
+    // (three right answers); comparing numerals has not started.
+    const both = [2, 4, 6, 8].map((t, i) => ({ ...line(i + 1, t), skills: ["number_sense.compare_numerals", "number_sense.compare"] })) as Activity[];
+    const kinds = kindLadders(skillLadders(both), both);
+    const s = solvedFromAttempts(["x:1", "x:2", "x:3"].map((id) => ({ activityId: id, skills: ["number_sense.compare"] as const, correct: true })));
+    const [bottom, , , top] = both;
+    // Measured for both skills, the two heights pull opposite ways and the rungs tie.
+    expect(rungCost(top, s, kinds)).toBeCloseTo(rungCost(bottom, s, kinds), 12);
+    // Measured for the area's skill (comparing, at Banana Grove), the top rung leads.
+    const area = { skills: new Set(["number_sense.compare"]) };
+    expect(rungCost(top, s, kinds, area)).toBe(0);
+    expect(rungCost(bottom, s, kinds, area)).toBeGreaterThan(0);
+    // An item with none of the area's skills is measured for all of its own.
+    const elsewhere = { skills: new Set(["number_sense.count"]) };
+    expect(rungCost(top, s, kinds, elsewhere)).toBe(rungCost(top, s, kinds));
+  });
+
   it("builds the kind ladders from the band-sorted skill ladder, one ladder per kind", () => {
     const pool = [...items.slice(0, 3), line(1, 18), line(2, 3)];
     const kinds = kindLadders(skillLadders(pool), pool).get("number_sense.count")!;

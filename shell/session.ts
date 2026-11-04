@@ -327,7 +327,7 @@ export async function createSession(
   function learnCost(item: Activity, floor: boolean, kinds: ReadonlyMap<SkillId, ReadonlySet<KindKey>>, mastered: ReadonlySet<SkillId>): number {
     const fresh = !kindsSeen.has(kindKey(item));
     return (
-      rungCost(item, solved, ladderByKind, { floor, fresh }) +
+      rungCost(item, solved, ladderByKind, { floor, fresh, skills: regionSkills ?? undefined }) + // the area's own skills set the climb
       kindCost(item, kindRuns, kinds, mastered) +
       reachCost(item, solved, ladders, reaching, mastered) +
       readinessCost(item, mastery, dag)

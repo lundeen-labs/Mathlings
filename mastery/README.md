@@ -28,7 +28,10 @@ Adaptive progression.
   Pond's own boards can still show making ten's range. `kindLadders` splits that order into one ladder
   per kind. `rangeShown` reads the hardest third by position on that band-sorted ladder (its last third),
   so building 11 to 14 is not the teen range. `rungCost` targets the skill's height (its right answers of
-  any kind) on the ladder of the kind being played, so rotating to another mechanic keeps climbing; the
+  any kind) on the ladder of the kind being played, so rotating to another mechanic keeps climbing (an
+  item that also trains a skill homed elsewhere climbs only by the area's own skills, its `skills`
+  option, which the session fills with its region's: Number Showdown's numerals at Banana Grove climb
+  comparing, not comparing numerals); the
   on-ramp (`floor`) targets the lowest rung, and a kind never played (`fresh`) its demonstration rung
   (`KindLadder.demo`: the first rung `kindLadders`' `demonstrable` accepts; the session's rule is a choice
   or an answer of 2 or more, so the first demonstration builds two bananas, not one). `reachCost` (0.1):
