@@ -3,6 +3,7 @@ import type { SkillId } from "../core/types";
 import { jungleButton } from "../game/environment/ui";
 import { LANDS } from "../story/lands";
 import type { StoryState } from "../story/progress";
+import type { NewtonsPick } from "../world/pick"; // Newton's suggested place and its reason
 import { percent, worldKey } from "../world/state"; // the World key's counts, computed from the lands and mastery
 
 export interface ParentAreaProps {
@@ -16,6 +17,26 @@ export interface ParentAreaProps {
   story?: StoryState;
   /** The skills the child has mastered, for the World key's percentages (none when not given). */
   mastered?: ReadonlySet<SkillId>;
+  /** Newton's pick (`world/pick.ts`): the place he suggests on the map, shown here with its reason in one sentence. */
+  pick?: NewtonsPick | null;
+}
+
+/**
+ * Where Newton is pointing the child, and why, in one sentence a grown-up reads (architecture §3.3). Every
+ * place stays open; the suggestion only says where Newton walks on the map. Input: the pick.
+ */
+function NewtonsSuggestion({ pick }: { pick: NewtonsPick }) {
+  return (
+    <section data-testid="newtons-pick" data-region={pick.regionId} aria-labelledby="newtons-pick-title" className="flex flex-col gap-1">
+      <h3 id="newtons-pick-title" className="m-0 text-xl font-black">
+        Newton&apos;s suggestion {/* the section's title */}
+      </h3>
+      <p data-testid="pick-reason" className="m-0 text-base leading-relaxed">
+        {pick.reason} {/* e.g. "Newton suggests Lily Pond because your child is ready for make ten." */}
+      </p>
+      <p className="m-0 text-sm leading-snug">Every place stays open: your child can play anywhere.</p>
+    </section>
+  );
 }
 
 /** How each column of the World key is counted, shown as the column's hover text and in the caption. */
@@ -93,8 +114,9 @@ function LearningPath({ story }: { story: StoryState }) {
         The learning path
       </h3>
       <p className="m-0 text-base leading-relaxed">
-        Mathlings is one story across {LANDS.length} lands. A place opens when the skills before it are mastered (95% sure), never by time
-        spent. Mastered skills come back for short review visits so they stick.
+        Mathlings is one story across {LANDS.length} lands. Every place of a built land is open from the start, and Newton suggests where
+        to go next. A place is mastered when its skills are (95% sure), never by time spent. Mastered skills come back for short review
+        visits so they stick.
       </p>
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {LANDS.map((land) => {
@@ -122,7 +144,7 @@ function LearningPath({ story }: { story: StoryState }) {
  * callbacks: the actual snapshot read/write lives in `persistence/transfer.ts` and is
  * wired by the shell. No PII is ever involved — the snapshot is anonymous progress data.
  */
-export default function ParentArea({ onExport, onRestoreFile, onBack, story, mastered = new Set<SkillId>() }: ParentAreaProps) {
+export default function ParentArea({ onExport, onRestoreFile, onBack, story, mastered = new Set<SkillId>(), pick = null }: ParentAreaProps) {
   const restoreRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -154,6 +176,8 @@ export default function ParentArea({ onExport, onRestoreFile, onBack, story, mas
           className="rounded-2xl border-[3px] border-dashed border-jg-ink bg-white p-3 text-base font-bold"
         />
       </label>
+
+      {pick && <NewtonsSuggestion pick={pick} />} {/* where Newton is pointing, and why */}
 
       <WorldKey mastered={mastered} /> {/* the World's numbers for grown-ups */}
 

@@ -16,8 +16,10 @@
  *
  * Art: every picture is a file under `public/` that the app already draws: an animal's sprite frame
  * (`public/sprites/<animal>/`) or a painted jungle scene (`public/sprites/jungle/`). Items without
- * their own art yet (stickers, Mathlings, decorative themes) borrow the matching guide's frame or a
- * scene painting as their preview until dedicated art ships.
+ * their own art yet (stickers, decorative themes, and the first eight Mathlings) borrow the matching
+ * guide's frame or a scene painting as their preview until dedicated art ships. Every Mathling after
+ * the first eight shows a name card instead, its name only (`NAME_CARD`): a creature is never drawn
+ * by borrowing another animal (`docs/curriculum/architecture.md` §2.3 step 5).
  */
 
 import { SKILL_DAG } from "../mastery/dag"; // the skill graph: labels for skills a Mathling does not name
@@ -221,6 +223,15 @@ const MILESTONE_STICKERS: RewardItem[] = STICKER_MILESTONES.map((count, i) =>
 /** Every sticker: skills, places, the Jungle, milestones. */
 export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 17 + 6 + 1 + 4 = 28
 
+/**
+ * The Mathlings pictured by their place's guide since before Wave 1a: a child who picked one as a buddy
+ * keeps the same picture. Every other Mathling is a name card until its own art ships.
+ */
+export const GUIDE_PICTURED_MATHLINGS: ReadonlySet<string> = new Set(["tally", "howmany", "moreless", "tenny", "sumo", "teenie", "rodney", "equa"]);
+
+/** The picture of a Mathling whose creature is not drawn yet: a card with its name only, no file. */
+export const NAME_CARD: ArtRef = { source: "name-card", file: "" };
+
 /** The 17 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
 export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
   item({
@@ -228,7 +239,7 @@ export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
     kind: "character", // a corner companion
     name: m.name, // "Tally"
     rule: { type: "skillMastered", skill: m.skill }, // earned by mastering its skill, as `award.ts` always did
-    art: spriteArt(region(m.region).guide, "idle", 1), // its region's guide, until Mathling art ships
+    art: GUIDE_PICTURED_MATHLINGS.has(m.id) ? spriteArt(region(m.region).guide, "idle", 1) : NAME_CARD, // its guide's frame for the first eight, else its name
   }),
 );
 

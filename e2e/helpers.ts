@@ -47,6 +47,23 @@ export async function startNumberMeadow(page: Page): Promise<void> {
   await expect(page.getByTestId("entity-node").first()).toBeVisible();
 }
 
+/**
+ * After tapping a station: wait for its first activity (the board) or, for a place whose activities have not
+ * shipped yet, the practice fallback (the empty-state screen). Returns which one opened.
+ */
+export async function placeOpened(page: Page): Promise<"board" | "fallback"> {
+  const opened = page.locator('[data-testid="board"], [data-testid="screen"][data-view="activity-empty"]').first();
+  await expect(opened).toBeVisible();
+  return (await page.getByTestId("board").count()) > 0 ? "board" : "fallback";
+}
+
+/** Leave an activity (its "Map" button) or the practice fallback ("Back to the map") and wait for the map. */
+export async function backToMap(page: Page): Promise<void> {
+  const back = page.locator('[data-testid="activity-back"], [data-testid="screen"][data-view="activity-empty"] button').first();
+  await back.click();
+  await expect(page.getByTestId("world-map")).toBeVisible();
+}
+
 /** The number of berries the story asks for, read from the visible prompt. */
 export async function askedCount(page: Page): Promise<number> {
   const ask = (await page.getByTestId("story-ask").innerText()).trim();

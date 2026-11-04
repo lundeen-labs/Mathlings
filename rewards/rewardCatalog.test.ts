@@ -5,6 +5,11 @@
  */
 
 import { describe, it, expect, vi } from "vitest"; // repo convention: import the test API explicitly
+import { createElement } from "react"; // the chooser is rendered without JSX in this .ts file
+import { render, screen } from "@testing-library/react"; // render and query the views
+import userEvent from "@testing-library/user-event"; // real click events
+import ChooserView from "./ChooserView"; // where a child picks a buddy
+import { hasPicture, NameCard, rewardArtUrl } from "./rewardArt"; // name cards and picture URLs
 import { existsSync } from "node:fs"; // checks art files on disk
 import { resolve } from "node:path"; // builds the path to `public/`
 import { SKILL_DAG } from "../mastery/dag"; // the skills that exist
@@ -15,6 +20,8 @@ import { MATHLINGS, REGIONS } from "./catalog"; // the 17 Mathlings the characte
 import {
   BACKGROUNDS, // scenery items
   CHARACTERS, // Mathling companions
+  GUIDE_PICTURED_MATHLINGS, // the Mathlings pictured by their guide since before Wave 1a
+  NAME_CARD, // the art of a Mathling with no picture yet
   REWARD_CATALOGUE, // every item
   SKILL_STICKER_ORDER, // the order skills joined each place
   STICKERS, // sticker items
@@ -140,9 +147,66 @@ describe("rewards/rewardCatalog", () => {
     expect(rewardById("theme.autumn")?.ruleText).toBe("Earned by mastering 8 skills in all"); // plural
   });
 
-  it("points every item at an art file that exists under public/", () => {
-    const missing = REWARD_CATALOGUE.filter((r) => !existsSync(resolve(PUBLIC_DIR, r.art.file))).map((r) => `${r.id}: ${r.art.file}`); // items whose picture is absent
+  it("points every item with a picture at an art file that exists under public/", () => {
+    const pictured = REWARD_CATALOGUE.filter((r) => r.art.source !== "name-card"); // every item but the name cards
+    const missing = pictured.filter((r) => r.art.file === "" || !existsSync(resolve(PUBLIC_DIR, r.art.file))).map((r) => `${r.id}: ${r.art.file}`); // items whose picture is absent
     expect(missing).toEqual([]); // every picture ships
+  });
+
+  it("shows the first eight Mathlings as their guide's picture, as before, and every later one as a name card", () => {
+    // The pictures at 56bc625: each borrows its place's guide's first idle frame, so a chosen buddy keeps its look.
+    const before: Record<string, string> = {
+      tally: "sprites/beaker/idle_01.webp",
+      howmany: "sprites/beaker/idle_01.webp",
+      moreless: "sprites/beaker/idle_01.webp",
+      tenny: "sprites/rhythm/idle_01.webp",
+      sumo: "sprites/rhythm/idle_01.webp",
+      teenie: "sprites/atlas/idle_01.webp",
+      rodney: "sprites/atlas/idle_01.webp",
+      equa: "sprites/pixel/idle_01.webp",
+    };
+    expect([...GUIDE_PICTURED_MATHLINGS].sort()).toEqual(Object.keys(before).sort());
+    for (const [id, file] of Object.entries(before)) expect(rewardById(id)?.art, id).toEqual({ source: "character-sprite", file });
+    // The nine Wave 1a Mathlings (contract D6): their name only, never another animal's picture.
+    const named = ["nexty", "oneup", "biggie", "peeka", "hopsy", "fable", "bondi", "fivey", "riddle"];
+    expect(CHARACTERS.filter((c) => c.art.source === "name-card").map((c) => c.id)).toEqual(named);
+    for (const id of named) expect(rewardById(id)?.art, id).toEqual(NAME_CARD);
+    expect(NAME_CARD).toEqual({ source: "name-card", file: "" }); // no file to load
+    for (const r of REWARD_CATALOGUE) if (r.kind !== "character") expect(r.art.source, r.id).not.toBe("name-card"); // only Mathlings wait for art
+  });
+
+  it("gives a name card no picture URL, so nothing is loaded for it", () => {
+    const peeka = rewardById("peeka");
+    const tally = rewardById("tally");
+    if (!peeka || !tally) throw new Error("the catalogue lost a Mathling");
+    expect(hasPicture(peeka)).toBe(false);
+    expect(rewardArtUrl(peeka)).toBe("");
+    expect(hasPicture(tally)).toBe(true);
+    expect(rewardArtUrl(tally).endsWith("sprites/beaker/idle_01.webp")).toBe(true);
+  });
+
+  it("draws a name card in the chooser as the Mathling's name only: no image, the name as its words", async () => {
+    const user = userEvent.setup(); // a simulated child
+    const onChoose = vi.fn(); // the shell's save
+    render(createElement(ChooserView, { owned: new Set(["peeka"]), choices: {}, onChoose, onBack: vi.fn() })); // Peeka earned
+    await user.click(screen.getByTestId("chooser-kind-companion")); // open Buddy
+    const card = screen.getByTestId("choice-peeka");
+    expect(card.querySelector("img")).toBeNull(); // never a picture
+    expect(card.querySelector('[data-shape="name-card"]')).toHaveTextContent("Peeka"); // its name, large, in the picture's place
+    expect(card).toHaveAccessibleName("Peeka");
+    await user.click(card);
+    expect(onChoose).toHaveBeenCalledWith("companion", "peeka"); // a name card is picked like any buddy
+    const locked = screen.getByTestId("choice-bondi"); // not earned yet
+    expect(locked).toBeDisabled();
+    expect(locked.querySelector('[data-shape="name-card"]')).toHaveTextContent("Bondi"); // still its name, softened
+    expect(screen.getByTestId("choice-tally").querySelector("img")).not.toBeNull(); // a pictured Mathling keeps its picture
+  });
+
+  it("draws the NameCard with the name only", () => {
+    render(createElement(NameCard, { name: "Fivey" }));
+    const card = screen.getByText("Fivey");
+    expect(card).toHaveAttribute("data-shape", "name-card");
+    expect(card.querySelector("img, svg")).toBeNull(); // no drawing of any kind
   });
 
   it("builds art paths exactly as the app's own sprite and scene URL builders do", () => {

@@ -6953,6 +6953,54 @@
       ]
     },
     {
+      "id": "n168ae8da121894",
+      "text": "Let's explore Banana Grove! Math, counting.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n174d24593b54fd",
+      "text": "Let's explore Hammock Hollow! Math, adding and taking away.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n1ea53fee645143",
+      "text": "Let's explore Jaguar Rocks! Math, more and less.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n0041b613b8e693",
+      "text": "Let's explore Lily Pond! Math, adding to 20.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n01d8356a6b78db",
+      "text": "Let's explore Seesaw River! Math, equal sides.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n11d307699e0889",
+      "text": "Let's explore Tower Cliffs! Math, tens and ones.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
       "id": "n159513772d4e02",
       "text": "Let's fill my crates with 11 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
@@ -20974,6 +21022,38 @@
       "speaker": "newton",
       "kinds": [
         "session"
+      ]
+    },
+    {
+      "id": "n1c45d3dca505ea",
+      "text": "Want to visit Banana Grove?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n1925ba995cb3a6",
+      "text": "Want to visit Lily Pond?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n03203be716b947",
+      "text": "Want to visit Seesaw River?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n15835e4b7c76c4",
+      "text": "Want to visit Tower Cliffs?",
+      "speaker": "newton",
+      "kinds": [
+        "map"
       ]
     },
     {

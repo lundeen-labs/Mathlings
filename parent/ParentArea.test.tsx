@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CONTENT } from "../content/index"; // every item: which skills have something to play
 import { LANDS, livePlaces } from "../story/lands"; // the Jungle's live places
+import { newtonsPick } from "../world/pick"; // Newton's pick, as the shell will hand it in
 import ParentArea from "./ParentArea";
 
 describe("ParentArea", () => {
@@ -56,6 +57,22 @@ describe("ParentArea", () => {
     expect(screen.getByTestId("world-key-subject-Reading").querySelectorAll("td")[1]).toHaveTextContent("16"); // reading areas
     expect(screen.getByTestId("world-key-land-Mathlings Jungle").querySelectorAll("td")[3].textContent).toMatch(/^\d+%$/); // a whole percentage
     for (const head of screen.getAllByRole("columnheader").slice(1)) expect(head).toHaveAttribute("title"); // every column says how it is counted
+  });
+
+  it("shows Newton's pick with its reason in one sentence, and that every place stays open", () => {
+    const pick = newtonsPick({}, { lastSeenAt: {}, now: 0 }, []); // a fresh profile: Banana Grove
+    expect(pick).not.toBeNull();
+    render(<ParentArea onExport={vi.fn()} onRestoreFile={vi.fn()} onBack={vi.fn()} pick={pick} />);
+    const section = screen.getByTestId("newtons-pick");
+    expect(section).toHaveAttribute("data-region", "number_meadow");
+    expect(screen.getByRole("heading", { name: "Newton's suggestion" })).toBeInTheDocument();
+    expect(screen.getByTestId("pick-reason")).toHaveTextContent(/^Newton suggests Banana Grove because your child is ready for counting\.$/);
+    expect(section).toHaveTextContent("Every place stays open");
+  });
+
+  it("shows no suggestion when there is no pick", () => {
+    render(<ParentArea onExport={vi.fn()} onRestoreFile={vi.fn()} onBack={vi.fn()} pick={null} />);
+    expect(screen.queryByTestId("newtons-pick")).toBeNull();
   });
 
   it("renders the backup-reminder copy", () => {
