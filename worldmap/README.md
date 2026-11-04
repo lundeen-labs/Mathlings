@@ -43,7 +43,9 @@ Newton's pick and the always-open rule of `docs/curriculum/architecture.md` §3.
     of every guide and button, placed on its own if the arrangement gave it none (a chip it then covers is
     hidden while it is focused); when even that spot would meet a guide or a button it stays hidden, so a
     chip is never drawn over another place. In **calm mode** only the station being pointed at shows its
-    chip, none at load. The focused guide grows (`FOCUS_GROW`), its chip does not.
+    chip, none at load. Newton's offer bubble still shows in calm mode: it is his speech, which calm mode
+    keeps on every screen (`HostSpeech` takes `calm` only to still his pose), and the pick's mark is the
+    still ring. The focused guide grows (`FOCUS_GROW`), its chip does not.
   - **Departures from §3.2 awaiting the owner's sign-off:** on phones the chip may be wider than 1.6 times
     the 56 px guide (16 px text and two lines cannot both fit in 90 px) and some chips hide until a clear
     spot exists, as listed above; the chip is placed over the guide's head at a fixed offset (the guide's
