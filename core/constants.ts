@@ -111,6 +111,7 @@ export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to prese
 export const TASK_BUBBLE_MIN_MS = 4000; // the task bubble never closes sooner than this
 export const TASK_BUBBLE_MAX_MS = 15000; // nor stays longer than this on its own
 export const READING_MS_PER_WORD = 400; // a slow early reader's pace (150 words a minute), for a grown-up reading aloud
+export const DEVICE_VOICE_MS_PER_WORD = 400; // an on-device voice at full speed, about 150 words a minute; NARRATION_RATE stretches it
 export const SPOKEN_TAIL_MS = 1500; // the bubble stays this long after the spoken line ends
 export const NUDGE_FIRST_MS = 12000; // quiet time on a task before the guide offers to explain again
 export const NUDGE_REPEAT_MS = 20000; // and again after this much more quiet time

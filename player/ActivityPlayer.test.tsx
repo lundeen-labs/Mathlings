@@ -18,17 +18,20 @@ import NumberLine from "../manipulatives/NumberLine";
 // Web Speech API; the chimes are no-ops in the test env (no AudioContext).
 vi.mock("../audio/narration", async () => {
   const actual = await vi.importActual<typeof import("../audio/narration")>("../audio/narration");
+  const narrationDurationMs = vi.fn((_text: string, _speaker?: string): number | null => null);
   return {
     ...actual,
     speakPrompt: vi.fn(),
     speakText: vi.fn(),
-    narrationDurationMs: vi.fn(() => null),
+    narrationDurationMs,
+    // the clip's length, else the on-device voice's estimate, as the real one does (through the mock above)
+    spokenDurationMs: vi.fn((text: string, speaker?: string) => narrationDurationMs(text, speaker) ?? actual.estimatedSpeechMs(text)),
     stopSpeaking: vi.fn(),
     playSuccessChime: vi.fn(),
     playRetryChime: vi.fn(),
   };
 });
-import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
+import { estimatedSpeechMs, narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
 import { praiseFor } from "../game/story";
 import { guideFor } from "../game/guides";
 import { celebrationState } from "./ActivityPlayer";
@@ -358,12 +361,18 @@ describe("ActivityPlayer", () => {
       expect(onComplete).toHaveBeenCalledTimes(1); // and the game moves on
     });
 
-    it("uses the guide's celebration length when the praise length is unknown (on-device voice)", () => {
+    it("holds the beat for the on-device voice's estimated length when the praise has no clip yet", () => {
       const onComplete = renderAudioPlayer();
       fireEvent.click(screen.getByText("right"));
-
+      // a pending line plays in the device voice: its length is estimated from its words, at the speaking speed
+      const hold = Math.max(FIRST_TRY_BEAT, estimatedSpeechMs(praiseFor(item, true)) + 400);
+      expect(hold).toBeGreaterThan(FIRST_TRY_BEAT); // longer than the guide's celebration, which used to cut it off
       act(() => {
-        vi.advanceTimersByTime(FIRST_TRY_BEAT);
+        vi.advanceTimersByTime(hold - 1);
+      });
+      expect(onComplete).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(1);
       });
       expect(onComplete).toHaveBeenCalledTimes(1);
     });

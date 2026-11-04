@@ -3,7 +3,7 @@ import type { Activity, CpaLevel } from "../core/types";
 import { ActivityPlayer, type ActivityPlayerProps } from "../player/ActivityPlayer";
 import "../manipulatives/renderers"; // the seven boards the player draws (registered once, on first load)
 import type { SessionOffer } from "./session";
-import { narrationDurationMs, speakText } from "../audio/narration"; // Newton says the offer once the guide has asked
+import { speakText, spokenDurationMs } from "../audio/narration"; // Newton says the offer once the guide has asked
 import { bubbleHoldMs } from "../player/guideTalk"; // how long the guide's ask takes to hear and read
 import { guideFor, hostedBy } from "../game/guides"; // the item's guide, whose ask the offer waits for, and a warm-up's host board
 import { storyFor } from "../game/story"; // the item's ask
@@ -74,7 +74,7 @@ function OfferBubble({
     const guide = guideFor(activity);
     const drawn = host ? hostedBy(activity, host) : activity; // a warm-up's ask names the host's board
     const ask = storyFor(drawn, clampTier(activity, cpa ?? activity.cpa)).ask; // what the guide is saying first
-    const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, narrationDurationMs(ask, guide)));
+    const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, spokenDurationMs(ask, guide))); // a pending line's estimated length
     return () => clearTimeout(id);
   }, [activity, audioEnabled, cpa, host, offer]);
   /** "Keep playing": focus goes to the item's question first, so it is not lost when the buttons go. */

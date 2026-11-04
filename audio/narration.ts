@@ -4,7 +4,7 @@ import { storyFor } from "../game/story";
 import { narrationLineId } from "./lineId";
 import { startMouth, stopMouth } from "./mouth";
 import { masterVolume } from "./volume";
-import { NARRATION_RATE } from "../core/constants";
+import { DEVICE_VOICE_MS_PER_WORD, NARRATION_RATE } from "../core/constants";
 import { stopNameClip } from "./nameClip"; // stops the child's name when any speech is stopped (a function-only cycle with nameClip, safe in ES modules)
 import {
   loadNarrationSprite,
@@ -238,6 +238,25 @@ export async function speakText(text: string, speaker = "narrator"): Promise<voi
  */
 export function narrationDurationMs(text: string, speaker = "narrator"): number | null {
   return spriteLineDurationMs(narrationLineId(text, speaker));
+}
+
+/**
+ * How long the on-device voice takes to say a line at NARRATION_RATE, estimated from its words: the
+ * voice that speaks every line not in the sprite yet (the pending-render ledger), whose real length is
+ * unknown until it ends.
+ */
+export function estimatedSpeechMs(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return (words * DEVICE_VOICE_MS_PER_WORD) / NARRATION_RATE;
+}
+
+/**
+ * How long a line takes to hear: its clip's length when the sprite has one, else the on-device voice's
+ * estimate ({@link estimatedSpeechMs}). Anything that waits for speech (the praise beat, the guide's ask
+ * before Newton speaks) waits this long, so a pending line is never cut off.
+ */
+export function spokenDurationMs(text: string, speaker = "narrator"): number {
+  return narrationDurationMs(text, speaker) ?? estimatedSpeechMs(text);
 }
 
 /** Speaks the activity prompt out loud in its guide's voice: the same words shown on screen. */

@@ -83,7 +83,7 @@ describe("kind rotation within a skill", () => {
   });
 
   it("while a skill rotates, tries a kind never played first, then the kind that holds most of the skill", () => {
-    const chain = (n: number): Activity => ({ ...frame(n), id: `ch:${n}`, variant: "chain" });
+    const chain = (n: number): Activity => ({ ...base, id: `ch:${n}`, type: "ten_frame_build", variant: "chain", target: n, frames: 1 });
     const three = [...pool, hop(3), hop(4), chain(1)]; // count: 3 frames, 4 hops, 1 chain
     const shares = kindSharesBySkill(three);
     expect(shares.get("number_sense.count")?.get("number_line_jump:default")).toBeCloseTo(4 / 8);

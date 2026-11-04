@@ -45,12 +45,13 @@ describe("TEN_FRAME_CORRECTIONS", () => {
     }
   });
 
-  it("tells Firefly Count's miscount to count the full spaces again, true even when every firefly is in the jar", () => {
-    // The diagnoser sees only the numeral, so the words must not ask for a tap that would send a firefly back out.
+  it("tells Firefly Count's miscount to count every one again, true whatever the jar holds", () => {
+    // The jar is optional and the diagnoser sees only the numeral: some fireflies may still be outside, so the
+    // words never send the child to the jar's spaces, and never ask for a tap that would move a firefly.
     for (const tag of ["count.double-counted", "count.skipped"]) {
-      const { speech } = TEN_FRAME_CORRECTIONS[tag];
-      expect(speech, tag).toMatch(/Count the full spaces again/);
-      expect(speech, tag).not.toMatch(/\btap\b|left out/i);
+      const { speech, caption } = TEN_FRAME_CORRECTIONS[tag];
+      expect(speech, tag).toMatch(/\bCount (every|each) one\b/);
+      expect(`${speech} ${caption}`, tag).not.toMatch(/\bspaces?\b|\bfull\b|\btap\b|left out/i);
     }
   });
 

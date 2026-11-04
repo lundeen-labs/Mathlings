@@ -13,7 +13,7 @@ import { CorrectionPanel } from "./feedback/CorrectionPanel";
 import { selectHint } from "./hints";
 import { effectiveLevel } from "./cpa";
 import { correctionFor } from "../content/misconceptions";
-import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "../audio/narration";
+import { speakPrompt, speakText, spokenDurationMs, stopSpeaking } from "../audio/narration";
 import { PropIcon } from "../game/art";
 import { Character, STATE_DURATION_MS, useCharacterDirector } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
@@ -267,13 +267,13 @@ export function ActivityPlayer({
   // The CPA level on screen, for the words spoken (set below, once it is known this render).
   const levelRef = useRef<CpaLevel>(activity.cpa);
   // Spoken praise is heard in full: the celebration beat stays up for the praise
-  // clip's length (plus a breath) when the sprite knows it. Unknown length (the
-  // on-device voice fallback) leaves the normal beat.
+  // clip's length (plus a breath) when the sprite knows it, or for the on-device
+  // voice's estimated length while the line waits for its render, capped.
   const beatHoldMs = useCallback(
     (firstTry: boolean) => {
       if (!audioEnabled) return 0;
-      const clipMs = narrationDurationMs(praiseFor(activity, firstTry, levelRef.current), guide);
-      return clipMs === null ? 0 : Math.min(clipMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS);
+      const sayMs = spokenDurationMs(praiseFor(activity, firstTry, levelRef.current), guide);
+      return Math.min(sayMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS);
     },
     [activity, audioEnabled, guide],
   );
@@ -425,7 +425,7 @@ export function ActivityPlayer({
     if (audioEnabled) {
       speakPrompt(boardActivity, levelRef.current, guide);
       setSpeaking(true);
-      const sayMs = narrationDurationMs(storyFor(boardActivity, levelRef.current).ask, guide) ?? 3000; // the prompt's real length at the current speed, or 3 s for the device voice
+      const sayMs = spokenDurationMs(storyFor(boardActivity, levelRef.current).ask, guide); // the prompt's length at the current speed (estimated for the device voice)
       const timer = setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the line
       return () => {
         clearTimeout(timer);
@@ -439,7 +439,7 @@ export function ActivityPlayer({
     if (!audioEnabled) return; // sound off: the bubble alone carries it
     speakPrompt(boardActivity, levelRef.current, guide);
     setSpeaking(true);
-    const sayMs = narrationDurationMs(storyFor(boardActivity, levelRef.current).ask, guide) ?? 3000; // its real length, or 3 s for the device voice
+    const sayMs = spokenDurationMs(storyFor(boardActivity, levelRef.current).ask, guide); // its length (estimated for the device voice)
     setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the guide talks
   }, [boardActivity, audioEnabled, guide]);
   // The guide's offer to explain again, said in its voice.
@@ -457,7 +457,7 @@ export function ActivityPlayer({
   useEffect(() => {
     if (!demonstrate) return;
     const ask = storyFor(boardActivity, levelRef.current).ask;
-    const wait = bubbleHoldMs(ask, audioEnabled ? narrationDurationMs(ask, guide) : null);
+    const wait = bubbleHoldMs(ask, audioEnabled ? spokenDurationMs(ask, guide) : null); // never over the end of a pending line
     const id = setTimeout(() => setDemoOpen(true), wait);
     return () => clearTimeout(id);
   }, [boardActivity, audioEnabled, demonstrate, guide]);
@@ -653,7 +653,7 @@ export function ActivityPlayer({
         state={director.state}
         pulse={director.pulse}
         ask={story.ask}
-        askSpokenMs={audioEnabled ? narrationDurationMs(story.ask, guide) : null}
+        askSpokenMs={audioEnabled ? spokenDurationMs(story.ask, guide) : null}
         onSayAsk={sayAskAgain}
         onHush={hush}
         onSayNudge={sayNudge}
@@ -661,7 +661,7 @@ export function ActivityPlayer({
         hint={hintNode}
         hintKey={hintSerial}
         hintText={hintSpoken}
-        hintSpokenMs={audioEnabled && hintSpoken ? narrationDurationMs(hintSpoken, HINT_GUIDE) : null}
+        hintSpokenMs={audioEnabled && hintSpoken ? spokenDurationMs(hintSpoken, HINT_GUIDE) : null}
         quietKey={quietKey}
         awaiting={phase.name === "awaitingAttempt" || phase.name === "hinting"}
         celebrating={celebrating || tucking} // a tuck closes the bubbles the way the celebration does
