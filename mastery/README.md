@@ -15,16 +15,24 @@ Adaptive progression.
 - `select.ts` — next-item selection targeting ~80% predicted success (`selectNextItem`), with
   `blendedSuccess` (the BKT and Elo prediction it aims into the band, which the session's on-ramp also
   reads) and `readinessCost`: `NOT_READY_COST` (0.25) times the share of an item's skills that are not
-  ready, so ready skills are taught first and nothing is ever filtered out.
+  ready, so ready skills are taught first and nothing is ever filtered out. `readyFor` is the readiness
+  the engine acts on: a skill is ready when its own P(known) reaches `READY_THRESHOLD`, or its
+  prerequisites do (`isReady`); `playableGraph` drops prerequisites nothing trains (today number bonds,
+  a prerequisite of make ten), so a skill a child can never practise never holds another back.
 - `evidence.ts` — the range behind a mastery claim (`rangeShown`, `gatedPKnown`) and the ladders the
   learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`;
   authored order within a band, a stable sort), and `kindLadders` splits that band order into one ladder
-  per kind. `rungCost` targets the next rung of the item's own kind ladder from that kind's solved items
-  (the lowest rung with `floor`, the on-ramp). `solvedFromAttempts` skips guided attempts.
+  per kind. Given the bands, `rangeShown` counts every item of the band where the hardest third starts as
+  hard. `rungCost` targets the skill's height (its right answers of any kind) on the ladder of the kind
+  being played, so rotating to another mechanic keeps climbing; a kind never played (`fresh`) and the
+  on-ramp (`floor`) target the lowest rung. `reachCost` (0.1): once a skill is under way and still lacks
+  a hardest-third item, a kind that cannot show one (ten-frames that stop at 5) yields to one that can
+  (`kindsReachingRange`). `solvedFromAttempts` skips guided attempts.
 - `kinds.ts` — the engine's view of an item's kind. Kind rotation: a skill holds its current kind until
   `KIND_HOLD_SUCCESSES` (2) first-try successes (`KIND_HOLD_COST`, larger than any other difference
-  between two items of one skill, so the hold is exact while the kind has an item), then leans to another
-  kind (`KIND_STAY_COST`); the runs and the kinds seen are rebuilt from the attempt log
+  between two items of one skill, and charged in full, never averaged, when any skill of an item is held
+  on another kind, so the hold is exact while the kind has an item; a mastered skill holds nothing), then
+  leans to another kind (`KIND_STAY_COST`); the runs and the kinds seen are rebuilt from the attempt log
   (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). `bktParamsFor(kind)`: a three-way compare guesses
   one in three, every other kind 0.1. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
   (`fact:2+3`), so Five-Finger Facts share the schedule of the same fact to 20.

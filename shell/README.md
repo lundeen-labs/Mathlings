@@ -20,9 +20,14 @@ between the DOM app and the engine.
   **Note:** when given a shared `db`, the session reuses that connection, so the shell does **not** call
   `close()` on it (that would close the shared db) — the shell closes the db once on unmount.
 
-  New learning adds three costs to the success-band distance: the rung on the item's kind ladder
-  (`mastery/evidence.ts`, band-sorted), the kind rotation (`mastery/kinds.ts`: a skill holds its kind
-  until two first-try successes) and readiness (`mastery/select.ts` `readinessCost`).
+  New learning adds four costs to the success-band distance: the rung (`mastery/evidence.ts`: the skill's
+  height on the item's kind ladder, band-sorted; a kind never played starts on its easiest item), the kind
+  rotation (`mastery/kinds.ts`: a skill holds its kind until two first-try successes), whether the kind
+  can still show the skill's hardest third (`reachCost`) and readiness (`mastery/select.ts`
+  `readinessCost`). Readiness, for the selector, the on-ramp and the offer alike, is `readyFor` over the
+  skill graph without prerequisites that have no items. A perfect learner masters every skill within 6
+  of its own items, demonstrations included (1.5 times the 7-kind baseline of 4, the tripwire in
+  `docs/curriculum/architecture.md` §6); `session.test.ts` holds it as a ratchet.
 
   `presentation()` says how to show the current item (`Presentation`):
   - `servedFrom`: `learn`, `warm-up`, `review`, `stretch` or `replay`.
@@ -31,17 +36,22 @@ between the DOM app and the engine.
     and `hintStart: "strategy"`. While the area's own item is predicted below `WARM_UP_BELOW` (0.5), a
     warm-up from the place's `warmUp` skills comes first (`warmUp: true`, from all the content, drawn on
     this area's board: `host` is the region), at most `MAX_WARM_UPS_IN_ROW` (2) in a row. Banana Grove,
-    the root area, is never on the on-ramp; an area becomes ready as soon as one of its skills is.
+    the root area, is never on the on-ramp; an area becomes ready as soon as one of its skills is (by its
+    own P(known) or by its prerequisites with items).
   - `demonstrate`: the first item of a kind this learner has never played (`mastery/kinds.ts`, rebuilt
     from the attempt log). The player shows the worked example first, and `submit` logs the attempt with
-    `guided: true`: BKT, Elo, the solved sets and the fact schedules skip it.
+    `guided: true`: BKT, Elo, the solved sets and the fact schedules skip it. The player reports whether
+    the demonstration actually opened (`submit({ correct, guided })`, `wouldMaster(correct, guided)`): an
+    answer given before it opened is an ordinary attempt. Either way the kind counts as played.
   - `offer`: after `OFFER_AFTER_MISSES` (3) first-try misses in a row while the area is on the on-ramp,
     the next item that is not a demonstration carries Newton's offer of a warm-up place (`placeId`,
     `placeName`, `line`, `speaker`). Never forced; the count starts again after each offer.
   Fact items keep their spaced-review slot under `factKey` (the fact, not the item id).
 - **`sessionLines.ts`** — the session's own lines and where they lead: `offerPlaceFor(regionId,
-  mastery)` (the home of the area's first unmastered warm-up skill, else of its first warm-up skill; only a
-  place with something to play, never the area itself), `offerLine(placeName)` ("Want to try Banana Grove
+  mastery)` (down the chain of warm-up places, nearest first and unmastered warm-up skills first, the first
+  place with a ready skill still to learn: Seesaw River offers a fresh child Banana Grove, not Lily Pond,
+  whose skills are not ready either; when none is ready, the nearest warm-up place; only a place with
+  something to play, never the area itself), `offerLine(placeName)` ("Want to try Banana Grove
   for a bit?", said by `OFFER_SPEAKER`, Newton), `junglePlace(regionId)`, and `sessionLines()`: one offer
   line per place an offer can name, which `audio/lines.ts` lists for narration, so a new offer target
   enters the pending-render ledger by itself when its place gains items.
@@ -56,15 +66,20 @@ between the DOM app and the engine.
   place later asks for more (a skill that had nothing to play gained items). The owned rewards are read
   at boot, after a restore and when My Jungle opens; during play the stamps follow mastery.
   With each item App reads `session.presentation()` and passes `demonstrate`, `hintStart`, `cpa` and
-  `host` to the player. When it carries an offer, `OfferBubble` floats Newton's offer in the bottom-right
-  corner, clear of the board's slots and of the guide's corner: "Keep playing" closes it, the next item clears it, "Let's go!" carries the
-  session's mastery over and starts the offered place. Newton says the line once the guide has asked for
-  the item. `src/App.tsx` re-exports this as the app entry.
+  `host` to the player, and the player's `demonstrated` report back to `submit`. The player is keyed on a
+  session serial plus the item id, so a new session always mounts a fresh player, even on the item that
+  was on screen. When the item carries an offer, `OfferBubble` shows Newton's offer as the player's
+  `aside`, in the flow, so the board fits the room left and nothing on it is ever covered: a slim row above
+  the board on a tablet, laptop or upright phone, a narrow card in a column at the board's right on a
+  sideways phone. "Keep playing" closes it and moves focus to the item's question; the next item clears it anyway;
+  "Let's go!" stops the old session taking answers, waits for an answer it is still saving, carries its
+  mastery over and starts the offered place. Newton says the line once the guide has asked for the item.
+  `src/App.tsx` re-exports this as the app entry.
 
 ## Public interface
 
 `createSession(db?, regionId?, now?)` → `Session` ({ `current`, `presentation`, `submit`, `mastery`, `wouldMaster`,
-`owned`, `close` }); the `Presentation`, `SessionOffer` and `ServedFrom` types; `WARM_UP_BELOW`,
+`owned`, `close` }); the `Presentation`, `SessionOffer`, `Answered` and `ServedFrom` types; `WARM_UP_BELOW`,
 `MAX_WARM_UPS_IN_ROW`, `OFFER_AFTER_MISSES`; `leastRecentlyServed`. `sessionLines.ts`: `sessionLines`,
 `offerPlaceFor`, `offerLine`, `OFFER_SPEAKER`, `junglePlace`. `<App>` (default export).
 

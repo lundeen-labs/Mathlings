@@ -46,7 +46,14 @@ The activity-playing engine that sits between the app shell and the manipulative
   - `demonstrate`: the first item of a kind the child has never played. Once the guide's ask has been
     heard (its bubble time), Newton's bubble shows the item's worked hint (steps and all; re-said about
     the sentence on the pad) and the guide plays its demonstration, before any try and counting no miss.
-    An answer before it opens cancels it; the session records the try as guided.
+    An answer before it opens cancels it. `onAnswered`, `onComplete` and `masteredBy` get a third
+    argument, `demonstrated`: whether the demonstration opened before the first try, so the session
+    records only a shown one as guided. The child's first press while it is up (anywhere but the guide
+    and Newton; a key only when it acts on the board, never Tab) tucks the bubbles away so the worked
+    example never sits over a piece; Newton stays in the corner and tapping him shows it again. At any
+    time, a tap on a bubble itself (the guide's ask, Newton's hint; not on a button inside it, such as
+    "Show me with ...") tucks it too, so a piece under a bubble is always one tap away. The tuck raises
+    `GuideCorner`'s `celebrating` for one render, the signal on which it closes every bubble.
   - `hintStart`: where the ladder starts ("strategy" on the on-ramp).
   - `cpa`: a tier to start at instead of the authored one and the mastery nudge (the on-ramp's
     concrete); misses and "Show me with ..." still drop toward concrete.
@@ -54,6 +61,9 @@ The activity-playing engine that sits between the app shell and the manipulative
     renderer gets `game/guides.ts` `hostedBy(activity, host)`, a copy with the same fields that
     `boardThemeFor` draws on the host's board (Beaker's basket, Rhythm's raft or Atlas's crates for a
     cell board); the guide, its voice, the words and the grading stay the item's own.
+  `aside` is a note laid out beside the board, in the flow (Newton's offer): above it, or on a sideways
+  phone in a narrow column at its right under the sound button. The board fits the room left, so the
+  note never covers a piece, a slot or Done.
   Newton's hint and correction panels are spoken through one stable callback, so a line is said once
   when its panel opens, not again on each re-render.
 
