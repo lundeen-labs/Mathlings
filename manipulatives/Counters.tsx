@@ -66,8 +66,9 @@ function Bunch({ side, label, count, mat }: { side: "a" | "b"; label: string; co
   );
 }
 
+// `jg-key` gives the house's two-tone focus ring (src/index.css), which reads on the 3 px ink border.
 const choiceClass =
-  "min-h-14 min-w-24 cursor-pointer rounded-[18px] border-[3px] border-jg-ink bg-white px-5 py-3 text-xl font-black text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]";
+  "jg-key min-h-14 min-w-24 cursor-pointer rounded-[18px] border-[3px] border-jg-ink bg-white px-5 py-3 text-xl font-black text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]";
 
 export interface CountersProps extends RendererProps {
   /** Accepted for prop-shape parity with other renderers; Counters has no scene. */
@@ -125,7 +126,7 @@ function NumeralShowdown({ spec, level, reveal, onAnswer }: { spec: CompareSpec;
       aria-label={`${n} on the ${side === "a" ? "left" : "right"} is bigger`}
       aria-describedby={skin === null ? undefined : `numeral-${side}-quantity`}
       onClick={() => choose(side)}
-      className="flex min-h-40 min-w-36 cursor-pointer flex-col items-center gap-3 rounded-[24px] border-[3px] border-jg-ink px-5 py-3 text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]"
+      className="jg-key flex min-h-40 min-w-36 cursor-pointer flex-col items-center gap-3 rounded-[24px] border-[3px] border-jg-ink px-5 py-3 text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]"
       style={{ background: mat }}
     >
       <span data-testid={`numeral-${side}`} aria-hidden="true" style={{ fontSize: 88, fontWeight: 900, lineHeight: 1 }}>

@@ -15,6 +15,18 @@ const factActivity: Activity = {
   promptAudio: "fact.3.add.5",
 };
 
+describe("FactRecall: the keys' focus ring", () => {
+  it("gives every key, Back and Done the house focus ring, its lip a class so the ring's shadow can show", () => {
+    render(<FactRecall activity={factActivity} reducedMotion={false} onAnswer={vi.fn()} />);
+    const keys = [...screen.getAllByRole("button")];
+    expect(keys.length).toBeGreaterThanOrEqual(12); // ten digits, Back and Done
+    for (const key of keys) {
+      expect(key, key.getAttribute("data-testid") ?? "").toHaveClass("jg-key");
+      expect(key.style.boxShadow, key.getAttribute("data-testid") ?? "").toBe(""); // an inline shadow would hide the ring's
+    }
+  });
+});
+
 describe("FactRecall", () => {
   it("renders the equation display", () => {
     render(<FactRecall activity={factActivity} reducedMotion={false} onAnswer={vi.fn()} />);

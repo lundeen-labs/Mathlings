@@ -73,6 +73,11 @@ describe("Counters: Number Showdown (compare_quantity:numerals)", () => {
   });
   const reveal = { kind: "pulse-snap" as const, snapId: "numeral-quantities" };
 
+  it("gives both numeral cards and Same the house's two-tone focus ring (jg-key), not the browser's thin one", () => {
+    render(<Counters activity={showdown(5, 1)} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} />);
+    for (const id of ["choose-a", "choose-equal", "choose-b"]) expect(screen.getByTestId(id), id).toHaveClass("jg-key");
+  });
+
   it("shows the two numerals on cards that are the choices, with Same between them", async () => {
     const user = userEvent.setup();
     const onAnswer = vi.fn<(a: Answer) => void>();

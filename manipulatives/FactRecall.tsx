@@ -272,6 +272,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             data-testid={`pad-${digit}`}
             aria-label={`${digit}`}
             onClick={() => handleDigit(digit)}
+            className="jg-key shadow-[0_4px_0_var(--color-jg-ink)]" // the lip as a class, so the house focus ring's shadow wins
             style={{
               width: short ? KEY_SHORT_PX : 60,
               height: short ? KEY_SHORT_PX : 60,
@@ -280,7 +281,6 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
               borderRadius: 16,
               border: `3px solid ${INK}`,
               background: "#FFF8E7",
-              boxShadow: `0 4px 0 ${INK}`,
               color: INK,
               cursor: "pointer",
               display: "flex",
@@ -303,6 +303,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
           data-testid="fact-backspace"
           aria-label="Delete last digit"
           onClick={handleBackspace}
+          className="jg-key shadow-[0_4px_0_var(--color-jg-ink)]" // the lip, and the house focus ring
           style={{
             minWidth: 80,
             minHeight: 56,
@@ -312,7 +313,6 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             borderRadius: 16,
             border: `3px solid ${INK}`,
             background: PALETTE.peach,
-            boxShadow: `0 4px 0 ${INK}`,
             color: INK,
             cursor: "pointer",
           }}
@@ -324,6 +324,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
           data-testid="fact-done"
           aria-label={`Done, submitting ${input || "nothing"}`}
           onClick={handleDone}
+          className="jg-key shadow-[0_4px_0_var(--color-jg-ink)]" // the lip, and the house focus ring
           style={{
             minWidth: 100,
             minHeight: 56,
@@ -333,7 +334,6 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             borderRadius: 16,
             border: `3px solid ${INK}`,
             background: PALETTE.golden,
-            boxShadow: `0 4px 0 ${INK}`,
             color: INK,
             cursor: "pointer",
           }}

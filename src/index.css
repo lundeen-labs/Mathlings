@@ -164,6 +164,7 @@
 .jg-btn:focus-visible,
 .jg-station:focus-visible,
 .jg-friend:focus-visible,
+.jg-key:focus-visible, /* Number Showdown's cards and Same, the compare buttons, the fact pad's keys, Back and Done */
 [data-testid="entity-node"]:focus-visible {
   outline: 4px solid #ffffff;
   outline-offset: 2px;
