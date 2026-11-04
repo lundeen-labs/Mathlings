@@ -1,24 +1,9 @@
 import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
-import { ActivityPlayer } from "../player/ActivityPlayer";
 import type { Grade } from "../player/kernel";
-import { registerRenderer } from "../player/registry";
 import { useReducedMotion } from "../a11y/motion";
-import TenFrame from "../manipulatives/TenFrame";
-import NumberLine from "../manipulatives/NumberLine";
-import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
-import BalanceScale from "../manipulatives/BalanceScale";
-import Counters from "../manipulatives/Counters";
-import MakeTen from "../manipulatives/MakeTen";
-import FactRecall from "../manipulatives/FactRecall";
-import { createSession, type Presentation, type Session, type SessionOffer } from "./session";
-import { narrationDurationMs, speakText } from "../audio/narration"; // Newton says the offer once the guide has asked
-import { bubbleHoldMs } from "../player/guideTalk"; // how long the guide's ask takes to hear and read
-import { guideFor, hostedBy } from "../game/guides"; // the item's guide, whose ask the offer waits for, and a warm-up's host board
-import { storyFor } from "../game/story"; // the item's ask
-import { clampTier } from "../core/kind"; // the tier the item opens at
-import { useShortScreen } from "../game/viewport"; // a sideways phone, where the offer is a narrow card
+import { createSession, type Presentation, type Session } from "./session";
 import {
   openMathlingsDB,
   getCollection,
@@ -54,7 +39,6 @@ import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, regionVariant } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
-import { Character } from "../game/characters"; // Newton beside his offer
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
@@ -71,16 +55,6 @@ import { HOME_LAND } from "../world/graph"; // the Jungle, where the child start
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
 import { landIsBuilt } from "../world/state"; // whether a land has anything to play yet
 import { TripFade } from "../world/Trip"; // the fade between lands
-
-// Register the renderers this build ships with. Adding a manipulative = one line
-// here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
-registerRenderer("ten_frame_build", TenFrame);
-registerRenderer("number_line_jump", NumberLine);
-registerRenderer("base_ten_compose", BaseTenBlocks);
-registerRenderer("balance_equation", BalanceScale);
-registerRenderer("compare_quantity", Counters);
-registerRenderer("make_ten", MakeTen);
-registerRenderer("fact_recall", FactRecall);
 
 type View = "name" | "name-edit" | "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page; "name": first launch; "name-edit": from the grown-ups' hub
 
@@ -108,105 +82,19 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
   return <JungleBackdrop variant={regionVariant(region)} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
 }
 
-/**
- * Newton's offer on the play screen after three first-try misses in a row in an area whose skills are
- * not ready yet: a place for the warm-up skills, never forced. "Keep playing" closes it (and keyboard
- * focus moves to the item's question, never to the page) and tells the session it was turned down, so
- * the next one waits for twice the misses; the next item clears it anyway. Newton says it once the guide
- * has asked for the item, so the two never talk over each other.
- *
- * Where it sits, so it never covers the board: it is the player's `aside`, laid out in the flow, and the
- * board fits the room left. On a tablet, laptop or upright phone it is a slim row above the board; on a
- * sideways phone (`docked`), where the board needs the whole height, it is a narrow card in a column at
- * the board's right, under the sound button.
- */
-function OfferBubble({
-  offer,
-  activity,
-  cpa,
-  host,
-  audioEnabled,
-  reducedMotion,
-  calm,
-  docked,
-  onGo,
-  onStay,
-}: {
-  offer: SessionOffer;
-  activity: Activity;
-  cpa: Presentation["cpa"];
-  /** The place whose board a warm-up is drawn on (`Presentation.host`), so the ask timed is the one heard. */
-  host: string | null;
-  audioEnabled: boolean;
-  reducedMotion: boolean;
-  calm: boolean;
-  /** A sideways phone: a narrow card for the column beside the board instead of a row above it. */
-  docked: boolean;
-  onGo: () => void;
-  onStay: () => void;
-}) {
-  useEffect(() => {
-    if (!audioEnabled) return;
-    const guide = guideFor(activity);
-    const drawn = host ? hostedBy(activity, host) : activity; // a warm-up's ask names the host's board
-    const ask = storyFor(drawn, clampTier(activity, cpa ?? activity.cpa)).ask; // what the guide is saying first
-    const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, narrationDurationMs(ask, guide)));
-    return () => clearTimeout(id);
-  }, [activity, audioEnabled, cpa, host, offer]);
-  /** "Keep playing": focus goes to the item's question first, so it is not lost when the buttons go. */
-  const stay = (ev: { currentTarget: Element }) => {
-    const play = ev.currentTarget.closest('[data-testid="screen"]') ?? document;
-    play.querySelector<HTMLElement>('[data-testid="story-ask"]')?.focus({ preventScroll: true });
-    onStay();
-  };
-  // A narrow card: one line per button. Important (!) so they win over the jungle button's own padding and size.
-  const fit = docked ? "w-full whitespace-nowrap px-1! text-base!" : "";
-  const buttons = (
-    <>
-      <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${fit}`}>
-        Let&apos;s go!
-      </button>
-      <button type="button" data-testid="offer-stay" data-wiggle="" onClick={stay} className={`${jungleButton.secondary} ${fit}`}>
-        Keep playing
-      </button>
-    </>
-  );
-  if (docked) {
-    // A narrow card for the column the player gives it at the board's right. Its padding and line height are
-    // tight so the card, a three-line question over two full-size buttons, fits under the sound button on the
-    // shortest phone held sideways (640x320, `e2e/fit-probe.mjs`); the buttons keep their size.
-    return (
-      <div data-testid="session-offer" data-place={offer.placeId} className="w-full">
-        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-1 text-jg-ink">
-          <output className="block text-sm font-bold leading-tight">{offer.line}</output>
-          <div className="mt-1.5 flex flex-col gap-2">{buttons}</div>
-        </div>
-      </div>
-    );
-  }
-  // One slim row (Newton, his line and the two buttons), so the board gives up as little height as it can.
-  return (
-    <div data-testid="session-offer" data-place={offer.placeId} data-animal="newton" className="flex w-full max-w-3xl items-center gap-2">
-      <div aria-hidden="true" className="shrink-0" style={{ width: 48, height: 48 }}>
-        <Character animal="newton" state="welcome" size={48} reducedMotion={reducedMotion} calm={calm} />
-      </div>
-      <div className="jg-pop flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-[24px] border-[3px] border-jg-ink bg-white px-4 py-1 text-jg-ink">
-        <output className="block text-lg font-bold leading-snug">{offer.line}</output>
-        <div className="flex flex-wrap gap-2">{buttons}</div>
-      </div>
-    </div>
-  );
-}
-
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
 const JournalView = lazy(() => import("../story/JournalView"));
 
 // Screens a child reaches only after the map load on first visit (each its own chunk, precached for offline play),
-// so the entry a tablet parses at launch holds only the map, the activity player and the manipulatives.
+// so the entry a tablet parses at launch holds the map and the engine, not the boards.
+// The three screens that draw boards share one chunk (`shell/boardScreens.ts`): the activity player, the seven
+// renderers, the Stage, the scene builders and the physics (2026-11-04, when Wave 1a's thirteen kinds took the entry
+// past its budget). `shell/entry.test.ts` holds them out of the entry.
+const PlayScreen = lazy(() => import("./boardScreens").then((screens) => ({ default: screens.PlayScreen }))); // an item, and Newton's offer
+const PlacementView = lazy(() => import("./boardScreens").then((screens) => ({ default: screens.PlacementView }))); // first launch only: Newton's silent warm-up
+const SandboxView = lazy(() => import("./boardScreens").then((screens) => ({ default: screens.SandboxView }))); // free play, opened from the map
 const NameView = lazy(() => import("../profile/NameView")); // first launch only: a grown-up types the child's name, and may record it
-const PlacementView = lazy(() => import("../placement/PlacementView")); // first launch only: Newton's silent warm-up
 const MyJungleView = lazy(() => import("../rewards/MyJungleView")); // friends, sticker book and the chooser, in three tabs
-const SandboxView = lazy(() => import("../sandbox/SandboxView")); // free play, opened from the map
 const WorldView = lazy(() => import("../world/WorldView")); // the World map, opened from the globe button
 const LandView = lazy(() => import("../world/LandView")); // a land's page, opened from the World map
 const ParentalGate = lazy(() => import("../parent/ParentalGate")); // the grown-ups' math check
@@ -328,7 +216,6 @@ export default function App() {
   // Counts the sessions started, so a new session's first item always mounts a fresh player, even when it
   // is the very item the last session was showing (Newton's offer can lead straight to it).
   const [sessionSerial, setSessionSerial] = useState(0);
-  const short = useShortScreen(); // a sideways phone: Newton's offer docks beside the board instead of above it
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
   // The land the child is in (the Jungle until they travel), the trip being played, and whether the land page greets them.
@@ -880,25 +767,17 @@ export default function App() {
 
   if (view === "activity") {
     const offer = presentation?.offer && offerClosed !== presentation ? presentation.offer : null; // Newton's offer, until "Keep playing"
-    const offerBubble =
-      offer && presentation && activity ? (
-        <OfferBubble
-          key={`offer-${sessionSerial}:${activity.id}`} // its own key, never the player's
-          offer={offer}
-          activity={activity}
-          cpa={presentation.cpa}
-          host={presentation.host}
-          audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
-          reducedMotion={reducedMotion}
-          calm={calm}
-          docked={short}
-          onGo={() => void acceptOffer(offer.placeId)}
-          onStay={() => {
-            sessionRef.current?.declineOffer(); // turned down: the next offer waits for twice the misses
-            setOfferClosed(presentation);
-          }}
-        />
-      ) : null;
+    const playOffer =
+      offer && presentation
+        ? {
+            offer,
+            onGo: () => void acceptOffer(offer.placeId),
+            onStay: () => {
+              sessionRef.current?.declineOffer(); // turned down: the next offer waits for twice the misses
+              setOfferClosed(presentation);
+            },
+          }
+        : null;
     const picked = choices.background !== undefined; // the child chose a background in My Jungle
     // The play screen stands in the child's chosen background when there is one, else in its place's own painting.
     const variant = picked ? undefined : regionVariant(regionId); // a place's painting, or the jungle path for one not painted yet
@@ -939,27 +818,31 @@ export default function App() {
           <span aria-hidden="true">← </span>Map
         </button>
         <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
-        <ActivityPlayer
-          key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
-          activity={activity}
-          reducedMotion={reducedMotion}
-          audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
-          calmMode={calm}
-          skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
-          firstOfSession={served === 0}
-          masteredBy={(firstTry, demonstrated) => {
-            const pending = pendingRef.current;
-            if (pending?.id === activity.id) return firstTry && pending.mastered;
-            return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
-          }}
-          onAnswered={handleAnswered}
-          onComplete={handleComplete}
-          demonstrate={presentation?.demonstrate ?? false} // a kind never played: the guide shows it first
-          hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
-          cpa={presentation?.cpa} // the on-ramp starts concrete
-          host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
-          aside={offerBubble ?? undefined} // Newton's offer: a row above the board, or a card beside it on a sideways phone
-        />
+        {/* Its own boundary, so "← Map" and the sound button stand while the play screen's chunk loads the first
+            time (from the offline cache): nothing is drawn in its place, so nothing moves or spins. */}
+        <Suspense fallback={null}>
+          <PlayScreen
+            key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
+            activity={activity}
+            reducedMotion={reducedMotion}
+            audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
+            calmMode={calm}
+            skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
+            firstOfSession={served === 0}
+            masteredBy={(firstTry, demonstrated) => {
+              const pending = pendingRef.current;
+              if (pending?.id === activity.id) return firstTry && pending.mastered;
+              return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
+            }}
+            onAnswered={handleAnswered}
+            onComplete={handleComplete}
+            demonstrate={presentation?.demonstrate ?? false} // a kind never played: the guide shows it first
+            hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
+            cpa={presentation?.cpa} // the on-ramp starts concrete
+            host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
+            offer={playOffer} // Newton's offer: a row above the board, or a card beside it on a sideways phone
+          />
+        </Suspense>
       </Screen>
     );
   }

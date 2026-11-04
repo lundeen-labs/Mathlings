@@ -73,10 +73,18 @@ between the DOM app and the engine.
   host's board ("Put 6 bananas on the raft!"), in the item's guide's voice: `audio/lines.ts` lists them
   under the kind `hosted`.
 - **`App.tsx`** — a dep-free **view-state machine** over one shared IndexedDB connection. Views:
-  `home` (world map), `activity` (region session through `<ActivityPlayer>`), `collection`
+  `home` (world map), `activity` (region session through `PlayScreen`), `collection`
   (kid-facing, ungated), and a grown-up area (`parent` hub → `settings` / export-restore) **guarded by
-  the parental gate**. Registers all five renderers at module load, loads settings (calm mode →
-  `html[data-calm]`; `reducedMotion` = OS ‖ setting), and surfaces a Mathling celebration banner.
+  the parental gate**. Loads settings (calm mode → `html[data-calm]`; `reducedMotion` = OS ‖ setting),
+  and surfaces a Mathling celebration banner. Every screen a child reaches after the map is a lazy chunk;
+  the three that draw boards (the play screen, the warm-up and free play) share one, `boardScreens.ts`
+  (2026-11-04: Wave 1a's kinds took the entry to 210,482 B gzip, past its 191,350 B budget; the split
+  brought it to 162,859 B and the board chunk is 52,097 B. One chunk for the three screens, instead of the
+  five Rollup cuts on its own, left all scripts together at 248,404 B, 1,509 B less than before the split).
+  `entry.test.ts` walks the static imports from `src/main.tsx` and fails if the entry reaches the player,
+  a renderer, the Stage, a scene builder, the interaction runtime or the physics. While the chunk loads
+  the first time (from the offline cache) the play screen shows nothing in its place, inside its own
+  `Suspense`, so "← Map" and the sound button stand and nothing moves or spins.
   The story (map moments, journal, the grown-ups' learning path) is derived from mastery plus the
   rewards owned: `stampsKept(rewardIds)` passes the places and lands already helped (their thank-you
   sticker, background or land sticker is owned) as `placesKept` / `landsKept`, so a stamp stays when a
@@ -85,7 +93,7 @@ between the DOM app and the engine.
   With each item App reads `session.presentation()` and passes `demonstrate`, `hintStart`, `cpa` and
   `host` to the player, and the player's `demonstrated` report back to `submit`. The player is keyed on a
   session serial plus the item id, so a new session always mounts a fresh player, even on the item that
-  was on screen. When the item carries an offer, `OfferBubble` shows Newton's offer as the player's
+  was on screen. When the item carries an offer, `PlayScreen`'s `OfferBubble` shows Newton's offer as the player's
   `aside`, in the flow, so the board fits the room left and the offer never covers it: a slim row above
   the board on a tablet, laptop or upright phone; on a sideways phone a narrow card (its buttons one
   line each) in a column at the board's right, with the board starting right of the floating "← Map"
@@ -114,6 +122,8 @@ between the DOM app and the engine.
 `declineOffer`, `owned`, `close` }); the `Presentation`, `SessionOffer`, `Answered` and `ServedFrom` types;
 `WARM_UP_BELOW`, `MAX_WARM_UPS_IN_ROW`, `OFFER_AFTER_MISSES`; `demonstrable`; `leastRecentlyServed`. `sessionLines.ts`: `sessionLines`,
 `offerPlaceFor`, `offerLine`, `OFFER_SPEAKER`, `junglePlace`, `isWarmUpItem`, `hostedAskLines`. `<App>` (default export).
+`PlayScreen.tsx`: `<PlayScreen>` (default export; the player's props plus `offer: PlayOffer | null`), `PlayOffer`,
+`PlayScreenProps`. `boardScreens.ts`: `PlayScreen`, `PlacementView`, `SandboxView`, read only through `React.lazy`.
 
 ## Depends on
 

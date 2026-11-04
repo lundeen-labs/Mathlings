@@ -18,6 +18,7 @@ import { BoardFitContext } from "../game/boardFit"; // the warm-up board scales 
 import { useShortScreen } from "../game/viewport"; // sideways-phone detection
 import type { Activity, SkillId } from "../core/types";
 import { getRenderer } from "../player/registry";
+import "../manipulatives/renderers"; // the boards it plays on (this screen is a lazy chunk, loaded before the map's play screen)
 import { gradeAnswer, type Answer } from "../player/kernel";
 import type { CharacterState } from "../game/characters";
 import { HostSpeech, jungleButton } from "../game/environment/ui";

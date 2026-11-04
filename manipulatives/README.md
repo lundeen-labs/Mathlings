@@ -18,6 +18,14 @@ interface RendererProps {
 `gradeAnswer` on each commit, and shows color+icon feedback. Renderers stay free of
 correctness logic.
 
+`renderers.ts` registers all seven when it is first loaded (adding a manipulative = one line there plus its
+component). The two screens that draw items import it for that effect: the play screen
+(`shell/PlayScreen.tsx`) and the first-launch warm-up (`placement/PlacementView.tsx`). Both are in the lazy
+board chunk (`shell/boardScreens.ts`), so no renderer is in the app entry the map loads with
+(`shell/entry.test.ts`). The sentence builders (`abstractSentence.ts`, `sentences/`) and the line layouts
+(`numberLineLayout.ts`, `baseTenLayout.ts`) are still in the entry: the content check, the story's asks and
+the narration list read them.
+
 ## TenFrame
 
 Renders `ten_frame_build` activities (`{ target; frames: 1 | 2 }`, plus each kind's own fields). A
