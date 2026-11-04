@@ -109,17 +109,20 @@ function quantityWords(count: number, skin: "banana" | "dot"): string {
  * Number Showdown (`compare_quantity:numerals`) at Jaguar Rocks: two numerals on cards, and the child
  * taps the bigger one, or Same. What each numeral stands for is drawn under it by tier: bananas
  * (concrete), dots (pictorial), nothing at the abstract tier, the numerals alone. Every hint rung
- * reveals the quantities beneath at every tier (`REVEAL_QUANTITIES`), as dots when the tier has none. A card's name is the choice it makes ("7 is bigger"), and a revealed quantity is
- * its description, so the numeral is never only a colour or a picture.
+ * reveals the quantities beneath at every tier (`REVEAL_QUANTITIES`), as dots when the tier has none.
+ * A card's name is the choice it makes and its side ("7 on the left is bigger"), and a revealed
+ * quantity is its description, so the numeral is never only a colour or a picture. On a short screen
+ * (a phone held sideways) the cards start below the floating Map and sound buttons.
  */
 function NumeralShowdown({ spec, level, reveal, onAnswer }: { spec: CompareSpec; level: CpaLevel; reveal: boolean; onAnswer: (a: Answer) => void }) {
   const choose = useCounterChoice(onAnswer);
   const skin: "banana" | "dot" | null = level === "concrete" ? "banana" : level === "pictorial" || reveal ? "dot" : null;
+  // The side is in the name, so a same-number pair ("3 and 3") never has two buttons called the same.
   const card = (side: "a" | "b", n: number, mat: string) => (
     <button
       type="button"
       data-testid={`choose-${side}`}
-      aria-label={`${n} is bigger`}
+      aria-label={`${n} on the ${side === "a" ? "left" : "right"} is bigger`}
       aria-describedby={skin === null ? undefined : `numeral-${side}-quantity`}
       onClick={() => choose(side)}
       className="flex min-h-40 min-w-36 cursor-pointer flex-col items-center gap-3 rounded-[24px] border-[3px] border-jg-ink px-5 py-3 text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]"
@@ -139,7 +142,7 @@ function NumeralShowdown({ spec, level, reveal, onAnswer }: { spec: CompareSpec;
     </button>
   );
   return (
-    <div data-testid="counters" data-variant="numerals" data-tier={level} data-reveal={skin !== null ? "true" : undefined} className="flex flex-col items-center gap-6">
+    <div data-testid="counters" data-variant="numerals" data-tier={level} data-reveal={skin !== null ? "true" : undefined} className="flex flex-col items-center gap-6 short:pt-12">
       <div className="flex flex-wrap items-center justify-center gap-6">
         {card("a", spec.a, "#FFF9DA")}
         <button type="button" data-testid="choose-equal" aria-label="they are the same" onClick={() => choose("equal")} className={choiceClass}>

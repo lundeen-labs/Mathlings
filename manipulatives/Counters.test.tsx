@@ -79,8 +79,8 @@ describe("Counters: Number Showdown (compare_quantity:numerals)", () => {
     render(<Counters activity={showdown(7, 4)} cpaLevel="abstract" reducedMotion onAnswer={onAnswer} />);
     expect(screen.getByTestId("numeral-a")).toHaveTextContent("7");
     expect(screen.getByTestId("numeral-b")).toHaveTextContent("4");
-    expect(screen.getByRole("button", { name: "7 is bigger" })).toBe(screen.getByTestId("choose-a"));
-    expect(screen.getByRole("button", { name: "4 is bigger" })).toBe(screen.getByTestId("choose-b"));
+    expect(screen.getByRole("button", { name: "7 on the left is bigger" })).toBe(screen.getByTestId("choose-a"));
+    expect(screen.getByRole("button", { name: "4 on the right is bigger" })).toBe(screen.getByTestId("choose-b"));
     await user.click(screen.getByRole("button", { name: "they are the same" }));
     await user.click(screen.getByTestId("choose-a"));
     expect(onAnswer.mock.calls).toEqual([[{ kind: "choice", value: "equal" }], [{ kind: "choice", value: "a" }]]);
@@ -130,6 +130,18 @@ describe("Counters: Number Showdown (compare_quantity:numerals)", () => {
     await user.keyboard("{Enter}");
     expect(onAnswer).toHaveBeenCalledWith({ kind: "choice", value: "b" });
     for (const id of ["choose-a", "choose-b"]) expect(screen.getByTestId(id).className).toMatch(/min-h-40/);
+  });
+
+  it("names the two cards of a same-number pair apart, by their side", () => {
+    render(<Counters activity={showdown(3, 3)} cpaLevel="abstract" reducedMotion onAnswer={vi.fn()} />);
+    const names = ["choose-a", "choose-equal", "choose-b"].map((id) => screen.getByTestId(id).getAttribute("aria-label"));
+    expect(names).toEqual(["3 on the left is bigger", "they are the same", "3 on the right is bigger"]);
+    expect(new Set(names).size).toBe(3);
+  });
+
+  it("starts the cards below the floating Map and sound buttons on a short screen", () => {
+    render(<Counters activity={showdown(5, 1)} cpaLevel="concrete" reducedMotion onAnswer={vi.fn()} />);
+    expect(screen.getByTestId("counters").className).toMatch(/\bshort:pt-12\b/);
   });
 
   it("leaves Bigger Bunch as it was: bunches with letters, whatever the tier", () => {

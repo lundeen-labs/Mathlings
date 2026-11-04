@@ -63,8 +63,10 @@ function numeralsItems(): Activity[] {
       a,
       b,
       skills: ["number_sense.compare_numerals", "number_sense.compare"],
-      // Bananas under the numerals to 5, dots under them to 10; the bare numerals come with mastery.
-      cpa: hi <= 5 ? "concrete" : "pictorial",
+      // The kind is the compare concept's written-numeral step (K.CC.7; Bigger Bunch is its concrete
+      // board), so the numerals stand alone as soon as they can: dots under them to 5, the bare
+      // numerals to 10. A miss reveals the dots beneath, and the drop to concrete brings bananas.
+      cpa: hi <= 5 ? "pictorial" : "abstract",
       promptAudio: `numerals.${a}.${b}`,
       misconceptionTags: [...PRODUCIBLE_COMPARE["compare_quantity:numerals"]],
     };

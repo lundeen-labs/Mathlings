@@ -135,16 +135,23 @@ choice, so it commits immediately on tap (no Done): `{ kind: "choice", value: "a
 dots paired with a visible number + per-group aria-label. Bigger Bunch reads no tier.
 
 **Number Showdown** (`variant: "numerals"`) reads `cpaLevel`: two numeral cards that are the choices
-(named "7 is bigger") with **Same** between them, and under each numeral what it stands for: bananas
-when concrete, dots when pictorial, nothing when abstract. When the hint ladder's highlight is
-`REVEAL_QUANTITIES` (`content/hints/compare.ts`, on every rung from the first miss) the quantities show at every
-tier, as dots on the bare numerals; a shown quantity is the card's accessible description ("7 bananas").
+(named by their side, "7 on the left is bigger", so a same-number pair's two cards are told apart) with
+**Same** between them, and under each numeral what it stands for: bananas when concrete, dots when
+pictorial, nothing when abstract. Its items are authored at the written-numeral end (dots to 5, the
+bare numerals to 10), since Bigger Bunch is the compare concept's concrete board; bananas come with the
+drop to concrete. When the hint ladder's highlight is `REVEAL_QUANTITIES` (`content/hints/compare.ts`,
+on every rung from the first miss) the quantities show at every tier, as dots on the bare numerals; a
+shown quantity is the card's accessible description ("7 bananas"). On a short screen the cards start
+below the floating Map and sound buttons (`short:pt-12`).
 
 ## FactRecall
 
 Renders `fact_recall` (`{ fact: [a, op, b] }`): the equation with a box and a number pad of ten
 ≥ 56 px keys, **Back** and **Done** (`{ kind: "count", value }`). DOM-only. By tier: the fact as
-coconuts to count (concrete), dots (pictorial), or the bare equation (abstract).
+coconuts to count (concrete), dots (pictorial), or the bare equation (abstract). On a short screen
+(`useShortScreen`, a phone held sideways, about 335 px of board) the picture or hands stand beside the
+equation at about half size and every gap tightens, so both rows of keys, Back and Done stay on screen;
+the keys keep their 56 px.
 
 **Five-Finger Facts** (`variant: "within_5"`, every number 0 to 5) draws its concrete tier on hands:
 a sum is two hands with each number's fingers up (index finger first, thumb fifth); a take-away is

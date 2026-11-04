@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import FactRecall from "./FactRecall";
+import { SHORT_SCREEN_QUERY } from "../game/viewport";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 
@@ -141,5 +142,64 @@ describe("FactRecall: Five-Finger Facts (fact_recall:within_5)", () => {
     render(<FactRecall activity={quick} reducedMotion onAnswer={() => {}} />);
     expect(screen.getByTestId("fact-picture")).toHaveAttribute("data-level", "concrete");
     expect(screen.queryByTestId("fact-hands")).not.toBeInTheDocument();
+  });
+});
+
+describe("FactRecall on a short screen (a phone held sideways)", () => {
+  const five: Activity = { id: "fact_recall:within_5-2+3", type: "fact_recall", variant: "within_5", fact: [2, "+", 3], skills: ["fluency.within_5"], cpa: "concrete", promptAudio: "a" };
+  /** Answer `matches` for the short-screen query only, as a sideways phone does. */
+  function withShortScreen(short: boolean): () => void {
+    const before = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      ({ matches: short && query === SHORT_SCREEN_QUERY, media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false }) as unknown as MediaQueryList;
+    return () => {
+      window.matchMedia = before;
+    };
+  }
+  const box = (testId: string) => screen.getByTestId(testId).getAttribute("height");
+
+  it("draws the hands half size beside the equation, with every gap tightened", () => {
+    const restore = withShortScreen(true);
+    try {
+      render(<FactRecall activity={five} reducedMotion onAnswer={() => {}} />);
+      expect(screen.getByTestId("fact-recall")).toHaveAttribute("data-short", "true");
+      expect(box("hand-a")).toBe("72");
+      expect(box("hand-b")).toBe("72");
+      expect(screen.getByTestId("fact-top").style.flexDirection).toBe("row");
+      expect(screen.getByTestId("fact-recall").style.gap).toBe("8px");
+      // the keys keep the 56 px press target
+      expect(screen.getByTestId("pad-0").style.width).toBe("56px");
+      expect(screen.getByTestId("pad-0").style.height).toBe("56px");
+    } finally {
+      restore();
+    }
+  });
+
+  it("keeps the full-size hands above the equation on a tablet", () => {
+    const restore = withShortScreen(false);
+    try {
+      render(<FactRecall activity={five} reducedMotion onAnswer={() => {}} />);
+      expect(screen.getByTestId("fact-recall")).not.toHaveAttribute("data-short");
+      expect(box("hand-a")).toBe("143");
+      expect(screen.getByTestId("fact-top").style.flexDirection).toBe("column");
+      expect(screen.getByTestId("pad-0").style.width).toBe("60px");
+    } finally {
+      restore();
+    }
+  });
+
+  it("draws Quick Facts' picture smaller beside the equation too", () => {
+    const quick: Activity = { id: "fact:6+4", type: "fact_recall", fact: [6, "+", 4], skills: ["fluency.add_within_20"], cpa: "concrete", promptAudio: "a" };
+    const restore = withShortScreen(true);
+    try {
+      const { unmount } = render(<FactRecall activity={quick} reducedMotion onAnswer={() => {}} />);
+      const short = Number(box("fact-picture"));
+      unmount();
+      restore();
+      render(<FactRecall activity={quick} reducedMotion onAnswer={() => {}} />);
+      expect(short).toBeLessThan(Number(box("fact-picture")));
+    } finally {
+      restore();
+    }
   });
 });

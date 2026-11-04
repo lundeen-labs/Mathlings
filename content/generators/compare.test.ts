@@ -84,7 +84,12 @@ describe("Number Showdown (#15)", () => {
     expect(firstPastFive).toBeGreaterThan(0);
     expect(big.slice(firstPastFive).every((n) => n > 5)).toBe(true);
     expect(Math.abs(showdown[0].a - showdown[0].b)).toBe(4);
-    expect(showdown[0].cpa).toBe("concrete");
+  });
+
+  it("asks for the bare numerals past 5, with dots under the numerals to 5 (Bigger Bunch is the concrete board)", () => {
+    for (const a of showdown) expect(a.cpa, a.id).toBe(Math.max(a.a, a.b) <= 5 ? "pictorial" : "abstract");
+    expect(showdown[0].cpa).toBe("pictorial");
+    expect(showdown.filter((a) => a.cpa === "abstract").length).toBeGreaterThan(showdown.length / 2);
   });
 
   it("is drawn at all three tiers", () => {
