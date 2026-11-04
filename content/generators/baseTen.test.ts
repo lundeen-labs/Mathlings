@@ -122,13 +122,23 @@ describe("Bamboo Bundler's words and sentence", () => {
     expect(praiseFor(at(23), true, "abstract")).toBe("Steady work! You found the missing number: 10 + 10 + 3 = 23!");
   });
 
-  it("hints about tying singles into long sticks, and says the tens and ones only on the worked rung", () => {
+  it("hints that ten ones make one ten, and says the tens and ones only on the worked rung", () => {
     const h = hintsFor(at(23));
-    expect(h.nudge.speech).toBe("Make 23 with singles. Ten singles join into one long stick.");
+    expect(h.nudge.speech).toBe("Make 23 with loose ones. Ten ones make one ten.");
     expect(h.narrowed.highlight).toEqual({ kind: "pulse-snap", snapId: "place-value-mat" });
-    for (const step of ["nudge", "strategy", "narrowed"] as const) expect(`${h[step].speech} ${h[step].caption}`).not.toMatch(/2 tens|2 long sticks/);
-    expect(h.worked.speech).toBe("Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 3 singles left over. That is 23. Now you try.");
+    for (const step of ["nudge", "strategy", "narrowed"] as const) expect(`${h[step].speech} ${h[step].caption}`).not.toMatch(/2 tens|3 ones/);
+    expect(h.worked.speech).toBe("Watch: I count ten ones in, and they make one ten. I make 2 tens, with 3 ones left over. That is 23. Now you try.");
     expect(h.worked.workedExample?.steps.at(-1)).toBe("Now you try.");
+  });
+
+  it("says ones and tens on every rung, never one tier's pieces, so one ladder fits both boards", () => {
+    for (const a of bundles) {
+      for (const h of Object.values(hintsFor(a))) {
+        const text = [h.speech, h.caption, ...(h.workedExample?.steps ?? [])].join(" ").toLowerCase();
+        expect(text, a.id).not.toMatch(/\b(singles?|long sticks?|sticks?|bundles?|squares?|bamboo)\b/);
+        expect(text, a.id).toMatch(/\bones?\b/);
+      }
+    }
   });
 
   it("keeps every sentence at 14 words or fewer and free of banned words, at every tier and rung", () => {

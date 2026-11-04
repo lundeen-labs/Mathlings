@@ -1657,8 +1657,8 @@
       ]
     },
     {
-      "id": "n1a635d433c27fc",
-      "text": "Count by tens as you hop, one ten each time. Keep your place on every ten.",
+      "id": "n177866949117c4",
+      "text": "Count by tens as you hop, one ten each time. Say each ten as you hop: ten, twenty, thirty.",
       "speaker": "newton",
       "kinds": [
         "correction"
@@ -10145,16 +10145,8 @@
       ]
     },
     {
-      "id": "n0672fef7aa0d1d",
-      "text": "Look at 10. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1f0508029bd8d8",
-      "text": "Look at 11. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n04039e913b47c9",
+      "text": "Look at 10. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10169,8 +10161,8 @@
       ]
     },
     {
-      "id": "n027a83e4449e85",
-      "text": "Look at 12. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n1f2a6dec9ed02a",
+      "text": "Look at 11. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10185,8 +10177,8 @@
       ]
     },
     {
-      "id": "n0be383ff6e8ef2",
-      "text": "Look at 13. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n0d23b5f3302422",
+      "text": "Look at 12. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10201,8 +10193,8 @@
       ]
     },
     {
-      "id": "n1b728530c5a840",
-      "text": "Look at 14. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n117389222d9b82",
+      "text": "Look at 13. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10217,8 +10209,8 @@
       ]
     },
     {
-      "id": "n056ee5a3fa17bb",
-      "text": "Look at 15. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n115bcb1b4cc5c3",
+      "text": "Look at 14. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10233,8 +10225,8 @@
       ]
     },
     {
-      "id": "n14d829919e54ee",
-      "text": "Look at 16. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n054e6909b9849a",
+      "text": "Look at 15. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10249,8 +10241,8 @@
       ]
     },
     {
-      "id": "n1c4cbd42bc0aee",
-      "text": "Look at 17. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n1daed6b96cd7dd",
+      "text": "Look at 16. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10265,8 +10257,8 @@
       ]
     },
     {
-      "id": "n01adfeb38c42b6",
-      "text": "Look at 18. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n06a6ff7cecedf0",
+      "text": "Look at 17. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10281,8 +10273,8 @@
       ]
     },
     {
-      "id": "n0c857522ae2ee4",
-      "text": "Look at 19. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n00e21ed690be63",
+      "text": "Look at 18. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10297,8 +10289,8 @@
       ]
     },
     {
-      "id": "n0da4753db2301e",
-      "text": "Look at 20. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n13a2dbed64e644",
+      "text": "Look at 19. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10313,8 +10305,8 @@
       ]
     },
     {
-      "id": "n193364a5c2c1f2",
-      "text": "Look at 21. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n19be120a2e40ff",
+      "text": "Look at 20. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10329,8 +10321,8 @@
       ]
     },
     {
-      "id": "n1876b77d5d23db",
-      "text": "Look at 22. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n194ae6288f0216",
+      "text": "Look at 21. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10345,8 +10337,8 @@
       ]
     },
     {
-      "id": "n0bf02f45584e48",
-      "text": "Look at 23. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n1c42deaf12b03d",
+      "text": "Look at 22. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10361,8 +10353,8 @@
       ]
     },
     {
-      "id": "n1c5ddfa69bfbe8",
-      "text": "Look at 24. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n03b04a55bb1bbc",
+      "text": "Look at 23. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10377,8 +10369,8 @@
       ]
     },
     {
-      "id": "n073f4e4202c45b",
-      "text": "Look at 25. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n095368cae98a27",
+      "text": "Look at 24. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10393,8 +10385,8 @@
       ]
     },
     {
-      "id": "n1aa796beff61d4",
-      "text": "Look at 26. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n146a83d6f9cbf6",
+      "text": "Look at 25. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10409,8 +10401,8 @@
       ]
     },
     {
-      "id": "n0d7ab732737cae",
-      "text": "Look at 27. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n181cdf4bf11a14",
+      "text": "Look at 26. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10425,8 +10417,8 @@
       ]
     },
     {
-      "id": "n1159f0987f57de",
-      "text": "Look at 28. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n16cc7715c82ba3",
+      "text": "Look at 27. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10441,8 +10433,8 @@
       ]
     },
     {
-      "id": "n1feee191fb7658",
-      "text": "Look at 29. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n0433e1e771a679",
+      "text": "Look at 28. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10457,8 +10449,8 @@
       ]
     },
     {
-      "id": "n1c178e02159ded",
-      "text": "Look at 30. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n0a0e69bcb05ccc",
+      "text": "Look at 29. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10473,8 +10465,8 @@
       ]
     },
     {
-      "id": "n084e2d329f384e",
-      "text": "Look at 31. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n0f268828008778",
+      "text": "Look at 30. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10489,8 +10481,8 @@
       ]
     },
     {
-      "id": "n036b1f2297dc76",
-      "text": "Look at 32. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n1d74431368e259",
+      "text": "Look at 31. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10505,8 +10497,8 @@
       ]
     },
     {
-      "id": "n125100d99d6623",
-      "text": "Look at 33. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.",
+      "id": "n0eb28b663c43e3",
+      "text": "Look at 32. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10515,6 +10507,14 @@
     {
       "id": "n19f21b2d3397fb",
       "text": "Look at 33. Its first digit tells how many long sticks. Its last digit tells how many singles.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b56b84fdc166e",
+      "text": "Look at 33. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -11105,192 +11105,192 @@
       ]
     },
     {
-      "id": "n1a246ac11cb0f3",
-      "text": "Make 10 with singles. Ten singles join into one long stick.",
+      "id": "n1970cc4256a87b",
+      "text": "Make 10 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n07653b24c89e38",
-      "text": "Make 11 with singles. Ten singles join into one long stick.",
+      "id": "n0f9beb9b8d944e",
+      "text": "Make 11 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n111ed2cc8a3918",
-      "text": "Make 12 with singles. Ten singles join into one long stick.",
+      "id": "n160bdd03ddcc98",
+      "text": "Make 12 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0872936cc91133",
-      "text": "Make 13 with singles. Ten singles join into one long stick.",
+      "id": "n0ad09356be56f0",
+      "text": "Make 13 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1fa5d9515df3a8",
-      "text": "Make 14 with singles. Ten singles join into one long stick.",
+      "id": "n05aa2bc0303221",
+      "text": "Make 14 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n11047174e0104e",
-      "text": "Make 15 with singles. Ten singles join into one long stick.",
+      "id": "n0672aa4de7c681",
+      "text": "Make 15 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1461ef4bdb3183",
-      "text": "Make 16 with singles. Ten singles join into one long stick.",
+      "id": "n13045a2c5d493b",
+      "text": "Make 16 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0c07990f79005e",
-      "text": "Make 17 with singles. Ten singles join into one long stick.",
+      "id": "n101169cbaa589a",
+      "text": "Make 17 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n13d4ee7d958584",
-      "text": "Make 18 with singles. Ten singles join into one long stick.",
+      "id": "n13665c200e55c5",
+      "text": "Make 18 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n060db476b79daf",
-      "text": "Make 19 with singles. Ten singles join into one long stick.",
+      "id": "n0a8c51f8dda4ee",
+      "text": "Make 19 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1f98d1038ca9ff",
-      "text": "Make 20 with singles. Ten singles join into one long stick.",
+      "id": "n1f05d83d3a10a7",
+      "text": "Make 20 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n137c69271f1ff2",
-      "text": "Make 21 with singles. Ten singles join into one long stick.",
+      "id": "n16adb0e9f336c0",
+      "text": "Make 21 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b91b1d3e08fbd",
-      "text": "Make 22 with singles. Ten singles join into one long stick.",
+      "id": "n05cfaf6e48edbd",
+      "text": "Make 22 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n17e2de331286ba",
-      "text": "Make 23 with singles. Ten singles join into one long stick.",
+      "id": "n143e392a8523a1",
+      "text": "Make 23 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n09e55ac30a4a0c",
-      "text": "Make 24 with singles. Ten singles join into one long stick.",
+      "id": "n035652487191fb",
+      "text": "Make 24 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0eae1db4b40fc4",
-      "text": "Make 25 with singles. Ten singles join into one long stick.",
+      "id": "n12dfb62ab46cf3",
+      "text": "Make 25 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0467faef698a48",
-      "text": "Make 26 with singles. Ten singles join into one long stick.",
+      "id": "n111a70cf1e1f38",
+      "text": "Make 26 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n170d6c8793bf75",
-      "text": "Make 27 with singles. Ten singles join into one long stick.",
+      "id": "n1a3fd2e96514ae",
+      "text": "Make 27 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b07ff3e8eaafb",
-      "text": "Make 28 with singles. Ten singles join into one long stick.",
+      "id": "n08ddc9e95b3e93",
+      "text": "Make 28 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1580e59d2cbca4",
-      "text": "Make 29 with singles. Ten singles join into one long stick.",
+      "id": "n0232d88ffdb25c",
+      "text": "Make 29 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n06b1b302c85631",
-      "text": "Make 30 with singles. Ten singles join into one long stick.",
+      "id": "n0fd30107e06b43",
+      "text": "Make 30 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n159c72376a0575",
-      "text": "Make 31 with singles. Ten singles join into one long stick.",
+      "id": "n1987a014985fd1",
+      "text": "Make 31 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e6272f5bc6d87",
-      "text": "Make 32 with singles. Ten singles join into one long stick.",
+      "id": "n00bca1edd359cd",
+      "text": "Make 32 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n164f68b9a5851b",
-      "text": "Make 33 with singles. Ten singles join into one long stick.",
+      "id": "n0efa4033d2253d",
+      "text": "Make 33 with loose ones. Ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -11873,72 +11873,72 @@
       ]
     },
     {
-      "id": "n09aa6ddb885760",
-      "text": "Ooh! Each knot is ten more. Swing 10 tens along my vine! Where do I land?",
+      "id": "n17f36d98771331",
+      "text": "Ooh! Each knot is ten more. Swing over 10 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1e0395e8743942",
-      "text": "Ooh! Each knot is ten more. Swing 2 tens along my vine! Where do I land?",
+      "id": "n08f9de3994ff09",
+      "text": "Ooh! Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n119edc415860aa",
-      "text": "Ooh! Each knot is ten more. Swing 3 tens along my vine! Where do I land?",
+      "id": "n1281e467071f43",
+      "text": "Ooh! Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n02e2b75ea73f0c",
-      "text": "Ooh! Each knot is ten more. Swing 4 tens along my vine! Where do I land?",
+      "id": "n0e42ffe81b2fba",
+      "text": "Ooh! Each knot is ten more. Swing over 4 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n04563ecdae38db",
-      "text": "Ooh! Each knot is ten more. Swing 5 tens along my vine! Where do I land?",
+      "id": "n0ada6f253cc44d",
+      "text": "Ooh! Each knot is ten more. Swing over 5 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1861fa1c787f20",
-      "text": "Ooh! Each knot is ten more. Swing 6 tens along my vine! Where do I land?",
+      "id": "n13e871c9ad079c",
+      "text": "Ooh! Each knot is ten more. Swing over 6 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1abfc01c2b6ff8",
-      "text": "Ooh! Each knot is ten more. Swing 7 tens along my vine! Where do I land?",
+      "id": "n1ec0138afa23fd",
+      "text": "Ooh! Each knot is ten more. Swing over 7 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n189168515c5342",
-      "text": "Ooh! Each knot is ten more. Swing 8 tens along my vine! Where do I land?",
+      "id": "n0922d081f2c588",
+      "text": "Ooh! Each knot is ten more. Swing over 8 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n07a753c422f2a8",
-      "text": "Ooh! Each knot is ten more. Swing 9 tens along my vine! Where do I land?",
+      "id": "n09e85dbd55d800",
+      "text": "Ooh! Each knot is ten more. Swing over 9 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -12241,184 +12241,184 @@
       ]
     },
     {
-      "id": "n1d5431da13f31a",
-      "text": "Ooh! I'm on knot 10. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n0d8768092e1d07",
+      "text": "Ooh! I'm on knot 10. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1e833beedf4586",
-      "text": "Ooh! I'm on knot 10. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n0bcee68723c876",
+      "text": "Ooh! I'm on knot 10. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1880f5e6b0563f",
-      "text": "Ooh! I'm on knot 10. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n16fd6f28858919",
+      "text": "Ooh! I'm on knot 10. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1932b44d8a92ef",
-      "text": "Ooh! I'm on knot 20. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n169eaad8e3b229",
+      "text": "Ooh! I'm on knot 20. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0ec622648b7bc6",
-      "text": "Ooh! I'm on knot 20. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n036c631ffbbdb8",
+      "text": "Ooh! I'm on knot 20. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n04331f945aec47",
-      "text": "Ooh! I'm on knot 20. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n05d1918a86b717",
+      "text": "Ooh! I'm on knot 20. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0d683c6f0af8be",
-      "text": "Ooh! I'm on knot 30. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n0df6e7616a68bf",
+      "text": "Ooh! I'm on knot 30. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n06969a7cfe805f",
-      "text": "Ooh! I'm on knot 30. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n0414481989ef2e",
+      "text": "Ooh! I'm on knot 30. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n05b652b8d45ea7",
-      "text": "Ooh! I'm on knot 30. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n06c4ea50612c23",
+      "text": "Ooh! I'm on knot 30. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n013b450cd99f0d",
-      "text": "Ooh! I'm on knot 40. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n14a95dcd12b76a",
+      "text": "Ooh! I'm on knot 40. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0243ab337d230a",
-      "text": "Ooh! I'm on knot 40. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n031c55771d40ff",
+      "text": "Ooh! I'm on knot 40. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n11e8bf521a4359",
-      "text": "Ooh! I'm on knot 40. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n080fee55f7736b",
+      "text": "Ooh! I'm on knot 40. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0558f10e473df5",
-      "text": "Ooh! I'm on knot 50. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n12410e64216974",
+      "text": "Ooh! I'm on knot 50. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n03e321005f0a79",
-      "text": "Ooh! I'm on knot 50. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n0859cda97ad209",
+      "text": "Ooh! I'm on knot 50. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0e937067160809",
-      "text": "Ooh! I'm on knot 50. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n05ad8300b4cbe4",
+      "text": "Ooh! I'm on knot 50. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n190a8051ff2547",
-      "text": "Ooh! I'm on knot 60. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n00efd241c09912",
+      "text": "Ooh! I'm on knot 60. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n181e4e35617fd2",
-      "text": "Ooh! I'm on knot 60. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n183e56078d82e5",
+      "text": "Ooh! I'm on knot 60. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0c3019a7648536",
-      "text": "Ooh! I'm on knot 60. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n0b0bc3d6337fc0",
+      "text": "Ooh! I'm on knot 60. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n070f29ccae624a",
-      "text": "Ooh! I'm on knot 70. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n1cb1efd85db96b",
+      "text": "Ooh! I'm on knot 70. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0435701416d183",
-      "text": "Ooh! I'm on knot 70. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n15fbd4c1b559ca",
+      "text": "Ooh! I'm on knot 70. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1f548cc9c9016b",
-      "text": "Ooh! I'm on knot 70. Each knot is ten more. Swing 3 tens! Where do I land?",
+      "id": "n123e9f68e80359",
+      "text": "Ooh! I'm on knot 70. Each knot is ten more. Swing over 3 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1ff2e34d29ec8b",
-      "text": "Ooh! I'm on knot 80. Each knot is ten more. Swing 1 ten! Where do I land?",
+      "id": "n0726290d9a997a",
+      "text": "Ooh! I'm on knot 80. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n187f60a779983d",
-      "text": "Ooh! I'm on knot 80. Each knot is ten more. Swing 2 tens! Where do I land?",
+      "id": "n10ae6d5489500f",
+      "text": "Ooh! I'm on knot 80. Each knot is ten more. Swing over 2 knots, ten each! Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -12801,8 +12801,8 @@
       ]
     },
     {
-      "id": "n1071095f0d8111",
-      "text": "Put singles on the Ones side one at a time, and count them. Every ten join into a long stick.",
+      "id": "n1ff9b2eb02f56c",
+      "text": "Put the ones on the Ones side one at a time, and count them. Every ten ones make one ten.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -18441,24 +18441,24 @@
       ]
     },
     {
-      "id": "n10700f709d0c44",
-      "text": "Start at 10. Hop on 1 more. Where does the marker land?",
+      "id": "n07ee53e914834f",
+      "text": "Start at 10. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0bfb62697fb303",
-      "text": "Start at 10. Hop on 2 more. Where does the marker land?",
+      "id": "n0681aee9b62bb4",
+      "text": "Start at 10. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n132dfb0a906b8d",
-      "text": "Start at 10. Hop on 3 more. Where does the marker land?",
+      "id": "n0b1fe1e8572e27",
+      "text": "Start at 10. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -18689,24 +18689,24 @@
       ]
     },
     {
-      "id": "n0e1924e0819237",
-      "text": "Start at 11. Hop on 1 more. Where does the marker land?",
+      "id": "n1eeecd93430d7f",
+      "text": "Start at 11. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1d05d812b31dbd",
-      "text": "Start at 11. Hop on 2 more. Where does the marker land?",
+      "id": "n1ea0c1738959e3",
+      "text": "Start at 11. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n117a6fefbd6ea9",
-      "text": "Start at 11. Hop on 3 more. Where does the marker land?",
+      "id": "n15ff25113b7abf",
+      "text": "Start at 11. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -18937,24 +18937,24 @@
       ]
     },
     {
-      "id": "n04b66e83064f90",
-      "text": "Start at 12. Hop on 1 more. Where does the marker land?",
+      "id": "n01bba94eb92953",
+      "text": "Start at 12. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n129b4bf48a11b0",
-      "text": "Start at 12. Hop on 2 more. Where does the marker land?",
+      "id": "n035865a1f11b20",
+      "text": "Start at 12. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0e5e83f69ef3f1",
-      "text": "Start at 12. Hop on 3 more. Where does the marker land?",
+      "id": "n1469dc84beabc0",
+      "text": "Start at 12. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -19185,24 +19185,24 @@
       ]
     },
     {
-      "id": "n04d5c45ed1f112",
-      "text": "Start at 13. Hop on 1 more. Where does the marker land?",
+      "id": "n1af76fd3d5a29d",
+      "text": "Start at 13. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1ae340e94c53f1",
-      "text": "Start at 13. Hop on 2 more. Where does the marker land?",
+      "id": "n1a63d0f684634c",
+      "text": "Start at 13. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n18f3f20b0dec95",
-      "text": "Start at 13. Hop on 3 more. Where does the marker land?",
+      "id": "n014ae03d09237b",
+      "text": "Start at 13. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -19433,24 +19433,24 @@
       ]
     },
     {
-      "id": "n06b64850be2004",
-      "text": "Start at 14. Hop on 1 more. Where does the marker land?",
+      "id": "n04e3104e34570d",
+      "text": "Start at 14. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1e86449bc0268d",
-      "text": "Start at 14. Hop on 2 more. Where does the marker land?",
+      "id": "n06cffa2f734268",
+      "text": "Start at 14. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0e1542a6bcc0f4",
-      "text": "Start at 14. Hop on 3 more. Where does the marker land?",
+      "id": "n1064b6b70ab556",
+      "text": "Start at 14. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -19681,24 +19681,24 @@
       ]
     },
     {
-      "id": "n1277ed7ab1191b",
-      "text": "Start at 15. Hop on 1 more. Where does the marker land?",
+      "id": "n0d0c1048c69a26",
+      "text": "Start at 15. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n06a1d6eb41737a",
-      "text": "Start at 15. Hop on 2 more. Where does the marker land?",
+      "id": "n1ba5f4849d1e1d",
+      "text": "Start at 15. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n02dec839ba7256",
-      "text": "Start at 15. Hop on 3 more. Where does the marker land?",
+      "id": "n01f2122e9c167b",
+      "text": "Start at 15. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -19929,24 +19929,24 @@
       ]
     },
     {
-      "id": "n013a5a1f55ceea",
-      "text": "Start at 16. Hop on 1 more. Where does the marker land?",
+      "id": "n088814b6ac148f",
+      "text": "Start at 16. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1621187f24e0e6",
-      "text": "Start at 16. Hop on 2 more. Where does the marker land?",
+      "id": "n04732f509da496",
+      "text": "Start at 16. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n09fcfe92646b74",
-      "text": "Start at 16. Hop on 3 more. Where does the marker land?",
+      "id": "n1ccbac0b72eda6",
+      "text": "Start at 16. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -20177,24 +20177,24 @@
       ]
     },
     {
-      "id": "n0e3747edff28a8",
-      "text": "Start at 17. Hop on 1 more. Where does the marker land?",
+      "id": "n103a11087e8347",
+      "text": "Start at 17. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n04ccdae31ff3f2",
-      "text": "Start at 17. Hop on 2 more. Where does the marker land?",
+      "id": "n0ac396bf6edd55",
+      "text": "Start at 17. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n062a89bca8d120",
-      "text": "Start at 17. Hop on 3 more. Where does the marker land?",
+      "id": "n0464981bd418aa",
+      "text": "Start at 17. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -22305,24 +22305,24 @@
       ]
     },
     {
-      "id": "n02bb19eeb0638e",
-      "text": "Start at 6. Hop on 1 more. Where does the marker land?",
+      "id": "n070848c5bdc884",
+      "text": "Start at 6. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n14d1ac11f97505",
-      "text": "Start at 6. Hop on 2 more. Where does the marker land?",
+      "id": "n18c7fbb9582c9b",
+      "text": "Start at 6. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n06907bac6fe33e",
-      "text": "Start at 6. Hop on 3 more. Where does the marker land?",
+      "id": "n1b181ae5e0dff8",
+      "text": "Start at 6. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -22713,24 +22713,24 @@
       ]
     },
     {
-      "id": "n166e7fee9142e6",
-      "text": "Start at 7. Hop on 1 more. Where does the marker land?",
+      "id": "n03dee9ae2f89f7",
+      "text": "Start at 7. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1bcf200426c21b",
-      "text": "Start at 7. Hop on 2 more. Where does the marker land?",
+      "id": "n10f9a847aa6cd4",
+      "text": "Start at 7. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0faff7d92fbd49",
-      "text": "Start at 7. Hop on 3 more. Where does the marker land?",
+      "id": "n0e805a59dd774e",
+      "text": "Start at 7. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -23145,24 +23145,24 @@
       ]
     },
     {
-      "id": "n034e3a32fe54f2",
-      "text": "Start at 8. Hop on 1 more. Where does the marker land?",
+      "id": "n12d2cfea10428d",
+      "text": "Start at 8. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n077c2adc7e5518",
-      "text": "Start at 8. Hop on 2 more. Where does the marker land?",
+      "id": "n1412c7b005bb04",
+      "text": "Start at 8. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n05da9db5779ce6",
-      "text": "Start at 8. Hop on 3 more. Where does the marker land?",
+      "id": "n190f7ea773a790",
+      "text": "Start at 8. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -23593,24 +23593,24 @@
       ]
     },
     {
-      "id": "n17bb552d999c6d",
-      "text": "Start at 9. Hop on 1 more. Where does the marker land?",
+      "id": "n1a0a0f08668c21",
+      "text": "Start at 9. Hop forward 1 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0e9e3160595999",
-      "text": "Start at 9. Hop on 2 more. Where does the marker land?",
+      "id": "n18be8bddcf7e1f",
+      "text": "Start at 9. Hop forward 2 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n1dbeee764f81af",
-      "text": "Start at 9. Hop on 3 more. Where does the marker land?",
+      "id": "n04869b8e9a6ae1",
+      "text": "Start at 9. Hop forward 3 more. Where does the marker land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -30225,192 +30225,192 @@
       ]
     },
     {
-      "id": "n0ed82bd238ced9",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 1 single left over. That is 11. Now you try.",
+      "id": "n03814d82299564",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 1 one left over. That is 11. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12759388483a5d",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 2 singles left over. That is 12. Now you try.",
+      "id": "n1b37f3f789924f",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 2 ones left over. That is 12. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n04d56645c81db5",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 3 singles left over. That is 13. Now you try.",
+      "id": "n1e84676b784497",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 3 ones left over. That is 13. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n13e7aa068f0edf",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 4 singles left over. That is 14. Now you try.",
+      "id": "n18ca21ef7e7ab2",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 4 ones left over. That is 14. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1af99ed6dea8b2",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 5 singles left over. That is 15. Now you try.",
+      "id": "n1c84cfea35249f",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 5 ones left over. That is 15. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0ad68f80be531f",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 6 singles left over. That is 16. Now you try.",
+      "id": "n014f4ff7e3e277",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 6 ones left over. That is 16. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n138f969bb9e801",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 7 singles left over. That is 17. Now you try.",
+      "id": "n1197c7dea3cbad",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 7 ones left over. That is 17. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n15e63bd96e319f",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 8 singles left over. That is 18. Now you try.",
+      "id": "n06754805828e9b",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 8 ones left over. That is 18. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1a5690840fec6d",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with 9 singles left over. That is 19. Now you try.",
+      "id": "n16eb203ffc31df",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with 9 ones left over. That is 19. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0ed6d1227ecddd",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 1 long stick, with no singles left over. That is 10. Now you try.",
+      "id": "n1d664881316b1e",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 1 ten, with no ones left over. That is 10. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1996e6c802b8a9",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 1 single left over. That is 21. Now you try.",
+      "id": "n0e5af0b5825706",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 1 one left over. That is 21. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1b93152b09a681",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 2 singles left over. That is 22. Now you try.",
+      "id": "n12acff6466d025",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 2 ones left over. That is 22. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n128c6a7f09d2af",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 3 singles left over. That is 23. Now you try.",
+      "id": "n1d320aebb16989",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 3 ones left over. That is 23. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n11454ec0e7d51a",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 4 singles left over. That is 24. Now you try.",
+      "id": "n00097ef1bd33d9",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 4 ones left over. That is 24. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0f203a35eb1f5d",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 5 singles left over. That is 25. Now you try.",
+      "id": "n12781c5b7cc420",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 5 ones left over. That is 25. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n12f22025bed13f",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 6 singles left over. That is 26. Now you try.",
+      "id": "n10ac9a1b39b94f",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 6 ones left over. That is 26. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e0d443b8433a9",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 7 singles left over. That is 27. Now you try.",
+      "id": "n1472ab246dbaf4",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 7 ones left over. That is 27. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0c6567351a8702",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 8 singles left over. That is 28. Now you try.",
+      "id": "n034cba37892695",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 8 ones left over. That is 28. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n1e0eed232484ab",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with 9 singles left over. That is 29. Now you try.",
+      "id": "n0119da63b3595a",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with 9 ones left over. That is 29. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n02ffab2dffa884",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 2 long sticks, with no singles left over. That is 20. Now you try.",
+      "id": "n187b85fbdc5e6f",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 2 tens, with no ones left over. That is 20. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n068b28519944ca",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 3 long sticks, with 1 single left over. That is 31. Now you try.",
+      "id": "n106a50d3fa0c8a",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 3 tens, with 1 one left over. That is 31. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0a01ca6536778d",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 3 long sticks, with 2 singles left over. That is 32. Now you try.",
+      "id": "n0d5f8394c5d4b6",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 3 tens, with 2 ones left over. That is 32. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n0036c8798fcf94",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 3 long sticks, with 3 singles left over. That is 33. Now you try.",
+      "id": "n1aa9a4c8e66989",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 3 tens, with 3 ones left over. That is 33. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n13b870efd1b2bf",
-      "text": "Watch: I count ten singles in, and they join into a long stick. I make 3 long sticks, with no singles left over. That is 30. Now you try.",
+      "id": "n03b4bc41622f11",
+      "text": "Watch: I count ten ones in, and they make one ten. I make 3 tens, with no ones left over. That is 30. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"

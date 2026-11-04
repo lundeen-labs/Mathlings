@@ -7,43 +7,40 @@ export function baseTenHints(activity: ActivityOf<"base_ten_compose">): Record<H
 }
 
 /**
- * Bamboo Bundler: the tray has only singles, and ten singles in the Ones zone join into one long
- * stick. The board words are the family's ("long sticks" and "singles"), true of bamboo and of the
- * drawn squares and sticks alike.
+ * Bamboo Bundler: the tray has only loose ones, and ten ones on the Ones side make one ten. The hint
+ * says "ones" and "tens", the place-value words the kind teaches ("10 ones = 1 ten"), in place of the
+ * tier's own pieces: the ask names those (loose bamboo sticks tied into a bundle when concrete, squares
+ * joined into a stick of ten when drawn), and one ladder serves both tiers, so it names neither.
  */
 function bundle(value: number): Record<HintStep, ResolvedHint> {
   const tens = Math.floor(value / 10);
   const ones = value % 10;
-  const tensWords = counted(tens, "long stick", "long sticks");
-  const onesWords = ones === 0 ? "no singles left over" : `${counted(ones, "single", "singles")} left over`;
+  const tensWords = counted(tens, "ten", "tens");
+  const onesWords = ones === 0 ? "no ones left over" : `${counted(ones, "one", "ones")} left over`;
   return {
-    nudge: rung(
-      "nudge",
-      `Make ${value} with singles. Ten singles join into one long stick.`,
-      `Make ${value}. Ten singles make one long stick.`
-    ),
+    nudge: rung("nudge", `Make ${value} with loose ones. Ten ones make one ten.`, `Make ${value}. Ten ones make one ten.`),
     strategy: rung(
       "strategy",
-      "Put singles on the Ones side one at a time, and count them. Every ten join into a long stick.",
-      "Count the singles in. Every ten make a long stick."
+      "Put the ones on the Ones side one at a time, and count them. Every ten ones make one ten.",
+      "Count the ones in. Every ten ones make a ten."
     ),
     narrowed: rung(
       "narrowed",
-      `Look at ${value}. Its first digit tells how many long sticks to make. Its last digit tells the singles left over.`,
-      "First digit: long sticks. Last digit: singles left over.",
+      `Look at ${value}. Its first digit tells how many tens to make. Its last digit tells the ones left over.`,
+      "First digit: tens. Last digit: ones left over.",
       { highlight: { kind: "pulse-snap", snapId: "place-value-mat" } }
     ),
     worked: rung(
       "worked",
-      `Watch: I count ten singles in, and they join into a long stick. I make ${tensWords}, with ${onesWords}. That is ${value}. Now you try.`,
+      `Watch: I count ten ones in, and they make one ten. I make ${tensWords}, with ${onesWords}. That is ${value}. Now you try.`,
       `${value} = ${tens} ten${tens === 1 ? "" : "s"} + ${ones} one${ones === 1 ? "" : "s"}. Now you try!`,
       {
         workedExample: {
           steps: [
-            "Count ten singles onto the Ones side.",
-            "The ten join into one long stick.",
+            "Count ten ones onto the Ones side.",
+            "The ten ones make one ten.",
             `Do it until you have ${tensWords}.`,
-            ones === 0 ? "No singles are left over." : `Then put in ${counted(ones, "single", "singles")} more.`,
+            ones === 0 ? "No ones are left over." : `Then put in ${counted(ones, "one", "ones")} more.`,
             `${tens} ten${tens === 1 ? "" : "s"} and ${ones} one${ones === 1 ? "" : "s"} make ${value}.`,
             "Now you try.",
           ],

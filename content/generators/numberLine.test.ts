@@ -271,9 +271,14 @@ describe("the counting lines' words", () => {
 
   it("ask for the count, never the landing, and praise the counting with the real numbers", () => {
     expect(storyFor(line("count_on_from", 7, 10)).ask).toBe("Ooh! I start on vine 7, not on 1. Count on 3 more! Where do I land?");
-    expect(storyFor(line("count_on_from", 7, 10), "pictorial").ask).toBe("Start at 7. Hop on 3 more. Where does the marker land?");
-    expect(storyFor(line("decades", 0, 40)).ask).toBe("Ooh! Each knot is ten more. Swing 4 tens along my vine! Where do I land?");
-    expect(storyFor(line("decades", 20, 30)).ask).toBe("Ooh! I'm on knot 20. Each knot is ten more. Swing 1 ten! Where do I land?");
+    expect(storyFor(line("count_on_from", 7, 10), "pictorial").ask).toBe("Start at 7. Hop forward 3 more. Where does the marker land?");
+    expect(storyFor(line("decades", 0, 40)).ask).toBe("Ooh! Each knot is ten more. Swing over 4 knots, ten each! Where do I land?");
+    expect(storyFor(line("decades", 20, 30)).ask).toBe("Ooh! I'm on knot 20. Each knot is ten more. Swing over 1 knot, ten more! Where do I land?");
+    // plain words for a pre-reader: no "hop on" (to board), no idiom, no "swing 3 tens"
+    for (const a of lines) {
+      for (const level of tiersFor(a)) expect(storyFor(a, level).ask, a.id).not.toMatch(/\bhop on\b|\bswing \d+ tens?\b|keep your place/i);
+    }
+    expect(CORRECTIONS["skip.lost-place"].speech).not.toMatch(/keep your place/i);
     expect(storyFor(line("count_back", 15, 12)).ask).toBe("Coconut countdown! I'm on vine 15. Count back 3! Where do I land?");
     expect(storyFor(line("count_back", 15, 12), "abstract").ask).toBe("Can you help me? What number goes in the box?");
     for (const a of lines) {

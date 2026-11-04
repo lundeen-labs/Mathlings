@@ -107,7 +107,9 @@ breaks into (`unitHomes(supply)`, `unitHomesBounds(supply)`, `settleBreakZone(sc
 **Bamboo Bundler** (`bundle`, 10–33) supplies loose bamboo sticks only (`rods: 0`, a few more than the
 number): every ten is ten sticks tied into a bundle by the same group-of-ten regroup
 (`regroupOnesZone(scene, tier)` gives the tied ten the tier's body, a tower or a thin stick), so the
-child builds each ten from ones. Its pad sentence writes a 10 per bundle ("10 + 10 + 3 = ?").
+child builds each ten from ones. Its pad sentence writes a 10 per bundle ("10 + 10 + 3 = ?"). Its asks
+and praise name the tier's pieces (loose bamboo sticks tied into bundles, or squares joined into
+sticks of ten); its one hint ladder says the place-value words for both ("Ten ones make one ten").
 
 ## BalanceScale
 

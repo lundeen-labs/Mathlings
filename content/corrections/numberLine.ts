@@ -41,7 +41,7 @@ export const NUMBER_LINE_CORRECTIONS: Record<string, Correction> = {
   // Vine Climb by Tens: the count of the tens went astray on the way.
   "skip.lost-place": {
     tag: "skip.lost-place",
-    speech: "Count by tens as you hop, one ten each time. Keep your place on every ten.",
+    speech: "Count by tens as you hop, one ten each time. Say each ten as you hop: ten, twenty, thirty.",
     caption: "Count by tens, one ten for every hop.",
     icon: "🔟",
     cpaHint: "stay",
