@@ -150,11 +150,21 @@ function unknownMinuend(activity: ActivityOf<"balance_equation">): boolean {
 }
 
 /**
+ * "Climb from 0 to 60 by tens": its number sentence would be "0 + 60 = ?", which prints the answer, so
+ * the climb from 0 is played on the vine only (wave review, 2026-11-04).
+ */
+function decadesFromZero(activity: Activity): boolean {
+  return activity.type === "number_line_jump" && activity.variant === "decades" && activity.start === 0;
+}
+
+/**
  * The tiers this item can be played at, in CPA order: its kind's tiers, except that a balance item
- * whose unknown is a minuend ("? − 3 = 5") is played only as the abstract sentence.
+ * whose unknown is a minuend ("? − 3 = 5") is played only as the abstract sentence, and a climb by tens
+ * from 0 never as the sentence.
  */
 export function tiersFor(activity: Activity): readonly CpaLevel[] {
   if (activity.type === "balance_equation" && unknownMinuend(activity)) return ["abstract"];
+  if (decadesFromZero(activity)) return CONCRETE_PICTORIAL;
   return KIND_TIERS[kindKey(activity)];
 }
 

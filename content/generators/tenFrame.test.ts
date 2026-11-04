@@ -63,7 +63,7 @@ describe("tenFrameVariants: the Wave 1a ten-frame kinds", () => {
   it("puts the home skill first", () => {
     for (const i of ofKind("scatter")) expect(i.skills).toEqual(["number_sense.cardinality"]);
     for (const i of ofKind("fill_to")) expect(i.skills).toEqual(["number_sense.one_more_less"]);
-    for (const i of ofKind("join")) expect(i.skills).toEqual(["operations.join_separate_10", "operations.story_problems_10"]);
+    for (const i of ofKind("join")) expect(i.skills).toEqual(["operations.join_separate_10"]); // no story-problem evidence without "how many now?"
   });
 
   it("orders each kind's ladder easiest first: its range bands never go down", () => {

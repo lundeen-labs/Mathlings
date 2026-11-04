@@ -27,10 +27,11 @@ export function makeTenItems(): Activity[] {
 }
 
 /**
- * A number-bond item's skills: its home skill first (so `regionOf` keeps it at Hammock Hollow), and a
- * whole of ten also trains making ten (contract F0.5 note "make_ten's second kind").
+ * An Under the Leaf item's skills: its home skill first (so `regionOf` keeps it at Hammock Hollow), and a
+ * whole of ten also trains making ten (contract F0.5 note "make_ten's second kind"): the child finds the
+ * part that makes ten with the bananas in sight.
  */
-function bondSkills(whole: number): SkillId[] {
+function hiddenSkills(whole: number): SkillId[] {
   return whole === 10 ? ["operations.number_bonds_10", "fluency.make_ten"] : ["operations.number_bonds_10"];
 }
 
@@ -51,7 +52,7 @@ function hiddenItems(): Activity[] {
         variant: "hidden",
         whole,
         addend,
-        skills: bondSkills(whole),
+        skills: hiddenSkills(whole),
         cpa: whole <= 5 ? "concrete" : "pictorial",
         promptAudio: `make_ten.hidden.${whole}.${addend}`,
         misconceptionTags: [...PRODUCIBLE_MAKE_TEN["make_ten:hidden"]],
@@ -77,7 +78,9 @@ function spillItems(): Activity[] {
         variant: "spill",
         whole,
         addend,
-        skills: bondSkills(whole),
+        // Number bonds only: a spill names no part and finds no complement, so even a whole of ten is no
+        // evidence of making ten (wave review, 2026-11-04).
+        skills: ["operations.number_bonds_10"],
         cpa: whole <= 6 ? "concrete" : "pictorial",
         promptAudio: `make_ten.spill.${whole}.${addend}`,
         misconceptionTags: [...PRODUCIBLE_MAKE_TEN["make_ten:spill"]],

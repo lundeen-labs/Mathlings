@@ -662,6 +662,95 @@ describe("kinds: the first item of a new kind is demonstrated, and a skill holds
   });
 });
 
+/** Every item served to an always-right learner in one area, with how it was served, until `n` items. */
+async function trace(regionId: string, n: number, seeds: Record<SkillId, number> = {}): Promise<{ item: Activity; from: string; demo: boolean; mastered: SkillId[] }[]> {
+  await seed(seeds);
+  const s = track(await createSession(undefined, regionId, () => 1_000_000_000_000));
+  const out: { item: Activity; from: string; demo: boolean; mastered: SkillId[] }[] = [];
+  for (let i = 0; i < n; i += 1) {
+    const item = s.current()!;
+    const p = s.presentation()!;
+    await s.submit({ correct: true });
+    const mastered = Object.entries(s.mastery()).filter(([, st]) => isMastered(st)).map(([sk]) => sk);
+    out.push({ item, from: p.servedFrom, demo: p.demonstrate, mastered });
+  }
+  return out;
+}
+
+describe("evidence a skill needs (wave review, 2026-11-04)", () => {
+  it("rotates counting how many off Fill the Basket to Firefly Count, its main kind, before Barrel of Monkeys", async () => {
+    const served = await trace("number_meadow", 30);
+    const cardinality = served.filter((x) => x.from === "learn" && x.item.skills[0] === "number_sense.cardinality").map((x) => kindKey(x.item));
+    const firstOther = cardinality.find((k) => k !== "ten_frame_build:default");
+    expect(firstOther).toBe("ten_frame_build:scatter");
+  });
+
+  it("never masters number order at Jaguar Rocks: counting back is not counting forward or by tens", async () => {
+    const served = await trace("jaguar_rocks", 40);
+    expect(served.at(-1)!.mastered).not.toContain("number_sense.count_sequence");
+    // and no count back of two or three trains one more and one less
+    for (const x of served) if (x.item.variant === "count_back") expect(x.item.skills.includes("number_sense.one_more_less"), x.item.id).toBe(x.item.type === "number_line_jump" && x.item.step === -1);
+  });
+
+  it("never masters comparing two groups on bare numerals alone: Jaguar Rocks leaves it to Banana Grove", async () => {
+    const served = await trace("jaguar_rocks", 40);
+    expect(served.at(-1)!.mastered).toContain("number_sense.compare_numerals");
+    expect(served.at(-1)!.mastered).not.toContain("number_sense.compare");
+  });
+
+  it("masters make ten at Lily Pond only through Make Ten itself, never through a spill", async () => {
+    const served = await trace("fact_forest", 40);
+    const when = served.findIndex((x) => x.mastered.includes("fluency.make_ten"));
+    expect(when).toBeGreaterThan(-1);
+    const makeTen = served.slice(0, when + 1).filter((x) => x.item.skills.includes("fluency.make_ten"));
+    expect(makeTen.some((x) => x.item.variant === undefined && !x.demo)).toBe(true);
+    for (const x of served) if (x.item.variant === "spill") expect(x.item.skills, x.item.id).toEqual(["operations.number_bonds_10"]);
+  });
+
+  it("demonstrates a kind first met in review or stretch on its demonstration rung, never on an answer of 1", async () => {
+    // A save from before Wave 1a: Seesaw River's skills known, so Swap Sides and Mystery Stone first come as stretch.
+    const served = await trace("balance_bay", 30, { "equality.relation": 0.97, "equality.unknown_position": 0.97 });
+    const demos = served.filter((x) => x.demo);
+    expect(demos.length).toBeGreaterThan(0);
+    for (const x of demos) expect(demonstrable(x.item), `${x.item.id} (${x.from})`).toBe(true);
+    // every kind played was demonstrated first
+    const first = new Map<KindKey, boolean>();
+    for (const x of served) if (!first.has(kindKey(x.item))) first.set(kindKey(x.item), x.demo);
+    expect([...first].filter(([, demo]) => !demo).map(([k]) => k)).toEqual([]);
+  });
+});
+
+/**
+ * The own-skill rule (INT-1, `2e3d845`): in an area, new learning trains one of the area's own skills
+ * still to master, so an item that only adds a skill homed elsewhere cannot hold the area. The case it
+ * fixed is an area whose own skill is already known, pinned here with a seeded save.
+ */
+describe("new learning trains the area's own skills first", () => {
+  it("Jaguar Rocks with one more and one less known serves no Coconut Countdown as new learning while numerals are to learn", async () => {
+    const served = await trace("jaguar_rocks", 25, { "number_sense.one_more_less": 0.97 });
+    for (const x of served) {
+      if (x.mastered.includes("number_sense.compare_numerals")) break;
+      if (x.from === "learn") expect(x.item.type === "number_line_jump" && x.item.variant === "count_back", x.item.id).toBe(false);
+    }
+  });
+
+  it("Lily Pond with making ten known serves no Under the Leaf or Coconut Spill as new learning while facts to 20 are to learn", async () => {
+    const served = await trace("fact_forest", 25, { "fluency.make_ten": 0.97 });
+    for (const x of served) {
+      if (x.mastered.includes("fluency.add_within_20")) break;
+      if (x.from === "learn") expect(x.item.type === "make_ten" && (x.item.variant === "hidden" || x.item.variant === "spill"), x.item.id).toBe(false);
+    }
+  });
+
+  it("once every skill of the area is known, new learning may come from the whole pool again", async () => {
+    const all: Record<SkillId, number> = {};
+    for (const sk of REGIONS.find((r) => r.id === "jaguar_rocks")!.skills) all[sk] = 0.97;
+    const served = await trace("jaguar_rocks", 6, all);
+    // Jaguar Rocks' pool still has number order (Coconut Countdown), homed at Banana Grove and not known
+    expect(served.some((x) => x.from === "learn" && x.item.skills.includes("number_sense.count_sequence"))).toBe(true);
+  });
+});
+
 /**
  * How fast a learner who is always right first try masters each skill, counting every item served for it,
  * demonstrations included (`docs/curriculum/architecture.md` §6, "Variety hurts practice": the tripwire is

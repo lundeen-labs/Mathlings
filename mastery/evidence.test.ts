@@ -51,6 +51,13 @@ describe("mastery evidence", () => {
     expect(rangeShown("number_sense.count", solved(1, 2, 3, 4), ladders)).toBe(false);
   });
 
+  it("needs a right answer on a kind that masters the skill: supporting kinds alone are never mastery", () => {
+    const range = solved(1, 3, 6, 9);
+    expect(rangeShown("number_sense.count", range, ladders, () => false)).toBe(false); // every answer from a supporting kind
+    expect(rangeShown("number_sense.count", range, ladders, (_s, id) => id === "t:3")).toBe(true); // one of its own is enough
+    expect(rangeShown("number_sense.count", solved(1, 2, 3, 4), ladders, () => true)).toBe(false); // and range is still range
+  });
+
   it("holds P(known) just under the threshold until the range is shown, and never un-masters", () => {
     expect(gatedPKnown(0.9, 0.98, false)).toBeLessThan(MASTERY_THRESHOLD);
     expect(gatedPKnown(0.9, 0.98, true)).toBe(0.98);

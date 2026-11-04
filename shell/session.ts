@@ -2,6 +2,7 @@ import type { IDBPDatabase } from "idb";
 import type { Activity, CpaLevel, SkillId } from "../core/types";
 import { kindKey, type KindKey } from "../core/kind";
 import { CONTENT, SKILLS_WITH_ITEMS } from "../content/index";
+import { mastersSkill } from "../content/kinds"; // which kinds can master a skill
 import { initBkt, isMastered, updateBkt } from "../mastery/bkt";
 import {
   gatedPKnown,
@@ -21,8 +22,10 @@ import {
   kindCost,
   kindRunsFromAttempts,
   kindsBySkill,
+  kindSharesBySkill,
   kindsSeenFromAttempts,
   recordKind,
+  rotationCost,
 } from "../mastery/kinds";
 import { blendedSuccess, masteredSet, type MasteryState, playableGraph, predictSuccess, readinessCost, readyFor, selectNextItem } from "../mastery/select";
 import { SKILL_DAG } from "../mastery/dag";
@@ -278,11 +281,17 @@ export async function createSession(
   // a first visit demonstrates).
   const ladders = skillLadders(CONTENT);
   const ladderByKind = kindLadders(ladders, CONTENT, demonstrable);
+  // A skill is mastered only with a right answer on a kind of its own (content/kinds.ts mastersSkill).
+  const masters = (skill: SkillId, id: string) => {
+    const item = itemById.get(id);
+    return item !== undefined && mastersSkill(item, skill);
+  };
   const reaching = kindsReachingRange(ladders, CONTENT); // the kinds of each skill that can show its hardest third
   // The skill graph without prerequisites nothing trains: they can neither make a skill unready nor keep
   // an area on its on-ramp (a child can never practise them).
   const dag = playableGraph(SKILL_DAG, SKILLS_WITH_ITEMS);
   const poolKinds = kindsBySkill(basePool);
+  const poolShares = kindSharesBySkill(basePool); // the share of each skill's items each kind holds (the rotation order)
   const recent: string[] = [];
   let sinceReview = 0;
   const servedAt = new Map<string, number>(); // item id -> the serve count when it was last served
@@ -299,7 +308,7 @@ export async function createSession(
   function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
     const before = mastery[skill] ?? initBkt();
     const after = updateBkt(before, correct, bktParamsFor(kindKey(item)));
-    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders)) };
+    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders, masters)) };
   }
 
   /** The solved sets as they would be after `item` is answered (right or not). */
@@ -330,6 +339,7 @@ export async function createSession(
     return (
       rungCost(item, solved, ladderByKind, { floor, fresh, skills: regionSkills ?? undefined }) + // the area's own skills set the climb
       kindCost(item, kindRuns, kinds, mastered) +
+      (kinds.size > 0 ? rotationCost(item, kindRuns, poolShares, kindsSeen, mastered) : 0) + // warm-ups do not rotate
       reachCost(item, solved, ladders, reaching, mastered) +
       readinessCost(item, mastery, dag)
     );
@@ -393,11 +403,33 @@ export async function createSession(
     return open.find((c) => !c.skills.every((s) => solved.get(s)?.has(c.id))) ?? open[0] ?? null;
   }
 
+  const inPool = new Set(basePool.map((c) => c.id));
+  /**
+   * The demonstration rung of an item's kind (its easiest item that makes a real worked example), when it
+   * is in this session's pool and not just played; null otherwise. Used when the first item of a kind
+   * would be one with nothing to demonstrate (a review or stretch of "1 + 2 = 2 + ?", whose answer is 1).
+   */
+  function demoRungFor(item: Activity): Activity | null {
+    const kind = kindKey(item);
+    for (const skill of item.skills) {
+      const ladder = ladderByKind.get(skill)?.get(kind);
+      const id = ladder?.ids[ladder.demo];
+      const rung = id === undefined ? undefined : itemById.get(id);
+      if (rung && demonstrable(rung) && inPool.has(rung.id) && !recent.includes(rung.id)) return rung;
+    }
+    return null;
+  }
+
   /** The next item to serve, remembered as served now, with how to present it. */
   function pick(): { item: Activity; presentation: Presentation } | null {
     const chosen = choose();
     if (!chosen) return null;
-    const { item, from, ramp } = chosen;
+    const { from, ramp } = chosen;
+    let { item } = chosen;
+    // The first item of a kind never played is demonstrated, so it must make a real example: a review,
+    // stretch or warm-up that lands on one with an answer of 1 is swapped for the kind's demonstration rung.
+    const fresh = !kindsSeen.has(kindKey(item));
+    if (fresh && !demonstrable(item)) item = demoRungFor(item) ?? item;
     servedAt.set(item.id, serves++);
     warmUpsInRow = from === "warm-up" ? warmUpsInRow + 1 : 0;
     const onRamp = ramp && (from === "learn" || from === "warm-up");
@@ -406,7 +438,7 @@ export async function createSession(
       onRamp,
       warmUp: from === "warm-up",
       hintStart: onRamp ? "strategy" : "nudge",
-      demonstrate: !kindsSeen.has(kindKey(item)),
+      demonstrate: fresh && demonstrable(item), // never "one, two, all the way to 1"; with no rung to swap to, it is played plainly
       offer: null,
       host: from === "warm-up" && regionId ? regionId : null,
     };

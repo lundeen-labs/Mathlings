@@ -59,7 +59,10 @@ describe("the number line's Wave 1a kinds", () => {
 
   it("homes every counting line on count_sequence, its first skill (Banana Grove)", () => {
     for (const a of lines) expect(a.skills[0], a.id).toBe("number_sense.count_sequence");
-    for (const a of ofVariant("count_back")) expect(a.skills).toEqual(["number_sense.count_sequence", "number_sense.one_more_less"]);
+    for (const a of ofVariant("count_back")) {
+      // only a count back of one is "one less"; counting back two or three is number order alone
+      expect(a.skills, a.id).toEqual(a.step === -1 ? ["number_sense.count_sequence", "number_sense.one_more_less"] : ["number_sense.count_sequence"]);
+    }
   });
 
   it("Start Here counts on 1 to 3 from 6 or more, to 20 at most", () => {

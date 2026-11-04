@@ -28,8 +28,9 @@ export const KIND_HOLD_SUCCESSES = 2;
  * Extra selection distance on another kind of a skill while its current kind has fewer than
  * {@link KIND_HOLD_SUCCESSES} successes. Two items of one skill differ in band distance only through
  * Elo (blended at half weight, so at most 0.5), in the ladder and solved costs (at most 0.45 together),
- * in the reach cost (at most `REACH_COST`, 0.1) and in readiness (at most half of `NOT_READY_COST`,
- * 0.125, for a second skill on one of them): 1.175 at most, and this is larger, so while the held kind
+ * in the reach cost (at most `REACH_COST`, 0.1), in readiness (at most half of `NOT_READY_COST`,
+ * 0.125, for a second skill on one of them) and in the rotation order ({@link rotationCost}, at most
+ * 0.07): 1.245 at most, and this is larger, so while the held kind
  * has an item to serve, an item of another kind of that skill never wins. An item with several skills
  * pays it in full when any one of them is held on another kind (it is not averaged), so the hold is
  * exact for those items too. Items of other skills are unaffected.
@@ -141,13 +142,77 @@ export function kindCost(
   return stay / item.skills.length;
 }
 
+/** While a skill rotates, extra distance on a kind the learner has already played: a new mechanic comes first. */
+export const ROTATE_SEEN_COST = 0.05;
+/**
+ * While a skill rotates, extra distance on a kind in proportion to how little of the skill's items it
+ * holds (at most this much, for a kind with almost none of them): between two kinds never played, the
+ * one that carries most of the skill comes first. Firefly Count holds 27 of counting how many's 37 items
+ * and Barrel of Monkeys 5, so a child rotating off Fill the Basket meets the fireflies first, instead of
+ * finishing the skill on its two older kinds by the content's order alone (wave review, 2026-11-04).
+ */
+export const ROTATE_SHARE_COST = 0.02;
+
+/**
+ * Each skill's kinds in a pool, with the share of the skill's items each one holds (0 to 1). Returns a
+ * new map; changes nothing.
+ */
+export function kindSharesBySkill(pool: readonly Activity[]): Map<SkillId, Map<KindKey, number>> {
+  const counts = new Map<SkillId, Map<KindKey, number>>();
+  for (const item of pool) {
+    for (const skill of item.skills) {
+      const kinds = counts.get(skill) ?? new Map<KindKey, number>();
+      kinds.set(kindKey(item), (kinds.get(kindKey(item)) ?? 0) + 1);
+      counts.set(skill, kinds);
+    }
+  }
+  for (const kinds of counts.values()) {
+    const total = [...kinds.values()].reduce((a, b) => a + b, 0);
+    for (const [kind, n] of kinds) kinds.set(kind, n / total);
+  }
+  return counts;
+}
+
+/**
+ * The order in which a rotating skill tries its other kinds: for each of the item's skills that has left
+ * its current kind's hold (the current kind has its {@link KIND_HOLD_SUCCESSES}) and is not mastered, an
+ * item of another kind pays {@link ROTATE_SEEN_COST} when that kind has been played before, plus
+ * {@link ROTATE_SHARE_COST} times the share of the skill's items it does not hold; averaged over the
+ * item's skills. Small: it orders kinds that are otherwise equal, never against the success band. Inputs:
+ * the item, the runs, each skill's kind shares, the kinds played and the mastered skills. Changes nothing.
+ */
+export function rotationCost(
+  item: Activity,
+  runs: ReadonlyMap<SkillId, KindRun>,
+  shares: ReadonlyMap<SkillId, ReadonlyMap<KindKey, number>>,
+  seen: ReadonlySet<KindKey>,
+  mastered: ReadonlySet<SkillId> = new Set(),
+): number {
+  if (item.skills.length === 0) return 0;
+  const kind = kindKey(item);
+  let cost = 0;
+  for (const skill of item.skills) {
+    const run = runs.get(skill);
+    if (!run || mastered.has(skill) || run.kind === kind || run.successes < KIND_HOLD_SUCCESSES) continue;
+    cost += (seen.has(kind) ? ROTATE_SEEN_COST : 0) + ROTATE_SHARE_COST * (1 - (shares.get(skill)?.get(kind) ?? 0));
+  }
+  return cost / item.skills.length;
+}
+
+/** BKT's guess for Coconut Spill: a child who moves one coconut at random is right about half the time. */
+export const SPILL_GUESS = 0.5;
+
 /**
  * BKT's guess and slip for an item's kind. Comparing two quantities or two numerals is a choice among
- * three answers (the first, the second, the same), so a lucky right answer is one in three. Every other
- * kind is built on a board or typed on a number pad, where a lucky right answer is rare.
+ * three answers (the first, the second, the same), so a lucky right answer is one in three. Coconut Spill
+ * takes any split but the one shown, so a lucky right answer is about one in two ({@link SPILL_GUESS}).
+ * Every other kind is built on a board or typed on a number pad, where a lucky right answer is rare.
  */
 export function bktParamsFor(kind: KindKey): BktParams {
   if (kind === "compare_quantity:default" || kind === "compare_quantity:numerals") return { ...BKT_DEFAULTS, pGuess: 1 / 3 };
+  // Coconut Spill takes any new split: nearly any one coconut moved to the other shell is right, so a
+  // right answer says little (wave review, 2026-11-04).
+  if (kind === "make_ten:spill") return { ...BKT_DEFAULTS, pGuess: SPILL_GUESS };
   return { ...BKT_DEFAULTS, pGuess: 0.1 };
 }
 

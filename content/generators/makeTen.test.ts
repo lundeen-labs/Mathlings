@@ -70,10 +70,12 @@ describe("Under the Leaf and Coconut Spill items", () => {
     }
   });
 
-  it("home every item at number bonds, and tag a whole of ten with making ten too (home skill first)", () => {
+  it("home every item at number bonds, and tag Under the Leaf's wholes of ten with making ten too (home skill first)", () => {
     for (const a of variants) {
       expect(a.skills[0], a.id).toBe("operations.number_bonds_10");
-      expect(a.skills, a.id).toEqual(a.whole === 10 ? ["operations.number_bonds_10", "fluency.make_ten"] : ["operations.number_bonds_10"]);
+      // a spill finds no complement, so even its wholes of ten are no evidence of making ten
+      const makesTen = a.whole === 10 && a.variant === "hidden";
+      expect(a.skills, a.id).toEqual(makesTen ? ["operations.number_bonds_10", "fluency.make_ten"] : ["operations.number_bonds_10"]);
     }
     expect(variants.filter((a) => a.whole === 10)).toHaveLength(9 + 9);
   });

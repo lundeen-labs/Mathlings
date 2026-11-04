@@ -26,6 +26,7 @@ import { kindKey, type KindKey, rangeBand } from "../core/kind";
  */
 export const MASTERY_MIN_ITEMS = 4;
 
+
 /** Ranking weight of the ladder position and of an already-solved item against the success band. */
 const RUNG_WEIGHT = 0.3;
 const SOLVED_PENALTY = 0.15;
@@ -141,16 +142,23 @@ export function recordSolved(solved: Solved, activityId: string, skills: readonl
 }
 
 /**
- * Whether `skill` has been answered right across its range (see the module comment). Inputs: the skill,
- * the solved sets and the band-sorted ladders.
+ * Whether `skill` has been answered right across its range (see the module comment): `MASTERY_MIN_ITEMS`
+ * different items, one of them from the hardest third, and, when `masters` names the kinds that can
+ * master the skill, at least one right answer on one of those kinds (`masters` maps an item id to whether
+ * its kind masters the skill). A kind that only supports a skill (an item homed on another skill that
+ * also trains this one, or a kind whose mechanic is not the skill itself) never masters it alone:
+ * comparing two numerals never masters comparing two groups, and counting back never masters counting
+ * forward and by tens (wave review, 2026-11-04). Inputs: the skill, the solved sets, the band-sorted
+ * ladders and, optionally, `masters`.
  */
-export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders): boolean {
+export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders, masters?: (skill: SkillId, id: string) => boolean): boolean {
   const ladder = ladders.get(skill);
   if (!ladder || ladder.length === 0) return true;
   const done = solved.get(skill);
   if (!done) return false;
   const need = Math.min(MASTERY_MIN_ITEMS, ladder.length);
   if (done.size < need) return false;
+  if (masters && ![...done].some((id) => masters(skill, id))) return false;
   return hardSolved(ladder, done);
 }
 

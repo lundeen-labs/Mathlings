@@ -15737,24 +15737,8 @@
       ]
     },
     {
-      "id": "n04b4a53b8ddf0a",
-      "text": "Read the number sentence again. 0 plus 100 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n112c98fa7864ce",
       "text": "Read the number sentence again. 0 plus 2 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n03718f4e7e825a",
-      "text": "Read the number sentence again. 0 plus 20 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -15769,24 +15753,8 @@
       ]
     },
     {
-      "id": "n1a282df89a0308",
-      "text": "Read the number sentence again. 0 plus 30 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0ac48f3b3809db",
       "text": "Read the number sentence again. 0 plus 4 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n17a3359e0c9675",
-      "text": "Read the number sentence again. 0 plus 40 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -15801,24 +15769,8 @@
       ]
     },
     {
-      "id": "n1b520355191663",
-      "text": "Read the number sentence again. 0 plus 50 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0be39711595120",
       "text": "Read the number sentence again. 0 plus 6 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n02d5e42caf6fca",
-      "text": "Read the number sentence again. 0 plus 60 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -15833,14 +15785,6 @@
       ]
     },
     {
-      "id": "n06ea0c068b007b",
-      "text": "Read the number sentence again. 0 plus 70 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0b3d7b328567a7",
       "text": "Read the number sentence again. 0 plus 8 equals what number?",
       "speaker": "newton",
@@ -15849,24 +15793,8 @@
       ]
     },
     {
-      "id": "n1f4801e7b03636",
-      "text": "Read the number sentence again. 0 plus 80 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n15f18ee22225fb",
       "text": "Read the number sentence again. 0 plus 9 equals what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n074ff1b7f994e9",
-      "text": "Read the number sentence again. 0 plus 90 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -22259,78 +22187,6 @@
     {
       "id": "n1c835408372e3c",
       "text": "Start at 0 and count on 9.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1b8ba4c85510f7",
-      "text": "Start at 0 and count on by tens, 10 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1587db430c10e0",
-      "text": "Start at 0 and count on by tens, 2 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0596cc87a87193",
-      "text": "Start at 0 and count on by tens, 3 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n13126d55a22e70",
-      "text": "Start at 0 and count on by tens, 4 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n01dbafeaecf90b",
-      "text": "Start at 0 and count on by tens, 5 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n01c7b5b88b6166",
-      "text": "Start at 0 and count on by tens, 6 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n12cb74ba7f0a18",
-      "text": "Start at 0 and count on by tens, 7 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1a90214e9d1697",
-      "text": "Start at 0 and count on by tens, 8 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n10db3f7fc0ecba",
-      "text": "Start at 0 and count on by tens, 9 tens in all.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -31121,78 +30977,6 @@
       ]
     },
     {
-      "id": "n167e2001769a9d",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 10 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0dfe7716adbdfd",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 2 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n17dea49afcb758",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 3 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n17b60c96e76557",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 4 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0861deb948fae1",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 5 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n11bd8cd1d35a0d",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 6 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14dc8d2e50b850",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 7 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b9e6d1eae3162",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 8 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n00a16b871d5f01",
-      "text": "The glowing box is the number to find. Start at 0 and count on by tens, 9 tens in all.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n13d18377a07dbf",
       "text": "The glowing box is the number to find. Start at 1 and count on 1.",
       "speaker": "newton",
@@ -39851,78 +39635,6 @@
     {
       "id": "n00adc5ad2c9566",
       "text": "Watch: Start at 0 and count on 9. The box is 9. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n18722d88c1ad30",
-      "text": "Watch: Start at 0 and count on by tens, 10 tens in all. The box is 100. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n13f96348780530",
-      "text": "Watch: Start at 0 and count on by tens, 2 tens in all. The box is 20. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n199dc7d5767c1a",
-      "text": "Watch: Start at 0 and count on by tens, 3 tens in all. The box is 30. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n16c10a07a18828",
-      "text": "Watch: Start at 0 and count on by tens, 4 tens in all. The box is 40. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n01fd241db7af8e",
-      "text": "Watch: Start at 0 and count on by tens, 5 tens in all. The box is 50. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n14b752fa75b26f",
-      "text": "Watch: Start at 0 and count on by tens, 6 tens in all. The box is 60. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n08d359a5b45e45",
-      "text": "Watch: Start at 0 and count on by tens, 7 tens in all. The box is 70. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n03d96869437e3e",
-      "text": "Watch: Start at 0 and count on by tens, 8 tens in all. The box is 80. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1a3da030c8a055",
-      "text": "Watch: Start at 0 and count on by tens, 9 tens in all. The box is 90. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -48857,24 +48569,8 @@
       ]
     },
     {
-      "id": "n1f91b07377081c",
-      "text": "Wow! You found the missing number: 0 + 100 = 100!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n1820b89012f701",
       "text": "Wow! You found the missing number: 0 + 2 = 2!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n15eec27de30de7",
-      "text": "Wow! You found the missing number: 0 + 20 = 20!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -48889,24 +48585,8 @@
       ]
     },
     {
-      "id": "n1bf89142fa9392",
-      "text": "Wow! You found the missing number: 0 + 30 = 30!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n19e5c6f1277db8",
       "text": "Wow! You found the missing number: 0 + 4 = 4!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n14546f1248cd57",
-      "text": "Wow! You found the missing number: 0 + 40 = 40!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -48921,24 +48601,8 @@
       ]
     },
     {
-      "id": "n18c2449f46d3bc",
-      "text": "Wow! You found the missing number: 0 + 50 = 50!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n08d2537dc726ff",
       "text": "Wow! You found the missing number: 0 + 6 = 6!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n1166d05d2c5085",
-      "text": "Wow! You found the missing number: 0 + 60 = 60!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -48953,14 +48617,6 @@
       ]
     },
     {
-      "id": "n19ac93549c4346",
-      "text": "Wow! You found the missing number: 0 + 70 = 70!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n17b34cf35ba70e",
       "text": "Wow! You found the missing number: 0 + 8 = 8!",
       "speaker": "beaker",
@@ -48969,24 +48625,8 @@
       ]
     },
     {
-      "id": "n1958dd82ea236a",
-      "text": "Wow! You found the missing number: 0 + 80 = 80!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n160c2626def5f4",
       "text": "Wow! You found the missing number: 0 + 9 = 9!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n048e3ea5785877",
-      "text": "Wow! You found the missing number: 0 + 90 = 90!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -59337,24 +58977,8 @@
       ]
     },
     {
-      "id": "n1b458945048312",
-      "text": "You kept trying! You found the missing number: 0 + 100 = 100!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n19a54e16ee09fd",
       "text": "You kept trying! You found the missing number: 0 + 2 = 2!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n0c6a58727dc94b",
-      "text": "You kept trying! You found the missing number: 0 + 20 = 20!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -59369,24 +58993,8 @@
       ]
     },
     {
-      "id": "n041e4ec96eadb0",
-      "text": "You kept trying! You found the missing number: 0 + 30 = 30!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n0967725cd62b3f",
       "text": "You kept trying! You found the missing number: 0 + 4 = 4!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n012b561aaed4ec",
-      "text": "You kept trying! You found the missing number: 0 + 40 = 40!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -59401,24 +59009,8 @@
       ]
     },
     {
-      "id": "n1467560b6bb86a",
-      "text": "You kept trying! You found the missing number: 0 + 50 = 50!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n1722b5e2e863a8",
       "text": "You kept trying! You found the missing number: 0 + 6 = 6!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n10e2ee6df2a5b5",
-      "text": "You kept trying! You found the missing number: 0 + 60 = 60!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -59433,14 +59025,6 @@
       ]
     },
     {
-      "id": "n196400f0ce5bc7",
-      "text": "You kept trying! You found the missing number: 0 + 70 = 70!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n0ab566460a90be",
       "text": "You kept trying! You found the missing number: 0 + 8 = 8!",
       "speaker": "beaker",
@@ -59449,24 +59033,8 @@
       ]
     },
     {
-      "id": "n115bd355ed1e69",
-      "text": "You kept trying! You found the missing number: 0 + 80 = 80!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n09049600d80810",
       "text": "You kept trying! You found the missing number: 0 + 9 = 9!",
-      "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n154708a575834c",
-      "text": "You kept trying! You found the missing number: 0 + 90 = 90!",
       "speaker": "beaker",
       "kinds": [
         "praise"

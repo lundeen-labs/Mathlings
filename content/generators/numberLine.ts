@@ -12,7 +12,11 @@ export const NUMBER_LINE_KIND_META: Record<KindKeyOf<"number_line_jump">, KindMe
   "number_line_jump:leap": { name: "Leap Frog", row: 29 },
   "number_line_jump:count_on_from": { name: "Start Here", row: 7 },
   "number_line_jump:decades": { name: "Vine Climb by Tens", row: 8 },
-  "number_line_jump:count_back": { name: "Coconut Countdown", row: 9 },
+  "number_line_jump:count_back": {
+    name: "Coconut Countdown",
+    row: 9,
+    supportOnly: { "number_sense.count_sequence": "counting back is not counting forward from a number or by tens (K.CC.1, K.CC.2)" },
+  },
 };
 
 const HOP_TAGS = PRODUCIBLE_NUMBER_LINE["number_line_jump:default"];
@@ -155,7 +159,10 @@ function decadesItems(): Activity[] {
 /**
  * Coconut Countdown at Banana Grove (#9, K.CC.2 counting back; one less): Beaker starts on vine 11 to
  * 20 and counts back 1 to 3. The default bed items already count back within ten (contract §2.2).
- * Easiest first: one back (one less) for every start, then two back, then three.
+ * Easiest first: one back (one less) for every start, then two back, then three. Only a count back of
+ * one is "one less" (K.CC.4c), so only those ten items also train it; counting back two or three is
+ * number order alone. Counting back is no evidence of counting forward or by tens on its own (its
+ * `supportOnly`), so number order is mastered only with a right answer on Start Here or Vine Climb.
  */
 function countBackItems(): Activity[] {
   const items: Activity[] = [];
@@ -168,7 +175,7 @@ function countBackItems(): Activity[] {
         start,
         target: start - jump,
         step: -jump,
-        skills: ["number_sense.count_sequence", "number_sense.one_more_less"],
+        skills: jump === 1 ? ["number_sense.count_sequence", "number_sense.one_more_less"] : ["number_sense.count_sequence"],
         cpa: jump <= 2 ? "concrete" : "pictorial",
         promptAudio: `count_back.${start}.${start - jump}`,
         misconceptionTags: [...PRODUCIBLE_NUMBER_LINE["number_line_jump:count_back"]],

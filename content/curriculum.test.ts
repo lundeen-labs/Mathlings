@@ -18,7 +18,7 @@ import { SKILL_DAG } from "../mastery/dag";
 import { effectiveLevel } from "../player/cpa";
 import { LANDS, livePlaces } from "../story/lands";
 import { CONTENT } from "./index";
-import { ITEM_FLOOR, KIND_META, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, VARIETY_PENDING } from "./kinds";
+import { ITEM_FLOOR, KIND_META, mastersSkill, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, VARIETY_PENDING } from "./kinds";
 
 const itemsOf = (kind: KindKey): Activity[] => CONTENT.filter((item) => kindKey(item) === kind);
 const SHIPPED = ALL_KINDS.filter((kind) => !KIND_META[kind].pending);
@@ -74,8 +74,35 @@ describe("invariant 1: variety", () => {
     for (const place of LIVE_PLACES) expect(placeKinds(place.skills).size, place.id).toBeGreaterThanOrEqual(MIN_KINDS_PER_PLACE);
   });
 
-  it("trains making ten with two kinds of its own, through Under the Leaf's and Coconut Spill's wholes of ten", () => {
-    expect([...skillKinds("fluency.make_ten")].sort()).toEqual(["make_ten:default", "make_ten:hidden", "make_ten:spill"]);
+  it("trains making ten with two kinds of its own, through Under the Leaf's wholes of ten (a spill finds no complement)", () => {
+    expect([...skillKinds("fluency.make_ten")].sort()).toEqual(["make_ten:default", "make_ten:hidden"]);
+  });
+});
+
+describe("which kinds can master a skill (wave review, 2026-11-04)", () => {
+  it("gives every skill with items a kind of its own that can master it", () => {
+    const skills = new Set(CONTENT.flatMap((item) => item.skills));
+    for (const skill of skills) expect(CONTENT.some((item) => mastersSkill(item, skill)), skill).toBe(true);
+  });
+
+  it("never lets a supporting kind master alone: numerals for groups, counting back for number order, a spill or a leaf for making ten", () => {
+    const of = (variant: string) => CONTENT.filter((item) => item.variant === variant);
+    for (const item of of("numerals")) expect(mastersSkill(item, "number_sense.compare"), item.id).toBe(false);
+    for (const item of of("count_back")) {
+      expect(mastersSkill(item, "number_sense.count_sequence"), item.id).toBe(false);
+      expect(mastersSkill(item, "number_sense.one_more_less"), item.id).toBe(false);
+    }
+    for (const item of [...of("hidden"), ...of("spill")]) expect(mastersSkill(item, "fluency.make_ten"), item.id).toBe(false);
+    for (const item of of("count_on_from")) expect(mastersSkill(item, "number_sense.count_sequence"), item.id).toBe(true);
+  });
+
+  it("gives every supportOnly entry a reason and a skill the kind's items really train", () => {
+    for (const kind of ALL_KINDS) {
+      for (const [skill, reason] of Object.entries(KIND_META[kind].supportOnly ?? {})) {
+        expect(reason?.trim().length ?? 0, `${kind} ${skill}`).toBeGreaterThan(10);
+        expect(CONTENT.some((item) => kindKey(item) === kind && item.skills.includes(skill)), `${kind} ${skill}`).toBe(true);
+      }
+    }
   });
 });
 

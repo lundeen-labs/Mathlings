@@ -9,6 +9,7 @@ import type { Activity, ActivityOf } from "../../core/types";
 import { PRODUCIBLE_FACT } from "../../player/diagnosers/fact";
 import { answerKey, gradeAnswer } from "../../player/kernel";
 import { praiseFor, storyFor } from "../../game/story";
+import { effectiveLevel } from "../../player/cpa";
 import { guideFor, regionOf } from "../../game/guides";
 import { BANNED_CHILD_WORDS } from "../../story/terms";
 
@@ -74,18 +75,29 @@ describe("Five-Finger Facts (#28)", () => {
     }
   });
 
-  it("orders easiest first: sums of fingers by size, take-aways, then nothing left, then zeros", () => {
-    expect(fives.slice(0, 3).map(factText)).toEqual(["1+1", "1+2", "2+1"]);
-    const firstTake = fives.findIndex((a) => a.fact[1] === "-");
-    const sums = fives.slice(0, firstTake).map((a) => a.fact[0] + a.fact[2]);
-    expect(sums).toEqual([...sums].sort((x, y) => x - y));
-    expect(fives.slice(0, firstTake).every((a) => a.fact[0] > 0 && a.fact[2] > 0)).toBe(true);
-    const zeroFacts = fives.filter((a) => (a.fact[1] === "+" ? Math.min(a.fact[0], a.fact[2]) === 0 : a.fact[2] === 0));
-    expect(fives.slice(-zeroFacts.length).map(factText).sort()).toEqual(zeroFacts.map(factText).sort());
-    // hands while there are fingers to hold up; a zero or nothing-left fact starts as dots
+  it("orders easiest first: zeros, nothing left, sums of fingers by size, then take-aways", () => {
+    const zero = (a: ActivityOf<"fact_recall">) => (a.fact[1] === "+" ? Math.min(a.fact[0], a.fact[2]) === 0 : a.fact[2] === 0);
+    const nothingLeft = (a: ActivityOf<"fact_recall">) => a.fact[1] === "-" && a.fact[2] === a.fact[0];
+    const zeros = fives.filter(zero).length;
+    const empties = fives.filter(nothingLeft).length;
+    expect(fives.slice(0, 3).map(factText)).toEqual(["0+1", "1+0", "1-0"]);
+    expect(fives.slice(0, zeros).every(zero)).toBe(true);
+    expect(fives.slice(zeros, zeros + empties).every(nothingLeft)).toBe(true);
+    const firstTake = fives.findIndex((a, i) => i >= zeros + empties && a.fact[1] === "-");
+    const sums = fives.slice(zeros + empties, firstTake);
+    expect(sums.every((a) => a.fact[1] === "+" && a.fact[0] > 0 && a.fact[2] > 0)).toBe(true);
+    expect(sums.map((a) => a.fact[0] + a.fact[2])).toEqual(sums.map((a) => a.fact[0] + a.fact[2]).sort((x, y) => x - y));
+    expect(fives.slice(firstTake).every((a) => a.fact[1] === "-" && a.fact[2] > 0 && a.fact[2] < a.fact[0])).toBe(true);
+    // the hardest third, which decides mastery (mastery/evidence.ts), is real facts: no zero, nothing left
+    const hard = fives.slice(Math.floor(((fives.length - 1) * 2) / 3));
+    expect(hard.filter((a) => zero(a) || nothingLeft(a)).map(factText)).toEqual([]);
+  });
+
+  it("can show every fact bare: authored as dots, one tier from the equation and one from the hands", () => {
     for (const a of fives) {
-      const fingersToShow = a.fact[1] === "+" ? a.fact[0] > 0 && a.fact[2] > 0 : a.fact[2] > 0 && a.fact[2] < a.fact[0];
-      expect(a.cpa, a.id).toBe(fingersToShow ? "concrete" : "pictorial");
+      expect(a.cpa, a.id).toBe("pictorial");
+      expect(effectiveLevel({ authored: a.cpa, skillMastery: 0.9, missCount: 0, forcedConcrete: false }), a.id).toBe("abstract");
+      expect(effectiveLevel({ authored: a.cpa, skillMastery: 0.9, missCount: 4, forcedConcrete: false }), a.id).toBe("concrete");
     }
   });
 });

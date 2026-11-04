@@ -15,8 +15,12 @@ import {
   type KindRuns,
   kindRunsFromAttempts,
   kindsBySkill,
+  kindSharesBySkill,
   kindsSeenFromAttempts,
   recordKind,
+  ROTATE_SEEN_COST,
+  ROTATE_SHARE_COST,
+  rotationCost,
 } from "./kinds";
 
 const base = { cpa: "concrete" as const, promptAudio: "a", skills: ["number_sense.count"] };
@@ -66,7 +70,7 @@ describe("kind rotation within a skill", () => {
     expect(kindCost(two, runs, kindsBySkill([...pool, two]))).toBe(KIND_HOLD_COST); // never halved: the hold stays exact
     // Kept larger than anything else that can tell two items of one skill apart: Elo at half weight, rung +
     // solved, the reach cost, and readiness through a second skill on one of them.
-    expect(KIND_HOLD_COST).toBeGreaterThan(0.5 + 0.45 + REACH_COST + NOT_READY_COST / 2);
+    expect(KIND_HOLD_COST).toBeGreaterThan(0.5 + 0.45 + REACH_COST + NOT_READY_COST / 2 + ROTATE_SEEN_COST + ROTATE_SHARE_COST);
   });
 
   it("averages the stay cost over an item's skills, and ignores a mastered skill's kind", () => {
@@ -76,6 +80,27 @@ describe("kind rotation within a skill", () => {
     expect(kindCost(two, runs, both)).toBe(KIND_STAY_COST / 2); // only count has had its successes on ten-frames
     const held: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 0 }]]);
     expect(kindCost(hop(1), held, inPool, new Set(["number_sense.count"]))).toBe(0); // a mastered skill holds nothing
+  });
+
+  it("while a skill rotates, tries a kind never played first, then the kind that holds most of the skill", () => {
+    const chain = (n: number): Activity => ({ ...frame(n), id: `ch:${n}`, variant: "chain" });
+    const three = [...pool, hop(3), hop(4), chain(1)]; // count: 3 frames, 4 hops, 1 chain
+    const shares = kindSharesBySkill(three);
+    expect(shares.get("number_sense.count")?.get("number_line_jump:default")).toBeCloseTo(4 / 8);
+    const rotating: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 2 }]]);
+    const none = new Set<KindKey>();
+    // two kinds never played: the hops hold more of the skill, so they cost less
+    expect(rotationCost(hop(1), rotating, shares, none)).toBeCloseTo(ROTATE_SHARE_COST * (1 - 4 / 8));
+    expect(rotationCost(chain(1), rotating, shares, none)).toBeCloseTo(ROTATE_SHARE_COST * (1 - 1 / 8));
+    expect(rotationCost(hop(1), rotating, shares, none)).toBeLessThan(rotationCost(chain(1), rotating, shares, none));
+    // a kind already played waits behind one never played
+    const played = new Set<KindKey>(["number_line_jump:default"]);
+    expect(rotationCost(hop(1), rotating, shares, played)).toBeGreaterThan(rotationCost(chain(1), rotating, shares, played));
+    // nothing while the skill is held, on its current kind, or mastered
+    const held: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 1 }]]);
+    expect(rotationCost(hop(1), held, shares, none)).toBe(0);
+    expect(rotationCost(frame(1), rotating, shares, none)).toBe(0);
+    expect(rotationCost(hop(1), rotating, shares, none, new Set(["number_sense.count"]))).toBe(0);
   });
 
   it("rebuilds the runs and the kinds seen from the attempt log, in time order, guided tries included as seen", () => {
@@ -93,10 +118,12 @@ describe("kind rotation within a skill", () => {
 });
 
 describe("BKT guess and slip per kind", () => {
-  it("a three-way choice is a one-in-three guess; a board or a number pad is a rare lucky answer", () => {
+  it("a three-way choice is a one-in-three guess, a spill one in two; a board or a number pad is a rare lucky answer", () => {
     expect(bktParamsFor("compare_quantity:default").pGuess).toBeCloseTo(1 / 3);
     expect(bktParamsFor("compare_quantity:numerals").pGuess).toBeCloseTo(1 / 3);
-    for (const kind of ALL_KINDS.filter((k) => !k.startsWith("compare_quantity:"))) {
+    expect(bktParamsFor("make_ten:spill").pGuess).toBe(0.5);
+    expect(bktParamsFor("make_ten:spill").pSlip).toBe(BKT_DEFAULTS.pSlip);
+    for (const kind of ALL_KINDS.filter((k) => !k.startsWith("compare_quantity:") && k !== "make_ten:spill")) {
       expect(bktParamsFor(kind).pGuess, kind).toBe(0.1);
       expect(bktParamsFor(kind).pSlip, kind).toBe(BKT_DEFAULTS.pSlip);
     }

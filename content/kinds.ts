@@ -6,7 +6,7 @@
  * here is a compile error.
  */
 
-import type { Activity } from "../core/types";
+import type { Activity, SkillId } from "../core/types";
 import { kindKey, type KindKey } from "../core/kind";
 import { TEN_FRAME_KIND_META } from "./generators/tenFrame";
 import { NUMBER_LINE_KIND_META } from "./generators/numberLine";
@@ -41,6 +41,11 @@ export interface KindMeta {
   concreteOnly?: string;
   /** A lower item floor than {@link ITEM_FLOOR}, with the reason (invariant 8). Set only below the floor. */
   minItems?: { count: number; reason: string };
+  /**
+   * Skills this kind's items train but can never master alone, each with the reason: the mechanic is
+   * not the skill itself (see {@link mastersSkill}).
+   */
+  supportOnly?: Partial<Record<SkillId, string>>;
 }
 
 /** Invariant 8: every shipped kind has at least this many items, unless its `minItems` says otherwise. */
@@ -68,7 +73,10 @@ export interface VarietyPending {
 export const VARIETY_PENDING: Readonly<Record<string, VarietyPending>> = {
   "number_sense.subitize": { wave: "2", reason: "no kind yet: Jaguar Spots (#6) ships in Wave 1b and Peek Basket (#5) after it" },
   "operations.join_separate_10": { wave: "1b", reason: "Hop On the Log (#30) in 1a, Hop Off the Log (#31) in 1b" },
-  "operations.story_problems_10": { wave: "1b", reason: "Hop On the Log (#30) in 1a, Nest Story (#50) in 1b" },
+  "operations.story_problems_10": {
+    wave: "1b",
+    reason: "no kind yet: Hop On the Log (#30) grades no answer to its story until it asks \"how many now?\"; Nest Story (#50) in 1b",
+  },
   "number_sense.compare_numerals": { wave: "2", reason: "design gap: the catalogue gives it one kind, Number Showdown (#15)" },
   "fluency.within_5": { wave: "2", reason: "design gap: the catalogue gives it one kind, Five-Finger Facts (#28)" },
   "equality.unknown_position": { wave: "2", reason: "design gap: the catalogue gives it one kind, Mystery Stone (#44)" },
@@ -101,4 +109,15 @@ export const PRODUCIBLE_TAGS: Record<KindKey, readonly string[]> = {
 /** Every tag the diagnosers can emit for this item's kind. */
 export function producibleTags(activity: Activity): readonly string[] {
   return PRODUCIBLE_TAGS[kindKey(activity)];
+}
+
+/**
+ * Whether a right answer on this item can master `skill`: the skill is the item's home (its first skill),
+ * and its kind is not marked `supportOnly` for it. An item that also trains a skill homed elsewhere
+ * (Number Showdown's numerals beside comparing two groups, Under the Leaf's wholes of ten beside making
+ * ten) is evidence for that skill, but the skill is mastered only with a right answer on a kind of its
+ * own (`mastery/evidence.ts` `rangeShown`; wave review, 2026-11-04).
+ */
+export function mastersSkill(activity: Activity, skill: SkillId): boolean {
+  return activity.skills[0] === skill && KIND_META[kindKey(activity)].supportOnly?.[skill] === undefined;
 }

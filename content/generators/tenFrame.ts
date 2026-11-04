@@ -152,8 +152,10 @@ function hopOnTheLogItems(): Activity[] {
         target,
         prefill,
         frames: 1,
-        // Home skill first (it places the item at Hammock Hollow); each one is told as a little story.
-        skills: ["operations.join_separate_10", "operations.story_problems_10"],
+        // Adding to only. Each one is told as a little story, but the board grades the frogs the child adds,
+        // never the answer to the story ("how many now?"), so it is no evidence of story problems (K.OA.2)
+        // until that question is asked and graded (an owner decision, `docs/curriculum/architecture.md` §6).
+        skills: ["operations.join_separate_10"],
         cpa: target >= 8 ? "pictorial" : "concrete",
         promptAudio: `join.${prefill}.${target}`,
         misconceptionTags: [...PRODUCIBLE_TEN_FRAME["ten_frame_build:join"]],
