@@ -124,6 +124,17 @@ const pctY = (layout: JourneyLayout, y: number) => `${(y / layout.height) * 100}
 // of the other chips and guides.
 // ---------------------------------------------------------------------------------------------------
 
+const NBSP = String.fromCharCode(0xa0); // a no-break space, spelled by its code so it can be seen
+
+/**
+ * A topic as the chip prints it: a number at its end is joined to the word before it by a no-break space
+ * ("Adding to 20"), so a wrap never leaves a numeral alone on a line under a guide, where it would read
+ * like a count badge (§3.2: nothing numeric on the map). Input: the topic. Changes nothing.
+ */
+export function chipTopic(topic: string): string {
+  return topic.replace(/ (\d+)$/, `${NBSP}$1`);
+}
+
 /** The chip's topic size in CSS px: 16 to 20, growing with the guide (0.15 of its height). */
 export function chipFontPx(guideSize: number): number {
   return Math.min(20, Math.max(16, Math.round(guideSize * 0.15)));
@@ -166,7 +177,7 @@ function pillPx(fontPx: number): number {
  * two lines. Inputs: the topic and the topic's size. Changes nothing.
  */
 export function chipNarrowWidth(topic: string, fontPx: number): number {
-  const words = topic.split(/\s+/).filter(Boolean); // the topic's words, in order
+  const words = topic.split(/ +/).filter(Boolean); // the topic's words, in order (a no-break space joins, as the browser does)
   const pill = pillPx(fontPx); // the pill starts the first line
   const gap = fontPx * 0.25; // the space after the pill
   let lines = Number.POSITIVE_INFINITY; // the narrowest two-line layout found
@@ -885,7 +896,7 @@ function SubjectPill({ subject, word, fontPx, testId }: { subject: Place["subjec
  */
 function Station({ region, index, layout, guideSize, focused, suggested, still, calm, reducedMotion, offset, calmHidden, chipRef, onChoose, onFocusStation, onLeaveStation }: StationProps) {
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow; // the sentence a screen reader hears
-  const label = stationLabel(region.id); // the subject word and topic on the chip
+  const label = { ...stationLabel(region.id), topic: chipTopic(stationLabel(region.id).topic) }; // the subject word and topic on the chip
   const subject = JUNGLE_PLACES.get(region.id)?.subject ?? "math"; // the chip's subject picture
   const stage = layout.stages[region.id];
   const guide = ANIMALS[region.guide];
@@ -1115,7 +1126,7 @@ export default function WorldMapView({
     const spots: ChipSpot[] = REGIONS.map((r) => {
       const stage = layout.stages[r.id];
       const size = chipSizes[r.id] ?? { w: 0, h: 0 };
-      return { id: r.id, x: stage.x * scale, feetY: stage.y * scale, guide: guideSize, w: size.w, h: size.h, narrow: narrowChip(guideSize, stationLabel(r.id).topic, size) };
+      return { id: r.id, x: stage.x * scale, feetY: stage.y * scale, guide: guideSize, w: size.w, h: size.h, narrow: narrowChip(guideSize, chipTopic(stationLabel(r.id).topic), size) };
     });
     return { spots, field: chipField(layout, trail, rect, view, chrome) };
   }, [chipSizes, chrome, guideSize, layout, rect, scale, trail, view]);

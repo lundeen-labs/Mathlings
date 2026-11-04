@@ -15,6 +15,7 @@ import WorldMapView, {
   chipBox,
   chipFontPx,
   chipMaxWidth,
+  chipTopic,
   guideBox,
   narrowChip,
   placeBubble,
@@ -508,6 +509,16 @@ describe("the label chip's size", () => {
     }
     // "Equal Sides" at 16 px: the pill on line one, "Equal Sides" (11 characters at 0.58 em) on line two, plus padding.
     expect(chipNarrowWidth("Equal Sides", 16)).toBe(Math.ceil(11 * 16 * 0.58 + 20));
+  });
+
+  it("never leaves a numeral alone on a chip's line: a closing number keeps the word before it", () => {
+    const nbsp = String.fromCharCode(0xa0);
+    expect(chipTopic("Adding to 20")).toBe(`Adding to${nbsp}20`);
+    expect(chipTopic("Counting")).toBe("Counting");
+    renderMap({}, { reducedMotion: true });
+    expect(screen.getByTestId("topic-fact_forest").textContent).toContain(`to${nbsp}20`); // drawn so the browser cannot break there
+    // the narrow form's width reads "to 20" as one word, as the browser will
+    expect(chipNarrowWidth(`Adding to${nbsp}20`, 16)).toBeGreaterThanOrEqual(chipNarrowWidth("Adding to 20", 16));
   });
 
   it("offers the narrow form only once the chip is measured and when it is narrower than the chip drawn", () => {
