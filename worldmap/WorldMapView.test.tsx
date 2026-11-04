@@ -2,14 +2,35 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ClockContext, createManualClock } from "../game/characters/clock";
 import userEvent from "@testing-library/user-event";
-import WorldMapView, { CHIP_GAP, type ChipSpot, chipsShown, FOCUS_GROW, chipBox, chipFontPx, chipMaxWidth, guideBox, placeBubble, placeChips, startStation, TAP_HOLD_MAX_MS } from "./WorldMapView";
-import { mapLines, offerLine, spokenLabel, stationLabel, tapLine, welcomeLine } from "./mapLines";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import WorldMapView, {
+  CHIP_GAP,
+  type ChipSpot,
+  chipField,
+  chipNarrowWidth,
+  chipsShown,
+  drawnBox,
+  FOCUS_GROW,
+  chipBox,
+  chipFontPx,
+  chipMaxWidth,
+  guideBox,
+  narrowChip,
+  placeBubble,
+  placeChips,
+  startStation,
+  TAP_HOLD_MAX_MS,
+} from "./WorldMapView";
+import { buildTrail, LANDSCAPE } from "./journey";
+import { MAP_VOICE, mapLines, offerLine, spokenLabel, stationLabel, tapLine, welcomeLine } from "./mapLines";
 import { hasSomethingToPlay } from "../world/pick";
 import { REGIONS } from "../rewards/catalog";
 import type { MasteryState } from "../mastery/select";
-import { MASTERY_THRESHOLD } from "../core/constants";
+import { MASTERY_THRESHOLD, NARRATION_RATE } from "../core/constants";
 import { BANNED_CHILD_WORDS } from "../story/terms";
 import { narrationDurationMs, speakText } from "../audio/narration";
+import { narrationLineId } from "../audio/lineId";
 
 // Newton's lines are checked without a speech engine: speakText is recorded, and a test sets whether a
 // recorded clip exists (narrationDurationMs returns its length, or null for a line still in the ledger).
@@ -91,15 +112,39 @@ describe("WorldMapView", () => {
     }
   });
 
-  it("in calm mode a chip shows only on the focused station, so the scenery is clear", () => {
+  it("in calm mode no chip shows until a station is focused, hovered or touched, Newton's pick included", () => {
     renderMap({}, { calmMode: true, suggested: "fact_forest" });
-    for (const region of REGIONS) {
-      const hidden = region.id !== "fact_forest"; // Newton is at his pick, the focused station
-      expect(screen.getByTestId(`topic-${region.id}`), region.id).toHaveAttribute("data-calm-hidden", hidden ? "true" : "false");
-    }
+    const calmHidden = () => Object.fromEntries(REGIONS.map((r) => [r.id, screen.getByTestId(`topic-${r.id}`).getAttribute("data-calm-hidden")]));
+    const only = (id: string | null) => Object.fromEntries(REGIONS.map((r) => [r.id, r.id === id ? "false" : "true"]));
+    expect(screen.getByTestId("map-host")).toHaveAttribute("data-station", "fact_forest"); // Newton stands at his pick...
+    expect(calmHidden()).toEqual(only(null)); // ...but nothing is pointed at yet, so the scenery is clear
     fireEvent.focus(screen.getByTestId("region-place_valley")); // the child tabs to Tower Cliffs
-    expect(screen.getByTestId("topic-place_valley")).toHaveAttribute("data-calm-hidden", "false");
-    expect(screen.getByTestId("topic-fact_forest")).toHaveAttribute("data-calm-hidden", "true");
+    expect(calmHidden()).toEqual(only("place_valley"));
+    fireEvent.blur(screen.getByTestId("region-place_valley")); // and away again
+    expect(calmHidden()).toEqual(only(null));
+    fireEvent.mouseEnter(screen.getByTestId("region-balance_bay")); // a hover
+    expect(calmHidden()).toEqual(only("balance_bay"));
+    fireEvent.mouseLeave(screen.getByTestId("region-balance_bay"));
+    expect(calmHidden()).toEqual(only(null));
+    fireEvent.touchStart(screen.getByTestId("region-jaguar_rocks")); // a touch
+    expect(calmHidden()).toEqual(only("jaguar_rocks"));
+  });
+
+  it("in calm mode the station keyboard focus is put back on shows its chip, while Newton stays at his pick", () => {
+    renderMap({}, { calmMode: true, suggested: "number_meadow", returnTo: "fact_forest" });
+    expect(document.activeElement).toBe(screen.getByTestId("region-fact_forest")); // focus is back where the child was
+    expect(screen.getByTestId("map-host")).toHaveAttribute("data-station", "number_meadow"); // Newton waits at the pick
+    for (const r of REGIONS) expect(screen.getByTestId(`topic-${r.id}`), r.id).toHaveAttribute("data-calm-hidden", r.id === "fact_forest" ? "false" : "true");
+  });
+
+  it("a hover leaving a station keeps the chip of the station that still holds keyboard focus", () => {
+    renderMap({}, { calmMode: true, suggested: "number_meadow" });
+    const tower = screen.getByTestId("region-place_valley");
+    act(() => tower.focus()); // keyboard focus on Tower Cliffs
+    fireEvent.mouseEnter(screen.getByTestId("region-balance_bay")); // the mouse passes over Seesaw River
+    fireEvent.mouseLeave(screen.getByTestId("region-balance_bay"));
+    expect(screen.getByTestId("topic-place_valley")).toHaveAttribute("data-calm-hidden", "false"); // Tower Cliffs is still the one pointed at
+    expect(screen.getByTestId("topic-balance_bay")).toHaveAttribute("data-calm-hidden", "true");
   });
 
   it("tapping an open region card calls onStartRegion with that region id once", async () => {
@@ -143,8 +188,21 @@ describe("WorldMapView", () => {
   it("shows no numerals on the map apart from the topics, whatever the learner has mastered", () => {
     renderMap({ "number_sense.count": known, "number_sense.cardinality": known, "number_sense.compare": known }, { reducedMotion: true });
     const map = screen.getByTestId("world-map").cloneNode(true) as HTMLElement;
-    for (const topic of map.querySelectorAll('[data-testid^="topic-"]')) topic.remove(); // "Adding to 20" names a topic, not a count
+    // "Adding to 20" names a topic, not a count: drop the chips and their never-seen rulers.
+    for (const topic of map.querySelectorAll('[data-testid^="topic-"], [data-chip-ruler]')) topic.remove();
     expect(map.textContent).not.toMatch(/\d/);
+  });
+
+  it("measures each chip by a ruler in its usual form, never seen and never read aloud", () => {
+    renderMap({});
+    for (const region of REGIONS) {
+      const ruler = screen.getByTestId(`region-${region.id}`).querySelector<HTMLElement>("[data-chip-ruler]");
+      expect(ruler, region.id).not.toBeNull();
+      expect(ruler?.className, region.id).toContain("invisible"); // never seen
+      expect(ruler, region.id).toHaveAttribute("aria-hidden", "true"); // never read aloud
+      expect(ruler?.querySelector("[data-testid]"), region.id).toBeNull(); // carries no test id of the chip's
+      expect(ruler?.style.maxWidth, region.id).toBe(screen.getByTestId(`topic-${region.id}`).style.maxWidth); // the usual form, as drawn when not narrow
+    }
   });
 
   it("renders one region card per catalog region", () => {
@@ -353,7 +411,7 @@ describe("WorldMapView: Newton's pick", () => {
       const name = REGIONS.find((r) => r.id === id)?.name;
       expect(screen.getByTestId("map-voice")).toHaveTextContent(`Let's explore ${name}!`);
       const said = vi.mocked(speakText).mock.calls.map(([text]) => text);
-      expect(said, id).toEqual([`${name}. Math, ${id === "number_meadow" ? "counting" : "tens and ones"}. Let's explore ${name}!`]); // the label, then the welcome
+      expect(said, id).toEqual([`Let's explore ${name}! Math, ${id === "number_meadow" ? "counting" : "tens and ones"}.`]); // the welcome, then the label
       expect(said.join(" "), id).not.toMatch(/not ready|first|locked/i);
       for (const w of BANNED_CHILD_WORDS) expect(said.join(" ").toLowerCase(), id).not.toMatch(new RegExp(`\\b${w}\\b`));
       expect(view.onStartRegion, id).toHaveBeenCalledWith(id); // no clip yet: it opens at once
@@ -436,6 +494,31 @@ describe("the label chip's size", () => {
     expect(long).toBeGreaterThanOrEqual(113 + 20);
     expect(long).toBeLessThan(200);
   });
+
+  it("has a narrow two-line form no wider than its usual widest, and narrower than one line", () => {
+    for (const guide of [56, 100, 129, 137]) {
+      const fontPx = chipFontPx(guide);
+      for (const r of REGIONS) {
+        const { topic } = stationLabel(r.id);
+        const narrow = chipNarrowWidth(topic, fontPx);
+        expect(narrow, `${guide} ${r.id}`).toBeLessThanOrEqual(chipMaxWidth(guide, topic, fontPx)); // never past the cap
+        // Narrower than the pill and the whole topic on one line (estimated the same way), so it always wraps to two.
+        expect(narrow, `${guide} ${r.id}`).toBeLessThan(topic.length * fontPx * 0.58 + fontPx * 0.66 * 4 * 0.78 + 20);
+      }
+    }
+    // "Equal Sides" at 16 px: the pill on line one, "Equal Sides" (11 characters at 0.58 em) on line two, plus padding.
+    expect(chipNarrowWidth("Equal Sides", 16)).toBe(Math.ceil(11 * 16 * 0.58 + 20));
+  });
+
+  it("offers the narrow form only once the chip is measured and when it is narrower than the chip drawn", () => {
+    expect(narrowChip(129, "Equal Sides", { w: 0, h: 0 })).toBeUndefined(); // not measured yet
+    expect(narrowChip(56, "Counting", { w: chipNarrowWidth("Counting", 16), h: 47 })).toBeUndefined(); // already at it (a phone)
+    const narrow = narrowChip(129, "Equal Sides", { w: 196, h: 33 }); // one line on a 1024 x 768 iPad
+    expect(narrow?.w).toBe(chipNarrowWidth("Equal Sides", chipFontPx(129)));
+    expect(narrow?.h).toBe(55); // two lines at 19 px: measured 55 px in Chromium
+    expect(narrowChip(56, "Equal Sides", { w: 171, h: 29 })?.h).toBe(48); // at 16 px: measured 47, a pixel to spare
+    expect(narrowChip(100, "Adding & Taking Away", { w: 160, h: 47 })?.h).toBe(47); // already two lines: its height stays
+  });
 });
 
 describe("placeChips: the collision nudge", () => {
@@ -445,7 +528,7 @@ describe("placeChips: the collision nudge", () => {
 
   it("leaves a chip over its guide's head when nothing is in its way", () => {
     const offsets = placeChips([spot("a", 200, 400), spot("b", 700, 400)], { bounds, hard: [], soft: [] });
-    expect(offsets).toEqual({ a: { dx: 0, dy: 0, clear: true }, b: { dx: 0, dy: 0, clear: true } });
+    expect(offsets).toEqual({ a: { dx: 0, dy: 0, clear: true, narrow: false }, b: { dx: 0, dy: 0, clear: true, narrow: false } });
     const box = chipBox(spot("a", 200, 400), offsets.a);
     expect(box.y1).toBeCloseTo(400 - 80 * FOCUS_GROW - CHIP_GAP, 9); // just above the head, even when it grows on focus
     expect((box.x0 + box.x1) / 2).toBe(200); // centred on the guide
@@ -465,7 +548,7 @@ describe("placeChips: the collision nudge", () => {
   it("never nudges a chip onto the path or water, though its resting spot may lie over them", () => {
     const resting = spot("a", 500, 400); // its chip rests at x 450-550, y 286-316
     const water = { x0: 0, y0: 0, x1: 1000, y1: 320 }; // water over the whole top of the map, the resting spot included
-    expect(placeChips([resting], { bounds, hard: [], soft: [water] })).toEqual({ a: { dx: 0, dy: 0, clear: true } }); // the designed spot stays
+    expect(placeChips([resting], { bounds, hard: [], soft: [water] })).toEqual({ a: { dx: 0, dy: 0, clear: true, narrow: false } }); // the designed spot stays
     const title = { x0: 440, y0: 280, x1: 520, y1: 320 }; // the title over the resting spot: the chip must move
     const path = { x0: 0, y0: 0, x1: 470, y1: 400 }; // and the path along the left
     const offsets = placeChips([resting], { bounds, hard: [title], soft: [path] });
@@ -501,21 +584,24 @@ describe("placeChips: the collision nudge", () => {
     const station = spot("a", 200, 400);
     const newton = spot("newton", 600, 400, 220, 40, 80); // Newton at his stop, the bubble's size
     const open = placeBubble(newton, [station], { a: { dx: 0, dy: 0 } }, { bounds, hard: [], soft: [] });
-    expect(open).toEqual({ dx: 0, dy: 0, clear: true }); // straight over his head
+    expect(open).toEqual({ dx: 0, dy: 0, clear: true, narrow: false }); // straight over his head
     const crowded = placeBubble(newton, [station], { a: { dx: 0, dy: 0 } }, { bounds: { x0: 380, y0: 270, x1: 820, y1: 800 }, hard: [{ x0: 0, y0: 0, x1: 1000, y1: 316 }], soft: [] });
     expect(crowded.clear).toBe(false); // nowhere clear: the map leaves it undrawn
   });
 
-  it("shows a chip only where it found a clear spot, none in calm mode, and the focused one always", () => {
+  it("shows a chip only where it found a clear spot; in calm mode only the focused one, and none with nothing focused", () => {
     const spots = [spot("a", 200, 400), spot("b", 600, 400)];
     const field = { bounds, hard: [], soft: [] };
-    const placements = { a: { dx: 0, dy: 0, clear: true }, b: { dx: 0, dy: 0, clear: false } };
+    const placements = { a: { dx: 0, dy: 0, clear: true, narrow: false }, b: { dx: 0, dy: 0, clear: false, narrow: false } };
     const plain = chipsShown(spots, field, placements, null, false);
     expect(plain.a.shown).toBe(true);
     expect(plain.b.shown).toBe(false); // crowded: hidden, its name is still spoken
     const calm = chipsShown(spots, field, placements, "a", true);
     expect(calm.a.shown).toBe(true); // the focused station
     expect(calm.b.shown).toBe(false); // calm mode keeps the scenery clear
+    const still = chipsShown(spots, field, placements, null, true);
+    expect([still.a.shown, still.b.shown]).toEqual([false, false]); // nothing focused yet: nothing shows
+    expect(chipsShown(spots, field, placements, "b", true).b.shown).toBe(true); // in calm mode the focused chip is placed on its own
   });
 
   it("places a crowded focused chip on its own, clear of every guide, and hides a chip it would cover", () => {
@@ -524,10 +610,87 @@ describe("placeChips: the collision nudge", () => {
     const field = { bounds, hard: [], soft: [] };
     const placements = placeChips([a, b], field);
     const shown = chipsShown([a, b], field, { ...placements, b: { ...placements.b, clear: false } }, "b", false); // b is focused and was crowded
-    expect(shown.b.shown).toBe(true); // the focused chip always shows
-    const bBox = chipBox(b, shown.b);
+    expect(shown.b.shown).toBe(true); // it has a spot clear of every guide, so it shows
+    expect(shown.b.clear).toBe(true);
+    const bBox = drawnBox(b, shown.b);
     for (const g of [guideBox(a), guideBox(b)]) expect(meet(bBox, g)).toBe(false); // and covers no guide
-    expect(shown.a.shown).toBe(!meet(chipBox(a, shown.a), bBox)); // a shows only if b does not cover it
+    expect(shown.a.shown).toBe(!meet(drawnBox(a, shown.a), bBox)); // a shows only if b does not cover it
+  });
+
+  it("leaves a focused chip hidden when even its own spot would meet another guide: it is never drawn over another place", () => {
+    // Station b's guide is walled in by four big guides, leaving only gaps far narrower than its chip.
+    const b = spot("b", 500, 400, 100, 30, 80);
+    const walls = [spot("c", 330, 400, 0, 0, 200), spot("d", 670, 400, 0, 0, 200), spot("e", 500, 290, 0, 0, 200), spot("f", 500, 560, 0, 0, 200)];
+    const a = spot("a", 120, 700, 100, 30, 60); // a chip far away, clear on its own
+    const spots = [a, b, ...walls];
+    const field = { bounds, hard: [], soft: [] };
+    const placements = placeChips(spots, field);
+    expect(placements.b.clear).toBe(false); // the arrangement found b no clear spot
+    for (const calm of [false, true]) {
+      const shown = chipsShown(spots, field, placements, "b", calm);
+      expect(shown.b.shown, `calm ${calm}`).toBe(false); // focused, and still hidden: its name is spoken instead
+      expect(shown.b.clear, `calm ${calm}`).toBe(false);
+    }
+    expect(chipsShown(spots, field, placements, "b", false).a.shown).toBe(true); // and it hides nobody else
+  });
+
+  it("tries the narrow two-line form when the usual one meets a neighbour, and draws it at that size", () => {
+    const s: ChipSpot = { ...spot("s", 500, 400, 200, 30, 80), narrow: { w: 110, h: 52 } };
+    const walls = [{ x0: 0, y0: 0, x1: 440, y1: 800 }, { x0: 560, y0: 0, x1: 1000, y1: 800 }]; // only 120 px between them
+    const placed = placeChips([s], { bounds, hard: walls, soft: [] });
+    expect(placed.s).toEqual({ dx: 0, dy: 0, clear: true, narrow: true }); // at rest, narrow
+    const box = drawnBox(s, placed.s);
+    expect(box.x1 - box.x0).toBe(110); // drawn at its narrow width
+    expect(box.y1 - box.y0).toBe(52); // and two lines tall
+    for (const w of walls) expect(meet(box, w)).toBe(false);
+    // With room for its usual form it keeps that form.
+    expect(placeChips([s], { bounds, hard: [], soft: [] }).s.narrow).toBe(false);
+  });
+
+  it("reaches below its guide's feet only when nothing over or beside its head is clear", () => {
+    const s = spot("a", 500, 400, 100, 30, 80); // the guide spans x 458-542, y 315-412 (its stage included)
+    const ceiling = { x0: 0, y0: 0, x1: 1000, y1: 412 }; // everything from the top down to the guide's stage
+    const placed = placeChips([s], { bounds, hard: [ceiling], soft: [] });
+    expect(placed.a.clear).toBe(true);
+    const box = chipBox(s, placed.a);
+    expect(box.y0).toBeGreaterThanOrEqual(guideBox(s).y1); // below the stage, a caption under its guide
+    expect(box.y0 - guideBox(s).y1).toBeLessThanOrEqual(12); // right under it
+    expect(meet(box, ceiling)).toBe(false);
+    expect(Math.abs((box.x0 + box.x1) / 2 - 500)).toBeLessThanOrEqual(60); // still centred near its guide
+  });
+
+  it("on the iPads where Seesaw River's chip used to hide, every chip now finds a clear spot (measured on the live map)", () => {
+    // Measured in Chromium on a fresh profile with reduced motion: the screen, where the painting lies on
+    // it, each station's stage, guide and usual chip size, and the chrome's boxes (title, globe, buttons, arrows).
+    const LIVE = {
+      "1024x768": {
+        view: { w: 1024, h: 768 },
+        rect: { left: -204.7, top: 32.9, width: 1294.9 },
+        stations: [["number_meadow", 295.7, 551, 129, 171, 33], ["fact_forest", 342.4, 208.5, 129, 206, 55], ["place_valley", 894.9, 211.7, 129, 204, 33], ["balance_bay", 1137.7, 532.3, 129, 196, 33], ["jaguar_rocks", 1136.1, 270.8, 129, 202, 33], ["hammock_hollow", 933.8, 473.1, 129, 206, 55]],
+        chrome: [[13.5, 9, 76.5, 72], [81, 9, 519.6, 58], [888, 6, 952, 70], [956, 352, 1020, 416], [480, 623, 544, 687], [4, 352, 68, 416], [13.5, 691.5, 1010.5, 754.5]],
+      },
+      "768x1024": {
+        view: { w: 768, h: 1024 },
+        rect: { left: -167.9, top: 244.9, width: 997.1 },
+        stations: [["number_meadow", 227.7, 424.2, 100, 149, 29], ["fact_forest", 263.6, 160.6, 100, 160, 47], ["place_valley", 689.1, 163, 100, 160, 47], ["balance_bay", 876, 409.8, 100, 160, 47], ["jaguar_rocks", 874.8, 208.5, 100, 160, 47], ["hammock_hollow", 719, 364.3, 100, 160, 47]],
+        chrome: [[13.5, 9, 76.5, 72], [81, 9, 519.6, 58], [632, 6, 696, 70], [700, 480, 764, 544], [352, 803, 416, 867], [4, 480, 68, 544], [13.5, 871, 754.5, 1010.5]],
+      },
+    } as const;
+    const trail = buildTrail(LANDSCAPE.controls);
+    for (const [size, live] of Object.entries(LIVE)) {
+      const chrome = live.chrome.map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
+      const field = chipField(LANDSCAPE, trail, live.rect, live.view, chrome);
+      const spots: ChipSpot[] = live.stations.map(([id, x, feetY, guide, w, h]) => ({ id, x, feetY, guide, w, h, narrow: narrowChip(guide, stationLabel(id).topic, { w, h }) }));
+      const placed = placeChips(spots, field);
+      for (const s of spots) {
+        expect(placed[s.id].clear, `${size} ${s.id}`).toBe(true);
+        const box = drawnBox(s, placed[s.id]);
+        for (const o of spots) if (o.id !== s.id) expect(meet(box, guideBox(o)), `${size} ${s.id} over ${o.id}'s guide`).toBe(false);
+        for (const o of spots) if (o.id > s.id) expect(meet(box, drawnBox(o, placed[o.id])), `${size} ${s.id} over ${o.id}'s chip`).toBe(false);
+        for (const c of field.hard) expect(meet(box, c), `${size} ${s.id} over the chrome`).toBe(false);
+      }
+      expect(Object.values(chipsShown(spots, field, placed, "number_meadow", false)).every((c) => c.shown), size).toBe(true); // all six show
+    }
   });
 
   it("keeps a chip on screen near the map's edge", () => {
@@ -540,18 +703,40 @@ describe("placeChips: the collision nudge", () => {
   it("takes the spot that covers least when nothing is clear, and leaves unmeasured chips alone", () => {
     const crowded = [spot("a", 100, 190, 200, 60), spot("b", 100, 190, 200, 60)]; // the same spot on a screen with no room to move
     const offsets = placeChips(crowded, { bounds: { x0: 0, y0: 0, x1: 200, y1: 200 }, hard: [], soft: [] });
-    expect(offsets.a).toEqual({ dx: 0, dy: 0, clear: true }); // the first placed keeps its spot
+    expect(offsets.a).toEqual({ dx: 0, dy: 0, clear: true, narrow: false }); // the first placed keeps its spot
     expect(offsets.b.clear).toBe(false); // the second gets the spot that covers least, and says it is not clear
-    expect(placeChips([spot("z", 100, 100, 0, 0)], { bounds, hard: [], soft: [] })).toEqual({ z: { dx: 0, dy: 0, clear: true } });
+    expect(placeChips([spot("z", 100, 100, 0, 0)], { bounds, hard: [], soft: [] })).toEqual({ z: { dx: 0, dy: 0, clear: true, narrow: false } });
   });
 });
 
 describe("mapLines: what the Jungle map says", () => {
-  it("speaks each station's label, then the same welcome, in Newton's voice", () => {
+  it("on a tap says the same welcome first, then the station's subject and topic, in Newton's voice", () => {
     expect(spokenLabel("number_meadow")).toBe("Banana Grove. Math, counting."); // architecture §3.1's own example
     expect(welcomeLine("place_valley")).toBe("Let's explore Tower Cliffs!"); // §3.3's own example
     expect(offerLine("fact_forest")).toBe("Want to visit Lily Pond?");
-    for (const r of REGIONS) expect(tapLine(r.id), r.id).toBe(`${spokenLabel(r.id)} ${welcomeLine(r.id)}`);
+    expect(tapLine("hammock_hollow")).toBe("Let's explore Hammock Hollow! Math, adding and taking away.");
+    for (const r of REGIONS) {
+      expect(tapLine(r.id).startsWith(`${welcomeLine(r.id)} `), r.id).toBe(true); // the welcome leads
+      expect(`${r.name}. ${tapLine(r.id).slice(welcomeLine(r.id).length + 1)}`, r.id).toBe(spokenLabel(r.id)); // then the label, the place named in the welcome
+    }
+  });
+
+  it("fits the welcome inside the tap hold, so the activity's opening line can only cut the topic", () => {
+    const root = process.cwd(); // the repo root, as audio/lines.test.ts reads it
+    const manifest: Record<string, [number, number]> = JSON.parse(readFileSync(resolve(root, "public/audio/narration.json"), "utf8")); // id: [start, length in ms]
+    const { lines }: { lines: { id: string; text: string; speaker: string }[] } = JSON.parse(readFileSync(resolve(root, "scripts/narration/lines.json"), "utf8"));
+    const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+    // Newton's pace: the median recorded milliseconds a word over his lines already rendered, at the playing speed.
+    const paces = lines.filter((l) => l.speaker === MAP_VOICE && Object.hasOwn(manifest, l.id)).map((l) => manifest[l.id][1] / NARRATION_RATE / words(l.text));
+    expect(paces.length).toBeGreaterThan(100); // enough of his lines to judge his pace by
+    const pace = [...paces].sort((a, b) => a - b)[Math.floor(paces.length / 2)];
+    for (const r of REGIONS) {
+      const welcome = welcomeLine(r.id);
+      expect(words(welcome) * pace, r.id).toBeLessThan(TAP_HOLD_MAX_MS); // estimated at his pace
+      // Once a tap line is rendered: the welcome's share of the real clip, at the playing speed, still fits.
+      const id = narrationLineId(tapLine(r.id), MAP_VOICE);
+      if (Object.hasOwn(manifest, id)) expect(((manifest[id][1] / NARRATION_RATE) * words(welcome)) / words(tapLine(r.id)), r.id).toBeLessThan(TAP_HOLD_MAX_MS);
+    }
   });
 
   it("lists every station's tap line and the offer of every station Newton can suggest, each once", () => {

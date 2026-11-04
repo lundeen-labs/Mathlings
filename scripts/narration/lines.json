@@ -377,14 +377,6 @@
       ]
     },
     {
-      "id": "n07584dda204624",
-      "text": "Banana Grove. Math, counting. Let's explore Banana Grove!",
-      "speaker": "newton",
-      "kinds": [
-        "map"
-      ]
-    },
-    {
       "id": "n0189d06726b258",
       "text": "Blink, blink! I miss you! Come and play at Seesaw River again? Tap Seesaw River to visit.",
       "speaker": "pixel",
@@ -1502,14 +1494,6 @@
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n1ce6f587abb45c",
-      "text": "Hammock Hollow. Math, adding and taking away. Let's explore Hammock Hollow!",
-      "speaker": "newton",
-      "kinds": [
-        "map"
       ]
     },
     {
@@ -5193,14 +5177,6 @@
       ]
     },
     {
-      "id": "n17803bd83bcb08",
-      "text": "Jaguar Rocks. Math, more and less. Let's explore Jaguar Rocks!",
-      "speaker": "newton",
-      "kinds": [
-        "map"
-      ]
-    },
-    {
       "id": "n1944f9ee3b7246",
       "text": "Leap frog! I'm on lily pad 5. Leap 6 more! Where do I land?",
       "speaker": "rhythm",
@@ -6977,6 +6953,54 @@
       ]
     },
     {
+      "id": "n168ae8da121894",
+      "text": "Let's explore Banana Grove! Math, counting.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n174d24593b54fd",
+      "text": "Let's explore Hammock Hollow! Math, adding and taking away.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n1ea53fee645143",
+      "text": "Let's explore Jaguar Rocks! Math, more and less.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n0041b613b8e693",
+      "text": "Let's explore Lily Pond! Math, adding to 20.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n01d8356a6b78db",
+      "text": "Let's explore Seesaw River! Math, equal sides.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
+      "id": "n11d307699e0889",
+      "text": "Let's explore Tower Cliffs! Math, tens and ones.",
+      "speaker": "newton",
+      "kinds": [
+        "map"
+      ]
+    },
+    {
       "id": "n159513772d4e02",
       "text": "Let's fill my crates with 11 nuts together. Ten nuts fill one crate.",
       "speaker": "atlas",
@@ -7070,14 +7094,6 @@
       "speaker": "newton",
       "kinds": [
         "correction"
-      ]
-    },
-    {
-      "id": "n0ff7fbc942cfcf",
-      "text": "Lily Pond. Math, adding to 20. Let's explore Lily Pond!",
-      "speaker": "newton",
-      "kinds": [
-        "map"
       ]
     },
     {
@@ -12638,14 +12654,6 @@
       "speaker": "rhythm",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n1fc4905733b2c1",
-      "text": "Seesaw River. Math, equal sides. Let's explore Seesaw River!",
-      "speaker": "newton",
-      "kinds": [
-        "map"
       ]
     },
     {
@@ -20998,14 +21006,6 @@
       "speaker": "sage",
       "kinds": [
         "world"
-      ]
-    },
-    {
-      "id": "n0ceef2d8f73f8f",
-      "text": "Tower Cliffs. Math, tens and ones. Let's explore Tower Cliffs!",
-      "speaker": "newton",
-      "kinds": [
-        "map"
       ]
     },
     {

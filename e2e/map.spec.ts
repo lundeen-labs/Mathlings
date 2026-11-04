@@ -15,6 +15,48 @@ const REGIONS: { id: string; name: string }[] = JSON.parse(readFileSync(new URL(
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
+/**
+ * Runs in the page: every chip on screen at most two lines, 16-20 px, on screen, clear of every other chip
+ * and of every other station, its subject pill uncovered; and every station's tap centre landing on that
+ * station. Self-contained, since Playwright sends it to the browser as source.
+ */
+function chipReport(): { problems: string[]; missedTaps: string[]; shown: string[]; pick: string | null } {
+  type Box = { x0: number; y0: number; x1: number; y1: number };
+  const box = (el: Element): Box => {
+    const r = el.getBoundingClientRect();
+    return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+  };
+  const meet = (a: Box, b: Box) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
+  const stations = [...document.querySelectorAll<HTMLElement>('[data-testid^="region-"]')].map((el) => ({ id: el.dataset.testid?.slice(7) ?? "", el }));
+  const topic = (id: string) => document.querySelector(`[data-testid="topic-${id}"]`) as HTMLElement;
+  const shown = stations.filter((s) => getComputedStyle(topic(s.id)).visibility !== "hidden");
+  const problems: string[] = [];
+  for (const s of shown) {
+    const chip = topic(s.id);
+    const style = getComputedStyle(chip);
+    const lines = Math.round((chip.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom)) / Number.parseFloat(style.lineHeight));
+    if (lines > 2) problems.push(`${s.id}: ${lines} lines`);
+    const font = Number.parseFloat(style.fontSize);
+    if (font < 16 || font > 20) problems.push(`${s.id}: ${font} px`);
+    const b = box(chip);
+    if (b.x0 < 0 || b.x1 > innerWidth || b.y0 < 0) problems.push(`${s.id}: off the screen`);
+    for (const o of shown) if (o.id > s.id && meet(b, box(topic(o.id)))) problems.push(`${s.id} chip over ${o.id} chip`);
+    for (const o of stations) if (meet(b, box(o.el))) problems.push(`${s.id} chip over ${o.id} guide`); // the button's own box is its guide, its own included
+    const pill = (document.querySelector(`[data-testid="subject-${s.id}"]`) as Element).getBoundingClientRect();
+    const hit = document.elementFromPoint(pill.left + pill.width / 2, pill.top + pill.height / 2);
+    if (!s.el.contains(hit)) problems.push(`${s.id} pill covered by ${hit?.closest("[data-testid]")?.getAttribute("data-testid") ?? hit?.tagName}`);
+  }
+  const missedTaps: string[] = [];
+  for (const s of stations) {
+    const r = s.el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const owner = hit?.closest('[data-testid^="region-"]')?.getAttribute("data-testid")?.slice(7);
+    if (owner !== s.id) missedTaps.push(`${s.id} tap centre hits ${owner ?? hit?.closest("[data-testid]")?.getAttribute("data-testid") ?? hit?.tagName}`);
+  }
+  const pick = document.querySelector('[data-testid="world-map"]')?.getAttribute("data-suggested") ?? null;
+  return { problems, missedTaps, shown: shown.map((s) => s.id), pick };
+}
+
 test.describe("the Jungle map", () => {
   test("on a fresh profile every station opens an activity or the practice fallback, by pointer and by keyboard", async ({ page }) => {
     await openWorldMap(page);
@@ -38,7 +80,8 @@ test.describe("the Jungle map", () => {
     await openWorldMap(page);
     const text = await page.getByTestId("world-map").evaluate((map) => {
       const copy = map.cloneNode(true) as HTMLElement;
-      for (const topic of copy.querySelectorAll('[data-testid^="topic-"]')) topic.remove(); // "Adding to 20" names a topic, not a count
+      // "Adding to 20" names a topic, not a count: drop the chips and their never-seen rulers.
+      for (const topic of copy.querySelectorAll('[data-testid^="topic-"], [data-chip-ruler]')) topic.remove();
       return copy.textContent ?? "";
     });
     expect(text).not.toMatch(/\d/);
@@ -64,37 +107,52 @@ test.describe("the Jungle map", () => {
   test("the label chips: at most two lines, clear of each other and of every guide, each subject pill uncovered", async ({ page }) => {
     await openWorldMap(page);
     await page.waitForTimeout(1200); // the stations finish sliding in (jg-card-in, about 1 s for six)
-    const report = await page.evaluate(() => {
-      type Box = { x0: number; y0: number; x1: number; y1: number };
-      const box = (el: Element): Box => {
-        const r = el.getBoundingClientRect();
-        return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
-      };
-      const meet = (a: Box, b: Box) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5;
-      const stations = [...document.querySelectorAll<HTMLElement>('[data-testid^="region-"]')].map((el) => ({ id: el.dataset.testid?.slice(7) ?? "", el }));
-      const shown = stations.filter((s) => getComputedStyle(document.querySelector(`[data-testid="topic-${s.id}"]`) as Element).visibility !== "hidden");
-      const problems: string[] = [];
-      for (const s of shown) {
-        const chip = document.querySelector(`[data-testid="topic-${s.id}"]`) as HTMLElement;
-        const style = getComputedStyle(chip);
-        const lines = Math.round((chip.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom)) / Number.parseFloat(style.lineHeight));
-        if (lines > 2) problems.push(`${s.id}: ${lines} lines`);
-        const font = Number.parseFloat(style.fontSize);
-        if (font < 16 || font > 20) problems.push(`${s.id}: ${font} px`);
-        const b = box(chip);
-        if (b.x0 < 0 || b.x1 > innerWidth || b.y0 < 0) problems.push(`${s.id}: off the screen`);
-        for (const o of shown) if (o.id > s.id && meet(b, box(document.querySelector(`[data-testid="topic-${o.id}"]`) as Element))) problems.push(`${s.id} chip over ${o.id} chip`);
-        for (const o of stations) if (meet(b, box(o.el))) problems.push(`${s.id} chip over ${o.id} guide`);
-        const pill = (document.querySelector(`[data-testid="subject-${s.id}"]`) as Element).getBoundingClientRect();
-        const hit = document.elementFromPoint(pill.left + pill.width / 2, pill.top + pill.height / 2);
-        if (!s.el.contains(hit)) problems.push(`${s.id} pill covered by ${hit?.getAttribute("data-testid") ?? hit?.tagName}`);
-      }
-      // The pick's station is focused on a fresh map, so its chip always shows.
-      const pick = document.querySelector('[data-testid="world-map"]')?.getAttribute("data-suggested");
-      return { problems, shown: shown.map((s) => s.id), pick };
-    });
+    const report = await page.evaluate(chipReport);
     expect(report.problems).toEqual([]);
-    expect(report.shown).toContain(report.pick);
+    expect(report.shown).toContain(report.pick); // the pick's station is where Newton stands at load, so its chip shows
+  });
+
+  test("on every tablet and laptop size every chip shows, clear, at rest (Seesaw River's included)", async ({ page }) => {
+    await openWorldMap(page); // each project starts at its own size and resizes through the list
+    await page.waitForTimeout(1200); // the stations finish sliding in
+    const sizes = [
+      [1024, 768], // iPad, sideways
+      [1112, 834], // iPad Air 10.5, sideways
+      [1180, 820], // iPad Air, sideways
+      [1280, 800], // laptop
+      [1366, 1024], // iPad Pro 12.9, sideways
+      [768, 1024], // iPad, upright
+      [820, 1180], // iPad Air, upright
+      [1024, 1366], // iPad Pro 12.9, upright
+    ] as const;
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const size = `${width}x${height}`;
+      // The map measures the new screen and places the chips again over the next few frames: the layout it
+      // settles on has every chip shown and clear, with nothing over anything (a lasting fault never settles).
+      await expect
+        .poll(
+          async () => {
+            const unsettled = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid^="chip-"]')].filter((c) => c.dataset.shown !== "true" || c.dataset.clear !== "true").map((c) => c.dataset.testid));
+            const report = await page.evaluate(chipReport);
+            return { unsettled, problems: report.problems, shown: report.shown.length };
+          },
+          { message: size },
+        )
+        .toEqual({ unsettled: [], problems: [], shown: REGIONS.length });
+    }
+  });
+
+  test("focusing any station never puts a chip over another place or its tap target, on the crowded sideways phone too", async ({ page }) => {
+    await openWorldMap(page); // on the phone a focused chip with no clear spot is placed on its own, or stays hidden
+    await page.waitForTimeout(1200); // the stations finish sliding in
+    for (const region of REGIONS) {
+      await page.getByTestId(`region-${region.id}`).focus();
+      await page.waitForTimeout(100); // the focused chip is placed
+      const report = await page.evaluate(chipReport);
+      expect(report.problems, `focused ${region.id}`).toEqual([]);
+      expect(report.missedTaps, `focused ${region.id}`).toEqual([]); // every station's tap centre still lands on that station
+    }
   });
 
   test("axe finds no serious or critical issue on the map with Newton's pick showing", async ({ page }) => {

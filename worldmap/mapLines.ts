@@ -6,8 +6,8 @@
  *   in `story/lands.ts`, and the label's spoken form, "Banana Grove. Math, counting.", which is the
  *   station's accessible name.
  * - Newton's offer when he stands at his pick: "Want to visit Lily Pond?"
- * - What Newton says when a station is tapped: its spoken label, then the welcome every place gets alike,
- *   the pick or not ("Let's explore Tower Cliffs!"). It never says a place is not ready.
+ * - What Newton says when a station is tapped: the welcome every place gets alike, the pick or not, then
+ *   its label ("Let's explore Tower Cliffs! Math, tens and ones."). It never says a place is not ready.
  *
  * `audio/lines.ts` lists `mapLines()` with every other line, so these enter the pending-render ledger and
  * are rendered like the rest instead of staying in the on-device voice. The map package owns this module,
@@ -44,14 +44,18 @@ export function stationLabel(regionId: string): { subject: string; topic: string
   return { subject: SUBJECT_LOOK[place.subject].word, topic: place.topic };
 }
 
+/** The chip's subject and topic as they are said, "Math, counting." ("&" is said "and"). Input: a region id. */
+function saidLabel(regionId: string): string {
+  const { subject, topic } = stationLabel(regionId);
+  return `${subject}, ${topic.replace(/\s*&\s*/g, " and ").toLowerCase()}.`; // "Tens & Ones" is said "tens and ones"
+}
+
 /**
  * The label's spoken form, the station's accessible name: its name, then the subject and the topic as
- * they are said, "Banana Grove. Math, counting." ("&" is said "and"). Input: a region id. Changes nothing.
+ * they are said, "Banana Grove. Math, counting." Input: a region id. Changes nothing.
  */
 export function spokenLabel(regionId: string): string {
-  const { subject, topic } = stationLabel(regionId);
-  const said = topic.replace(/\s*&\s*/g, " and ").toLowerCase(); // "Tens & Ones" is said "tens and ones"
-  return `${region(regionId).name}. ${subject}, ${said}.`;
+  return `${region(regionId).name}. ${saidLabel(regionId)}`;
 }
 
 /** Newton's offer at his pick: "Want to visit Lily Pond?" Input: a region id. Changes nothing. */
@@ -65,11 +69,14 @@ export function welcomeLine(regionId: string): string {
 }
 
 /**
- * What Newton says when a station is tapped: the spoken label, then the welcome,
- * "Banana Grove. Math, counting. Let's explore Banana Grove!" Input: a region id. Changes nothing.
+ * What Newton says when a station is tapped: the welcome, then the label (the place named in the welcome,
+ * then its subject and topic), "Let's explore Banana Grove! Math, counting." The welcome comes first
+ * because the map holds the start for at most `TAP_HOLD_MAX_MS` and the activity's own opening line then
+ * takes over: a cut lands in the topic, which the station's name already says, never in the welcome every
+ * place gets alike. Input: a region id. Changes nothing.
  */
 export function tapLine(regionId: string): string {
-  return `${spokenLabel(regionId)} ${welcomeLine(regionId)}`;
+  return `${welcomeLine(regionId)} ${saidLabel(regionId)}`;
 }
 
 /**

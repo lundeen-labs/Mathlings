@@ -11,8 +11,8 @@
  *
  * Newton's pick (§3.3, `world/pick.ts`): Newton walks to the suggested place, a soft leaf trail glows
  * from his stop to its guide (a still ring under reduced motion or calm mode), and he asks "Want to visit
- * Lily Pond?". Tapping any station, the pick or not, gets the same welcome: Newton reads its label and
- * says "Let's explore Tower Cliffs!". Nothing on the map ever says a place is not ready.
+ * Lily Pond?". Tapping any station, the pick or not, gets the same welcome: Newton says "Let's explore
+ * Tower Cliffs!" and then reads its label. Nothing on the map ever says a place is not ready.
  */
 
 import { type CSSProperties, type RefObject, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -159,6 +159,26 @@ function pillPx(fontPx: number): number {
 }
 
 /**
+ * The chip's narrowest two-line width in CSS px, padding and border included: the pill alone or with
+ * the first words on line one, the rest of the topic on line two, whichever split is narrowest (a
+ * two-line split is always narrower than one line). The text widths err wide, and the browser breaks
+ * lines first-fit, which never needs more lines than a split that fits, so a chip this wide is exactly
+ * two lines. Inputs: the topic and the topic's size. Changes nothing.
+ */
+export function chipNarrowWidth(topic: string, fontPx: number): number {
+  const words = topic.split(/\s+/).filter(Boolean); // the topic's words, in order
+  const pill = pillPx(fontPx); // the pill starts the first line
+  const gap = fontPx * 0.25; // the space after the pill
+  let lines = Number.POSITIVE_INFINITY; // the narrowest two-line layout found
+  for (let k = 0; k < words.length; k++) {
+    // The first k words share the first line with the pill; the rest make the second line.
+    const first = k === 0 ? pill : pill + gap + estimateTextPx(words.slice(0, k).join(" "), fontPx);
+    lines = Math.min(lines, Math.max(first, estimateTextPx(words.slice(k).join(" "), fontPx)));
+  }
+  return Math.ceil(lines + 2 * (CHIP_PAD_X + CHIP_BORDER));
+}
+
+/**
  * The widest a station's chip may be, in CSS px: 1.6 times the guide's width, or, when that is less,
  * the narrowest width that still holds the pill and the topic in two lines at 16 px or more (a phone's
  * guide is 56 px, which cannot hold "Adding & Taking Away" in 90 px at a readable size). The chip is
@@ -166,17 +186,28 @@ function pillPx(fontPx: number): number {
  * size. Changes nothing.
  */
 export function chipMaxWidth(guideSize: number, topic: string, fontPx: number): number {
-  const words = topic.split(/\s+/).filter(Boolean); // the topic's words, in order
-  const pill = pillPx(fontPx); // the pill starts the first line
-  const gap = fontPx * 0.25; // the space after the pill
-  let lines = Number.POSITIVE_INFINITY; // the narrowest two-line (or one-line) layout found
-  for (let k = 0; k <= words.length; k++) {
-    // The first k words share the first line with the pill; the rest make the second line.
-    const first = k === 0 ? pill : pill + gap + estimateTextPx(words.slice(0, k).join(" "), fontPx);
-    const second = k === words.length ? 0 : estimateTextPx(words.slice(k).join(" "), fontPx);
-    lines = Math.min(lines, Math.max(first, second));
-  }
-  return Math.max(Math.round(guideSize * 1.6), Math.ceil(lines + 2 * (CHIP_PAD_X + CHIP_BORDER)));
+  return Math.max(Math.round(guideSize * 1.6), chipNarrowWidth(topic, fontPx));
+}
+
+/** The topic's line height, as a share of its size (Tailwind `leading-[1.15]`). */
+const CHIP_LINE = 1.15;
+
+/**
+ * The chip's narrow form, the one the solver tries when its usual form finds no clear spot: the
+ * narrowest two-line width (`chipNarrowWidth`), and two lines' height: a chip measured on one line grows
+ * by one line, rounded up (measured in Chromium: 29 to 47 px at 16 px, 33 to 55 at 19 and 33 to 56 at
+ * 20), and one already on two lines keeps its height. Undefined when the chip is not measured yet, or the
+ * narrow form would not be narrower (a phone's chip is already at it). Inputs: the guide's size, the
+ * topic and the chip's measured usual size. Changes nothing.
+ */
+export function narrowChip(guideSize: number, topic: string, measured: { w: number; h: number }): { w: number; h: number } | undefined {
+  if (measured.w <= 0 || measured.h <= 0) return undefined; // not measured yet
+  const fontPx = chipFontPx(guideSize);
+  const w = chipNarrowWidth(topic, fontPx);
+  if (w >= measured.w - NUDGE_STEP) return undefined; // no narrower: nothing to gain
+  const line = CHIP_LINE * fontPx; // one line of the topic
+  const oneLine = measured.h < 1.5 * line + 10; // the padding, border and the pill's taller box add about 10 px
+  return { w, h: oneLine ? Math.ceil(measured.h + line) : measured.h };
 }
 
 /** A box on the map, in CSS px of the journey layer: left, top, right and bottom edges. */
@@ -199,6 +230,8 @@ export interface ChipSpot {
   /** The chip's measured width and height. */
   w: number;
   h: number;
+  /** The chip's narrow two-line form (`narrowChip`), tried when its usual form finds no clear spot. */
+  narrow?: { w: number; h: number };
 }
 
 /** What a chip must stay clear of: the visible screen, hard boxes (title, buttons, arrows) and, for a moved chip, the painting's focal points. */
@@ -217,9 +250,13 @@ export interface ChipOffset {
   dy: number;
 }
 
-/** A chip's nudge, and whether it is clear of every chip, guide and button and inside the screen (it may still lie over the path or water). */
+/**
+ * A chip's nudge, whether it is clear of every chip, guide and button and inside the screen (it may still
+ * lie over the path or water), and whether it is drawn in its narrow two-line form.
+ */
 export interface ChipPlacement extends ChipOffset {
   clear: boolean;
+  narrow: boolean;
 }
 
 /** The guide's body as it is when focused (grown by `FOCUS_GROW`), and the stage under its feet. */
@@ -233,6 +270,11 @@ export function chipBox(s: ChipSpot, o: ChipOffset): Box {
   const bottom = s.feetY - s.guide * FOCUS_GROW - CHIP_GAP + o.dy; // the chip's bottom edge
   const left = s.x - s.w / 2 + o.dx; // the chip's left edge
   return { x0: left, y0: bottom - s.h, x1: left + s.w, y1: bottom };
+}
+
+/** Where a chip is drawn with a placement: in its narrow form's size when the placement says so. */
+export function drawnBox(s: ChipSpot, p: ChipOffset & { narrow?: boolean }): Box {
+  return chipBox(p.narrow && s.narrow ? { ...s, ...s.narrow } : s, p);
 }
 
 /** The area two boxes share (0 when they do not meet). */
@@ -251,24 +293,41 @@ const NUDGE_STEP = 6;
 /** The gap a chip keeps from every other chip, guide and button, in CSS px. */
 const CLEARANCE = 2;
 
+/** How far a chip may be nudged from its resting spot, in CSS px: up, down and to either side. */
+interface Reach {
+  up: number;
+  down: number;
+  side: number;
+}
+
 /**
- * Every nudge a chip may take, nearest first: up to 1.2 chip heights up, sideways until it stands just
- * beside its own guide, and down to beside the guide's head (the overlap test keeps it off its own
- * guide), so it reads as that guide's label. The nudges are a 6 px grid plus the spots that put the
- * chip's edge just past an edge of something in its reach, so a chip finds a gap only a few pixels wider
- * than itself. A lift costs as much as a step sideways; a drop costs half again, so a chip goes down only
- * when up and sideways are blocked. Inputs: the station, the boxes in its way and the screen. Changes nothing.
+ * A chip's reach. The near reach: up to 1.2 chip heights up, sideways until it stands just beside its
+ * own guide, and down to beside the guide's head. The wide reach, tried only when the near one finds no
+ * clear spot: two chip heights up, and down beside the guide's body to its feet, still no farther
+ * sideways than just beside the guide, so it still reads as that guide's label. Input: the station.
  */
-function nudges(s: ChipSpot, edges: readonly Box[], bounds: Box): ChipOffset[] {
-  const up = Math.round(s.h * 1.2); // the highest a chip may go
-  const down = Math.round(s.guide * 0.6); // the lowest: beside the guide's head
-  const side = s.w / 2 + (s.guide * FOCUS_GROW) / 2 + 8; // the farthest sideways: just beside the guide
+function reachOf(s: ChipSpot, wide: boolean): Reach {
+  const side = s.w / 2 + (s.guide * FOCUS_GROW) / 2 + 8; // just beside the guide
+  if (!wide) return { up: Math.round(s.h * 1.2), down: Math.round(s.guide * 0.6), side };
+  return { up: Math.round(s.h * 2), down: Math.round(s.guide * (FOCUS_GROW + 0.15) + s.h + CHIP_GAP + 2 * CLEARANCE), side };
+}
+
+/**
+ * Every nudge a chip may take within its reach, nearest first, leaving out those inside `skip` (a
+ * reach already tried); the overlap test keeps a chip off its own guide. The nudges are a 6 px grid plus
+ * the spots that put the chip's edge just past an edge of something in its reach, so a chip finds a gap
+ * only a few pixels wider than itself. A lift costs as much as a step sideways; a drop costs half again,
+ * so a chip goes down only when up and sideways are blocked. Inputs: the station, its reach, the reach
+ * already tried, the boxes in its way and the screen. Returns the nudges packed one number each
+ * (`packNudge`), sorted, so the solver allocates nothing per nudge. Changes nothing.
+ */
+function nudges(s: ChipSpot, r: Reach, skip: Reach | null, edges: readonly Box[], bounds: Box): Float64Array {
   const rest = chipBox(s, { dx: 0, dy: 0 }); // where it rests
   const xs = new Set<number>([0]); // the resting spot is always tried first
   const ys = new Set<number>([0]);
-  for (let dx = -side; dx <= side + 1e-6; dx += NUDGE_STEP) xs.add(Math.round(dx));
-  for (let dy = -up; dy <= down; dy += NUDGE_STEP) ys.add(dy);
-  const reach = { x0: rest.x0 - side, y0: rest.y0 - up, x1: rest.x1 + side, y1: rest.y1 + down }; // everywhere the chip could go
+  for (let dx = -r.side; dx <= r.side + 1e-6; dx += NUDGE_STEP) xs.add(Math.round(dx));
+  for (let dy = -r.up; dy <= r.down; dy += NUDGE_STEP) ys.add(dy);
+  const reach = { x0: rest.x0 - r.side, y0: rest.y0 - r.up, x1: rest.x1 + r.side, y1: rest.y1 + r.down }; // everywhere the chip could go
   for (const e of [...edges.filter((e) => shared(e, reach) > 0), bounds]) {
     xs.add(Math.ceil(e.x1 + CLEARANCE - rest.x0)); // its left edge just right of the box
     xs.add(Math.floor(e.x0 - CLEARANCE - rest.x1)); // its right edge just left of it
@@ -278,11 +337,44 @@ function nudges(s: ChipSpot, edges: readonly Box[], bounds: Box): ChipOffset[] {
   xs.add(Math.ceil(bounds.x0 - rest.x0)); // flush with the screen's left edge
   xs.add(Math.floor(bounds.x1 - rest.x1)); // and its right edge
   ys.add(Math.ceil(bounds.y0 - rest.y0)); // and its top
-  const out: ChipOffset[] = [];
-  for (const dy of ys) if (dy >= -up && dy <= down) for (const dx of xs) if (Math.abs(dx) <= side) out.push({ dx, dy });
-  const cost = (o: ChipOffset) => Math.abs(o.dx) + (o.dy > 0 ? 1.5 * o.dy : -o.dy);
-  // Nearest first; on a tie a smaller lift, then left before right, so the order never depends on the engine's sort.
-  return out.sort((a, b) => cost(a) - cost(b) || Math.abs(a.dy) - Math.abs(b.dy) || a.dx - b.dx);
+  const across = [...xs].filter((dx) => Math.abs(dx) <= r.side); // the sideways steps in reach
+  const downs = [...ys].filter((dy) => dy >= -r.up && dy <= r.down); // and the lifts and drops
+  const out = new Float64Array(across.length * downs.length);
+  let n = 0;
+  for (const dy of downs) {
+    for (const dx of across) {
+      if (skip !== null && dy >= -skip.up && dy <= skip.down && Math.abs(dx) <= skip.side) continue; // tried already
+      out[n++] = packNudge(dx, dy);
+    }
+  }
+  return out.subarray(0, n).sort(); // nearest first, the tie order fixed by the packing
+}
+
+/** The packing's field sizes: a nudge's sideways step and its lift each stay far inside them (a chip reaches a few hundred px). */
+const NUDGE_DY_SPAN = 16384;
+const NUDGE_DX_SPAN = 32768;
+
+/**
+ * One nudge as one number that sorts nearest first: its cost (a step sideways counts 1, a lift 1, a drop
+ * 1.5; doubled to stay whole), then the smaller lift or drop, then left before right. The steps are whole
+ * pixels. Inputs: the nudge's sideways step and lift (up is negative). Changes nothing.
+ */
+function packNudge(dx: number, dy: number): number {
+  const cost2 = 2 * Math.abs(dx) + (dy > 0 ? 3 * dy : -2 * dy); // twice the cost
+  return (cost2 * NUDGE_DY_SPAN + Math.abs(dy)) * NUDGE_DX_SPAN + dx + NUDGE_DX_SPAN / 2;
+}
+
+/** The sideways step a packed nudge holds. */
+function nudgeDx(key: number): number {
+  return (key % NUDGE_DX_SPAN) - NUDGE_DX_SPAN / 2;
+}
+
+/** The lift (negative) or drop a packed nudge holds: a drop is told from a lift of the same size by its cost (1.5 against 1). */
+function nudgeDy(key: number, dx: number): number {
+  const rest = Math.floor(key / NUDGE_DX_SPAN);
+  const size = rest % NUDGE_DY_SPAN; // the lift or drop's size
+  const cost2 = Math.floor(rest / NUDGE_DY_SPAN);
+  return cost2 - 2 * Math.abs(dx) === 3 * size ? size : -size;
 }
 
 /** How much a placement covers: first what it must never cover, then the painting's path and water. */
@@ -298,36 +390,109 @@ function less(a: Cover, b: Cover): boolean {
   return a.hard < b.hard || (a.hard === b.hard && a.soft < b.soft);
 }
 
+/** A chip's nudge, the form it is drawn in, and what it covers there. */
+interface Placed {
+  offset: ChipOffset;
+  narrow: boolean;
+  cover: Cover;
+}
+
 /**
  * The nearest clear spot for one chip, or the one that covers least: clear of the screen's edge, every
- * guide, chip and button first, and of the path and water after that. Inputs: the station, every box it
- * must not cover (the guides, the chips placed already, the chrome), the field. Returns the nudge and
- * what it covers. Changes nothing.
+ * guide, chip and button first, and of the path and water after that. The chip tries its usual form in
+ * its near reach; only when every spot there meets a chip, guide or button does it try its narrow
+ * two-line form there, then both in the wide reach, stopping at the first form that finds a spot clear
+ * of all of those. Failing that it takes the spot that covers least, the usual form and the nearer spot
+ * winning a tie. Inputs: the station, every box it must not cover (the guides, the chips placed already,
+ * the chrome), the field, the other stations (a chip never sits nearer another guide's head than its
+ * own), the most hard cover worth finding (an arrangement already found does better past it: then
+ * nothing is found and the cover is infinite) and whether the wide reach may be tried (Newton's bubble
+ * keeps to the near one). Returns the nudge, the form and what it covers. Changes nothing.
  */
-function placeOne(s: ChipSpot, blocked: readonly Box[], field: ChipField, others: readonly ChipSpot[] = []): { offset: ChipOffset; cover: Cover } {
-  let offset: ChipOffset = { dx: 0, dy: 0 };
-  let best: Cover = { hard: Number.POSITIVE_INFINITY, soft: Number.POSITIVE_INFINITY };
+function placeOne(s: ChipSpot, blocked: readonly Box[], field: ChipField, others: readonly ChipSpot[] = [], budget = Number.POSITIVE_INFINITY, wide = true): Placed {
+  const usual = s;
+  const narrow = s.narrow ? { ...s, ...s.narrow } : null; // the same station with its narrow chip
+  const passes: { spot: ChipSpot; narrow: boolean; wide: boolean }[] = [
+    { spot: usual, narrow: false, wide: false },
+    ...(narrow ? [{ spot: narrow, narrow: true, wide: false }] : []),
+    ...(wide ? [{ spot: usual, narrow: false, wide: true }] : []),
+    ...(wide && narrow ? [{ spot: narrow, narrow: true, wide: true }] : []),
+  ];
+  const none: Cover = { hard: Number.POSITIVE_INFINITY, soft: Number.POSITIVE_INFINITY };
+  let best: Placed = { offset: { dx: 0, dy: 0 }, narrow: false, cover: none };
+  let bar: Cover = { hard: budget, soft: Number.POSITIVE_INFINITY }; // what a spot must beat
+  for (const p of passes) {
+    const found = placeWithin(p.spot, reachOf(p.spot, p.wide), p.wide ? reachOf(p.spot, false) : null, blocked, field, others, bar);
+    if (found && less(found.cover, bar)) [best, bar] = [{ ...found, narrow: p.narrow }, found.cover];
+    if (best.cover.hard === 0) break; // clear of every chip, guide and button: the narrow form and wide reach are for when it is not
+  }
+  return best;
+}
+
+/**
+ * The nearest clear spot for one chip within a reach (skipping the part of it already tried), or the one
+ * that covers least; null when nothing there covers less than `limit`. Inputs as `placeOne`. Changes nothing.
+ */
+function placeWithin(
+  s: ChipSpot,
+  r: Reach,
+  skip: Reach | null,
+  blocked: readonly Box[],
+  field: ChipField,
+  others: readonly ChipSpot[],
+  limit: Cover,
+): { offset: ChipOffset; cover: Cover } | null {
+  let found: { offset: ChipOffset; cover: Cover } | null = null;
+  let best = limit; // what a spot must beat
   const head = (g: ChipSpot) => ({ x: g.x, y: g.feetY - g.guide * FOCUS_GROW }); // the top of a guide's head
   const own = head(s);
   const heads = others.filter((g) => g.id !== s.id).map(head); // every other guide's head
-  for (const o of nudges(s, blocked, field.bounds)) {
-    const b = chipBox(s, o);
-    const around = { x0: b.x0 - CLEARANCE, y0: b.y0 - CLEARANCE, x1: b.x1 + CLEARANCE, y1: b.y1 + CLEARANCE }; // with its small gap
+  // Only what lies within the chip's reach can be covered: test those boxes alone (the cost is per nudge).
+  const rest = chipBox(s, { dx: 0, dy: 0 });
+  const reach = { x0: rest.x0 - r.side - CLEARANCE, y0: rest.y0 - r.up - CLEARANCE, x1: rest.x1 + r.side + CLEARANCE, y1: rest.y1 + r.down + CLEARANCE };
+  const near = blocked.filter((x) => shared(reach, x) > 0);
+  const soft = field.soft.filter((x) => shared(reach, x) > 0);
+  const keys = nudges(s, r, skip, near, field.bounds);
+  const b: Box = { x0: 0, y0: 0, x1: 0, y1: 0 }; // the chip at the nudge being tried, reused
+  const around: Box = { x0: 0, y0: 0, x1: 0, y1: 0 }; // and with its small gap
+  const ownArea = s.w * s.h;
+  for (let i = 0; i < keys.length; i++) {
+    const dx = nudgeDx(keys[i]);
+    const dy = nudgeDy(keys[i], dx);
+    b.x0 = rest.x0 + dx;
+    b.y0 = rest.y0 + dy;
+    b.x1 = rest.x1 + dx;
+    b.y1 = rest.y1 + dy;
+    around.x0 = b.x0 - CLEARANCE;
+    around.y0 = b.y0 - CLEARANCE;
+    around.x1 = b.x1 + CLEARANCE;
+    around.y1 = b.y1 + CLEARANCE;
     let hard = outside(b, field.bounds) * 20; // off the screen counts most
-    for (const x of blocked) hard += shared(around, x) * 10; // a guide, another chip, the title, a button
+    for (const x of near) {
+      hard += shared(around, x) * 10; // a guide, another chip, the title, a button
+      if (hard > best.hard) break; // already worse than a spot found: no need to add up the rest
+    }
+    if (hard > best.hard) continue; // worse than one found already
     // A chip nearer another guide's head than its own would read as that guide's label: as bad as covering it.
     const cx = (b.x0 + b.x1) / 2;
     const cy = (b.y0 + b.y1) / 2;
-    const mine = Math.hypot(cx - own.x, cy - own.y);
-    if (heads.some((h) => Math.hypot(cx - h.x, cy - h.y) < mine)) hard += s.w * s.h * 10;
+    const mine = (cx - own.x) ** 2 + (cy - own.y) ** 2; // squared distances compare the same as distances
+    for (const h of heads) {
+      if ((cx - h.x) ** 2 + (cy - h.y) ** 2 < mine) {
+        hard += ownArea * 10;
+        break;
+      }
+    }
     if (hard > best.hard) continue; // worse than one found already
-    let soft = 0;
-    if (o.dx !== 0 || o.dy !== 0) for (const f of field.soft) soft += shared(b, f); // a nudge never lands on the path or water
-    const cover = { hard, soft };
-    if (less(cover, best)) [offset, best] = [o, cover];
-    if (hard === 0 && soft === 0) break; // nearest first: the first clear spot is the one
+    let over = 0; // the path and water under it
+    if (dx !== 0 || dy !== 0) for (const f of soft) over += shared(b, f); // a nudge never lands on the path or water
+    if (hard < best.hard || (hard === best.hard && over < best.soft)) {
+      best = { hard, soft: over };
+      found = { offset: { dx, dy }, cover: best };
+    }
+    if (hard === 0 && over === 0) break; // nearest first: the first clear spot is the one
   }
-  return { offset, cover: best };
+  return found;
 }
 
 /**
@@ -340,12 +505,13 @@ function placeInOrder(order: readonly ChipSpot[], guides: readonly Box[], field:
   const total: Cover = { hard: 0, soft: 0 };
   for (const s of order) {
     if (s.w <= 0 || s.h <= 0) {
-      placements[s.id] = { dx: 0, dy: 0, clear: true }; // not measured yet: nothing to place
+      placements[s.id] = { dx: 0, dy: 0, clear: true, narrow: false }; // not measured yet: nothing to place
       continue;
     }
-    const { offset, cover } = placeOne(s, [...guides, ...placed, ...field.hard], field, order);
-    placements[s.id] = { ...offset, clear: cover.hard === 0 };
-    placed.push(chipBox(s, offset));
+    const budget = limit ? limit.hard - total.hard : Number.POSITIVE_INFINITY; // more than this and the arrangement found already wins
+    const { offset, narrow, cover } = placeOne(s, [...guides, ...placed, ...field.hard], field, order, budget);
+    placements[s.id] = { ...offset, clear: cover.hard === 0, narrow };
+    placed.push(drawnBox(s, placements[s.id]));
     total.hard += cover.hard;
     total.soft += cover.soft;
     if (limit && total.hard > limit.hard) return null; // already worse than the best arrangement
@@ -381,10 +547,12 @@ export function placeChips(spots: readonly ChipSpot[], field: ChipField): Record
  * their chips' placements and the field. Returns its placement; the map draws it only when it is clear,
  * so on a crowded phone his words are heard and announced but never laid over a place. Pure.
  */
-export function placeBubble(bubble: ChipSpot, spots: readonly ChipSpot[], chips: Readonly<Record<string, ChipOffset>>, field: ChipField): ChipPlacement {
-  const blocked = [...spots.map(guideBox), guideBox(bubble), ...spots.filter((s) => s.w > 0).map((s) => chipBox(s, chips[s.id] ?? { dx: 0, dy: 0 })), ...field.hard];
-  const { offset, cover } = placeOne(bubble, blocked, { ...field, soft: [] }); // a bubble may stand over the path or water
-  return { ...offset, clear: cover.hard === 0 };
+export function placeBubble(bubble: ChipSpot, spots: readonly ChipSpot[], chips: Readonly<Record<string, ChipOffset & { narrow?: boolean; shown?: boolean }>>, field: ChipField): ChipPlacement {
+  const drawn = spots.filter((s) => s.w > 0 && chips[s.id]?.shown !== false); // the chips on screen
+  const blocked = [...spots.map(guideBox), guideBox(bubble), ...drawn.map((s) => drawnBox(s, chips[s.id] ?? { dx: 0, dy: 0 })), ...field.hard];
+  // A bubble may stand over the path or water, and keeps to the near reach: it belongs over Newton's head.
+  const { offset, cover } = placeOne({ ...bubble, narrow: undefined }, blocked, { ...field, soft: [] }, [], Number.POSITIVE_INFINITY, false);
+  return { ...offset, clear: cover.hard === 0, narrow: false };
 }
 
 /**
@@ -415,17 +583,46 @@ const FOCAL: Record<JourneyLayout["name"], { water: readonly [number, number, nu
   },
 };
 
+/** The sound button the shell lays over the map's top-right corner, in CSS px: the chips keep clear of it. */
+const SOUND_BUTTON_PX = 72;
+
+/**
+ * What the chips keep clear of on this screen, in CSS px of the journey layer: the visible screen, the
+ * chrome (the measured title, buttons, globe and signposts, and the shell's sound button) and the
+ * painting's path and water. Inputs: the layout, its trail, where the painting lies on screen, the
+ * screen's size and the chrome's boxes in screen px. Changes nothing.
+ */
+export function chipField(
+  layout: JourneyLayout,
+  trail: Trail,
+  rect: { left: number; top: number; width: number },
+  view: { w: number; h: number },
+  chrome: readonly Box[],
+): ChipField {
+  const scale = rect.width / layout.width; // CSS px per painting unit
+  const toLayer = (b: Box): Box => ({ x0: b.x0 - rect.left, y0: b.y0 - rect.top, x1: b.x1 - rect.left, y1: b.y1 - rect.top }); // the screen to the journey layer
+  const sound: Box = { x0: view.w - SOUND_BUTTON_PX, y0: 0, x1: view.w, y1: SOUND_BUTTON_PX }; // the shell's sound button
+  const focal = FOCAL[layout.name];
+  const half = focal.pathHalf * scale;
+  const path = trail.points.filter((_, i) => i % 6 === 0).map((p) => ({ x0: p.x * scale - half, y0: p.y * scale - half, x1: p.x * scale + half, y1: p.y * scale + half }));
+  const water = focal.water.map(([x, y, w, h]) => ({ x0: x * scale, y0: y * scale, x1: (x + w) * scale, y1: (y + h) * scale }));
+  return { bounds: toLayer({ x0: 4, y0: 2, x1: view.w - 4, y1: view.h }), hard: [...chrome, sound].map(toLayer), soft: [...path, ...water] };
+}
+
 /** A chip's placement as drawn, and whether it shows. */
 export interface ChipShown extends ChipPlacement {
   shown: boolean;
 }
 
 /**
- * Which chips show, and where (architecture §3.2): a chip shows where the arrangement found it a clear
- * spot, and in calm mode not at all, except the focused station's chip, which always shows. When the
- * focused chip had no clear spot it is placed on its own, clear of every guide and button, and any chip it
- * would then cover is hidden while it is focused. Inputs: the stations, the field, the arrangement, the
- * focused station and calm mode. Returns each station's chip. Pure.
+ * Which chips show, and where (architecture §3.2). Away from calm mode a chip shows where the arrangement
+ * found it a clear spot. The focused station's chip shows too when it has a spot clear of every guide and
+ * button: when the arrangement gave it none, it is placed on its own (other chips aside) and any chip it
+ * then covers is hidden while it is focused; when even that spot would meet a guide or a button it stays
+ * hidden, since its name is spoken and in the station's accessible name, and a chip is never drawn over
+ * another place. In calm mode only the focused station's chip may show, placed on its own the same way,
+ * so with nothing focused the scenery is clear. Inputs: the stations, the field, the arrangement, the
+ * focused station (a real focus, hover or touch in calm mode) and calm mode. Returns each station's chip. Pure.
  */
 export function chipsShown(
   spots: readonly ChipSpot[],
@@ -434,20 +631,21 @@ export function chipsShown(
   focused: string | null,
   calm: boolean,
 ): Record<string, ChipShown> {
-  const at = (id: string): ChipPlacement => placements[id] ?? { dx: 0, dy: 0, clear: true };
+  const at = (id: string): ChipPlacement => placements[id] ?? { dx: 0, dy: 0, clear: true, narrow: false };
   const out: Record<string, ChipShown> = {};
   const focusSpot = spots.find((s) => s.id === focused);
   let focusBox: Box | null = null; // the focused chip, when it had to be placed on its own
-  if (focusSpot && !at(focusSpot.id).clear && focusSpot.w > 0) {
-    const { offset, cover } = placeOne(focusSpot, [...spots.map(guideBox), ...field.hard], field, spots); // clear of every guide and button
-    out[focusSpot.id] = { ...offset, clear: cover.hard === 0, shown: true };
-    focusBox = chipBox(focusSpot, offset);
+  if (focusSpot && focusSpot.w > 0 && (calm || !at(focusSpot.id).clear)) {
+    const { offset, narrow, cover } = placeOne(focusSpot, [...spots.map(guideBox), ...field.hard], field, spots); // clear of every guide and button
+    const placed = { ...offset, clear: cover.hard === 0, narrow };
+    out[focusSpot.id] = { ...placed, shown: placed.clear };
+    if (placed.clear) focusBox = drawnBox(focusSpot, placed);
   }
   for (const s of spots) {
     if (out[s.id]) continue; // the focused chip, placed above
     const p = at(s.id);
-    const covered = focusBox !== null && s.w > 0 && shared(chipBox(s, p), focusBox) > 0; // under the focused chip
-    out[s.id] = { ...p, shown: s.id === focused || (!calm && p.clear && !covered) };
+    const covered = focusBox !== null && s.w > 0 && shared(drawnBox(s, p), focusBox) > 0; // under the focused chip
+    out[s.id] = { ...p, shown: !calm && p.clear && !covered };
   }
   return out;
 }
@@ -647,12 +845,35 @@ interface StationProps {
   still: boolean;
   calm: boolean;
   reducedMotion: boolean;
-  /** The chip's nudge from its resting spot over the guide's head, and whether it shows. */
+  /** The chip's nudge from its resting spot over the guide's head, its form, and whether it shows. */
   offset: ChipShown;
-  /** Hands the chip's element to the solver, which measures it. */
+  /** Calm mode, with the station not focused: its chip stays hidden so the scenery is clear. */
+  calmHidden: boolean;
+  /** Hands the chip's ruler (its usual form, never seen) to the solver, which measures it. */
   chipRef: (el: HTMLElement | null) => void;
   onChoose: () => void;
+  /** The child points at the station: keyboard focus, a hover or a touch. */
   onFocusStation: () => void;
+  /** The child stops pointing at it: focus leaves, or the pointer moves off. */
+  onLeaveStation: () => void;
+}
+
+/** The label chip's plate: a 70% ink plate with a white edge, the topic in bold white Atkinson, centred. */
+const CHIP_CLASS =
+  "block w-max rounded-2xl border-2 border-white/80 bg-jg-ink/70 px-2 py-0.5 text-center font-bold leading-[1.15] text-white shadow-[0_2px_0_rgba(43,35,64,0.25)]";
+
+/** The subject as a small white pill, its picture and its word (MATH), so it never rests on colour. */
+function SubjectPill({ subject, word, fontPx, testId }: { subject: Place["subject"]; word: string; fontPx: number; testId?: string }) {
+  return (
+    <span
+      data-testid={testId}
+      className="mr-[0.25em] inline-flex items-center gap-[0.2em] rounded-full border border-jg-ink bg-white px-1 align-[0.12em] font-black uppercase leading-[1.3] tracking-wide text-jg-ink"
+      style={{ fontSize: `${PILL_SCALE}em` }}
+    >
+      <SubjectIcon subject={subject} size={Math.round(fontPx * PILL_SCALE * 1.25)} />
+      {word}
+    </span>
+  );
 }
 
 /**
@@ -662,7 +883,7 @@ interface StationProps {
  * the words plays too), and every place is always open. In calm mode the chip shows only while the
  * station is focused, so the scenery is clear.
  */
-function Station({ region, index, layout, guideSize, focused, suggested, still, calm, reducedMotion, offset, chipRef, onChoose, onFocusStation }: StationProps) {
+function Station({ region, index, layout, guideSize, focused, suggested, still, calm, reducedMotion, offset, calmHidden, chipRef, onChoose, onFocusStation, onLeaveStation }: StationProps) {
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow; // the sentence a screen reader hears
   const label = stationLabel(region.id); // the subject word and topic on the chip
   const subject = JUNGLE_PLACES.get(region.id)?.subject ?? "math"; // the chip's subject picture
@@ -677,9 +898,12 @@ function Station({ region, index, layout, guideSize, focused, suggested, still, 
   }, [focused]);
   const guideState: CharacterState = focused && pulse > 0 ? "welcome" : "idle";
   const fontPx = chipFontPx(guideSize);
-  // A chip shows unless calm mode keeps the scenery clear, or (a crowded phone) it found no spot clear of the
-  // other chips and guides; the focused station's chip always shows, and every name is spoken.
+  // A chip shows unless calm mode keeps the scenery clear, or (a crowded screen) it found no spot clear of
+  // the other chips and guides even in its narrow form; every name is spoken all the same.
   const hidden = !offset.shown;
+  const usualWidth = chipMaxWidth(guideSize, label.topic, fontPx); // the chip's usual widest
+  // Drawn narrow, the chip is exactly its narrowest two-line width (its words are wider, so they wrap).
+  const drawnWidth = offset.narrow ? chipNarrowWidth(label.topic, fontPx) : usualWidth;
 
   const style = {
     left: pctX(layout, stage.x),
@@ -708,8 +932,10 @@ function Station({ region, index, layout, guideSize, focused, suggested, still, 
       aria-describedby={`practise-${region.id}`}
       onClick={onChoose}
       onMouseEnter={onFocusStation}
+      onMouseLeave={onLeaveStation}
       onTouchStart={onFocusStation}
       onFocus={onFocusStation}
+      onBlur={onLeaveStation}
       className={`jg-station jg-card-in absolute flex cursor-pointer flex-col items-center border-0 bg-transparent p-0 ${focused ? "z-30" : "z-[25]"}`}
       style={style}
     >
@@ -718,29 +944,26 @@ function Station({ region, index, layout, guideSize, focused, suggested, still, 
         data-testid={`chip-${region.id}`}
         data-clear={offset.clear ? "true" : "false"}
         data-shown={offset.shown ? "true" : "false"}
+        data-narrow={offset.narrow ? "true" : "false"}
         className="absolute bottom-full left-1/2"
         style={{ marginBottom: CHIP_GAP + (FOCUS_GROW - 1) * guideSize, transform: `translate(calc(-50% + ${offset.dx}px), ${offset.dy}px)`, visibility: hidden ? "hidden" : "visible" }}
       >
         <span
-          ref={chipRef}
           data-testid={`topic-${region.id}`}
-          data-calm-hidden={calm && !focused ? "true" : "false"}
-          data-crowded={!calm && !offset.shown ? "true" : "false"}
+          data-calm-hidden={calmHidden ? "true" : "false"}
+          data-crowded={!calmHidden && !offset.shown ? "true" : "false"}
           aria-hidden="true" // the button's own label already says all of this aloud
-          className={`block w-max rounded-2xl border-2 border-white/80 bg-jg-ink/70 px-2 py-0.5 text-center font-bold leading-[1.15] text-white shadow-[0_2px_0_rgba(43,35,64,0.25)] ${focused ? "jg-pulse" : ""}`}
-          style={{ maxWidth: chipMaxWidth(guideSize, label.topic, fontPx), fontSize: fontPx }}
+          className={`${CHIP_CLASS} ${focused ? "jg-pulse" : ""}`}
+          style={{ maxWidth: drawnWidth, fontSize: fontPx }}
         >
-          {/* The subject as a small white pill, its picture and its word (MATH), so it never rests on colour. */}
-          <span
-            data-testid={`subject-${region.id}`}
-            className="mr-[0.25em] inline-flex items-center gap-[0.2em] rounded-full border border-jg-ink bg-white px-1 align-[0.12em] font-black uppercase leading-[1.3] tracking-wide text-jg-ink"
-            style={{ fontSize: `${PILL_SCALE}em` }}
-          >
-            <SubjectIcon subject={subject} size={Math.round(fontPx * PILL_SCALE * 1.25)} />
-            {label.subject}
-          </span>
+          <SubjectPill subject={subject} word={label.subject} fontPx={fontPx} testId={`subject-${region.id}`} />
           {label.topic}
         </span>
+      </span>
+      {/* The chip's ruler: the chip in its usual form, never seen, which the solver measures (the drawn chip may be narrow). */}
+      <span ref={chipRef} data-chip-ruler="" aria-hidden="true" className={`${CHIP_CLASS} pointer-events-none invisible absolute top-0 left-0`} style={{ maxWidth: usualWidth, fontSize: fontPx }}>
+        <SubjectPill subject={subject} word={label.subject} fontPx={fontPx} />
+        {label.topic}
       </span>
       <span id={`practise-${region.id}`} className="sr-only">
         {look.practise} with {guide.name}.{suggested ? " Newton suggests this place." : ""}
@@ -773,9 +996,6 @@ function useInert(ref: RefObject<HTMLElement | null>): boolean {
 
 /** The longest Newton holds a tap while he says the station's label and welcome, in ms (a second tap goes at once). */
 export const TAP_HOLD_MAX_MS = 4000;
-
-/** The sound button the shell lays over the map's top-right corner, in CSS px: the chips keep clear of it. */
-const SOUND_BUTTON_PX = 72;
 
 /** Newton's latest words on the map: the offer at his pick, or the welcome after a tap. */
 interface Said {
@@ -814,6 +1034,9 @@ export default function WorldMapView({
     if (pick && !childMoved.current) setActive(pick); // a pick that arrives later still draws Newton there
   }, [pick]);
 
+  // The station the child is pointing at right now (keyboard focus, a hover or a touch), apart from Newton's
+  // stop: in calm mode only its chip shows, and keyboard focus put back on a station counts too.
+  const [pointed, setPointed] = useState<string | null>(null);
   // Back from a region: focus its station again, so a keyboard player keeps their place. Newton stays on
   // his way to the pick: only the child's own pointing moves him.
   const restoring = useRef(false);
@@ -824,9 +1047,15 @@ export default function WorldMapView({
     restoring.current = false;
   }, [returnTo]);
   const pointAtStation = useCallback((id: string) => {
-    if (restoring.current) return; // focus put back by the map, not the child
+    setPointed(id);
+    if (restoring.current) return; // focus put back by the map, not the child: Newton stays where he is
     childMoved.current = true;
     setActive(id);
+  }, []);
+  // Pointing stops: the station still holding keyboard focus, if any, is the one pointed at.
+  const leaveStation = useCallback((id: string) => {
+    const held = document.activeElement?.getAttribute("data-testid")?.match(/^region-(.+)$/)?.[1] ?? null; // the focused station
+    setPointed((p) => (p === id ? (held !== id ? held : p) : p));
   }, []);
 
   const stopIndex = layout.stops[active] ?? 1;
@@ -886,19 +1115,14 @@ export default function WorldMapView({
     const spots: ChipSpot[] = REGIONS.map((r) => {
       const stage = layout.stages[r.id];
       const size = chipSizes[r.id] ?? { w: 0, h: 0 };
-      return { id: r.id, x: stage.x * scale, feetY: stage.y * scale, guide: guideSize, w: size.w, h: size.h };
+      return { id: r.id, x: stage.x * scale, feetY: stage.y * scale, guide: guideSize, w: size.w, h: size.h, narrow: narrowChip(guideSize, stationLabel(r.id).topic, size) };
     });
-    const toLayer = (b: Box): Box => ({ x0: b.x0 - rect.left, y0: b.y0 - rect.top, x1: b.x1 - rect.left, y1: b.y1 - rect.top }); // the screen to the journey layer
-    const sound: Box = { x0: view.w - SOUND_BUTTON_PX, y0: 0, x1: view.w, y1: SOUND_BUTTON_PX }; // the shell's sound button
-    const focal = FOCAL[layout.name];
-    const half = focal.pathHalf * scale;
-    const path = trail.points.filter((_, i) => i % 6 === 0).map((p) => ({ x0: p.x * scale - half, y0: p.y * scale - half, x1: p.x * scale + half, y1: p.y * scale + half }));
-    const water = focal.water.map(([x, y, w, h]) => ({ x0: x * scale, y0: y * scale, x1: (x + w) * scale, y1: (y + h) * scale }));
-    const field: ChipField = { bounds: toLayer({ x0: 4, y0: 2, x1: view.w - 4, y1: view.h }), hard: [...chrome, sound].map(toLayer), soft: [...path, ...water] };
-    return { spots, field };
-  }, [chipSizes, chrome, guideSize, layout, rect, scale, trail, view.w, view.h]);
+    return { spots, field: chipField(layout, trail, rect, view, chrome) };
+  }, [chipSizes, chrome, guideSize, layout, rect, scale, trail, view]);
   const offsets = useMemo(() => placeChips(spots, field), [spots, field]);
-  const shownChips = useMemo(() => chipsShown(spots, field, offsets, active, calmMode), [spots, field, offsets, active, calmMode]);
+  // The chip that must show if it can: the station pointed at, or (away from calm mode) Newton's stop.
+  const chipFocus = calmMode ? pointed : (pointed ?? active);
+  const shownChips = useMemo(() => chipsShown(spots, field, offsets, chipFocus, calmMode), [spots, field, offsets, chipFocus, calmMode]);
 
   // Newton's words: the offer when he first stands at his pick, the welcome after a tap.
   const [arrivedAt, setArrivedAt] = useState<string | null>(null);
@@ -913,9 +1137,9 @@ export default function WorldMapView({
     if (audioEnabled) void speakText(line, MAP_VOICE);
   }, [pick, arrivedAt, offerWait, inert, audioEnabled]);
 
-  // A tap: Newton reads the station's label and welcomes the child there, the same for every place. With
-  // its recorded clip ready he holds the start until he has said it (a second tap goes at once); with no
-  // clip the place opens straight away.
+  // A tap: Newton welcomes the child there, the same for every place, and reads the station's label. With
+  // its recorded clip ready he holds the start until he has said it, at most `TAP_HOLD_MAX_MS` (the welcome
+  // comes first, so a cut never lands in it); a second tap goes at once; with no clip the place opens straight away.
   const holding = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   useEffect(() => () => {
     if (holding.current) clearTimeout(holding.current.timer); // leaving the map: nothing starts late
@@ -955,9 +1179,9 @@ export default function WorldMapView({
     if (!showBubble || !said) return null;
     const stop = pointAt(trail, lengthAtControl(trail, layout.stops[said.regionId] ?? 1)); // where Newton stands
     const spot: ChipSpot = { id: "newton", x: stop.x * scale, feetY: stop.y * scale + guideSize * 0.05, guide: guideSize, ...bubbleSize };
-    const placed = placeBubble(spot, spots, offsets, field);
+    const placed = placeBubble(spot, spots, shownChips, field); // clear of every guide and every chip on screen
     return { box: chipBox(spot, placed), clear: placed.clear && bubbleSize.w > 0 };
-  }, [showBubble, said, trail, layout, scale, guideSize, bubbleSize, spots, offsets, field]);
+  }, [showBubble, said, trail, layout, scale, guideSize, bubbleSize, spots, shownChips, field]);
 
   // The pick's mark: from Newton's stop on the path to the guide's stage, in CSS px of the journey layer.
   const pickMark = useMemo(() => {
@@ -1040,12 +1264,14 @@ export default function WorldMapView({
             still={still}
             calm={calmMode}
             reducedMotion={reducedMotion}
-            offset={shownChips[region.id] ?? { dx: 0, dy: 0, clear: true, shown: true }}
+            offset={shownChips[region.id] ?? { dx: 0, dy: 0, clear: true, narrow: false, shown: true }}
+            calmHidden={calmMode && pointed !== region.id}
             chipRef={(el) => {
               if (el) chipEls.current.set(region.id, el);
               else chipEls.current.delete(region.id);
             }}
             onFocusStation={() => pointAtStation(region.id)}
+            onLeaveStation={() => leaveStation(region.id)}
             onChoose={() => choose(region.id)}
           />
         ))}
