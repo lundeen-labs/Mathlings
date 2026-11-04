@@ -389,7 +389,8 @@ export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scen
       e.a11yLabel = `counter ${prefill + i + 1}`;
     });
     add(tray);
-    const scene = createScene({ entities, snaps, allowPan: false, deriveAnswer: countFilled });
+    // A one-less basket asks for a banana taken out, so the first-of-kind demonstration shows that move.
+    const scene = createScene({ entities, snaps, allowPan: false, deriveAnswer: countFilled, demoTakesOut: prefill > spec.target });
     placePrefill(
       scene,
       inBasket.map((e, i) => ({ entityId: e.id, snapId: `cell-${i}` })),

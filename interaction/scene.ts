@@ -107,6 +107,12 @@ export interface Scene {
    * board whose pieces wait somewhere other than a tray. Default "in the tray".
    */
   homeLabel?: string;
+  /**
+   * The item asks for pieces to be taken OUT of what is already placed (One More Banana's one-less
+   * baskets, Mystery Stone's take-away pans), so the guide's first-of-kind demonstration carries a
+   * placed piece home rather than a free piece into a slot. Set by the scene builder. Default: false.
+   */
+  demoTakesOut?: boolean;
 }
 
 /**

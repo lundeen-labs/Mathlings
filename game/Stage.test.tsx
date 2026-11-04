@@ -12,6 +12,7 @@ import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 import { beginDrag, dragTo, type SceneEvent } from "../interaction/scene";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
+import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
 import { demoMove, highlightedSnapIds, sceneBounds } from "./Stage";
 import { PALETTE } from "./palette";
 
@@ -386,6 +387,52 @@ describe("Stage — the guide's demonstration", () => {
     const hop = demoMove(line);
     expect(hop?.entity.id).toBe("marker");
     expect(hop?.to).toEqual({ x: tickX(3), y: AXIS_Y });
+  });
+
+  it("demoMove shows the move the item asks for: a one-less basket takes its last banana home, a one-more basket adds one", () => {
+    const basket = (prefill: number, target: number): Activity => ({
+      id: `ten_frame_build:fill_to-${prefill}-${target}`,
+      type: "ten_frame_build",
+      variant: "fill_to",
+      prefill,
+      target,
+      frames: 1,
+      skills: ["number_sense.one_more_less"],
+      cpa: "concrete",
+      promptAudio: "a",
+    });
+    const less = buildTenFrameScene(basket(5, 4), "concrete");
+    const out = demoMove(less);
+    expect(out?.entity.occupies).toBe("cell-4"); // the last banana in the basket
+    expect(out?.to).toEqual({ x: out?.entity.data?._originX, y: out?.entity.data?._originY }); // carried back to its tray spot
+    expect(out?.from).toEqual(out?.entity.pos); // nothing carries it, so it is drawn where it sits
+
+    const more = buildTenFrameScene(basket(4, 5), "concrete");
+    const add = demoMove(more);
+    expect(add?.entity.occupies).toBeNull(); // a banana from the tray
+    expect(add?.to).toEqual(more.snaps[4].pos); // into the first empty space
+  });
+
+  it("demoMove takes a stone off a take-away pan, starting where the tilted pan draws it", () => {
+    const take: Activity = {
+      id: "balance_equation:any_slot-6-5=1-lr",
+      type: "balance_equation",
+      variant: "any_slot",
+      left: { left: 6, op: "-", right: 5 },
+      right: 1,
+      missing: "left",
+      unknown: "right",
+      skills: ["equality.unknown_position"],
+      cpa: "pictorial",
+      promptAudio: "a",
+    };
+    const scene = buildBalanceScene(take, "pictorial");
+    const plain = demoMove(scene);
+    expect(plain?.entity.occupies).toBe(PAN_SNAP_ID); // a stone on the pan
+    expect(plain?.to).toEqual({ x: plain?.entity.data?._originX, y: plain?.entity.data?._originY }); // off to the basket
+    scene.hitOffset = () => ({ x: 4, y: 30 }); // the pan tilted down by its load
+    const tilted = demoMove(scene);
+    expect(tilted?.from).toEqual({ x: (tilted?.entity.pos.x ?? 0) + 4, y: (tilted?.entity.pos.y ?? 0) + 30 });
   });
 
   it("while demonstrating, a see-through piece is drawn (aria-hidden, never a button) and the board is unchanged", () => {

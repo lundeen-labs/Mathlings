@@ -51,7 +51,10 @@ The activity-playing engine that sits between the app shell and the manipulative
     heard (its bubble time), Newton's bubble shows the item's worked hint as one spoken line and its
     caption (re-said about the sentence on the pad; the numbered steps, text a pre-reader cannot read,
     stay with the worked rung after four misses) and the guide plays its demonstration, before any try
-    and counting no miss.
+    and counting no miss. The Stage's ghost shows the move the item asks for (`game/Stage.tsx`
+    `demoMove`): a free piece into its first open slot, the marker one tick along, or, where the scene
+    says the item takes pieces out (`Scene.demoTakesOut`: a one-less basket, a take-away pan), the last
+    placed piece carried home.
     While it shows, the board glows where Newton means (the narrowed rung's highlight: the spaces to
     fill, the ticks to hop, the pan or the mat) until the first try, since the worked rung marks nothing.
     A press on the board, or a key that acts on it, before it opens means the child is already trying:

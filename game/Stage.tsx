@@ -209,23 +209,36 @@ export function sceneBounds(
 }
 
 /**
- * What the guide's demonstration carries: the first free piece and where it would go (its first
- * open slot), or, for Rhythm on the number line, one lily pad along. Null when nothing can move.
+ * What the guide's demonstration carries, in the direction the item asks for: the first free piece and
+ * where it would go (its first open slot), or, for Rhythm on the number line, one lily pad along. On a
+ * board whose item asks for pieces taken out (`Scene.demoTakesOut`: a one-less basket, a take-away pan)
+ * it is the last placed piece carried home instead. `from` is where the piece is drawn (a stone on a
+ * tilted pan is drawn away from its scene position, `Scene.hitOffset`). Null when nothing can move.
  */
-export function demoMove(scene: Scene): { entity: Entity; to: { x: number; y: number } } | null {
+export function demoMove(scene: Scene): { entity: Entity; from: { x: number; y: number }; to: { x: number; y: number } } | null {
   const pieces = [...scene.entities.values()]
     .filter((e) => e.draggable && !e.data?.locked)
     .sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
+  const drawnAt = (entity: Entity) => {
+    const off = scene.hitOffset?.(entity) ?? { x: 0, y: 0 };
+    return { x: entity.pos.x + off.x, y: entity.pos.y + off.y };
+  };
+  if (scene.demoTakesOut) {
+    for (const entity of [...pieces].reverse()) {
+      const { _originX: x, _originY: y } = entity.data ?? {};
+      if (entity.occupies !== null && typeof x === "number" && typeof y === "number") return { entity, from: drawnAt(entity), to: { x, y } };
+    }
+  }
   for (const entity of pieces) {
     if (entity.constraint?.type === "axis") {
       const at = scene.snaps.findIndex((s) => s.id === entity.occupies);
       const next = scene.snaps[at + 1] ?? scene.snaps[at - 1];
-      if (next !== undefined) return { entity, to: next.pos };
+      if (next !== undefined) return { entity, from: drawnAt(entity), to: next.pos };
       continue;
     }
     if (entity.occupies !== null) continue;
     const snap = firstOpenSnap(scene, entity);
-    if (snap !== null) return { entity, to: snap.pos };
+    if (snap !== null) return { entity, from: drawnAt(entity), to: snap.pos };
   }
   return null;
 }
@@ -550,10 +563,10 @@ export default function Stage({
    * (a CSS animation the length of the spec's 3 s demonstration). With motion off it is a still
    * picture instead: the copy waiting at the slot and a dashed path back to the piece.
    */
-  const renderDemo = ({ entity, to }: NonNullable<ReturnType<typeof demoMove>>) => {
+  const renderDemo = ({ entity, from, to }: NonNullable<ReturnType<typeof demoMove>>) => {
     const { w, h } = extent(entity);
-    const dx = to.x - entity.pos.x;
-    const dy = to.y - entity.pos.y;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
     const art = <PieceArt skin={skinFor(activity, entity.kind, tier)} w={w} h={h} />;
     return (
       <div aria-hidden="true" data-testid="demo-ghost" data-motion={motion ? "on" : "off"} style={{ pointerEvents: "none" }}>
@@ -566,7 +579,7 @@ export default function Stage({
             style={{ position: "absolute", inset: 0, overflow: "visible", zIndex: 34 }}
           >
             <path
-              d={`M ${entity.pos.x} ${entity.pos.y} Q ${(entity.pos.x + to.x) / 2} ${Math.min(entity.pos.y, to.y) - 40} ${to.x} ${to.y}`}
+              d={`M ${from.x} ${from.y} Q ${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - 40} ${to.x} ${to.y}`}
               fill="none"
               stroke={INK}
               strokeWidth={3}
@@ -580,8 +593,8 @@ export default function Stage({
           style={
             {
               position: "absolute",
-              left: (motion ? entity.pos.x : to.x) - origin.x - w / 2,
-              top: (motion ? entity.pos.y : to.y) - origin.y - h / 2,
+              left: (motion ? from.x : to.x) - origin.x - w / 2,
+              top: (motion ? from.y : to.y) - origin.y - h / 2,
               width: w,
               height: h,
               opacity: motion ? undefined : 0.6,
