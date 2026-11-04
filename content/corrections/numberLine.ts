@@ -46,4 +46,13 @@ export const NUMBER_LINE_CORRECTIONS: Record<string, Correction> = {
     icon: "🔟",
     cpaHint: "stay",
   },
+  // Vine Climb by Tens left where it started: the legacy didnt-move copy says "hop one number at a time",
+  // which is wrong on a line where every hop is ten. Words true on Beaker's knots and on the drawn line.
+  "skip.didnt-move": {
+    tag: "skip.didnt-move",
+    speech: "Let's go! Hop to the next ten. Each hop is ten more.",
+    caption: "Hop ten at a time.",
+    icon: "🔟",
+    cpaHint: "stay",
+  },
 };

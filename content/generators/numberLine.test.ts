@@ -166,7 +166,7 @@ describe("diagnosing the counting lines", () => {
     ["Vine Climb: two tens short is still losing count", line("decades", 0, 50), 30, "skip.lost-place"],
     ["Vine Climb: a ten past (typed on the pad)", line("decades", 20, 50), 60, "skip.lost-place"],
     ["Vine Climb: climbed down from the start", line("decades", 20, 50), 10, "numberline.wrong-direction"],
-    ["Vine Climb: left on the start", line("decades", 0, 30), 0, "numberline.didnt-move"],
+    ["Vine Climb: left on the start", line("decades", 0, 30), 0, "skip.didnt-move"],
     ["Vine Climb: a number between the knots (typed on the pad) names none", line("decades", 0, 30), 31, undefined],
     ["Coconut Countdown: one short of the landing", line("count_back", 15, 12), 13, "numberline.off-by-one"],
     ["Coconut Countdown: one past the landing", line("count_back", 15, 12), 11, "numberline.off-by-one"],
@@ -198,11 +198,18 @@ describe("diagnosing the counting lines", () => {
   });
 
   it("gives every new tag a correction", () => {
-    for (const tag of ["count.restarted-at-one", "skip.lost-place"]) {
+    for (const tag of ["count.restarted-at-one", "skip.lost-place", "skip.didnt-move"]) {
       expect(CORRECTIONS[tag]?.tag, tag).toBe(tag);
       expect(CORRECTIONS[tag].speech.length, tag).toBeGreaterThan(10);
       expect(CORRECTIONS[tag].caption.length, tag).toBeGreaterThan(5);
     }
+  });
+
+  it("never tells a by-tens vine to hop one number at a time: left on the start is its own correction", () => {
+    expect(PRODUCIBLE_NUMBER_LINE["number_line_jump:decades"]).not.toContain("numberline.didnt-move");
+    const { speech, caption } = CORRECTIONS["skip.didnt-move"];
+    expect(`${speech} ${caption}`).toMatch(/\bten\b/i);
+    expect(`${speech} ${caption}`).not.toMatch(/one number|knot/i); // true on Beaker's knots and on the drawn line
   });
 });
 

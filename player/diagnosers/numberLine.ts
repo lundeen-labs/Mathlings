@@ -32,7 +32,7 @@ export const PRODUCIBLE_NUMBER_LINE: Record<KindKeyOf<"number_line_jump">, reado
   ],
   // Vine Climb by Tens has a tick only every ten, so one number off is not a landing it has; a knot
   // short of the target is losing count of the tens.
-  "number_line_jump:decades": ["numberline.didnt-move", "skip.lost-place", "numberline.wrong-direction"],
+  "number_line_jump:decades": ["skip.didnt-move", "skip.lost-place", "numberline.wrong-direction"],
   // Coconut Countdown starts at the line's end (max(10, start, target) is the start), so no landing can
   // hop forward: only staying put and one number off remain.
   "number_line_jump:count_back": ["numberline.didnt-move", "numberline.off-by-one"],
@@ -52,7 +52,7 @@ function restartedAtOne(activity: ActivityOf<"number_line_jump">, value: number)
 function diagnoseDecades(activity: ActivityOf<"number_line_jump">, value: number): string | undefined {
   const { start } = activity;
   const interval = activity.interval ?? 1;
-  if (value === start) return "numberline.didnt-move";
+  if (value === start) return "skip.didnt-move"; // left on its start: every hop here is ten, not one
   if (value < start) return "numberline.wrong-direction";
   // On a knot, but not the target's: the count of the tens went astray (stopped short or went on past).
   if (value % interval === 0) return "skip.lost-place";
