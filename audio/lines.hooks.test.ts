@@ -5,7 +5,10 @@ import { narrationLineId } from "./lineId";
 // The map and session hook modules are empty until their packages add lines; here each returns one
 // line, to show that whatever they return is listed for narration under its own kind.
 vi.mock("../worldmap/mapLines", () => ({ mapLines: () => [{ text: "Banana Grove. Math, counting.", speaker: "newton" }] }));
-vi.mock("../shell/sessionLines", () => ({ sessionLines: () => [{ text: "Shall we try an easier way?", speaker: "beaker" }] }));
+vi.mock("../shell/sessionLines", () => ({
+  sessionLines: () => [{ text: "Shall we try an easier way?", speaker: "beaker" }],
+  hostedAskLines: () => [{ text: "Put 6 bananas on the raft!", speaker: "beaker" }],
+}));
 
 const { allNarrationLines } = await import("./lines");
 
@@ -18,6 +21,11 @@ describe("allNarrationLines: the map and session hooks", () => {
   it("lists the learning session's own lines in their speaker's voice, tagged session", () => {
     const line = allNarrationLines([]).find((l) => l.id === narrationLineId("Shall we try an easier way?", "beaker"));
     expect(line).toMatchObject({ text: "Shall we try an easier way?", speaker: "beaker", kinds: ["session"] });
+  });
+
+  it("lists a warm-up's ask on its host's board in the guide's voice, tagged hosted", () => {
+    const line = allNarrationLines([]).find((l) => l.id === narrationLineId("Put 6 bananas on the raft!", "beaker"));
+    expect(line).toMatchObject({ text: "Put 6 bananas on the raft!", speaker: "beaker", kinds: ["hosted"] });
   });
 });
 

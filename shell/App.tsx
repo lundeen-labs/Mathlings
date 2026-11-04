@@ -15,7 +15,7 @@ import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Presentation, type Session, type SessionOffer } from "./session";
 import { narrationDurationMs, speakText } from "../audio/narration"; // Newton says the offer once the guide has asked
 import { bubbleHoldMs } from "../player/guideTalk"; // how long the guide's ask takes to hear and read
-import { guideFor } from "../game/guides"; // the item's guide, whose ask the offer waits for
+import { guideFor, hostedBy } from "../game/guides"; // the item's guide, whose ask the offer waits for, and a warm-up's host board
 import { storyFor } from "../game/story"; // the item's ask
 import { clampTier } from "../core/kind"; // the tier the item opens at
 import { useShortScreen } from "../game/viewport"; // a sideways phone, where the offer is a narrow card
@@ -124,6 +124,7 @@ function OfferBubble({
   offer,
   activity,
   cpa,
+  host,
   audioEnabled,
   reducedMotion,
   calm,
@@ -134,6 +135,8 @@ function OfferBubble({
   offer: SessionOffer;
   activity: Activity;
   cpa: Presentation["cpa"];
+  /** The place whose board a warm-up is drawn on (`Presentation.host`), so the ask timed is the one heard. */
+  host: string | null;
   audioEnabled: boolean;
   reducedMotion: boolean;
   calm: boolean;
@@ -145,10 +148,11 @@ function OfferBubble({
   useEffect(() => {
     if (!audioEnabled) return;
     const guide = guideFor(activity);
-    const ask = storyFor(activity, clampTier(activity, cpa ?? activity.cpa)).ask; // what the guide is saying first
+    const drawn = host ? hostedBy(activity, host) : activity; // a warm-up's ask names the host's board
+    const ask = storyFor(drawn, clampTier(activity, cpa ?? activity.cpa)).ask; // what the guide is saying first
     const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, narrationDurationMs(ask, guide)));
     return () => clearTimeout(id);
-  }, [activity, audioEnabled, cpa, offer]);
+  }, [activity, audioEnabled, cpa, host, offer]);
   /** "Keep playing": focus goes to the item's question first, so it is not lost when the buttons go. */
   const stay = (ev: { currentTarget: Element }) => {
     const play = ev.currentTarget.closest('[data-testid="screen"]') ?? document;
@@ -881,6 +885,7 @@ export default function App() {
           offer={offer}
           activity={activity}
           cpa={presentation.cpa}
+          host={presentation.host}
           audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
           reducedMotion={reducedMotion}
           calm={calm}

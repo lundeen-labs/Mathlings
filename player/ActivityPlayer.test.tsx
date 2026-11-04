@@ -1003,6 +1003,15 @@ describe("ActivityPlayer — a warm-up on the host place's board", () => {
     expect(section).toHaveAttribute("data-host", "place_valley");
     expect(section).toHaveAttribute("data-guide", "beaker"); // the item's own guide and voice
     expect(section).toHaveAttribute("data-region", "number_meadow");
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Put 7 bananas in the crate!"); // the crate on screen, not "my basket"
+  });
+
+  it("asks for the raft at Lily Pond and for Beaker's own basket at home", () => {
+    const { unmount } = render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} host="fact_forest" />);
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Put 7 bananas on the raft!");
+    unmount();
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Put 7 bananas in my basket!");
   });
 
   it("grades a hosted warm-up exactly as the item: seven bananas placed is the celebration", () => {

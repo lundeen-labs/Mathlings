@@ -248,8 +248,9 @@ export function ActivityPlayer({
 
   const region = regionOf(activity);
   const guide = guideFor(activity);
-  // A warm-up from another place is drawn on the board of the place the child is in; everything
-  // else about it (grading, words, pieces, the guide's voice) is the item's own.
+  // A warm-up from another place is drawn on the board of the place the child is in; its grading, pieces
+  // and guide's voice stay the item's own, and the ask names the board it is drawn on (a raft, a crate),
+  // so every ask is read from this copy.
   const boardActivity = useMemo(() => (host ? hostedBy(activity, host) : activity), [activity, host]);
 
   // Whether the worked demonstration opened before the first try (set once it shows): the session counts
@@ -417,25 +418,25 @@ export function ActivityPlayer({
   // Narrate prompt on mount/load.
   useEffect(() => {
     if (audioEnabled) {
-      speakPrompt(activity, levelRef.current, guide);
+      speakPrompt(boardActivity, levelRef.current, guide);
       setSpeaking(true);
-      const sayMs = narrationDurationMs(storyFor(activity, levelRef.current).ask, guide) ?? 3000; // the prompt's real length at the current speed, or 3 s for the device voice
+      const sayMs = narrationDurationMs(storyFor(boardActivity, levelRef.current).ask, guide) ?? 3000; // the prompt's real length at the current speed, or 3 s for the device voice
       const timer = setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the line
       return () => {
         clearTimeout(timer);
         stopSpeaking();
       };
     }
-  }, [activity, audioEnabled, guide]);
+  }, [boardActivity, audioEnabled, guide]);
 
   // Tapping the guide says the task again, in the guide's own voice (its clip is already in the sprite).
   const sayAskAgain = useCallback(() => {
     if (!audioEnabled) return; // sound off: the bubble alone carries it
-    speakPrompt(activity, levelRef.current, guide);
+    speakPrompt(boardActivity, levelRef.current, guide);
     setSpeaking(true);
-    const sayMs = narrationDurationMs(storyFor(activity, levelRef.current).ask, guide) ?? 3000; // its real length, or 3 s for the device voice
+    const sayMs = narrationDurationMs(storyFor(boardActivity, levelRef.current).ask, guide) ?? 3000; // its real length, or 3 s for the device voice
     setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the guide talks
-  }, [activity, audioEnabled, guide]);
+  }, [boardActivity, audioEnabled, guide]);
   // The guide's offer to explain again, said in its voice.
   const sayNudge = useCallback(() => {
     if (audioEnabled) void speakText(TAP_ME_LINE, guide);
@@ -450,11 +451,11 @@ export function ActivityPlayer({
   const [demoOpen, setDemoOpen] = useState(false);
   useEffect(() => {
     if (!demonstrate) return;
-    const ask = storyFor(activity, levelRef.current).ask;
+    const ask = storyFor(boardActivity, levelRef.current).ask;
     const wait = bubbleHoldMs(ask, audioEnabled ? narrationDurationMs(ask, guide) : null);
     const id = setTimeout(() => setDemoOpen(true), wait);
     return () => clearTimeout(id);
-  }, [activity, audioEnabled, demonstrate, guide]);
+  }, [boardActivity, audioEnabled, demonstrate, guide]);
 
   if (!Renderer) {
     // Safe fallback for an unregistered activity type (spec §17).
@@ -479,8 +480,8 @@ export function ActivityPlayer({
     effectiveLevel({ authored: cpa ?? activity.cpa, skillMastery: cpa === undefined ? skillMastery : undefined, missCount, forcedConcrete }),
   );
   levelRef.current = cpaLevel;
-  // The ask follows what is on screen: story pieces, plain marks, or the sentence.
-  const story = storyFor(activity, cpaLevel);
+  // The ask follows what is on screen: story pieces, plain marks, or the sentence, on the board drawn.
+  const story = storyFor(boardActivity, cpaLevel);
 
   // Graduated hint + misconception correction for the current rung (hinting only).
   // On the abstract pad there is no board, so the rung is re-said about the sentence

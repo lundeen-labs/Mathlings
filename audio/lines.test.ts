@@ -4,7 +4,9 @@ import { resolve } from "node:path";
 import { CONTENT } from "../content/index";
 import { hintsFor } from "../content/hintLibrary";
 import { CORRECTIONS } from "../content/misconceptions";
-import { guideFor, HINT_GUIDE } from "../game/guides";
+import { guideFor, HINT_GUIDE, hostedBy } from "../game/guides";
+import { isWarmUpItem } from "../shell/sessionLines";
+import { landById, livePlaces } from "../story/lands";
 import { TAP_ME_LINE } from "../player/guideTalk";
 import { praiseFor, storyFor } from "../game/story";
 import { allStoryBeats, beatSpeech } from "../story/progress";
@@ -46,6 +48,8 @@ describe("narrationLineId", () => {
 
 describe("allNarrationLines", () => {
   const lines = allNarrationLines();
+  const jungle = landById("jungle");
+  const junglePlaces = jungle ? livePlaces(jungle) : []; // the places that host warm-ups
 
   it("lists each distinct line once, with an id that matches its text", () => {
     expect(lines.length).toBeGreaterThan(0);
@@ -87,6 +91,22 @@ describe("allNarrationLines", () => {
 
   it("is deterministic, so a re-run writes an identical file", () => {
     expect(allNarrationLines()).toEqual(lines);
+  });
+
+  it("lists every warm-up's ask on each board it can be hosted on, in the item's own guide's voice", () => {
+    const ids = new Set(lines.map((line) => line.id));
+    let named = 0; // asks that change with the board
+    for (const place of junglePlaces) {
+      for (const item of CONTENT.filter((c) => isWarmUpItem(c, place.warmUp))) {
+        const ask = storyFor(hostedBy(item, place.id)).ask; // as the child hears it there
+        expect(ids.has(narrationLineId(ask, guideFor(item))), `${item.id} at ${place.id}: ${ask}`).toBe(true);
+        if (ask !== storyFor(item).ask) named++;
+      }
+    }
+    expect(named).toBeGreaterThan(0);
+    const hosted = lines.filter((line) => line.kinds.includes("hosted"));
+    expect(hosted.length).toBe(named); // each a line of its own, none an item's own ask
+    for (const line of hosted) expect(line.text, line.text).not.toMatch(/\bmy (basket|raft|crate)\b/); // never "my" board in another guide's voice
   });
 
   it("tags each line with the source that speaks it", () => {

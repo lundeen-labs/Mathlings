@@ -2,6 +2,7 @@ import type { ActivityOf, CpaLevel } from "../../core/types";
 import { answerKey } from "../../player/kernel";
 import type { Story } from "../story";
 import { abstractPraise, abstractStory, plural } from "./shared";
+import { onBoard } from "./tenFrame"; // a warm-up on another place's cells names that board
 
 type MakeTen = ActivityOf<"make_ten">;
 
@@ -24,7 +25,7 @@ export function makeTenStory(activity: MakeTen, level: CpaLevel): Story {
     };
   }
   return {
-    ask: `Plip, plop! ${activity.addend} ${plural(activity.addend, "coconut is", "coconuts are")} on my raft. Add more to fill it up to 10!`,
+    ask: `Plip, plop! ${activity.addend} ${plural(activity.addend, "coconut is", "coconuts are")} ${onBoard(activity, "on my raft")}. Add more to fill it up to 10!`,
     icon: "🥥",
     prop: "coconut",
     pieces: "coconuts",

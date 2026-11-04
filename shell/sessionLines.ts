@@ -10,8 +10,11 @@
  * same `offerPlaceFor` and `offerLine`, so the lines listed are exactly the lines it can say.
  */
 
-import type { SkillId } from "../core/types";
+import type { Activity, SkillId } from "../core/types";
+import { tiersFor } from "../core/kind";
 import { SKILLS_WITH_ITEMS } from "../content/index";
+import { guideFor, hostedBy } from "../game/guides"; // a warm-up's own voice, and the item drawn on the host's board
+import { storyFor } from "../game/story"; // a warm-up's ask, on its own board and on the host's
 import { isMastered } from "../mastery/bkt";
 import { SKILL_DAG } from "../mastery/dag";
 import { type MasteryState, playableGraph, readyFor } from "../mastery/select";
@@ -110,4 +113,33 @@ function offerTargets(playable: ReadonlySet<SkillId>): string[] {
 /** Every line the session can say of its own, with its speaker: one offer per place an offer can name. */
 export function sessionLines(playable: ReadonlySet<SkillId> = SKILLS_WITH_ITEMS): { text: string; speaker: string }[] {
   return offerTargets(playable).map((name) => ({ text: offerLine(name), speaker: OFFER_SPEAKER }));
+}
+
+/**
+ * Whether an item can be served as a warm-up at a place: it has skills, and every one is among the place's
+ * warm-up skills. `session.ts` builds an area's warm-up pool with it. Inputs: the item and the warm-up skills.
+ */
+export function isWarmUpItem(item: Activity, warmUp: readonly SkillId[]): boolean {
+  return item.skills.length > 0 && item.skills.every((s) => warmUp.includes(s));
+}
+
+/**
+ * A warm-up's ask as the child hears it at each place it can be a warm-up at, where it differs from the
+ * item's own: a warm-up drawn on the host's cells names that board (`game/stories/tenFrame.ts` `onBoard`:
+ * Beaker's bananas "on the raft" at Lily Pond, "in the crate" at Tower Cliffs). Said by the item's own
+ * guide. `audio/lines.ts` lists them, so they enter the pending-render ledger. Input: the items (CONTENT
+ * in the app). Returns text and speaker pairs, each once.
+ */
+export function hostedAskLines(items: readonly Activity[]): { text: string; speaker: string }[] {
+  const lines = new Map<string, { text: string; speaker: string }>();
+  for (const place of junglePlaces()) {
+    for (const item of items.filter((c) => isWarmUpItem(c, place.warmUp))) {
+      const drawn = hostedBy(item, place.id); // the item on this place's board
+      for (const level of tiersFor(item)) {
+        const ask = storyFor(drawn, level).ask;
+        if (ask !== storyFor(item, level).ask) lines.set(`${guideFor(item)}|${ask}`, { text: ask, speaker: guideFor(item) });
+      }
+    }
+  }
+  return [...lines.values()];
 }

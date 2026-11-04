@@ -15481,6 +15481,22 @@
       ]
     },
     {
+      "id": "n068b0f0f49e33e",
+      "text": "Ooh, bananas! Put 10 bananas in the crate!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
+      "id": "n084be9ad820e5a",
+      "text": "Ooh, bananas! Put 10 bananas on the raft!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
       "id": "n03116cfe922c5c",
       "text": "Ooh, bananas! Put 2 bananas in my basket!",
       "speaker": "beaker",
@@ -15521,11 +15537,43 @@
       ]
     },
     {
+      "id": "n15ffdd5b361a7a",
+      "text": "Ooh, bananas! Put 6 bananas in the crate!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
+      "id": "n009450018f11c9",
+      "text": "Ooh, bananas! Put 6 bananas on the raft!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
       "id": "n063cf4568aa554",
       "text": "Ooh, bananas! Put 7 bananas in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
+      ]
+    },
+    {
+      "id": "n0e9c7b30ae63ad",
+      "text": "Ooh, bananas! Put 7 bananas in the crate!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
+      "id": "n19bf57f235bc99",
+      "text": "Ooh, bananas! Put 7 bananas on the raft!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
       ]
     },
     {
@@ -15537,11 +15585,43 @@
       ]
     },
     {
+      "id": "n1b61fefd032f01",
+      "text": "Ooh, bananas! Put 8 bananas in the crate!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
+      "id": "n1826408237a343",
+      "text": "Ooh, bananas! Put 8 bananas on the raft!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
       "id": "n1af9caf76f491c",
       "text": "Ooh, bananas! Put 9 bananas in my basket!",
       "speaker": "beaker",
       "kinds": [
         "ask"
+      ]
+    },
+    {
+      "id": "n0fbfbdcfe7168a",
+      "text": "Ooh, bananas! Put 9 bananas in the crate!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
+      ]
+    },
+    {
+      "id": "n122c38efaa9183",
+      "text": "Ooh, bananas! Put 9 bananas on the raft!",
+      "speaker": "beaker",
+      "kinds": [
+        "hosted"
       ]
     },
     {

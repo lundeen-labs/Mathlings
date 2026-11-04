@@ -98,15 +98,28 @@ describe("the jungle guides", () => {
       expect(boardThemeFor(hostedBy(bond, "place_valley"))).toBe("crate");
     });
 
-    it("the voice, the words and the grading stay the item's own", () => {
+    it("the voice and the grading stay the item's own; the ask names the board it is drawn on", () => {
       const hosted = hostedBy(counting, "place_valley");
       expect(hosted).toEqual(counting); // the same fields
       expect(guideFor(hosted)).toBe("beaker");
       expect(regionOf(hosted)).toBe("number_meadow");
-      expect(storyFor(hosted, "concrete")).toEqual(storyFor(counting, "concrete"));
       expect(gradeAnswer(hosted, { kind: "count", value: 7 })).toEqual(gradeAnswer(counting, { kind: "count", value: 7 }));
       expect(boardHostOf(hosted)).toBe("place_valley");
       expect(boardHostOf(counting)).toBe("number_meadow");
+      // Beaker still asks, but for the crate he is drawing on, not his basket (P1's hosted warm-up review issue)
+      expect(storyFor(counting, "concrete").ask).toBe("Ooh, bananas! Put 7 bananas in my basket!");
+      expect(storyFor(hosted, "concrete").ask).toBe("Ooh, bananas! Put 7 bananas in the crate!");
+      expect(storyFor(hostedBy(counting, "fact_forest"), "concrete").ask).toBe("Ooh, bananas! Put 7 bananas on the raft!");
+      expect(storyFor(hosted, "pictorial")).toEqual(storyFor(counting, "pictorial")); // "in the ten-frame" fits every board
+      const bond: Activity = { ...base, type: "make_ten", addend: 4, skills: ["fluency.make_ten"] };
+      expect(storyFor(hostedBy(bond, "number_meadow"), "concrete").ask).toBe("Plip, plop! 4 coconuts are in the basket. Add more to fill it up to 10!");
+      expect(storyFor(hostedBy(bond, "place_valley"), "concrete").ask).toBe("Plip, plop! 4 coconuts are in the crate. Add more to fill it up to 10!");
+    });
+
+    it("a warm-up on a board the host does not redraw keeps its own words", () => {
+      for (const host of ["balance_bay", "jaguar_rocks", "hammock_hollow"]) {
+        expect(storyFor(hostedBy(counting, host), "concrete")).toEqual(storyFor(counting, "concrete"));
+      }
     });
 
     it("keeps boards no other place draws: the chain, the number lines, the mats, the seesaw", () => {

@@ -67,7 +67,11 @@ between the DOM app and the engine.
   something to play, never the area itself), `offerLine(placeName)` ("Want to try Banana Grove
   for a bit?", said by `OFFER_SPEAKER`, Newton), `junglePlace(regionId)`, and `sessionLines()`: one offer
   line per place an offer can name, which `audio/lines.ts` lists for narration, so a new offer target
-  enters the pending-render ledger by itself when its place gains items.
+  enters the pending-render ledger by itself when its place gains items. `isWarmUpItem(item, warmUp)` is
+  the warm-up rule (every skill of the item is a warm-up skill of the place) the session builds its warm
+  pool with, and `hostedAskLines(items)` lists, by the same rule, each warm-up's ask where it names the
+  host's board ("Put 6 bananas on the raft!"), in the item's guide's voice: `audio/lines.ts` lists them
+  under the kind `hosted`.
 - **`App.tsx`** — a dep-free **view-state machine** over one shared IndexedDB connection. Views:
   `home` (world map), `activity` (region session through `<ActivityPlayer>`), `collection`
   (kid-facing, ungated), and a grown-up area (`parent` hub → `settings` / export-restore) **guarded by
@@ -106,7 +110,7 @@ between the DOM app and the engine.
 `createSession(db?, regionId?, now?)` → `Session` ({ `current`, `presentation`, `submit`, `mastery`, `wouldMaster`,
 `declineOffer`, `owned`, `close` }); the `Presentation`, `SessionOffer`, `Answered` and `ServedFrom` types;
 `WARM_UP_BELOW`, `MAX_WARM_UPS_IN_ROW`, `OFFER_AFTER_MISSES`; `demonstrable`; `leastRecentlyServed`. `sessionLines.ts`: `sessionLines`,
-`offerPlaceFor`, `offerLine`, `OFFER_SPEAKER`, `junglePlace`. `<App>` (default export).
+`offerPlaceFor`, `offerLine`, `OFFER_SPEAKER`, `junglePlace`, `isWarmUpItem`, `hostedAskLines`. `<App>` (default export).
 
 ## Depends on
 

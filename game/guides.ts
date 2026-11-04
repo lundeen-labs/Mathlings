@@ -131,9 +131,11 @@ export function numberLineTheme(activity: Activity): NumberLineTheme {
 /**
  * The host-region board override. A warm-up item from another place (the on-ramp of an area whose
  * skills are not ready yet: at Tower Cliffs, counting how many on a ten-frame) is drawn on the board
- * of the place the child is in, so it belongs to that place's scene. Only the container changes: the
- * item's story, its pieces, its words and its guide's voice stay its own, so every line it speaks is
- * one already rendered (`audio/lines.ts` lists each item with its own guide).
+ * of the place the child is in, so it belongs to that place's scene. The container changes, and so does
+ * the one phrase of the ask that names it (`stories/tenFrame.ts` `onBoard`: "in my basket" becomes "on
+ * the raft" or "in the crate"); the item's pieces, the rest of its words and its guide's voice stay its
+ * own. `audio/lines.ts` lists each such ask in the item's guide's voice (`shell/sessionLines.ts`
+ * `hostedAskLines`), so it enters the pending-render ledger like any new line.
  *
  * The board is read where the board is drawn (`game/Stage.tsx` calls `boardThemeFor(activity)`), so the
  * host travels with the item: `hostedBy` returns a copy of the item with the same fields (it grades,

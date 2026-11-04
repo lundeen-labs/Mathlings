@@ -15,6 +15,9 @@
  *            name line said without a name; the name itself is never rendered (it stays on the device)
  *   map      `mapLines()` (worldmap/mapLines.ts): the Jungle map's own lines (Newton's pick, the spoken labels)
  *   session  `sessionLines()` (shell/sessionLines.ts): the learning session's own lines (the easier-way offer)
+ *   hosted   `hostedAskLines(items)` (shell/sessionLines.ts): a warm-up's ask where it names the host's board
+ *            ("Put 6 bananas on the raft!"), in the item's guide's voice. Its own kind, not "ask": it is new
+ *            copy for a legacy item, so the frozen-copy guard (lines.test.ts) does not hold it to the manifest.
  * Items come from `CONTENT`, the finite pool `shell/session.ts` serves, so the
  * set is closed: a content change without a re-render fails `lines.test.ts`.
  * An item's ask and praise are listed at every tier its kind can be played at
@@ -34,12 +37,13 @@ import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // every line the World map, land pages and signposts speak
 import { nameLinePieces } from "../profile/nameLines"; // the pieces of the lines that carry the child's name
 import { mapLines } from "../worldmap/mapLines"; // the Jungle map's own lines
-import { sessionLines } from "../shell/sessionLines"; // the learning session's own lines
+import { hostedAskLines, sessionLines } from "../shell/sessionLines"; // the learning session's own lines, and warm-ups' asks on a host's board
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
 // "world": a line the World's screens speak; "name": a piece of a line around the child's name;
-// "map": a line of the Jungle map's own; "session": a line of the learning session's own.
-type NarrationLineKind = "ask" | "nudge" | "praise" | "hint" | "correction" | "story" | "world" | "name" | "map" | "session";
+// "map": a line of the Jungle map's own; "session": a line of the learning session's own; "hosted": a
+// warm-up's ask naming the board of the place that hosts it.
+type NarrationLineKind = "ask" | "nudge" | "praise" | "hint" | "correction" | "story" | "world" | "name" | "map" | "session" | "hosted";
 
 interface NarrationLine {
   /** Stable id: a short hash of the speaker and the normalised text (see `narrationLineId`). */
@@ -97,6 +101,7 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
   for (const piece of nameLinePieces()) add(piece.text, piece.speaker, "name"); // the words around the child's name, and each line without it
   for (const line of mapLines()) add(line.text, line.speaker, "map"); // the Jungle map's own lines
   for (const line of sessionLines()) add(line.text, line.speaker, "session"); // the learning session's own lines
+  for (const line of hostedAskLines(items)) add(line.text, line.speaker, "hosted"); // warm-ups' asks on another place's board
 
   return [...byId.values()].sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : a.speaker < b.speaker ? -1 : a.speaker > b.speaker ? 1 : 0));
 }

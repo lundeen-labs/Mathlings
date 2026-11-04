@@ -18,7 +18,11 @@ count back from ten or less). `FIRST_TRY_CHEER` has a cheer for each region. The
 plays in is `environment/JungleBackdrop.tsx` `regionVariant` (the jungle path for a place whose
 painting is not drawn yet). A warm-up from another place (`hostedBy`) is drawn on the host's cells
 (basket, raft or crates) only when it is a default ten-frame of up to ten or a default make-ten frame;
-every Wave 1a kind keeps its own board (`boardThemeFor`), since none was checked on a host's theme.
+every Wave 1a kind keeps its own board (`boardThemeFor`), since none was checked on a host's theme. The
+ask then names the board drawn (`stories/tenFrame.ts` `onBoard`): Beaker asks for "7 bananas on the
+raft" at Lily Pond and "in the crate" at Tower Cliffs, never "my basket" over another guide's cells; on
+its own board, or a host that does not redraw it, the item keeps its own words. One More Banana stays
+on the basket at every size, its teen baskets included (the fill_to rule comes before the crate rule).
 
 ## Story framing (`story.ts` + `stories/`)
 

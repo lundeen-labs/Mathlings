@@ -45,7 +45,7 @@ import {
 } from "../persistence/db";
 import { REGIONS, newlyEarned, type Mathling } from "../rewards/index";
 import { earnedItems } from "../rewards/earn"; // the reward catalogue's deterministic earning rules
-import { junglePlace, OFFER_SPEAKER, offerLine, offerPlaceFor } from "./sessionLines"; // the warm-up skills and Newton's offer
+import { isWarmUpItem, junglePlace, OFFER_SPEAKER, offerLine, offerPlaceFor } from "./sessionLines"; // the warm-up skills and Newton's offer
 
 /** Serve a spaced review roughly every Nth new-learning item while reviews are
  *  due, so practice interleaves old and new (the spacing/interleaving that makes
@@ -271,8 +271,8 @@ export async function createSession(
   // can never be practised, so it neither makes an area ready nor keeps it on the on-ramp).
   const areaSkills = regionSkills ? [...regionSkills].filter((s) => basePool.some((c) => c.skills.includes(s))) : [];
   // The on-ramp's warm-ups: items whose skills are all among the place's warm-up skills, from all the content.
-  const warmSkills = new Set(regionId ? (junglePlace(regionId)?.warmUp ?? []) : []);
-  const warmPool = CONTENT.filter((c) => c.skills.length > 0 && c.skills.every((s) => warmSkills.has(s)));
+  const warmUp = regionId ? (junglePlace(regionId)?.warmUp ?? []) : [];
+  const warmPool = CONTENT.filter((c) => isWarmUpItem(c, warmUp)); // the same rule narration lists the hosted asks by
 
   // Each skill's ladder, easiest band first, split per kind (the rung the learner tries next, and the rung
   // a first visit demonstrates).

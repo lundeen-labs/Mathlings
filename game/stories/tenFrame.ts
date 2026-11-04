@@ -1,4 +1,5 @@
-import type { ActivityOf, CpaLevel } from "../../core/types";
+import type { Activity, ActivityOf, CpaLevel } from "../../core/types";
+import { boardThemeFor } from "../guides";
 import type { Story } from "../story";
 import { abstractPraise, abstractStory, plural } from "./shared";
 
@@ -56,11 +57,33 @@ function basketStory(activity: TenFrame, level: CpaLevel): Story {
     };
   }
   return {
-    ask: `Ooh, bananas! Put ${n} ${plural(n, "banana", "bananas")} in my basket!`,
+    ask: `Ooh, bananas! Put ${n} ${plural(n, "banana", "bananas")} ${onBoard(activity, "in my basket")}!`,
     icon: "🍌",
     prop: "banana",
     pieces: "bananas",
   };
+}
+
+/**
+ * Where the pieces go, in the words of the board they are drawn on: the item's own words on its own
+ * board, else the host's (a warm-up drawn on another place's cells: Rhythm's raft at Lily Pond, Atlas's
+ * crate at Tower Cliffs, Beaker's basket at Banana Grove), so the ask never names a basket over a raft.
+ * The voice stays the item's guide, so another guide's board is "the raft", never "my raft". Inputs: the
+ * activity and its own words. Changes nothing.
+ */
+export function onBoard(activity: Activity, own: string): string {
+  const board = boardThemeFor(activity);
+  if (board === boardThemeFor({ ...activity })) return own; // drawn on its own board (a plain copy carries no host)
+  switch (board) {
+    case "raft":
+      return "on the raft";
+    case "crate":
+      return "in the crate";
+    case "basket":
+      return "in the basket";
+    default:
+      return own; // a board no other place draws keeps the item's own words
+  }
 }
 
 function fireflyStory(level: CpaLevel): Story {
