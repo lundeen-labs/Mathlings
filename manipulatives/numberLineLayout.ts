@@ -26,8 +26,8 @@ export interface NumberLineSpec {
  * 100. Sized to the target, the target would be the last tick on almost every item, so a child could
  * hop to the end, and the board's name ("knots numbered 0 to 50") would say the answer before the ask.
  *
- * `player/answerSpace.ts` still sizes its sweep of positions by `max(10, start, target)`, a part of
- * this line on the two counting-on kinds; every tag either kind declares is reached inside that part.
+ * `player/answerSpace.ts` sweeps every tick of this same line, so the grader's oracle covers a landing
+ * anywhere the child can put the marker, past the target included.
  */
 export function lineMax(activity: ActivityOf<"number_line_jump">): number {
   const fits = Math.max(10, activity.start, activity.target);

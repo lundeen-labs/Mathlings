@@ -8,6 +8,7 @@
  */
 
 import type { Activity, Expr } from "../core/types";
+import { lineMax } from "../manipulatives/numberLineLayout"; // where the drawn line ends (imports only core types: no cycle)
 import type { Answer } from "./kernel";
 
 /** The value of one side of an equation. */
@@ -49,7 +50,7 @@ const range = (from: number, to: number, step = 1): number[] => {
  * Every answer a child could commit, plus samples of the other answer kinds (a renderer cannot send them,
  * but the grader must still refuse them):
  *   count     0 to twice the item's biggest number, and at least 0 to 20
- *   position  every tick of the line: 0 to the line's end, in steps of its interval
+ *   position  every tick of the line as drawn: 0 to its end (`lineMax`), in steps of its interval
  *   choice    a, b and equal
  *   compose   tens 0..10 by ones 0..19 for a base-ten item, so a non-canonical form such as 2 tens and
  *             14 ones is in it; two samples otherwise
@@ -59,7 +60,8 @@ export function answerSpace(activity: Activity): Answer[] {
   const biggest = Math.max(...numbersOf(activity).map((n) => Math.abs(n)));
   const counts = range(0, Math.max(20, 2 * biggest)).map((v): Answer => ({ kind: "count", value: v }));
   const interval = activity.type === "number_line_jump" ? (activity.interval ?? 1) : 1;
-  const lineEnd = activity.type === "number_line_jump" ? Math.max(10, activity.start, activity.target) : Math.max(10, biggest);
+  // The end of the line the child sees (Start Here's 0..20, Vine Climb's 0..100), so a landing past the target is swept too.
+  const lineEnd = activity.type === "number_line_jump" ? lineMax(activity) : Math.max(10, biggest);
   const positions = range(0, lineEnd, interval).map((v): Answer => ({ kind: "position", value: v }));
   const choices: Answer[] = (["a", "b", "equal"] as const).map((v) => ({ kind: "choice", value: v }));
   const composes: Answer[] =

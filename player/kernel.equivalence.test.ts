@@ -11,6 +11,7 @@ import { CONTENT } from "../content/index";
 import { PRODUCIBLE_TAGS, producibleTags } from "../content/kinds";
 import { kindKey, type KindKey } from "../core/kind";
 import type { Activity } from "../core/types";
+import { lineMax } from "../manipulatives/numberLineLayout";
 import { answerSpace, isCorrectByMath } from "./answerSpace";
 import { gradeAnswer, type Answer } from "./kernel";
 
@@ -47,6 +48,16 @@ describe("the grader agrees with the arithmetic", () => {
 });
 
 describe("the oracle itself", () => {
+  it("sweeps every tick of each number line as drawn, the counting-on lines' whole band included", () => {
+    for (const item of CONTENT.filter((c): c is Extract<Activity, { type: "number_line_jump" }> => c.type === "number_line_jump")) {
+      const ticks = answerSpace(item).filter((a) => a.kind === "position").map((a) => (a.kind === "position" ? a.value : -1));
+      expect(Math.max(...ticks), item.id).toBe(lineMax(item)); // the line's last tick, past the target where the line runs on
+      expect(ticks[0], item.id).toBe(0);
+    }
+    const vine = CONTENT.find((c) => kindKey(c) === "number_line_jump:decades" && c.type === "number_line_jump" && c.target < 100);
+    expect(vine && answerSpace(vine).some((a) => a.kind === "position" && a.value === 100)).toBe(true); // Vine Climb runs to 100
+  });
+
   it("does the arithmetic of each kind, without the answer key", () => {
     const fact: Activity = { ...base, type: "fact_recall", fact: [7, "-", 3] };
     expect(isCorrectByMath(fact, { kind: "count", value: 4 })).toBe(true);
