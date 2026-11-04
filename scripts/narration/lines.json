@@ -1849,8 +1849,8 @@
       ]
     },
     {
-      "id": "n0d5fc124d8b195",
-      "text": "Count what the glowing side has. Then count on until it matches the other side.",
+      "id": "n10294ff798d916",
+      "text": "Count what is on the side with the question mark. Then count on until both sides match.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -15329,6 +15329,14 @@
       ]
     },
     {
+      "id": "n0bf2e240f9a3d9",
+      "text": "Some are not in a group. Put every one in a group.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
       "id": "n1cf1633b74b0bb",
       "text": "Some were taken away. Put them back to find how many there were.",
       "speaker": "newton",
@@ -22257,8 +22265,8 @@
       ]
     },
     {
-      "id": "n0baf846d72cc58",
-      "text": "That is what a whole side makes. The box is just one number in it.",
+      "id": "n09e6550fe38e1d",
+      "text": "That is what the other side makes. The missing number is only one part.",
       "speaker": "newton",
       "kinds": [
         "correction"
