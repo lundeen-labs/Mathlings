@@ -9,6 +9,13 @@
  * "balanced / needs more / too many" read-out says the same thing in words. Plays on
  * the shared {@link Stage}.
  *
+ * Swap Sides and Mystery Stone ask the child to decide: the beam is held level, Pixel stays
+ * two colours and the read-out stays hidden until Done (or while the guide demonstrates),
+ * then the seesaw weighs the pans and shows whether they balance. A stone moved after that
+ * holds it level again until the next Done. Otherwise the beam and the read-out would say
+ * "needs more" and "balanced" stone by stone, and no first try could miss (wave review,
+ * 2026-11-04); Make It Balance keeps its live seesaw.
+ *
  * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
  *   concrete  — a wooden seesaw with grey stones;
  *   pictorial — the same pan, moves, tilt and read-out drawn as an ink line drawing
@@ -21,7 +28,7 @@
  * is the one missing pan, so it is aliased to the pan snap for the ring.
  */
 
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import type { LeverView, StageLever } from "../game/usePhysics";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
@@ -123,6 +130,10 @@ function BalanceBoard({
   const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
   const placed = pan ? pan.occupants.length : 0;
   const state = balanceState(placed, spec.shownValue);
+  // Swap Sides and Mystery Stone weigh only on Done: the stones on the pan when Done was last pressed.
+  const decides = activity.variant === "turnaround" || activity.variant === "any_slot";
+  const [checked, setChecked] = useState<number | null>(null);
+  const shown = !decides || demonstrating === true || celebrating === true || checked === placed;
 
   // The known side's weight is drawn (not pieces); the missing side's weight is the stones on its pan.
   const lever: StageLever = useMemo(
@@ -131,8 +142,9 @@ function BalanceBoard({
       arm: BEAM_HALF,
       left: spec.missing === "left" ? { snapId: PAN_SNAP_ID, fixed: 0 } : { snapId: null, fixed: spec.shownValue },
       right: spec.missing === "right" ? { snapId: PAN_SNAP_ID, fixed: 0 } : { snapId: null, fixed: spec.shownValue },
+      held: !shown,
     }),
-    [spec],
+    [spec, shown],
   );
 
   const knownX = spec.shownSide === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
@@ -253,7 +265,7 @@ function BalanceBoard({
         view,
         <>
           <LogBeam cx={PIVOT_X} cy={PIVOT_Y} half={BEAM_HALF} thick={BEAM_H} />
-          <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />
+          <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={shown && state === "balanced"} uid={uid} />
         </>,
       )}
       {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) =>
@@ -332,17 +344,36 @@ function BalanceBoard({
         lever={lever}
         decorBounds={bounds}
       />
-      {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. */}
+      {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. While a
+          Swap Sides or Mystery Stone board waits for Done, the read-out keeps its place, empty. */}
       <div className="flex flex-wrap items-end justify-center gap-x-6">
         <p
           data-testid="balance-state"
+          data-shown={shown}
           aria-live="polite"
-          className="m-0 mb-3 flex w-fit items-center justify-center gap-2 rounded-full border-[3px] border-jg-ink bg-white px-5 py-1 text-xl font-black text-jg-ink"
+          className={`m-0 mb-3 flex min-h-[2.75rem] w-fit items-center justify-center gap-2 rounded-full px-5 py-1 text-xl font-black text-jg-ink ${
+            shown ? "border-[3px] border-jg-ink bg-white" : ""
+          }`}
         >
-          <span aria-hidden="true">{STATE_ICON[state]}</span>
-          {state}
+          {shown && (
+            <>
+              <span aria-hidden="true">{STATE_ICON[state]}</span>
+              {state}
+            </>
+          )}
         </p>
-        <DoneButton testId="balance-done" onClick={interaction.touched || !onUntouchedDone ? interaction.commit : onUntouchedDone} disabled={celebrating} />
+        <DoneButton
+          testId="balance-done"
+          onClick={
+            interaction.touched || !onUntouchedDone
+              ? () => {
+                  setChecked(placed);
+                  interaction.commit();
+                }
+              : onUntouchedDone
+          }
+          disabled={celebrating}
+        />
       </div>
     </>
   );

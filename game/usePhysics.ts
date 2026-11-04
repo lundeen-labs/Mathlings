@@ -86,6 +86,8 @@ export interface StageLever {
   arm: number;
   left: LeverSide;
   right: LeverSide;
+  /** Hold the beam level and weigh nothing until this turns false (see `Lever.held`). */
+  held?: boolean;
 }
 
 /** What the decor needs to draw the seesaw where the physics has it. */
@@ -312,6 +314,19 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     },
     [],
   );
+
+  // The beam held level, or let go to weigh what is on its pans (BalanceScale's Done on Swap Sides and
+  // Mystery Stone): the beam swings to its new rest, or jumps there without motion.
+  const held = opts.lever?.held ?? false;
+  useLayoutEffect(() => {
+    const l = st.lever;
+    if (l === null || (l.held ?? false) === held) return;
+    l.held = held;
+    l.asleep = false;
+    if (world.instant) finishAll(world);
+    write();
+    kick();
+  }, [held, st, world, write, kick]);
 
   // Motion switched off mid-flight: everything jumps to its end.
   useLayoutEffect(() => {

@@ -212,7 +212,10 @@ describe("BalanceScale with the box on an operand", () => {
     expect(screen.queryByTestId("take-basket")).not.toBeInTheDocument(); // only a take-away pan has one
     // the given stones are pictures on the pan, not stones to move
     expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5);
-    expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
+    // the child decides: no read-out, and the beam held level, until Done
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("");
+    expect(screen.getByTestId("balance-state")).toHaveAttribute("data-shown", "false");
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "0");
   });
 
   it("balances at the box's number and commits only the stones added", async () => {
@@ -220,9 +223,32 @@ describe("BalanceScale with the box on an operand", () => {
     const onAnswer = vi.fn<(a: Answer) => void>();
     render(<BalanceScale activity={SWAP} reducedMotion={false} onAnswer={onAnswer} testHarness />);
     await place(user, 3);
-    expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced");
+    expect(screen.getByTestId("balance-state")).toHaveTextContent(""); // balanced, and nothing says so before Done
     await user.click(screen.getByTestId("balance-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 3 });
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced"); // weighed on Done
+  });
+
+  it("weighs on Done: a wrong Done shows the tilt and the words, and a stone moved after it holds the beam again", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<BalanceScale activity={SWAP} reducedMotion onAnswer={onAnswer} testHarness />);
+    await place(user, 1);
+    await user.click(screen.getByTestId("balance-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 1 });
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
+    expect(screen.getByTestId("balance-beam")).not.toHaveAttribute("data-angle", "0"); // 3 + 5 against 5 + 1: it tips
+    const free = weightNodes()[1]; // stone 1 is on the pan; stone 2 is still in the tray
+    free.focus();
+    await user.keyboard("{Enter}{ArrowUp}{Enter}"); // a second stone on the pan
+    expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 7 of 20"); // the five given and two added
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("");
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "0");
+  });
+
+  it("shows the seesaw weighing while the guide demonstrates", () => {
+    render(<BalanceScale activity={SWAP} reducedMotion onAnswer={vi.fn()} demonstrating testHarness />);
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
   });
 
   it("takes stones off a take-away pan, reading too many until it balances", async () => {
@@ -232,7 +258,7 @@ describe("BalanceScale with the box on an operand", () => {
     const take = operandItem({ left: 6, op: "-", right: 2 }, 4, "left", "right", "any_slot", "pictorial");
     render(<BalanceScale activity={take} reducedMotion={false} onAnswer={onAnswer} testHarness />);
     expect(screen.getByTestId("balance-missing")).toHaveTextContent("6 − ?");
-    expect(screen.getByTestId("balance-state")).toHaveTextContent("too many");
+    expect(screen.getByTestId("balance-state")).toHaveTextContent(""); // not "too many": the child decides
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 6 dots to take off into the basket"));
     expect(screen.getByTestId("take-basket")).toBeInTheDocument(); // drawn where the stones taken off go
     for (let i = 0; i < 2; i++) {
@@ -240,9 +266,9 @@ describe("BalanceScale with the box on an operand", () => {
       stone.focus();
       await user.keyboard("{Enter}{Enter}"); // pick it up, then put it back in the tray (no aim: a tap)
     }
-    expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced");
     await user.click(screen.getByTestId("balance-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 2 });
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced");
   });
 
   it("counts one starting stone in the singular", () => {
@@ -282,8 +308,8 @@ describe("BalanceScale with the box on an operand", () => {
   });
 
   it("takes off exactly the stone a pointer taps where it is drawn, on a pan tilted down by its load", () => {
-    // 6 − ? = 1: six dots on the left pan against one, so the pan rests on the end stop, drawn below
-    // where its stones sit in the scene.
+    // 6 − ? = 1: six dots on the left pan against one. After a first Done with all six on, the beam weighs
+    // them and the pan rests on the end stop, drawn below where its stones sit in the scene.
     const take = operandItem({ left: 6, op: "-", right: 5 }, 1, "left", "right", "any_slot", "pictorial");
     const scene = buildBalanceScene(take, "pictorial");
     const lever = createLever(
@@ -298,6 +324,7 @@ describe("BalanceScale with the box on an operand", () => {
       const view = render(<BalanceScale activity={take} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} onSceneEvent={(e) => events.push(e)} testHarness />);
       // happy-dom lays nothing out: the stage is drawn at scale 1 with its fitted bounds' origin at (0, 0)
       const [bx, by] = view.container.querySelector("svg[viewBox]")!.getAttribute("viewBox")!.split(" ").map(Number);
+      fireEvent.click(screen.getByTestId("balance-done")); // weigh the six: the pan tips down
       const stage = screen.getByTestId("dom-mirror");
       const at = { clientX: stone.pos.x + drop.x - bx, clientY: stone.pos.y + drop.y - by };
       fireEvent.pointerDown(stage, { pointerId: 1, ...at, button: 0, timeStamp: 0 });

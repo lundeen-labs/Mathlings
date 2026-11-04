@@ -53,11 +53,16 @@ export interface Lever {
   angle: number;
   speed: number;
   asleep: boolean;
+  /**
+   * The beam is held level: the stones on its pans are not weighed until it is let go (a board that
+   * asks the child to decide before the seesaw shows the answer). Absent or false: it weighs as usual.
+   */
+  held?: boolean;
 }
 
 export function createLever(init: Omit<Lever, "angle" | "speed" | "asleep">, left = 0, right = 0): Lever {
   const lever: Lever = { ...init, angle: 0, speed: 0, asleep: true };
-  lever.angle = leverEquilibrium(left + init.left.fixed, right + init.right.fixed);
+  lever.angle = init.held ? 0 : leverEquilibrium(left + init.left.fixed, right + init.right.fixed);
   return lever;
 }
 

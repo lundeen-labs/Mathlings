@@ -652,8 +652,9 @@ function sleep(b: Body): void {
   b.asleep = true;
 }
 
-/** The stones resting on each side of a lever. */
+/** The stones resting on each side of a lever (none on either side while it is held level). */
 export function leverLoads(world: World, lever: Lever): { left: number; right: number } {
+  if (lever.held) return { left: 0, right: 0 };
   let left = lever.left.fixed;
   let right = lever.right.fixed;
   for (const b of world.bodies.values()) {
