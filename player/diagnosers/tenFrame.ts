@@ -49,7 +49,8 @@ export function diagnoseTenFrame(activity: ActivityOf<"ten_frame_build">, answer
       // When the start put on again is also one off the total (2 + 3 answered 4), either slip could
       // explain it; the plain "count again" correction is right for both, so one off wins there.
       if (Math.abs(value - target) === 1) return "tenframe.off-by-one";
-      if (value === 2 * prefill) return "join.repeated-start";
+      // A log that starts with one frog: 2 is one frog put on, not the start put on again.
+      if (prefill >= 2 && value === 2 * prefill) return "join.repeated-start";
       return undefined;
     case "chain":
     case undefined:

@@ -80,6 +80,10 @@ const rows: Row[] = [
   { name: "join one off wins above the total too (6 for 3 + 2)", activity: { ...join23, id: "j32", prefill: 3 }, answer: count(6), expected: "tenframe.off-by-one" },
   { name: "join repeated start (2 + 2 for 2 + 5)", activity: { ...join23, id: "j25", target: 7 }, answer: count(4), expected: "join.repeated-start" },
   { name: "join unclassifiable (1 for 4 + 3)", activity: join43, answer: count(1), expected: undefined },
+  // 2 on a log of one is one frog put on (the addend miscounted), not the start put on again.
+  { name: "join from one: 2 for 1 + 5 is not the start again", activity: { ...join23, id: "j15", prefill: 1, target: 6 }, answer: count(2), expected: undefined },
+  { name: "join from one: 2 for 1 + 9 is not the start again", activity: { ...join23, id: "j19", prefill: 1, target: 10 }, answer: count(2), expected: undefined },
+  { name: "join from two: 4 for 2 + 6 is the start again", activity: { ...join23, id: "j26", target: 8 }, answer: count(4), expected: "join.repeated-start" },
 ];
 
 describe("diagnose", () => {
