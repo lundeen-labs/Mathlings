@@ -8,6 +8,12 @@
 - 8 live skills in 4 Jungle regions, and 51 more skills charted but not playable yet.
 - Regions are gated by `isUnlocked` (prerequisite mastery), and each banner shows a mastered/total counter.
 
+**After Wave 0's remainder and Wave 1a (2026-11-04; contract `docs/curriculum/delivery/wave-0-1a.md`, log `docs/curriculum/delivery/README.md`):**
+- No locks anywhere: `isUnlocked`, `regionUnlocked`, the padlocks, the counters and the `bypassLocks` setting are gone, and a session never returns null for a place with items. Newton's pick suggests a place, and the on-ramp serves an unready place's lowest rungs, warm-ups and his offer (section 3.3).
+- 22 kinds (`core/kind.ts` `ALL_KINDS`: the 9 that existed, counting Barrel of Monkeys and Leap Frog, plus 13 new), 1,066 items.
+- 17 skills in `SKILL_DAG` (16 with items; `number_sense.subitize` waits for its Quick Looks kinds), homed in 6 live Jungle places, each labelled "Math · topic" from its `Place`.
+- The doc's 16-kind first wave shipped as 13: the deferrals and the interim prerequisite edges are listed in sections 2.3 and 4.
+
 **What this document delivers:**
 - A PreK-2 scope and sequence that maps to Common Core codes and extends the skill graph by 27 new SkillIds.
 - A world in which every area is open, labelled "Subject · Topic", and guided by a suggestion rather than a lock.
@@ -65,7 +71,7 @@ Legend: **live** = in `SKILL_DAG` today; **charted** = in `story/skills.ts`; **N
 |---|---|---|---|---|
 | PK1 Match and count | `number_sense.match` | NEW | P-MATH 3; K.CC.4a | none |
 | | `number_sense.count` | live | P-MATH 1, 4; K.CC.4, K.CC.5 (to 5) | none |
-| PK2 Quick looks | `number_sense.subitize` | NEW | P-MATH 2 (to 5, then structured to 10) | none |
+| PK2 Quick looks | `number_sense.subitize` | live (1a), no kind until 1b | P-MATH 2 (to 5, then structured to 10) | none |
 | PK3 Patterns | `patterns.repeat` | NEW | P-MATH 8 | none |
 | PK4 Sort and describe | `data.sort_classify` | NEW | P-MATH 9; K.MD.3 | `number_sense.count` |
 | | `measurement.attributes` | NEW | P-MATH 9; K.MD.1, K.MD.2 | none |
@@ -76,16 +82,16 @@ Legend: **live** = in `SKILL_DAG` today; **charted** = in `story/skills.ts`; **N
 | Unit | SkillId | Status | CCSS | Prerequisites |
 |---|---|---|---|---|
 | K1 How many | `number_sense.cardinality` | live | K.CC.4b, K.CC.5 | `count` |
-| | `number_sense.count_sequence` | NEW | K.CC.1, K.CC.2 | `count` |
+| | `number_sense.count_sequence` | live (1a) | K.CC.1, K.CC.2 | `count` |
 | | `number_sense.numerals_20` | NEW | K.CC.3 | `cardinality` |
-| | `number_sense.one_more_less` | NEW | K.CC.4c | `cardinality` |
+| | `number_sense.one_more_less` | live (1a) | K.CC.4c | `cardinality` |
 | K2 Compare | `number_sense.compare` | live | K.CC.6 | `cardinality` |
-| | `number_sense.compare_numerals` | NEW | K.CC.7 | `compare`, `numerals_20` |
-| K3 Add to and take from | `operations.join_separate_10` | NEW | K.OA.1 | `cardinality` |
-| | `operations.story_problems_10` | NEW | K.OA.2 | `join_separate_10` |
-| | `operations.number_bonds_10` | NEW | K.OA.3 | `join_separate_10` |
+| | `number_sense.compare_numerals` | live (1a) | K.CC.7 | `compare`, `numerals_20` (interim: `compare` only, see 2.3) |
+| K3 Add to and take from | `operations.join_separate_10` | live (1a) | K.OA.1 | `cardinality` |
+| | `operations.story_problems_10` | live (1a) | K.OA.2 | `join_separate_10` |
+| | `operations.number_bonds_10` | live (1a) | K.OA.3 | `join_separate_10` |
 | | `fluency.make_ten` | live (add prerequisite `number_bonds_10`) | K.OA.4 | `cardinality`, `number_bonds_10` |
-| | `fluency.within_5` | NEW | K.OA.5 | `number_bonds_10`, `subitize` |
+| | `fluency.within_5` | live (1a) | K.OA.5 | `number_bonds_10`, `subitize` (interim: `number_bonds_10` only, see 2.3) |
 | K4 Teen numbers | `place_value.teen` | live | K.NBT.1 | `cardinality` |
 | K5 Patterns | `patterns.extend_create` | NEW | ELOF and NCTM (no CCSS K code) | `patterns.repeat` |
 | K6 Shapes | `geometry.shapes_2d` | charted | K.G.2, K.G.4 | `count` |
@@ -96,7 +102,7 @@ Legend: **live** = in `SKILL_DAG` today; **charted** = in `story/skills.ts`; **N
 
 | Unit | SkillId | Status | CCSS | Prerequisites |
 |---|---|---|---|---|
-| 1-1 Strategies to 20 | `fluency.count_on` | NEW | 1.OA.5 | `count_sequence`, `join_separate_10` |
+| 1-1 Strategies to 20 | `fluency.count_on` | NEW (Wave 1b, with #38) | 1.OA.5 | `count_sequence`, `join_separate_10` |
 | | `fluency.doubles_near` | NEW | 1.OA.6 (doubles strategy) | `count_on` |
 | | `fluency.within_10` | NEW (per-fact DSR track) | 1.OA.6 fluency | `within_5`, `make_ten` |
 | | `fluency.add_within_20` | live, gateway | 1.OA.6 | `make_ten` (+ `count_on`) |
@@ -108,13 +114,13 @@ Legend: **live** = in `SKILL_DAG` today; **charted** = in `story/skills.ts`; **N
 | | `subtraction.within_20` | charted, gateway | 1.OA.6 | `missing_addend`, `add_within_20` |
 | | `operations.story_problems_20` | charted | 1.OA.1 (all 15 problem types, including compare) | `within_20` |
 | 1-3 Equals | `equality.relation` | live, gateway | 1.OA.7 | `add_within_20` |
-| | `equality.unknown_position` | NEW | 1.OA.8 | `equality.relation`, `missing_addend` |
+| | `equality.unknown_position` | live (1a) | 1.OA.8 | `equality.relation` (the `missing_addend` edge is dropped, see 2.3) |
 | 1-4 Tens and ones | `number_sense.count_120` | charted | 1.NBT.1 | `count_sequence` |
 | | `place_value.two_digit` | live, gateway | 1.NBT.2 | `teen` |
 | | `place_value.compare_two_digit` | NEW | 1.NBT.3 | `two_digit` |
 | | `place_value.ten_more_less` | charted | 1.NBT.5 | `two_digit` |
 | | `base_ten.add_100` | charted | 1.NBT.4 | `two_digit`, `add_within_20` |
-| | `base_ten.subtract_tens` | NEW | 1.NBT.6 | `ten_more_less` |
+| | `base_ten.subtract_tens` | NEW (Wave 2, Octopus Cave) | 1.NBT.6 | `ten_more_less` |
 | 1-5 Length, time, data | `measurement.compare_length` | charted | 1.MD.1 | `compare` (+ `attributes`) |
 | | `measurement.length_units` | charted | 1.MD.2 | `compare_length` |
 | | `time.hour_half` | charted | 1.MD.3 | `count` |
@@ -176,6 +182,19 @@ Legend: **live** = in `SKILL_DAG` today; **charted** = in `story/skills.ts`; **N
    - `measurement.compare_length` gains `measurement.attributes`.
 5. **Mathlings catalogue:** one Mathling per skill, so 60 new creatures across the 68 skills. Their art is a separate stream (see 6). A skill mastered before its creature is drawn earns a placeholder card **with the creature's name only**, never invented art.
 
+**As built in Wave 1a (2026-11-04).** `mastery/dag.ts` holds 17 skills, every one with `domain`, `grade`, `standards` and `topic`: the 8 that shipped before the roadmap and 9 new ones (`count_sequence`, `one_more_less`, `compare_numerals`, `subitize`, `join_separate_10`, `story_problems_10`, `number_bonds_10`, `within_5`, `unknown_position`). Readiness is `mastery/readiness.ts` (`READY_THRESHOLD` 0.6, an unseen prerequisite at the 0.2 prior); the selector, the on-ramp and Newton's offer read it over `mastery/select.ts` `playableGraph`, which drops prerequisites nothing trains, so a skill with no items yet never holds another back, and Newton's pick (`world/pick.ts`) counts only skills that have items in a place's fringe. `placement/placement.ts` probes the explicit `PLACEMENT_GATES` [count, add_within_20, two_digit, equality.relation]; the PreK `subitize` gate in item 3 waits for a subitize kind. Nine name-only Mathling cards joined (Nexty, Oneup, Biggie, Peeka, Hopsy, Fable, Bondi, Fivey, Riddle; ids permanent), 17 in all.
+
+Edges as built. Of item 4 only `fluency.make_ten ← operations.number_bonds_10` shipped. The new skills' edges are the table's, except these **interim edges**, each kept until the prerequisite it stands in for ships (the comment above `SKILL_DAG` lists them too):
+
+| Skill | Edge in the table | Interim edge (1a) | Why, and when it changes |
+|---|---|---|---|
+| `number_sense.compare_numerals` | `compare`, `numerals_20` | `compare` | `numerals_20` is not charted or built yet; add it with Trail Tracing (#11) or Label the Basket (#12). |
+| `fluency.within_5` | `number_bonds_10`, `subitize` | `number_bonds_10` | `subitize` has no kind in 1a, so its readiness would sit at the 0.2 prior and hold within_5 back for good; restore the edge when Jaguar Spots (#6) or Peek Basket (#5) ships. |
+| `fluency.add_within_20` | `make_ten`, `count_on` | `make_ten` | `count_on` moved to Wave 1b with its only kind, #38 (decision D3); an edge to a skill nothing trains would keep Lily Pond on the on-ramp. |
+| `equality.unknown_position` | `equality.relation`, `missing_addend` | `equality.relation` | **Not interim: the table's edge is a contradiction.** `missing_addend` is a Coral Reef skill and `unknown_position` is homed in the Jungle (Seesaw River), so the land-order test (`story/story.test.ts`: "never asks for a skill before the land that teaches its prerequisites") can never pass with that edge. Resolved by dropping it: Mystery Stone (#44) teaches the unknown in every slot from the equals sign and the stones on the pans, and the Reef's `missing_addend` can list `unknown_position` as a prerequisite instead when it ships (Wave 2). |
+
+`subitize` is a root with no kind until Wave 1b. The other new edges are exactly the table's: `count_sequence ← count`, `one_more_less ← cardinality`, `join_separate_10 ← cardinality`, `story_problems_10 ← join_separate_10`, `number_bonds_10 ← join_separate_10`. `mastery/dag.test.ts` pins the whole edge list.
+
 ---
 
 ## 3. The world
@@ -195,6 +214,19 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 | Lily Pond (`fact_forest`) | Rhythm the Frog | Math · Adding to 20 | `make_ten`, `count_on`, `doubles_near`, `add_within_20` | K-1 |
 | Tower Cliffs (`place_valley`) | Atlas the Gorilla | Math · Tens & Ones | `teen`, `two_digit`, `compare_two_digit` | K-1 |
 | Seesaw River (`balance_bay`) | Pixel the Chameleon | Math · Equal Sides | `measurement.attributes` (heavier and lighter), `equality.relation`, `equality.unknown_position` | PK-1 |
+
+**As built in Wave 1a (2026-11-04): 6 live stations** (`rewards/catalog.ts` REGIONS, in this order; topics from each `Place` in `story/lands.ts`):
+
+| Place (id) | Guide | Label | Skills as built | Warm-up skills (`warmUp`) |
+|---|---|---|---|---|
+| Banana Grove (`number_meadow`) | Beaker | Math · Counting | `count`, `count_sequence`, `cardinality`, `compare` | none (the root place, never on the on-ramp) |
+| Lily Pond (`fact_forest`) | Rhythm | Math · Adding to 20 | `make_ten`, `add_within_20` | `cardinality`, `number_bonds_10`, `count_sequence`, `join_separate_10` |
+| Tower Cliffs (`place_valley`) | Atlas | Math · Tens & Ones | `teen`, `two_digit` | `cardinality` |
+| Seesaw River (`balance_bay`) | Pixel | Math · Equal Sides | `equality.relation`, `equality.unknown_position` | `add_within_20` |
+| Jaguar Rocks (`jaguar_rocks`) | Sage | Math · More & Less (interim; "Quick Looks" once its kinds ship in 1b) | `subitize` (no kind yet), `one_more_less`, `compare_numerals` | `cardinality` |
+| Hammock Hollow (`hammock_hollow`) | Zen | Math · Adding & Taking Away | `join_separate_10`, `number_bonds_10`, `story_problems_10`, `within_5` | `cardinality` |
+
+Jaguar Rocks and Hammock Hollow opened in 1a, not in waves 2 and 1b (decision D1), at interim journey stops with no painted stage. `compare` stays at Banana Grove, so Jaguar Rocks teaches comparing numerals, not bunches; `numerals_20`, `count_on` and `doubles_near` wait for their kinds. A place asks only for its skills that some item trains (`story/progress.ts` `placeGoal`), so Jaguar Rocks can be thanked without `subitize` until its kinds ship.
 
 **Coral Reef (Grade 1 subtraction and story problems)**
 
@@ -271,6 +303,12 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
    Every answer still updates BKT, so mastery earned in any area counts everywhere.
 5. **Skipping ahead is rewarded honestly.** A child who masters `two_digit` without the place's earlier skills gets that Mathling. The scenery reflects the skills actually mastered.
 
+**As built in Wave 1a (2026-11-04).**
+- No locks: `isUnlocked`, the selector's `bypassLocks`, `regionUnlocked`, the padlocks, the counters, the settings key and `ALL_AREAS_OPEN` are deleted, and `createSession` never returns null for a place with items (the least recently served item is replayed when nothing else is due).
+- Newton's pick is `world/pick.ts` `newtonsPick`, with the weights above. The fringe counts only skills that have items, and the variety part reads the last two places played (`settings/recentAreas.ts`, settings key `recentAreas`). `shell/App.tsx` passes the pick to the map (`suggested`: Newton walks there, a leaf trail, a still ring under reduced motion or calm mode) and to the grown-ups' area, which shows the reason.
+- The on-ramp is `shell/session.ts` `presentation()`. In a place none of whose unmastered skills with items is ready, it serves the lowest rung, concrete, with hints from `strategy`. Warm-ups from the place's `warmUp` list come first while the prediction is below 0.5, at most 2 in a row, drawn on this place's board. Newton's offer comes after 3 first-try misses in a row, then waits for 6 and then 12 more after each one turned down.
+- A place's new learning trains its own unfinished skills first: an item that adds only a skill homed elsewhere cannot hold the place.
+
 ---
 
 ## 4. The activity catalogue: 84 kinds
@@ -289,18 +327,18 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 | 1 | `ten_frame_build:basket` | Fill the Basket (existing) | Drag bananas into a 5- or 10-frame basket to the spoken number | `count`, `cardinality`, `teen` | bananas / dots / AbstractPad | `tenframe.off-by-one`, `tenframe.frame-confusion` | TenFrame | live |
 | 2 | `ten_frame_build:chain` | Barrel of Monkeys (existing) | Hook monkeys arm to arm in two chains of five | `count`, `cardinality` | monkeys / dots / — | same as #1 | TenFrame (chain) | live |
 | 3 | `ten_frame_build:scatter` | Firefly Count | Tap each scattered firefly. It lights and flies into a ten-frame row as it is counted (a count organiser), then say how many | `cardinality` (K.CC.5, scattered to 10) | fireflies / dots (two tiers: the child already answers with the numeral on `NumberChoice`, so there is no separate abstract tier; decided at Wave 1a's integration, `core/kind.ts` `KIND_TIERS`) | `count.double-counted`, `count.skipped` (as shipped; the organiser is ungraded, the numeral is) | TenFrame + scatter start layout | live (1a) |
-| 4 | `ten_frame_build:fill_to` | One More Banana | A basket holds n (locked). Add one or take one away to reach the spoken target | `one_more_less` | bananas / dots / "n+1 = ?" | `tenframe.off-by-one`, `count.recounted-all` (strategy tag) | MakeTen scene generalised (locked prefill, any target) | ★ |
+| 4 | `ten_frame_build:fill_to` | One More Banana | A basket holds n. Add one or take one away to reach the spoken target. **As shipped (1a):** Sage's basket starts with n **removable** bananas (`placePrefill`), the target is n ± 1 up to 20 (a second frame past ten), and the whole basket is graded; 37 items | `one_more_less` | bananas / dots / "n+1 = ?" | `onemore.no-change`, `onemore.wrong-direction`, `tenframe.off-by-one` (as shipped; the `count.recounted-all` strategy tag waits for strategy evidence) | TenFrame `fill_to` (removable prefill) | live (1a) |
 | 5 | `counters:peek` | Peek Basket | A leaf covers a dot arrangement. The child taps to peek (unlimited), then picks the matching amount | `subitize` | bananas in dice or frame patterns / dots / numeral | `subitize.counted-by-ones` (strategy), `count.off-by-one` | Counters + cover overlay | |
 | 6 | `counters:spots` | Jaguar Spots | Match one spot arrangement to another with the same count (dice, ten-frame, finger and scattered forms) | `subitize`, `cardinality` | spots / dots / numeral | `subitize.arrangement-bound` (only matches identical layouts) | Counters (choice, generalised to "match") | ★ |
-| 7 | `number_line_jump:count_on_from` | Start Here | Beaker starts on stone n (not 1) and hops forward to the target, counting on aloud | `count_sequence` (K.CC.2) | stones / ticks / "after 7 comes ?" | `numberline.off-by-one`, `count.restarted-at-one` | NumberLine, generator only | ★ |
-| 8 | `number_line_jump:decades` | Vine Climb by Tens | Climb a vine with a knot every 10; place the marker at 40 | `count_sequence` (K.CC.1) | vine / ticks / "10, 20, ?" | `skip.lost-place` | NumberLine, step 10 | ★ |
-| 9 | `number_line_jump:count_back` | Coconut Countdown | Count back from 10 or 20 to a target as coconuts drop | `count_sequence`, `one_more_less` | coconuts / ticks / numeral | `numberline.wrong-direction`, `numberline.off-by-one` | NumberLine, backward | ★ |
+| 7 | `number_line_jump:count_on_from` | Start Here | Beaker starts on stone n (not 1) and hops forward to the target, counting on aloud. **As shipped (1a):** starts 6 to 17, hops of 1 to 3, a 0-20 vine whatever the target (`lineMax`), so the answer is rarely the last tick; 36 items | `count_sequence` (K.CC.2) | stones / ticks / "14 + 3 = ?" | `numberline.didnt-move`, `numberline.off-by-one`, `count.restarted-at-one`, `numberline.wrong-direction` | NumberLine, generator only | live (1a) |
+| 8 | `number_line_jump:decades` | Vine Climb by Tens | Climb a vine with a knot every 10; place the marker at 40. **As shipped (1a):** `interval` 10, starts 0 to 80, a 0-100 vine; 32 items | `count_sequence` (K.CC.1) | vine / ticks / "20 + 30 = ?" (the pad has no separator for "10, 20, ?", so the abstract tier is the adding sentence; the strategy hint counts the tens) | `skip.didnt-move`, `skip.lost-place`, `numberline.wrong-direction` | NumberLine, `interval` 10 | live (1a) |
+| 9 | `number_line_jump:count_back` | Coconut Countdown | Count back from 10 or 20 to a target as coconuts drop. **As shipped (1a):** starts 11 to 20, back 1 to 3, the line ends at the start (`max(10, start, target)`), no falling-coconut decor yet; 30 items | `count_sequence`, `one_more_less` | coconuts / ticks / numeral | `numberline.didnt-move`, `numberline.off-by-one` (as shipped: a landing past the start cannot happen on this line, so `numberline.wrong-direction` and `added-not-subtracted` are not declared; owner decision in section 6) | NumberLine, backward | live (1a) |
 | 10 | `number_path:missing` | Stepping Stones | Some stones have lost their numbers; drag numeral tiles onto them | `count_sequence`, `numerals_20` | stones / plain track / number row | `sequence.teen-reversal` (31 for 13), `sequence.skipped` | NumberLine + label slots (new option) | |
 | 11 | `trace:numeral` | Trail Tracing | Trace a numeral along a dotted jungle trail. **Motor alternative:** tap the dots in order | `numerals_20` (K.CC.3) | trail / dotted numeral / — | `numeral.reversed` (shape-based check on the path direction) | **Trace** (new) | |
 | 12 | `counters:label_set` | Label the Basket | Drag a numeral tag onto the basket with that many | `numerals_20` | baskets / dot cards / numerals only | `numeral.reversed`, `count.off-by-one` | Counters (drag to target) | |
 | 13 | `compare_quantity:groups` | Bigger Bunch (existing) | Choose the bunch with more, or say they are the same | `compare` | bananas / dots / — | `compare.chose-fewer`, `compare.false-equal`, `compare.missed-equal` | Counters | live |
 | 14 | `pairs:line_up` | Line Them Up | Drag two groups into two rows, one-to-one. The extras stick out | `compare` (K.CC.6 matching) | monkeys and bananas / dots / — | `compare.spread-length` (judged by row length, a conservation error) | **Pairs** (new: two-row snap) | |
-| 15 | `compare_quantity:numerals` | Number Showdown | Two numerals 1-10. Choose the bigger; the hint reveals the quantities beneath | `compare_numerals` (K.CC.7) | (hint shows bananas) / dots / numerals | `compare.chose-fewer`, `compare.digit-shape` | Counters, abstract tier | ★ |
+| 15 | `compare_quantity:numerals` | Number Showdown | Two numerals 1-10. Choose the bigger; the hint reveals the quantities beneath. **As shipped (1a):** authored with dots for pairs up to 5 and bare numerals above; the cards are named with their side ("3 on the left is bigger"); bananas come with the drop to concrete; 26 items | `compare_numerals`, `compare` (K.CC.7) | bananas / dots / numerals | `compare.chose-smaller-number`, `compare.false-equal-numbers`, `compare.missed-equal` (as shipped, worded about numbers; `compare.digit-shape` is not built) | Counters, reads `cpaLevel` | live (1a) |
 | 16 | `hundred_chart:fill` | Hundred Grove Gaps | A 1-120 chart with missing tiles: drag the right tile in | `count_120` (1.NBT.1) | fruit chart / grid / numbers | `sequence.decade-transition` (after 39 comes 40, not 310) | **HundredChart** (new) | |
 | 17 | `hundred_chart:path` | Monkey Bars | Move Beaker +1 (right) or +10 (down) to reach a target number | `ten_more_less`, `count_120` | bars / grid / "47 + 10" | `pv.ten-as-one` (moved one square for +10) | HundredChart | |
 | 18 | `number_line_jump:estimate` | Where Does It Land? | A 0-10, 0-20 or 0-100 line with only its ends labelled. Drag the marker to where n belongs; graded within a tolerance | `count_sequence`, `two_digit` (number-line estimation; ST Math "Estimate On Number Line") | vine / plain line / — | `estimate.log-compression` (small numbers spread too wide) | NumberLine + tolerance grading | |
@@ -323,7 +361,7 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 |---|---|---|---|---|---|---|---|---|
 | 26 | `make_ten:fill` | Make Ten (existing) | Locked coconuts plus drag in the missing part to 10 | `make_ten` | coconuts / dots / "7 + ? = 10" | `maketen.filled-to-ten-total`, `maketen.repeated-addend`, `maketen.off-by-one` | MakeTen | live |
 | 27 | `fact_recall:sum` | Quick Facts (existing) | Number pad answer, with a dots picture at the pictorial tier | `add_within_20`, `within_10` | — / dots / equation | `fact.count-on-error`, `fact.returned-addend`, `fact.off-by-one` | FactRecall | live |
-| 28 | `fact_recall:within_5` | Five-Finger Facts | Sums and differences within 5, pictured as a hand before the bare fact | `within_5` (K.OA.5) | fingers / dots / equation | same as #27 + `fact.added-not-subtracted` | FactRecall, generator only | ★ |
+| 28 | `fact_recall:within_5` | Five-Finger Facts | Sums and differences within 5, pictured as a hand before the bare fact. **As shipped (1a):** numbers 0 to 5; each fact shares the spaced-review schedule of the same Quick Facts fact (`factKey`, decision D4); on a sideways phone the hands stand beside the equation and Back and Done beside the keys; 40 items | `within_5` (K.OA.5) | fingers / dots / equation | `fact.count-on-error`, `fact.returned-addend`, `fact.added-not-subtracted`, `fact.off-by-one` | FactRecall, generator only | live (1a) |
 | 29 | `number_line_jump:leap` | Leap Frog (existing) | Hop on from 5-9 across 10 | `add_within_20` | frog / ticks / AbstractPad | `numberline.*` | NumberLine | live |
 | 30 | `ten_frame_build:join` | Hop On the Log | Frogs sit on a log (locked); drag more on; say how many now. **As shipped (1a):** the built total is graded at the concrete and pictorial tiers (the locked frogs count in it) and the child is not asked "how many now"; the sentence is the abstract tier. Owner decision open: add a `NumberChoice` "How many frogs now?" after the join, as Firefly Count does, or keep the built total | `join_separate_10`, `story_problems_10` | frogs / dots / "4 + 3 = ?" | `join.repeated-start` (the start put on again, only for a start of 2 or more), `tenframe.off-by-one` | TenFrame join (locked prefill) | live (1a) |
 | 31 | `ten_frame_build:separate` | Hop Off the Log | Swipe frogs off into the pond; say how many are left | `join_separate_10`, `take_away_10` | frogs / dots / "7 − 2 = ?" | `story.added-not-subtracted`, `tenframe.off-by-one` | TenFrame + remove gesture (drag off a snap) | ★ |
@@ -333,7 +371,7 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 | 35 | `number_bond:family` | Fact Family Nest | Given 3, 5, 8, build all four number sentences | `part_whole` (1.OA.4) | eggs / dots / sentences | `bond.subtract-smaller-from-larger-only`, `equality.operator-on-equals` | NumberBond + AbstractPad | |
 | 36 | `ten_frame_build:double` | Pond Reflection | Place frogs on the top bank; the pond reflects them below; say the double. Near doubles add one | `doubles_near` | frogs / dots / "6 + 6", "6 + 7" | `doubles.not-used` (strategy: counted all), `fact.off-by-one` | TenFrame, frames 2, mirrored | ★ |
 | 37 | `ten_frame_build:bridge_ten` | Make a Ten First | 8 + 5 in two frames: move 2 across to fill the 8, then read 10 + 3. **Scored on strategy** | `make_ten`, `add_within_20` | coconuts / dots / "8 + 5 = 10 + ?" | `bridge.no-fill` (strategy), `maketen.filled-to-ten-total` | TenFrame, frames 2, move between frames | |
-| 38 | `number_line_jump:count_on` | Count On From the Bigger | Start on the larger addend and hop the smaller. Strategy tag if the child started on the smaller | `count_on` | frog / ticks / AbstractPad | `count_on.started-smaller` (strategy), `numberline.off-by-one` | NumberLine | ★ |
+| 38 | `number_line_jump:count_on` | Count On From the Bigger | Start on the larger addend and hop the smaller. Strategy tag if the child started on the smaller | `count_on` | frog / ticks / AbstractPad | `count_on.started-smaller` (strategy), `numberline.off-by-one` | NumberLine | ★ (moved to 1b with `count_on`, D3) |
 | 39 | `number_line_jump:how_far` | How Far to Hop? | Frog on 8, fly on 13: drag the hop length (subtraction as missing addend) | `missing_addend` (1.OA.4) | frog / ticks / "8 + ? = 13" | `numberline.counted-start` (counts the start pad) | NumberLine + answer = hop size | |
 | 40 | `ten_frame_build:three_addends` | Three Baskets | Three small groups: drag two that make 10 together first | `add_three` (1.OA.2, 1.OA.3) | three fruits / dots / "4 + 3 + 6" | `add3.left-to-right-only` (strategy) | TenFrame, frames 2, three colours | |
 | 41 | `balance_equation:fill` | Make It Balance (existing) | Drop stones to make both sides equal; missing side left or right | `equality.relation` | stones / marks / equation | `equality.operator-on-equals`, `equality.off-by-one` | BalanceScale | live |
@@ -352,10 +390,10 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 | # | Id | Name | Mechanic | Skills | C / P / A | Diagnoses | Renderer | W1 |
 |---|---|---|---|---|---|---|---|---|
 | 51 | `base_ten_compose:build` | Tower of Tens (existing) | Bamboo tens and nut ones, 11-99 | `teen`, `two_digit` | bamboo and nuts / sticks and dots / AbstractPad | `baseten.tens-ones-swapped`, `baseten.miscounted-ones`, `baseten.miscounted-tens` | BaseTenBlocks | live |
-| 52 | `base_ten_compose:bundle` | Bamboo Bundler | Drag 10 loose sticks into a tie; they become one bundle (unitising) | `teen`, `two_digit` (K.NBT.1, 1.NBT.2a) | sticks / marks / "10 ones = 1 ten" | `pv.ten-not-unit` (does not regroup at 10) | BaseTenBlocks (group-of-ten exists) | ★ |
+| 52 | `base_ten_compose:bundle` | Bamboo Bundler | Drag 10 loose sticks into a tie; they become one bundle (unitising). **As shipped (1a):** values 10 to 33, a tray of loose sticks only (`supply`: no rods, at least `value` sticks), `teen` items up to 19 and `two_digit` above; the hints say "Ten ones make one ten"; `game/pieces/Cane.tsx` is still a placeholder drawing; 24 items | `teen`, `two_digit` (K.NBT.1, 1.NBT.2a) | sticks / marks / AbstractPad | `baseten.bundle-tens-ones-swapped` (drops to concrete), `baseten.bundle-miscounted-ones`, `baseten.bundle-miscounted-tens` (as shipped, with their own corrections; `pv.ten-not-unit` is not built) | BaseTenBlocks (group-of-ten exists), `supply` | live (1a) |
 | 53 | `base_ten_compose:another_way` | Another Way to Build | Build 34 using exactly 2 tens (2 tens and 14 ones) | `two_digit`, regrouping readiness | bamboo / sticks / "34 = 20 + 14" | `pv.only-canonical` | BaseTenBlocks + constraint | ★ |
-| 54 | `base_ten_compose:ten_more_less` | One More Bundle | A built number: add or remove one bundle and say the new number | `ten_more_less` (1.NBT.5) | bamboo / sticks / "47 + 10" | `pv.ten-as-one`, `baseten.tens-ones-swapped` | BaseTenBlocks, prefilled | ★ |
-| 55 | `base_ten_compose:add_tens` | Stack the Tens | 30 + 20 and 70 − 30 with rods only | `add_100`, `subtract_tens` | bamboo / sticks / equation | `pv.digit-concatenate` (30 + 20 = 3020) | BaseTenBlocks | ★ |
+| 54 | `base_ten_compose:ten_more_less` | One More Bundle | A built number: add or remove one bundle and say the new number | `ten_more_less` (1.NBT.5) | bamboo / sticks / "47 + 10" | `pv.ten-as-one`, `baseten.tens-ones-swapped` | BaseTenBlocks, prefilled | ★ (moved to Wave 2, Octopus Cave, D3) |
+| 55 | `base_ten_compose:add_tens` | Stack the Tens | 30 + 20 and 70 − 30 with rods only | `add_100`, `subtract_tens` | bamboo / sticks / equation | `pv.digit-concatenate` (30 + 20 = 3020) | BaseTenBlocks | ★ (moved to Wave 2 with `subtract_tens`, D3) |
 | 56 | `base_ten_compose:add_2d_1d` | Nut Pile Merge | 46 + 7: merge piles; 10 loose nuts snap into a new bundle | `add_100` (1.NBT.4) | bamboo / sticks / equation | `pv.no-regroup`, `baseten.miscounted-ones` | BaseTenBlocks (group-of-ten collapse) | |
 | 57 | `base_ten_compose:regroup_add` | New Ten Tower | Two-digit addition with regrouping | `add_100_regroup` (2.NBT.5) | bamboo / sticks / vertical form | `pv.no-regroup`, `pv.carried-to-ones` | BaseTenBlocks | |
 | 58 | `base_ten_compose:unbundle` | Untie a Bundle | 52 − 27: untie a bundle into 10 ones, then take away | `subtract_100` (2.NBT.5) | bamboo / sticks / vertical form | `pv.smaller-from-larger` (52 − 27 = 35) | BaseTenBlocks + unbundle gesture | |
@@ -365,7 +403,7 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 | 62 | `number_line_jump:compare_2d` | Who's Further Along? | Place two numbers on a 0-100 vine, then choose >, < or = | `compare_two_digit` (1.NBT.3) | vine / ticks / "47 ? 74" | `pv.compare-ones-first`, `compare.symbol-direction` | NumberLine + sign choice | |
 | 63 | `number_line_jump:compare_3d` | Mountain Markers | Same on 0-1000 | `compare_three_digit` (2.NBT.4) | trail / ticks / sign | `pv.compare-ones-first` | NumberLine | |
 | 64 | `number_line_jump:open` | Open Vine | An empty line: the child chooses jump sizes to add or subtract within 100. **Strategy scored** (jump of ten versus ten ones) | `add_100`, `subtract_100`, `fives_tens` | vine / open line / equation | `pv.ten-ones-only` (strategy), `numberline.wrong-direction` | NumberLine + free jumps | |
-| 65 | `number_line_jump:skip` | Skip-Hop Trail | Hop by 5s, 10s or 100s to a target; name the landing spots | `fives_tens`, `skip_count.hundreds` | hummingbird / ticks / sequence | `skip.lost-place`, `skip.decade-crossing` | NumberLine, steps 5, 10, 100 | ★ |
+| 65 | `number_line_jump:skip` | Skip-Hop Trail | Hop by 5s, 10s or 100s to a target; name the landing spots | `fives_tens`, `skip_count.hundreds` | hummingbird / ticks / sequence | `skip.lost-place`, `skip.decade-crossing` | NumberLine, steps 5, 10, 100 | ★ (moved to Wave 3, Balloon Port, D3) |
 | 66 | `base_ten_compose:add_several` | Basket Totals | Add up to four 2-digit numbers by grouping tens first | `add_several` (2.NBT.6) | bamboo / sticks / column sum | `pv.no-regroup`, `add3.left-to-right-only` | BaseTenBlocks | |
 
 ### 4.5 Measurement, Time, Money and Data (14)
@@ -411,6 +449,19 @@ Every area's label is **"Math · Topic"**, shown above the guide's head. The `su
 **First wave (★, 16 kinds):** #3, 4, 6, 7, 8, 9, 15, 28, 30, 31, 32, 33, 36, 38, 42, 43, 44, 50, 52, 53, 54, 55, 65, 67.
 - That list has 24 entries. To ship fastest, cut it to the **16 that only need a generator plus a scene option already supported**: #3, 4, 7, 8, 9, 15, 28, 30, 32, 33, 42, 44, 52, 54, 55, 65.
 - The other 8 starred kinds each need one small runtime addition: a remove gesture (#31), judge mode (#43), mirrored frames (#36), match-choice generalisation (#6), a strategy tag (#38), a weight skin (#67), a constraint (#53), and the story skin (#50). They open wave 1b.
+
+**Wave 1a as shipped (2026-11-04): 13 kinds, not 16.** #3, 4, 7, 8, 9, 15, 28, 30, 32, 33, 42, 44 and 52 are live. The deferrals (decision D3 in `docs/curriculum/delivery/wave-0-1a.md`):
+- **#54, #55 and `base_ten.subtract_tens` move to Wave 2**, homed at Octopus Cave in the Coral Reef with `ten_more_less`. Re-homing all three at Tower Cliffs would have changed the world table and re-keyed their narration when they moved back.
+- **#65 moves to Wave 3** (Balloon Port, Hummy the Hummingbird). `skip_count.fives_tens` is the Sky Isles' only gateway, so it cannot open in the Jungle.
+- **`fluency.count_on` and #38 move to 1b.** #38 is count_on's only kind, and the doc's 1a exit check "strategy tag on #38" moves with it.
+- `operations.properties` stays out of the Jungle: its prerequisite `add_three` is the Reef's, so #42 is tagged `equality.relation` only.
+
+With the 9 kinds that existed (counting Barrel of Monkeys and Leap Frog) that is **22 kinds and 1,066 items**. Every kind clears the item floor of 24, apart from the three legacy kinds pinned with a reason: Fill the Basket 20, Barrel of Monkeys 8, Make Ten 9. Five skills still have one kind and `subitize` has none; they are the exact `VARIETY_PENDING` list in `content/kinds.ts`, each with its wave and reason:
+- compare_numerals, within_5 and unknown_position are design gaps (the catalogue gives each a single kind) and wait for Wave 2.
+- join_separate_10 and story_problems_10 get their second kinds, #31 and #50, in 1b.
+- subitize gets Jaguar Spots (#6) in 1b and Peek Basket (#5) after it.
+
+No kind is `pending`.
 
 **Item pool:**
 - Each kind generates across its range ladder and CPA tiers. The target is 40-120 items per kind. The schema enforces at least 24 per kind, except where the range is small (#22: at least 12).
@@ -485,10 +536,10 @@ Effort: S ≤ 2 days, M 3-5 days, L 1-2 weeks, XL 2-4 weeks (single developer; e
 | Wave | Content | Effort | Exit check |
 |---|---|---|---|
 | **0: open world** | Remove locks, counters and `bypassLocks`. Add readiness, Newton's pick and the on-ramp. Move subject and topic into `Place` and draw the label chip. | M | Every place tappable on a fresh profile. Map shows no numerals. Session never returns `null` in any area. Playwright pass on the map. |
-| **1a: 16 reuse kinds** | The 16 kinds listed in section 4. Add the K skills `count_sequence`, `one_more_less`, `compare_numerals`, `join_separate_10`, `number_bonds_10`, `story_problems_10`, `within_5`, `count_on`, `unknown_position`, `subtract_tens` to `SKILL_DAG` with standards metadata. Add invariants 1, 2, 3, 4 and 7. | L | 23 kinds playable. About 1,800 items. All invariants green. Strategy tag on #38. |
-| **1b: small runtime additions** | The other 8 starred kinds. Open Hammock Hollow (Zen). | M | 31 kinds. |
-| **2: number core families** | SortBins, PatternStrip, Pairs, NumberBond, BarModel, HundredChart, Trace. Open Toucan Treetops, Jaguar Rocks and the Coral Reef. | XL | About 55 kinds. Jungle and Reef complete. |
-| **3: measurement, time, data, money** | Measure, Clock, GraphBuilder, CoinTray, PlaceCards. Open the Sky Isles, Switchback Trail and Summit Market. | XL | About 72 kinds. |
+| **1a: 16 reuse kinds** | The 16 kinds listed in section 4. Add the K skills `count_sequence`, `one_more_less`, `compare_numerals`, `join_separate_10`, `number_bonds_10`, `story_problems_10`, `within_5`, `count_on`, `unknown_position`, `subtract_tens` to `SKILL_DAG` with standards metadata. Add invariants 1, 2, 3, 4 and 7. | L | 23 kinds playable. About 1,800 items. All invariants green. Strategy tag on #38. **Shipped 2026-11-04 with Wave 0's remainder:** 13 new kinds, 22 in all, 1,066 items; the 9 skills other than `count_on` and `subtract_tens`; Jaguar Rocks and Hammock Hollow opened early (D1); invariants 1, 2, 3, 4, 6, 7 and 8 green (the copy lint is the existing 14-word sentence rule). The strategy tag moved to 1b with #38. |
+| **1b: small runtime additions** | The other 8 starred kinds, with `count_on` joining the graph for #38 (moved from 1a) and its `add_within_20` edge restored. Hammock Hollow is already open (1a); Jaguar Rocks' topic becomes "Quick Looks" when #6 ships. | M | 31 kinds (30 counted as 1a shipped them: 22 + 8). |
+| **2: number core families** | SortBins, PatternStrip, Pairs, NumberBond, BarModel, HundredChart, Trace. Open Toucan Treetops and the Coral Reef (Jaguar Rocks opened in 1a). Also #54, #55 and `subtract_tens` at Octopus Cave (moved from 1a). | XL | About 55 kinds. Jungle and Reef complete. |
+| **3: measurement, time, data, money** | Measure, Clock, GraphBuilder, CoinTray, PlaceCards. Open the Sky Isles, Switchback Trail and Summit Market. Also #65 at Balloon Port (moved from 1a). | XL | About 72 kinds. |
 | **4: geometry and arrays** | ShapeBoard, FractionCut, ArrayGrid, PositionScene. Open the Sunny Desert, Acacia Shade, Pine Hollow and Snow Lodge. | XL | All 91 kinds. The full PreK-2 scope playable. |
 | **5: evidence** | On-device pre and post probes per strand. Grown-up strand chart with percentages and the reason for Newton's pick. Formal Playwright and axe suite per renderer family. | L | Per-strand gain is visible to grown-ups, measured locally only. |
 
@@ -501,7 +552,7 @@ The Godot build (`godot/`) stays at its current 7 activities. Matching all 91 ki
 | Risk | Why it matters | Mitigation | What would show the design is wrong |
 |---|---|---|---|
 | **Open areas let a young child wander into work far above their level** | A 4-year-old at Snow Lodge meets 3-digit regrouping. | The on-ramp (range ladder floor, warm-up skills, Newton's offer after 3 misses). | In playtests, first-try success below 50% across the first 10 items in an unready area, or the child leaving within 2 minutes, in more than 1 in 4 visits. Then add a soft "near-ready" ring of places around Newton's pick (still never a lock). |
-| **Variety hurts practice** | A new mechanic costs a 5-year-old learning time. With 91 kinds, practice per mechanic may thin out, and BKT sees noisier evidence. | The selector rotates kinds within a skill only after 2 successes on the current kind. Each kind's first item opens with the `worked` demonstration. Elo per item absorbs the difficulty differences between kinds. | Time to first correct on a new kind stays above 3 attempts, or mastery takes more than 1.5 times the attempts of today's 7-kind baseline for the same skill (measure it from the `attempts` log). |
+| **Variety hurts practice** | A new mechanic costs a 5-year-old learning time. With 91 kinds, practice per mechanic may thin out, and BKT sees noisier evidence. | The selector rotates kinds within a skill only after 2 successes on the current kind. Each kind's first item opens with the `worked` demonstration. Elo per item absorbs the difficulty differences between kinds. **As built (1a, `mastery/kinds.ts`):** the hold is exact: while any of an item's skills is held on another kind, the item costs `KIND_HOLD_COST` (1.25) in full, never averaged or halved across its skills. That is more than everything else that can tell two items of one skill apart (Elo at half weight, rung and solved costs, reach, a second skill's readiness: 1.175 at most), so while the held kind has an item to serve, another kind of that skill never wins. A demonstrated first-of-kind attempt is logged `guided` and is not evidence: BKT, Elo, the solved sets and the fact schedules skip it, and it opens only when the child has not already tried (an answer before it opens counts as an ordinary attempt). | Time to first correct on a new kind stays above 3 attempts, or mastery takes more than 1.5 times the attempts of today's 7-kind baseline for the same skill (measure it from the `attempts` log). |
 | **Build size and grading quality** | 15 renderer families is a lot of surface. DreamBox's most common complaint is wrong grading. | Invariant 3 (equivalence property tests). One shared scene runtime. Families shipped in waves. | Any grading defect found in playtest that the property tests missed means the canonicaliser model is too narrow. Widen the tests before adding kinds. |
 | **The "better than the leaders" claim rests on design, not efficacy** | Most competitor evidence is vendor-produced. ST Math's only randomized trial was null. DreamBox's K-1 effect is small (+0.11). | Wave 5's local pre and post probes. The claim is stated only as "covers the full CCSS K-2 scope with every strand manipulable, transparent and adaptive", not as proven better outcomes. | Probes show no per-strand gain over 4 weeks of normal use. |
 | **Peek (quick looks) slipping toward a timer** | Subitizing research uses brief exposure; Mathlings bans timers. | Child-controlled peek with unlimited repeats, a strategy tag rather than a time score, and no penalty. | If peek-and-count makes the subitizing item meaningless (children count during long peeks), keep it as concrete-only practice and assess subitizing through #6 Jaguar Spots instead. |
@@ -532,4 +583,10 @@ Assumptions 2 and 4 can be measured from the existing `attempts` log once wave 1
 - Selection predicts success with `BKT_DEFAULTS` while BKT updates with `bktParamsFor(kind)` (pGuess 1/3 for compare): the selector, the warm-up rule and the logged prediction use a different model from the one that moves P(known).
 - The first-of-kind demonstration shows the worked rung's past-tense caption ("Filled 2 spaces ...") over an empty board.
 - The grown-ups' reason names a skill by its topic ("make ten"), the chooser by its phrase ("making ten"); the chooser's longer phrases break the reason's 14-word cap, so aligning them needs a new sentence frame.
+- The bundle (`npm run budget`, 2026-11-04, after the board screens became one lazy chunk, `shell/boardScreens.ts`): the app entry is 162,859 B gzip of its 191,350 B budget, but all scripts together are 248,404 B of 252,850 B, 4,446 B left. Content, hints, corrections and the stories stay in the entry (the content check and the narration read them), and the lazy split moved bytes out of the entry but cut the total by only 1,509 B. So Wave 1b's 8 kinds will need either a dated re-baseline of `TOTAL_JS_BUDGET` in `scripts/check-bundle-budget.mjs` or content-side savings.
+- Lighthouse performance (2026-11-04, the agent container, no GPU). It scores 53 against the 98 recorded on 2026-10-16 (accessibility, best practices and SEO stay 100). It was already 52 at `7f1fed3`, before this wave, and 54 just before the lazy split.
+  - The cause is the living painting (`game/environment/LivingPainting.tsx`, 2026-10-17). Its full-screen WebGL2 shader redraws at 30 fps, and without a GPU Chrome renders it in software, so the main thread never idles: total blocking time over 30 s, time to interactive over 40 s. A 5 s CPU profile of the first-launch screen is 80% native work beside the draw calls, and it goes when the loop stops.
+  - With reduced motion forced (`--force-prefers-reduced-motion`) the page scores 83-85 (3 runs; 84-86 before the split, whose first and largest contentful paint came about 0.15 s later).
+  - The rest of the gap to 98 is the first-launch name screen: its largest paint (3.5 s) waits for the entry and then its own lazy chunk.
+  - Not changed here, because it is a design choice and `e2e/living.spec.ts` checks the painting moves in this same GPU-less Chromium. The options: stop the loop where WebGL reports a major performance caveat (`failIfMajorPerformanceCaveat`), with the living e2e moved to a GPU runner; or draw a still frame after a quiet spell. Either way, measure Lighthouse on a machine with a GPU before reading 53 as a regression.
 - `game/pieces/Cane.tsx` is a placeholder; Coconut Countdown has no falling-coconut decor; a pictorial locked dot (Hop On the Log) looks like an empty space.
