@@ -19,6 +19,8 @@ function asFactRecall(activity: Activity): FactSpec {
 const PAD_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
 /** A pad key's side on a short screen: the smallest a child's press target may be. */
 const KEY_SHORT_PX = 56;
+/** On a short screen, the room left above the fact for the floating Map and sound buttons. */
+const SHORT_TOP_PX = 60;
 
 export interface FactRecallProps extends RendererProps {
   testHarness?: boolean;
@@ -201,9 +203,10 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
 
   const opSymbol = op === "+" ? "+" : "−";
   /**
-   * A phone held sideways leaves the board about 335 px of height. The picture then stands beside the
-   * equation in one row and every gap tightens, so both rows of keys, Back and Done stay on screen
-   * (the keys keep their 56 px). Elsewhere the picture sits above the equation.
+   * A phone held sideways leaves the board 320 to 335 px of height, and the floating Map and sound
+   * buttons reach 58 px into it. There the fact starts below them, the picture stands beside the
+   * equation in one row, and Back and Done stand beside the keys, so every key, Back and Done stay on
+   * screen and free to tap (the keys keep their 56 px). Elsewhere each part sits below the last.
    */
   const short = useShortScreen();
 
@@ -211,7 +214,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
     <div
       data-testid="fact-recall"
       data-short={short || undefined}
-      style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: short ? 8 : 28 }}
+      style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: short ? 8 : 28, paddingTop: short ? SHORT_TOP_PX : 0 }}
     >
       <div
         data-testid="fact-top"
@@ -247,6 +250,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
         </div>
       </div>
 
+      <div data-testid="fact-keys" style={{ display: "flex", flexDirection: short ? "row" : "column", alignItems: "center", gap: short ? 12 : 28 }}>
       {/* Number pad */}
       <fieldset
         aria-label="Number pad"
@@ -290,7 +294,10 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
       </fieldset>
 
       {/* Action buttons */}
-      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
+      <div
+        data-testid="fact-actions"
+        style={{ display: "flex", flexDirection: short ? "column" : "row", alignItems: short ? "stretch" : undefined, gap: short ? 8 : 16, flexWrap: "wrap", justifyContent: "center" }}
+      >
         <button
           type="button"
           data-testid="fact-backspace"
@@ -333,6 +340,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
         >
           Done
         </button>
+      </div>
       </div>
     </div>
   );

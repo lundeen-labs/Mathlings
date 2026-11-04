@@ -141,7 +141,8 @@ describe("Counters: Number Showdown (compare_quantity:numerals)", () => {
 
   it("starts the cards below the floating Map and sound buttons on a short screen", () => {
     render(<Counters activity={showdown(5, 1)} cpaLevel="concrete" reducedMotion onAnswer={vi.fn()} />);
-    expect(screen.getByTestId("counters").className).toMatch(/\bshort:pt-12\b/);
+    // the floating buttons end 58 px into the board on a sideways phone; 64 px clears them
+    expect(screen.getByTestId("counters").className).toMatch(/\bshort:pt-16\b/);
   });
 
   it("leaves Bigger Bunch as it was: bunches with letters, whatever the tier", () => {

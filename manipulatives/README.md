@@ -144,16 +144,17 @@ bare numerals to 10), since Bigger Bunch is the compare concept's concrete board
 drop to concrete. When the hint ladder's highlight is `REVEAL_QUANTITIES` (`content/hints/compare.ts`,
 on every rung from the first miss) the quantities show at every tier, as dots on the bare numerals; a
 shown quantity is the card's accessible description ("7 bananas"). On a short screen the cards start
-below the floating Map and sound buttons (`short:pt-12`).
+below the floating Map and sound buttons (`short:pt-16`; they reach 58 px into the board).
 
 ## FactRecall
 
 Renders `fact_recall` (`{ fact: [a, op, b] }`): the equation with a box and a number pad of ten
 ≥ 56 px keys, **Back** and **Done** (`{ kind: "count", value }`). DOM-only. By tier: the fact as
 coconuts to count (concrete), dots (pictorial), or the bare equation (abstract). On a short screen
-(`useShortScreen`, a phone held sideways, about 335 px of board) the picture or hands stand beside the
-equation at about half size and every gap tightens, so both rows of keys, Back and Done stay on screen;
-the keys keep their 56 px.
+(`useShortScreen`, a phone held sideways, 320 to 335 px of board) the fact starts 60 px down, below the
+floating Map and sound buttons, the picture or hands stand beside the equation at about half size, and
+Back and Done stand beside the keys, so every key, Back and Done stay on screen and free to tap; the
+keys keep their 56 px.
 
 **Five-Finger Facts** (`variant: "within_5"`, every number 0 to 5) draws its concrete tier on hands:
 a sum is two hands with each number's fingers up (index finger first, thumb fifth); a take-away is

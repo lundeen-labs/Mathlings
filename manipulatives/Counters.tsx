@@ -142,7 +142,7 @@ function NumeralShowdown({ spec, level, reveal, onAnswer }: { spec: CompareSpec;
     </button>
   );
   return (
-    <div data-testid="counters" data-variant="numerals" data-tier={level} data-reveal={skin !== null ? "true" : undefined} className="flex flex-col items-center gap-6 short:pt-12">
+    <div data-testid="counters" data-variant="numerals" data-tier={level} data-reveal={skin !== null ? "true" : undefined} className="flex flex-col items-center gap-6 short:pt-16">
       <div className="flex flex-wrap items-center justify-center gap-6">
         {card("a", spec.a, "#FFF9DA")}
         <button type="button" data-testid="choose-equal" aria-label="they are the same" onClick={() => choose("equal")} className={choiceClass}>

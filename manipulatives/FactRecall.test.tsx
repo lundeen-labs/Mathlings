@@ -167,6 +167,10 @@ describe("FactRecall on a short screen (a phone held sideways)", () => {
       expect(box("hand-b")).toBe("72");
       expect(screen.getByTestId("fact-top").style.flexDirection).toBe("row");
       expect(screen.getByTestId("fact-recall").style.gap).toBe("8px");
+      // below the floating Map and sound buttons, and Back and Done beside the keys
+      expect(screen.getByTestId("fact-recall").style.paddingTop).toBe("60px");
+      expect(screen.getByTestId("fact-keys").style.flexDirection).toBe("row");
+      expect(screen.getByTestId("fact-actions").style.flexDirection).toBe("column");
       // the keys keep the 56 px press target
       expect(screen.getByTestId("pad-0").style.width).toBe("56px");
       expect(screen.getByTestId("pad-0").style.height).toBe("56px");
@@ -182,6 +186,8 @@ describe("FactRecall on a short screen (a phone held sideways)", () => {
       expect(screen.getByTestId("fact-recall")).not.toHaveAttribute("data-short");
       expect(box("hand-a")).toBe("143");
       expect(screen.getByTestId("fact-top").style.flexDirection).toBe("column");
+      expect(screen.getByTestId("fact-keys").style.flexDirection).toBe("column");
+      expect(screen.getByTestId("fact-actions").style.flexDirection).toBe("row");
       expect(screen.getByTestId("pad-0").style.width).toBe("60px");
     } finally {
       restore();
