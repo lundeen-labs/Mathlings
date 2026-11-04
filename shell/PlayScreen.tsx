@@ -85,12 +85,21 @@ function OfferBubble({
   };
   // A narrow card: one line per button. Important (!) so they win over the jungle button's own padding and size.
   const fit = docked ? "w-full whitespace-nowrap px-1! text-base!" : "";
+  // Each answer carries a picture as well as its words, for a child who cannot read them yet: an arrow down
+  // the path for going, and this board's own picture for staying.
+  const here = storyFor(host ? hostedBy(activity, host) : activity, clampTier(activity, cpa ?? activity.cpa)).icon;
   const buttons = (
     <>
       <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${fit}`}>
+        <span aria-hidden="true" data-testid="offer-go-icon">
+          ➡️
+        </span>{" "}
         Let&apos;s go!
       </button>
       <button type="button" data-testid="offer-stay" data-wiggle="" onClick={stay} className={`${jungleButton.secondary} ${fit}`}>
+        <span aria-hidden="true" data-testid="offer-stay-icon">
+          {here}
+        </span>{" "}
         Keep playing
       </button>
     </>

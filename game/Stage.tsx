@@ -473,6 +473,24 @@ export default function Stage({
       setAimSnap(null);
     }
   });
+  // Keyboard focus stays on the board when the piece holding it leaves the scene (the tenth bamboo stick
+  // tied into a bundle): it moves to the piece that took its place, else the first piece, never the page.
+  const focusedId = useRef<string | null>(null);
+  const knownIds = useRef<ReadonlySet<string>>(new Set(scene.entities.keys()));
+  useLayoutEffect(() => {
+    const before = knownIds.current;
+    const now = new Set(scene.entities.keys());
+    knownIds.current = now;
+    const lost = focusedId.current;
+    if (lost === null || now.has(lost)) return;
+    focusedId.current = null;
+    const active = document.activeElement;
+    if (active !== null && active !== document.body && outerRef.current?.contains(active) === false) return; // focus went elsewhere on purpose
+    const pieces = [...scene.entities.values()].filter((e) => e.draggable).sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
+    const next = pieces.find((e) => !before.has(e.id)) ?? pieces[0];
+    if (next === undefined) return;
+    outerRef.current?.querySelector<HTMLElement>(`[data-entity-id="${CSS.escape(next.id)}"]`)?.focus({ preventScroll: true });
+  });
   // A piece picked up from the keyboard lifts off the board (and wiggles) until it is put down.
   const liftedByKey = useRef<string | null>(null);
   useEffect(() => {
@@ -495,7 +513,9 @@ export default function Stage({
       // Step from the current aim, so repeated arrows walk across the slots.
       const aimed = aimSnap !== null ? scene.snaps.find((s) => s.id === aimSnap) : undefined;
       const from = aimed !== undefined ? { ...entity, pos: aimed.pos } : entity;
-      const sid = nearestSnapInDirection(from, scene.snaps, dir);
+      // Never aim at the slot the piece is already in: on Coconut Spill a coconut drawn left of its own
+      // shell's centre would aim at that shell first, and Enter would do nothing.
+      const sid = nearestSnapInDirection(from, scene.snaps.filter((s) => s.id !== entity.occupies), dir);
       if (sid !== null) {
         setAimSnap(sid);
         const snap = scene.snaps.find((s) => s.id === sid);
@@ -673,6 +693,12 @@ export default function Stage({
         aria-describedby={`${entity.id}-where`}
         aria-pressed={heldId === entity.id}
         onKeyDown={(ev) => onKeyDown(entity, ev)}
+        onFocus={() => {
+          focusedId.current = entity.id;
+        }}
+        onBlur={(ev) => {
+          if (ev.relatedTarget !== null && focusedId.current === entity.id) focusedId.current = null; // focus moved on, by choice
+        }}
         // Screen-reader / switch activation fires a click with detail 0 (real mouse
         // and touch clicks are already handled by the pointer path).
         onClick={(ev) => {

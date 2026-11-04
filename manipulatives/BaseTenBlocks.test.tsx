@@ -195,6 +195,17 @@ describe("Bamboo Bundler (loose bamboo sticks that tie into bundles)", () => {
     expect(onAnswer).toHaveBeenCalledWith({ kind: "compose", tens: 1, ones: 3 });
   });
 
+  it("keeps keyboard focus on the board when the tenth stick ties into a bundle: on the new bundle, never the page", async () => {
+    const user = userEvent.setup();
+    render(<BaseTenBlocks activity={bundle(12, 15)} reducedMotion onAnswer={vi.fn()} testHarness />);
+    for (let i = 0; i < 9; i++) await drag(user, freeNodes("bamboo stick ")[0]);
+    expect(document.activeElement).not.toBe(document.body);
+    await drag(user, freeNodes("bamboo stick ")[0]); // the tenth: the ten sticks leave, a bundle comes
+    const bundleNode = nodesLabelled("bamboo stick of ten (ten bamboo sticks joined)")[0];
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(bundleNode);
+  });
+
   it("ties squares into a stick of ten at the pictorial tier, the same answer", async () => {
     const user = userEvent.setup();
     const onAnswer = vi.fn<(a: Answer) => void>();

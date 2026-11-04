@@ -384,6 +384,10 @@ describe("App shell", () => {
     expect(screen.getByTestId("board-aside")).toContainElement(offer); // laid out above the board, in the flow
     expect(screen.getByTestId("board")).not.toContainElement(offer);
     expect(declined.count).toBe(0);
+    // a picture on each answer for a child who cannot read: an arrow to go, this board's own picture to stay
+    expect(screen.getByTestId("offer-go-icon")).toHaveTextContent("➡️");
+    expect(screen.getByTestId("offer-stay-icon").textContent?.trim()).not.toBe("");
+    expect(screen.getByRole("button", { name: "Keep playing" })).toBe(screen.getByTestId("offer-stay")); // the picture is not read out
     await user.click(screen.getByTestId("offer-stay"));
     expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
     expect(declined.count, "Keep playing tells the session, so the next offer waits longer").toBe(1);
