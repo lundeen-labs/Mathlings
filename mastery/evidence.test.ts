@@ -118,42 +118,61 @@ describe("mastery evidence", () => {
     expect(rungCost(items[8], s, byKind)).toBeLessThan(rungCost(items[4], s, byKind)); // off the floor the ladder has climbed
   });
 
-  it("with the bands, every item of the band where the hardest third starts counts as hard", () => {
-    // Five 5-band lines then four 10-band ones: the hardest third starts at index 5 (floor(8 * 2 / 3)),
-    // the first 10-band item. By position only the last three 10-band items would count.
-    const pool = [line(1, 1), line(2, 2), line(3, 3), line(4, 4), line(5, 5), line(6, 6), line(7, 7), line(8, 8), line(9, 9)];
-    const ladder = skillLadders(pool);
-    const bands = new Map(pool.map((a) => [a.id, rangeBand(a)] as const));
-    const s = solvedFromAttempts(["l:1", "l:2", "l:3", "l:6"].map((id) => ({ activityId: id, skills: ["number_sense.count"] as const, correct: true })));
-    expect(rangeShown("number_sense.count", s, ladder)).toBe(true); // l:6 sits at index 5 itself
-    const t = solvedFromAttempts(["l:1", "l:2", "l:3", "l:4"].map((id) => ({ activityId: id, skills: ["number_sense.count"] as const, correct: true })));
-    expect(rangeShown("number_sense.count", t, ladder, bands)).toBe(false); // four 5-band items are no range
-    // Three 5-band lines then six 10-band ones: the cut (index 5) falls inside the 10-band, so l:4, a
-    // 10-band item at index 3, is hard by its band though not by its position.
+  it("reads the hardest third by position on the band-sorted ladder, so the easy end of a wide band is no range", () => {
+    // Three 5-band lines then six 10-band ones: the hardest third starts at index 5 (floor(8 * 2 / 3)).
+    // l:4 is a 10-band item at index 3, so solving the first four items is not range; l:6 at index 5 is.
     const mixed = [line(1, 1), line(2, 2), line(3, 3), line(4, 6), line(5, 7), line(6, 8), line(7, 9), line(8, 10), line(9, 6)];
     const mixedLadder = skillLadders(mixed);
-    const mixedBands = new Map(mixed.map((a) => [a.id, rangeBand(a)] as const));
-    const u = solvedFromAttempts(["l:1", "l:2", "l:3", "l:4"].map((id) => ({ activityId: id, skills: ["number_sense.count"] as const, correct: true })));
+    const ids = (...list: string[]) => solvedFromAttempts(list.map((id) => ({ activityId: id, skills: ["number_sense.count"] as const, correct: true })));
     expect(mixedLadder.get("number_sense.count")!.indexOf("l:4")).toBe(3);
-    expect(rangeShown("number_sense.count", u, mixedLadder)).toBe(false);
-    expect(rangeShown("number_sense.count", u, mixedLadder, mixedBands)).toBe(true);
+    expect(rangeShown("number_sense.count", ids("l:1", "l:2", "l:3", "l:4"), mixedLadder)).toBe(false);
+    expect(rangeShown("number_sense.count", ids("l:1", "l:2", "l:3", "l:6"), mixedLadder)).toBe(true);
+  });
+
+  it("over the real content, building 11, 12, 13 and 14 right on the first try is not the teen range", () => {
+    const real = skillLadders(CONTENT);
+    const teen = real.get("place_value.teen")!;
+    const low = ["ten_frame_build:11", "ten_frame_build:12", "ten_frame_build:13", "ten_frame_build:14"];
+    for (const id of low) expect(teen, id).toContain(id);
+    const s = solvedFromAttempts(low.map((id) => ({ activityId: id, skills: ["place_value.teen"] as const, correct: true })));
+    expect(rangeShown("place_value.teen", s, real)).toBe(false);
+    // The same three and the ladder's last item are range.
+    const top = teen[teen.length - 1];
+    const t = solvedFromAttempts([...low.slice(0, 3), top].map((id) => ({ activityId: id, skills: ["place_value.teen"] as const, correct: true })));
+    expect(rangeShown("place_value.teen", t, real)).toBe(true);
   });
 
   it("prefers a kind that can show the hardest third once a skill is under way and still lacks it", () => {
-    // Ten-frames only to 3; the number line reaches 10 (the hardest third starts at l:2, a 10-band item).
+    // Ten-frames only to 3; the number line reaches 10 (the hardest third starts at index 4, l:2).
     // After one right answer the ten-frame pays.
     const pool = [items[0], items[1], items[2], line(1, 2), line(2, 9), line(3, 10), line(4, 8)];
     const ladder = skillLadders(pool);
-    const bands = new Map(pool.map((a) => [a.id, rangeBand(a)] as const));
-    const reaching = kindsReachingRange(ladder, pool, bands);
+    const reaching = kindsReachingRange(ladder, pool);
     expect([...reaching.get("number_sense.count")!]).toEqual(["number_line_jump:default"]);
     const none = new Set<string>();
-    expect(reachCost(items[2], solved(), ladder, bands, reaching, none)).toBe(0); // nothing solved yet: the first item is free
-    expect(reachCost(items[2], solved(1), ladder, bands, reaching, none)).toBe(REACH_COST);
-    expect(reachCost(pool[4], solved(1), ladder, bands, reaching, none)).toBe(0); // the number line can show the range
+    expect(reachCost(items[2], solved(), ladder, reaching, none)).toBe(0); // nothing solved yet: the first item is free
+    expect(reachCost(items[2], solved(1), ladder, reaching, none)).toBe(REACH_COST);
+    expect(reachCost(pool[4], solved(1), ladder, reaching, none)).toBe(0); // the number line can show the range
     const shown = solvedFromAttempts([{ activityId: "l:2", skills: ["number_sense.count"], correct: true }]);
-    expect(reachCost(items[2], shown, ladder, bands, reaching, none)).toBe(0); // the hard item is already solved
-    expect(reachCost(items[2], solved(1), ladder, bands, reaching, new Set(["number_sense.count"]))).toBe(0); // mastered
+    expect(reachCost(items[2], shown, ladder, reaching, none)).toBe(0); // the hard item is already solved
+    expect(reachCost(items[2], solved(1), ladder, reaching, new Set(["number_sense.count"]))).toBe(0); // mastered
+  });
+
+  it("a kind's demonstration rung is its first item that makes a real example, rung 0 without a rule", () => {
+    const pool = [...items, line(1, 1), line(2, 2), line(3, 3)];
+    const sk = skillLadders(pool);
+    expect(kindLadders(sk, pool).get("number_sense.count")!.get("ten_frame_build:default")!.demo).toBe(0);
+    const atLeastTwo = (a: Activity) => a.type !== "ten_frame_build" || a.target >= 2;
+    const kinds = kindLadders(sk, pool, atLeastTwo).get("number_sense.count")!;
+    expect(kinds.get("ten_frame_build:default")!.demo).toBe(1); // t:2
+    expect(kinds.get("number_line_jump:default")!.demo).toBe(0); // the rule passes every line
+    // A rule nothing passes falls back to rung 0.
+    expect(kindLadders(sk, pool, () => false).get("number_sense.count")!.get("ten_frame_build:default")!.demo).toBe(0);
+    // A fresh kind targets its demonstration rung, ahead of the floor.
+    const byDemo = kindLadders(sk, pool, atLeastTwo);
+    expect(rungCost(items[1], solved(), byDemo, { fresh: true })).toBe(0);
+    expect(rungCost(items[1], solved(), byDemo, { fresh: true })).toBeLessThan(rungCost(items[0], solved(), byDemo, { fresh: true }));
+    expect(rungCost(items[1], solved(), byDemo, { fresh: true, floor: true })).toBe(0);
   });
 
   it("a guided attempt (the guide demonstrated it first) is not solved evidence", () => {

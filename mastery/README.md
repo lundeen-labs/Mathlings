@@ -22,15 +22,18 @@ Adaptive progression.
 - `evidence.ts` — the range behind a mastery claim (`rangeShown`, `gatedPKnown`) and the ladders the
   learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`;
   authored order within a band, a stable sort), and `kindLadders` splits that band order into one ladder
-  per kind. Given the bands, `rangeShown` counts every item of the band where the hardest third starts as
-  hard. `rungCost` targets the skill's height (its right answers of any kind) on the ladder of the kind
-  being played, so rotating to another mechanic keeps climbing; a kind never played (`fresh`) and the
-  on-ramp (`floor`) target the lowest rung. `reachCost` (0.1): once a skill is under way and still lacks
-  a hardest-third item, a kind that cannot show one (ten-frames that stop at 5) yields to one that can
-  (`kindsReachingRange`). `solvedFromAttempts` skips guided attempts.
+  per kind. `rangeShown` reads the hardest third by position on that band-sorted ladder (its last third),
+  so building 11 to 14 is not the teen range. `rungCost` targets the skill's height (its right answers of
+  any kind) on the ladder of the kind being played, so rotating to another mechanic keeps climbing; the
+  on-ramp (`floor`) targets the lowest rung, and a kind never played (`fresh`) its demonstration rung
+  (`KindLadder.demo`: the first rung `kindLadders`' `demonstrable` accepts; the session's rule is a choice
+  or an answer of 2 or more, so the first demonstration builds two bananas, not one). `reachCost` (0.1):
+  once a skill is under way and still lacks a hardest-third item, a kind that cannot show one (ten-frames
+  that stop at 5) yields to one that can (`kindsReachingRange`). `solvedFromAttempts` skips guided attempts.
 - `kinds.ts` — the engine's view of an item's kind. Kind rotation: a skill holds its current kind until
-  `KIND_HOLD_SUCCESSES` (2) first-try successes (`KIND_HOLD_COST`, larger than any other difference
-  between two items of one skill, and charged in full, never averaged, when any skill of an item is held
+  `KIND_HOLD_SUCCESSES` (2) first-try successes (`KIND_HOLD_COST`, 1.25: larger than every other
+  difference between two items of one skill, Elo 0.5 + rung and solved 0.45 + reach 0.1 + readiness
+  0.125, and charged in full, never averaged, when any skill of an item is held
   on another kind, so the hold is exact while the kind has an item; a mastered skill holds nothing), then
   leans to another kind (`KIND_STAY_COST`); the runs and the kinds seen are rebuilt from the attempt log
   (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). `bktParamsFor(kind)`: a three-way compare guesses

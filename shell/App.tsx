@@ -109,8 +109,9 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
 /**
  * Newton's offer on the play screen after three first-try misses in a row in an area whose skills are
  * not ready yet: a place for the warm-up skills, never forced. "Keep playing" closes it (and keyboard
- * focus moves to the item's question, never to the page), and the next item clears it anyway. Newton
- * says it once the guide has asked for the item, so the two never talk over each other.
+ * focus moves to the item's question, never to the page) and tells the session it was turned down, so
+ * the next one waits for twice the misses; the next item clears it anyway. Newton says it once the guide
+ * has asked for the item, so the two never talk over each other.
  *
  * Where it sits, so it never covers the board: it is the player's `aside`, laid out in the flow, and the
  * board fits the room left. On a tablet, laptop or upright phone it is a slim row above the board; on a
@@ -841,7 +842,10 @@ export default function App() {
           calm={calm}
           docked={short}
           onGo={() => void acceptOffer(offer.placeId)}
-          onStay={() => setOfferClosed(presentation)}
+          onStay={() => {
+            sessionRef.current?.declineOffer(); // turned down: the next offer waits for twice the misses
+            setOfferClosed(presentation);
+          }}
         />
       ) : null;
     const picked = choices.background !== undefined; // the child chose a background in My Jungle

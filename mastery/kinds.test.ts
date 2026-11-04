@@ -3,6 +3,8 @@ import type { Activity, ActivityOf } from "../core/types";
 import { BKT_DEFAULTS } from "../core/constants";
 import { ALL_KINDS, type KindKey } from "../core/kind";
 import { CONTENT } from "../content/index";
+import { REACH_COST } from "./evidence";
+import { NOT_READY_COST } from "./select";
 import {
   bktParamsFor,
   factKey,
@@ -62,8 +64,9 @@ describe("kind rotation within a skill", () => {
     const two: Activity = { ...hop(3), skills: ["number_sense.count", "number_sense.cardinality"] };
     const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 0 }]]);
     expect(kindCost(two, runs, kindsBySkill([...pool, two]))).toBe(KIND_HOLD_COST); // never halved: the hold stays exact
-    // Kept larger than anything else that can tell two items of one skill apart (Elo at half weight, rung + solved).
-    expect(KIND_HOLD_COST).toBeGreaterThan(0.5 + 0.45);
+    // Kept larger than anything else that can tell two items of one skill apart: Elo at half weight, rung +
+    // solved, the reach cost, and readiness through a second skill on one of them.
+    expect(KIND_HOLD_COST).toBeGreaterThan(0.5 + 0.45 + REACH_COST + NOT_READY_COST / 2);
   });
 
   it("averages the stay cost over an item's skills, and ignores a mastered skill's kind", () => {

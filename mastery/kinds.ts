@@ -27,13 +27,14 @@ export const KIND_HOLD_SUCCESSES = 2;
 /**
  * Extra selection distance on another kind of a skill while its current kind has fewer than
  * {@link KIND_HOLD_SUCCESSES} successes. Two items of one skill differ in band distance only through
- * Elo (blended at half weight, so at most 0.5) and in the ladder and solved costs (at most 0.45
- * together); this is larger than both, so while the held kind has an item to serve, an item of another
- * kind of that skill never wins. An item with several skills pays it in full when any one of them is
- * held on another kind (it is not averaged), so the hold is exact for those items too. Items of other
- * skills are unaffected.
+ * Elo (blended at half weight, so at most 0.5), in the ladder and solved costs (at most 0.45 together),
+ * in the reach cost (at most `REACH_COST`, 0.1) and in readiness (at most half of `NOT_READY_COST`,
+ * 0.125, for a second skill on one of them): 1.175 at most, and this is larger, so while the held kind
+ * has an item to serve, an item of another kind of that skill never wins. An item with several skills
+ * pays it in full when any one of them is held on another kind (it is not averaged), so the hold is
+ * exact for those items too. Items of other skills are unaffected.
  */
-export const KIND_HOLD_COST = 1;
+export const KIND_HOLD_COST = 1.25;
 /**
  * Extra distance on the current kind once it has its successes, when the skill has another kind in the
  * pool: the next item of that skill leans toward a different mechanic.

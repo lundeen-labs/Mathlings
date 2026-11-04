@@ -16,12 +16,14 @@ between the DOM app and the engine.
   Hammock Hollow, opened with Wave 1a before their families ship) has an empty pool, never the whole
   content: `App` shows its empty-state screen ("Nothing to practise here right now"), whose row keeps 8% of room on
   its right so Newton's bubble pops in (to about 108% of its width) without passing the screen's edge.
-  `Session` exposes `current` / `presentation` / `submit` / `mastery` / `wouldMaster` / `owned` / `close`.
+  `Session` exposes `current` / `presentation` / `submit` / `mastery` / `wouldMaster` / `declineOffer` /
+  `owned` / `close`.
   **Note:** when given a shared `db`, the session reuses that connection, so the shell does **not** call
   `close()` on it (that would close the shared db) — the shell closes the db once on unmount.
 
   New learning adds four costs to the success-band distance: the rung (`mastery/evidence.ts`: the skill's
-  height on the item's kind ladder, band-sorted; a kind never played starts on its easiest item), the kind
+  height on the item's kind ladder, band-sorted; a kind never played starts on its demonstration rung,
+  the easiest item that is a choice or has an answer of 2 or more: `demonstrable`), the kind
   rotation (`mastery/kinds.ts`: a skill holds its kind until two first-try successes), whether the kind
   can still show the skill's hardest third (`reachCost`) and readiness (`mastery/select.ts`
   `readinessCost`). Readiness, for the selector, the on-ramp and the offer alike, is `readyFor` over the
@@ -35,7 +37,10 @@ between the DOM app and the engine.
     learning serves the area's own items at the lowest rung of their kind ladders, with `cpa: "concrete"`
     and `hintStart: "strategy"`. While the area's own item is predicted below `WARM_UP_BELOW` (0.5), a
     warm-up from the place's `warmUp` skills comes first (`warmUp: true`, from all the content, drawn on
-    this area's board: `host` is the region), at most `MAX_WARM_UPS_IN_ROW` (2) in a row. Banana Grove,
+    this area's board: `host` is the region), at most `MAX_WARM_UPS_IN_ROW` (2) in a row. A warm-up is
+    on the floor of its own ladder: it climbs one rung per item from the lowest, never by the warm-up
+    skill's height, with no lean toward another kind, and opens a kind never played (a demonstration)
+    only when no played kind of the warm-up skills has an item to give. Banana Grove,
     the root area, is never on the on-ramp; an area becomes ready as soon as one of its skills is (by its
     own P(known) or by its prerequisites with items).
   - `demonstrate`: the first item of a kind this learner has never played (`mastery/kinds.ts`, rebuilt
@@ -45,7 +50,9 @@ between the DOM app and the engine.
     answer given before it opened is an ordinary attempt. Either way the kind counts as played.
   - `offer`: after `OFFER_AFTER_MISSES` (3) first-try misses in a row while the area is on the on-ramp,
     the next item that is not a demonstration carries Newton's offer of a warm-up place (`placeId`,
-    `placeName`, `line`, `speaker`). Never forced; the count starts again after each offer.
+    `placeName`, `line`, `speaker`). Never forced, and never nagging: the count starts again after each
+    offer, and each one turned down (`declineOffer()`, called by "Keep playing", or answering the item it
+    came with) doubles the misses the next waits for: 3, then 6 more, then 12 more.
   Fact items keep their spaced-review slot under `factKey` (the fact, not the item id).
 - **`sessionLines.ts`** — the session's own lines and where they lead: `offerPlaceFor(regionId,
   mastery)` (down the chain of warm-up places, nearest first and unmastered warm-up skills first, the first
@@ -79,8 +86,8 @@ between the DOM app and the engine.
 ## Public interface
 
 `createSession(db?, regionId?, now?)` → `Session` ({ `current`, `presentation`, `submit`, `mastery`, `wouldMaster`,
-`owned`, `close` }); the `Presentation`, `SessionOffer`, `Answered` and `ServedFrom` types; `WARM_UP_BELOW`,
-`MAX_WARM_UPS_IN_ROW`, `OFFER_AFTER_MISSES`; `leastRecentlyServed`. `sessionLines.ts`: `sessionLines`,
+`declineOffer`, `owned`, `close` }); the `Presentation`, `SessionOffer`, `Answered` and `ServedFrom` types;
+`WARM_UP_BELOW`, `MAX_WARM_UPS_IN_ROW`, `OFFER_AFTER_MISSES`; `demonstrable`; `leastRecentlyServed`. `sessionLines.ts`: `sessionLines`,
 `offerPlaceFor`, `offerLine`, `OFFER_SPEAKER`, `junglePlace`. `<App>` (default export).
 
 ## Depends on

@@ -331,7 +331,10 @@ describe("App shell", () => {
 
   /** Give every Tower Cliffs item the offer the session makes after three first-try misses in a row. */
   const OFFER = { placeId: "number_meadow", placeName: "Banana Grove", line: "Want to try Banana Grove for a bit?", speaker: "newton" };
+  /** How many times the play screen told a Tower Cliffs session its offer was turned down. */
+  const declined = { count: 0 };
   function offerAtTowerCliffs(current?: () => ReturnType<Session["current"]>) {
+    declined.count = 0;
     sessionHook.wrap = (s, regionId) => {
       if (regionId !== "place_valley") return s;
       const withOffer = new Map<string, Presentation>();
@@ -339,6 +342,10 @@ describe("App shell", () => {
       return {
         ...s,
         current: now,
+        declineOffer: () => {
+          declined.count += 1;
+          s.declineOffer();
+        },
         presentation: () => {
           const p = s.presentation();
           const item = now();
@@ -363,8 +370,10 @@ describe("App shell", () => {
     expect(screen.getByTestId("board")).toBeInTheDocument(); // never blocking: the board is still there to play
     expect(screen.getByTestId("board-aside")).toContainElement(offer); // laid out above the board, in the flow
     expect(screen.getByTestId("board")).not.toContainElement(offer);
+    expect(declined.count).toBe(0);
     await user.click(screen.getByTestId("offer-stay"));
     expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
+    expect(declined.count, "Keep playing tells the session, so the next offer waits longer").toBe(1);
     expect(document.activeElement).toBe(screen.getByTestId("story-ask")); // focus goes to the question, never the page
     expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-host", "place_valley"); // still at Tower Cliffs
 
@@ -391,8 +400,9 @@ describe("App shell", () => {
   });
 
   it("Let's go onto the very item on screen still mounts a fresh player for the new session, and records nothing", async () => {
-    // Tower Cliffs shows Banana Grove's first item, the one a new Banana Grove session opens on.
-    const first = CONTENT.find((c) => c.id === "ten_frame_build:1")!;
+    // Tower Cliffs shows Banana Grove's first item, the one a new Banana Grove session opens on (its
+    // demonstration of two bananas).
+    const first = CONTENT.find((c) => c.id === "ten_frame_build:2")!;
     offerAtTowerCliffs(() => first);
     const user = userEvent.setup();
     render(<App />);
