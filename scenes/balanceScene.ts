@@ -25,8 +25,10 @@
  * same one pan, starting with the missing side's known number on it ({@link BalanceSpec}.mode):
  *   add   the known operand's stones lie on the pan, locked ({@link lockedPrefill}); the child adds the
  *         unknown operand's stones, and the answer counts only those;
- *   take  the first number's stones lie on the pan, removable ({@link placePrefill}, their tray below);
- *         the child takes stones off, and the answer is how many came off.
+ *   take  the first number's stones lie on the pan, removable ({@link placePrefill}); the child takes
+ *         stones off, and the answer is how many came off. A stone taken off waits in a basket on the
+ *         board's right ({@link takeBasket}; {@link boardBounds} keeps it on the fitted board, in sight
+ *         and countable).
  * Either way the pan's whole load is that side's value, so the beam levels exactly when the box is
  * right. "? − 3 = 5" has no pan that can hold it and is played only as the sentence; building a
  * scene for it is a wiring error.
@@ -39,6 +41,7 @@ import {
   asBalance,
   type BalanceSpec,
   SCENE_H,
+  SCENE_W,
   PIVOT_X,
   PIVOT_Y,
   BEAM_HALF,
@@ -72,6 +75,65 @@ const PAN_CAPACITY = 20;
 const TRAY_GAP = 26;
 /** Horizontal pitch of weights laid out in the tray. */
 const TRAY_PITCH = WEIGHT_R * 2 + 10;
+/** The y of the tray's first row, just under the seesaw's floor. */
+const TRAY_TOP = SCENE_H + TRAY_GAP;
+/** Vertical pitch of the tray's rows. */
+const ROW_PITCH = WEIGHT_R * 2 + 10;
+/** Stones per row in the basket a take-away pan's stones are taken off into. */
+const TAKE_PER_ROW = 5;
+/** How far the basket reaches past the centres of the stones in it (a stone's radius and a margin). */
+const BASKET_PAD = WEIGHT_R + 9;
+/** The x of the basket rows' first stone: the basket starts just right of the seesaw's middle. */
+const TAKE_LEFT = PIVOT_X + 10 + BASKET_PAD;
+
+/** One box in scene coordinates. */
+export interface BoardBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Where the `i`-th of `n` stones taken off a take-away pan waits: in a basket on the right half of the
+ * board, just under the floor, in rows of five. The right, whichever pan is missing, because the guide's
+ * bubble and the hint and correction panels open over the board's lower left: a stone taken off must
+ * stay in sight and countable, since the count taken off is the answer. A stone is aimed back at the pan
+ * with the arrow that points that way (up, or left from the far end).
+ */
+function takeSpot(i: number, n: number): { x: number; y: number } {
+  const perRow = Math.min(TAKE_PER_ROW, n);
+  return { x: TAKE_LEFT + (i % perRow) * TRAY_PITCH, y: TRAY_TOP + Math.floor(i / perRow) * ROW_PITCH };
+}
+
+/** The basket the stones taken off a take-away pan go into (the box round their spots), or null on any other board. */
+export function takeBasket(activity: Activity): BoardBox | null {
+  const { mode, start } = asBalance(activity);
+  if (mode !== "take" || start === 0) return null;
+  const lastOfRow = takeSpot(Math.min(TAKE_PER_ROW, start) - 1, start);
+  const last = takeSpot(start - 1, start);
+  return {
+    x: TAKE_LEFT - BASKET_PAD,
+    y: TRAY_TOP - BASKET_PAD,
+    w: lastOfRow.x - TAKE_LEFT + 2 * BASKET_PAD,
+    h: last.y - TRAY_TOP + 2 * BASKET_PAD,
+  };
+}
+
+/**
+ * The part of the board the Stage must fit beyond where the pieces first stand: the seesaw (its
+ * labels above the beam down to the floor), and on a take-away pan also the basket the stones taken
+ * off go into. Those stones start on the pan, so without it the Stage, which measures the first layout,
+ * would fit the board without the basket and the stones taken off would land outside it, over the Done
+ * button and the read-out.
+ */
+export function boardBounds(activity: Activity): BoardBox {
+  const top = PIVOT_Y - 82;
+  const basket = takeBasket(activity);
+  const bottom = basket === null ? SCENE_H : basket.y + basket.h + 4;
+  const right = basket === null ? SCENE_W : Math.max(SCENE_W, basket.x + basket.w + 4);
+  return { x: 0, y: top, w: right, h: bottom - top };
+}
 
 /**
  * Pan-center x for a side. The beam runs ±{@link BEAM_HALF} from {@link PIVOT_X};
@@ -118,7 +180,7 @@ const TRAY_PER_ROW = 4;
  */
 function buildTray(supply: number, panX: number, tier: SceneTier): Entity[] {
   const r = tier === "pictorial" ? DOT_R : WEIGHT_R;
-  const trayTop = SCENE_H + TRAY_GAP;
+  const trayTop = TRAY_TOP;
   const perRow = Math.min(TRAY_PER_ROW, supply);
   const rowWidth = (perRow - 1) * TRAY_PITCH;
   const startX = panX - rowWidth / 2;
@@ -131,7 +193,7 @@ function buildTray(supply: number, panX: number, tier: SceneTier): Entity[] {
       kind: "weight",
       pos: {
         x: startX + col * TRAY_PITCH,
-        y: trayTop + row * (WEIGHT_R * 2 + 10),
+        y: trayTop + row * ROW_PITCH,
       },
       shape: { type: "circle", r },
       draggable: true,
@@ -196,12 +258,12 @@ function onPan(s: Scene, all: boolean): number {
 }
 
 /**
- * "8 − ? = 5": the pan starts with the first number's stones (removable, each with its tray spot
- * below), and the answer is how many the child took off.
+ * "8 − ? = 5": the pan starts with the first number's stones (removable, each with its spot in the
+ * basket), and the answer is how many the child took off.
  */
 function buildTakeScene(spec: BalanceSpec, tier: SceneTier): Scene {
   const pan = buildPan(spec.missing);
-  const weights = buildTray(spec.start, pan.pos.x, tier);
+  const weights = buildTray(spec.start, pan.pos.x, tier).map((w, i) => ({ ...w, pos: takeSpot(i, spec.start) }));
   const entities = new Map<string, Entity>();
   for (const w of weights) entities.set(w.id, w);
   const deriveAnswer = (s: Scene): Answer => ({ kind: "count", value: spec.start - onPan(s, true) });

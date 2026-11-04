@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { buildBalanceScene, keyAndMiss, PAN_SNAP_ID, solveTo } from "./balanceScene";
+import { boardBounds, buildBalanceScene, keyAndMiss, PAN_SNAP_ID, solveTo, takeBasket } from "./balanceScene";
+import { asBalance, PIVOT_X, SCENE_H } from "../manipulatives/balanceLayout";
+import { sceneBounds } from "../game/Stage";
 import type { Activity, ActivityOf, Expr } from "../core/types";
 import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
 import { nearestSnapInDirection } from "../interaction/backends/DomBackend";
@@ -140,7 +142,7 @@ describe("an unknown operand of a sum (Swap Sides, Mystery Stone +)", () => {
       solveTo(scene, swap, v);
       tags.add(gradeAnswer(swap, scene.deriveAnswer(scene)).misconceptionTag);
     }
-    expect(tags).toEqual(new Set([undefined, "equality.off-by-one", "properties.turnaround-unknown", "equality.operator-on-equals"]));
+    expect(tags).toEqual(new Set([undefined, "equality.off-by-one", "properties.turnaround-unknown", "equality.total-in-box"]));
     for (const a of balanceVariants()) {
       if (!tiersFor(a).includes("concrete")) continue;
       const scene = buildBalanceScene(a, "concrete");
@@ -189,6 +191,50 @@ describe("an unknown second number of a take-away (Mystery Stone \"8 − ? = 5\"
 
   it("misses with one fewer taken off, which the pan can always show", () => {
     expect(keyAndMiss(take)).toEqual([3, 2]);
+  });
+
+  it("keeps every stone taken off on the fitted board, in a basket on its right under the seesaw", () => {
+    const takes = balanceVariants().filter((a) => a.type === "balance_equation" && asBalance(a).mode === "take");
+    expect(takes.length).toBeGreaterThanOrEqual(10); // "s − ? = x" and "x = s − ?", both pans
+    expect(new Set(takes.map((a) => a.type === "balance_equation" && a.missing))).toEqual(new Set(["left", "right"]));
+    for (const a of takes) {
+      if (a.type !== "balance_equation") continue;
+      const basket = takeBasket(a);
+      if (basket === null) throw new Error(`${a.id}: no basket`);
+      // On the right half, clear of the guide's bubble and the hint panels over the board's lower left.
+      expect(basket.x, a.id).toBeGreaterThanOrEqual(PIVOT_X);
+      expect(basket.y, a.id).toBeGreaterThanOrEqual(SCENE_H);
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const scene = buildBalanceScene(a, tier);
+        // The Stage measures the first layout, where every stone is still on the pan.
+        const board = sceneBounds(scene.entities.values(), scene.snaps, boardBounds(a));
+        expect(basket.x + basket.w, a.id).toBeLessThanOrEqual(board.x + board.w);
+        expect(basket.y + basket.h, a.id).toBeLessThanOrEqual(board.y + board.h);
+        solveTo(scene, a, asBalance(a).start); // every stone taken off
+        const off = tray(scene);
+        expect(new Set(off.map((e) => `${e.pos.x},${e.pos.y}`)).size, a.id).toBe(off.length);
+        for (const e of off) {
+          const r = e.shape.type === "circle" ? e.shape.r : 0;
+          const where = `${a.id} ${tier} ${e.id}`;
+          expect(e.occupies, where).toBeNull();
+          expect(e.pos.x - r, where).toBeGreaterThanOrEqual(basket.x);
+          expect(e.pos.x + r, where).toBeLessThanOrEqual(basket.x + basket.w);
+          expect(e.pos.y - r, where).toBeGreaterThanOrEqual(basket.y);
+          expect(e.pos.y + r, where).toBeLessThanOrEqual(basket.y + basket.h);
+          // and the keyboard can aim it back at the pan
+          const aims = (["up", "left", "right", "down"] as const).filter((d) => nearestSnapInDirection(e, scene.snaps, d) === PAN_SNAP_ID);
+          expect(aims.length, where).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("fits only the seesaw on a board that does not take stones off", () => {
+    const add = operand({ left: 3, op: "+", right: 5 }, 8, "left", "right");
+    expect(takeBasket(add)).toBeNull();
+    expect(takeBasket(ACTIVITY)).toBeNull();
+    expect(boardBounds(add)).toEqual(boardBounds(ACTIVITY));
+    expect(boardBounds(take).h).toBeGreaterThan(boardBounds(add).h);
   });
 });
 

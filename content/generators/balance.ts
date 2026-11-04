@@ -97,7 +97,8 @@ function turnaroundItems(): Activity[] {
  * shape moves through eight in turn, the sums first:
  *   "x + ? = s", "? + y = s", "s − ? = x", "s = x + ?", "s = ? + y", "x = s − ?", "? − y = x", "x = ? − y".
  * The last two have an unknown first number, which no pan can hold, so they are played only as the
- * sentence (`tiersFor`) and authored at the abstract tier.
+ * sentence (`tiersFor`) and authored at the abstract tier. They join the turn only from a total of 6,
+ * and come after the board shapes of the same total, so a child's first facts are all on the seesaw.
  */
 function anySlotItems(): Activity[] {
   /** One shape: where the box is, the two sides for the fact x + y = s, and whether only the sentence can hold it. */
@@ -115,25 +116,39 @@ function anySlotItems(): Activity[] {
     { slot: { missing: "right", unknown: "left" }, build: (x, y, s) => ({ left: x, right: takeAway(s, y) }), sentenceOnly: true },
   ];
   const text = (e: Expr) => (typeof e === "number" ? String(e) : `${e.left}${e.op}${e.right}`);
+  // A novice meets the small facts first, so those are all played on the seesaw: the sentence-only
+  // shapes start at a total of SENTENCE_ONLY_FROM, and within one total they come after the board ones.
+  const SENTENCE_ONLY_FROM = 6;
+  const boardShapes = shapes.filter((sh) => !sh.sentenceOnly);
   const items: Activity[] = [];
+  let turn = 0;
   for (let s = 2; s <= 10; s++) {
+    const pool = s < SENTENCE_ONLY_FROM ? boardShapes : shapes;
+    const facts: { item: Activity; sentenceOnly: boolean }[] = [];
     for (let x = 1; x < s; x++) {
       const y = s - x;
-      const shape = shapes[items.length % shapes.length];
+      const shape = pool[turn % pool.length];
+      turn += 1;
       const { left, right } = shape.build(x, y, s);
-      items.push({
-        id: `balance_equation:any_slot-${text(left)}=${text(right)}-${slotCode(shape.slot)}`,
-        type: "balance_equation",
-        variant: "any_slot",
-        left,
-        right,
-        ...shape.slot,
-        skills: ["equality.unknown_position"],
-        cpa: shape.sentenceOnly ? "abstract" : tierFor(s),
-        promptAudio: `balance.any_slot.${text(left)}.${text(right)}.${slotCode(shape.slot)}`,
-        misconceptionTags: [...PRODUCIBLE_BALANCE["balance_equation:any_slot"]],
+      facts.push({
+        sentenceOnly: shape.sentenceOnly === true,
+        item: {
+          id: `balance_equation:any_slot-${text(left)}=${text(right)}-${slotCode(shape.slot)}`,
+          type: "balance_equation",
+          variant: "any_slot",
+          left,
+          right,
+          ...shape.slot,
+          skills: ["equality.unknown_position"],
+          cpa: shape.sentenceOnly ? "abstract" : tierFor(s),
+          promptAudio: `balance.any_slot.${text(left)}.${text(right)}.${slotCode(shape.slot)}`,
+          misconceptionTags: [...PRODUCIBLE_BALANCE["balance_equation:any_slot"]],
+        },
       });
     }
+    // A stable sort: the board shapes of this total first, in turn order, then its sentence-only ones.
+    facts.sort((a, b) => Number(a.sentenceOnly) - Number(b.sentenceOnly));
+    items.push(...facts.map((f) => f.item));
   }
   return items;
 }

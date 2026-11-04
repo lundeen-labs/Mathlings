@@ -205,6 +205,7 @@ describe("BalanceScale with the box on an operand", () => {
       "Log seesaw: 3 + 5 on the left side, 5 + ? on the right side, whose pan holds 5 river stones, and more river stones to put on it",
     );
     expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 5 of 20");
+    expect(screen.queryByTestId("take-basket")).not.toBeInTheDocument(); // only a take-away pan has one
     // the given stones are pictures on the pan, not stones to move
     expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5);
     expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
@@ -228,7 +229,8 @@ describe("BalanceScale with the box on an operand", () => {
     render(<BalanceScale activity={take} reducedMotion={false} onAnswer={onAnswer} testHarness />);
     expect(screen.getByTestId("balance-missing")).toHaveTextContent("6 − ?");
     expect(screen.getByTestId("balance-state")).toHaveTextContent("too many");
-    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 6 dots to take off"));
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 6 dots to take off into the basket"));
+    expect(screen.getByTestId("take-basket")).toBeInTheDocument(); // drawn where the stones taken off go
     for (let i = 0; i < 2; i++) {
       const stone = screen.getAllByTestId("entity-node").filter((n) => n.textContent?.includes("placed"))[0];
       stone.focus();
@@ -237,6 +239,24 @@ describe("BalanceScale with the box on an operand", () => {
     expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced");
     await user.click(screen.getByTestId("balance-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 2 });
+  });
+
+  it("counts one starting stone in the singular", () => {
+    // 2 = ? + 1 : one stone (or dot) already on the right pan.
+    const one = (cpa: "concrete" | "pictorial") => operandItem(2, { left: 1, op: "+", right: 1 }, "right", "left", "any_slot", cpa);
+    const drawn = render(<BalanceScale activity={one("pictorial")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute(
+      "aria-label",
+      "Balance drawing: 2 on the left side, ? + 1 on the right side, whose pan holds 1 dot, and more dots to put on it",
+    );
+    drawn.unmount();
+    const stones = render(<BalanceScale activity={one("concrete")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 1 river stone, and more river stones"));
+    stones.unmount();
+    // 3 − ? = 2 on the stones: still plural for more than one.
+    const take = operandItem({ left: 3, op: "-", right: 1 }, 2, "left", "right", "any_slot", "concrete");
+    render(<BalanceScale activity={take} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 3 river stones to take off"));
   });
 
   it("plays an unknown first number on the pad only", () => {

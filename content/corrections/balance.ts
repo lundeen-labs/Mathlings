@@ -25,12 +25,25 @@ export const BALANCE_CORRECTIONS: Record<string, Correction> = {
     cpaHint: "drop-to-concrete",
   },
   // Mystery Stone: the two numbers shown were added when the box needed taking away, or the other way.
-  // Putting the number back in the box shows it either way.
+  // A correction is shown only on the boards (never on the pad), so it talks about the stones' sides,
+  // not about a box or a typed number; counting both sides shows the miss either way.
   "equality.wrong-operation": {
     tag: "equality.wrong-operation",
-    speech: "Put your number in the box, then check. Do both sides make the same?",
-    caption: "Try your number in the box. Do both sides match?",
+    speech: "Count each side again. Do both sides make the same?",
+    caption: "Count each side. Do they match?",
     icon: "🔍",
+    cpaHint: "drop-to-concrete",
+  },
+  // Swap Sides and Mystery Stone: what a whole side makes was put in the box, which holds one number
+  // of its side ("3 + 5 = 5 + ?" answered 8; "3 + ? = 8" answered 8; "8 − ? = 5" with 5 taken off).
+  // The "= means the answer goes here" reading of an operand box, so it drops to the stones like
+  // `equality.operator-on-equals` does; that tag's copy ("make them level", "don't just add it up")
+  // fits neither board, and its rendered narration stays as it is for the default kind.
+  "equality.total-in-box": {
+    tag: "equality.total-in-box",
+    speech: "That is what a whole side makes. The box is just one number in it.",
+    caption: "The box is one number, not a whole side.",
+    icon: "☝️",
     cpaHint: "drop-to-concrete",
   },
 };

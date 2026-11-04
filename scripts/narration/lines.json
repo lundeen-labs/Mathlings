@@ -121,14 +121,6 @@
       ]
     },
     {
-      "id": "n1089b3e571a23f",
-      "text": "3 were taken away and 2 are left. Put the 3 back on.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0ab0768b413262",
       "text": "4 are already there. How many more fill it to ten?",
       "speaker": "newton",
@@ -158,14 +150,6 @@
       "speaker": "zen",
       "kinds": [
         "ask"
-      ]
-    },
-    {
-      "id": "n050cbf9af79e6d",
-      "text": "4 were taken away and 1 is left. Put the 4 back on.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
       ]
     },
     {
@@ -1430,6 +1414,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n061541a7d0743f",
+      "text": "Count each side again. Do both sides make the same?",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
       ]
     },
     {
@@ -8553,6 +8545,14 @@
       ]
     },
     {
+      "id": "n01293308e5d8b2",
+      "text": "Nice thinking! 1 + 4 = 5. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n05d07de2bf09d7",
       "text": "Nice thinking! 1 + 4 and 4 + 1 are both 5. The seesaw balances!",
       "speaker": "pixel",
@@ -8649,6 +8649,14 @@
       ]
     },
     {
+      "id": "n1cb881f668d8ab",
+      "text": "Nice thinking! 2 + 3 = 5. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n02562bfbe43c92",
       "text": "Nice thinking! 2 + 3 and 3 + 2 are both 5. The seesaw balances!",
       "speaker": "pixel",
@@ -8729,14 +8737,6 @@
       ]
     },
     {
-      "id": "n0269e93ee59e71",
-      "text": "Nice thinking! 3 + 2 = 5. The seesaw balances!",
-      "speaker": "pixel",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n017e0db53daec8",
       "text": "Nice thinking! 3 + 4 = 7. The seesaw balances!",
       "speaker": "pixel",
@@ -8771,14 +8771,6 @@
     {
       "id": "n15daa65414dfd4",
       "text": "Nice thinking! 3 − 1 = 2. The seesaw balances!",
-      "speaker": "pixel",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n1ac50a9d867868",
-      "text": "Nice thinking! 4 + 1 = 5. The seesaw balances!",
       "speaker": "pixel",
       "kinds": [
         "praise"
@@ -8867,6 +8859,22 @@
     {
       "id": "n1722250c42482b",
       "text": "Nice thinking! 5 + 5 = 10. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00ba5cc968dcd6",
+      "text": "Nice thinking! 5 = 4 + 1. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0da7828af62489",
+      "text": "Nice thinking! 5 − 2 = 3. The seesaw balances!",
       "speaker": "pixel",
       "kinds": [
         "praise"
@@ -9377,14 +9385,6 @@
       ]
     },
     {
-      "id": "n19cf500b919933",
-      "text": "Nice thinking! You found the missing number: 2 = 5 − 3!",
-      "speaker": "pixel",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n1c2ccea08dd099",
       "text": "Nice thinking! You found the missing number: 2 = 9 − 7!",
       "speaker": "pixel",
@@ -9713,6 +9713,14 @@
       ]
     },
     {
+      "id": "n02d278d61bb3c2",
+      "text": "Nice thinking! You found the missing number: 5 = 4 + 1!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1c38c25047d96b",
       "text": "Nice thinking! You found the missing number: 5 = 5!",
       "speaker": "pixel",
@@ -9721,8 +9729,8 @@
       ]
     },
     {
-      "id": "n0bdf7eba2ed69a",
-      "text": "Nice thinking! You found the missing number: 5 − 4 = 1!",
+      "id": "n05af5acd293920",
+      "text": "Nice thinking! You found the missing number: 5 − 2 = 3!",
       "speaker": "pixel",
       "kinds": [
         "praise"
@@ -10417,14 +10425,6 @@
       ]
     },
     {
-      "id": "n17b124a4c42dc4",
-      "text": "Put your number in the box, then check. Do both sides make the same?",
-      "speaker": "newton",
-      "kinds": [
-        "correction"
-      ]
-    },
-    {
       "id": "n086e9e2617aa9b",
       "text": "Read both sides. They must be the same amount.",
       "speaker": "newton",
@@ -10627,6 +10627,14 @@
     {
       "id": "n07b4a6ea21c70c",
       "text": "Read the number sentence again. 1 plus what number equals 2?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fed258a7e7569",
+      "text": "Read the number sentence again. 1 plus what number equals 5?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -10859,14 +10867,6 @@
     {
       "id": "n1f24931b223775",
       "text": "Read the number sentence again. 2 equals 9 minus what number?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0c1ebdac34dab4",
-      "text": "Read the number sentence again. 2 equals what number minus 3?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -11163,14 +11163,6 @@
     {
       "id": "n11242f7efa92e2",
       "text": "Read the number sentence again. 3 plus what number equals 10?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n102b18f743367d",
-      "text": "Read the number sentence again. 3 plus what number equals 5?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -11539,6 +11531,14 @@
     {
       "id": "n1d4cfc5dd66cd2",
       "text": "Read the number sentence again. 5 minus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b1b0958af2354",
+      "text": "Read the number sentence again. 5 minus what number equals 3?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -12785,14 +12785,6 @@
       ]
     },
     {
-      "id": "n158cb545e4eb5f",
-      "text": "Read the number sentence again. what number minus 4 equals 1?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n1ab8fbf9e395d7",
       "text": "Read the number sentence again. what number minus 6 equals 2?",
       "speaker": "newton",
@@ -12811,14 +12803,6 @@
     {
       "id": "n081d012cc0693b",
       "text": "Read the number sentence again. what number minus 7 equals 3?",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n161389f860ce26",
-      "text": "Read the number sentence again. what number plus 1 equals 5?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -12875,6 +12859,14 @@
     {
       "id": "n0368a44b6635d8",
       "text": "Read the number sentence again. what number plus 3 equals 3 plus 1?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a00c0c001105f",
+      "text": "Read the number sentence again. what number plus 3 equals 5?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -18697,6 +18689,14 @@
       ]
     },
     {
+      "id": "n02ed2c420af193",
+      "text": "Start at 5 and count back until you reach 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n014344be18a60d",
       "text": "Start at 5 and count back, one hop at a time.",
       "speaker": "newton",
@@ -22257,6 +22257,14 @@
       ]
     },
     {
+      "id": "n0baf846d72cc58",
+      "text": "That is what a whole side makes. The box is just one number in it.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
       "id": "n1e87c745a88fd8",
       "text": "That number is already on this side. Find the number that swapped over.",
       "speaker": "newton",
@@ -23243,6 +23251,14 @@
     {
       "id": "n1f731757bd805a",
       "text": "The glowing box is the number to find. Start at 5 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0af2bb9c7dfee3",
+      "text": "The glowing box is the number to find. Start at 5 and count back until you reach 3.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -24369,6 +24385,14 @@
       ]
     },
     {
+      "id": "n0a62e6aaf90fda",
+      "text": "The glowing side has 4. Count on from 4 until you reach 5.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n13696d8527d6d8",
       "text": "The glowing side has 4. Count on from 4 until you reach 7.",
       "speaker": "newton",
@@ -24467,6 +24491,14 @@
     {
       "id": "n10bdfd4140e471",
       "text": "The glowing side starts with 4. Take off one at a time until it has 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b0f97480205e9",
+      "text": "The glowing side starts with 5. Take off one at a time until it has 3.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -25169,14 +25201,6 @@
       ]
     },
     {
-      "id": "n18b5a66fa422c8",
-      "text": "Watch: 1 and 4 more make 5. So the missing number is 5. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n11161a32994c43",
       "text": "Watch: 1 and 6 more make 7. So the missing number is 7. Now you try.",
       "speaker": "newton",
@@ -25363,14 +25387,6 @@
     {
       "id": "n1885afceae4008",
       "text": "Watch: 2 + 8 has the same numbers as 8 + 2. So the missing number is 8. Now you try.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1e56664a680fc2",
-      "text": "Watch: 2 and 3 more make 5. So the missing number is 5. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -27929,6 +27945,14 @@
       ]
     },
     {
+      "id": "n19dd91cc073356",
+      "text": "Watch: I take off one at a time. I count back: 4, 3. That is 2 taken off. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n17dbd20e856ddf",
       "text": "Watch: I take off one at a time. I count back: 5, 4, 3, 2, 1. That is 5 taken off. Now you try.",
       "speaker": "newton",
@@ -28931,6 +28955,14 @@
     {
       "id": "n07b985995a56e6",
       "text": "Watch: Start at 5 and count back 4. The box is 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07dc5796e11d9a",
+      "text": "Watch: Start at 5 and count back until you reach 3. The box is 2. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -32411,6 +32443,14 @@
     {
       "id": "n11440e5d39392c",
       "text": "Watch: the glowing side has 4. I count on: 5, 6, 7. That is 3 more. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ef79e51627c33",
+      "text": "Watch: the glowing side has 4. I count on: 5. That is 1 more. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36649,6 +36689,14 @@
       ]
     },
     {
+      "id": "n00b6e9260f64f3",
+      "text": "You kept trying! 1 + 4 = 5. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1d8113113e4f1e",
       "text": "You kept trying! 1 + 4 and 4 + 1 are both 5. The seesaw balances!",
       "speaker": "pixel",
@@ -37993,6 +38041,14 @@
       ]
     },
     {
+      "id": "n0a206d9a97eda8",
+      "text": "You kept trying! 2 + 3 = 5. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0f25337fdca26c",
       "text": "You kept trying! 2 + 3 and 3 + 2 are both 5. The seesaw balances!",
       "speaker": "pixel",
@@ -38417,14 +38473,6 @@
       ]
     },
     {
-      "id": "n1aa47a7156b199",
-      "text": "You kept trying! 3 + 2 = 5. The seesaw balances!",
-      "speaker": "pixel",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n17b2f04a8a9153",
       "text": "You kept trying! 3 + 3 = 6!",
       "speaker": "rhythm",
@@ -38708,14 +38756,6 @@
       "id": "n06007e1ea432ba",
       "text": "You kept trying! 4 + 1 = 5!",
       "speaker": "rhythm",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n028cf5fefd5374",
-      "text": "You kept trying! 4 + 1 = 5. The seesaw balances!",
-      "speaker": "pixel",
       "kinds": [
         "praise"
       ]
@@ -39193,6 +39233,14 @@
       ]
     },
     {
+      "id": "n04e2e998a6f524",
+      "text": "You kept trying! 5 = 4 + 1. The seesaw balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n02db379a5cfbd9",
       "text": "You kept trying! 5 and 1 make 6!",
       "speaker": "zen",
@@ -39348,6 +39396,14 @@
       "id": "n0222645ceb32d3",
       "text": "You kept trying! 5 tens and 9 ones make 59!",
       "speaker": "atlas",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n101a952f426f67",
+      "text": "You kept trying! 5 − 2 = 3. The seesaw balances!",
+      "speaker": "pixel",
       "kinds": [
         "praise"
       ]
@@ -41545,14 +41601,6 @@
       ]
     },
     {
-      "id": "n1e1e2778c67ade",
-      "text": "You kept trying! You found the missing number: 2 = 5 − 3!",
-      "speaker": "pixel",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
       "id": "n1ae8da796eafc1",
       "text": "You kept trying! You found the missing number: 2 = 9 − 7!",
       "speaker": "pixel",
@@ -42353,6 +42401,14 @@
       ]
     },
     {
+      "id": "n0d28137a294c8a",
+      "text": "You kept trying! You found the missing number: 5 = 4 + 1!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0f073f78fa6084",
       "text": "You kept trying! You found the missing number: 5 = 4 + 1!",
       "speaker": "zen",
@@ -42385,6 +42441,14 @@
       ]
     },
     {
+      "id": "n0d7f3be72651a1",
+      "text": "You kept trying! You found the missing number: 5 − 2 = 3!",
+      "speaker": "pixel",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0abbde60c70082",
       "text": "You kept trying! You found the missing number: 5 − 3 = 2!",
       "speaker": "beaker",
@@ -42396,14 +42460,6 @@
       "id": "n0a08599e35a855",
       "text": "You kept trying! You found the missing number: 5 − 4 = 1!",
       "speaker": "beaker",
-      "kinds": [
-        "praise"
-      ]
-    },
-    {
-      "id": "n14cfcb06d440cd",
-      "text": "You kept trying! You found the missing number: 5 − 4 = 1!",
-      "speaker": "pixel",
       "kinds": [
         "praise"
       ]

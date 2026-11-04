@@ -25,7 +25,7 @@ import { useId, useMemo } from "react";
 import type { LeverView, StageLever } from "../game/usePhysics";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import { boardBounds, buildBalanceScene, PAN_SNAP_ID, takeBasket } from "../scenes/balanceScene";
 import type { SceneTier } from "../scenes/tier";
 import {
   asBalance,
@@ -39,7 +39,6 @@ import {
   FULCRUM_HALF_W,
   FLOOR_Y,
   SCENE_W,
-  SCENE_H,
   discPositions,
   DISC_R,
 } from "./balanceLayout";
@@ -64,6 +63,11 @@ const STATE_ICON: Record<BalanceState, string> = {
   "needs more": "⬆️",
   "too many": "⬇️",
 };
+
+/** The basket a take-away pan's stones are taken off into: a little narrower at its base than at its rim. */
+function basketPath(b: { x: number; y: number; w: number; h: number }): string {
+  return `M ${b.x} ${b.y + 8} L ${b.x + 10} ${b.y + b.h} L ${b.x + b.w - 10} ${b.y + b.h} L ${b.x + b.w} ${b.y + 8} Z`;
+}
 
 export interface BalanceScaleProps extends RendererProps {
   /** Kept for API compatibility; the stage is always the DOM/SVG path. */
@@ -96,6 +100,9 @@ function BalanceBoard({
   const spec = useMemo(() => asBalance(activity), [activity]);
   const pictorial = tier === "pictorial";
   const snapAliases = useMemo(() => ({ [`balance-${spec.missing}`]: [PAN_SNAP_ID] }), [spec.missing]);
+  // The seesaw, and on a take-away pan the row the stones taken off go to (they start on the pan).
+  const bounds = useMemo(() => boardBounds(activity), [activity]);
+  const basket = useMemo(() => takeBasket(activity), [activity]);
   const interaction = useInteraction(() => buildBalanceScene(activity, tier), onAnswer, {
     reducedMotion,
     calmMode,
@@ -219,6 +226,13 @@ function BalanceBoard({
         {spec.shownLabel}
       </text>
       {missingCaption}
+      {basket && (
+        // a line drawing of the basket, so it never reads as a second pan
+        <g data-testid="take-basket">
+          <path d={basketPath(basket)} fill="#ffffff" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <line x1={basket.x - 3} y1={basket.y + 5} x2={basket.x + basket.w + 3} y2={basket.y + 5} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+        </g>
+      )}
     </g>
   ) : (
     <g>
@@ -258,16 +272,27 @@ function BalanceBoard({
         {spec.shownLabel}
       </text>
       {missingCaption}
+      {basket && (
+        // a woven basket on the bank, for the stones taken off
+        <g data-testid="take-basket">
+          <path d={basketPath(basket)} fill={PALETTE.bark} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <rect x={basket.x - 3} y={basket.y} width={basket.w + 6} height={11} rx={5.5} fill={PALETTE.bark} stroke={INK} strokeWidth={2.5} />
+        </g>
+      )}
     </g>
   );
 
   const stones = pictorial ? "dots" : "river stones";
+  /** The pan's starting stones, counted: "1 dot", "5 river stones". */
+  const startStones = `${spec.start} ${spec.start === 1 ? stones.slice(0, -1) : stones}`;
   const label = !operand
     ? pictorial
       ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
       : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
     : `${pictorial ? "Balance drawing" : "Log seesaw"}: ${spec.shownLabel} on the ${spec.shownSide} side, ${spec.missingLabel} on the ${spec.missing} side, ${
-        spec.mode === "take" ? `whose pan holds ${spec.start} ${stones} to take off` : `whose pan holds ${spec.start} ${stones}, and more ${stones} to put on it`
+        spec.mode === "take"
+          ? `whose pan holds ${startStones} to take off into the basket`
+          : `whose pan holds ${startStones}, and more ${stones} to put on it`
       }`;
 
   return (
@@ -294,7 +319,7 @@ function BalanceBoard({
         label={label}
         decor={decor}
         lever={lever}
-        decorBounds={{ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - PIVOT_Y + 82 }}
+        decorBounds={bounds}
       />
       {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. */}
       <div className="flex flex-wrap items-end justify-center gap-x-6">
