@@ -60,6 +60,11 @@ function countOnFrom(start: number, target: number): Record<HintStep, ResolvedHi
   };
 }
 
+/** How many hops to make from the start, ten each: "Hop 3 times from 20, ten each hop." ("Hop once ... ten more" for one). */
+function hopsFrom(tens: number, start: number): string {
+  return tens === 1 ? `Hop once from ${start}, ten more.` : `Hop ${tens} times from ${start}, ten each hop.`;
+}
+
 /** Vine Climb by Tens: one hop is one ten. The landing is the answer, said only on the worked rung. */
 function decades(start: number, target: number, interval: number): Record<HintStep, ResolvedHint> {
   const tens = (target - start) / interval;
@@ -77,8 +82,8 @@ function decades(start: number, target: number, interval: number): Record<HintSt
     ),
     narrowed: rung(
       "narrowed",
-      `Hop ${counted(tens, "ten", "tens")} from ${start}. Follow the glowing spots.`,
-      `Hop ${counted(tens, "ten", "tens")} from ${start}.`,
+      `${hopsFrom(tens, start)} Follow the glowing spots.`,
+      hopsFrom(tens, start),
       { highlight: { kind: "pulse-ticks", from: start, to: target } }
     ),
     worked: rung(

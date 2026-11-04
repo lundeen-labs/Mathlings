@@ -23,14 +23,14 @@ export const TEN_FRAME_CORRECTIONS: Record<string, Correction> = {
   // Firefly Count: the numeral is over the count, or under it.
   "count.double-counted": {
     tag: "count.double-counted",
-    speech: "Some got counted twice. Tap each one just once, and it moves into a space.",
+    speech: "Some got counted twice. Count the full spaces again, each one once.",
     caption: "Count each one just once.",
     icon: "☝️",
     cpaHint: "stay",
   },
   "count.skipped": {
     tag: "count.skipped",
-    speech: "Some got missed. Tap each one as you count it, so none are left out.",
+    speech: "Some got missed. Count the full spaces again, one at a time.",
     caption: "Count every one. Leave none out.",
     icon: "🔍",
     cpaHint: "stay",

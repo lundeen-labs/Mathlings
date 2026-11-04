@@ -14,6 +14,11 @@ function fingers(n: number): string {
   return counted(n, "finger", "fingers");
 }
 
+/** Fingers held up, said the way a child would: "no fingers" for zero, never "0 fingers". */
+function up(n: number): string {
+  return n === 0 ? "no fingers" : fingers(n);
+}
+
 /**
  * Five-Finger Facts: every number is 5 or less, so it fits on one hand. The rungs say to show the fact
  * on the child's own fingers (true at every tier: the hands on screen, the dots and the bare fact),
@@ -30,17 +35,26 @@ function fiveFingerFact(a: number, op: Op, b: number, result: number): Record<Hi
       `What is ${a} ${word} ${b}? You can show it on your fingers.`,
       `What is ${a} ${word} ${b}? Use your fingers.`
     ),
+    // Short sentences a pre-reader can follow (4 to 10 words), and a zero said as "none", never "fold down 0".
     strategy: adding
-      ? rung(
-          "strategy",
-          `Hold up ${fingers(a)} on one hand and ${fingers(b)} on the other. Count all the fingers up.`,
-          `${fingers(a)} up, then ${fingers(b)} up. Count them all.`
-        )
-      : rung(
-          "strategy",
-          `Hold up ${fingers(a)}. Fold down ${b}. Count the fingers still up.`,
-          `${fingers(a)} up, fold ${b} down. Count what is still up.`
-        ),
+      ? zero
+        ? rung(
+            "strategy",
+            Math.max(a, b) === 0 ? "No fingers go up on either hand." : `Hold up ${fingers(Math.max(a, b))}. The other hand has none.`,
+            Math.max(a, b) === 0 ? "No fingers up at all." : `${fingers(Math.max(a, b))} up. The other hand has none.`
+          )
+        : rung(
+            "strategy",
+            `Hold up ${fingers(a)}. Then hold up ${b} more. Count them all.`,
+            `${fingers(a)} up, then ${b} more. Count them all.`
+          )
+      : zero
+        ? rung("strategy", `Hold up ${up(a)}. Fold none down. Count them.`, `${up(a)} up. Fold none down.`)
+        : rung(
+            "strategy",
+            `Hold up ${fingers(a)}. Fold down ${b}. Count the fingers still up.`,
+            `${fingers(a)} up, fold ${b} down. Count what is still up.`
+          ),
     narrowed: zero
       ? rung(
           "narrowed",
@@ -50,25 +64,25 @@ function fiveFingerFact(a: number, op: Op, b: number, result: number): Record<Hi
       : adding
         ? rung(
             "narrowed",
-            `Start at ${Math.max(a, b)} and count on ${Math.min(a, b)} more, one finger at a time.`,
+            `Start at ${Math.max(a, b)}. Count on ${counted(Math.min(a, b), "more finger", "more fingers")}.`,
             `Begin at ${Math.max(a, b)}, then count on ${Math.min(a, b)}.`
           )
         : rung(
             "narrowed",
-            `Start at ${a} and count back ${b}, folding one finger each time.`,
+            `Start at ${a}. Count back ${b}, one finger at a time.`,
             `Begin at ${a}, then count back ${b}.`
           ),
     worked: rung(
       "worked",
       adding
-        ? `Watch: ${fingers(a)} and ${fingers(b)} make ${fingers(result)}. So ${a} ${word} ${b} is ${result}. Now you try.`
-        : `Watch: I hold up ${fingers(a)} and fold ${b} down. ${fingers(result)} ${result === 1 ? "is" : "are"} still up. So ${a} ${word} ${b} is ${result}. Now you try.`,
+        ? `Watch: ${up(a)} and ${up(b)} make ${up(result)}. So ${a} ${word} ${b} is ${result}. Now you try.`
+        : `Watch: I hold up ${up(a)} and fold ${b === 0 ? "none" : b} down. ${result === 0 ? "No fingers are" : `${fingers(result)} ${result === 1 ? "is" : "are"}`} still up. So ${a} ${word} ${b} is ${result}. Now you try.`,
       `${a} ${op} ${b} = ${result}. Now you try!`,
       {
         workedExample: {
           steps: adding
-            ? [`Hold up ${fingers(a)}.`, `Hold up ${fingers(b)} more.`, `Count them all: ${result}.`, `So ${a} plus ${b} is ${result}.`, "Now you try."]
-            : [`Hold up ${fingers(a)}.`, `Fold down ${b}.`, `Count the fingers still up: ${result}.`, `So ${a} minus ${b} is ${result}.`, "Now you try."],
+            ? [`Hold up ${up(a)}.`, b === 0 ? "Hold up no more." : `Hold up ${fingers(b)} more.`, `Count them all: ${result}.`, `So ${a} plus ${b} is ${result}.`, "Now you try."]
+            : [`Hold up ${up(a)}.`, b === 0 ? "Fold none down." : `Fold down ${b}.`, `Count the fingers still up: ${result}.`, `So ${a} minus ${b} is ${result}.`, "Now you try."],
         },
       }
     ),

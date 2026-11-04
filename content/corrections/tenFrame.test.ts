@@ -45,6 +45,15 @@ describe("TEN_FRAME_CORRECTIONS", () => {
     }
   });
 
+  it("tells Firefly Count's miscount to count the full spaces again, true even when every firefly is in the jar", () => {
+    // The diagnoser sees only the numeral, so the words must not ask for a tap that would send a firefly back out.
+    for (const tag of ["count.double-counted", "count.skipped"]) {
+      const { speech } = TEN_FRAME_CORRECTIONS[tag];
+      expect(speech, tag).toMatch(/Count the full spaces again/);
+      expect(speech, tag).not.toMatch(/\btap\b|left out/i);
+    }
+  });
+
   it("drops to the concrete board only for the one reversal (one more and one less swapped)", () => {
     expect(TEN_FRAME_CORRECTIONS["onemore.wrong-direction"].cpaHint).toBe("drop-to-concrete");
     for (const tag of ["count.double-counted", "count.skipped", "onemore.no-change", "join.repeated-start"]) {

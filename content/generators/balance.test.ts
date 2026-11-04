@@ -146,7 +146,7 @@ describe("the operand kinds' copy", () => {
     const take = anySlot.find((a) => /^\d+ − \? = \d+$/.test(sentenceText(abstractSentence(a))));
     if (!take || typeof take.left === "number") throw new Error("no a − ? = c item");
     expect(storyFor(take).ask).toBe("A puzzle for us! Take stones off the full pan until the seesaw balances.");
-    expect(storyFor(take, "pictorial").ask).toBe("Make both sides even! Take dots off the pan until it is even.");
+    expect(storyFor(take, "pictorial").ask).toBe("Make both sides even! Take dots off the pan until both sides match.");
     expect(praiseFor(take, true)).toBe(`Nice thinking! ${take.left.left} − ${take.left.right} = ${take.right}. The seesaw balances!`);
     const add = anySlot.find((a) => /^\d+ = \? \+ \d+$/.test(sentenceText(abstractSentence(a)))); // c = ? + b
     if (!add || typeof add.right === "number") throw new Error("no c = ? + b item");

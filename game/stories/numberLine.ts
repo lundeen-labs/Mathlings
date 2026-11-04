@@ -29,12 +29,13 @@ function countingStory(activity: NumberLine, level: "concrete" | "pictorial"): S
     }
     case "decades": {
       const tens = (target - start) / (activity.interval ?? 10);
-      const climb = `${tens} ${plural(tens, "ten", "tens")}`;
-      // "Swing 3 tens" reads as nothing a child does; the knots are what Beaker swings over.
-      const knots = tens === 1 ? "Swing over 1 knot, ten more!" : `Swing over ${tens} knots, ten each!`;
+      // "Swing 3 tens" reads as nothing a child does, and "swing over 3 knots" can be heard as passing
+      // them: the count is of swings, one knot each, as on the pictorial line it is of hops.
+      const times = tens === 1 ? "once" : `${tens} times`;
+      const knots = tens === 1 ? "Swing once, to the next knot!" : `Swing ${tens} times, one knot each time!`;
       return {
         ask: pictorial
-          ? `Each hop is ten more. Start at ${start} and hop ${climb}. Where does the marker land?`
+          ? `Each hop is ten more. Start at ${start}. Hop ${times}. Where does the marker land?`
           : start === 0
             ? `Ooh! Each knot is ten more. ${knots} Where do I land?`
             : `Ooh! I'm on knot ${start}. Each knot is ten more. ${knots} Where do I land?`,

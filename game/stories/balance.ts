@@ -37,7 +37,7 @@ export function balanceStory(activity: Balance, level: CpaLevel): Story {
       : activity.variant === "turnaround"
         ? "Make both sides even! Both sides use the same numbers. Add dots."
         : take
-          ? "Make both sides even! Take dots off the pan until it is even."
+          ? "Make both sides even! Take dots off the pan until both sides match."
           : "Make both sides even! Add dots to the pan that has some.";
     return { ask, icon: "⚖️", prop: "dot", pieces: "dots" };
   }

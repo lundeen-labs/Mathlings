@@ -142,7 +142,7 @@ function oneMoreOrLess(prefill: number, target: number): Record<HintStep, Resolv
     narrowed: rung(
       "narrowed",
       `You need ${way.toLowerCase()} than ${prefill}. ${FILL_THE_RING}`,
-      `${way} than ${prefill}: fill the glowing spaces, leave the rest empty.`,
+      `${way} than ${prefill}: fill only the glowing spaces.`,
       { highlight: { kind: "pulse-cells", cells: range(0, target) } }
     ),
     worked: rung(
@@ -185,7 +185,7 @@ function joinOn(prefill: number, target: number): Record<HintStep, ResolvedHint>
     narrowed: rung(
       "narrowed",
       `${FILL_THE_RING} Then count them all.`,
-      "Fill the glowing spaces, leave the rest empty. Count them all.",
+      "Fill only the glowing spaces. Count them all.",
       { highlight: { kind: "pulse-cells", cells: range(0, target) } }
     ),
     worked: rung(

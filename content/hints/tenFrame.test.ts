@@ -132,6 +132,13 @@ describe("tenFrameHints: the Wave 1a kinds", () => {
     }
   });
 
+  it("keeps every caption on screen to 10 words, the narrowed rungs included", () => {
+    for (const item of items) {
+      const hints = tenFrameHints(item);
+      for (const step of STEPS) expect(hints[step].caption.split(/\s+/).length, `${item.id} ${step}: ${hints[step].caption}`).toBeLessThanOrEqual(10);
+    }
+  });
+
   it("keeps the basket's own ladder unchanged", () => {
     const basket: TenFrame = { id: "b", type: "ten_frame_build", target: 7, frames: 1, skills: ["s"], cpa: "concrete", promptAudio: "a" };
     expect(tenFrameHints(basket).narrowed.speech).toBe("You need 7. Fill 7 spaces.");

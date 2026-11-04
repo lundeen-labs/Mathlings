@@ -141,10 +141,30 @@ describe("Five-Finger Facts' words", () => {
       }
       expect(h.worked.workedExample?.steps.at(-1)).toBe("Now you try.");
     }
-    expect(hintsFor(fact("2+3")).strategy.speech).toBe("Hold up 2 fingers on one hand and 3 fingers on the other. Count all the fingers up.");
+    expect(hintsFor(fact("2+3")).strategy.speech).toBe("Hold up 2 fingers. Then hold up 3 more. Count them all.");
+    expect(hintsFor(fact("2+3")).narrowed.speech).toBe("Start at 3. Count on 2 more fingers.");
     expect(hintsFor(fact("4-1")).strategy.speech).toBe("Hold up 4 fingers. Fold down 1. Count the fingers still up.");
     expect(hintsFor(fact("3+0")).narrowed.speech).toBe("Adding zero puts up no more fingers, so nothing changes.");
     expect(hintsFor(fact("4-1")).worked.speech).toBe("Watch: I hold up 4 fingers and fold 1 down. 3 fingers are still up. So 4 minus 1 is 3. Now you try.");
+  });
+
+  it("says a zero as none: never 'fold down 0', 'hold up 0' or '0 fingers'", () => {
+    expect(hintsFor(fact("5-0")).strategy.speech).toBe("Hold up 5 fingers. Fold none down. Count them.");
+    expect(hintsFor(fact("0+3")).strategy.speech).toBe("Hold up 3 fingers. The other hand has none.");
+    for (const a of fives) {
+      for (const h of Object.values(hintsFor(a))) {
+        for (const text of [h.speech, h.caption, ...(h.workedExample?.steps ?? [])]) expect(text, a.id).not.toMatch(/fold (down )?0\b|hold up 0\b|\b0 fingers?\b/i);
+      }
+    }
+  });
+
+  it("keeps the strategy and narrowed rungs a pre-reader hears to 10 words a sentence", () => {
+    for (const a of fives) {
+      const h = hintsFor(a);
+      for (const step of ["strategy", "narrowed"] as const) {
+        for (const sentence of h[step].speech.split(/(?<=[.!?])\s+/)) expect(sentence.split(/\s+/).length, `${a.id} ${step}: ${sentence}`).toBeLessThanOrEqual(10);
+      }
+    }
   });
 
   it("keeps every sentence at 14 words or fewer and free of banned words", () => {
