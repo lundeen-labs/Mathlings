@@ -162,7 +162,10 @@ filled (`mode`) and what is on it at the start (`start`):
 
 The read-out compares everything on the pan with the known side, so it reads "balanced" exactly at the
 box's number. The missing side is written over its pan (`data-testid="balance-missing-label"`, and
-`balance-missing` for screen readers); the whole-side boards keep their legacy look and words.
+`balance-missing` for screen readers): the label hangs with the pan just above its drop zone
+(`MISSING_LABEL_Y`), so the zone, a white box when drawn, never covers it as the pan rises, and the
+renderer raises the fitted board's top by the pan's rise at the end stop. The whole-side boards keep
+their legacy look and words.
 
 ## Counters
 
