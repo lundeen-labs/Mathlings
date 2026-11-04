@@ -90,6 +90,15 @@ between the DOM app and the engine.
   "Keep playing" closes it, tells the session (`declineOffer`) and moves focus to the item's question; the next item clears it anyway;
   "Let's go!" stops the old session taking answers, waits for an answer it is still saving, carries its
   mastery over and starts the offered place. Newton says the line once the guide has asked for the item.
+  **Newton's pick** on the Jungle map (`world/pick.ts` `newtonsPick`) is worked out here from mastery,
+  each skill's `lastSeenAt` (kept from the mastery rows at boot and after a restore, and re-read from the
+  database when the child comes back from a session) and the recent places (`settings/recentAreas.ts`:
+  the last two places played, newest first, saved by `startRegion` under the settings key `recentAreas`
+  before each session opens, so a place started by a tap, a story moment or "Let's go!" all count). App
+  passes `suggested={pick.regionId}` to the map and `pick` to the grown-ups' `ParentArea`, which shows
+  its reason. Newton's "Welcome back, {name}!" and the map's offer are both his: App holds the map's
+  `offerWait` true from the map's first render until the hello has been said (it plays only with a name
+  and sound on), so the offer never starts first and neither line cuts the other off.
   `src/App.tsx` re-exports this as the app entry.
 
 ## Public interface

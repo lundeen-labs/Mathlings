@@ -359,7 +359,7 @@ describe("WorldMapView: Newton's pick", () => {
       </ClockContext.Provider>,
     );
     expect(screen.getByTestId("map-host")).toHaveAttribute("data-walking", "true"); // walking in from the trail's start
-    expect(screen.getByTestId("map-voice")).toHaveTextContent("");
+    expect(screen.getByTestId("map-voice")).toBeEmptyDOMElement();
     act(() => {
       for (let t = 0; t < 5000; t += 50) clock.advance(50);
     });
@@ -375,13 +375,13 @@ describe("WorldMapView: Newton's pick", () => {
   it("shows no suggestion when the shell says there is none", () => {
     renderMap({}, { suggested: null, reducedMotion: true, audioEnabled: true });
     expect(screen.queryByTestId("pick-ring")).toBeNull();
-    expect(screen.getByTestId("map-voice")).toHaveTextContent("");
+    expect(screen.getByTestId("map-voice")).toBeEmptyDOMElement();
     expect(speakText).not.toHaveBeenCalled();
   });
 
   it("waits to offer while another voice has the floor, then offers", () => {
     const view = renderMap({}, { suggested: "number_meadow", reducedMotion: true, offerWait: true });
-    expect(screen.getByTestId("map-voice")).toHaveTextContent("");
+    expect(screen.getByTestId("map-voice")).toBeEmptyDOMElement();
     view.rerender(<WorldMapView mastery={{}} suggested="number_meadow" reducedMotion offerWait={false} onStartRegion={vi.fn()} onOpenCollection={vi.fn()} onOpenSettings={vi.fn()} />);
     expect(screen.getByTestId("map-voice")).toHaveTextContent("Want to visit Banana Grove?");
   });
@@ -393,7 +393,7 @@ describe("WorldMapView: Newton's pick", () => {
         <WorldMapView {...props} />
       </div>,
     );
-    expect(screen.getByTestId("map-voice")).toHaveTextContent("");
+    expect(screen.getByTestId("map-voice")).toBeEmptyDOMElement();
     view.rerender(
       <div inert={false}>
         <WorldMapView {...props} />

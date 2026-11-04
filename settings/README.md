@@ -8,6 +8,7 @@ App-level preferences and their persistence.
 |---|---|
 | `settings.ts` | `Settings` model + `DEFAULT_SETTINGS`, Zod `settingsSchema`, and `loadSettings`/`saveSettings` against the `settings` object store (key `appSettings`). |
 | `SettingsView.tsx` | Presentational panel: three `role="switch"` toggles + a Done button. Owns no state/persistence; the shell passes `settings` and handles `onChange`/`onBack`. |
+| `recentAreas.ts` | The last places played, for Newton's pick (`world/pick.ts`): at most `RECENT_AREAS_MAX` (2, the pick's variety window) region ids, newest first, under their own settings-store key `recentAreas`. `withRecentArea(list, id)` puts a place first without repeats; `loadRecentAreas`/`saveRecentAreas` read and write it, Zod-validated (`recentAreasSchema`): a missing, old or damaged record reads as `[]`. The shell writes it in `startRegion`. It holds region ids only, nothing about the child. |
 
 ## Model
 

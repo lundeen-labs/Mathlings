@@ -44,7 +44,7 @@ describe("NameView", () => {
     const { onSave } = setup(); // the screen
     typeAndSave("Mia2"); // refused first
     typeAndSave("Mia"); // then fixed
-    expect(screen.getByTestId("name-problem")).toHaveTextContent(""); // the sentence is gone
+    expect(screen.getByTestId("name-problem").textContent?.trim()).toBe(""); // the sentence is gone (only the markup's spaces stay)
     expect(onSave).toHaveBeenCalledWith("Mia", null); // and the name saved
   });
 

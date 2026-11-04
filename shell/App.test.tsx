@@ -1,12 +1,13 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { deleteDB } from "idb";
 import App from "./App";
-import { openMathlingsDB, putChoice, putMastery, putOwnedReward } from "../persistence/db";
+import { getSetting, openMathlingsDB, putChoice, putMastery, putOwnedReward, putProfile, putSetting } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
-import { loadSettings } from "../settings/settings";
+import { DEFAULT_SETTINGS, SETTINGS_KEY, loadSettings } from "../settings/settings";
+import { RECENT_AREAS_KEY } from "../settings/recentAreas";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
 import { CONTENT } from "../content/index";
 import { REGIONS } from "../rewards/catalog";
@@ -25,6 +26,17 @@ vi.mock("./session", async () => {
   };
 });
 
+// Newton's "Welcome back, {name}!": said at once, unless a test holds it to see what waits for it.
+const welcomeHook = vi.hoisted(() => ({ hold: false, release: () => {} }));
+vi.mock("../audio/speakWithName", () => ({
+  speakTextWithName: () =>
+    welcomeHook.hold
+      ? new Promise<void>((resolve) => {
+          welcomeHook.release = resolve; // the test ends the line when it chooses
+        })
+      : Promise.resolve(), // the line is over straight away
+}));
+
 beforeEach(async () => {
   await deleteDB("mathlings");
 });
@@ -32,6 +44,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks();
   sessionHook.wrap = null;
+  welcomeHook.hold = false;
 });
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -472,5 +485,92 @@ describe("App shell", () => {
 
     await user.click(screen.getByTestId("parent-open-settings"));
     expect(await screen.findByTestId("settings")).toBeInTheDocument();
+  });
+});
+
+/** Pass the parental gate from the map by reading its "a × b" question, and reach the grown-ups' hub. */
+async function passGate(user: User) {
+  await user.click(screen.getByTestId("open-settings"));
+  const gate = await screen.findByTestId("parental-gate");
+  const [, a, b] = gate.textContent?.match(/(\d+)\s*[×x*]\s*(\d+)/) ?? [];
+  await user.type(screen.getByTestId("gate-input"), String(Number(a) * Number(b)));
+  await user.click(screen.getByTestId("gate-submit"));
+  await screen.findByTestId("parent-hub");
+}
+
+/**
+ * A returning learner: the warm-up is done, the name was asked, the story's prologue was seen (so no
+ * story moment sits over the map), motion is reduced (so Newton stands at his pick at once), and the given
+ * skills are known. Optionally a saved name.
+ */
+async function seedReturning(known: string[], name?: string) {
+  const db = await openMathlingsDB();
+  await putSetting(db, SETTINGS_KEY, { ...DEFAULT_SETTINGS, placementDone: true, reducedMotion: true });
+  await putSetting(db, "nameAsked", true);
+  await putSetting(db, "storySeen", ["prologue", "arrive_land:jungle"]);
+  for (const skill of known) await putMastery(db, skill as never, { pKnown: 0.97 });
+  if (name) await putProfile(db, { name, updatedAt: 1 });
+  db.close();
+}
+
+/** Open a place from the map and come straight back, answering nothing. */
+async function visit(user: User, regionId: string) {
+  await user.click(screen.getByTestId(`region-${regionId}`));
+  await user.click(await screen.findByTestId("activity-back"));
+  await screen.findByTestId("world-map");
+}
+
+describe("App shell: Newton's pick", () => {
+  it("a fresh profile gets the on-ramp pick, Banana Grove, and the grown-ups' hub shows why", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    expect(screen.getByTestId("world-map")).toHaveAttribute("data-suggested", "number_meadow"); // counting is the only skill ready
+    await passGate(user);
+    expect(screen.getByTestId("newtons-pick")).toHaveAttribute("data-region", "number_meadow");
+    expect(screen.getByTestId("pick-reason")).toHaveTextContent("Newton suggests Banana Grove because your child is ready for counting.");
+  });
+
+  it("the pick changes after playing a place: the place just played loses its variety part", async () => {
+    const user = userEvent.setup();
+    await seedReturning(["number_sense.count", "number_sense.cardinality"]); // four places have a skill ready; Banana Grove wins the tie
+    render(<App />);
+    expect(await screen.findByTestId("world-map")).toHaveAttribute("data-suggested", "number_meadow");
+    await visit(user, "number_meadow");
+    expect(screen.getByTestId("world-map")).toHaveAttribute("data-suggested", "place_valley"); // the next tied place on the path
+    await passGate(user);
+    expect(screen.getByTestId("pick-reason")).toHaveTextContent("Newton suggests Tower Cliffs because your child is ready for teen numbers.");
+  });
+
+  it("saves the recent places newest first, at most two, and reads them again on the next launch", async () => {
+    const user = userEvent.setup();
+    await seedReturning(["number_sense.count", "number_sense.cardinality"]);
+    const first = render(<App />);
+    await screen.findByTestId("world-map");
+    await visit(user, "number_meadow");
+    await visit(user, "jaguar_rocks");
+    await visit(user, "place_valley");
+    first.unmount();
+
+    const db = await openMathlingsDB();
+    expect(await getSetting(db, RECENT_AREAS_KEY)).toEqual(["place_valley", "jaguar_rocks"]); // capped, newest first
+    expect((await loadSettings(db)).placementDone).toBe(true); // appSettings untouched beside it
+    db.close();
+
+    render(<App />); // a second launch: the last two places still lose their variety part
+    expect(await screen.findByTestId("world-map")).toHaveAttribute("data-suggested", "number_meadow"); // first of the tied places not just played
+  });
+
+  it("Newton's offer waits for his hello with the child's name, then speaks", async () => {
+    welcomeHook.hold = true; // "Welcome back, Mia!" is still being said
+    await seedReturning([], "Mia");
+    render(<App />);
+    const map = await screen.findByTestId("world-map");
+    expect(map).toHaveAttribute("data-suggested", "number_meadow");
+    await waitFor(() => expect(screen.getByTestId("map-host")).toHaveAttribute("data-station", "number_meadow")); // he is at his pick
+    await new Promise((r) => setTimeout(r, 100)); // time enough for an offer that did not wait
+    expect(screen.getByTestId("map-voice").textContent).toBe(""); // but quiet while the hello plays
+    act(() => welcomeHook.release()); // the hello ends
+    await waitFor(() => expect(screen.getByTestId("map-voice")).toHaveTextContent("Want to visit Banana Grove?"));
   });
 });

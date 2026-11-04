@@ -46,6 +46,8 @@ import { stampsKept } from "../rewards/earn"; // the places and lands already he
 import { rewardArtUrl } from "../rewards/rewardArt"; // the URL of a reward's picture
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
+import { loadRecentAreas, saveRecentAreas, withRecentArea } from "../settings/recentAreas"; // the last two places played, for Newton's pick
+import { newtonsPick } from "../world/pick"; // the place Newton suggests, and why
 import { SoundButton } from "../audio/VolumeControl";
 import { setMasterVolume } from "../audio/volume";
 import WorldMapView from "../worldmap/WorldMapView";
@@ -237,6 +239,17 @@ async function loadStoryMemory(
 }
 
 /**
+ * When each skill was last practised, read from the mastery rows (a row from before the review clock
+ * existed has no `lastSeenAt`, and is left out: the pick treats it as never due). Newton's pick reads it.
+ * Input: the mastery rows. Changes nothing.
+ */
+function lastSeenOf(masteryRows: readonly { skill: SkillId; lastSeenAt?: number }[]): Partial<Record<SkillId, number>> {
+  const seen: Partial<Record<SkillId, number>> = {};
+  for (const row of masteryRows) if (row.lastSeenAt !== undefined) seen[row.skill] = row.lastSeenAt; // the time it was last practised
+  return seen;
+}
+
+/**
  * Every screen but the map (which draws its own, to steer the parallax camera) stands in front of
  * the jungle backdrop, and slides in with a little bounce when it opens (Tyler's slide-in and
  * slide-and-bounce preferences; still under reduced motion and calm mode).
@@ -294,6 +307,10 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [mastery, setMastery] = useState<MasteryState>({});
+  // Newton's pick reads when each skill was last practised and the last two places played (newest first).
+  const [lastSeenAt, setLastSeenAt] = useState<Partial<Record<SkillId, number>>>({});
+  const [recentAreas, setRecentAreas] = useState<readonly string[]>([]);
+  const recentRef = useRef<readonly string[]>([]); // the same list, for startRegion to extend without a stale closure
   const [owned, setOwned] = useState<ReadonlySet<string>>(new Set());
   const [view, setView] = useState<View>("home");
   const [gateOpen, setGateOpen] = useState(false);
@@ -322,7 +339,8 @@ export default function App() {
   const [childName, setChildName] = useState<string | null>(null); // null until a grown-up gives one
   const [nameAudio, setNameAudio] = useState<NameAudioRow | undefined>(undefined); // the recording, when there is one
   const afterNameRef = useRef<View>("home"); // where the first-launch name screen goes next (the warm-up or the map)
-  const welcomedRef = useRef(false); // Newton has said hello with the name this launch
+  // Newton's hello with the name this launch: still to say, being said, or said (the map's offer waits for it).
+  const [welcome, setWelcome] = useState<"due" | "playing" | "done">("due");
   // Rewards: every id owned (stickers, characters, backgrounds, themes) and the child's picks.
   const [rewardIds, setRewardIds] = useState<ReadonlySet<string>>(new Set()); // the rewardsOwned store's ids
   const [choices, setChoices] = useState<Choices>({}); // background, theme and buddy picks
@@ -350,6 +368,7 @@ export default function App() {
       const recording = await getNameAudio(database); // its recording, when made
       const nameAsked = (await getSetting(database, NAME_ASKED_KEY)) === true; // the name screen has been shown before
       const picks = (await getChoices(database)) as Choices; // the child's saved picks
+      const recent = await loadRecentAreas(database); // the last two places played
       if (!live) {
         database.close();
         return;
@@ -357,6 +376,9 @@ export default function App() {
       dbRef.current = database;
       setSettings(loadedSettings);
       setMastery(m);
+      setLastSeenAt(lastSeenOf(masteryRows)); // the review clock, for Newton's pick
+      recentRef.current = recent;
+      setRecentAreas(recent);
       setOwned(new Set(collected.map((c) => c.id)));
       setStorySeen(seen);
       setDueReview(due);
@@ -418,10 +440,20 @@ export default function App() {
     [ready, view, gateOpen, pKnown, earned, kept, dueReview, storySeen],
   );
 
-  // Every area is open, always: a tap on any place starts a session there.
+  // Newton's pick (world/pick.ts): where he walks on the map and what he offers, and the reason the
+  // grown-ups' hub shows. It reads mastery, the review clock and the last two places played; the clock's
+  // "now" is the time the inputs last changed, which is when anything it reads can have moved.
+  const pick = useMemo(() => newtonsPick(mastery, { lastSeenAt, now: Date.now() }, recentAreas), [mastery, lastSeenAt, recentAreas]);
+
+  // Every area is open, always: a tap on any place starts a session there. The place goes to the front of
+  // the recent places (saved before the session opens), so Newton suggests a change next time.
   const startRegion = useCallback(async (regionId: string) => {
     const db = dbRef.current;
     if (!db) return;
+    const recent = withRecentArea(recentRef.current, regionId); // this place first, at most two
+    recentRef.current = recent;
+    setRecentAreas(recent);
+    await saveRecentAreas(db, recent);
     const s = await createSession(db, regionId);
     sessionRef.current = s;
     setSessionSerial((n) => n + 1);
@@ -440,9 +472,12 @@ export default function App() {
   const goHome = useCallback(() => {
     const s = sessionRef.current;
     if (s) {
+      const db = dbRef.current;
       const refresh = () => {
         setMastery({ ...s.mastery() });
         setOwned(new Set(s.owned()));
+        // The session saved the skills it practised with their new lastSeenAt: re-read it for Newton's pick.
+        if (db) void db.getAll("mastery").then((rows) => setLastSeenAt(lastSeenOf(rows)), () => undefined);
       };
       refresh();
       // An answer recorded during the beat the child just left: show its effect once it is saved.
@@ -638,13 +673,17 @@ export default function App() {
   }, []);
 
   // Newton says hello with the child's name once per launch, when the Jungle map is first on screen
-  // with no story moment over it and sound on.
+  // with no story moment over it and sound on. Until it has been said, the map's offer waits
+  // (`offerWait` below): both lines are Newton's, and whichever started second would cut the other off.
   useEffect(() => {
-    if (!ready || view !== "home" || beat || welcomedRef.current || !childName) return; // not the moment
+    if (!ready || view !== "home" || beat || welcome !== "due" || !childName) return; // not the moment
     if (!(AUDIO_FEATURE_ENABLED && settings.audio)) return; // silent: the map title still carries the name
-    welcomedRef.current = true; // once per launch
-    void speakTextWithName(WELCOME_BACK.template, childName, nameAudio, WELCOME_BACK.speaker); // "Welcome back," + the name
-  }, [ready, view, beat, childName, nameAudio, settings.audio]);
+    setWelcome("playing"); // once per launch
+    const done = () => setWelcome("done"); // the map's offer may speak now
+    void speakTextWithName(WELCOME_BACK.template, childName, nameAudio, WELCOME_BACK.speaker).then(done, done); // "Welcome back," + the name
+  }, [ready, view, beat, welcome, childName, nameAudio, settings.audio]);
+  // True from the first render of the map until the hello has been said, so the offer never starts first.
+  const offerWait = welcome !== "done" && childName !== null && AUDIO_FEATURE_ENABLED && settings.audio;
 
   const handleExport = useCallback(async () => {
     const db = dbRef.current;
@@ -668,6 +707,10 @@ export default function App() {
     const m: MasteryState = {};
     for (const row of masteryRows) m[row.skill] = { pKnown: row.pKnown };
     setMastery(m);
+    setLastSeenAt(lastSeenOf(masteryRows)); // the restored review clock
+    const recent = await loadRecentAreas(db); // the restored recent places (a backup's settings carry them)
+    recentRef.current = recent;
+    setRecentAreas(recent);
     const collected = await getCollection(db);
     setOwned(new Set(collected.map((c) => c.id)));
     setSettings(await loadSettings(db));
@@ -823,7 +866,7 @@ export default function App() {
             {childName ? "Change your child's name" : "Add your child's name"}
           </button>
           <CoPlayCards />
-          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} mastered={masteredNow} />
+          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} mastered={masteredNow} pick={pick} />
         </section>
       </Screen>
     );
@@ -976,6 +1019,8 @@ export default function App() {
         audioEnabled={speechOn}
         greeting={personalise(MAP_GREETING, childName)} // "Tap a place to play, Mia!" (or without the name)
         buddy={buddy} // the Mathling the child picked to keep them company, in the title
+        suggested={pick?.regionId ?? null} // Newton walks there and offers it
+        offerWait={offerWait} // the offer waits for "Welcome back, {name}!"
       />
       </div>
       {tripLayer} {/* the fade into the Jungle when the child arrives from another land */}
