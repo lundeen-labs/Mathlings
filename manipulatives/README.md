@@ -91,7 +91,10 @@ Renders `make_ten` (`{ addend; whole? }`) on the `interaction/` runtime, a thin 
   sit on a mat (fixed pieces in no slot, drawn but not buttons, so `data-testid="hidden-seen"` says
   their count in words), and a leaf lies beside them: one drop zone (`LEAF_ID`, capacity `whole`). The
   tray holds `whole` bananas, so the board can show the right count, the whole, the part in sight
-  again or too many. Commits `{ kind: "count", value: <bananas on the leaf> }`. Abstract: "8 = 5 + ?".
+  again or too many; it is drawn as a basket (pictorially an ink box) below the leaf, a store apart
+  from the bananas in sight, so the board never seems to show more than `whole` "in all"
+  (`leafTrayBox`, `storeBox`). Commits `{ kind: "count", value: <bananas on the leaf> }`. Abstract:
+  "8 = 5 + ?".
 - **Coconut Spill** (`variant: "spill"`, Hammock Hollow, `whole` 4..10): two half shells (`SHELL_LEFT`,
   `SHELL_RIGHT`, each up to `whole`) start with the shown split; the coconuts are removable pre-fills
   whose tray is the sand below (a tap sends one to the sand, a second tap drops it into the first shell
@@ -104,7 +107,10 @@ Renders `make_ten` (`{ addend; whole? }`) on the `interaction/` runtime, a thin 
 The leaf and the shells are drawn by `game/decor/makeTen.tsx` (`LeafBoard`, `ShellsBoard`), not by the
 Stage's slot art: each zone is `drawnAs` itself, keeps its accessible region, label and hint ring, and
 the decor draws the drop glow (a lemon halo and a dashed ink ring) while a held piece is over it.
-Pictorially the same boards are an ink leaf and two ink ovals, with dots for the pieces.
+Pictorially the same boards are an ink leaf and two ink groups, with dots for the pieces. Each shell
+or group is drawn round every place its zone can arrange a piece (`shellInside`: a box with rounded
+corners, a flat-bottomed bowl at the concrete tier), so no coconut or dot of a group sits on the line
+that shows which group it is in; `MakeTen.test.tsx` checks every split of every whole at both tiers.
 
 ## BalanceScale
 
@@ -128,8 +134,15 @@ beam/pan geometry; the legacy `PixiBalanceScale.tsx` was removed.
 filled (`mode`) and what is on it at the start (`start`):
 - `add` (Swap Sides "3 + 5 = 5 + ?", Mystery Stone "3 + ? = 8"): the known operand's stones lie on the
   pan, locked; the child adds the rest, and the answer counts only the stones added;
-- `take` ("8 − ? = 5"): the pan starts with the first number's stones, removable to their tray spots;
-  the child takes stones off, and the answer is how many came off;
+- `take` ("8 − ? = 5"): the pan starts with the first number's stones, removable; the child takes
+  stones off, and the answer is how many came off. A stone taken off waits in a basket on the right
+  half of the board, just under the floor, in rows of five (`takeBasket`, drawn as a woven basket or a
+  line-drawn one), whichever pan is missing: the guide's bubble and the hint and correction panels
+  open over the board's lower left, and the count taken off is the answer, so it must stay in sight.
+  Because the stones start on the pan, the Stage's fitted board would leave the basket out, so
+  `boardBounds(activity)` (`scenes/balanceScene.ts`) adds it; the stones taken off stay on the board
+  and never land over Done or the read-out. A stone goes back with the arrow that points at the pan
+  (up, or left from the basket's far end);
 - `none` ("? − 3 = 5"): no pan can hold an unknown first number, so the item is played only on the pad
   (`tiersFor`), and building its scene throws.
 
