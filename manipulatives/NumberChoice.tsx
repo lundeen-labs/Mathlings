@@ -19,6 +19,11 @@ const INK = PALETTE.ink;
 const PER_ROW = 5;
 /** A tile's side, above the 56 px target minimum. */
 const TILE = 60;
+/** An unchosen tile stands on a lip of ink; the chosen one is pressed down (no lip). */
+const RESTING_SHADOW = "shadow-[0_4px_0_var(--color-jg-ink)]";
+/** The keyboard focus ring: a white outline inside a thick ink ring, readable on wood and on grass. */
+const FOCUS_RING =
+  "has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white has-[:focus-visible]:shadow-[0_0_0_8px_var(--color-jg-ink)]";
 
 export interface NumberChoiceProps {
   /** The biggest numeral offered (1 to `max`). */
@@ -38,7 +43,8 @@ export default function NumberChoice({ max, value, onChange, legend, disabled = 
     <fieldset data-testid="number-choice" className="m-0 flex min-w-0 flex-col items-center gap-2 border-0 p-0" disabled={disabled}>
       {/* On a sideways phone the guide's ask already says it; the legend stays for screen readers. */}
       <legend className="mb-2 text-center text-xl font-black text-jg-ink short:sr-only">{legend}</legend>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${PER_ROW}, ${TILE}px)` }}>
+      {/* A sideways phone parts the rows a little more, so the row of Done beside them clears the corner below. */}
+      <div className="grid gap-2 short:gap-y-3" style={{ gridTemplateColumns: `repeat(${PER_ROW}, ${TILE}px)` }}>
         {Array.from({ length: max }, (_, i) => i + 1).map((n) => {
           const chosen = value === n;
           return (
@@ -46,13 +52,13 @@ export default function NumberChoice({ max, value, onChange, legend, disabled = 
               key={n}
               data-testid={`number-choice-${n}`}
               data-chosen={chosen ? "true" : undefined}
-              className="relative flex cursor-pointer items-center justify-center rounded-2xl text-3xl font-black text-jg-ink has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-white has-[:focus-visible]:shadow-[0_0_0_8px_var(--color-jg-ink)]"
+              // The resting shadow is a class, not an inline style, so the focus ring's shadow can win.
+              className={`relative flex cursor-pointer items-center justify-center rounded-2xl text-3xl font-black text-jg-ink ${chosen ? "" : RESTING_SHADOW} ${FOCUS_RING}`}
               style={{
                 width: TILE,
                 height: TILE,
                 border: `${chosen ? 5 : 3}px solid ${INK}`,
                 background: chosen ? PALETTE.golden : "#FFF8E7",
-                boxShadow: chosen ? "none" : `0 4px 0 ${INK}`,
                 transform: chosen ? "translateY(3px)" : undefined,
               }}
             >

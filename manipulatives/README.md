@@ -46,9 +46,19 @@ group in a fieldset with a visible legend ("How many fireflies?"), tiles of 60 p
 chosen one marked by colour, a check mark and a thicker border. Choosing never commits (arrowing
 through the group is never an answer); Done commits the numeral, and Done with none chosen asks for a
 hint. The numerals and Done sit side by side, to the right on a wide screen (clear of the guide's and
-Newton's corner bubbles) and in one row on a sideways phone (the legend is then read only by a screen
-reader; the guide's ask already says it). The fireflies are named by letter ("firefly A"), never by
-number, so no name says the count.
+Newton's corner bubbles). On a sideways phone the row is too wide to start right of the guide and
+Newton in the bottom-left corner, so the numerals go to the right edge and Done sits to their left at
+the top of the row, above the guide's head; the DOM keeps the numerals first, so Tab order is still
+choose, then Done (the legend is then read only by a screen reader; the guide's ask already says it).
+The tiles' resting lip is a class, not an inline style, so the keyboard focus ring (a white outline in
+a thick ink ring) shows. The fireflies are named by letter ("firefly A"), never by number, so no name
+says the count. One More Banana's bananas are named in their spaces' order (1 to `prefill` in the
+basket, the tray's on from there), so a screen reader never hears "banana 10" in a basket of one.
+
+The narrowed hint of One More Banana and Hop On the Log rings every space the answer fills, from the
+first one, and says to fill those and leave the rest empty. The board is never reset after a miss, so
+the rung has to be true whatever the board holds; `content/hints/tenFrame.test.ts` follows it from every
+board count, in and out of order, and checks it always ends on the answer.
 
 CPA tiers (from `cpaLevel`, kept to the kind's tiers with `clampTier`): concrete story pieces;
 pictorial dots in ink-outlined frames (the same cells and moves); abstract, the sentence on the

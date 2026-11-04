@@ -265,7 +265,12 @@ function TenFrameBoard({
       {scatter ? (
         // The numerals and Done side by side, so the board keeps its height on a sideways phone; on a
         // wide screen they sit to the right, clear of the guide's and Newton's bubbles in the corner.
-        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-1 pt-3 short:flex-nowrap short:gap-x-4 short:pt-1 lg:justify-end lg:pr-[4%]">
+        // On a sideways phone the guide (and Newton, after a miss) stand in the bottom-left corner, over
+        // anything there, and the row is too wide to start right of them. So the numerals go to the
+        // right edge and Done sits to their left at the top of the row, above the guide's head: nothing
+        // the child taps is ever under the corner. In the DOM the numerals still come first (choose,
+        // then Done), so Tab order follows the task.
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-1 pt-3 short:flex-row-reverse short:flex-nowrap short:items-start short:justify-start short:gap-x-4 short:pt-1 lg:justify-end lg:pr-[4%]">
           <NumberChoice
             max={10}
             value={chosen}
@@ -273,7 +278,10 @@ function TenFrameBoard({
             legend={tier === "pictorial" ? "How many dots?" : "How many fireflies?"}
             disabled={celebrating}
           />
-          <DoneButton testId="tenframe-done" onClick={done} disabled={celebrating || (chosen === null && !onUntouchedDone)} />
+          {/* DoneButton pads its own top; on a sideways phone that would lower it into the corner. */}
+          <div className="short:-mt-2">
+            <DoneButton testId="tenframe-done" onClick={done} disabled={celebrating || (chosen === null && !onUntouchedDone)} />
+          </div>
         </div>
       ) : (
         <DoneButton testId="tenframe-done" onClick={done} disabled={celebrating} />

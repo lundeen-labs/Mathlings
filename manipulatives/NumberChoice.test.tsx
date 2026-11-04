@@ -67,6 +67,21 @@ describe("NumberChoice", () => {
     }
   });
 
+  it("draws the keyboard focus ring: no inline shadow on any tile overrides the ring's class", async () => {
+    const user = userEvent.setup();
+    render(<Held />);
+    await user.click(screen.getByText("4")); // a chosen tile and unchosen ones
+    for (let n = 1; n <= 10; n++) {
+      const tile = screen.getByTestId(`number-choice-${n}`);
+      expect(tile.style.boxShadow, `tile ${n}`).toBe("");
+      expect(tile.className, `tile ${n}`).toContain("has-[:focus-visible]:shadow-[0_0_0_8px_var(--color-jg-ink)]");
+      expect(tile.className, `tile ${n}`).toContain("has-[:focus-visible]:outline-white");
+    }
+    // the unchosen tiles keep their resting lip, as a class
+    expect(screen.getByTestId("number-choice-3").className).toContain("shadow-[0_4px_0_var(--color-jg-ink)]");
+    expect(screen.getByTestId("number-choice-4").className).not.toContain(" shadow-[0_4px_0");
+  });
+
   it("takes no choice while disabled", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
