@@ -25,7 +25,8 @@ import { useId, useMemo } from "react";
 import type { LeverView, StageLever } from "../game/usePhysics";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import { boardBounds, buildBalanceScene, PAN_SNAP_ID, takeBasket } from "../scenes/balanceScene";
+import { boardBounds, buildBalanceScene, MISSING_LABEL_Y, PAN_SNAP_ID, takeBasket } from "../scenes/balanceScene";
+import { MAX_TILT } from "../game/physics/lever";
 import type { SceneTier } from "../scenes/tier";
 import {
   asBalance,
@@ -49,6 +50,8 @@ import { Boulder, LogBeam, PixelOnLog, RiverBed, WovenPan } from "../game/boards
 import { PALETTE } from "../game/palette";
 
 const INK = PALETTE.ink;
+/** The missing-side label's font size (scene px). */
+const MISSING_LABEL_SIZE = 22;
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
@@ -100,8 +103,15 @@ function BalanceBoard({
   const spec = useMemo(() => asBalance(activity), [activity]);
   const pictorial = tier === "pictorial";
   const snapAliases = useMemo(() => ({ [`balance-${spec.missing}`]: [PAN_SNAP_ID] }), [spec.missing]);
-  // The seesaw, and on a take-away pan the row the stones taken off go to (they start on the pan).
-  const bounds = useMemo(() => boardBounds(activity), [activity]);
+  // The seesaw, the bank (on a take-away pan the basket the stones taken off go to; they start on the
+  // pan), and on an operand board the missing side's label, which rides its pan: as high as it goes
+  // when the pan rises to the end stop.
+  const bounds = useMemo(() => {
+    const b = boardBounds(activity);
+    if (spec.missingLabel === "?") return b;
+    const top = MISSING_LABEL_Y - MISSING_LABEL_SIZE - Math.ceil(BEAM_HALF * Math.sin(MAX_TILT)) - 4;
+    return top < b.y ? { ...b, y: top, h: b.h + (b.y - top) } : b;
+  }, [activity, spec]);
   const basket = useMemo(() => takeBasket(activity), [activity]);
   const interaction = useInteraction(() => buildBalanceScene(activity, tier), onAnswer, {
     reducedMotion,
@@ -129,15 +139,16 @@ function BalanceBoard({
   const missingX = spec.missing === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
   const panY = PIVOT_Y + PAN_DROP;
   const knownStones = discPositions(spec.shownValue);
-  // Swap Sides and Mystery Stone write the missing side over its pan too ("5 + ?", "8 − ?").
+  // Swap Sides and Mystery Stone write the missing side over its pan too ("5 + ?", "8 − ?"). The label
+  // hangs with the pan, just above its drop zone, so the zone (a white box when drawn) never covers it.
   const operand = spec.missingLabel !== "?";
   const missingCaption = operand ? (
     <text
       data-testid="balance-missing-label"
       x={missingX}
-      y={PIVOT_Y - (pictorial ? 50 : 56)}
+      y={MISSING_LABEL_Y}
       textAnchor="middle"
-      fontSize={22}
+      fontSize={MISSING_LABEL_SIZE}
       fontWeight={900}
       fill={INK}
       stroke={pictorial ? undefined : "#FFFFFF"}
@@ -219,13 +230,13 @@ function BalanceBoard({
                   strokeWidth={1.8}
                 />
               ))}
+            {x === missingX && missingCaption}
           </>,
         ),
       )}
       <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
         {spec.shownLabel}
       </text>
-      {missingCaption}
       {basket && (
         // a line drawing of the basket, so it never reads as a second pan
         <g data-testid="take-basket">
@@ -265,13 +276,13 @@ function BalanceBoard({
                   strokeWidth={1.8}
                 />
               ))}
+            {x === missingX && missingCaption}
           </>,
         ),
       )}
       <text x={knownX} y={PIVOT_Y - 56} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
         {spec.shownLabel}
       </text>
-      {missingCaption}
       {basket && (
         // a woven basket on the bank, for the stones taken off
         <g data-testid="take-basket">

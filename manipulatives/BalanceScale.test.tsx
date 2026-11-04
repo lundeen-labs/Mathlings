@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import BalanceScale from "./BalanceScale";
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "../player/kernel";
+import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import { MAX_TILT } from "../game/physics/lever";
+import { BEAM_HALF } from "./balanceLayout";
 
 function makeActivity(left: Expr, right: Expr, missing: "left" | "right"): Activity {
   return {
@@ -257,6 +260,24 @@ describe("BalanceScale with the box on an operand", () => {
     const take = operandItem({ left: 3, op: "-", right: 1 }, 2, "left", "right", "any_slot", "concrete");
     render(<BalanceScale activity={take} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 3 river stones to take off"));
+  });
+
+  it("hangs the missing side's label with its pan, above the pan's zone, and fits it on the board at the end stop", () => {
+    for (const tier of ["concrete", "pictorial"] as const) {
+      // 3 + ? = 8: the left pan holds 3 against 8, so it starts risen to the end stop
+      const item = operandItem({ left: 3, op: "+", right: 5 }, 8, "left", "right", "any_slot", tier);
+      const { container, unmount } = render(<BalanceScale activity={item} reducedMotion onAnswer={vi.fn()} testHarness />);
+      const label = screen.getByTestId("balance-missing-label");
+      expect(label.closest("[data-lever-part]"), tier).toHaveAttribute("data-lever-part", "pan-left");
+      const zone = buildBalanceScene(item, tier).snaps.find((s) => s.id === PAN_SNAP_ID)!;
+      expect(Number(label.getAttribute("y")), tier).toBeLessThan(zone.pos.y - zone.size!.h / 2); // above the zone, so the zone never covers it
+      // the fitted board reaches the label's top when the pan is fully up (the beam's end stop)
+      const viewBox = container.querySelector('[data-testid="board"] svg[viewBox]')?.getAttribute("viewBox") ?? container.querySelector("svg[viewBox]")!.getAttribute("viewBox")!;
+      const top = Number(viewBox.split(" ")[1]);
+      const rise = BEAM_HALF * Math.sin(MAX_TILT);
+      expect(top, tier).toBeLessThanOrEqual(Number(label.getAttribute("y")) - 22 - rise);
+      unmount();
+    }
   });
 
   it("plays an unknown first number on the pad only", () => {

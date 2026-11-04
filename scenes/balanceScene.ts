@@ -69,6 +69,13 @@ const PAN_SNAP_R = 84;
 /** Drawn footprint of the pan's resting area; its bottom edge is the pan plate. */
 const PAN_ZONE = { w: 128, h: 96 } as const;
 
+/**
+ * The baseline of an operand board's missing-side label ("5 + ?", "8 − ?"), in its pan's frame: just
+ * above the pan's drop zone, so the zone (a white box at the pictorial tier) never covers it. The label
+ * hangs with the pan, as the zone does.
+ */
+export const MISSING_LABEL_Y = PIVOT_Y + PAN_DROP - PAN_ZONE.h - 10;
+
 /** Pan capacity — comfortably above any K-2 balance key (teens at most). */
 const PAN_CAPACITY = 20;
 
@@ -156,6 +163,7 @@ export function takeBasket(activity: Activity): BoardBox | null {
  * taken off would land outside it, over the Done button and the read-out.
  */
 export function boardBounds(activity: Activity): BoardBox {
+  // (The renderer raises the top further on an operand board, for its missing-side label riding a risen pan.)
   const top = PIVOT_Y - 82;
   const bank = bankBox(activity);
   const bottom = bank === null ? SCENE_H : bank.y + bank.h + 4;
