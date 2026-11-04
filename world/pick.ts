@@ -132,22 +132,28 @@ export function placeScores(mastery: MasteryState, clock: PickClock, recentAreas
     });
 }
 
-/** A skill's topic as it reads inside a sentence ("counting from any number"). */
+/**
+ * A skill's topic as it reads inside a sentence: lower case, with "&" written "and" ("tens and ones").
+ * Input: a skill id. Changes nothing.
+ */
 function topicWords(skill: SkillId): string {
-  const topic = SKILL_DAG[skill]?.topic ?? skill; // the child-facing word for the skill
+  const topic = (SKILL_DAG[skill]?.topic ?? skill).replace(/\s*&\s*/g, " and "); // the child-facing words, "&" spelled out
   return topic.charAt(0).toLowerCase() + topic.slice(1); // lower case inside a sentence
 }
 
 /**
  * The reason a grown-up reads, as one sentence of at most 14 words, naming the part that decided the
- * pick: a skill ready to learn, else a skill due for review, else a change from the last places played,
- * else (a place that only won the tie) its place first on the path. Inputs: the place's name, its parts
- * and whether the child has played anywhere yet. Changes nothing.
+ * pick: a skill ready to learn ("ready for counting"), else a skill due for review ("it is time to review
+ * make ten", which reads right for any topic, one word or many), else a change from the last place or
+ * two played, else (a place that only won the tie) its place first on the path. Inputs: the place's name,
+ * its parts and how many places the child has played lately (newest first; only the last two count).
+ * Changes nothing.
  */
-export function pickReason(name: string, score: PlaceScore, playedBefore: boolean): string {
+export function pickReason(name: string, score: PlaceScore, recentCount: number): string {
   if (score.fringeSkill) return `Newton suggests ${name} because your child is ready for ${topicWords(score.fringeSkill)}.`;
-  if (score.reviewSkill) return `Newton suggests ${name} because ${topicWords(score.reviewSkill)} is due for review.`;
-  if (score.variety === 1 && playedBefore) return `Newton suggests ${name}, a change from the last two places played.`;
+  if (score.reviewSkill) return `Newton suggests ${name} because it is time to review ${topicWords(score.reviewSkill)}.`;
+  if (score.variety === 1 && recentCount === 1) return `Newton suggests ${name}, a change from the last place played.`;
+  if (score.variety === 1 && recentCount > 1) return `Newton suggests ${name}, a change from the last two places played.`;
   return `Newton suggests ${name}, the first place on the path.`;
 }
 
@@ -163,5 +169,5 @@ export function newtonsPick(mastery: MasteryState, clock: PickClock, recentAreas
   for (const score of placeScores(mastery, clock, recentAreas, options)) if (!best || score.sum > best.sum + TIE) best = score;
   if (!best) return null; // nothing anywhere to play
   const name = regions.find((r) => r.id === best.regionId)?.name ?? best.regionId; // the place's name
-  return { regionId: best.regionId, name, score: best, reason: pickReason(name, best, recentAreas.length > 0) };
+  return { regionId: best.regionId, name, score: best, reason: pickReason(name, best, Math.min(recentAreas.length, VARIETY_WINDOW)) };
 }

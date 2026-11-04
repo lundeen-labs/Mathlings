@@ -77,7 +77,7 @@ describe("newtonsPick", () => {
     const clock: PickClock = { lastSeenAt: { ...seenNow(mastery).lastSeenAt, "fluency.make_ten": NOW - 45 * DAY }, now: NOW };
     const pick = newtonsPick(mastery, clock, []);
     expect(pick?.regionId).toBe("fact_forest"); // 0.3 x review + 0.2 beats 0.2 elsewhere
-    expect(pick?.reason).toBe("Newton suggests Lily Pond because make ten is due for review.");
+    expect(pick?.reason).toBe("Newton suggests Lily Pond because it is time to review make ten.");
   });
 
   it("keeps a ready skill ahead of a due review, even in a place played just now", () => {
@@ -85,7 +85,7 @@ describe("newtonsPick", () => {
     const clock: PickClock = { lastSeenAt: { ...seenNow(mastery).lastSeenAt, "fluency.make_ten": NOW - 90 * DAY }, now: NOW };
     const pick = newtonsPick(mastery, clock, ["place_valley"]); // Tower Cliffs was the last place played
     expect(pick?.regionId).toBe("place_valley"); // 0.5 beats at most 0.3 + 0.2
-    expect(pick?.reason).toBe("Newton suggests Tower Cliffs because your child is ready for tens & ones.");
+    expect(pick?.reason).toBe("Newton suggests Tower Cliffs because your child is ready for tens and ones."); // "&" written out
   });
 
   it("gives variety to every place but the last two played", () => {
@@ -103,6 +103,10 @@ describe("newtonsPick", () => {
     const pick = newtonsPick(allMastered, clock, ["number_meadow", "fact_forest"]);
     expect(pick?.regionId).toBe("place_valley"); // the first place not played in the last two sessions
     expect(pick?.reason).toBe("Newton suggests Tower Cliffs, a change from the last two places played.");
+    // One place played so far: the change is from that one place.
+    const one = newtonsPick(allMastered, clock, ["number_meadow"]);
+    expect(one?.regionId).toBe("fact_forest");
+    expect(one?.reason).toBe("Newton suggests Lily Pond, a change from the last place played.");
     // Every place played recently and nothing else to weigh: the first place on the path.
     const two = REGIONS.slice(0, 2);
     const tied = newtonsPick(allMastered, clock, two.map((r) => r.id), { regions: two });
@@ -133,11 +137,12 @@ describe("pickReason", () => {
     for (const r of REGIONS) {
       const base = { regionId: r.id, fringe: 0 as const, review: 0, variety: 0 as const, sum: 0 };
       for (const s of r.skills) {
-        out.push(pickReason(r.name, { ...base, fringe: 1, fringeSkill: s }, true)); // ready to learn
-        out.push(pickReason(r.name, { ...base, review: 0.5, reviewSkill: s }, true)); // due for review
+        out.push(pickReason(r.name, { ...base, fringe: 1, fringeSkill: s }, 2)); // ready to learn
+        out.push(pickReason(r.name, { ...base, review: 0.5, reviewSkill: s }, 2)); // due for review
       }
-      out.push(pickReason(r.name, { ...base, variety: 1 }, true)); // a change
-      out.push(pickReason(r.name, base, false)); // first on the path
+      out.push(pickReason(r.name, { ...base, variety: 1 }, 1)); // a change from one place
+      out.push(pickReason(r.name, { ...base, variety: 1 }, 2)); // a change from two
+      out.push(pickReason(r.name, base, 0)); // first on the path
     }
     return out;
   }
@@ -149,7 +154,15 @@ describe("pickReason", () => {
       expect(reason.slice(0, -1), reason).not.toMatch(/[.!?]/); // one sentence
       expect(reason.split(/\s+/).length, reason).toBeLessThanOrEqual(14);
       expect(reason, reason).not.toMatch(/undefined|number_sense|fluency|place_value|equality|operations/); // a topic, never a raw id
+      expect(reason, reason).not.toContain("&"); // written out as "and"
+      expect(reason, reason).not.toMatch(/ is due for review/); // "it is time to review", which agrees with a plural topic
     }
+  });
+
+  it("reads right for a plural topic and one written with '&': the review form agrees with any topic", () => {
+    const base = { regionId: "place_valley", fringe: 0 as const, review: 0.5, variety: 0 as const, sum: 0.15 };
+    expect(pickReason("Tower Cliffs", { ...base, reviewSkill: "place_value.teen" }, 2)).toBe("Newton suggests Tower Cliffs because it is time to review teen numbers.");
+    expect(pickReason("Tower Cliffs", { ...base, reviewSkill: "place_value.two_digit" }, 2)).toBe("Newton suggests Tower Cliffs because it is time to review tens and ones.");
   });
 
   it("uses none of the banned words, and never says a place is not ready", () => {
@@ -159,9 +172,10 @@ describe("pickReason", () => {
     }
   });
 
-  it("names a change only when the child has played before", () => {
+  it("names a change only when the child has played before, from one place or two as it was", () => {
     const score = { regionId: "place_valley", fringe: 0 as const, review: 0, variety: 1 as const, sum: 0.2 };
-    expect(pickReason("Tower Cliffs", score, true)).toBe("Newton suggests Tower Cliffs, a change from the last two places played.");
-    expect(pickReason("Tower Cliffs", score, false)).toBe("Newton suggests Tower Cliffs, the first place on the path.");
+    expect(pickReason("Tower Cliffs", score, 2)).toBe("Newton suggests Tower Cliffs, a change from the last two places played.");
+    expect(pickReason("Tower Cliffs", score, 1)).toBe("Newton suggests Tower Cliffs, a change from the last place played.");
+    expect(pickReason("Tower Cliffs", score, 0)).toBe("Newton suggests Tower Cliffs, the first place on the path.");
   });
 });
