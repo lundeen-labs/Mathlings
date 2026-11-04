@@ -6,9 +6,10 @@
  *   basket below it holding the bananas to put on the leaf (a store apart from the ones in sight, so the
  *   board never seems to show more "in all" than the whole); the child puts on the leaf as many bananas
  *   as hide under it. Pictorially, an ink-outline leaf and an ink box for the store.
- * - Coconut Spill: Zen's two half coconut shells on the sand, the sand being where a coconut taken out
- *   of a shell waits. Pictorially, two ink-outline groups (the parts of a number bond) over a ground
- *   line. Each shell or group is drawn round every place its zone can put a piece ({@link shellInside}).
+ * - Coconut Spill: Zen's two half coconut shells, and a patch of sand under the right one where a coconut
+ *   taken out of a shell waits (on the board's right, clear of the guide's corner). Pictorially, two
+ *   ink-outline groups (the parts of a number bond) over a ground line. Each shell or group is drawn
+ *   round every place its zone can put a piece ({@link shellInside}).
  *
  * Each zone glows when a piece held over it would drop into it, the way the Stage glows its own slots:
  * a lemon halo plus a dashed ink ring, so the cue is a shape and never colour alone.
@@ -154,8 +155,8 @@ export interface ShellsBoardProps {
   /** Each shell's centre (the zones' centres), left then right. */
   shells: readonly [{ x: number; y: number }, { x: number; y: number }];
   zone: { w: number; h: number };
-  /** The sand row's centre line, where a coconut taken out of a shell waits. */
-  sand: { x0: number; x1: number; y: number };
+  /** The box round the centres of the sand's spots (rows under the right shell), where a coconut taken out of a shell waits. */
+  sand: { x0: number; x1: number; y0: number; y1: number };
   pictorial: boolean;
   /** Which shell (by index) a piece held over it would drop into, if any. */
   hot: readonly [boolean, boolean];
@@ -190,7 +191,16 @@ export function ShellsBoard({ shells, zone, sand, pictorial, hot }: ShellsBoardP
   if (pictorial) {
     return (
       <g data-board="shells" data-tier="pictorial">
-        <line x1={sand.x0 - 20} y1={sand.y + 30} x2={sand.x1 + 20} y2={sand.y + 30} stroke={INK} strokeWidth={2} strokeLinecap="round" />
+        {/* the ground under both groups, below the last row of dots taken out */}
+        <line
+          x1={Math.min(shells[0].x - zone.w / 2, sand.x0 - 20)}
+          y1={sand.y1 + 30}
+          x2={Math.max(shells[1].x + zone.w / 2, sand.x1 + 20)}
+          y2={sand.y1 + 30}
+          stroke={INK}
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
         {shells.map((s, i) => {
           const b = shellInside(s, zone);
           return (
@@ -205,11 +215,21 @@ export function ShellsBoard({ shells, zone, sand, pictorial, hot }: ShellsBoardP
   }
   return (
     <g data-board="shells" data-tier="concrete">
-      {/* the sand the coconuts spilled onto */}
-      <rect x={sand.x0 - 34} y={sand.y - 34} width={sand.x1 - sand.x0 + 68} height={68} rx={34} fill={SAND} stroke={INK} strokeWidth={2.5} />
+      {/* the patch of sand the coconuts spilled onto, under the right shell */}
+      <rect
+        data-testid="spill-sand"
+        x={sand.x0 - 34}
+        y={sand.y0 - 34}
+        width={sand.x1 - sand.x0 + 68}
+        height={sand.y1 - sand.y0 + 68}
+        rx={34}
+        fill={SAND}
+        stroke={INK}
+        strokeWidth={2.5}
+      />
       <g fill={PALETTE.peach} opacity={0.9}>
         {[0.1, 0.32, 0.55, 0.78, 0.94].map((t) => (
-          <circle key={t} cx={sand.x0 + t * (sand.x1 - sand.x0)} cy={sand.y + 22} r={3} />
+          <circle key={t} cx={sand.x0 + t * (sand.x1 - sand.x0)} cy={sand.y1 + 22} r={3} />
         ))}
       </g>
       {shells.map((s, i) => {

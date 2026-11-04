@@ -26,8 +26,9 @@ import {
   buildMakeTenScene,
   LEAF_CENTER,
   LEAF_ID,
+  leafSupply,
   leafTrayBox,
-  sandPosition,
+  sandBox,
   seenPosition,
   SHELL_CENTERS,
   SHELL_LEFT,
@@ -105,7 +106,7 @@ function MakeTenBoard(props: MakeTenProps & { tier: SceneTier }) {
     const seen = { x: 2, y: 2, w: last.x + CELL / 2 + 10, h: rows * (CELL + 8) + 12 };
     label = `${addend} ${seenNoun} you can see, a leaf with some hiding under it, and a basket of ${noun} to put on the leaf`;
     const blade = leafSize(ZONE);
-    const store = leafTrayBox(whole);
+    const store = leafTrayBox(leafSupply(whole));
     decor = <LeafBoard seen={seen} leaf={LEAF_CENTER} zone={ZONE} store={store} pictorial={pictorial} hot={heldOver(scene, LEAF_ID)} />;
     // The leaf and the basket below it (the tray's pieces are measured by the Stage; the basket reaches past them).
     const basket = storeBox(store);
@@ -119,8 +120,7 @@ function MakeTenBoard(props: MakeTenProps & { tier: SceneTier }) {
       </p>
     );
   } else if (variant === "spill") {
-    const first = sandPosition(0, whole);
-    const lastSand = sandPosition(whole - 1, whole);
+    const sand = sandBox(whole);
     const noun = pictorial ? "dots" : "coconuts";
     label = pictorial
       ? `Two groups with ${whole} dots in all, and space below for dots taken out`
@@ -129,12 +129,13 @@ function MakeTenBoard(props: MakeTenProps & { tier: SceneTier }) {
       <ShellsBoard
         shells={[SHELL_CENTERS[SHELL_LEFT], SHELL_CENTERS[SHELL_RIGHT]]}
         zone={ZONE}
-        sand={{ x0: first.x, x1: lastSand.x, y: first.y }}
+        sand={sand}
         pictorial={pictorial}
         hot={[heldOver(scene, SHELL_LEFT), heldOver(scene, SHELL_RIGHT)]}
       />
     );
-    decorBounds = { x: 0, y: 0, w: SHELL_CENTERS[SHELL_RIGHT].x + ZONE.w / 2 + 24, h: first.y + 44 };
+    // The shells, and the sand's rows under the right one (its patch reaches 34 past the spots' centres).
+    decorBounds = { x: 0, y: 0, w: Math.max(SHELL_CENTERS[SHELL_RIGHT].x + ZONE.w / 2, sand.x1 + 34) + 24, h: sand.y1 + 44 };
     aside = (
       <p data-testid="spill-total" className="sr-only">
         {whole} {noun} in all.

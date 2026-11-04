@@ -1,9 +1,22 @@
 import { describe, it, expect } from "vitest";
-import { buildMakeTenScene, keyAndMiss, LEAF_ID, SHELL_LEFT, SHELL_RIGHT, solveTo } from "./makeTenScene";
+import {
+  buildMakeTenScene,
+  keyAndMiss,
+  LEAF_ID,
+  leafSupply,
+  sandBox,
+  sandPosition,
+  SHELL_CENTERS,
+  SHELL_LEFT,
+  SHELL_RIGHT,
+  solveTo,
+  ZONE,
+} from "./makeTenScene";
 import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
 import { resolveSnap } from "../interaction/snap";
 import { nearestSnapInDirection } from "../interaction/backends/DomBackend";
-import { gradeAnswer } from "../player/kernel";
+import { anotherWay, gradeAnswer } from "../player/kernel";
+import { hintsFor } from "../content/hintLibrary";
 import type { Activity, ActivityOf } from "../core/types";
 import { makeTenVariants } from "../content/generators/makeTen";
 
@@ -151,7 +164,7 @@ const free = (s: Scene) => [...s.entities.values()].filter((e) => e.draggable).s
 const snap = (s: Scene, id: string) => s.snaps.find((sn) => sn.id === id)!;
 
 describe("Under the Leaf's board", () => {
-  it("shows the part in sight as fixed pieces in no slot, a leaf that takes the whole, and a tray of the whole", () => {
+  it("shows the part in sight as fixed pieces in no slot, a leaf that takes the whole, and a basket of two more than the whole", () => {
     const scene = buildMakeTenScene(bond("hidden", 8, 5), "concrete");
     expect(scene.snaps.map((s) => s.id)).toEqual([LEAF_ID]);
     const leaf = snap(scene, LEAF_ID);
@@ -160,8 +173,19 @@ describe("Under the Leaf's board", () => {
     const seen = [...scene.entities.values()].filter((e) => !e.draggable);
     expect(seen).toHaveLength(5);
     for (const e of seen) expect(e.occupies).toBeNull();
-    expect(free(scene)).toHaveLength(8);
+    expect(free(scene)).toHaveLength(10);
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 0 });
+  });
+
+  it("never fills the basket with the whole, so it never reads as the ones in all", () => {
+    for (let whole = 2; whole <= 10; whole++) {
+      expect(leafSupply(whole), `${whole}`).toBe(whole + 2);
+      const scene = buildMakeTenScene(bond("hidden", whole, 1), "pictorial");
+      expect(free(scene), `${whole}`).toHaveLength(leafSupply(whole));
+      // the leaf still takes no more than the whole: put every banana on it and it holds the whole
+      for (const e of free(scene)) moveEntityToSnap(scene, e.id, LEAF_ID);
+      expect(scene.deriveAnswer(scene), `${whole}`).toEqual({ kind: "count", value: whole });
+    }
   });
 
   it("counts only the bananas on the leaf, so the key grades right and every other count does not", () => {
@@ -254,32 +278,32 @@ describe("Coconut Spill's board", () => {
     expect(gradeAnswer(a, scene.deriveAnswer(scene)).correct).toBe(true);
   });
 
-  it("sends a tapped coconut to the sand (in neither part) and a second tap into the smaller shell", () => {
-    const a = bond("spill", 7, 5); // 5 left, 2 right: the right shell is the smaller one
+  it("sends a tapped coconut to the sand (in neither part) and a second tap into the shell the worked way grows", () => {
+    const a = bond("spill", 7, 5); // 5 left, 2 right: the worked way is 4 and 3, so the right shell grows
+    expect(anotherWay(a)).toEqual([4, 3]);
     const scene = buildMakeTenScene(a, "concrete");
     const coconut = free(scene).find((e) => e.occupies === SHELL_LEFT)!;
     tapEntity(scene, coconut.id);
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "partition", parts: [4, 2] });
-    expect(gradeAnswer(a, scene.deriveAnswer(scene)).misconceptionTag).toBe("bond.off-by-one"); // one left out
+    expect(gradeAnswer(a, scene.deriveAnswer(scene)).misconceptionTag).toBe("bond.left-out"); // one on the sand
     tapEntity(scene, coconut.id);
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "partition", parts: [4, 3] });
     expect(gradeAnswer(a, scene.deriveAnswer(scene)).correct).toBe(true);
   });
 
-  it("reaches a new way by taps alone, for every item (coconuts move from the bigger shell to the smaller)", () => {
+  it("makes the worked way by tapping one coconut from the ringed shell twice, for every item", () => {
     for (const a of makeTenVariants().filter((v): v is ActivityOf<"make_ten"> => v.type === "make_ten" && v.variant === "spill")) {
+      const [left, right] = anotherWay(a);
+      // the shell the narrowed hint rings: the one the worked way takes a coconut from
+      const ringed = hintsFor(a).narrowed.highlight;
+      const giver = left < a.addend ? SHELL_LEFT : SHELL_RIGHT;
+      expect(ringed, a.id).toEqual({ kind: "pulse-snap", snapId: giver });
       const scene = buildMakeTenScene(a, "concrete");
-      const bigger = a.addend > (a.whole ?? 10) - a.addend ? SHELL_LEFT : SHELL_RIGHT;
-      let found = false;
-      for (const coconut of free(scene).filter((e) => e.occupies === bigger)) {
-        tapEntity(scene, coconut.id); // to the sand
-        tapEntity(scene, coconut.id); // into the first shell with room: the smaller one
-        if (gradeAnswer(a, scene.deriveAnswer(scene)).correct) {
-          found = true;
-          break;
-        }
-      }
-      expect(found, a.id).toBe(true);
+      const coconut = free(scene).find((e) => e.occupies === giver)!;
+      tapEntity(scene, coconut.id); // to the sand
+      tapEntity(scene, coconut.id); // into the first shell with room: the one the worked way grows
+      expect(scene.deriveAnswer(scene), a.id).toEqual({ kind: "partition", parts: [left, right] });
+      expect(gradeAnswer(a, scene.deriveAnswer(scene)).correct, a.id).toBe(true);
     }
   });
 
@@ -294,7 +318,25 @@ describe("Coconut Spill's board", () => {
     const scene = buildMakeTenScene(a, "pictorial");
     tapEntity(scene, free(scene)[0].id);
     tags.add(gradeAnswer(a, scene.deriveAnswer(scene)).misconceptionTag);
-    expect(tags).toEqual(new Set([undefined, "bond.repeated-split", "bond.part-as-whole", "bond.off-by-one"]));
+    expect(tags).toEqual(new Set([undefined, "bond.repeated-split", "bond.part-as-whole", "bond.left-out"]));
+  });
+
+  it("lays the sand in rows of five under the right shell, clear of the guide's corner at the board's lower left", () => {
+    for (let whole = 4; whole <= 10; whole++) {
+      const box = sandBox(whole);
+      const right = SHELL_CENTERS[SHELL_RIGHT];
+      // the sand's left edge (a coconut's radius and the patch's margin past the first spot) is right of the right shell's left edge
+      expect(box.x0 - 34, `${whole}`).toBeGreaterThanOrEqual(right.x - ZONE.w / 2);
+      expect(box.x1 - box.x0, `${whole}`).toBeLessThanOrEqual(4 * 52); // five a row at most
+      expect(box.y1 - box.y0, `${whole}`).toBe(whole > 5 ? 52 : 0); // two rows for a whole past five
+      for (let i = 0; i < whole; i++) {
+        const p = sandPosition(i, whole);
+        expect(p.x).toBeGreaterThanOrEqual(box.x0);
+        expect(p.x).toBeLessThanOrEqual(box.x1);
+        expect(p.y).toBeGreaterThanOrEqual(box.y0);
+        expect(p.y).toBeLessThanOrEqual(box.y1);
+      }
+    }
   });
 
   it("keeps every coconut on the sand outside both shells' magnets, under a shell an arrow key can reach", () => {

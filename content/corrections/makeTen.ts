@@ -46,6 +46,15 @@ export const MAKE_TEN_CORRECTIONS: Record<string, Correction> = {
     icon: "🔢",
     cpaHint: "stay",
   },
+  // Coconut Spill: some coconuts (dots) were left on the sand, in neither group. Not a count slip, so
+  // it points at the ones left out rather than asking for a recount.
+  "bond.left-out": {
+    tag: "bond.left-out",
+    speech: "Some are not in a group. Put every one in a group.",
+    caption: "Put every one in a group.",
+    icon: "👐",
+    cpaHint: "stay",
+  },
   "bond.repeated-split": {
     tag: "bond.repeated-split",
     speech: "That is the way we saw at the start, even turned around. Try a new way!",

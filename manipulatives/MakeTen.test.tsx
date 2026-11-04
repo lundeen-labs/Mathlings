@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MakeTen from "./MakeTen";
 import { LeafBoard, leafSize, shellInside, ShellsBoard, storeBox } from "../game/decor/makeTen";
-import { buildMakeTenScene, LEAF_CENTER, leafTrayBox, SHELL_CENTERS, SHELL_LEFT, SHELL_RIGHT, solveTo, ZONE } from "../scenes/makeTenScene";
+import { buildMakeTenScene, LEAF_CENTER, leafSupply, leafTrayBox, SHELL_CENTERS, SHELL_LEFT, SHELL_RIGHT, solveTo, ZONE } from "../scenes/makeTenScene";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 
@@ -154,13 +154,13 @@ async function keyMove(user: ReturnType<typeof userEvent.setup>, piece: HTMLElem
 }
 
 describe("Under the Leaf", () => {
-  it("draws the bananas in sight as pictures, says their count in words, and offers the whole to put on the leaf", () => {
+  it("draws the bananas in sight as pictures, says their count in words, and offers a basket of more than the whole", () => {
     render(<MakeTen activity={bond("hidden", 8, 5)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
     expect(screen.getByTestId("make-ten")).toHaveAttribute("data-variant", "hidden");
     expect(screen.getByTestId("hidden-seen")).toHaveTextContent("You can see 5 bananas. There are 8 in all.");
     expect(screen.getByTestId("snap-leaf")).toHaveAttribute("aria-label", "the leaf: empty");
     expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5); // in sight, not buttons
-    expect(screen.getAllByTestId("entity-node")).toHaveLength(8);
+    expect(screen.getAllByTestId("entity-node")).toHaveLength(10); // 8 in all, and the basket never holds the whole
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("5 bananas you can see"));
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("and a basket of bananas to put on the leaf"));
   });
@@ -170,7 +170,7 @@ describe("Under the Leaf", () => {
       for (const tier of ["concrete", "pictorial"] as const) {
         const a = bond("hidden", whole, 1, tier);
         const scene = buildMakeTenScene(a, tier);
-        const basket = storeBox(leafTrayBox(whole));
+        const basket = storeBox(leafTrayBox(leafSupply(whole)));
         const blade = leafSize(ZONE);
         expect(basket.y, `${whole} ${tier}`).toBeGreaterThan(LEAF_CENTER.y + blade.h / 2); // below the leaf
         for (const e of scene.entities.values()) {
@@ -209,7 +209,7 @@ describe("Under the Leaf", () => {
       // aria-hidden, as the Stage's own board layer is (the boards are decoration)
       <svg aria-hidden="true">
         <LeafBoard seen={{ x: 0, y: 0, w: 100, h: 60 }} leaf={{ x: 300, y: 80 }} zone={{ w: 260, h: 120 }} store={{ x0: 200, x1: 400, y0: 230, y1: 280 }} pictorial={false} hot />
-        <ShellsBoard shells={[{ x: 150, y: 70 }, { x: 460, y: 70 }]} zone={{ w: 260, h: 120 }} sand={{ x0: 60, x1: 540, y: 220 }} pictorial hot={[false, true]} />
+        <ShellsBoard shells={[{ x: 150, y: 70 }, { x: 460, y: 70 }]} zone={{ w: 260, h: 120 }} sand={{ x0: 380, x1: 540, y0: 220, y1: 272 }} pictorial hot={[false, true]} />
       </svg>,
     );
     const glows = screen.getAllByTestId("zone-glow");

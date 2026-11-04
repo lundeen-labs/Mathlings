@@ -9,11 +9,12 @@ import { answerKey, type Answer } from "../kernel";
  *   hidden  the leaf takes up to the whole, so the whole, the shown part and any count past the
  *           hidden part are all reachable;
  *   spill   the coconuts never outnumber the whole, so only the shown split, one shell holding them
- *           all and one coconut left on the sand are (no part-past-the-whole, no repeated part).
+ *           all and coconuts left on the sand are (no part-past-the-whole, no repeated part, and no
+ *           count slip: a split short of the whole is coconuts in neither group, not a miscount).
  */
 export const PRODUCIBLE_MAKE_TEN: Record<KindKeyOf<"make_ten">, readonly string[]> = {
   "make_ten:default": ["maketen.filled-to-ten-total", "maketen.repeated-addend", "maketen.off-by-one"],
-  "make_ten:spill": ["bond.repeated-split", "bond.part-as-whole", "bond.off-by-one"],
+  "make_ten:spill": ["bond.repeated-split", "bond.part-as-whole", "bond.left-out"],
   "make_ten:hidden": ["bond.part-as-whole", "bond.repeated-part", "bond.off-by-one", "bond.parts-exceed-whole"],
 };
 
@@ -49,15 +50,17 @@ function diagnoseHidden(activity: ActivityOf<"make_ten">, value: number): string
 
 /**
  * Coconut Spill ("find another way to make 7"), a split the grader refused: the way it was shown (in
- * either order) first, then every coconut in one shell, then one coconut left out on the sand. A split
- * the board cannot make (more coconuts than the whole) or one with several left out gets no tag.
+ * either order) first, then every coconut in one shell, then coconuts left out on the sand (any number
+ * of them: the two parts fall short of the whole, so some are in neither group). A split the board
+ * cannot make (more coconuts than the whole, a negative part) gets no tag.
  */
 function diagnoseSpill(activity: ActivityOf<"make_ten">, answer: Answer): string | undefined {
   if (answer.kind !== "partition" || answer.parts.length !== 2) return undefined;
   const whole = activity.whole ?? 10;
   const [p, q] = answer.parts;
+  if (p < 0 || q < 0) return undefined;
   if (p + q === whole && (p === activity.addend || q === activity.addend)) return "bond.repeated-split";
   if (p + q === whole && (p === 0 || q === 0)) return "bond.part-as-whole";
-  if (p + q === whole - 1) return "bond.off-by-one";
+  if (p + q < whole) return "bond.left-out";
   return undefined;
 }

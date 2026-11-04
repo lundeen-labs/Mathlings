@@ -172,6 +172,19 @@ describe("the number-bond kinds' copy", () => {
     }
   });
 
+  it("rings a zone on every rung that says something glows", () => {
+    let glowing = 0;
+    for (const a of variants) {
+      for (const h of Object.values(hintsFor(a))) {
+        const said = [h.speech, h.caption, ...(h.workedExample?.steps ?? [])].join(" ");
+        if (!/\bglow/i.test(said)) continue;
+        glowing += 1;
+        expect(h.highlight, `${a.id} ${h.step}`).toBeDefined();
+      }
+    }
+    expect(glowing).toBe(variants.length); // each item's narrowed rung
+  });
+
   it("maps every tag the two kinds declare to a correction", () => {
     for (const tag of [...PRODUCIBLE_MAKE_TEN["make_ten:hidden"], ...PRODUCIBLE_MAKE_TEN["make_ten:spill"]]) expect(CORRECTIONS[tag], tag).toBeDefined();
   });
@@ -222,8 +235,12 @@ const rows: Row[] = [
       ["the shown split turned round", [4, 3], "bond.repeated-split"],
       ["every coconut in the left shell", [7, 0], "bond.part-as-whole"],
       ["every coconut in the right shell", [0, 7], "bond.part-as-whole"],
-      ["one coconut left on the sand", [2, 4], "bond.off-by-one"],
-      ["several coconuts left on the sand", [1, 2], undefined],
+      ["one coconut left on the sand", [2, 4], "bond.left-out"],
+      ["several coconuts left on the sand", [1, 2], "bond.left-out"],
+      ["every coconut on the sand", [0, 0], "bond.left-out"],
+      ["one shell empty and some on the sand", [5, 0], "bond.left-out"],
+      ["never a count slip, even one short of the whole", [3, 3], "bond.left-out"],
+      ["a negative part (the board cannot)", [-1, 8], undefined],
       ["more coconuts than there are (the board cannot)", [5, 5], undefined],
       ["three parts", [1, 2, 4], undefined],
     ] as const

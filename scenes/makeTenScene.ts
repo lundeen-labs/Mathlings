@@ -26,15 +26,18 @@
  *
  * - **Under the Leaf** (`hidden`): the `addend` bananas in sight sit on the left in rows of five (fixed
  *   pieces, not in any slot), and a leaf lies on the right: one drop zone ({@link LEAF_ID}) that takes up
- *   to the whole. The tray under the leaf holds `whole` bananas, so the child can put on the leaf any
- *   count from none to all of them: the right count, the whole (a part taken for the whole), the part in
- *   sight again, or too many. The answer is the count on the leaf.
+ *   to the whole. The basket under the leaf holds two more bananas than the whole ({@link leafSupply}, so
+ *   it never shows the whole), and the child can put on the leaf any count from none to the whole: the
+ *   right count, the whole (a part taken for the whole), the part in sight again, or too many. The
+ *   answer is the count on the leaf.
  * - **Coconut Spill** (`spill`): two shells ({@link SHELL_LEFT}, {@link SHELL_RIGHT}), each able to hold the
  *   whole, start with the shown split (`addend` left, the rest right). The coconuts are removable pre-fills
- *   ({@link placePrefill}) whose tray is the sand below, so a tap sends one to the sand and a second tap
- *   drops it in the first shell with room. The answer is the partition `[left, right]`. The shells are
- *   listed smaller first, so tapping alone always moves coconuts from the bigger shell into the smaller one,
- *   which reaches a new way for every whole of 4 or more.
+ *   ({@link placePrefill}) whose tray is the sand under the right shell (rows of five, clear of the guide's
+ *   corner, {@link sandPosition}), so a tap sends one to the sand and a second tap
+ *   drops it in the first shell with room. The answer is the partition `[left, right]`. The shell the
+ *   worked split ({@link anotherWay}) grows is listed first, so a coconut tapped twice out of the other
+ *   shell, the one the narrowed hint rings, lands in it: one coconut moved by taps alone is the new way
+ *   the worked hint shows, for every whole of 4 or more.
  *
  * Both zones are drawn by the board's decor (`game/decor/makeTen.tsx`: a leaf, two half shells), not by
  * the Stage's slot art, so each is `drawnAs` itself: the Stage draws no slot art for it, while its
@@ -42,7 +45,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import { answerKey, type Answer } from "../player/kernel";
+import { anotherWay, answerKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, GAP, PAD, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
@@ -188,22 +191,49 @@ function trayPosition(i: number, n: number, x: number, y: number): { x: number; 
   return { x: x - ((perRow - 1) * TRAY_PITCH) / 2 + col * TRAY_PITCH, y: y + ZONE_TO_TRAY + row * TRAY_PITCH };
 }
 
+/** Most bananas Under the Leaf's basket holds (two rows of five and two more). */
+const LEAF_SUPPLY_MAX = 12;
+
 /**
- * The box round the centres of Under the Leaf's tray spots (the `whole` bananas under the leaf), where
- * the decor draws the basket they come from: that store is drawn apart from the bananas in sight, so
- * the board never seems to show more bananas "in all" than the whole.
+ * How many bananas Under the Leaf's basket holds: two more than the whole (at most
+ * {@link LEAF_SUPPLY_MAX}), so its count never equals the whole and the basket never reads as "the 8
+ * in all". The leaf still takes no more than the whole, so every miss the kind names stays reachable.
  */
-export function leafTrayBox(whole: number): { x0: number; x1: number; y0: number; y1: number } {
-  const first = trayPosition(0, whole, LEAF_CENTER.x, LEAF_CENTER.y);
-  const last = trayPosition(whole - 1, whole, LEAF_CENTER.x, LEAF_CENTER.y);
-  const lastOfFirstRow = trayPosition(Math.min(TRAY_PER_ROW, whole) - 1, whole, LEAF_CENTER.x, LEAF_CENTER.y);
+export function leafSupply(whole: number): number {
+  return Math.min(whole + 2, LEAF_SUPPLY_MAX);
+}
+
+/**
+ * The box round the centres of Under the Leaf's `supply` tray spots (the bananas to put on the leaf),
+ * where the decor draws the basket they come from: that store is drawn apart from the bananas in sight,
+ * so the board never seems to show more bananas "in all" than the whole.
+ */
+export function leafTrayBox(supply: number): { x0: number; x1: number; y0: number; y1: number } {
+  const first = trayPosition(0, supply, LEAF_CENTER.x, LEAF_CENTER.y);
+  const last = trayPosition(supply - 1, supply, LEAF_CENTER.x, LEAF_CENTER.y);
+  const lastOfFirstRow = trayPosition(Math.min(TRAY_PER_ROW, supply) - 1, supply, LEAF_CENTER.x, LEAF_CENTER.y);
   return { x0: first.x, x1: lastOfFirstRow.x, y0: first.y, y1: last.y };
 }
 
-/** Centre of the `i`-th of `n` coconuts on the sand: one row centred under the two shells. */
+/**
+ * The middle of the sand's rows: under the right shell, a little right of its centre. The guide's corner
+ * (its bubble, the hint and correction panels) opens over the board's lower left, and a coconut left on
+ * the sand is exactly what the "put every one in a group" correction asks the child to move, so the sand
+ * sits on the board's right, clear of that corner at tablet sizes (1024 px wide and up).
+ */
+const SAND_X = SHELL_CENTERS[SHELL_RIGHT].x + 12;
+
+/** Centre of the `i`-th of `n` coconuts on the sand: rows of five under the right shell. */
 export function sandPosition(i: number, n: number): { x: number; y: number } {
-  const x = (SHELL_CENTERS[SHELL_LEFT].x + SHELL_CENTERS[SHELL_RIGHT].x) / 2;
-  return { x: x - ((n - 1) * TRAY_PITCH) / 2 + i * TRAY_PITCH, y: SHELL_CENTERS[SHELL_LEFT].y + ZONE_TO_TRAY };
+  return trayPosition(i, n, SAND_X, SHELL_CENTERS[SHELL_RIGHT].y);
+}
+
+/** The box round the centres of the `n` sand spots, where the decor draws the sand. */
+export function sandBox(n: number): { x0: number; x1: number; y0: number; y1: number } {
+  const first = sandPosition(0, n);
+  const lastOfFirstRow = sandPosition(Math.min(TRAY_PER_ROW, n) - 1, n);
+  const last = sandPosition(n - 1, n);
+  return { x0: first.x, x1: lastOfFirstRow.x, y0: first.y, y1: last.y };
 }
 
 /** A drop zone the board's decor draws ({@link ZONE}-sized, `drawnAs` itself). */
@@ -234,8 +264,8 @@ function placedIn(s: Scene, snapId: string): number {
 }
 
 /**
- * Under the Leaf: the bananas in sight (fixed, not in a slot), the leaf (up to the whole), and a tray of
- * `whole` bananas under the leaf. The answer is the count on the leaf.
+ * Under the Leaf: the bananas in sight (fixed, not in a slot), the leaf (up to the whole), and a basket of
+ * {@link leafSupply} bananas under the leaf. The answer is the count on the leaf.
  */
 function buildHiddenScene(activity: ActivityOf<"make_ten">, tier: SceneTier): Scene {
   const whole = activity.whole ?? 10;
@@ -255,8 +285,9 @@ function buildHiddenScene(activity: ActivityOf<"make_ten">, tier: SceneTier): Sc
       tabIndexOrder: -1,
     });
   }
-  for (let i = 0; i < whole; i++) {
-    entities.set(`counter-${i}`, freeCounter(`counter-${i}`, trayPosition(i, whole, LEAF_CENTER.x, LEAF_CENTER.y), r, i));
+  const supply = leafSupply(whole);
+  for (let i = 0; i < supply; i++) {
+    entities.set(`counter-${i}`, freeCounter(`counter-${i}`, trayPosition(i, supply, LEAF_CENTER.x, LEAF_CENTER.y), r, i));
   }
   const deriveAnswer = (s: Scene): Answer => ({ kind: "count", value: placedIn(s, LEAF_ID) });
   return createScene({ entities, snaps: [leaf], allowPan: false, deriveAnswer });
@@ -272,8 +303,11 @@ function buildSpillScene(activity: ActivityOf<"make_ten">, tier: SceneTier): Sce
   const word = tier === "pictorial" ? "group" : "shell";
   const left = zone(SHELL_LEFT, SHELL_CENTERS[SHELL_LEFT], whole, `left ${word}`);
   const right = zone(SHELL_RIGHT, SHELL_CENTERS[SHELL_RIGHT], whole, `right ${word}`);
-  // The smaller shell first: a tapped coconut lands in the first shell with room (`firstOpenSnap`).
-  const snaps = activity.addend <= whole - activity.addend ? [left, right] : [right, left];
+  // A tapped coconut lands in the first shell with room (`firstOpenSnap`), and both shells always have
+  // room, so list first the shell the worked split grows: a coconut tapped out of the other one (the
+  // shell the narrowed hint rings) lands where the worked hint shows it going.
+  const grows = anotherWay(activity)[0] > activity.addend ? SHELL_LEFT : SHELL_RIGHT;
+  const snaps = grows === SHELL_LEFT ? [left, right] : [right, left];
   const entities = new Map<string, Entity>();
   for (let i = 0; i < whole; i++) entities.set(`counter-${i}`, freeCounter(`counter-${i}`, sandPosition(i, whole), r, i));
   const deriveAnswer = (s: Scene): Answer => ({ kind: "partition", parts: [placedIn(s, SHELL_LEFT), placedIn(s, SHELL_RIGHT)] });
