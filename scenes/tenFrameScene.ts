@@ -353,12 +353,16 @@ export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scen
     const tray = buildTray(spec.frames, supply, tier);
     // The bananas already in the basket are the last of the tray (their homes are its end, so the
     // tray the child sees is one unbroken run), and they come first in Tab order, in their cells' order.
+    // They are named 1 to `prefill` in that order and the tray's go on from there, so a screen reader
+    // never hears "banana 10" in a basket that holds one.
     const inBasket = tray.slice(supply - prefill);
     inBasket.forEach((e, i) => {
       e.tabIndexOrder = i;
+      e.a11yLabel = `counter ${i + 1}`;
     });
     tray.slice(0, supply - prefill).forEach((e, i) => {
       e.tabIndexOrder = prefill + i;
+      e.a11yLabel = `counter ${prefill + i + 1}`;
     });
     add(tray);
     const scene = createScene({ entities, snaps, allowPan: false, deriveAnswer: countFilled });

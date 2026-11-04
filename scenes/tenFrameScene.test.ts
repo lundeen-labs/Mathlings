@@ -225,6 +225,24 @@ describe("One More Banana's scene (fill_to, removable prefill)", () => {
     expect(gradeAnswer(fill(4, 3), scene.deriveAnswer(scene)).correct).toBe(true);
   });
 
+  it("names the bananas in the basket 1 to prefill in their spaces' order, and the tray's on from there", () => {
+    for (const [prefill, target] of [
+      [1, 2],
+      [4, 5],
+      [12, 11],
+    ]) {
+      const scene = buildTenFrameScene(fill(prefill, target), "concrete");
+      const inCells = scene.snaps.flatMap((sn) => sn.occupants).map((id) => scene.entities.get(id)?.a11yLabel);
+      expect(inCells, `${prefill} -> ${target}`).toEqual(Array.from({ length: prefill }, (_, i) => `counter ${i + 1}`));
+      const inTray = pieces(scene)
+        .filter((e) => e.occupies === null)
+        .sort((a, b) => a.tabIndexOrder - b.tabIndexOrder)
+        .map((e) => e.a11yLabel);
+      const supply = scene.snaps.length;
+      expect(inTray, `${prefill} -> ${target}`).toEqual(Array.from({ length: supply - prefill }, (_, i) => `counter ${prefill + i + 1}`));
+    }
+  });
+
   it("starts the version past zero (the prefill moves), which the stage reads as an untouched board", () => {
     const scene = buildTenFrameScene(fill(6, 7), "concrete");
     expect(scene.version).toBeGreaterThan(0);
