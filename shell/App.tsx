@@ -172,12 +172,14 @@ function OfferBubble({
     </>
   );
   if (docked) {
-    // A narrow card for the column the player gives it at the board's right.
+    // A narrow card for the column the player gives it at the board's right. Its padding and line height are
+    // tight so the card, a three-line question over two full-size buttons, fits under the sound button on the
+    // shortest phone held sideways (640x320, `e2e/fit-probe.mjs`); the buttons keep their size.
     return (
       <div data-testid="session-offer" data-place={offer.placeId} className="w-full">
-        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-2 text-jg-ink">
-          <output className="block text-sm font-bold leading-snug">{offer.line}</output>
-          <div className="mt-2 flex flex-col gap-2">{buttons}</div>
+        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-1 text-jg-ink">
+          <output className="block text-sm font-bold leading-tight">{offer.line}</output>
+          <div className="mt-1.5 flex flex-col gap-2">{buttons}</div>
         </div>
       </div>
     );

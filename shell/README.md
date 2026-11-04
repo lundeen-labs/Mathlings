@@ -89,7 +89,10 @@ between the DOM app and the engine.
   `aside`, in the flow, so the board fits the room left and the offer never covers it: a slim row above
   the board on a tablet, laptop or upright phone; on a sideways phone a narrow card (its buttons one
   line each) in a column at the board's right, with the board starting right of the floating "← Map"
-  button, so a tap on the top-left space never leaves the activity. (The guide's ask bubble can still
+  button, so a tap on the top-left space never leaves the activity. The card's padding and line height
+  are tight so it fits under the sound button at 640x320; `e2e/fit-probe.mjs` reaches the offer at Tower
+  Cliffs on every phone size and checks that the screen fits, its buttons and every cell answer a tap,
+  and no cell's centre lands outside the board or on "← Map". (The guide's ask bubble can still
   cover pieces at an item's start, for its reading time or until tapped; that is `GuideCorner`'s.)
   "Keep playing" closes it, tells the session (`declineOffer`) and moves focus to the item's question; the next item clears it anyway;
   "Let's go!" stops the old session taking answers, waits for an answer it is still saving, carries its

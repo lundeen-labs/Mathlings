@@ -4,7 +4,8 @@
 // For each viewport it walks the map (every station, the globe and the signposts must answer a tap at their
 // centre, and every shown label chip's subject pill must be uncovered), the first activity of every place
 // (or its empty-state screen while the place has no activities yet), the same activity after a
-// wrong answer (hint panel open), the World map, two land pages (Coral Reef, Word Waterfall), free play, the
+// wrong answer (hint panel open), Tower Cliffs with Newton's offer docked beside the board (its buttons and
+// every cell must answer a tap), the World map, two land pages (Coral Reef, Word Waterfall), free play, the
 // collection and the grown-up gate, and prints how many
 // pixels the page overflows vertically and horizontally and whether the Done button is fully visible.
 // Exit code 1 when anything overflows, so it can gate a change.
@@ -79,6 +80,75 @@ async function pillsCovered(page) {
   });
 }
 
+/** Tab from the top to the next free piece and drop it in the next open slot (Enter picks it up, Enter places it). */
+async function placeOne(page) {
+  await page.evaluate(() => document.activeElement?.blur()); // Tab order from the top of the page
+  for (let presses = 0; presses < 80; presses += 1) {
+    await page.keyboard.press("Tab");
+    const free = await page.evaluate(() => { const el = document.activeElement; return el?.getAttribute("data-testid") === "entity-node" && (el.textContent ?? "").includes(", free"); });
+    if (free) { await page.keyboard.press("Enter"); await page.keyboard.press("Enter"); return; }
+  }
+  throw new Error("Tab never reached a free piece");
+}
+
+/** Tab from the top to the Done button and press it. */
+async function pressDone(page) {
+  await page.evaluate(() => document.activeElement?.blur());
+  for (let presses = 0; presses < 80; presses += 1) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => /^\s*✓?\s*Done\s*$/.test(document.activeElement?.textContent ?? ""))) { await page.keyboard.press("Enter"); return; }
+  }
+  throw new Error("Tab never reached Done");
+}
+
+/**
+ * Play Tower Cliffs from a fresh session until Newton's offer of an easier place is docked beside the board
+ * (it comes after three first-try misses in a row while the area is not ready): each item asks for N pieces
+ * in its cells (the warm-up baskets and the teen crates come first there), and each is first missed by one
+ * and then finished. Throws if another kind of board comes first, so the row is never measured on the wrong
+ * screen.
+ */
+async function reachOffer(page) {
+  await page.getByTestId("region-place_valley").press("Enter");
+  for (let item = 0; item < 10; item += 1) {
+    await page.getByTestId("board").waitFor();
+    await page.waitForTimeout(900); // the item settles (its ask, its pieces)
+    if (await page.getByTestId("session-offer").count()) return; // Newton's offer is up
+    const ask = (await page.getByTestId("story-ask").innerText()).trim();
+    const n = Number(/(\d+)/.exec(ask)?.[1] ?? Number.NaN); // the pieces asked for
+    const cells = await page.locator("[data-snap-id]").count();
+    if (!Number.isFinite(n) || cells < n) throw new Error(`Tower Cliffs item ${item} is not a cells board: "${ask}"`);
+    const filled = () => page.locator('[data-snap-id][aria-label*="filled"]').count();
+    // A first-try miss, one short, on every item: a right first try would make the child ready and end the
+    // on-ramp. (A key on the board skips a demonstration that has not opened yet, so that try counts too.)
+    while ((await filled()) < n - 1) await placeOne(page);
+    await pressDone(page);
+    await page.waitForTimeout(700); // the hint opens
+    while ((await filled()) < n) await placeOne(page);
+    await pressDone(page);
+    await page.locator('[data-feedback="celebrating"]').waitFor(); // the celebration beat
+    const go = page.getByTestId("beat-continue"); // its Continue button, armed after a moment
+    await go.waitFor({ timeout: 8000 }).then(() => page.waitForTimeout(900)).then(() => go.press("Enter"), () => undefined);
+    await page.locator('[data-feedback="celebrating"]').waitFor({ state: "detached", timeout: 15000 }); // and the next item
+  }
+  throw new Error("Newton's offer never came at Tower Cliffs");
+}
+
+/**
+ * The board's cells and the offer's buttons that a tap at their centre would miss with Newton's offer docked:
+ * a cell whose centre lands outside the board or on the "← Map" button, or an offer button something covers.
+ */
+async function offerBlocked(page) {
+  return page.evaluate(() => {
+    const board = document.querySelector('[data-testid="board"]');
+    const back = document.querySelector('[data-testid="activity-back"]');
+    const centreHit = (el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); };
+    const cells = [...document.querySelectorAll("[data-snap-id]")].filter((el) => { const hit = centreHit(el); return !hit || !board?.contains(hit) || back?.contains(hit); });
+    const buttons = ["offer-go", "offer-stay"].map((id) => document.querySelector(`[data-testid="${id}"]`)).filter((el) => !el || !el.contains(centreHit(el)));
+    return [...cells.map((el) => `cell ${el.getAttribute("data-snap-id")}`), ...buttons.map((el, i) => el?.getAttribute("data-testid") ?? `offer button ${i} missing`)];
+  });
+}
+
 /** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
 async function openMap(page, rows, vp) {
   await page.goto(BASE); // the app's home
@@ -137,6 +207,13 @@ for (const vp of VIEWPORTS) {
     }
     await openMap(page); // back to the map
   }
+  // Newton's offer docked beside the board (after three first-try misses at Tower Cliffs): the screen still
+  // fits, its buttons answer a tap, and every cell can still be tapped on the board, never on "← Map".
+  await reachOffer(page);
+  const bubble = page.getByTestId("guide-bubble"); // the guide's ask may cover cells while it is read:
+  if (await bubble.isVisible()) { await bubble.click(); await page.waitForTimeout(300); } // one tap on it tucks it, as a child would
+  rows.push({ vp: vp.name, screen: "place_valley + Newton's offer", ...(await measure(page)), blocked: (await offerBlocked(page)).join(" ") || "-" });
+  await openMap(page); // back to the map
   for (const [testid, label] of [["sandbox", "free play"], ["collection", "jungle friends"], ["journal", "my journal"], ["parent", "grown-ups"]]) { // other screens
     const opener = page.getByRole("button", { name: new RegExp(label, "i") }).first();
     if (!(await opener.count())) continue;
