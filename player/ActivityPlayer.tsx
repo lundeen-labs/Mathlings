@@ -127,7 +127,9 @@ export interface ActivityPlayerProps {
    * shows the worked example (this item's `worked` hint: its spoken line and caption, without the
    * numbered steps, while the board glows where it points) before the first try, and the
    * guide plays the demonstration. No miss is counted; the session records the attempt as guided
-   * when it opened (`onAnswered`'s `demonstrated`). The child's first press on the screen (outside
+   * when it opened (`onAnswered`'s `demonstrated`). A press on the board (or a key that acts on it)
+   * before it has opened means the child is already trying: it never opens on that item, and the try
+   * counts as an ordinary one. Once it is up, the child's first press on the screen (outside
    * the guide and Newton) tucks the bubble away so no piece stays covered; tapping Newton shows it again.
    * (At any time a tap on a bubble itself tucks it as well.)
    */
@@ -332,6 +334,13 @@ export function ActivityPlayer({
   // ...") does its own job, and keyboard focus moving with Tab is not a press: only keys that act on the
   // board are.
   const demoUpRef = useRef(false);
+  // A press on the board (or a key that acts on it) before the demonstration has opened means the child
+  // is already trying: it does not open over their attempt, and that try is an ordinary one.
+  const [demoSkipped, setDemoSkipped] = useState(false);
+  const skipDemo = useCallback((target: EventTarget | null) => {
+    if (demoUpRef.current || !(target instanceof Element) || !target.closest('[data-testid="board"]')) return;
+    setDemoSkipped(true);
+  }, []);
   const [tucking, setTucking] = useState(false);
   useEffect(() => {
     if (tucking) setTucking(false); // the guide corner has seen it (child effects run first)
@@ -346,17 +355,20 @@ export function ActivityPlayer({
   const onPress = useCallback(
     (ev: { target: EventTarget | null }) => {
       touch();
+      if (demonstrate) skipDemo(ev.target);
       tuckDemo(ev.target);
     },
-    [touch, tuckDemo],
+    [demonstrate, skipDemo, touch, tuckDemo],
   );
   const onKey = useCallback(
     (ev: { target: EventTarget | null; key: string }) => {
       touch();
       const acts = ev.key === "Enter" || ev.key === " " || ev.key.startsWith("Arrow");
-      if (acts && demoUpRef.current && ev.target instanceof Element && ev.target.closest('[data-testid="board"]')) tuckDemo(ev.target);
+      if (!acts || !(ev.target instanceof Element) || !ev.target.closest('[data-testid="board"]')) return;
+      if (demoUpRef.current) tuckDemo(ev.target);
+      else if (demonstrate) skipDemo(ev.target);
     },
-    [touch, tuckDemo],
+    [demonstrate, skipDemo, touch, tuckDemo],
   );
 
   // Misses on this item drive both the CPA fallback and the hint rung. The
@@ -476,7 +488,7 @@ export function ActivityPlayer({
   const hintMisses = phase.name === "hinting" ? phase.missCount : 0;
   // Before the first try on a kind the child has never played: Newton's worked example is the demonstration
   // (re-said about the sentence on the pad). No miss is counted; the session records the try as guided.
-  const demoShowing = demoOpen && phase.name === "awaitingAttempt" && phase.missCount === 0;
+  const demoShowing = demoOpen && !demoSkipped && phase.name === "awaitingAttempt" && phase.missCount === 0;
   if (demoShowing) demoShownRef.current = true; // it opened before the first try: that try is guided
   demoUpRef.current = demoShowing;
   const workedRung = demoShowing ? selectHint(activity, "worked") : null;

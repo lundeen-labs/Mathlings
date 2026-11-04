@@ -50,7 +50,8 @@ The activity-playing engine that sits between the app shell and the manipulative
     and counting no miss.
     While it shows, the board glows where Newton means (the narrowed rung's highlight: the spaces to
     fill, the ticks to hop, the pan or the mat) until the first try, since the worked rung marks nothing.
-    An answer before it opens cancels it. `onAnswered`, `onComplete` and `masteredBy` get a third
+    A press on the board, or a key that acts on it, before it opens means the child is already trying:
+    it never opens on that item (so it never lands over an attempt under way). `onAnswered`, `onComplete` and `masteredBy` get a third
     argument, `demonstrated`: whether the demonstration opened before the first try, so the session
     records only a shown one as guided. The child's first press while it is up (anywhere but the guide
     and Newton; a key only when it acts on the board, never Tab) tucks the bubbles away so the worked

@@ -1,6 +1,6 @@
 import { NARRATION_RATE } from "../core/constants";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { ActivityPlayer } from "./ActivityPlayer";
 import { registerRenderer, clearRenderers } from "./registry";
 import type { RendererProps } from "./kernel";
@@ -833,6 +833,37 @@ describe("ActivityPlayer — how the session presents an item", () => {
     play({ demonstrate: true, onAnswered });
     fireEvent.click(screen.getByText("right")); // before the ask's bubble time is up
     expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
+  });
+
+  it("a press on the board before the demonstration opens means the child is trying: it never opens, and the try is ordinary", () => {
+    const onAnswered = vi.fn();
+    const masteredBy = vi.fn(() => false);
+    play({ demonstrate: true, onAnswered, masteredBy });
+    fireEvent.pointerDown(screen.getByText("wrong")); // the child reaches into the board during the guide's ask
+    act(() => { vi.advanceTimersByTime(askWait() + 1000); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument(); // it never lands over the attempt
+    fireEvent.click(screen.getByText("right"));
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false); // not guided
+    expect(masteredBy).toHaveBeenCalledWith(true, false);
+  });
+
+  it("a key that acts on the board before the demonstration opens skips it too; Tab does not", () => {
+    play({ demonstrate: true });
+    fireEvent.keyDown(screen.getByText("wrong"), { key: "Tab" }); // moving focus is not trying
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    cleanup();
+    play({ demonstrate: true });
+    fireEvent.keyDown(screen.getByText("wrong"), { key: "Enter" });
+    act(() => { vi.advanceTimersByTime(askWait() + 1000); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+  });
+
+  it("a press outside the board before it opens (the guide, the page) leaves the demonstration to open", () => {
+    play({ demonstrate: true });
+    fireEvent.pointerDown(screen.getByTestId("guide-button")); // tapping the guide to hear the ask again
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
   });
 
   it("the child's first press tucks the demonstration away, and tapping Newton shows it again", () => {
