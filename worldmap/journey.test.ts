@@ -103,16 +103,23 @@ describe("the journey trail", () => {
           expect(meet(chip, drawnBox(b, placed[b.id])), `${w}x${h}: ${a.id}'s chip and ${b.id}'s chip`).toBe(false);
           expect(meet(chip, guideBox(b)), `${w}x${h}: ${a.id}'s chip and ${b.id}'s guide`).toBe(false);
         }
-        for (const [stop, n] of newton) expect(meet(chip, n), `${w}x${h}: ${a.id}'s chip and Newton at ${stop}`).toBe(false);
+        for (const [stop, n] of newton) {
+          expect(meet(chip, n), `${w}x${h}: ${a.id}'s chip and Newton at ${stop}`).toBe(false);
+          expect(meet(guideBox(a), n), `${w}x${h}: ${a.id}'s guide (focused) and Newton at ${stop}`).toBe(false); // he never walks into a guide
+        }
       }
     }
   });
 
-  it("keeps every chip clear of the other chips and guides on upright tablets; there Newton can stand under the chip of the place he is beside", () => {
+  it("keeps every chip clear of the other chips and guides on upright tablets; there Newton can stand under the chip of the place he is beside, or at a neighbour guide's edge", () => {
     // The solver does not treat Newton as an obstacle (docs/curriculum/architecture.md §6 records it):
     // on an upright tablet the chip over the guide next to his stop can cover his head while he waits there.
     for (const [w, h] of [[768, 1024], [810, 1080], [820, 1180], [834, 1194], [1024, 1366]] as [number, number][]) {
-      const { spots, placed } = chipsAt(PORTRAIT, w, h);
+      const { spots, placed, newton } = chipsAt(PORTRAIT, w, h);
+      // Upright, Newton waiting at three stops stands at the edge of a neighbour's (focused) guide: an exact
+      // list, recorded with its measurements in docs/curriculum/architecture.md §6, so a new one fails here.
+      const touching = spots.flatMap((a) => newton.filter(([, n]) => meet(guideBox(a), n)).map(([stop]) => `${a.id}@${stop}`));
+      expect(touching.sort(), `${w}x${h}`).toEqual(["fact_forest@hammock_hollow", "place_valley@balance_bay", "place_valley@jaguar_rocks"]);
       for (const a of spots) {
         const chip = drawnBox(a, placed[a.id]);
         expect(placed[a.id].clear, `${w}x${h}: ${a.id}'s chip finds a clear spot`).toBe(true);
