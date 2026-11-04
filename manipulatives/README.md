@@ -235,7 +235,10 @@ bare numerals to 10), since Bigger Bunch is the compare concept's concrete board
 drop to concrete. When the hint ladder's highlight is `REVEAL_QUANTITIES` (`content/hints/compare.ts`,
 on every rung from the first miss) the quantities show at every tier, as dots on the bare numerals; a
 shown quantity is the card's accessible description ("7 bananas"). On a short screen the cards start
-below the floating Map and sound buttons (`short:pt-16`; they reach 58 px into the board).
+below the floating Map and sound buttons (`short:pt-16`; they reach 58 px into the board). Its misses
+have numeral-card corrections of their own (`compare.chose-smaller-number`,
+`compare.false-equal-numbers`: "Which number is bigger? Look under each number to see how many."),
+since Bigger Bunch's frozen copy speaks of bunches and lining them up; "count both again" is shared.
 
 ## FactRecall
 

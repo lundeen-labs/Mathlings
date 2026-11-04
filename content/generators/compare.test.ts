@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { compareQuantityItems, compareVariants, COMPARE_KIND_META } from "./compare";
 import { assertAllValid, assertMisconceptionTags, assertUniqueIds } from "./testHelpers";
 import { CONTENT, checkId, checkKind } from "../index";
+import { CORRECTIONS } from "../misconceptions";
 import { ITEM_FLOOR } from "../kinds";
 import { hintsFor } from "../hintLibrary";
 import { REVEAL_QUANTITIES } from "../hints/compare";
@@ -110,8 +111,8 @@ describe("Number Showdown's grading and diagnosis", () => {
 
   it("names choosing the smaller number, calling them the same, and missing that they are", () => {
     const item = pair(5, 1);
-    expect(gradeAnswer(item, { kind: "choice", value: "b" }).misconceptionTag).toBe("compare.chose-fewer");
-    expect(gradeAnswer(item, { kind: "choice", value: "equal" }).misconceptionTag).toBe("compare.false-equal");
+    expect(gradeAnswer(item, { kind: "choice", value: "b" }).misconceptionTag).toBe("compare.chose-smaller-number");
+    expect(gradeAnswer(item, { kind: "choice", value: "equal" }).misconceptionTag).toBe("compare.false-equal-numbers");
     expect(gradeAnswer(pair(3, 3), { kind: "choice", value: "a" }).misconceptionTag).toBe("compare.missed-equal");
     const seen = new Set<string>();
     for (const a of showdown) {
@@ -148,6 +149,18 @@ describe("Number Showdown's words", () => {
     }
     expect(hintsFor(pair(5, 1)).worked.speech).toBe("Watch: I count 1, then on to 5. 5 comes later, so 5 is bigger. Now you try.");
     expect(hintsFor(pair(3, 3)).worked.caption).toBe("3 and 3 are the same. Now you try!");
+  });
+
+  it("corrects on the numeral cards in words about numbers, never bunches or lining things up", () => {
+    for (const tag of PRODUCIBLE_COMPARE["compare_quantity:numerals"]) {
+      const c = CORRECTIONS[tag];
+      expect(c, tag).toBeDefined();
+      expect(`${c.speech} ${c.caption}`.toLowerCase(), tag).not.toMatch(/\bbunch|\bline them up|\blonger\b/);
+      for (const sentence of `${c.speech} ${c.caption}`.split(/(?<=[.!?])\s+/)) expect(sentence.split(/\s+/).length, `${tag}: ${sentence}`).toBeLessThanOrEqual(14);
+      for (const w of BANNED_CHILD_WORDS) expect(`${c.speech} ${c.caption}`.toLowerCase(), tag).not.toMatch(new RegExp(String.raw`\b${w}\b`));
+    }
+    // the bunch copy stays Bigger Bunch's
+    expect(PRODUCIBLE_COMPARE["compare_quantity:default"]).toEqual(["compare.chose-fewer", "compare.false-equal", "compare.missed-equal"]);
   });
 
   it("keeps every sentence at 14 words or fewer and free of banned words", () => {

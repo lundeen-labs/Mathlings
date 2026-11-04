@@ -11089,6 +11089,14 @@
       ]
     },
     {
+      "id": "n03aa09dfd24f9d",
+      "text": "Look again. Which number is bigger? Look under each number to see how many.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
       "id": "n04039e913b47c9",
       "text": "Look at 10. Its first digit tells how many tens to make. Its last digit tells the ones left over.",
       "speaker": "newton",
@@ -34291,6 +34299,14 @@
     {
       "id": "n0361551c35ad53",
       "text": "These bunches are different sizes. Line them up and see which is longer.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "n0912a19973679c",
+      "text": "These numbers are not the same. Look under each one to see how many.",
       "speaker": "newton",
       "kinds": [
         "correction"

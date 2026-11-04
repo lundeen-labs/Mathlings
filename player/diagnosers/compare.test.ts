@@ -40,6 +40,25 @@ const rows: Row[] = [
     answer: { kind: "choice", value: "a" },
     expected: "compare.missed-equal",
   },
+  // ---- Number Showdown: the same misses on numeral cards, with numeral-card tags ----
+  {
+    name: "numerals: chose the smaller number (7 and 9, chose 7)",
+    activity: { ...base, id: "cn", type: "compare_quantity", variant: "numerals", a: 7, b: 9 },
+    answer: { kind: "choice", value: "a" },
+    expected: "compare.chose-smaller-number",
+  },
+  {
+    name: "numerals: called different numbers the same (5 and 1, chose Same)",
+    activity: { ...base, id: "cn", type: "compare_quantity", variant: "numerals", a: 5, b: 1 },
+    answer: { kind: "choice", value: "equal" },
+    expected: "compare.false-equal-numbers",
+  },
+  {
+    name: "numerals: missed that they are the same (3 and 3, chose 3 on the left)",
+    activity: { ...base, id: "cn", type: "compare_quantity", variant: "numerals", a: 3, b: 3 },
+    answer: { kind: "choice", value: "a" },
+    expected: "compare.missed-equal",
+  },
 ];
 
 describe("diagnose", () => {

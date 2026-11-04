@@ -23,4 +23,21 @@ export const COMPARE_CORRECTIONS: Record<string, Correction> = {
     icon: "🟰",
     cpaHint: "stay",
   },
+  // Number Showdown's own readings of the same two misses: its cards are numerals, not bunches, and the
+  // hint that comes with a correction shows how many are under each number (bananas or dots), so the
+  // words send the child there at every tier. The bunch copy above is frozen with its rendered narration.
+  "compare.chose-smaller-number": {
+    tag: "compare.chose-smaller-number",
+    speech: "Look again. Which number is bigger? Look under each number to see how many.",
+    caption: "Which number is bigger? Look under each one.",
+    icon: "⚖️",
+    cpaHint: "drop-to-concrete",
+  },
+  "compare.false-equal-numbers": {
+    tag: "compare.false-equal-numbers",
+    speech: "These numbers are not the same. Look under each one to see how many.",
+    caption: "Not the same. Look under each number.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
 };
