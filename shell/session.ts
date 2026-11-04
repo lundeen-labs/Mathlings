@@ -432,7 +432,12 @@ export async function createSession(
     const ramp = onRampNow();
     const mastered = masteredSet(mastery);
     const pool = basePool.filter((c) => !recent.includes(c.id));
-    let newItem = selectNextItem(pool, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
+    // New learning trains one of the area's own skills still to master, while one is left: an item that
+    // only adds a skill homed elsewhere (Coconut Countdown's number order, at Jaguar Rocks, once one more
+    // and one less is known) cannot hold the area, where the on-ramp's floor would serve its lowest rungs
+    // over and over.
+    const own = regionSkills ? pool.filter((c) => c.skills.some((s) => regionSkills.has(s) && !mastered.has(s))) : pool;
+    let newItem = selectNextItem(own.length > 0 ? own : pool, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
     let from: ServedFrom = "learn";
     // The on-ramp: while even the area's easiest item is predicted below 50%, a warm-up of a nearer
     // prerequisite comes first, at most two in a row.

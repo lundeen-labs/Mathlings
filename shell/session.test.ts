@@ -769,4 +769,25 @@ describe("simulated learners in every region", () => {
       }, 60_000);
     }
   }
+
+  // An item that trains the area's skill and one homed elsewhere (Coconut Countdown: number order beside
+  // one more and one less) must not hold the area once the area's skill is known: on the on-ramp's floor
+  // it would come back on its lowest rungs over and over, and the area would never finish.
+  for (const region of withItems) {
+    it(`a cold learner who misses every tenth item finishes ${region.name} within 40 items, no item served more than 3 times`, async () => {
+      const s = track(await createSession(undefined, region.id, () => 1_000_000_000_000));
+      const skills = region.skills.filter((sk) => CONTENT.some((c) => c.skills.includes(sk)));
+      const known = (sk: SkillId) => isMastered(s.mastery()[sk] ?? { pKnown: 0 });
+      const served = new Map<string, number>();
+      let n = 0;
+      for (; n < 40 && !skills.every(known); n += 1) {
+        const item = s.current()!;
+        served.set(item.id, (served.get(item.id) ?? 0) + 1);
+        await s.submit({ correct: s.presentation()?.demonstrate ? true : n % 10 !== 9 });
+      }
+      expect(skills.filter((sk) => !known(sk)), `${region.id} unmastered after ${n} items`).toEqual([]);
+      const repeated = [...served].filter(([, times]) => times > 3);
+      expect(repeated, `${region.id} items served more than 3 times`).toEqual([]);
+    });
+  }
 });

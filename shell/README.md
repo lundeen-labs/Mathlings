@@ -27,7 +27,13 @@ between the DOM app and the engine.
   rotation (`mastery/kinds.ts`: a skill holds its kind until two first-try successes), whether the kind
   can still show the skill's hardest third (`reachCost`) and readiness (`mastery/select.ts`
   `readinessCost`). Readiness, for the selector, the on-ramp and the offer alike, is `readyFor` over the
-  skill graph without prerequisites that have no items. A perfect learner masters every skill within 6
+  skill graph without prerequisites that have no items. In a region, new learning is chosen only from
+  items that train one of the area's own skills still to master, while one is left: an item that adds
+  only a skill homed elsewhere (Coconut Countdown's number order at Jaguar Rocks, Coconut Spill's
+  number bonds at Lily Pond) cannot hold the area once its own skill is known. Without that rule the
+  on-ramp's floor served Coconut Countdown's lowest rungs dozens of times at Jaguar Rocks. A learner
+  who misses every tenth item finishes every area within 40 items, no item served more than 3 times
+  (`session.test.ts`). A perfect learner masters every skill within 6
   of its own items, demonstrations included (1.5 times the 7-kind baseline of 4, the tripwire in
   `docs/curriculum/architecture.md` §6); `session.test.ts` holds it as a ratchet.
 
