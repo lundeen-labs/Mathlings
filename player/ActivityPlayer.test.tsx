@@ -1,7 +1,9 @@
 import { NARRATION_RATE } from "../core/constants";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
-import { ActivityPlayer } from "./ActivityPlayer";
+import { ActivityPlayer, concreteNoun } from "./ActivityPlayer";
+import { CONTENT } from "../content/index";
+import { kindKey, tiersFor } from "../core/kind";
 import { registerRenderer, clearRenderers } from "./registry";
 import type { RendererProps } from "./kernel";
 import type { Activity } from "../core/types";
@@ -611,6 +613,20 @@ describe("ActivityPlayer — the tier stays within what the item's kind can draw
     expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
     expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "abstract");
+  });
+});
+
+describe("ActivityPlayer — 'Show me with ...' names the concrete tier's things", () => {
+  it("names real things for every kind that has a concrete tier to switch to", () => {
+    const seen = new Map<string, string>(); // kind -> the noun its first item gets
+    for (const item of CONTENT.filter((c) => tiersFor(c).includes("concrete"))) {
+      const noun = concreteNoun(item);
+      expect(noun, item.id).not.toBe("real things");
+      if (!seen.has(kindKey(item))) seen.set(kindKey(item), noun);
+    }
+    expect(seen.get("base_ten_compose:bundle")).toBe("bamboo sticks"); // Bamboo Bundler's loose sticks
+    expect(seen.get("fact_recall:within_5")).toBe("fingers"); // Five-Finger Facts' hands
+    expect(seen.get("number_line_jump:count_on_from")).toBe("Beaker"); // Beaker on the vines, as Rhythm on the pads
   });
 });
 

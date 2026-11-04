@@ -45,7 +45,9 @@ The activity-playing engine that sits between the app shell and the manipulative
   and reports the `Grade` to the session loop via `onComplete`. The tier it shows is `effectiveLevel`
   kept to the item's own tiers (`core/kind.ts` `clampTier`: a compare item stays on its bananas, a
   scatter count never reaches the pad, an unknown minuend is always the sentence), and "Show me with
-  ..." appears only when the item has a concrete tier to switch to (`tiersFor`).
+  ..." appears only when the item has a concrete tier to switch to (`tiersFor`). It names what that tier
+  draws (`concreteNoun`, from the item's concrete story: "bananas", "Beaker", "bamboo sticks", and
+  "fingers" for Five-Finger Facts' hands); a test holds every kind with a concrete tier off "real things".
   The session's presentation arrives as four props:
   - `demonstrate`: the first item of a kind the child has never played. Once the guide's ask has been
     heard (its bubble time), Newton's bubble shows the item's worked hint as one spoken line and its

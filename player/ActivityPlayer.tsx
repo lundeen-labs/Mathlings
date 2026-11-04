@@ -74,10 +74,24 @@ const CONCRETE_NOUN: Partial<Record<PieceSkin, string>> = {
   nut: "nuts",
   bamboo: "bamboo and nuts",
   frog: "Rhythm",
+  beaker: "Beaker",
+  monkey: "monkeys",
   stone: "stones",
   firefly: "fireflies",
   froglet: "frogs",
+  cane: "bamboo sticks",
 };
+
+/**
+ * What "Show me with ..." names: the things the concrete tier draws, read from the item's concrete
+ * story. Its prop names them (bananas, Beaker, bamboo sticks); a story whose prop is a plain mark names
+ * them by its pieces instead (Five-Finger Facts' hands: "fingers"). "real things" only when neither
+ * does. Input: the activity. Changes nothing.
+ */
+export function concreteNoun(activity: Activity): string {
+  const story = storyFor(activity, "concrete"); // the tier the button switches to
+  return CONCRETE_NOUN[story.prop] ?? (story.pieces === "fingers" ? "fingers" : "real things");
+}
 
 type Celebration = "celebrate1" | "celebrate2" | "celebrate3";
 
@@ -527,7 +541,7 @@ export function ActivityPlayer({
             className="flex min-h-14 cursor-pointer items-center gap-2 self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint px-4 py-2 font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1"
           >
             <PropIcon skin={concreteProp} size={26} />
-            Show me with {CONCRETE_NOUN[concreteProp] ?? "real things"}
+            Show me with {concreteNoun(activity)}
           </button>
         )}
       </>
