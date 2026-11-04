@@ -11,7 +11,8 @@ import type { Activity, SkillId } from "../core/types";
 import { kindLadders, skillLadders } from "../mastery/evidence";
 import { KIND_HOLD_SUCCESSES } from "../mastery/kinds";
 import { isMastered } from "../mastery/bkt";
-import { junglePlace, sessionLines } from "./sessionLines";
+import { junglePlace, offerLine, offerPlaceFor, sessionLines } from "./sessionLines";
+import { BANNED_CHILD_WORDS } from "../story/terms"; // the words a child never hears
 
 /**
  * Answer every item a session serves: a demonstrated one is the guide's guided try (answered right, it
@@ -300,6 +301,21 @@ describe("the on-ramp of an area whose skills are not ready", () => {
     expect(regionSkills("place_valley")).toContain(s.current()!.skills[0]);
   });
 
+  it("a skill the child already shows is ready, and a prerequisite nothing trains is ignored", async () => {
+    // make ten waits on counting how many and on number bonds, which have no items yet: with counting how
+    // many well known, Lily Pond is ready (and plays at the tier the mastery nudge picks, not the floor).
+    await seed({ "number_sense.count": 0.97, "number_sense.cardinality": 0.97 });
+    const s = track(await createSession(undefined, "fact_forest"));
+    expect(s.presentation()).toMatchObject({ onRamp: false, warmUp: false, hintStart: "nudge" });
+    expect(s.presentation()?.cpa).toBeUndefined();
+    s.close();
+    await deleteDB("mathlings");
+    // Its own P(known): make ten at 0.75 is shown, whatever its prerequisites read.
+    await seed({ "fluency.make_ten": 0.75 });
+    const t = track(await createSession(undefined, "fact_forest"));
+    expect(t.presentation()).toMatchObject({ onRamp: false, warmUp: false });
+  });
+
   it("a child who gets the warm-ups right leaves the on-ramp: the area becomes ready", async () => {
     const s = track(await createSession(undefined, "place_valley"));
     let left = -1;
@@ -357,6 +373,33 @@ describe("Newton's offer after three first-try misses in a row", () => {
     }
   });
 
+  it("offers a place where the child has something ready to learn, down the chain of warm-up places", () => {
+    // A fresh learner: Seesaw River's warm-up home is Lily Pond, which is not ready either, so the offer
+    // walks on to Banana Grove (counting is a root skill, always ready).
+    expect(offerPlaceFor("balance_bay", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    expect(offerPlaceFor("fact_forest", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    // Counting how many known: Lily Pond's make ten is ready, so Seesaw River offers Lily Pond.
+    const known = { "number_sense.count": { pKnown: 0.97 }, "number_sense.cardinality": { pKnown: 0.97 } };
+    expect(offerPlaceFor("balance_bay", known)).toEqual({ placeId: "fact_forest", placeName: "Lily Pond" });
+    expect(offerPlaceFor("number_meadow", {})).toBeNull(); // the root area has no warm-up place
+    // Whatever the mastery, the place named is one whose line is listed for narration.
+    const listed = new Set(sessionLines().map((l) => l.text));
+    const states: Record<SkillId, { pKnown: number }>[] = [{}, known, { "number_sense.count": { pKnown: 0.97 } }];
+    for (const region of REGIONS) {
+      for (const m of states) {
+        const place = offerPlaceFor(region.id, m);
+        if (place) expect(listed.has(offerLine(place.placeName)), `${region.id}: ${place.placeName}`).toBe(true);
+      }
+    }
+  });
+
+  it("every line the session says is short and uses none of the banned words", () => {
+    for (const { text } of sessionLines()) {
+      for (const sentence of text.split(/(?<=[.!?])\s+/)) expect(sentence.split(/\s+/).length, sentence).toBeLessThanOrEqual(14);
+      for (const w of BANNED_CHILD_WORDS) expect(text.toLowerCase(), text).not.toMatch(new RegExp(`\\b${w}\\b`));
+    }
+  });
+
   it("lists one offer line per place an offer can name, and only places with something to play", () => {
     const lines = sessionLines();
     const names = REGIONS.filter((r) => r.skills.some((sk) => CONTENT.some((c) => c.skills.includes(sk)))).map((r) => r.name);
@@ -389,6 +432,31 @@ describe("kinds: the first item of a new kind is demonstrated, and a skill holds
     db.close();
     expect(log).toHaveLength(1);
     expect(log[0]).toMatchObject({ activityId: first.id, guided: true, correct: true });
+  });
+
+  it("an answer given before the demonstration opened is an ordinary attempt, and its kind counts as played", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    const first = s.current()!;
+    expect(s.presentation()!.demonstrate).toBe(true);
+    expect(s.wouldMaster(true, false)).toBe(false); // one right answer masters nothing, but it is weighed as evidence
+    await s.submit({ correct: true, guided: false }); // the child answered before Newton showed it
+    for (const skill of first.skills) expect(s.mastery()[skill]?.pKnown, skill).toBeGreaterThan(0.2); // BKT moved
+    expect(s.presentation()!.demonstrate).toBe(false); // the kind was played: not demonstrated again
+    s.close();
+    const db = await openMathlingsDB();
+    const log = await getAllAttempts(db);
+    db.close();
+    expect(log).toHaveLength(1);
+    expect(log[0].guided).toBeUndefined();
+  });
+
+  it("ignores a guided report on an item the session did not ask to demonstrate", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    await s.submit({ correct: true }); // the demonstration
+    const second = s.current()!;
+    expect(s.presentation()!.demonstrate).toBe(false);
+    await s.submit({ correct: true, guided: true });
+    expect(s.mastery()[second.skills[0]]?.pKnown).toBeGreaterThan(0.2); // counted as evidence all the same
   });
 
   it("remembers the kinds played across sessions: a later session demonstrates only kinds still new", async () => {
@@ -437,6 +505,40 @@ describe("kinds: the first item of a new kind is demonstrated, and a skill holds
     expect(facts.length).toBeGreaterThan(0);
     for (const f of facts) expect(f.factId).toMatch(/^fact:\d+[+-]\d+$/);
   });
+});
+
+/**
+ * How fast a learner who is always right first try masters each skill, counting every item served for it,
+ * demonstrations included (`docs/curriculum/architecture.md` §6, "Variety hurts practice": the tripwire is
+ * more than 1.5 times the attempts of the 7-kind baseline, which mastered every skill in 4). Each region is
+ * measured from a cold start and with the skills of the regions before it already mastered.
+ */
+describe("attempts to mastery (ratchet)", () => {
+  const BASELINE_ATTEMPTS = 4;
+  const MAX_ATTEMPTS = BASELINE_ATTEMPTS * 1.5;
+  const withItems = REGIONS.map((r, i) => ({ r, i })).filter(({ r }) => CONTENT.some((c) => c.skills.some((sk) => r.skills.includes(sk))));
+  for (const { r, i } of withItems) {
+    for (const start of ["cold", "after the places before it"] as const) {
+      it(`${r.name}, ${start}: every skill is mastered within ${MAX_ATTEMPTS} of its own items`, async () => {
+        if (start !== "cold") {
+          const seeds: Record<SkillId, number> = {};
+          for (const before of REGIONS.slice(0, i)) for (const sk of before.skills) seeds[sk] = 0.97;
+          await seed(seeds);
+        }
+        const s = track(await createSession(undefined, r.id, () => 1_000_000_000_000));
+        const skills = r.skills.filter((sk) => CONTENT.some((c) => c.skills.includes(sk)));
+        const tries: Record<SkillId, number> = {};
+        const known = (sk: SkillId) => isMastered(s.mastery()[sk] ?? { pKnown: 0 });
+        for (let n = 0; n < 200 && !skills.every(known); n += 1) {
+          const item = s.current()!;
+          for (const sk of item.skills) if (!known(sk)) tries[sk] = (tries[sk] ?? 0) + 1;
+          await s.submit({ correct: true });
+          for (const sk of skills) if (known(sk)) expect(tries[sk] ?? 0, `${sk} mastered after ${tries[sk]} items`).toBeLessThanOrEqual(MAX_ATTEMPTS);
+        }
+        expect(skills.filter((sk) => !known(sk)), "every skill mastered").toEqual([]);
+      });
+    }
+  }
 });
 
 /**

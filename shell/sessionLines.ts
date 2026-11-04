@@ -13,7 +13,8 @@
 import type { SkillId } from "../core/types";
 import { SKILLS_WITH_ITEMS } from "../content/index";
 import { isMastered } from "../mastery/bkt";
-import type { MasteryState } from "../mastery/select";
+import { SKILL_DAG } from "../mastery/dag";
+import { type MasteryState, playableGraph, readyFor } from "../mastery/select";
 import { REGIONS } from "../rewards/catalog";
 import { HOME_LAND } from "../world/graph";
 import { landById, livePlaces } from "../story/lands";
@@ -46,28 +47,54 @@ function playableHome(skill: SkillId, playable: ReadonlySet<SkillId>): string | 
 }
 
 /**
- * The place Newton offers from an area: the home of the area's first warm-up skill the learner has not
- * mastered, else of its first warm-up skill at all; only a place with something to play, and never the
- * area itself. Inputs: the area's region id, the learner's mastery and the skills that have items.
- * Returns the place's id and name, or null when the area has no warm-up place to offer (Banana Grove,
- * the root area, has none). Changes nothing.
+ * The place Newton offers from an area: down the chain of warm-up places, the first one where the child
+ * has a skill to learn that is ready now (`mastery/select.ts` `readyFor`, ignoring prerequisites nothing
+ * trains). From Seesaw River a fresh learner is offered Banana Grove, not Lily Pond, whose own skills
+ * are not ready either. The chain is walked nearest first: the homes of the area's warm-up skills (those
+ * not mastered first), then the homes of their warm-up skills, and so on. When no place on it is ready,
+ * the nearest warm-up place is offered. Only a place with something to play, and never the area itself.
+ * Inputs: the area's region id, the learner's mastery and the skills that have items. Returns the place's
+ * id and name, or null when the area has no warm-up place to offer (Banana Grove, the root area, has
+ * none). Changes nothing.
  */
 export function offerPlaceFor(
   regionId: string,
   mastery: Readonly<MasteryState>,
   playable: ReadonlySet<SkillId> = SKILLS_WITH_ITEMS,
 ): { placeId: string; placeName: string } | null {
-  const place = junglePlace(regionId);
-  if (!place) return null;
-  const homes = (skills: readonly SkillId[]) =>
-    skills.map((s) => playableHome(s, playable)).filter((id): id is string => id !== undefined && id !== regionId);
-  const unmastered = place.warmUp.filter((s) => !isMastered(mastery[s] ?? { pKnown: 0 }));
-  const placeId = homes(unmastered)[0] ?? homes(place.warmUp)[0];
-  const region = REGIONS.find((r) => r.id === placeId);
+  const start = junglePlace(regionId);
+  if (!start) return null;
+  const dag = playableGraph(SKILL_DAG, playable);
+  const known = (s: SkillId) => isMastered(mastery[s] ?? { pKnown: 0 });
+  const visited = new Set<string>([regionId]);
+  let nearest: string | undefined; // the first warm-up place found, offered when none is ready
+  let frontier: Place[] = [start];
+  while (frontier.length > 0) {
+    const next: Place[] = [];
+    for (const place of frontier) {
+      const order = [...place.warmUp.filter((s) => !known(s)), ...place.warmUp.filter((s) => known(s))]; // skills still to learn first
+      for (const skill of order) {
+        const home = playableHome(skill, playable);
+        if (home === undefined || visited.has(home)) continue;
+        visited.add(home);
+        nearest ??= home;
+        const region = REGIONS.find((r) => r.id === home);
+        if (region?.skills.some((s) => playable.has(s) && !known(s) && readyFor(s, mastery, dag))) return { placeId: region.id, placeName: region.name };
+        const homePlace = junglePlace(home);
+        if (homePlace) next.push(homePlace); // not ready there either: look at its own warm-up places
+      }
+    }
+    frontier = next;
+  }
+  const region = REGIONS.find((r) => r.id === nearest);
   return region ? { placeId: region.id, placeName: region.name } : null;
 }
 
-/** Every place an offer can name, from any live place that has something to play. */
+/**
+ * Every place an offer can name, from any live place that has something to play: the homes of every such
+ * place's warm-up skills. A place further down a warm-up chain is the warm-up home of the place before
+ * it, so the chain walk in {@link offerPlaceFor} never names a place missing from this list.
+ */
 function offerTargets(playable: ReadonlySet<SkillId>): string[] {
   const targets = new Set<string>();
   for (const place of junglePlaces()) {

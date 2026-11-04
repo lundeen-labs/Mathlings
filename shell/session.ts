@@ -1,12 +1,22 @@
 import type { IDBPDatabase } from "idb";
 import type { Activity, CpaLevel, SkillId } from "../core/types";
-import { kindKey } from "../core/kind";
-import { CONTENT } from "../content/index";
+import { kindKey, rangeBand } from "../core/kind";
+import { CONTENT, SKILLS_WITH_ITEMS } from "../content/index";
 import { initBkt, isMastered, updateBkt } from "../mastery/bkt";
-import { gatedPKnown, kindLadders, rangeShown, recordSolved, rungCost, skillLadders, solvedFromAttempts } from "../mastery/evidence";
+import {
+  gatedPKnown,
+  kindLadders,
+  kindsReachingRange,
+  rangeShown,
+  reachCost,
+  recordSolved,
+  rungCost,
+  skillLadders,
+  solvedFromAttempts,
+} from "../mastery/evidence";
 import { bktParamsFor, factKey, kindCost, kindRunsFromAttempts, kindsBySkill, kindsSeenFromAttempts, recordKind } from "../mastery/kinds";
-import { blendedSuccess, masteredSet, type MasteryState, predictSuccess, readinessCost, selectNextItem } from "../mastery/select";
-import { isReady } from "../mastery/readiness";
+import { blendedSuccess, masteredSet, type MasteryState, playableGraph, predictSuccess, readinessCost, readyFor, selectNextItem } from "../mastery/select";
+import { SKILL_DAG } from "../mastery/dag";
 import { retrievability, isDueForReview } from "../mastery/retention";
 import { initFact, reviewFact, factRetrievability, type FactState } from "../mastery/facts";
 import { fromAttempts, updateElo, expectedSuccess, type EloModel } from "../mastery/calibration";
@@ -117,6 +127,17 @@ export interface Presentation {
   host: string | null;
 }
 
+/** What the player reports about an answered item. */
+export interface Answered {
+  /** Right on the first try (a miss-then-correct is a slip). */
+  correct: boolean;
+  /**
+   * Whether the worked demonstration was shown before the first try. Only read for an item the session
+   * asked to demonstrate; omitted, that item counts as guided.
+   */
+  guided?: boolean;
+}
+
 export interface Session {
   /** The activity the learner should see now; null only when the session's pool holds no items. */
   current(): Activity | null;
@@ -127,13 +148,19 @@ export interface Session {
    * schedule, log the attempt, persist, award, advance. Returns any Mathlings
    * newly earned by this answer (a skill crossing the mastery threshold).
    * A demonstrated item (`presentation().demonstrate`) is logged as guided and
-   * leaves the evidence (BKT, Elo, solved sets, fact schedules) as it was.
+   * leaves the evidence (BKT, Elo, solved sets, fact schedules) as it was, unless
+   * the player says the demonstration never opened (`guided: false`: the child
+   * answered before Newton showed it), which counts as an ordinary attempt.
+   * `guided` is ignored on an item the session did not ask to demonstrate.
    */
-  submit(grade: { correct: boolean }): Promise<Mathling[]>;
+  submit(grade: Answered): Promise<Mathling[]>;
   /** Live read of per-skill mastery (for shell UI / debugging). */
   mastery(): Readonly<MasteryState>;
-  /** Whether answering the current activity right on the first try would master one of its skills. */
-  wouldMaster(correct: boolean): boolean;
+  /**
+   * Whether answering the current activity right on the first try would master one of its skills.
+   * `guided` as in {@link Session.submit}: a guided try never masters anything.
+   */
+  wouldMaster(correct: boolean, guided?: boolean): boolean;
   /** Live read of collected Mathling ids. */
   owned(): ReadonlySet<string>;
   /** Close the IndexedDB connection (call on unmount / before deleteDB in tests). */
@@ -211,9 +238,15 @@ export async function createSession(
   const warmSkills = new Set(regionId ? (junglePlace(regionId)?.warmUp ?? []) : []);
   const warmPool = CONTENT.filter((c) => c.skills.length > 0 && c.skills.every((s) => warmSkills.has(s)));
 
-  // Each skill's ladder, easiest band first, split per kind (the rung the learner tries next).
+  // Each skill's ladder, easiest band first, split per kind (the rung the learner tries next), and each
+  // item's band (an item in the band where a ladder's hardest third starts counts as hard).
   const ladders = skillLadders(CONTENT);
   const ladderByKind = kindLadders(ladders, CONTENT);
+  const bands = new Map(CONTENT.map((c) => [c.id, rangeBand(c)] as const));
+  const reaching = kindsReachingRange(ladders, CONTENT, bands); // the kinds of each skill that can show its hardest third
+  // The skill graph without prerequisites nothing trains: they can neither make a skill unready nor keep
+  // an area on its on-ramp (a child can never practise them).
+  const dag = playableGraph(SKILL_DAG, SKILLS_WITH_ITEMS);
   const poolKinds = kindsBySkill(basePool);
   const warmKinds = kindsBySkill(warmPool);
   const recent: string[] = [];
@@ -230,7 +263,7 @@ export async function createSession(
   function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
     const before = mastery[skill] ?? initBkt();
     const after = updateBkt(before, correct, bktParamsFor(kindKey(item)));
-    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders)) };
+    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders, bands)) };
   }
 
   /** The solved sets as they would be after `item` is answered (right or not). */
@@ -243,16 +276,27 @@ export async function createSession(
 
   /**
    * Whether the area's skills are not ready yet: it has a skill with items still to master, and none of
-   * those is ready (`mastery/readiness.ts`). False without a region, and for a finished area.
+   * those is ready, by its own P(known) or by its prerequisites that have items (`readyFor`). False
+   * without a region, and for a finished area.
    */
   function onRampNow(): boolean {
     const toLearn = areaSkills.filter((s) => !isMastered(mastery[s] ?? initBkt()));
-    return toLearn.length > 0 && !toLearn.some((s) => isReady(s, mastery));
+    return toLearn.length > 0 && !toLearn.some((s) => readyFor(s, mastery, dag));
   }
 
-  /** The new-learning distance of an item: its rung (the lowest one on the on-ramp), kind rotation and readiness. */
-  function learnCost(item: Activity, floor: boolean, kinds: ReturnType<typeof kindsBySkill>): number {
-    return rungCost(item, solved, ladderByKind, floor) + kindCost(item, kindRuns, kinds) + readinessCost(item, mastery);
+  /**
+   * The new-learning distance of an item: its rung (the lowest one on the on-ramp, and for a kind never
+   * played), kind rotation, whether its kind can finish the skill's range, and readiness. Inputs: the
+   * item, the on-ramp floor, the kinds per skill in the pool it is chosen from and the skills mastered now.
+   */
+  function learnCost(item: Activity, floor: boolean, kinds: ReturnType<typeof kindsBySkill>, mastered: ReadonlySet<SkillId>): number {
+    const fresh = !kindsSeen.has(kindKey(item));
+    return (
+      rungCost(item, solved, ladderByKind, { floor, fresh }) +
+      kindCost(item, kindRuns, kinds, mastered) +
+      reachCost(item, solved, ladders, bands, reaching, mastered) +
+      readinessCost(item, mastery, dag)
+    );
   }
 
   /** Staleness of a candidate as a review item (lower = more urgent), or null if
@@ -333,8 +377,9 @@ export async function createSession(
   function choose(): { item: Activity; from: ServedFrom; ramp: boolean } | null {
     const nowMs = now();
     const ramp = onRampNow();
+    const mastered = masteredSet(mastery);
     const pool = basePool.filter((c) => !recent.includes(c.id));
-    let newItem = selectNextItem(pool, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds));
+    let newItem = selectNextItem(pool, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
     let from: ServedFrom = "learn";
     // The on-ramp: while even the area's easiest item is predicted below 50%, a warm-up of a nearer
     // prerequisite comes first, at most two in a row.
@@ -344,7 +389,7 @@ export async function createSession(
         mastery,
         undefined,
         eloFor,
-        (a) => learnCost(a, false, warmKinds),
+        (a) => learnCost(a, false, warmKinds, mastered),
       );
       if (warm) {
         newItem = warm;
@@ -373,14 +418,22 @@ export async function createSession(
 
   let served = pick();
 
+  /**
+   * Whether the current item's answer is a guided one: the session asked for a demonstration and the
+   * player did not say it never opened. Input: the player's report (undefined when it says nothing).
+   */
+  function isGuided(reported: boolean | undefined): boolean {
+    return (served?.presentation.demonstrate ?? false) && reported !== false;
+  }
+
   return {
     current: () => served?.item ?? null,
     presentation: () => served?.presentation ?? null,
     mastery: () => mastery,
     owned: () => owned,
     close: () => database.close(),
-    wouldMaster(correct) {
-      if (!served || !correct || served.presentation.demonstrate) return false; // a demonstrated item is no evidence
+    wouldMaster(correct, guided) {
+      if (!served || !correct || isGuided(guided)) return false; // a demonstrated item is no evidence
       const item = served.item;
       const after = solvedAfter(item, true);
       return item.skills.some((s) => !isMastered(mastery[s] ?? initBkt()) && isMastered(nextState(s, item, true, after)));
@@ -388,7 +441,7 @@ export async function createSession(
     async submit(grade) {
       if (!served) return [];
       const answered = served.item;
-      const guided = served.presentation.demonstrate; // the guide showed the answer before the first try
+      const guided = isGuided(grade.guided); // Newton showed the answer before the first try
       const nowMs = now();
 
       // Predicted success at serve time (mean over the item's skills) — logged so

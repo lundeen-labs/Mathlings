@@ -2,7 +2,8 @@ import type { Activity, SkillId } from "../core/types";
 import { BKT_DEFAULTS, SUCCESS_BAND } from "../core/constants";
 import type { BktParams, BktState } from "./bkt";
 import { isMastered } from "./bkt";
-import { isReady } from "./readiness";
+import { SKILL_DAG, type SkillNode } from "./dag";
+import { isReady, READY_THRESHOLD } from "./readiness";
 
 export type MasteryState = Record<SkillId, BktState>;
 
@@ -28,13 +29,35 @@ export function masteredSet(mastery: MasteryState): Set<SkillId> {
 export const NOT_READY_COST = 0.25;
 
 /**
- * The readiness distance of an item: {@link NOT_READY_COST} times the share of its skills that are not
- * ready. Inputs: the item and the learner's mastery. Returns a number in [0, NOT_READY_COST]; 0 for an
- * item with no skills. Changes nothing.
+ * The skill graph with every prerequisite nothing trains dropped. A skill with no items can never be
+ * shown, so it must neither hold a skill back from being ready nor keep an area on its on-ramp (today
+ * `operations.number_bonds_10`, a prerequisite of make ten, waits for its kinds). Inputs: the graph and
+ * the skills that have items. Returns a new graph; changes nothing.
  */
-export function readinessCost(item: Activity, mastery: MasteryState): number {
+export function playableGraph(dag: Readonly<Record<SkillId, SkillNode>>, playable: ReadonlySet<SkillId>): Record<SkillId, SkillNode> {
+  const out: Record<SkillId, SkillNode> = {};
+  for (const [id, node] of Object.entries(dag)) out[id] = { ...node, prerequisites: node.prerequisites.filter((p) => playable.has(p)) };
+  return out;
+}
+
+/**
+ * Whether a skill counts as ready for this learner: its own P(known) already reaches the readiness bar
+ * (the learner has shown it, whatever the graph says), or its prerequisites are known well enough
+ * (`mastery/readiness.ts` `isReady`). Inputs: the skill, the mastery and the graph (pass
+ * {@link playableGraph} to ignore prerequisites nothing trains). Changes nothing.
+ */
+export function readyFor(skill: SkillId, mastery: MasteryState, dag: Readonly<Record<SkillId, SkillNode>> = SKILL_DAG): boolean {
+  return (mastery[skill]?.pKnown ?? 0) >= READY_THRESHOLD || isReady(skill, mastery, dag);
+}
+
+/**
+ * The readiness distance of an item: {@link NOT_READY_COST} times the share of its skills that are not
+ * ready ({@link readyFor}). Inputs: the item, the learner's mastery and the graph. Returns a number in
+ * [0, NOT_READY_COST]; 0 for an item with no skills. Changes nothing.
+ */
+export function readinessCost(item: Activity, mastery: MasteryState, dag: Readonly<Record<SkillId, SkillNode>> = SKILL_DAG): number {
   if (item.skills.length === 0) return 0;
-  const unready = item.skills.filter((s) => !isReady(s, mastery)).length;
+  const unready = item.skills.filter((s) => !readyFor(s, mastery, dag)).length;
   return (NOT_READY_COST * unready) / item.skills.length;
 }
 

@@ -29,7 +29,9 @@ export const KIND_HOLD_SUCCESSES = 2;
  * {@link KIND_HOLD_SUCCESSES} successes. Two items of one skill differ in band distance only through
  * Elo (blended at half weight, so at most 0.5) and in the ladder and solved costs (at most 0.45
  * together); this is larger than both, so while the held kind has an item to serve, an item of another
- * kind of that skill never wins. Items of other skills are unaffected.
+ * kind of that skill never wins. An item with several skills pays it in full when any one of them is
+ * held on another kind (it is not averaged), so the hold is exact for those items too. Items of other
+ * skills are unaffected.
  */
 export const KIND_HOLD_COST = 1;
 /**
@@ -109,26 +111,33 @@ export function kindsBySkill(pool: readonly Activity[]): Map<SkillId, Set<KindKe
 }
 
 /**
- * The kind-rotation distance of an item, averaged over its skills: {@link KIND_HOLD_COST} for another
- * kind while the skill's current kind is still short of its successes, {@link KIND_STAY_COST} for the
- * current kind once it has them (only when the skill has another kind in the pool to move to), else 0.
- * A skill with no run yet adds nothing. Inputs: the item, the runs and the kinds per skill in the pool.
+ * The kind-rotation distance of an item: {@link KIND_HOLD_COST}, in full, when any of its skills is held
+ * on another kind (that kind is still short of its successes); otherwise {@link KIND_STAY_COST} for each
+ * skill whose current kind this is and has its successes (only when the skill has another kind in the
+ * pool to move to), averaged over the item's skills. A skill with no run yet, or one already mastered
+ * (its kind no longer steers anything), adds nothing. Inputs: the item, the runs, the kinds per skill in
+ * the pool and the mastered skills. Changes nothing.
  */
-export function kindCost(item: Activity, runs: ReadonlyMap<SkillId, KindRun>, kindsInPool: ReadonlyMap<SkillId, ReadonlySet<KindKey>>): number {
+export function kindCost(
+  item: Activity,
+  runs: ReadonlyMap<SkillId, KindRun>,
+  kindsInPool: ReadonlyMap<SkillId, ReadonlySet<KindKey>>,
+  mastered: ReadonlySet<SkillId> = new Set(),
+): number {
   if (item.skills.length === 0) return 0;
   const kind = kindKey(item);
-  let cost = 0;
+  let stay = 0;
   for (const skill of item.skills) {
     const run = runs.get(skill);
-    if (!run) continue;
+    if (!run || mastered.has(skill)) continue;
     const held = run.successes < KIND_HOLD_SUCCESSES;
     if (run.kind !== kind) {
-      if (held) cost += KIND_HOLD_COST;
+      if (held) return KIND_HOLD_COST; // one held skill is enough: the hold is never averaged away
     } else if (!held && (kindsInPool.get(skill)?.size ?? 0) >= 2) {
-      cost += KIND_STAY_COST;
+      stay += KIND_STAY_COST;
     }
   }
-  return cost / item.skills.length;
+  return stay / item.skills.length;
 }
 
 /**

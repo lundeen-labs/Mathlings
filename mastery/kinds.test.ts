@@ -58,10 +58,21 @@ describe("kind rotation within a skill", () => {
     expect(kindCost(frame(1), new Map(), inPool)).toBe(0);
   });
 
-  it("averages the cost over an item's skills", () => {
+  it("charges the hold in full when any one of an item's skills is held on another kind", () => {
     const two: Activity = { ...hop(3), skills: ["number_sense.count", "number_sense.cardinality"] };
     const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 0 }]]);
-    expect(kindCost(two, runs, kindsBySkill([...pool, two]))).toBe(KIND_HOLD_COST / 2);
+    expect(kindCost(two, runs, kindsBySkill([...pool, two]))).toBe(KIND_HOLD_COST); // never halved: the hold stays exact
+    // Kept larger than anything else that can tell two items of one skill apart (Elo at half weight, rung + solved).
+    expect(KIND_HOLD_COST).toBeGreaterThan(0.5 + 0.45);
+  });
+
+  it("averages the stay cost over an item's skills, and ignores a mastered skill's kind", () => {
+    const two: Activity = { ...frame(4), skills: ["number_sense.count", "number_sense.cardinality"] };
+    const both = kindsBySkill([...pool, two, { ...hop(4), skills: ["number_sense.cardinality"] }]);
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 2 }]]);
+    expect(kindCost(two, runs, both)).toBe(KIND_STAY_COST / 2); // only count has had its successes on ten-frames
+    const held: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 0 }]]);
+    expect(kindCost(hop(1), held, inPool, new Set(["number_sense.count"]))).toBe(0); // a mastered skill holds nothing
   });
 
   it("rebuilds the runs and the kinds seen from the attempt log, in time order, guided tries included as seen", () => {

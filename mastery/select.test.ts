@@ -1,5 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { blendedSuccess, NOT_READY_COST, predictSuccess, readinessCost, selectNextItem, type MasteryState } from "./select";
+import {
+  blendedSuccess,
+  NOT_READY_COST,
+  playableGraph,
+  predictSuccess,
+  readinessCost,
+  readyFor,
+  selectNextItem,
+  type MasteryState,
+} from "./select";
+import { SKILL_DAG } from "./dag";
 import type { Activity, SkillId } from "../core/types";
 import { BKT_DEFAULTS, MASTERY_THRESHOLD } from "../core/constants";
 
@@ -85,11 +95,28 @@ describe("item selection", () => {
     expect(readinessCost(unready, {})).toBe(NOT_READY_COST);
     expect(readinessCost(half, {})).toBe(NOT_READY_COST / 2);
     expect(readinessCost(unready, { "number_sense.count": { pKnown: 0.6 } })).toBe(0); // ready at the threshold
+    expect(readinessCost(unready, { "number_sense.cardinality": { pKnown: 0.6 } })).toBe(0); // its own P(known) shows it
     expect(readinessCost(item("none", "", []), {})).toBe(0);
     // With the cost, the ready skill is taught first; the unready one is still served on its own.
     const cost = (a: Activity) => readinessCost(a, {});
     expect(selectNextItem([unready, ready], {}, undefined, undefined, cost)?.id).toBe("ready");
     expect(selectNextItem([unready], {}, undefined, undefined, cost)?.id).toBe("unready");
+  });
+
+  it("a prerequisite nothing trains never holds a skill back; the skill's own P(known) makes it ready", () => {
+    // make_ten waits on cardinality and number_bonds_10; with no number-bond items only cardinality counts.
+    const playable = new Set(["number_sense.count", "number_sense.cardinality", "fluency.make_ten"]);
+    const dag = playableGraph(SKILL_DAG, playable);
+    expect(dag["fluency.make_ten"].prerequisites).toEqual(["number_sense.cardinality"]);
+    expect(SKILL_DAG["fluency.make_ten"].prerequisites).toContain("operations.number_bonds_10"); // the engine's graph is untouched
+    const known: MasteryState = { "number_sense.cardinality": { pKnown: 0.9 } };
+    expect(readyFor("fluency.make_ten", known)).toBe(false); // the full graph: number bonds at the prior
+    expect(readyFor("fluency.make_ten", known, dag)).toBe(true);
+    expect(readyFor("fluency.make_ten", { "fluency.make_ten": { pKnown: 0.75 } })).toBe(true); // shown on its own
+    expect(readyFor("fluency.make_ten", { "fluency.make_ten": { pKnown: 0.5 } })).toBe(false);
+    const mt = item("mt", "fluency.make_ten");
+    expect(readinessCost(mt, known)).toBe(NOT_READY_COST);
+    expect(readinessCost(mt, known, dag)).toBe(0);
   });
 
   it("the blended prediction is the mean BKT prediction, averaged with Elo when it is given", () => {
