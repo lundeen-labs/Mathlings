@@ -24,7 +24,7 @@ export function numberLineSentence(a: NumberLine): AbstractSentence {
   };
   if (a.variant === "decades") {
     const tens = distance / (a.interval ?? 10);
-    sentence.strategy = `Start at ${a.start} and count on by tens, ${tens} ${tens === 1 ? "ten" : "tens"} in all.`;
+    sentence.strategy = `Start at ${a.start}. Count on by tens, ${tens} ${tens === 1 ? "ten" : "tens"} in all.`;
   }
   return sentence;
 }

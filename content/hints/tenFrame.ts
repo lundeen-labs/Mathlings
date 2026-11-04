@@ -82,7 +82,7 @@ function scatterCount(target: number): Record<HintStep, ResolvedHint> {
     ),
     strategy: rung(
       "strategy",
-      "Tap each one as you count it. It moves into a space, so you count it only once.",
+      "Tap each one as you count it. It moves into a space. You count it only once.",
       "Tap one, say its number. It moves into a space."
     ),
     narrowed:
@@ -174,8 +174,8 @@ function joinOn(prefill: number, target: number): Record<HintStep, ResolvedHint>
   return {
     nudge: rung(
       "nudge",
-      `${prefill} ${isAre(prefill)} already there. Listen again: how many more join them?`,
-      `${prefill} already there. How many more join them?`
+      `${prefill} ${isAre(prefill)} already there. ${added} more join them. Put in ${added} more.`,
+      `${prefill} already there. Put in ${added} more.`
     ),
     strategy: rung(
       "strategy",

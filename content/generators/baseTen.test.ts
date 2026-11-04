@@ -114,7 +114,7 @@ describe("Bamboo Bundler's words and sentence", () => {
     expect(sentenceText(abstractSentence(at(30)))).toBe("10 + 10 + 10 + 0 = ?");
     expect(abstractSentence(at(33)).maxDigits).toBe(2);
     const strategy = abstractHint(at(23), hintsFor(at(23)).strategy);
-    expect(strategy.caption).toBe("Count on by tens for the tens, then count on the ones.");
+    expect(strategy.caption).toBe("Count the tens by tens. Then count on the ones.");
     expect(abstractHint(at(23), hintsFor(at(23)).worked).caption).toBe("10 + 10 + 3 = 23. Now you try!");
   });
 

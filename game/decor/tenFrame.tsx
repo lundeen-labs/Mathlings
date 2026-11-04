@@ -72,7 +72,14 @@ export function DuskMeadow({ x, y, w, h }: Box) {
       </defs>
       <rect x={x} y={y + 4} width={w} height={h} rx={22} fill={INK} opacity={0.16} />
       <rect x={x} y={y} width={w} height={h} rx={22} fill={`url(#${sky})`} stroke={INK} strokeWidth={4} />
-      <circle cx={x + w - 30} cy={y + 28} r={14} fill={PALETTE.lemon} stroke={INK} strokeWidth={2.5} />
+      {/* A thin crescent, so it is never counted as one more glowing firefly (wave review, 2026-11-04). */}
+      <path
+        data-testid="dusk-moon"
+        d={`M ${x + w - 26} ${y + 14} A 14 14 0 1 0 ${x + w - 26} ${y + 42} A 18 18 0 0 1 ${x + w - 26} ${y + 14} Z`}
+        fill={PALETTE.lemon}
+        stroke={INK}
+        strokeWidth={2}
+      />
       <g fill="#FFFFFF">
         {stars.map(([sx, sy]) => (
           <circle key={`${sx}-${sy}`} cx={x + sx * w} cy={y + sy * h} r={2.2} />

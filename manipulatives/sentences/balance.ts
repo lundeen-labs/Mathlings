@@ -18,7 +18,7 @@ function missingTokens(a: Balance): SentenceToken[] {
 /**
  * The counting strategy for the shapes the generic rule in `abstractSentence.ts` does not fit (it
  * names a count only when the box is a whole side, or the second number of "a ± ? = c"):
- *   Swap Sides "3 + 5 = 5 + ?"   the same two numbers, swapped round (counting 3 + 5 would land on 8);
+ *   Swap Sides "3 + 5 = 5 + ?"   the same two numbers, in a new order (counting 3 + 5 would land on 8);
  *   "? + 3 = 8"                  start at 3 and count on until you reach 8 (the parts can swap);
  *   "? − 3 = 5"                  start at 5 and count on 3 (put back what was taken away).
  * Every other shape keeps the generic rule. Each count named here counts to the box.
@@ -26,7 +26,7 @@ function missingTokens(a: Balance): SentenceToken[] {
 function strategyFor(a: Balance): string | undefined {
   const side = a[a.missing];
   if (a.unknown === undefined || typeof side === "number") return undefined;
-  if (a.variant === "turnaround") return "Both sides have the same two numbers, swapped round.";
+  if (a.variant === "turnaround") return "Both sides have the same two numbers, in a new order.";
   if (a.unknown !== "left") return undefined;
   const total = a.missing === "left" ? a.right : a.left;
   if (typeof total !== "number") return undefined;

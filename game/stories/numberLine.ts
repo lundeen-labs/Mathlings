@@ -21,7 +21,7 @@ function countingStory(activity: NumberLine, level: "concrete" | "pictorial"): S
       return {
         ask: pictorial
           ? `Start at ${start}. Hop forward ${hops} more. Where does the marker land?`
-          : `Ooh! I start on vine ${start}, not on 1. Count on ${hops} more! Where do I land?`,
+          : `Ooh! I start on knot ${start}. Count on ${hops} more! Where do I land?`,
         icon,
         prop,
         pieces: pictorial ? "hops" : "swings",
@@ -49,7 +49,7 @@ function countingStory(activity: NumberLine, level: "concrete" | "pictorial"): S
       return {
         ask: pictorial
           ? `Start at ${start}. Hop back ${hops}. Where does the marker land?`
-          : `Coconut countdown! I'm on vine ${start}. Count back ${hops}! Where do I land?`,
+          : `Ooh! I'm on knot ${start}. Count back ${hops}! Where do I land?`, // no coconut is drawn yet
         icon,
         prop,
         pieces: pictorial ? "hops" : "swings",
@@ -66,11 +66,11 @@ function countingPraise(activity: NumberLine, lead: string, level: "concrete" | 
   const what = level === "pictorial" ? "You hopped the marker" : "You swung me";
   switch (activity.variant) {
     case "count_on_from":
-      return `${lead}${what} on from ${start} to ${target}, counting on!`;
+      return `${lead}${what} from ${start} to ${target}. That is counting on!`;
     case "decades":
-      return `${lead}${what} from ${start} to ${target}, counting by tens!`;
+      return `${lead}${what} from ${start} to ${target}. That is counting by tens!`;
     case "count_back":
-      return `${lead}${what} back from ${start} to ${target}, counting back!`;
+      return `${lead}${what} back from ${start} to ${target}. That is counting back!`;
     default:
       return undefined;
   }

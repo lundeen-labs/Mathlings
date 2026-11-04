@@ -36,7 +36,7 @@ export function factPraise(activity: Fact, lead: string, level: CpaLevel): strin
     const fingers = `${result} ${result === 1 ? "finger" : "fingers"}`;
     return op === "+"
       ? `${lead}${a} and ${b} more make ${fingers} up. ${a} + ${b} = ${result}!`
-      : `${lead}${fingers} ${result === 1 ? "is" : "are"} still up. ${a} - ${b} = ${result}!`;
+      : `${lead}${result === 0 ? "No fingers are" : `${fingers} ${result === 1 ? "is" : "are"}`} still up. ${a} - ${b} = ${result}!`;
   }
   return `${lead}${a} ${op} ${b} = ${answerKey(activity)}!`;
 }

@@ -246,7 +246,7 @@ export const LANDS: readonly Land[] = [
         warmUp: ["number_sense.cardinality"], // counting how many before adding to and taking from
         guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
         need: "Coconuts drop in and roll out. How many does Zen have now?", // what the place needs
-        thanks: "You counted what came in and what rolled out!", // said when the area is helped
+        thanks: "You put the parts together, slowly and carefully!", // said when the area is helped; interim until Hop Off the Log (1b) takes some away, then "You counted what came in and what rolled out!"
       }),
     ],
   },

@@ -24,14 +24,14 @@ export const TEN_FRAME_CORRECTIONS: Record<string, Correction> = {
   // may answer with fireflies still outside it, so the words name every one, never the jar's spaces.
   "count.double-counted": {
     tag: "count.double-counted",
-    speech: "Some got counted twice. Count each one just once.",
+    speech: "Let's count again. Count each one just once.",
     caption: "Count each one just once.",
     icon: "☝️",
     cpaHint: "stay",
   },
   "count.skipped": {
     tag: "count.skipped",
-    speech: "Some got missed. Count every one, one at a time.",
+    speech: "Let's count again. Count every one, one at a time.",
     caption: "Count every one. Leave none out.",
     icon: "🔍",
     cpaHint: "stay",

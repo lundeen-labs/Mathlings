@@ -19,8 +19,8 @@ export const BALANCE_CORRECTIONS: Record<string, Correction> = {
   // Swap Sides: the number already beside the box was put in it again.
   "properties.turnaround-unknown": {
     tag: "properties.turnaround-unknown",
-    speech: "That number is already on this side. Find the number that swapped over.",
-    caption: "That one is already here. Find the one that swapped.",
+    speech: "That number is already on this side. Find the number that moved to this side.",
+    caption: "That one is already here. Find the one that moved.",
     icon: "🔁",
     cpaHint: "drop-to-concrete",
   },

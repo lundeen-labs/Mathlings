@@ -26,7 +26,7 @@ export function baseTenSentence(a: BaseTen): AbstractSentence {
     const tokens: SentenceToken[] = [];
     for (let i = 0; i < tens; i++) tokens.push(num(10), op("+"));
     tokens.push(num(ones), op("="), UNKNOWN);
-    return { tokens, maxDigits: maxDigitsFor(a), strategy: "Count on by tens for the tens, then count on the ones." };
+    return { tokens, maxDigits: maxDigitsFor(a), strategy: "Count the tens by tens. Then count on the ones." };
   }
   return { tokens: [num(tens * 10), op("+"), num(ones), op("="), UNKNOWN], maxDigits: maxDigitsFor(a) };
 }

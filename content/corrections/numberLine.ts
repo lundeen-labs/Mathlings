@@ -33,7 +33,7 @@ export const NUMBER_LINE_CORRECTIONS: Record<string, Correction> = {
   // Start Here: the hops were counted from 1, not on from the starting number.
   "count.restarted-at-one": {
     tag: "count.restarted-at-one",
-    speech: "No need to start at 1. Say the number you are on, then count on from there.",
+    speech: "No need to start at 1. Say the number you are on. Count on from there.",
     caption: "Start on your number, then count on.",
     icon: "▶️",
     cpaHint: "stay",
@@ -41,7 +41,7 @@ export const NUMBER_LINE_CORRECTIONS: Record<string, Correction> = {
   // Vine Climb by Tens: the count of the tens went astray on the way.
   "skip.lost-place": {
     tag: "skip.lost-place",
-    speech: "Count by tens as you hop, one ten each time. Say each ten as you hop: ten, twenty, thirty.",
+    speech: "Count by tens, one ten for every hop. Say the knot you are on. Then say the next ten at each hop.",
     caption: "Count by tens, one ten for every hop.",
     icon: "🔟",
     cpaHint: "stay",

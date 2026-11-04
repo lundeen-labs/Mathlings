@@ -75,7 +75,7 @@ function underTheLeaf(whole: number, seen: number, hidden: number): Record<HintS
     ),
     narrowed: rung(
       "narrowed",
-      `Count on from the ones you can see, up to ${whole}. Put one on the glowing leaf for each count.`,
+      `Start with the ones you can see. Count on to ${whole}. Put one on the glowing leaf for each count.`,
       `Count on to ${whole}, one on the leaf each time.`,
       { highlight: { kind: "pulse-snap", snapId: "leaf" } }
     ),
@@ -111,16 +111,20 @@ function coconutSpill(activity: MakeTen): Record<HintStep, ResolvedHint> {
   const moved = Math.abs(left - activity.addend);
   const movedWord = moved === 1 ? "one" : String(moved);
   const giver = left < activity.addend ? "shell-left" : "shell-right"; // the group the worked way takes from
+  const from = giver === "shell-left" ? activity.addend : whole - activity.addend; // how many that group holds
+  const fromWhich = from > whole - from ? "the bigger group" : from < whole - from ? "the smaller group" : "either group"; // equal groups: either one works
   return {
     nudge: rung(
       "nudge",
-      `There are ${whole} in all. Find a new way to put them in the two groups.`,
+      `There are ${whole} in all. Put them in the two groups a new way.`,
       `Split ${whole} into two groups a new way.`
     ),
+    // Which group to take from, so the move makes a new way and never the shown split turned around
+    // (moving one into the smaller of 2 and 3 makes 3 and 2; wave review, 2026-11-04).
     strategy: rung(
       "strategy",
-      "Move one from one group to the other. Then count both groups.",
-      "Move one across, then count both groups."
+      `Move ${movedWord} from ${fromWhich} to the other. Then count both groups.`,
+      `Move ${movedWord} from ${fromWhich}, then count both groups.`
     ),
     narrowed: rung(
       "narrowed",
@@ -135,7 +139,7 @@ function coconutSpill(activity: MakeTen): Record<HintStep, ResolvedHint> {
       {
         workedExample: {
           steps: [
-            `We started with ${activity.addend} and ${whole - activity.addend}.`,
+            `At the start: ${activity.addend} and ${whole - activity.addend}.`,
             `Move ${movedWord} across.`,
             `Now the groups have ${left} and ${right}.`,
             `${left} and ${right} make ${whole} too.`,

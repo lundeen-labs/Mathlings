@@ -57,7 +57,7 @@ export const MAKE_TEN_CORRECTIONS: Record<string, Correction> = {
   },
   "bond.repeated-split": {
     tag: "bond.repeated-split",
-    speech: "That is the way we saw at the start, even turned around. Try a new way!",
+    speech: "That is the same split as the start. Try a new way!",
     caption: "Same split as the start. Try a new way!",
     icon: "🔀",
     cpaHint: "stay",

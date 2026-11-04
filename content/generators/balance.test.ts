@@ -146,7 +146,7 @@ describe("the operand kinds' copy", () => {
     const take = anySlot.find((a) => /^\d+ − \? = \d+$/.test(sentenceText(abstractSentence(a))));
     if (!take || typeof take.left === "number") throw new Error("no a − ? = c item");
     expect(storyFor(take).ask).toBe("A puzzle for us! Take stones off the full pan until the seesaw balances.");
-    expect(storyFor(take, "pictorial").ask).toBe("Make both sides even! Take dots off the pan until both sides match.");
+    expect(storyFor(take, "pictorial").ask).toBe("Take dots off the pan until the drawing balances.");
     expect(praiseFor(take, true)).toBe(`Nice thinking! ${take.left.left} − ${take.left.right} = ${take.right}. The seesaw balances!`);
     const add = anySlot.find((a) => /^\d+ = \? \+ \d+$/.test(sentenceText(abstractSentence(a)))); // c = ? + b
     if (!add || typeof add.right === "number") throw new Error("no c = ? + b item");
@@ -284,7 +284,7 @@ describe("the two kinds' number sentences", () => {
   it("set their own counting strategy only where the generic rule does not fit, each one counting to the box", () => {
     const sum = { left: 3, op: "+", right: 5 } as const;
     expect(balanceSentence(operand(sum, { left: 5, op: "+", right: 3 }, "right", "right", "turnaround")).strategy).toBe(
-      "Both sides have the same two numbers, swapped round.",
+      "Both sides have the same two numbers, in a new order.",
     );
     expect(balanceSentence(operand(sum, 8, "left", "left")).strategy).toBe("Start at 5 and count on until you reach 8."); // ? + 5 = 8: 3
     expect(balanceSentence(operand({ left: 8, op: "-", right: 3 }, 5, "left", "left")).strategy).toBe("Start at 5 and count on 3."); // ? − 3 = 5: 8

@@ -234,10 +234,10 @@ describe("the counting lines' number sentence on the pad", () => {
 
   it("counts the tens on Vine Climb by Tens, never forty ones, and never says the box", () => {
     const tens = line("decades", 20, 50);
-    expect(abstractSentence(tens).strategy).toBe("Start at 20 and count on by tens, 3 tens in all.");
-    expect(abstractSentence(line("decades", 0, 10)).strategy).toBe("Start at 0 and count on by tens, 1 ten in all.");
+    expect(abstractSentence(tens).strategy).toBe("Start at 20. Count on by tens, 3 tens in all.");
+    expect(abstractSentence(line("decades", 0, 10)).strategy).toBe("Start at 0. Count on by tens, 1 ten in all.");
     const strategy = abstractHint(tens, hintsFor(tens).strategy).caption;
-    expect(strategy).toBe("Start at 20 and count on by tens, 3 tens in all.");
+    expect(strategy).toBe("Start at 20. Count on by tens, 3 tens in all.");
     expect(strategy).not.toMatch(/\b50\b/);
     expect(abstractHint(tens, hintsFor(tens).worked).caption).toBe("20 + 30 = 50. Now you try!");
     // the other two keep the generic count, which counts to the box
@@ -280,7 +280,7 @@ describe("the counting lines' words", () => {
   });
 
   it("ask for the count, never the landing, and praise the counting with the real numbers", () => {
-    expect(storyFor(line("count_on_from", 7, 10)).ask).toBe("Ooh! I start on vine 7, not on 1. Count on 3 more! Where do I land?");
+    expect(storyFor(line("count_on_from", 7, 10)).ask).toBe("Ooh! I start on knot 7. Count on 3 more! Where do I land?");
     expect(storyFor(line("count_on_from", 7, 10), "pictorial").ask).toBe("Start at 7. Hop forward 3 more. Where does the marker land?");
     expect(storyFor(line("decades", 0, 40)).ask).toBe("Ooh! Each knot is ten more. Swing 4 times, one knot each time! Where do I land?");
     expect(storyFor(line("decades", 20, 30)).ask).toBe("Ooh! I'm on knot 20. Each knot is ten more. Swing once, to the next knot! Where do I land?");
@@ -293,14 +293,14 @@ describe("the counting lines' words", () => {
     }
     expect(hintsFor(line("decades", 20, 50)).narrowed.caption).toBe("Hop 3 times from 20, ten each hop.");
     expect(CORRECTIONS["skip.lost-place"].speech).not.toMatch(/keep your place/i);
-    expect(storyFor(line("count_back", 15, 12)).ask).toBe("Coconut countdown! I'm on vine 15. Count back 3! Where do I land?");
+    expect(storyFor(line("count_back", 15, 12)).ask).toBe("Ooh! I'm on knot 15. Count back 3! Where do I land?");
     expect(storyFor(line("count_back", 15, 12), "abstract").ask).toBe("Can you help me? What number goes in the box?");
     for (const a of lines) {
       for (const level of ["concrete", "pictorial"] as const) expect(storyFor(a, level).ask, a.id).not.toMatch(new RegExp(String.raw`\b${a.target}\b`));
     }
-    expect(praiseFor(line("count_on_from", 7, 10), true)).toBe("Wow! You swung me on from 7 to 10, counting on!");
-    expect(praiseFor(line("decades", 20, 50), false, "pictorial")).toBe("You kept trying! You hopped the marker from 20 to 50, counting by tens!");
-    expect(praiseFor(line("count_back", 15, 12), true)).toBe("Wow! You swung me back from 15 to 12, counting back!");
+    expect(praiseFor(line("count_on_from", 7, 10), true)).toBe("Wow! You swung me from 7 to 10. That is counting on!");
+    expect(praiseFor(line("decades", 20, 50), false, "pictorial")).toBe("You kept trying! You hopped the marker from 20 to 50. That is counting by tens!");
+    expect(praiseFor(line("count_back", 15, 12), true)).toBe("Wow! You swung me back from 15 to 12. That is counting back!");
     expect(praiseFor(line("count_back", 15, 12), true, "abstract")).toBe("Wow! You found the missing number: 15 − 3 = 12!");
   });
 

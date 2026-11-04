@@ -207,7 +207,7 @@ export function sentenceHint(sentence: AbstractSentence, key: number, generated:
   switch (generated.step) {
     case "nudge":
       hint.speech = `Read the number sentence again. ${spokenSentence(sentence)}`;
-      hint.caption = `Read it again: ${text} What number goes in the box?`;
+      hint.caption = `Read it again: ${text}${/[.!?]$/.test(text) ? "" : "."} What number goes in the box?`; // a sentence ending in a number gets its full stop
       break;
     case "strategy":
       hint.speech = strategy;

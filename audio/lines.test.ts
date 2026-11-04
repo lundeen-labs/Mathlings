@@ -13,6 +13,12 @@ import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
 import frozen from "../content/__fixtures__/ids-617a3f8.json"; // the 597 items whose copy is rendered
 import { allNarrationLines } from "./lines";
+import { tiersFor } from "../core/kind";
+import { isSpatialActivity } from "../manipulatives/abstractSentence";
+import type { Activity } from "../core/types";
+
+/** A spatial item played only as its number sentence: it never shows a board. */
+const sentenceOnly = (item: Activity) => isSpatialActivity(item) && tiersFor(item).every((t) => t === "abstract");
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
 // Vitest runs from the repo root (the single shared config lives there).
@@ -70,8 +76,10 @@ describe("allNarrationLines", () => {
       expect(heard(TAP_ME_LINE, guide), `the guide's "tap me" offer for ${item.id}`).toBe(true); // spoken after quiet time
       expect(heard(praiseFor(item, true), guide), `first-try praise for ${item.id}`).toBe(true);
       expect(heard(praiseFor(item, false), guide), `retry praise for ${item.id}`).toBe(true);
-      for (const [rung, hint] of Object.entries(hintsFor(item))) {
-        expect(heard(hint.speech, HINT_GUIDE), `${rung} hint for ${item.id}`).toBe(true);
+      if (!sentenceOnly(item)) {
+        for (const [rung, hint] of Object.entries(hintsFor(item))) {
+          expect(heard(hint.speech, HINT_GUIDE), `${rung} hint for ${item.id}`).toBe(true);
+        }
       }
     }
     for (const correction of Object.values(CORRECTIONS)) {
@@ -79,6 +87,18 @@ describe("allNarrationLines", () => {
     }
     for (const beat of allStoryBeats()) expect(heard(beatSpeech(beat), beat.speaker), `story ${beat.key}`).toBe(true);
     for (const line of worldLines()) expect(heard(line.text, line.speaker), `world line "${line.text}" by ${line.speaker}`).toBe(true); // every World line, in its host's voice
+  });
+
+  it("leaves out the board rungs of an item played only as its sentence: nobody would hear them", () => {
+    const sentenceOnlyItems = CONTENT.filter(sentenceOnly);
+    expect(sentenceOnlyItems.length).toBeGreaterThan(0); // Mystery Stone's "? − 1 = 5"
+    const boardSaid = new Set(CONTENT.filter((item) => !sentenceOnly(item)).flatMap((item) => Object.values(hintsFor(item)).map((h) => h.speech)));
+    const ids = new Set(lines.map((line) => line.id));
+    for (const item of sentenceOnlyItems) {
+      for (const hint of Object.values(hintsFor(item))) {
+        if (!boardSaid.has(hint.speech)) expect(ids.has(narrationLineId(hint.speech, HINT_GUIDE)), `${item.id}: "${hint.speech}"`).toBe(false);
+      }
+    }
   });
 
   it("lists the World's lines in their hosts' voices, tagged world", () => {

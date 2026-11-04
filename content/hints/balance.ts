@@ -77,7 +77,7 @@ function balanceEquation(activity: Balance): Record<HintStep, ResolvedHint> {
 }
 
 /**
- * Swap Sides ("3 + 5 = 5 + ?"): both sides hold the same two numbers, swapped round, so the box is the
+ * Swap Sides ("3 + 5 = 5 + ?"): both sides hold the same two numbers in a new order, so the box is the
  * number of the other side that is not beside it yet. Before the worked rung no rung says the box's
  * number; the narrowed rung names only the number already beside the box, which is never the box's.
  * Board words true of both boards: "side", "glowing side".
@@ -92,7 +92,7 @@ function swapSides(activity: Balance, side: Exclude<Expr, number>, unknown: "lef
     strategy: rung(
       "strategy",
       "Both sides use the same two numbers. They just swap places.",
-      "Same two numbers, swapped round."
+      "Same two numbers, in a new order."
     ),
     narrowed: rung(
       "narrowed",
@@ -106,7 +106,7 @@ function swapSides(activity: Balance, side: Exclude<Expr, number>, unknown: "lef
       `${known} = ${filled}. Now you try!`,
       {
         workedExample: {
-          steps: [`One side is ${known}.`, `The other side has ${beside} already.`, `Swap the numbers round: ${filled}.`, `So the missing number is ${key}.`, "Now you try."],
+          steps: [`One side is ${known}.`, `The other side has ${beside} already.`, `Swap the two numbers: ${filled}.`, `So the missing number is ${key}.`, "Now you try."],
         },
       }
     ),

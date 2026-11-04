@@ -89,8 +89,10 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
     }
     const hints = hintsFor(item);
     const onPad = isSpatialActivity(item) && tiers.includes("abstract"); // only a spatial item is answered on the pad
+    // A spatial item played only as its sentence ("? − 1 = 5") never shows a board, so its board rungs are never said.
+    const onBoard = !isSpatialActivity(item) || tiers.some((t) => t !== "abstract");
     for (const rung of HINT_RUNGS) {
-      add(hints[rung].speech, HINT_GUIDE, "hint");
+      if (onBoard) add(hints[rung].speech, HINT_GUIDE, "hint");
       // On the abstract pad the rung is re-said about the sentence.
       if (onPad) add(abstractHint(item, hints[rung]).speech, HINT_GUIDE, "hint");
     }

@@ -35,10 +35,10 @@ export function balanceStory(activity: Balance, level: CpaLevel): Story {
     const ask = !operand
       ? "Make both sides even! Put dots on the empty side."
       : activity.variant === "turnaround"
-        ? "Make both sides even! Both sides use the same numbers. Add dots."
+        ? "Make the drawing balance! Both sides use the same numbers. Add dots."
         : take
-          ? "Make both sides even! Take dots off the pan until both sides match."
-          : "Make both sides even! Add dots to the pan that has some.";
+          ? "Take dots off the pan until the drawing balances."
+          : "Make the drawing balance! Add dots to the side with the box.";
     return { ask, icon: "⚖️", prop: "dot", pieces: "dots" };
   }
   const ask = !operand

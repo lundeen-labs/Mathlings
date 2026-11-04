@@ -21,7 +21,7 @@ function bundle(value: number): Record<HintStep, ResolvedHint> {
     nudge: rung("nudge", `Make ${value} with loose ones. Ten ones make one ten.`, `Make ${value}. Ten ones make one ten.`),
     strategy: rung(
       "strategy",
-      "Put the ones on the Ones side one at a time, and count them. Every ten ones make one ten.",
+      "Put the ones on the Ones side. Count each one. Every ten ones make one ten.",
       "Count the ones in. Every ten ones make a ten."
     ),
     narrowed: rung(
