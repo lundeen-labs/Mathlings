@@ -244,30 +244,33 @@ describe("One More Banana (fill_to): bananas the child may take out again", () =
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 3 });
   });
 
-  it("fits the whole tray in the board, so every banana taken out of the basket lands on the board (every item, both board tiers)", () => {
-    // The stage fits a board to where its pieces start; the basket's bananas start in the cells and go
-    // home to the tray's end, so the board's own bounds must take the tray in.
-    const items = CONTENT.filter((c): c is Extract<Activity, { type: "ten_frame_build" }> => kindKey(c) === "ten_frame_build:fill_to");
-    expect(items.length).toBeGreaterThan(0);
-    for (const item of items) {
-      for (const tier of ["concrete", "pictorial"] as const) {
-        const { container, unmount } = render(<TenFrame activity={item} reducedMotion onAnswer={vi.fn()} cpaLevel={tier} />);
-        const viewBox = container.querySelector("svg[viewBox]")?.getAttribute("viewBox") ?? "";
-        const [bx, by, bw, bh] = viewBox.split(" ").map(Number);
-        unmount();
-        const scene = buildTenFrameScene(item, tier);
-        for (const e of [...scene.entities.values()].filter((p) => p.occupies !== null)) tapEntity(scene, e.id);
-        for (const e of scene.entities.values()) {
-          const half = Math.max(e.shape.type === "circle" ? e.shape.r : 0, 22); // a piece's 44 px hit box
-          const where = `${item.id} ${tier} ${e.id}`;
-          expect(e.pos.x - half, where).toBeGreaterThanOrEqual(bx);
-          expect(e.pos.x + half, where).toBeLessThanOrEqual(bx + bw);
-          expect(e.pos.y - half, where).toBeGreaterThanOrEqual(by);
-          expect(e.pos.y + half, where).toBeLessThanOrEqual(by + bh);
-        }
-      }
-    }
+  // Every item at both board tiers, one case each: the 74 renders in one test ran past Vitest's 5 s
+  // limit on a loaded machine once all the Wave 1a packages were merged.
+  const fillTo = CONTENT.filter((c): c is Extract<Activity, { type: "ten_frame_build" }> => kindKey(c) === "ten_frame_build:fill_to");
+  it("has One More Banana items to check", () => {
+    expect(fillTo.length).toBeGreaterThan(0);
   });
+  it.each(fillTo.flatMap((item) => (["concrete", "pictorial"] as const).map((tier) => [item.id, tier, item] as const)))(
+    "fits the whole tray in the board, so every banana taken out of the basket lands on the board: %s at %s",
+    (_id, tier, item) => {
+      // The stage fits a board to where its pieces start; the basket's bananas start in the cells and go
+      // home to the tray's end, so the board's own bounds must take the tray in.
+      const { container, unmount } = render(<TenFrame activity={item} reducedMotion onAnswer={vi.fn()} cpaLevel={tier} />);
+      const viewBox = container.querySelector("svg[viewBox]")?.getAttribute("viewBox") ?? "";
+      const [bx, by, bw, bh] = viewBox.split(" ").map(Number);
+      unmount();
+      const scene = buildTenFrameScene(item, tier);
+      for (const e of [...scene.entities.values()].filter((p) => p.occupies !== null)) tapEntity(scene, e.id);
+      for (const e of scene.entities.values()) {
+        const half = Math.max(e.shape.type === "circle" ? e.shape.r : 0, 22); // a piece's 44 px hit box
+        const where = `${item.id} ${tier} ${e.id}`;
+        expect(e.pos.x - half, where).toBeGreaterThanOrEqual(bx);
+        expect(e.pos.x + half, where).toBeLessThanOrEqual(bx + bw);
+        expect(e.pos.y - half, where).toBeGreaterThanOrEqual(by);
+        expect(e.pos.y + half, where).toBeLessThanOrEqual(by + bh);
+      }
+    },
+  );
 
   it("reads the board as untouched until the child moves something, so Done asks for a hint instead", async () => {
     const user = userEvent.setup();
