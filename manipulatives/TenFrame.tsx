@@ -34,7 +34,7 @@ import type { RendererProps } from "../player/kernel";
 import type { ActivityOf } from "../core/types";
 import { clampTier } from "../core/kind";
 import { useInteraction, type UseInteractionResult } from "../interaction/useInteraction";
-import { buildTenFrameScene, CHAIN, chainCellCenter, chainSize, meadowBox } from "../scenes/tenFrameScene";
+import { buildTenFrameScene, CHAIN, chainCellCenter, chainSize, meadowBox, trayBox } from "../scenes/tenFrameScene";
 import type { SceneTier } from "../scenes/tier";
 import type { Bounds } from "../game/Stage";
 import { canvasSize, cellLayout, CELL, CELLS_PER_FRAME, GAP, PAD, ROWS } from "./layout";
@@ -160,10 +160,15 @@ function fireflyLook(interaction: UseInteractionResult, tier: SceneTier): Look {
   };
 }
 
-/** One More Banana: Sage's basket, one per ten, bananas at any size (dots when drawn). */
+/**
+ * One More Banana: Sage's basket, one per ten, bananas at any size (dots when drawn). The bounds take
+ * in the whole tray ({@link trayBox}): the bananas already in the basket have their homes at the tray's
+ * end, which the stage would not otherwise fit, so one taken out would land below the board.
+ */
 function oneMoreLook(activity: TenFrameActivity, tier: SceneTier): Look {
   const { frames } = activity;
   const { width, height } = canvasSize(frames);
+  const tray = trayBox(frames);
   const pictorial = tier === "pictorial";
   return {
     label: pictorial
@@ -181,7 +186,7 @@ function oneMoreLook(activity: TenFrameActivity, tier: SceneTier): Look {
         })}
       </g>
     ),
-    decorBounds: { x: 0, y: 0, w: width, h: height },
+    decorBounds: { x: 0, y: 0, w: width, h: Math.max(height, tray.y + tray.h) },
   };
 }
 

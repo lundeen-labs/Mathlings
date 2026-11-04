@@ -51,9 +51,14 @@ Newton in the bottom-left corner, so the numerals go to the right edge and Done 
 the top of the row, above the guide's head; the DOM keeps the numerals first, so Tab order is still
 choose, then Done (the legend is then read only by a screen reader; the guide's ask already says it).
 The tiles' resting lip is a class, not an inline style, so the keyboard focus ring (a white outline in
-a thick ink ring) shows. The fireflies are named by letter ("firefly A"), never by number, so no name
-says the count. One More Banana's bananas are named in their spaces' order (1 to `prefill` in the
-basket, the tray's on from there), so a screen reader never hears "banana 10" in a basket of one.
+a thick ink ring) shows. The fireflies are named by letter ("firefly A"), never by number, and the jar's
+spaces are all "a space in the jar" ("a space in the ten-frame" for dots), so neither a name nor the
+"firefly J placed in ..." announcement says the count. One More Banana's bananas are named in their
+spaces' order (1 to `prefill` in the basket, the tray's on from there), so a screen reader never hears
+"banana 10" in a basket of one. The stage fits a board to where its pieces start, and the basket's
+bananas start in the cells but go home to the tray's end, so One More Banana passes the whole tray
+(`trayBox`) in its drawn bounds: a banana taken out always lands on the board, never under Done or off
+the screen (`TenFrame.test.tsx` checks every item at both board tiers).
 
 The narrowed hint of One More Banana and Hop On the Log rings every space the answer fills, from the
 first one, and says to fill those and leave the rest empty. The board is never reset after a miss, so

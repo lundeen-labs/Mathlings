@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildTenFrameScene, keyAndMiss, meadowBox, scatterPositions, solveTo } from "./tenFrameScene";
+import { buildTenFrameScene, keyAndMiss, meadowBox, scatterPositions, solveTo, trayBox } from "./tenFrameScene";
 import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
 import type { Activity, ActivityOf } from "../core/types";
 import { gradeAnswer } from "../player/kernel";
@@ -165,6 +165,22 @@ describe("Firefly Count's scene (scatter)", () => {
     for (const e of sorted) expect(e.a11yLabel).not.toMatch(/\d/);
   });
 
+  it("names no space and no firefly with a number, at either board tier, for every item", () => {
+    // The stage reads "firefly J placed in <space>" as each one flies in; a numbered last space would
+    // say the count before the child picks it.
+    const items = CONTENT.filter((c): c is TenFrame => kindKey(c) === "ten_frame_build:scatter");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const scene = buildTenFrameScene(item, tier);
+        for (const s of scene.snaps) expect(s.a11yLabel, `${item.id} ${tier}`).not.toMatch(/\d/);
+        for (const e of pieces(scene)) expect(e.a11yLabel, `${item.id} ${tier}`).not.toMatch(/\d/);
+      }
+    }
+    expect(buildTenFrameScene(scatter(4), "concrete").snaps[0].a11yLabel).toBe("a space in the jar");
+    expect(buildTenFrameScene(scatter(4), "pictorial").snaps[0].a11yLabel).toBe("a space in the ten-frame");
+  });
+
   it("sends a tapped firefly into the next space and a tapped jar firefly back to its spot in the meadow", () => {
     const scene = buildTenFrameScene(scatter(5), "concrete");
     const [first, second] = pieces(scene).sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
@@ -223,6 +239,27 @@ describe("One More Banana's scene (fill_to, removable prefill)", () => {
     tapEntity(scene, inBasket[inBasket.length - 1].id);
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 3 });
     expect(gradeAnswer(fill(4, 3), scene.deriveAnswer(scene)).correct).toBe(true);
+  });
+
+  it("keeps every tray home inside trayBox, the bananas taken out of the basket included, for every item", () => {
+    const items = CONTENT.filter((c): c is TenFrame => kindKey(c) === "ten_frame_build:fill_to");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const scene = buildTenFrameScene(item, tier);
+        const box = trayBox(item.frames);
+        for (const e of pieces(scene).filter((p) => p.occupies !== null)) tapEntity(scene, e.id); // empty the basket
+        expect(filled(scene), item.id).toBe(0);
+        for (const e of pieces(scene)) {
+          const r = e.shape.type === "circle" ? e.shape.r : 0;
+          const where = `${item.id} ${tier} ${e.id}`;
+          expect(e.pos.x - r, where).toBeGreaterThanOrEqual(box.x);
+          expect(e.pos.x + r, where).toBeLessThanOrEqual(box.x + box.w);
+          expect(e.pos.y - r, where).toBeGreaterThanOrEqual(box.y);
+          expect(e.pos.y + r, where).toBeLessThanOrEqual(box.y + box.h);
+        }
+      }
+    }
   });
 
   it("names the bananas in the basket 1 to prefill in their spaces' order, and the tray's on from there", () => {

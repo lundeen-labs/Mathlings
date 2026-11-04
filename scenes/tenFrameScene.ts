@@ -56,6 +56,27 @@ const CELL_SNAP_R = Math.round(CELL * 0.75); // ~42px
 const TRAY_GAP = 28;
 /** Horizontal pitch of counters laid out in the tray. */
 const TRAY_PITCH = COUNTER_R * 2 + 12;
+/** Distance between the tray's rows. */
+const TRAY_ROW_PITCH = COUNTER_R * 2 + 12;
+
+/** How many counters fit in one tray row: the rows are as wide as the frame. */
+function trayPerRow(frames: 1 | 2): number {
+  const { width } = canvasSize(frames);
+  return Math.max(1, Math.floor((width - COUNTER_R) / TRAY_PITCH));
+}
+
+/**
+ * The box the whole tray takes below the frame, every counter at full size: every home a counter can
+ * be sent back to lies inside it. The stage fits a board to where its pieces START, so a board that
+ * starts with some of the tray already in the cells (One More Banana) passes this box as part of its
+ * drawn bounds; otherwise a banana taken out of the basket would land below the fitted board, over the
+ * Done button or off the screen.
+ */
+export function trayBox(frames: 1 | 2, supply: number = frames * CELLS_PER_FRAME): { x: number; y: number; w: number; h: number } {
+  const { width, height } = canvasSize(frames);
+  const rows = Math.max(1, Math.ceil(supply / trayPerRow(frames)));
+  return { x: 0, y: height + TRAY_GAP - COUNTER_R, w: width, h: (rows - 1) * TRAY_ROW_PITCH + COUNTER_R * 2 };
+}
 
 /** Narrow the activity union to the ten-frame variant (mirrors `asTenFrame`). */
 function asTenFrameBuild(activity: Activity): Extract<Activity, { type: "ten_frame_build" }> {
@@ -153,8 +174,8 @@ function buildChainTray(tier: SceneTier): Entity[] {
  * Counters are laid out in rows the same width as the frame.
  */
 function buildTray(frames: 1 | 2, supply: number, tier: SceneTier): Entity[] {
-  const { width, height } = canvasSize(frames);
-  const perRow = Math.max(1, Math.floor((width - COUNTER_R) / TRAY_PITCH));
+  const { height } = canvasSize(frames);
+  const perRow = trayPerRow(frames);
   const trayTop = height + TRAY_GAP;
   const r = markSize(COUNTER_R, tier);
   const counters: Entity[] = [];
@@ -166,7 +187,7 @@ function buildTray(frames: 1 | 2, supply: number, tier: SceneTier): Entity[] {
       kind: "counter",
       pos: {
         x: COUNTER_R + col * TRAY_PITCH,
-        y: trayTop + row * (COUNTER_R * 2 + 12),
+        y: trayTop + row * TRAY_ROW_PITCH,
       },
       shape: { type: "circle", r },
       draggable: true,
@@ -326,7 +347,10 @@ export function buildTenFrameScene(activity: Activity, cpaLevel: CpaLevel): Scen
   };
 
   if (spec.variant === "scatter") {
-    const snaps = buildCells(1);
+    // The jar's spaces are not numbered either: the stage says "firefly J placed in <space>" as each
+    // one flies in, and "cell 10" for the last would tell a screen-reader child the count.
+    const space = tier === "pictorial" ? "a space in the ten-frame" : "a space in the jar";
+    const snaps = buildCells(1).map((cell) => ({ ...cell, a11yLabel: space }));
     add(buildScatter(spec.target, spec.scatterSeed ?? 0, tier));
     return createScene({ entities, snaps, allowPan: false, deriveAnswer: countFilled });
   }
