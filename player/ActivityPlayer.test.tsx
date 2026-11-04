@@ -792,6 +792,8 @@ describe("ActivityPlayer — how the session presents an item", () => {
     const demo = screen.getByTestId("demonstration");
     expect(demo).toHaveTextContent("Filled 7 spaces, counting each one. Now you try!");
     expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+    // One spoken line and its caption, no numbered steps: a small bubble a pre-reader does not have to read.
+    expect(demo.querySelector("ol")).toBeNull();
     act(() => clock.advance(STATE_DURATION_MS.demonstrate));
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "false");
   });
@@ -864,6 +866,21 @@ describe("ActivityPlayer — how the session presents an item", () => {
     expect(aside.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // the board comes after it
     expect(aside.parentElement).toBe(board.parentElement); // siblings in the board's column, so the board fits under it
     expect(aside.className).not.toMatch(/\babsolute\b/);
+  });
+
+  it("beside a note docked on a sideways phone, the board starts right of the Map button; without one it is untouched", () => {
+    // On a short screen the note docks in a column at the board's right (flex-row-reverse), so the narrower
+    // board would be centred further left, under the floating "← Map" button: the board gets a left margin
+    // as wide as the button (live check: a tap on the top-left space at 640x320 and 667x375 stays on the board).
+    play({ aside: <p data-testid="note">Newton's note</p> });
+    expect(screen.getByTestId("board").className).toMatch(/(^|\s)short:ml-32(\s|$)/);
+    expect(screen.getByTestId("board-aside").parentElement!.className).toMatch(/(^|\s)short:flex-row-reverse(\s|$)/);
+  });
+
+  it("with no note, the board keeps the whole width (no Map margin)", () => {
+    play();
+    expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);
+    expect(screen.queryByTestId("board-aside")).not.toBeInTheDocument();
   });
 
   it("with sound on, Newton says the worked example only after the guide's ask, and once", () => {

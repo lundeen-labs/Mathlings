@@ -27,6 +27,14 @@ import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
 
+/**
+ * On a sideways phone with a note docked beside the board, the board starts this far in from the left
+ * (8rem, 144 px at the app's 18 px root size), clear of the "← Map" button that floats over the play
+ * screen's top-left corner (7.5rem, 135 px wide, `shell/App.tsx`); in rem, so it keeps clear when the
+ * text is scaled. Without the note the full-width board is centred well clear of it.
+ */
+const BOARD_BESIDE_MAP = "short:ml-32";
+
 /** Silence left after a spoken praise line before the next activity swaps in. */
 const PRAISE_BREATH_MS = 400;
 /**
@@ -116,7 +124,8 @@ export interface ActivityPlayerProps {
   onComplete: (grade: Grade, firstTry: boolean, demonstrated: boolean) => void;
   /**
    * The first item of a kind the learner has never played: once the guide has asked for it, Newton
-   * shows the worked example (this item's `worked` hint, steps and all) before the first try, and the
+   * shows the worked example (this item's `worked` hint: its spoken line and caption, without the
+   * numbered steps, while the board glows where it points) before the first try, and the
    * guide plays the demonstration. No miss is counted; the session records the attempt as guided
    * when it opened (`onAnswered`'s `demonstrated`). The child's first press on the screen (outside
    * the guide and Newton) tucks the bubble away so no piece stays covered; tapping Newton shows it again.
@@ -142,6 +151,12 @@ export interface ActivityPlayerProps {
    * can never cover a piece, a slot or the Done button.
    */
   aside?: ReactNode;
+}
+
+/** A hint rung without its worked example's numbered steps (the caption, speech and glow stay). */
+function withoutSteps(hint: ReturnType<typeof selectHint>): ReturnType<typeof selectHint> {
+  const { workedExample: _steps, ...rest } = hint;
+  return rest;
 }
 
 /** The guide's celebration for a correct answer (the spec's levels 1 to 3). */
@@ -465,7 +480,11 @@ export function ActivityPlayer({
   if (demoShowing) demoShownRef.current = true; // it opened before the first try: that try is guided
   demoUpRef.current = demoShowing;
   const workedRung = demoShowing ? selectHint(activity, "worked") : null;
-  const demoHint = workedRung !== null && onPad ? abstractHint(activity, workedRung) : workedRung;
+  const workedHint = workedRung !== null && onPad ? abstractHint(activity, workedRung) : workedRung;
+  // The demonstration is Newton's spoken example, its one-line caption and the board's glow; the numbered
+  // steps (text a pre-reader cannot read, and a bubble tall enough to cover the board or leave a sideways
+  // phone) stay with the worked rung a child reaches after four misses.
+  const demoHint = workedHint ? withoutSteps(workedHint) : null;
   // While Newton says "Watch", the board points at what he means: the narrowed rung's glow (the spaces to
   // fill, the ticks to hop, the pan or the mat), since the worked rung itself marks nothing.
   const demoPoint = demoShowing ? (demoHint?.highlight ?? selectHint(activity, "narrowed").highlight) : undefined;
@@ -535,10 +554,12 @@ export function ActivityPlayer({
         {/* A note takes its own room and the board fits what is left: above the board, or on a sideways
             phone (where the board needs the whole height) in a narrow column at its right, under the sound button.
             It stays above the guide's corner (z-40 over z-30): a long ask bubble may pass under its edge for the
-            few seconds it is up, but never over the note's buttons. */}
+            few seconds it is up, but never over the note's buttons. A narrower board is centred further left, so
+            beside a docked note the board also starts right of the "← Map" button, which floats over the
+            top-left corner (`BOARD_BESIDE_MAP`): a tap on the top-left space never leaves the activity. */}
         <div className="flex min-h-0 flex-1 flex-col short:flex-row-reverse">
         {aside && (
-          <div data-testid="board-aside" className="relative z-40 flex shrink-0 justify-center pb-2 short:w-44 short:justify-end short:pt-14 short:pb-0 short:pl-2">
+          <div data-testid="board-aside" className="relative z-40 flex shrink-0 justify-center pb-2 short:w-36 short:justify-end short:pt-14 short:pb-0 short:pl-1">
             {aside}
           </div>
         )}
@@ -549,7 +570,7 @@ export function ActivityPlayer({
             data-celebrating={celebrating ? "true" : undefined}
             inert={celebrating}
             // No frame and no glow: the pieces sit straight on the place's stage in the scene.
-            className={`relative min-h-0 min-w-0 flex-1 ${nudging ? "board-nudge" : ""}`}
+            className={`relative min-h-0 min-w-0 flex-1 ${aside ? BOARD_BESIDE_MAP : ""} ${nudging ? "board-nudge" : ""}`}
           >
             <Renderer
               activity={boardActivity}

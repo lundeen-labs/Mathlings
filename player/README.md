@@ -44,8 +44,10 @@ The activity-playing engine that sits between the app shell and the manipulative
   ..." appears only when the item has a concrete tier to switch to (`tiersFor`).
   The session's presentation arrives as four props:
   - `demonstrate`: the first item of a kind the child has never played. Once the guide's ask has been
-    heard (its bubble time), Newton's bubble shows the item's worked hint (steps and all; re-said about
-    the sentence on the pad) and the guide plays its demonstration, before any try and counting no miss.
+    heard (its bubble time), Newton's bubble shows the item's worked hint as one spoken line and its
+    caption (re-said about the sentence on the pad; the numbered steps, text a pre-reader cannot read,
+    stay with the worked rung after four misses) and the guide plays its demonstration, before any try
+    and counting no miss.
     While it shows, the board glows where Newton means (the narrowed rung's highlight: the spaces to
     fill, the ticks to hop, the pan or the mat) until the first try, since the worked rung marks nothing.
     An answer before it opens cancels it. `onAnswered`, `onComplete` and `masteredBy` get a third
@@ -65,7 +67,10 @@ The activity-playing engine that sits between the app shell and the manipulative
     cell board); the guide, its voice, the words and the grading stay the item's own.
   `aside` is a note laid out beside the board, in the flow (Newton's offer): above it, or on a sideways
   phone in a narrow column at its right under the sound button. The board fits the room left, so the
-  note never covers a piece, a slot or Done.
+  note never covers a piece, a slot or Done; beside a docked note the board also starts right of the
+  floating "← Map" button (`short:ml-32`), since a narrower board is centred further left and would
+  otherwise slide under it. The guide's own ask bubble can still pass over pieces for its reading time
+  (a tap on it tucks it).
   Newton's hint and correction panels are spoken through one stable callback, so a line is said once
   when its panel opens, not again on each re-render.
 

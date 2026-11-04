@@ -153,7 +153,8 @@ function OfferBubble({
     play.querySelector<HTMLElement>('[data-testid="story-ask"]')?.focus({ preventScroll: true });
     onStay();
   };
-  const fit = docked ? "w-full whitespace-nowrap px-2 text-base" : ""; // a narrow card: one line per button
+  // A narrow card: one line per button. Important (!) so they win over the jungle button's own padding and size.
+  const fit = docked ? "w-full whitespace-nowrap px-1! text-base!" : "";
   const buttons = (
     <>
       <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${fit}`}>
@@ -168,7 +169,7 @@ function OfferBubble({
     // A narrow card for the column the player gives it at the board's right.
     return (
       <div data-testid="session-offer" data-place={offer.placeId} className="w-full">
-        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-2 py-2 text-jg-ink">
+        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-2 text-jg-ink">
           <output className="block text-sm font-bold leading-snug">{offer.line}</output>
           <div className="mt-2 flex flex-col gap-2">{buttons}</div>
         </div>

@@ -76,9 +76,12 @@ between the DOM app and the engine.
   `host` to the player, and the player's `demonstrated` report back to `submit`. The player is keyed on a
   session serial plus the item id, so a new session always mounts a fresh player, even on the item that
   was on screen. When the item carries an offer, `OfferBubble` shows Newton's offer as the player's
-  `aside`, in the flow, so the board fits the room left and nothing on it is ever covered: a slim row above
-  the board on a tablet, laptop or upright phone, a narrow card in a column at the board's right on a
-  sideways phone. "Keep playing" closes it and moves focus to the item's question; the next item clears it anyway;
+  `aside`, in the flow, so the board fits the room left and the offer never covers it: a slim row above
+  the board on a tablet, laptop or upright phone; on a sideways phone a narrow card (its buttons one
+  line each) in a column at the board's right, with the board starting right of the floating "← Map"
+  button, so a tap on the top-left space never leaves the activity. (The guide's ask bubble can still
+  cover pieces at an item's start, for its reading time or until tapped; that is `GuideCorner`'s.)
+  "Keep playing" closes it, tells the session (`declineOffer`) and moves focus to the item's question; the next item clears it anyway;
   "Let's go!" stops the old session taking answers, waits for an answer it is still saving, carries its
   mastery over and starts the offered place. Newton says the line once the guide has asked for the item.
   `src/App.tsx` re-exports this as the app entry.
