@@ -65,7 +65,8 @@ The activity-playing engine that sits between the app shell and the manipulative
   - `host`: the region the child is playing in when the item is a warm-up from another place. The
     renderer gets `game/guides.ts` `hostedBy(activity, host)`, a copy with the same fields that
     `boardThemeFor` draws on the host's board (Beaker's basket, Rhythm's raft or Atlas's crates for a
-    cell board); the guide, its voice, the words and the grading stay the item's own.
+    default ten-frame of up to ten or a default make-ten frame; a Wave 1a kind, which draws its own
+    board round its cells, keeps it); the guide, its voice, the words and the grading stay the item's own.
   `aside` is a note laid out beside the board, in the flow (Newton's offer): above it, or on a sideways
   phone in a narrow column at its right under the sound button. The board fits the room left, so the
   note never covers a piece, a slot or Done; beside a docked note the board also starts right of the

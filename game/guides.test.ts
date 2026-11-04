@@ -121,6 +121,21 @@ describe("the jungle guides", () => {
       expect(boardThemeFor(hostedBy(counting, "jaguar_rocks"))).toBe("basket"); // not painted yet
     });
 
+    it("keeps the board of every Wave 1a kind, which draws its own round its cells", () => {
+      // Firefly Count trains counting how many, a warm-up at Lily Pond and Tower Cliffs; Under the Leaf
+      // and Coconut Spill below ten train number bonds, a warm-up at Lily Pond.
+      const variants = CONTENT.filter((c) => (c.type === "ten_frame_build" || c.type === "make_ten") && c.variant !== undefined);
+      expect(new Set(variants.map((c) => c.variant))).toEqual(new Set(["chain", "scatter", "fill_to", "join", "hidden", "spill"]));
+      for (const item of variants) {
+        for (const host of ["number_meadow", "fact_forest", "place_valley"]) {
+          expect(boardThemeFor(hostedBy(item, host)), `${item.id} at ${host}`).toBe(boardThemeFor(item));
+        }
+      }
+      // A teen ten-frame keeps its crates wherever it is played.
+      const teen: Activity = { ...counting, target: 14, frames: 2, skills: ["place_value.teen"] };
+      expect(boardThemeFor(hostedBy(teen, "fact_forest"))).toBe("crate");
+    });
+
     it("hosting by the item's own place, or by a place that is not a Jungle region, changes nothing", () => {
       expect(hostedBy(counting, "number_meadow")).toBe(counting);
       expect(hostedBy(counting, "coral_reef")).toBe(counting);

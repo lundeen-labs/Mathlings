@@ -21,6 +21,7 @@
  */
 
 import type { Activity } from "../core/types";
+import { kindKey } from "../core/kind";
 import type { AnimalId } from "./characters";
 import { REGIONS } from "../rewards/catalog";
 
@@ -163,10 +164,14 @@ export function boardHostOf(activity: Activity): JungleRegionId {
  * flat, a make-ten frame) takes the host's cells (Beaker's basket, Rhythm's raft, Atlas's crates).
  * The other boards keep the item's own, because their decor is drawn by the renderer from the item
  * itself (a number line's pond, vines or bed, which its ask names) or no other place has one (the
- * bamboo mats, the seesaw). Returns null when the item keeps its own board.
+ * bamboo mats, the seesaw). Only the default kinds take a host's cells: a Wave 1a kind draws its own
+ * board round its cells (Firefly Count's meadow and jar, Under the Leaf's leaf, Coconut Spill's shells),
+ * which no host theme was checked against, so it keeps its own until one is. Returns null when the item
+ * keeps its own board.
  */
 function hostBoard(activity: Activity, host: JungleRegionId): BoardTheme | null {
-  const cells = (activity.type === "ten_frame_build" && activity.layout !== "chain") || activity.type === "make_ten";
+  const kind = kindKey(activity);
+  const cells = (kind === "ten_frame_build:default" && activity.type === "ten_frame_build" && activity.target <= 10) || kind === "make_ten:default";
   if (!cells) return null;
   if (host === "number_meadow") return "basket";
   if (host === "fact_forest") return "raft";
