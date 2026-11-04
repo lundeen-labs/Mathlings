@@ -205,7 +205,8 @@ export interface Session {
  * storage, then on each `pick` interleave two streams:
  *   - NEW learning: a DAG-fringe item at the [0.75,0.85] success band (selectNextItem),
  *     preferring ready skills (readinessCost), climbing each kind's range ladder (rungCost)
- *     and holding a skill on its current kind until two first-try successes (kindCost).
+ *     and holding a skill on its current kind until two first-try successes (kindCost). In a
+ *     region it trains one of the region's own skills still to master, while one is left.
  *   - REVIEW: a once-mastered skill whose retention has decayed below the review
  *     bar, or a fact whose spaced-repetition slot is due.
  * In an area whose skills are not ready yet, new learning is the on-ramp: the area's
