@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import BalanceScale from "./BalanceScale";
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "../player/kernel";
+import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import { MAX_TILT } from "../game/physics/lever";
+import { BEAM_HALF } from "./balanceLayout";
 
 function makeActivity(left: Expr, right: Expr, missing: "left" | "right"): Activity {
   return {
@@ -167,5 +170,120 @@ describe("BalanceScale (direct-manipulation, DOM mirror path)", () => {
       render(<BalanceScale activity={wrong} reducedMotion={false} onAnswer={vi.fn()} testHarness />),
     ).toThrow(/ten_frame_build/);
     spy.mockRestore();
+  });
+
+  it("keeps the legacy board's words: no caption over the missing pan", () => {
+    render(<BalanceScale activity={ACTIVITY} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.queryByTestId("balance-missing")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute(
+      "aria-label",
+      "Log seesaw: 3 + 4 on the left side, an empty pan on the right side, and river stones to put on it",
+    );
+  });
+});
+
+const operandItem = (left: Expr, right: Expr, missing: "left" | "right", unknown: "left" | "right", variant: "turnaround" | "any_slot", cpa: Activity["cpa"] = "concrete"): Activity => ({
+  id: "probe",
+  type: "balance_equation",
+  variant,
+  left,
+  right,
+  missing,
+  unknown,
+  skills: ["equality.relation"],
+  cpa,
+  promptAudio: "a",
+});
+
+describe("BalanceScale with the box on an operand", () => {
+  // 3 + 5 = 5 + ? : five stones are already on the right pan; three more balance it.
+  const SWAP = operandItem({ left: 3, op: "+", right: 5 }, { left: 5, op: "+", right: 3 }, "right", "right", "turnaround");
+
+  it("writes the missing side over its pan, and says what is on each side", () => {
+    render(<BalanceScale activity={SWAP} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("balance-missing")).toHaveTextContent("5 + ?");
+    expect(screen.getByTestId("balance-missing-label")).toHaveTextContent("5 + ?");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute(
+      "aria-label",
+      "Log seesaw: 3 + 5 on the left side, 5 + ? on the right side, whose pan holds 5 river stones, and more river stones to put on it",
+    );
+    expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 5 of 20");
+    expect(screen.queryByTestId("take-basket")).not.toBeInTheDocument(); // only a take-away pan has one
+    // the given stones are pictures on the pan, not stones to move
+    expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5);
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
+  });
+
+  it("balances at the box's number and commits only the stones added", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<BalanceScale activity={SWAP} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    await place(user, 3);
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced");
+    await user.click(screen.getByTestId("balance-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 3 });
+  });
+
+  it("takes stones off a take-away pan, reading too many until it balances", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    // 6 − ? = 4: six stones on the left pan; take two off.
+    const take = operandItem({ left: 6, op: "-", right: 2 }, 4, "left", "right", "any_slot", "pictorial");
+    render(<BalanceScale activity={take} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    expect(screen.getByTestId("balance-missing")).toHaveTextContent("6 − ?");
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("too many");
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 6 dots to take off into the basket"));
+    expect(screen.getByTestId("take-basket")).toBeInTheDocument(); // drawn where the stones taken off go
+    for (let i = 0; i < 2; i++) {
+      const stone = screen.getAllByTestId("entity-node").filter((n) => n.textContent?.includes("placed"))[0];
+      stone.focus();
+      await user.keyboard("{Enter}{Enter}"); // pick it up, then put it back in the tray (no aim: a tap)
+    }
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("balanced");
+    await user.click(screen.getByTestId("balance-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 2 });
+  });
+
+  it("counts one starting stone in the singular", () => {
+    // 2 = ? + 1 : one stone (or dot) already on the right pan.
+    const one = (cpa: "concrete" | "pictorial") => operandItem(2, { left: 1, op: "+", right: 1 }, "right", "left", "any_slot", cpa);
+    const drawn = render(<BalanceScale activity={one("pictorial")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute(
+      "aria-label",
+      "Balance drawing: 2 on the left side, ? + 1 on the right side, whose pan holds 1 dot, and more dots to put on it",
+    );
+    drawn.unmount();
+    const stones = render(<BalanceScale activity={one("concrete")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 1 river stone, and more river stones"));
+    stones.unmount();
+    // 3 − ? = 2 on the stones: still plural for more than one.
+    const take = operandItem({ left: 3, op: "-", right: 1 }, 2, "left", "right", "any_slot", "concrete");
+    render(<BalanceScale activity={take} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("whose pan holds 3 river stones to take off"));
+  });
+
+  it("hangs the missing side's label with its pan, above the pan's zone, and fits it on the board at the end stop", () => {
+    for (const tier of ["concrete", "pictorial"] as const) {
+      // 3 + ? = 8: the left pan holds 3 against 8, so it starts risen to the end stop
+      const item = operandItem({ left: 3, op: "+", right: 5 }, 8, "left", "right", "any_slot", tier);
+      const { container, unmount } = render(<BalanceScale activity={item} reducedMotion onAnswer={vi.fn()} testHarness />);
+      const label = screen.getByTestId("balance-missing-label");
+      expect(label.closest("[data-lever-part]"), tier).toHaveAttribute("data-lever-part", "pan-left");
+      const zone = buildBalanceScene(item, tier).snaps.find((s) => s.id === PAN_SNAP_ID)!;
+      expect(Number(label.getAttribute("y")), tier).toBeLessThan(zone.pos.y - zone.size!.h / 2); // above the zone, so the zone never covers it
+      // the fitted board reaches the label's top when the pan is fully up (the beam's end stop)
+      const viewBox = container.querySelector('[data-testid="board"] svg[viewBox]')?.getAttribute("viewBox") ?? container.querySelector("svg[viewBox]")!.getAttribute("viewBox")!;
+      const top = Number(viewBox.split(" ")[1]);
+      const rise = BEAM_HALF * Math.sin(MAX_TILT);
+      expect(top, tier).toBeLessThanOrEqual(Number(label.getAttribute("y")) - 22 - rise);
+      unmount();
+    }
+  });
+
+  it("plays an unknown first number on the pad only", () => {
+    const minuend = operandItem({ left: 8, op: "-", right: 3 }, 5, "left", "left", "any_slot", "abstract");
+    render(<BalanceScale activity={minuend} cpaLevel="abstract" reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("balance")).toHaveAttribute("data-tier", "abstract");
+    expect(screen.queryByTestId("dom-mirror")).not.toBeInTheDocument();
   });
 });

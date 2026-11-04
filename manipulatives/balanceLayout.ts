@@ -1,10 +1,21 @@
 import type { Activity, Expr } from "../core/types";
-import { slotValue } from "../player/kernel";
+import { answerKey, slotValue } from "../player/kernel";
 
 /** Human-readable label for an `Expr`: a number renders bare, an expr as `a op b`. */
 function labelExpr(e: Expr): string {
   return typeof e === "number" ? String(e) : `${e.left} ${e.op} ${e.right}`;
 }
+
+/**
+ * How the child fills the missing pan:
+ *   add   put stones on it: the whole missing side ("3 + 4 = ?"), or a sum's unknown operand, its known
+ *         operand's stones already lying on the pan ("3 + ? = 8", "3 + 5 = 5 + ?");
+ *   take  take stones off it: a take-away's unknown part, the pan starting with its first number
+ *         ("8 − ? = 5": eight stones, take off until it balances);
+ *   none  no pan can hold it: an unknown first number of a take-away ("? − 3 = 5"), played only as
+ *         the number sentence (`tiersFor`).
+ */
+export type BalanceMode = "add" | "take" | "none";
 
 export interface BalanceSpec {
   /** Which pan the child must build (the unknown side). */
@@ -18,6 +29,27 @@ export interface BalanceSpec {
   shownValue: number;
   /** Display label for the known pan (e.g. "3 + 4" or "7"). */
   shownLabel: string;
+  /** The number that goes in the box (`answerKey`): the whole missing side, or the unknown operand. */
+  key: number;
+  /** The missing side as the child reads it: "?" for a whole side, "5 + ?" or "8 − ?" for an operand. */
+  missingLabel: string;
+  mode: BalanceMode;
+  /**
+   * Stones on the missing pan when the board starts: the known operand of a sum (locked, given), or
+   * the first number of a take-away (removable). 0 for a whole missing side.
+   */
+  start: number;
+}
+
+/** The missing side's shape: how it is filled, what is on its pan at the start, and how it reads. */
+function missingSide(activity: Extract<Activity, { type: "balance_equation" }>): Pick<BalanceSpec, "missingLabel" | "mode" | "start"> {
+  const side = activity[activity.missing];
+  if (activity.unknown === undefined || typeof side === "number") return { missingLabel: "?", mode: "add", start: 0 };
+  const left = activity.unknown === "left" ? "?" : String(side.left);
+  const right = activity.unknown === "right" ? "?" : String(side.right);
+  const missingLabel = `${left} ${side.op === "-" ? "−" : "+"} ${right}`;
+  if (side.op === "+") return { missingLabel, mode: "add", start: activity.unknown === "left" ? side.right : side.left };
+  return activity.unknown === "right" ? { missingLabel, mode: "take", start: side.left } : { missingLabel, mode: "none", start: 0 };
 }
 
 /** Narrow the activity union to the balance variant (the only kind this renderer plays). */
@@ -32,6 +64,8 @@ export function asBalance(activity: Activity): BalanceSpec {
     shownSide,
     shownValue: slotValue(activity, shownSide),
     shownLabel: labelExpr(shownExpr),
+    key: answerKey(activity),
+    ...missingSide(activity),
   };
 }
 

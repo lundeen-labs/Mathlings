@@ -99,9 +99,47 @@ The accessible DOM mirror (`interaction/backends/DomBackend.tsx`) is always moun
 `lazy()`-loaded and skipped under `testHarness`. `baseTenLayout.ts` is retained for rod/cube/tray
 geometry; the legacy `PixiBaseTenBlocks.tsx` + stepper path were removed.
 
+## MakeTen
+
+Renders `make_ten` (`{ addend; whole? }`) on the `interaction/` runtime, a thin adapter over
+`scenes/makeTenScene.ts` (`buildMakeTenScene`). Three kinds, each with its own board:
+
+- **Make Ten** (default, Lily Pond): Rhythm's raft is a 2×5 ten-frame with `addend` locked coconuts
+  already aboard; the tray holds the complement. **Done** (`data-testid="maketen-done"`) commits
+  `{ kind: "count", value: <coconuts the child added> }` (the locked ones never count).
+- **Under the Leaf** (`variant: "hidden"`, Hammock Hollow, `whole` 2..10): the `addend` bananas in sight
+  sit on a mat (fixed pieces in no slot, drawn but not buttons, so `data-testid="hidden-seen"` says
+  their count in words), and a leaf lies beside them: one drop zone (`LEAF_ID`, capacity `whole`). The
+  tray holds two more bananas than the whole (`leafSupply`, at most 12), so its count never equals the
+  whole and never reads as "the ones in all"; the leaf still takes no more than the whole, so the board
+  can show the right count, the whole, the part in sight again or too many. The tray is drawn as a
+  basket (pictorially an ink box) below the leaf, a store apart from the bananas in sight
+  (`leafTrayBox(supply)`, `storeBox`). Commits `{ kind: "count", value: <bananas on the leaf> }`.
+  Abstract: "8 = 5 + ?".
+- **Coconut Spill** (`variant: "spill"`, Hammock Hollow, `whole` 4..10): two half shells (`SHELL_LEFT`,
+  `SHELL_RIGHT`, each up to `whole`) start with the shown split; the coconuts are removable pre-fills
+  whose tray is a patch of sand under the right shell, in rows of five (`sandPosition`, `sandBox`), on the
+  board's right where the guide's panels never reach, since a coconut left there is what the left-out
+  correction asks the child to move (a tap sends one to the sand, a second tap drops it into the first shell
+  with room; the shell the worked split grows, `anotherWay`, is listed first, so a coconut tapped twice
+  out of the other shell, the one the narrowed hint rings, makes the worked hint's new way). A split
+  with coconuts left on the sand is tagged `bond.left-out` ("Put every one in a group"). An arrow key
+  from a coconut can first aim at its own shell (its centre lies that way), so the other shell is at
+  most two presses away; the live region says each aim. Commits
+  `{ kind: "partition", parts: [left, right] }`, graded by the kernel's partition rule (two parts, each
+  at least one, making the whole, not the shown split in either order). Concrete and pictorial only.
+
+The leaf and the shells are drawn by `game/decor/makeTen.tsx` (`LeafBoard`, `ShellsBoard`), not by the
+Stage's slot art: each zone is `drawnAs` itself, keeps its accessible region, label and hint ring, and
+the decor draws the drop glow (a lemon halo and a dashed ink ring) while a held piece is over it.
+Pictorially the same boards are an ink leaf and two ink groups, with dots for the pieces. Each shell
+or group is drawn round every place its zone can arrange a piece (`shellInside`: a box with rounded
+corners, a flat-bottomed bowl at the concrete tier), so no coconut or dot of a group sits on the line
+that shows which group it is in; `MakeTen.test.tsx` checks every split of every whole at both tiers.
+
 ## BalanceScale
 
-Renders `balance_equation` (`{ left; right; missing }`). Ported to the new `interaction/`
+Renders `balance_equation` (`{ left; right; missing; unknown? }`). Ported to the new `interaction/`
 direct-manipulation runtime — a thin adapter over `scenes/balanceScene.ts` (`buildBalanceScene`).
 The non-missing side is shown as a labelled static read-out (e.g. `3 + 4 (7)`); the child **drags
 weights from a tray onto the missing pan** (one high-capacity `weight` snap, `PAN_SNAP_ID`) instead
@@ -115,6 +153,39 @@ The accessible DOM mirror (`interaction/backends/DomBackend.tsx`) is always moun
 draggable weight buttons + ArrowUp-to-pan keyboard placement); the Pixi skin is `lazy()`-loaded and
 skipped under `testHarness`. `balanceLayout.ts` is retained for `asBalance`, a local `evalExpr`, and
 beam/pan geometry; the legacy `PixiBalanceScale.tsx` was removed.
+
+**The box on an operand** (Swap Sides `variant: "turnaround"`, Mystery Stone `variant: "any_slot"`):
+`unknown` names the operand of the missing side that is boxed, and `asBalance` says how its pan is
+filled (`mode`) and what is on it at the start (`start`):
+- `add` (Swap Sides "3 + 5 = 5 + ?", Mystery Stone "3 + ? = 8"): the known operand's stones lie on the
+  pan, locked; the child adds the rest (12 stones on offer, more than any total), and the answer counts
+  only the stones added. The tray waits on the board's right half under the floor, in rows of four
+  starting one stone right of the seesaw's middle, whichever pan is missing (the same bank the
+  take-away basket uses, part of `boardBounds`): the guide's hint and correction panels reach scene
+  x 224 on a 1024 x 768 screen, so the bank starts past it. Each stone reaches the pan with ArrowUp
+  (a right pan) or ArrowUp / ArrowLeft (a left pan). The legacy whole-side board keeps its tray under
+  the pan;
+- `take` ("8 − ? = 5"): the pan starts with the first number's stones, removable; the child takes
+  stones off, and the answer is how many came off. A stone taken off waits in a basket on that bank
+  (`takeBasket`, drawn as a woven basket or a line-drawn one), whichever pan is missing: the guide's
+  bubble and the hint and correction panels open over the board's lower left, and the count taken off
+  is the answer, so it must stay in sight. Because the stones start on the pan, the Stage's fitted
+  board would leave the basket out, so `boardBounds(activity)` (`scenes/balanceScene.ts`) adds it; the
+  stones taken off stay on the board and never land over Done or the read-out. A stone goes back with
+  the arrow that points at the pan (up, or left). A pan heavy enough to rest tilted is drawn below
+  (or above) where the scene holds its stones, and the Stage still hit-tests a press at the scene
+  position: until the runtime hit-tests where a stone is drawn (`Scene.hitOffset`, a change outside
+  this package), a tap on such a stone can miss it, so the take-away shapes are pointer-playable only
+  once that lands (the keyboard path is unaffected);
+- `none` ("? − 3 = 5"): no pan can hold an unknown first number, so the item is played only on the pad
+  (`tiersFor`), and building its scene throws.
+
+The read-out compares everything on the pan with the known side, so it reads "balanced" exactly at the
+box's number. The missing side is written over its pan (`data-testid="balance-missing-label"`, and
+`balance-missing` for screen readers): the label hangs with the pan just above its drop zone
+(`MISSING_LABEL_Y`), so the zone, a white box when drawn, never covers it as the pan rises, and the
+renderer raises the fitted board's top by the pan's rise at the end stop. The whole-side boards keep
+their legacy look and words.
 
 ## Counters
 

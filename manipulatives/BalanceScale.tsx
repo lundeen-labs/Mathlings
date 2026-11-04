@@ -25,7 +25,8 @@ import { useId, useMemo } from "react";
 import type { LeverView, StageLever } from "../game/usePhysics";
 import type { RendererProps } from "../player/kernel";
 import { useInteraction } from "../interaction/useInteraction";
-import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import { boardBounds, buildBalanceScene, MISSING_LABEL_Y, PAN_SNAP_ID, takeBasket } from "../scenes/balanceScene";
+import { MAX_TILT } from "../game/physics/lever";
 import type { SceneTier } from "../scenes/tier";
 import {
   asBalance,
@@ -39,7 +40,6 @@ import {
   FULCRUM_HALF_W,
   FLOOR_Y,
   SCENE_W,
-  SCENE_H,
   discPositions,
   DISC_R,
 } from "./balanceLayout";
@@ -50,6 +50,8 @@ import { Boulder, LogBeam, PixelOnLog, RiverBed, WovenPan } from "../game/boards
 import { PALETTE } from "../game/palette";
 
 const INK = PALETTE.ink;
+/** The missing-side label's font size (scene px). */
+const MISSING_LABEL_SIZE = 22;
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
@@ -64,6 +66,11 @@ const STATE_ICON: Record<BalanceState, string> = {
   "needs more": "⬆️",
   "too many": "⬇️",
 };
+
+/** The basket a take-away pan's stones are taken off into: a little narrower at its base than at its rim. */
+function basketPath(b: { x: number; y: number; w: number; h: number }): string {
+  return `M ${b.x} ${b.y + 8} L ${b.x + 10} ${b.y + b.h} L ${b.x + b.w - 10} ${b.y + b.h} L ${b.x + b.w} ${b.y + 8} Z`;
+}
 
 export interface BalanceScaleProps extends RendererProps {
   /** Kept for API compatibility; the stage is always the DOM/SVG path. */
@@ -96,6 +103,16 @@ function BalanceBoard({
   const spec = useMemo(() => asBalance(activity), [activity]);
   const pictorial = tier === "pictorial";
   const snapAliases = useMemo(() => ({ [`balance-${spec.missing}`]: [PAN_SNAP_ID] }), [spec.missing]);
+  // The seesaw, the bank (on a take-away pan the basket the stones taken off go to; they start on the
+  // pan), and on an operand board the missing side's label, which rides its pan: as high as it goes
+  // when the pan rises to the end stop.
+  const bounds = useMemo(() => {
+    const b = boardBounds(activity);
+    if (spec.missingLabel === "?") return b;
+    const top = MISSING_LABEL_Y - MISSING_LABEL_SIZE - Math.ceil(BEAM_HALF * Math.sin(MAX_TILT)) - 4;
+    return top < b.y ? { ...b, y: top, h: b.h + (b.y - top) } : b;
+  }, [activity, spec]);
+  const basket = useMemo(() => takeBasket(activity), [activity]);
   const interaction = useInteraction(() => buildBalanceScene(activity, tier), onAnswer, {
     reducedMotion,
     calmMode,
@@ -119,8 +136,28 @@ function BalanceBoard({
   );
 
   const knownX = spec.shownSide === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
+  const missingX = spec.missing === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
   const panY = PIVOT_Y + PAN_DROP;
   const knownStones = discPositions(spec.shownValue);
+  // Swap Sides and Mystery Stone write the missing side over its pan too ("5 + ?", "8 − ?"). The label
+  // hangs with the pan, just above its drop zone, so the zone (a white box when drawn) never covers it.
+  const operand = spec.missingLabel !== "?";
+  const missingCaption = operand ? (
+    <text
+      data-testid="balance-missing-label"
+      x={missingX}
+      y={MISSING_LABEL_Y}
+      textAnchor="middle"
+      fontSize={MISSING_LABEL_SIZE}
+      fontWeight={900}
+      fill={INK}
+      stroke={pictorial ? undefined : "#FFFFFF"}
+      strokeWidth={pictorial ? undefined : 4}
+      paintOrder={pictorial ? undefined : "stroke"}
+    >
+      {spec.missingLabel}
+    </text>
+  ) : null;
 
   /** The beam turns on the pivot; each pan (and what is drawn on it) hangs from its beam end. */
   const beam = (view: LeverView | null, body: React.ReactNode) => (
@@ -193,12 +230,20 @@ function BalanceBoard({
                   strokeWidth={1.8}
                 />
               ))}
+            {x === missingX && missingCaption}
           </>,
         ),
       )}
       <text x={knownX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
         {spec.shownLabel}
       </text>
+      {basket && (
+        // a line drawing of the basket, so it never reads as a second pan
+        <g data-testid="take-basket">
+          <path d={basketPath(basket)} fill="#ffffff" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <line x1={basket.x - 3} y1={basket.y + 5} x2={basket.x + basket.w + 3} y2={basket.y + 5} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+        </g>
+      )}
     </g>
   ) : (
     <g>
@@ -231,20 +276,46 @@ function BalanceBoard({
                   strokeWidth={1.8}
                 />
               ))}
+            {x === missingX && missingCaption}
           </>,
         ),
       )}
       <text x={knownX} y={PIVOT_Y - 56} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
         {spec.shownLabel}
       </text>
+      {basket && (
+        // a woven basket on the bank, for the stones taken off
+        <g data-testid="take-basket">
+          <path d={basketPath(basket)} fill={PALETTE.bark} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <rect x={basket.x - 3} y={basket.y} width={basket.w + 6} height={11} rx={5.5} fill={PALETTE.bark} stroke={INK} strokeWidth={2.5} />
+        </g>
+      )}
     </g>
   );
+
+  const stones = pictorial ? "dots" : "river stones";
+  /** The pan's starting stones, counted: "1 dot", "5 river stones". */
+  const startStones = `${spec.start} ${spec.start === 1 ? stones.slice(0, -1) : stones}`;
+  const label = !operand
+    ? pictorial
+      ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
+      : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
+    : `${pictorial ? "Balance drawing" : "Log seesaw"}: ${spec.shownLabel} on the ${spec.shownSide} side, ${spec.missingLabel} on the ${spec.missing} side, ${
+        spec.mode === "take"
+          ? `whose pan holds ${startStones} to take off into the basket`
+          : `whose pan holds ${startStones}, and more ${stones} to put on it`
+      }`;
 
   return (
     <>
       <p data-testid="balance-known" className="sr-only">
         <span>{spec.shownLabel}</span> <span aria-hidden="true">({spec.shownValue})</span>
       </p>
+      {operand && (
+        <p data-testid="balance-missing" className="sr-only">
+          {spec.missingLabel}
+        </p>
+      )}
       <Stage
         interaction={interaction}
         activity={activity}
@@ -256,14 +327,10 @@ function BalanceBoard({
         tier={tier}
         hintHighlight={hintHighlight}
         snapAliases={snapAliases}
-        label={
-          pictorial
-            ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
-            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
-        }
+        label={label}
         decor={decor}
         lever={lever}
-        decorBounds={{ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - PIVOT_Y + 82 }}
+        decorBounds={bounds}
       />
       {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. */}
       <div className="flex flex-wrap items-end justify-center gap-x-6">

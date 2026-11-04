@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { answerKey, gradeAnswer, slotValue, type Answer } from "./kernel";
-import type { Activity } from "../core/types";
+import { anotherWay, answerKey, gradeAnswer, isAnotherWay, slotValue, type Answer } from "./kernel";
+import type { Activity, ActivityOf } from "../core/types";
 import { CONTENT } from "../content/index";
 import { kindKey } from "../core/kind";
 
@@ -101,6 +101,68 @@ describe("gradeAnswer", () => {
   });
 });
 
+describe("the partition branch (Coconut Spill, contract D4)", () => {
+  const spill = (whole: number, addend: number): ActivityOf<"make_ten"> => ({
+    ...base,
+    id: `make_ten:spill-${whole}-${addend}`,
+    type: "make_ten",
+    variant: "spill",
+    whole,
+    addend,
+  });
+  const ok = (a: ActivityOf<"make_ten">, parts: number[]) => gradeAnswer(a, { kind: "partition", parts }).correct;
+
+  it("accepts every other split of the whole, in either order", () => {
+    const a = spill(7, 3); // shown 3 and 4
+    for (const parts of [[1, 6], [6, 1], [2, 5], [5, 2]]) expect(ok(a, parts), JSON.stringify(parts)).toBe(true);
+  });
+
+  it("rejects the shown split, its turnaround, a zero part, a wrong sum and a count", () => {
+    const a = spill(7, 3);
+    expect(ok(a, [3, 4])).toBe(false); // the way it was shown
+    expect(ok(a, [4, 3])).toBe(false); // the same way, turned round
+    expect(ok(a, [0, 7])).toBe(false); // each part is at least one
+    expect(ok(a, [7, 0])).toBe(false);
+    expect(ok(a, [2, 4])).toBe(false); // one short of the whole
+    expect(ok(a, [5, 5])).toBe(false); // more than the whole
+    expect(ok(a, [1, 2, 4])).toBe(false); // two parts only
+    expect(ok(a, [])).toBe(false);
+    expect(gradeAnswer(a, { kind: "count", value: 4 }).correct).toBe(false); // a spill is never answered with one number
+  });
+
+  it("property: for every whole 4..10 and shown split, exactly the true other partitions grade correct", () => {
+    for (let whole = 4; whole <= 10; whole++) {
+      for (let addend = 1; addend < whole; addend++) {
+        const a = spill(whole, addend);
+        for (let p = 0; p <= 12; p++) {
+          for (let q = 0; q <= 12; q++) {
+            const truth = p >= 1 && q >= 1 && p + q === whole && !(p === addend || p === whole - addend);
+            expect(ok(a, [p, q]), `${a.id} [${p}, ${q}]`).toBe(truth);
+          }
+        }
+        // At least one other way exists, so a spill is never a dead end.
+        expect(ok(a, anotherWay(a)), a.id).toBe(true);
+      }
+    }
+  });
+
+  it("names the other way nearest the shown split as the worked example (fewest moved, the smaller shell grows on a tie)", () => {
+    expect(anotherWay(spill(5, 2))).toEqual([1, 4]); // one moved; 3 + 2 would be the turnaround
+    expect(anotherWay(spill(6, 3))).toEqual([4, 2]); // a tie: the left shell grows
+    expect(anotherWay(spill(7, 3))).toEqual([2, 5]);
+    expect(anotherWay(spill(4, 3))).toEqual([2, 2]);
+    expect(answerKey(spill(6, 3))).toBe(4); // the key is the left shell of that way
+    expect(() => anotherWay(spill(3, 1))).toThrow(/no second way/); // 1 + 2 is the only split of 3
+  });
+
+  it("isAnotherWay is the grader's rule for a spill", () => {
+    const a = spill(8, 5);
+    for (const parts of [[3, 5], [5, 3], [4, 4], [1, 7], [0, 8], [2, 2]]) {
+      expect(isAnotherWay(a, { kind: "partition", parts })).toBe(gradeAnswer(a, { kind: "partition", parts }).correct);
+    }
+  });
+});
+
 describe("answerKey", () => {
   it("is the value a correct answer carries, for every type", () => {
     expect(answerKey({ ...base, id: "t", type: "ten_frame_build", target: 7, frames: 1 })).toBe(7);
@@ -125,7 +187,9 @@ describe("answerKey", () => {
             ? { kind: "position", value: answerKey(item) }
             : item.type === "base_ten_compose"
               ? { kind: "compose", tens: Math.floor(answerKey(item) / 10), ones: answerKey(item) % 10 }
-              : { kind: "count", value: answerKey(item) };
+              : item.type === "make_ten" && item.variant === "spill"
+                ? { kind: "partition", parts: [answerKey(item), (item.whole ?? 10) - answerKey(item)] } // the left shell, then the rest
+                : { kind: "count", value: answerKey(item) };
       expect(gradeAnswer(item, answer).correct, `${item.id} key ${String(key)}`).toBe(true);
     }
   });
