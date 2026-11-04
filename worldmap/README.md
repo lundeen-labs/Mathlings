@@ -56,8 +56,8 @@ Newton's pick and the always-open rule of `docs/curriculum/architecture.md` §3.
     below its guide's stage: Seesaw River's chip, on every upright iPad (768x1024 to 1024x1366), sits under
     Pixel over the river, and on most landscape tablets it is nudged over the river because Pixel stands in
     it. Newton is not an obstacle to the solver, so on phones and upright tablets the chip of the place he
-    stands beside can cover his head while he waits there (`journey.test.ts` pins the upright-tablet case;
-    architecture.md §6 records both).
+    stands beside can cover his head while he waits there (`journey.test.ts` pins the upright guide-and-Newton
+    overlaps as an exact list; the chips over Newton are recorded in architecture.md §6, not pinned).
   - **Newton's pick** (§3.3): the `suggested` prop is `world/pick.ts` `newtonsPick(...).regionId`, `null`
     for none; left out, the map works one out from mastery alone. Newton walks to it (he starts there),
     `PickMark` draws a glowing leaf trail from his stop to the guide's stage (a still ring under reduced

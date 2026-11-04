@@ -231,7 +231,7 @@ NGSS assessment boundaries are built into the graders. For example, warmer and c
   - Generators per subject: `content/readingGenerators.ts`, `content/scienceGenerators.ts`.
   - The word bank and the science tag tables (`content/scienceTables.ts`).
   - The decodability invariant, and the existing misconception and hint-coverage closure.
-- **`player/registry.ts`** is unchanged. Each kind adds one renderer and one `registerRenderer` line in `shell/App.tsx`.
+- **`player/registry.ts`** is unchanged. Each kind adds one renderer and one `registerRenderer` line in `manipulatives/renderers.ts` (the registrations moved out of `shell/App.tsx` with the lazy board chunk, 2026-11-04).
 - **`scenes/`** gets one builder per spatial kind, each with a pure `deriveAnswer` that round-trips to `gradeAnswer`. Science adds `scenes/sim/`: pure outcome tables (push distance, shadow cells, material tags, soil flow) with one test per table, and a shared check that exactly one variable changed.
 - **`player/lifecycle.ts`** gets an optional, skippable "predict" phase before the outcome is shown (science). It is untimed.
 
@@ -327,7 +327,7 @@ NGSS assessment boundaries are built into the graders. For example, warmer and c
 - `worldmap/WorldMapView.tsx`: a `STATION_LOOK` entry.
 - `player/diagnose.ts` and corrections: reading tags.
 - `player/hints.ts`: reading strategies.
-- `shell/App.tsx`: 6 `registerRenderer` lines.
+- `manipulatives/renderers.ts`: 6 `registerRenderer` lines (in `shell/App.tsx` when this plan was written).
 - `rewards/rewardCatalog.ts`: reading stickers, background and Mathling.
 
 **Tests:**
@@ -365,7 +365,7 @@ NGSS assessment boundaries are built into the graders. For example, warmer and c
 - `story/lands.ts`: Discovery Grove, guided by Journey.
 - `worldmap/WorldMapView.tsx`.
 - `player/diagnose.ts`: science tags.
-- `shell/App.tsx`: registrations.
+- `manipulatives/renderers.ts`: registrations (in `shell/App.tsx` when this plan was written).
 - `rewards/rewardCatalog.ts`: science stickers, background and Mathling.
 
 **Tests:**

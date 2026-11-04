@@ -23,11 +23,14 @@ Adaptive progression.
 - `evidence.ts` — the range behind a mastery claim (`rangeShown`, `gatedPKnown`) and the ladders the
   learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`) and,
   within a band, interleaves the kinds by how far along their own run of the band each item is, each kind
-  keeping its authored order: so Under the Leaf's and Coconut Spill's whole-10 items, which also train
-  making ten and are authored after Make Ten's, share its hardest third instead of filling it, and Lily
-  Pond's own boards can still show making ten's range. `kindLadders` splits that order into one ladder
-  per kind. `rangeShown` reads the hardest third by position on that band-sorted ladder (its last third),
-  so building 11 to 14 is not the teen range. `rungCost` targets the skill's height (its right answers of
+  keeping its authored order: so Under the Leaf's whole-10 items, which also train making ten and are
+  authored after Make Ten's, share its hardest third instead of filling it, and Lily Pond's own boards can
+  still show making ten's range. `kindLadders` splits that order into one ladder per kind. `rangeShown`
+  reads the hardest third by position on that band-sorted ladder (its last third), so building 11 to 14 is
+  not the teen range; given `masters` (the session passes `content/kinds.ts` `mastersSkill`), it also
+  needs a right answer on a kind that can master the skill, so a supporting kind (Number Showdown for
+  comparing groups, Under the Leaf for making ten, Coconut Countdown for number order) never masters it
+  alone. `rungCost` targets the skill's height (its right answers of
   any kind) on the ladder of the kind being played, so rotating to another mechanic keeps climbing (an
   item that also trains a skill homed elsewhere climbs only by the area's own skills, its `skills`
   option, which the session fills with its region's: Number Showdown's numerals at Banana Grove climb
@@ -40,11 +43,13 @@ Adaptive progression.
 - `kinds.ts` — the engine's view of an item's kind. Kind rotation: a skill holds its current kind until
   `KIND_HOLD_SUCCESSES` (2) first-try successes (`KIND_HOLD_COST`, 1.25: larger than every other
   difference between two items of one skill, Elo 0.5 + rung and solved 0.45 + reach 0.1 + readiness
-  0.125, and charged in full, never averaged, when any skill of an item is held
+  0.125 + rotation order 0.07, and charged in full, never averaged, when any skill of an item is held
   on another kind, so the hold is exact while the kind has an item; a mastered skill holds nothing), then
-  leans to another kind (`KIND_STAY_COST`); the runs and the kinds seen are rebuilt from the attempt log
+  leans to another kind (`KIND_STAY_COST`), trying a kind never played first and, among those, the one
+  holding most of the skill's items (`rotationCost`: `ROTATE_SEEN_COST` 0.05, `ROTATE_SHARE_COST` 0.02,
+  shares from `kindSharesBySkill`); the runs and the kinds seen are rebuilt from the attempt log
   (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). `bktParamsFor(kind)`: a three-way compare guesses
-  one in three, every other kind 0.1. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
+  one in three, Coconut Spill one in two (`SPILL_GUESS`: any new split is right), every other kind 0.1. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
   (`fact:2+3`), so Five-Finger Facts share the schedule of the same fact to 20.
 - `calibration.ts` — online Elo (item difficulty, learner ability), replayed from the attempt log;
   guided attempts (the guide demonstrated the answer first) are skipped.

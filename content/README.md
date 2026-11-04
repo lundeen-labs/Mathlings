@@ -18,10 +18,14 @@ The curriculum as typed data.
   shipped since Wave 1a's integration (none is pending); a later wave declares its kinds pending until their family
   clears the flag. A kind's `concreteOnly` says why it reaches one CPA tier
   only (Bigger Bunch) and `minItems` lowers its item floor with a reason (the three legacy kinds whose counts are
-  fixed by design). Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
+  fixed by design); `supportOnly` names skills its items train but can never master alone, with the reason
+  (Coconut Countdown for number order). `mastersSkill(item, skill)`: the skill is the item's first and not
+  `supportOnly` for its kind; the session's `rangeShown` needs a right answer on such an item (wave review,
+  2026-11-04), and `curriculum.test.ts` checks every skill with items has one. Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
   `MIN_KINDS_PER_PLACE` (3), and `VARIETY_PENDING`, the skills and live places short of kinds today, each with the
   wave that fixes it and why: exactly the six skills whose second kind comes in Wave 1b or 2 (subitize,
-  compare_numerals, within_5, unknown_position, join_separate_10, story_problems_10), and no place.
+  compare_numerals, within_5, unknown_position, join_separate_10, story_problems_10; subitize and, since the wave
+  review, story_problems_10 have no kind at all), and no place.
 - `curriculum.test.ts` — the curriculum invariants that need the skill graph or the places (architecture §5.1):
   1 variety (exact against `VARIETY_PENDING`: every violator listed, no entry that now meets the rule; no kind pending),
   2 tiers (every kind reaches two CPA tiers through the real CPA policy, or says why not), 7 every item's skills are
