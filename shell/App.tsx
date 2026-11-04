@@ -12,7 +12,13 @@ import BalanceScale from "../manipulatives/BalanceScale";
 import Counters from "../manipulatives/Counters";
 import MakeTen from "../manipulatives/MakeTen";
 import FactRecall from "../manipulatives/FactRecall";
-import { createSession, type Session } from "./session";
+import { createSession, type Presentation, type Session, type SessionOffer } from "./session";
+import { narrationDurationMs, speakText } from "../audio/narration"; // Newton says the offer once the guide has asked
+import { bubbleHoldMs } from "../player/guideTalk"; // how long the guide's ask takes to hear and read
+import { guideFor } from "../game/guides"; // the item's guide, whose ask the offer waits for
+import { storyFor } from "../game/story"; // the item's ask
+import { clampTier } from "../core/kind"; // the tier the item opens at
+import { useShortScreen } from "../game/viewport"; // a sideways phone, where the offer is a narrow card
 import {
   openMathlingsDB,
   getCollection,
@@ -46,6 +52,7 @@ import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, regionVariant } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
+import { Character } from "../game/characters"; // Newton beside his offer
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
@@ -97,6 +104,90 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
   }
   const region = backgroundId?.startsWith(BACKGROUND_PREFIX) ? backgroundId.slice(BACKGROUND_PREFIX.length) : ""; // "fact_forest" from "background.fact_forest"
   return <JungleBackdrop variant={regionVariant(region)} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
+}
+
+/**
+ * Newton's offer on the play screen after three first-try misses in a row in an area whose skills are
+ * not ready yet: a place for the warm-up skills, never forced. "Keep playing" closes it (and keyboard
+ * focus moves to the item's question, never to the page) and tells the session it was turned down, so
+ * the next one waits for twice the misses; the next item clears it anyway. Newton says it once the guide
+ * has asked for the item, so the two never talk over each other.
+ *
+ * Where it sits, so it never covers the board: it is the player's `aside`, laid out in the flow, and the
+ * board fits the room left. On a tablet, laptop or upright phone it is a slim row above the board; on a
+ * sideways phone (`docked`), where the board needs the whole height, it is a narrow card in a column at
+ * the board's right, under the sound button.
+ */
+function OfferBubble({
+  offer,
+  activity,
+  cpa,
+  audioEnabled,
+  reducedMotion,
+  calm,
+  docked,
+  onGo,
+  onStay,
+}: {
+  offer: SessionOffer;
+  activity: Activity;
+  cpa: Presentation["cpa"];
+  audioEnabled: boolean;
+  reducedMotion: boolean;
+  calm: boolean;
+  /** A sideways phone: a narrow card for the column beside the board instead of a row above it. */
+  docked: boolean;
+  onGo: () => void;
+  onStay: () => void;
+}) {
+  useEffect(() => {
+    if (!audioEnabled) return;
+    const guide = guideFor(activity);
+    const ask = storyFor(activity, clampTier(activity, cpa ?? activity.cpa)).ask; // what the guide is saying first
+    const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, narrationDurationMs(ask, guide)));
+    return () => clearTimeout(id);
+  }, [activity, audioEnabled, cpa, offer]);
+  /** "Keep playing": focus goes to the item's question first, so it is not lost when the buttons go. */
+  const stay = (ev: { currentTarget: Element }) => {
+    const play = ev.currentTarget.closest('[data-testid="screen"]') ?? document;
+    play.querySelector<HTMLElement>('[data-testid="story-ask"]')?.focus({ preventScroll: true });
+    onStay();
+  };
+  // A narrow card: one line per button. Important (!) so they win over the jungle button's own padding and size.
+  const fit = docked ? "w-full whitespace-nowrap px-1! text-base!" : "";
+  const buttons = (
+    <>
+      <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${fit}`}>
+        Let&apos;s go!
+      </button>
+      <button type="button" data-testid="offer-stay" data-wiggle="" onClick={stay} className={`${jungleButton.secondary} ${fit}`}>
+        Keep playing
+      </button>
+    </>
+  );
+  if (docked) {
+    // A narrow card for the column the player gives it at the board's right.
+    return (
+      <div data-testid="session-offer" data-place={offer.placeId} className="w-full">
+        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-2 text-jg-ink">
+          <output className="block text-sm font-bold leading-snug">{offer.line}</output>
+          <div className="mt-2 flex flex-col gap-2">{buttons}</div>
+        </div>
+      </div>
+    );
+  }
+  // One slim row (Newton, his line and the two buttons), so the board gives up as little height as it can.
+  return (
+    <div data-testid="session-offer" data-place={offer.placeId} data-animal="newton" className="flex w-full max-w-3xl items-center gap-2">
+      <div aria-hidden="true" className="shrink-0" style={{ width: 48, height: 48 }}>
+        <Character animal="newton" state="welcome" size={48} reducedMotion={reducedMotion} calm={calm} />
+      </div>
+      <div className="jg-pop flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-[24px] border-[3px] border-jg-ink bg-white px-4 py-1 text-jg-ink">
+        <output className="block text-lg font-bold leading-snug">{offer.line}</output>
+        <div className="flex flex-wrap gap-2">{buttons}</div>
+      </div>
+    </div>
+  );
 }
 
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
@@ -207,6 +298,14 @@ export default function App() {
   const [view, setView] = useState<View>("home");
   const [gateOpen, setGateOpen] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
+  // How the session presents the current item (on-ramp tier and hints, demonstration, warm-up board, offer),
+  // and the presentation whose offer the child closed with "Keep playing".
+  const [presentation, setPresentation] = useState<Presentation | null>(null);
+  const [offerClosed, setOfferClosed] = useState<Presentation | null>(null);
+  // Counts the sessions started, so a new session's first item always mounts a fresh player, even when it
+  // is the very item the last session was showing (Newton's offer can lead straight to it).
+  const [sessionSerial, setSessionSerial] = useState(0);
+  const short = useShortScreen(); // a sideways phone: Newton's offer docks beside the board instead of above it
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
   // The land the child is in (the Jungle until they travel), the trip being played, and whether the land page greets them.
@@ -325,8 +424,10 @@ export default function App() {
     if (!db) return;
     const s = await createSession(db, regionId);
     sessionRef.current = s;
+    setSessionSerial((n) => n + 1);
     setRegionId(regionId);
     setActivity(s.current());
+    setPresentation(s.presentation());
     setCelebration([]);
     setServed(0);
     setView("activity");
@@ -350,9 +451,29 @@ export default function App() {
     pendingRef.current = null;
     sessionRef.current = null;
     setActivity(null);
+    setPresentation(null);
     setCelebration([]);
     setView(currentLandId === HOME_LAND ? "home" : "land"); // back to the map of the land the child is in
   }, [currentLandId]);
+
+  // "Let's go!" on Newton's offer: this session takes no more answers, an answer it is still saving is
+  // saved first (so the offered place starts from it, and is never submitted twice), what it learned is
+  // carried over, and then the offered place starts.
+  const acceptOffer = useCallback(
+    async (placeId: string) => {
+      const s = sessionRef.current;
+      const pending = pendingRef.current;
+      sessionRef.current = null; // the old player's answers now go nowhere
+      pendingRef.current = null;
+      if (pending) await pending.earned.catch(() => []);
+      if (s) {
+        setMastery({ ...s.mastery() });
+        setOwned(new Set(s.owned()));
+      }
+      await startRegion(placeId);
+    },
+    [startRegion],
+  );
 
   // Travel to a land: the Jungle's own journey map, or any other land's page, with the fade into it.
   const openLand = useCallback((landId: string, via: "world" | "signpost") => {
@@ -379,34 +500,38 @@ export default function App() {
     [startRegion, storySeen],
   );
 
-  const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
+  const handleAnswered = useCallback((_grade: Grade, firstTry: boolean, demonstrated: boolean) => {
     const s = sessionRef.current;
     const item = s?.current();
     if (!s || !item || pendingRef.current?.id === item.id) return;
     // The child always lands on the correct answer (retry-until-right, spec §8),
     // so the mastery signal is whether they got it on the first try. A miss-then-
     // correct is a slip → BKT sees correct:false and the skill stays in rotation.
-    const mastered = s.wouldMaster(firstTry);
-    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry }) };
+    // A try the worked demonstration opened before is guided: no evidence either way.
+    const mastered = s.wouldMaster(firstTry, demonstrated);
+    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry, guided: demonstrated }) };
   }, []);
 
-  const handleComplete = useCallback(async (grade: Grade, firstTry: boolean) => {
+  const handleComplete = useCallback(async (grade: Grade, firstTry: boolean, demonstrated: boolean) => {
     const s = sessionRef.current;
     if (!s) return;
     try {
-      if (!pendingRef.current) handleAnswered(grade, firstTry);
+      if (!pendingRef.current) handleAnswered(grade, firstTry, demonstrated);
       const earned = (await pendingRef.current?.earned) ?? [];
+      if (sessionRef.current !== s) return; // the child left for another place meanwhile ("Let's go!", the map)
       pendingRef.current = null;
       setServed((n) => n + 1);
       setCelebration(earned); // empty array clears any prior banner
       setMastery({ ...s.mastery() });
       setOwned(new Set(s.owned()));
       setActivity(s.current());
+      setPresentation(s.presentation());
     } catch (err) {
       console.error("Critical error in game session loop during handleComplete:", err);
       // Attempt to advance to avoid locking the UI
       try {
         setActivity(s.current());
+        setPresentation(s.presentation());
       } catch (nestedErr) {
         console.error("Failed to recover session activity:", nestedErr);
       }
@@ -705,6 +830,25 @@ export default function App() {
   }
 
   if (view === "activity") {
+    const offer = presentation?.offer && offerClosed !== presentation ? presentation.offer : null; // Newton's offer, until "Keep playing"
+    const offerBubble =
+      offer && presentation && activity ? (
+        <OfferBubble
+          key={`offer-${sessionSerial}:${activity.id}`} // its own key, never the player's
+          offer={offer}
+          activity={activity}
+          cpa={presentation.cpa}
+          audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
+          reducedMotion={reducedMotion}
+          calm={calm}
+          docked={short}
+          onGo={() => void acceptOffer(offer.placeId)}
+          onStay={() => {
+            sessionRef.current?.declineOffer(); // turned down: the next offer waits for twice the misses
+            setOfferClosed(presentation);
+          }}
+        />
+      ) : null;
     const picked = choices.background !== undefined; // the child chose a background in My Jungle
     // The play screen stands in the child's chosen background when there is one, else in its place's own painting.
     const variant = picked ? undefined : regionVariant(regionId); // a place's painting, or the jungle path for one not painted yet
@@ -746,20 +890,25 @@ export default function App() {
         </button>
         <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
         <ActivityPlayer
-          key={activity.id}
+          key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
           activity={activity}
           reducedMotion={reducedMotion}
           audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
           calmMode={calm}
           skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
           firstOfSession={served === 0}
-          masteredBy={(firstTry) => {
+          masteredBy={(firstTry, demonstrated) => {
             const pending = pendingRef.current;
             if (pending?.id === activity.id) return firstTry && pending.mastered;
-            return sessionRef.current?.wouldMaster(firstTry) ?? false;
+            return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
           }}
           onAnswered={handleAnswered}
           onComplete={handleComplete}
+          demonstrate={presentation?.demonstrate ?? false} // a kind never played: the guide shows it first
+          hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
+          cpa={presentation?.cpa} // the on-ramp starts concrete
+          host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
+          aside={offerBubble ?? undefined} // Newton's offer: a row above the board, or a card beside it on a sideways phone
         />
       </Screen>
     );

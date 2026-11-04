@@ -1,11 +1,42 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
-import { createSession, leastRecentlyServed, type Session } from "./session";
+import { createSession, demonstrable, leastRecentlyServed, MAX_WARM_UPS_IN_ROW, OFFER_AFTER_MISSES, type Session } from "./session";
 import { CONTENT } from "../content/index";
 import { REGIONS } from "../rewards/catalog";
-import { getOwnedRewards, openMathlingsDB } from "../persistence/db"; // read saved rewards back
+import { getAllAttempts, getAllFacts, getOwnedRewards, openMathlingsDB, putAttempt, putMastery } from "../persistence/db"; // read saved rewards back
 import { storyFor } from "../game/story"; // the ask the child sees and hears
+import { kindKey, type KindKey, rangeBand } from "../core/kind";
+import type { Activity, SkillId } from "../core/types";
+import { kindLadders, skillLadders } from "../mastery/evidence";
+import { KIND_HOLD_SUCCESSES } from "../mastery/kinds";
+import { isMastered } from "../mastery/bkt";
+import { junglePlace, offerLine, offerPlaceFor, sessionLines } from "./sessionLines";
+import { BANNED_CHILD_WORDS } from "../story/terms"; // the words a child never hears
+
+/**
+ * Answer every item a session serves: a demonstrated one is the guide's guided try (answered right, it
+ * is no evidence either way); any other by `firstTry`. Stops early when `until` holds.
+ */
+async function play(s: Session, n: number, firstTry: (item: Activity, i: number) => boolean, until?: () => boolean): Promise<void> {
+  for (let i = 0; i < n && !(until?.() ?? false); i += 1) {
+    const item = s.current();
+    if (!item) return;
+    await s.submit({ correct: s.presentation()?.demonstrate ? true : firstTry(item, i) });
+  }
+}
+
+/** A seeded random stream (mulberry32), so a "random learner" answers the same way on every run. */
+function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 const open: Session[] = [];
 const track = (s: Session): Session => (open.push(s), s);
@@ -85,12 +116,17 @@ describe("session loop", () => {
   // their families ship) has an empty pool: it serves nothing, and the shell shows its empty-state screen.
   const withItems = REGIONS.filter((r) => CONTENT.some((c) => c.skills.some((s) => r.skills.includes(s))));
 
-  it("scopes the pool to a region when a regionId is given", async () => {
+  it("scopes the pool to a region when a regionId is given (a warm-up comes from the place's warm-up skills)", async () => {
     for (const region of withItems) {
       const s = track(await createSession(undefined, region.id));
       const item = s.current();
       expect(item, region.id).not.toBeNull();
-      expect(item!.skills.some((skill) => region.skills.includes(skill)), `${region.id} serves ${item!.id}`).toBe(true);
+      if (s.presentation()?.warmUp) {
+        const warmUp = junglePlace(region.id)?.warmUp ?? [];
+        expect(item!.skills.every((skill) => warmUp.includes(skill)), `${region.id} warms up with ${item!.id}`).toBe(true);
+      } else {
+        expect(item!.skills.some((skill) => region.skills.includes(skill)), `${region.id} serves ${item!.id}`).toBe(true);
+      }
       s.close();
       await deleteDB("mathlings"); // the next region starts from a fresh profile too
     }
@@ -135,12 +171,12 @@ describe("session loop", () => {
     let clock = T0;
     const now = () => clock;
 
-    // Master the whole Number Meadow region (count → cardinality → compare).
+    // Master the whole Number Meadow region (count → cardinality → compare): every skill that has items.
     const s1 = track(await createSession(undefined, "number_meadow", now));
-    for (let i = 0; i < 60; i += 1) {
-      await s1.submit({ correct: true });
-    }
-    const skills = ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] as const;
+    const skills = REGIONS.find((r) => r.id === "number_meadow")!.skills.filter((sk) => CONTENT.some((c) => c.skills.includes(sk)));
+    expect(skills).toEqual(expect.arrayContaining(["number_sense.count", "number_sense.cardinality", "number_sense.compare"]));
+    const allMastered = () => skills.every((sk) => isMastered(s1.mastery()[sk] ?? { pKnown: 0 }));
+    await play(s1, 150, () => true, allMastered);
     for (const skill of skills) expect(s1.mastery()[skill].pKnown).toBeGreaterThanOrEqual(0.95);
     // Nothing is due right now, but the finished region still serves stretch practice
     // from its mastered skills instead of a dead end.
@@ -156,6 +192,8 @@ describe("session loop", () => {
 
   it("raises mastery on the answered skill and persists across reload", async () => {
     const s1 = track(await createSession());
+    // The first item of each new kind is the guide's demonstration, which is no evidence: get past it.
+    while (s1.presentation()?.demonstrate) await s1.submit({ correct: true });
     const skill = s1.current()!.skills[0];
     const before = s1.mastery()[skill]?.pKnown ?? 0;
     await s1.submit({ correct: true });
@@ -189,4 +227,528 @@ describe("session loop", () => {
       expect(predicted).toBe(after.length > 0);
     }
   });
+});
+
+const LADDERS = kindLadders(skillLadders(CONTENT), CONTENT);
+const regionSkills = (id: string) => REGIONS.find((r) => r.id === id)!.skills;
+
+/** Seed P(known) for some skills before the session opens (as a placement or earlier play would). */
+async function seed(pKnown: Record<SkillId, number>): Promise<void> {
+  const db = await openMathlingsDB();
+  for (const [skill, p] of Object.entries(pKnown)) await putMastery(db, skill, { pKnown: p }, 0);
+  db.close();
+}
+
+describe("the on-ramp of an area whose skills are not ready", () => {
+  it("Banana Grove (the root area) is never on the on-ramp: full ladder, authored tier, hints from the nudge", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    expect(s.presentation()).toMatchObject({ servedFrom: "learn", onRamp: false, warmUp: false, hintStart: "nudge", host: null, offer: null });
+    expect(s.presentation()?.cpa).toBeUndefined();
+  });
+
+  it("Tower Cliffs on a cold start opens on a warm-up of counting how many, on its own board, concrete with the strategy hint", async () => {
+    const s = track(await createSession(undefined, "place_valley"));
+    const p = s.presentation()!;
+    expect(p).toMatchObject({ servedFrom: "warm-up", onRamp: true, warmUp: true, cpa: "concrete", hintStart: "strategy", host: "place_valley" });
+    expect(s.current()!.skills).toEqual(["number_sense.cardinality"]); // Tower Cliffs' warm-up skill
+  });
+
+  it("serves the area's own skills at the lowest rung of their kind ladders, never more than two warm-ups in a row", async () => {
+    const s = track(await createSession(undefined, "place_valley"));
+    const own = new Set(regionSkills("place_valley"));
+    let run = 0;
+    let firstOwn: Activity | null = null;
+    for (let i = 0; i < 24; i += 1) {
+      const item = s.current()!;
+      const p = s.presentation()!;
+      run = p.warmUp ? run + 1 : 0;
+      expect(run, `warm-ups in a row at item ${i}`).toBeLessThanOrEqual(MAX_WARM_UPS_IN_ROW);
+      if (!p.warmUp && item.skills.some((sk) => own.has(sk))) {
+        firstOwn ??= item;
+        expect(p).toMatchObject({ onRamp: true, cpa: "concrete", hintStart: "strategy", host: null }); // still on the on-ramp
+      }
+      await s.submit({ correct: false }); // a child who keeps trying: the area stays unready
+    }
+    expect(firstOwn, "the area's own items are served between the warm-ups").not.toBeNull();
+    const ladder = LADDERS.get(firstOwn!.skills[0])!.get(kindKey(firstOwn!))!;
+    expect(firstOwn!.id).toBe(ladder.ids[0]); // the lowest rung
+  });
+
+  it("Lily Pond and Seesaw River warm up with their own warm-up skills, drawn on their own boards", async () => {
+    for (const region of ["fact_forest", "balance_bay"]) {
+      const s = track(await createSession(undefined, region));
+      const warmUp = junglePlace(region)!.warmUp;
+      let seen = 0;
+      for (let i = 0; i < 9; i += 1) {
+        const p = s.presentation()!;
+        if (p.warmUp) {
+          seen += 1;
+          expect(s.current()!.skills.every((sk) => warmUp.includes(sk)), `${region}: ${s.current()!.id}`).toBe(true);
+          expect(p.host).toBe(region);
+        }
+        await s.submit({ correct: false });
+      }
+      expect(seen, region).toBeGreaterThan(0);
+      s.close();
+      await deleteDB("mathlings");
+    }
+  });
+
+  it("an area whose skills are ready has no on-ramp: counting how many known well, Tower Cliffs plays as usual", async () => {
+    await seed({ "number_sense.count": 0.95, "number_sense.cardinality": 0.9 });
+    const s = track(await createSession(undefined, "place_valley"));
+    expect(s.presentation()).toMatchObject({ onRamp: false, warmUp: false, hintStart: "nudge", host: null });
+    expect(regionSkills("place_valley")).toContain(s.current()!.skills[0]);
+  });
+
+  it("a skill the child already shows is ready, and a prerequisite nothing trains is ignored", async () => {
+    // make ten waits on counting how many and on number bonds, which have no items yet: with counting how
+    // many well known, Lily Pond is ready (and plays at the tier the mastery nudge picks, not the floor).
+    await seed({ "number_sense.count": 0.97, "number_sense.cardinality": 0.97 });
+    const s = track(await createSession(undefined, "fact_forest"));
+    expect(s.presentation()).toMatchObject({ onRamp: false, warmUp: false, hintStart: "nudge" });
+    expect(s.presentation()?.cpa).toBeUndefined();
+    s.close();
+    await deleteDB("mathlings");
+    // Its own P(known): make ten at 0.75 is shown, whatever its prerequisites read.
+    await seed({ "fluency.make_ten": 0.75 });
+    const t = track(await createSession(undefined, "fact_forest"));
+    expect(t.presentation()).toMatchObject({ onRamp: false, warmUp: false });
+  });
+
+  it("a child who gets the warm-ups right leaves the on-ramp: the area becomes ready", async () => {
+    const s = track(await createSession(undefined, "place_valley"));
+    let left = -1;
+    for (let i = 0; i < 60 && left < 0; i += 1) {
+      if (!s.presentation()!.onRamp && regionSkills("place_valley").includes(s.current()!.skills[0])) left = i;
+      else await s.submit({ correct: true });
+    }
+    expect(left, "the on-ramp ends").toBeGreaterThan(0);
+  });
+
+  it("warm-ups climb their own ladder one rung at a time and stay on the kinds already played", async () => {
+    // Seeded learners right 40% and 60% of the time, 60 items, in every region that serves warm-ups. A
+    // warm-up never skips a rung of its kind's ladder that has not been tried yet (it climbs one rung per
+    // item, never by the skill's height), apart from a kind's demonstration rung on its first visit; and it
+    // never opens a kind the child has not played while a played kind of the warm-up skills still has an
+    // item to give.
+    const ladders = kindLadders(skillLadders(CONTENT), CONTENT, demonstrable);
+    let warmUps = 0;
+    for (const region of REGIONS) {
+      const warmSkills = new Set(junglePlace(region.id)?.warmUp ?? []);
+      if (warmSkills.size === 0 || !CONTENT.some((c) => c.skills.some((sk) => region.skills.includes(sk)))) continue; // nothing to play there
+      const warmPool = CONTENT.filter((c) => c.skills.length > 0 && c.skills.every((sk) => warmSkills.has(sk)));
+      for (const rate of [0.4, 0.6]) {
+        await deleteDB("mathlings");
+        let clock = 1_000_000_000_000;
+        const s = track(await createSession(undefined, region.id, () => clock));
+        const answer = seeded(Math.round(rate * 100));
+        const tried = new Set<string>();
+        const played = new Set<KindKey>();
+        const recent: string[] = [];
+        for (let i = 0; i < 60; i += 1) {
+          const item = s.current()!;
+          const p = s.presentation()!;
+          if (p.warmUp) {
+            warmUps += 1;
+            for (const sk of item.skills) {
+              const ladder = ladders.get(sk)!.get(kindKey(item))!;
+              const at = ladder.at.get(item.id)!;
+              const below = ladder.ids.slice(0, at).filter((id) => !tried.has(id));
+              if (p.demonstrate) expect(at, `${region.id} ${item.id}: the demonstration rung`).toBe(ladder.demo);
+              else expect(below, `${region.id} ${rate}: ${item.id} skipped untried rungs`).toEqual([]);
+            }
+            if (p.demonstrate) {
+              const mastered = (c: Activity) => c.skills.every((sk) => isMastered(s.mastery()[sk] ?? { pKnown: 0 }));
+              const familiar = warmPool.filter((c) => played.has(kindKey(c)) && !recent.includes(c.id) && !mastered(c));
+              expect(familiar.map((c) => c.id), `${region.id}: ${item.id} opened a new kind`).toEqual([]);
+            }
+          }
+          const right = p.demonstrate ? true : answer() < rate;
+          await s.submit({ correct: right });
+          tried.add(item.id);
+          played.add(kindKey(item));
+          recent.push(item.id);
+          if (recent.length > 3) recent.shift();
+          clock += 1000;
+        }
+        s.close();
+      }
+    }
+    expect(warmUps, "the learners met warm-ups").toBeGreaterThan(10);
+  }, 60_000);
+
+  it("a child who knows a few small facts warms up at Seesaw River on the next small fact, never a new mechanic", async () => {
+    // The facts to 20 known a little, two of the smallest facts answered right, and a child who keeps
+    // missing (so the area stays on its on-ramp): the warm-ups go on from there (sums to 5), not up to the
+    // facts the skill's height would reach, and never to Leap Frog.
+    await seed({ "fluency.add_within_20": 0.3 });
+    const db = await openMathlingsDB();
+    for (const [n, id] of ["fact:1+1", "fact:1+2"].entries()) {
+      await putAttempt(db, { activityId: id, skills: ["fluency.add_within_20"], correct: true, predicted: 0.5, ts: 1000 + n });
+    }
+    db.close();
+    const s = track(await createSession(undefined, "balance_bay"));
+    expect(s.presentation()).toMatchObject({ warmUp: true, demonstrate: false });
+    expect(s.current()!.id).toBe("fact:2+1"); // the first small fact not yet answered right
+    let warmUps = 0;
+    for (let i = 0; i < 16; i += 1) {
+      const item = s.current()!;
+      const p = s.presentation()!;
+      if (p.warmUp) {
+        warmUps += 1;
+        expect(item.type, item.id).toBe("fact_recall");
+        expect(p.demonstrate, item.id).toBe(false);
+        expect(rangeBand(item), item.id).toBe(5);
+      }
+      await s.submit({ correct: p.demonstrate });
+    }
+    expect(warmUps).toBeGreaterThan(5);
+  });
+});
+
+describe("Newton's offer after three first-try misses in a row", () => {
+  it("offers the warm-up's place after three misses; playing on turns it down, so the next waits for six; the line is listed", async () => {
+    const s = track(await createSession(undefined, "place_valley"));
+    const offers: { at: number; placeId: string; line: string; speaker: string }[] = [];
+    let misses = 0; // first-try misses before the item on screen (demonstrations are no try)
+    for (let i = 0; i < 40; i += 1) {
+      const p = s.presentation()!;
+      if (p.offer) {
+        offers.push({ at: misses, ...p.offer });
+        expect(p.demonstrate, "never over a demonstration").toBe(false);
+      }
+      if (!p.demonstrate) misses += 1;
+      await s.submit({ correct: false }); // answering the item an offer came with: the child stayed
+    }
+    expect(offers.length).toBeGreaterThanOrEqual(3);
+    expect(offers[0]).toMatchObject({ placeId: "number_meadow", line: "Want to try Banana Grove for a bit?", speaker: "newton" });
+    expect(offers[0].at).toBe(OFFER_AFTER_MISSES);
+    expect(offers[1].at - offers[0].at, "six more misses after the first was turned down").toBe(2 * OFFER_AFTER_MISSES);
+    expect(offers[2].at - offers[1].at, "twelve more after the second").toBe(4 * OFFER_AFTER_MISSES);
+    expect(sessionLines()).toContainEqual({ text: "Want to try Banana Grove for a bit?", speaker: "newton" });
+  });
+
+  it("Keep playing (declineOffer) turns the offer down once: three more misses bring none, six do", async () => {
+    const s = track(await createSession(undefined, "place_valley"));
+    s.declineOffer(); // no offer on screen: nothing to turn down, the first offer still waits for three
+    let misses = 0;
+    for (let i = 0; i < 20 && !s.presentation()!.offer; i += 1) {
+      if (!s.presentation()!.demonstrate) misses += 1;
+      await s.submit({ correct: false });
+    }
+    expect(s.presentation()!.offer, "the first offer").not.toBeNull();
+    expect(misses).toBe(OFFER_AFTER_MISSES);
+    s.declineOffer();
+    s.declineOffer(); // pressed twice, or pressed and then the item answered: still one turn-down
+    const after: boolean[] = []; // whether an offer is on screen after each further miss
+    let since = 0;
+    for (let i = 0; i < 30 && since < 2 * OFFER_AFTER_MISSES; i += 1) {
+      const demo = s.presentation()!.demonstrate;
+      await s.submit({ correct: false });
+      if (!demo) {
+        since += 1;
+        after.push(s.presentation()!.offer !== null);
+      }
+    }
+    expect(after.slice(0, OFFER_AFTER_MISSES), "three more misses: no offer").toEqual([false, false, false]);
+    // By the sixth miss the next offer is made (shown with the next item that is not a demonstration).
+    let shown = after[after.length - 1];
+    for (let i = 0; i < 3 && !shown; i += 1) {
+      await s.submit({ correct: true }); // a demonstration in the way: the guided try is no miss
+      shown = s.presentation()!.offer !== null;
+    }
+    expect(after.slice(0, 2 * OFFER_AFTER_MISSES - 1).some(Boolean), "nothing before the sixth").toBe(false);
+    expect(shown, "the sixth miss brings the next offer").toBe(true);
+  });
+
+  it("a first-try success resets the count, and Banana Grove (no warm-up place) never offers", async () => {
+    const s = track(await createSession(undefined, "place_valley"));
+    for (let i = 0; i < 12; i += 1) {
+      expect(s.presentation()!.offer).toBeNull();
+      const demo = s.presentation()!.demonstrate;
+      await s.submit({ correct: demo ? true : i % 3 === 2 }); // two misses, then a success, again and again
+    }
+    s.close();
+    await deleteDB("mathlings");
+    const grove = track(await createSession(undefined, "number_meadow"));
+    for (let i = 0; i < 15; i += 1) {
+      expect(grove.presentation()!.offer).toBeNull();
+      await grove.submit({ correct: false });
+    }
+  });
+
+  it("an area that is ready makes no offer, however many misses", async () => {
+    await seed({ "number_sense.count": 0.95, "number_sense.cardinality": 0.95 });
+    const s = track(await createSession(undefined, "place_valley"));
+    for (let i = 0; i < 12; i += 1) {
+      expect(s.presentation()!.offer).toBeNull();
+      await s.submit({ correct: false });
+    }
+  });
+
+  it("offers a place where the child has something ready to learn, down the chain of warm-up places", () => {
+    // A fresh learner: Seesaw River's warm-up home is Lily Pond, which is not ready either, so the offer
+    // walks on to Banana Grove (counting is a root skill, always ready).
+    expect(offerPlaceFor("balance_bay", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    expect(offerPlaceFor("fact_forest", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    // Counting how many known: Lily Pond's make ten is ready, so Seesaw River offers Lily Pond.
+    const known = { "number_sense.count": { pKnown: 0.97 }, "number_sense.cardinality": { pKnown: 0.97 } };
+    expect(offerPlaceFor("balance_bay", known)).toEqual({ placeId: "fact_forest", placeName: "Lily Pond" });
+    expect(offerPlaceFor("number_meadow", {})).toBeNull(); // the root area has no warm-up place
+    // Whatever the mastery, the place named is one whose line is listed for narration.
+    const listed = new Set(sessionLines().map((l) => l.text));
+    const states: Record<SkillId, { pKnown: number }>[] = [{}, known, { "number_sense.count": { pKnown: 0.97 } }];
+    for (const region of REGIONS) {
+      for (const m of states) {
+        const place = offerPlaceFor(region.id, m);
+        if (place) expect(listed.has(offerLine(place.placeName)), `${region.id}: ${place.placeName}`).toBe(true);
+      }
+    }
+  });
+
+  it("every line the session says is short and uses none of the banned words", () => {
+    for (const { text } of sessionLines()) {
+      for (const sentence of text.split(/(?<=[.!?])\s+/)) expect(sentence.split(/\s+/).length, sentence).toBeLessThanOrEqual(14);
+      for (const w of BANNED_CHILD_WORDS) expect(text.toLowerCase(), text).not.toMatch(new RegExp(`\\b${w}\\b`));
+    }
+  });
+
+  it("lists one offer line per place an offer can name, and only places with something to play", () => {
+    const lines = sessionLines();
+    const names = REGIONS.filter((r) => r.skills.some((sk) => CONTENT.some((c) => c.skills.includes(sk)))).map((r) => r.name);
+    for (const line of lines) {
+      expect(line.speaker).toBe("newton");
+      const name = /^Want to try (.+) for a bit\?$/.exec(line.text)?.[1];
+      expect(name && names.includes(name), line.text).toBe(true);
+    }
+    expect(lines.map((l) => l.text)).toEqual(expect.arrayContaining(["Want to try Banana Grove for a bit?", "Want to try Lily Pond for a bit?"]));
+    expect(sessionLines(new Set())).toEqual([]); // nothing to play: nothing to offer
+  });
+});
+
+describe("demonstrations make a real example", () => {
+  it("a cold Banana Grove session demonstrates two bananas, never a single one", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    expect(s.presentation()!.demonstrate).toBe(true);
+    expect(s.current()!.id).not.toBe("ten_frame_build:1");
+    expect(s.current()!.id).toBe("ten_frame_build:2");
+  });
+
+  it("every kind's demonstration rung is its easiest item with a choice or an answer of 2 or more", () => {
+    expect(demonstrable(CONTENT.find((c) => c.id === "ten_frame_build:1")!)).toBe(false);
+    expect(demonstrable(CONTENT.find((c) => c.id === "ten_frame_build:2")!)).toBe(true);
+    expect(demonstrable(CONTENT.find((c) => c.type === "compare_quantity")!)).toBe(true); // a choice, not a count
+    for (const [skill, perKind] of kindLadders(skillLadders(CONTENT), CONTENT, demonstrable)) {
+      for (const [kind, ladder] of perKind) {
+        const item = CONTENT.find((c) => c.id === ladder.ids[ladder.demo])!;
+        expect(demonstrable(item), `${skill} ${kind}: ${item.id}`).toBe(true);
+        for (const id of ladder.ids.slice(0, ladder.demo)) expect(demonstrable(CONTENT.find((c) => c.id === id)!), id).toBe(false);
+      }
+    }
+  });
+});
+
+describe("kinds: the first item of a new kind is demonstrated, and a skill holds its kind for two successes", () => {
+  it("demonstrates the first item of a kind never played, logs it as guided and leaves the evidence as it was", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    const first = s.current()!;
+    expect(s.presentation()!.demonstrate).toBe(true);
+    expect(s.wouldMaster(true)).toBe(false);
+    await s.submit({ correct: true });
+    for (const skill of first.skills) expect(s.mastery()[skill], skill).toBeUndefined(); // no BKT update at all
+    expect(s.current()!.id).not.toBe(first.id);
+    // The next item of the same kind is not demonstrated again.
+    const same = s.current()!;
+    expect(kindKey(same)).toBe(kindKey(first));
+    expect(s.presentation()!.demonstrate).toBe(false);
+    s.close();
+    const db = await openMathlingsDB();
+    const log = await getAllAttempts(db);
+    db.close();
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatchObject({ activityId: first.id, guided: true, correct: true });
+  });
+
+  it("an answer given before the demonstration opened is an ordinary attempt, and its kind counts as played", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    const first = s.current()!;
+    expect(s.presentation()!.demonstrate).toBe(true);
+    expect(s.wouldMaster(true, false)).toBe(false); // one right answer masters nothing, but it is weighed as evidence
+    await s.submit({ correct: true, guided: false }); // the child answered before Newton showed it
+    for (const skill of first.skills) expect(s.mastery()[skill]?.pKnown, skill).toBeGreaterThan(0.2); // BKT moved
+    expect(s.presentation()!.demonstrate).toBe(false); // the kind was played: not demonstrated again
+    s.close();
+    const db = await openMathlingsDB();
+    const log = await getAllAttempts(db);
+    db.close();
+    expect(log).toHaveLength(1);
+    expect(log[0].guided).toBeUndefined();
+  });
+
+  it("ignores a guided report on an item the session did not ask to demonstrate", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    await s.submit({ correct: true }); // the demonstration
+    const second = s.current()!;
+    expect(s.presentation()!.demonstrate).toBe(false);
+    await s.submit({ correct: true, guided: true });
+    expect(s.mastery()[second.skills[0]]?.pKnown).toBeGreaterThan(0.2); // counted as evidence all the same
+  });
+
+  it("remembers the kinds played across sessions: a later session demonstrates only kinds still new", async () => {
+    const s1 = track(await createSession(undefined, "number_meadow"));
+    const kind = kindKey(s1.current()!);
+    await s1.submit({ correct: true });
+    s1.close();
+    const s2 = track(await createSession(undefined, "number_meadow"));
+    expect(kindKey(s2.current()!)).toBe(kind);
+    expect(s2.presentation()!.demonstrate).toBe(false);
+  });
+
+  it("a guided try is skipped by the solved sets and Elo too: the same item comes back as unsolved", async () => {
+    const s1 = track(await createSession(undefined, "number_meadow"));
+    const demo = s1.current()!;
+    await s1.submit({ correct: true });
+    s1.close();
+    // With nothing solved and Elo untouched, a fresh session's ladder starts on its bottom rung: a solved
+    // demonstration would have lifted the skill a third of the way up its ladder instead.
+    const ladder = kindLadders(skillLadders(CONTENT), CONTENT, demonstrable).get(demo.skills[0])!.get(kindKey(demo))!;
+    expect(ladder.at.get(demo.id)).toBe(ladder.demo);
+    const s2 = track(await createSession(undefined, "number_meadow"));
+    expect(s2.current()!.id).toBe(ladder.ids[0]);
+    expect(s2.presentation()!.demonstrate).toBe(false);
+  });
+
+  it("holds counting on the ten-frame until two first-try successes, then moves to another kind of counting", async () => {
+    const s = track(await createSession(undefined, "number_meadow"));
+    const served: { id: string; kind: KindKey; demo: boolean }[] = [];
+    for (let i = 0; i < 12; i += 1) {
+      const item = s.current()!;
+      if (item.skills[0] === "number_sense.count") served.push({ id: item.id, kind: kindKey(item), demo: s.presentation()!.demonstrate });
+      await s.submit({ correct: true });
+    }
+    // The ten-frame: its demonstration, then two first-try successes; only then another kind.
+    expect(served.slice(0, 3).map((x) => x.kind)).toEqual(["ten_frame_build:default", "ten_frame_build:default", "ten_frame_build:default"]);
+    expect(served.slice(0, 3).map((x) => x.demo)).toEqual([true, false, false]);
+    const next = served.find((x) => x.kind !== "ten_frame_build:default");
+    expect(next?.demo, "a new kind opens with its demonstration").toBe(true);
+  });
+
+  it("keeps each fact's review slot under the fact itself, the key a Five-Finger Fact shares", async () => {
+    await seed({ "fluency.make_ten": 0.95, "number_sense.cardinality": 0.95, "operations.number_bonds_10": 0.95 });
+    const s = track(await createSession(undefined, "fact_forest"));
+    await play(s, 40, () => true, () => false);
+    s.close();
+    const db = await openMathlingsDB();
+    const facts = await getAllFacts(db);
+    db.close();
+    expect(facts.length).toBeGreaterThan(0);
+    for (const f of facts) expect(f.factId).toMatch(/^fact:\d+[+-]\d+$/);
+  });
+});
+
+/**
+ * How fast a learner who is always right first try masters each skill, counting every item served for it,
+ * demonstrations included (`docs/curriculum/architecture.md` §6, "Variety hurts practice": the tripwire is
+ * more than 1.5 times the attempts of the 7-kind baseline, which mastered every skill in 4). Each region is
+ * measured from a cold start and with the skills of the regions before it already mastered.
+ */
+describe("attempts to mastery (ratchet)", () => {
+  const BASELINE_ATTEMPTS = 4;
+  const MAX_ATTEMPTS = BASELINE_ATTEMPTS * 1.5;
+  const withItems = REGIONS.map((r, i) => ({ r, i })).filter(({ r }) => CONTENT.some((c) => c.skills.some((sk) => r.skills.includes(sk))));
+  for (const { r, i } of withItems) {
+    for (const start of ["cold", "after the places before it"] as const) {
+      it(`${r.name}, ${start}: every skill is mastered within ${MAX_ATTEMPTS} of its own items`, async () => {
+        if (start !== "cold") {
+          const seeds: Record<SkillId, number> = {};
+          for (const before of REGIONS.slice(0, i)) for (const sk of before.skills) seeds[sk] = 0.97;
+          await seed(seeds);
+        }
+        const s = track(await createSession(undefined, r.id, () => 1_000_000_000_000));
+        const skills = r.skills.filter((sk) => CONTENT.some((c) => c.skills.includes(sk)));
+        const tries: Record<SkillId, number> = {};
+        const known = (sk: SkillId) => isMastered(s.mastery()[sk] ?? { pKnown: 0 });
+        for (let n = 0; n < 200 && !skills.every(known); n += 1) {
+          const item = s.current()!;
+          for (const sk of item.skills) if (!known(sk)) tries[sk] = (tries[sk] ?? 0) + 1;
+          await s.submit({ correct: true });
+          for (const sk of skills) if (known(sk)) expect(tries[sk] ?? 0, `${sk} mastered after ${tries[sk]} items`).toBeLessThanOrEqual(MAX_ATTEMPTS);
+        }
+        expect(skills.filter((sk) => !known(sk)), "every skill mastered").toEqual([]);
+      });
+    }
+  }
+});
+
+/**
+ * Simulated learners in every region with items, 200 items each: a perfect learner (always right first
+ * try), a struggling one (always wrong first try) and a random one (right 60% of the time, seeded). The
+ * session must never come up empty, must demonstrate exactly the first item of each kind (and the
+ * demonstration must leave BKT alone), must hold a skill on its kind until two first-try successes while
+ * that kind has an item to serve, and must never serve more than two warm-ups in a row.
+ */
+describe("simulated learners in every region", () => {
+  const withItems = REGIONS.filter((r) => CONTENT.some((c) => c.skills.some((sk) => r.skills.includes(sk))));
+  const learners: [string, () => (item: Activity) => boolean][] = [
+    ["perfect", () => () => true],
+    ["struggling", () => () => false],
+    ["random", () => { const r = seeded(7); return () => r() < 0.6; }],
+  ];
+
+  for (const region of withItems) {
+    for (const [name, make] of learners) {
+      it(`${name} learner at ${region.name}: never empty, demonstrations, kind holds and warm-ups as specified`, async () => {
+        let clock = 1_000_000_000_000;
+        const s = track(await createSession(undefined, region.id, () => clock));
+        const pool = CONTENT.filter((c) => c.skills.some((sk) => region.skills.includes(sk)));
+        const answer = make();
+        const seen = new Set<KindKey>();
+        const runs = new Map<SkillId, { kind: KindKey; successes: number }>();
+        const recent: string[] = [];
+        let warmRun = 0;
+        let demos = 0;
+        for (let i = 0; i < 200; i += 1) {
+          const item = s.current();
+          expect(item, `${region.id} ${name} at item ${i}`).not.toBeNull();
+          const p = s.presentation()!;
+          const kind = kindKey(item!);
+          // Exactly the first item of each kind is demonstrated, and it makes a real example.
+          expect(p.demonstrate, `${item!.id} demonstrated`).toBe(!seen.has(kind));
+          if (p.demonstrate) expect(demonstrable(item!), `${item!.id} as a demonstration`).toBe(true);
+          // A skill moves to another kind only after two first-try successes, unless its kind had nothing to serve.
+          if (p.servedFrom === "learn") {
+            for (const skill of item!.skills) {
+              const run = runs.get(skill);
+              if (!run || run.kind === kind || run.successes >= KIND_HOLD_SUCCESSES) continue;
+              const mastered = (c: Activity) => c.skills.every((sk) => isMastered(s.mastery()[sk] ?? { pKnown: 0 }));
+              const heldOpen = pool.filter((c) => c.skills.includes(skill) && kindKey(c) === run.kind && !recent.includes(c.id) && !mastered(c));
+              expect(heldOpen.map((c) => c.id), `${item!.id} left ${skill}'s ${run.kind} after ${run.successes} successes`).toEqual([]);
+            }
+          }
+          warmRun = p.warmUp ? warmRun + 1 : 0;
+          expect(warmRun).toBeLessThanOrEqual(MAX_WARM_UPS_IN_ROW);
+          const before = Object.fromEntries(item!.skills.map((sk) => [sk, s.mastery()[sk]?.pKnown]));
+          const right = p.demonstrate ? true : answer(item!);
+          await s.submit({ correct: right });
+          if (p.demonstrate) {
+            demos += 1;
+            for (const sk of item!.skills) expect(s.mastery()[sk]?.pKnown, `${sk} after a demonstration`).toBe(before[sk]);
+          }
+          // Mirror the session's own bookkeeping.
+          seen.add(kind);
+          for (const sk of item!.skills) {
+            const run = runs.get(sk);
+            const success = right && !p.demonstrate;
+            if (run && run.kind === kind) run.successes += success ? 1 : 0;
+            else runs.set(sk, { kind, successes: success ? 1 : 0 });
+          }
+          recent.push(item!.id);
+          if (recent.length > 3) recent.shift();
+          clock += 1000;
+        }
+        expect(demos, "every kind played was demonstrated once").toBe(seen.size);
+      }, 60_000);
+    }
+  }
 });

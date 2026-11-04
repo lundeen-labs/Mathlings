@@ -1,13 +1,27 @@
 import type { Activity, SkillId } from "../core/types";
 import { MASTERY_THRESHOLD } from "../core/constants";
+import { kindKey, type KindKey, rangeBand } from "../core/kind";
 
 /**
  * Evidence of range behind a mastery claim. BKT keeps one probability per skill, so three right
  * answers on the easiest item (count 1 banana, then 2, then 1) carry it past the 95% threshold and
  * cannot be told apart from three right answers across the whole skill. A skill therefore counts as
  * mastered only when the learner has also answered `MASTERY_MIN_ITEMS` different items of it right
- * on the first try, one of them from the hardest third of its items (authored order, easiest first).
+ * on the first try, one of them from the hardest third of its ladder (easiest first, see below).
  * Until then its P(known) is held just under the threshold.
+ *
+ * The ladders are sorted by range band (`core/kind.ts` `rangeBand`: 5, 10, 20, 100, 1000), keeping the
+ * authored order within a band, so a kind appended to the content later lands at its real difficulty
+ * instead of in the hardest third just by its position. The hardest third is then read by position on
+ * that sorted ladder (its last third of items), so it always holds the skill's biggest numbers: four
+ * right answers inside the easier part of one wide band (teen numbers 11 to 14) are not range.
+ *
+ * Each skill's ladder is also split into one ladder per kind, in that band order. The skill climbs (its
+ * right answers of any kind set how high), and the rung the learner tries next is that height on the
+ * ladder of the kind being played: a skill that rotates from one mechanic to another keeps climbing
+ * instead of starting every new kind back at its easiest item. A kind the learner has never played
+ * starts on its demonstration rung: its easiest item that makes a real worked example (the session asks
+ * for a number answer of at least 2), the one the guide's demonstration shows.
  */
 export const MASTERY_MIN_ITEMS = 4;
 
@@ -15,27 +29,88 @@ export const MASTERY_MIN_ITEMS = 4;
 const RUNG_WEIGHT = 0.3;
 const SOLVED_PENALTY = 0.15;
 
-/** Each skill's items in authored order, easiest first. */
+/** Each skill's items, easiest band first (authored order within a band). */
 export type Ladders = ReadonlyMap<SkillId, readonly string[]>;
 
+/**
+ * Every skill's ladder over a pool: the ids of its items, sorted by range band, the pool's order kept
+ * within a band (a stable sort). Returns a new map; changes nothing.
+ */
 export function skillLadders(pool: readonly Activity[]): Map<SkillId, string[]> {
-  const ladders = new Map<SkillId, string[]>();
+  const entries = new Map<SkillId, { id: string; band: number }[]>();
   for (const a of pool) {
+    const band = rangeBand(a);
     for (const s of a.skills) {
-      const list = ladders.get(s) ?? [];
-      list.push(a.id);
-      ladders.set(s, list);
+      const list = entries.get(s) ?? [];
+      list.push({ id: a.id, band });
+      entries.set(s, list);
     }
   }
+  const ladders = new Map<SkillId, string[]>();
+  for (const [s, list] of entries) ladders.set(s, list.sort((x, y) => x.band - y.band).map((e) => e.id)); // Array.prototype.sort is stable
   return ladders;
+}
+
+/** One kind's rung order within one skill, with each id's position for quick lookup. */
+export interface KindLadder {
+  ids: readonly string[];
+  at: ReadonlyMap<string, number>;
+  /**
+   * The rung a first visit to the kind demonstrates: its easiest item that makes a real example (see
+   * {@link kindLadders}'s `demonstrable`), else rung 0.
+   */
+  demo: number;
+}
+
+/** Each skill's ladder split by kind: skill → kind → that kind's items in the skill's band order. */
+export type KindLadders = ReadonlyMap<SkillId, ReadonlyMap<KindKey, KindLadder>>;
+
+/**
+ * Split each skill's band-sorted ladder into one ladder per kind, keeping the band order, so the band
+ * sort comes first and every kind ladder is built from it. Inputs: the skill ladders, the pool they
+ * were built from (for each id's kind) and, optionally, which items make a real worked example (the
+ * session's rule: a number answer of at least 2, so the demonstration never counts "one, two, all the
+ * way to 1"); each kind's `demo` is its first such rung. Returns a new map; changes nothing.
+ */
+export function kindLadders(
+  ladders: Ladders,
+  pool: readonly Activity[],
+  demonstrable: (a: Activity) => boolean = () => true,
+): Map<SkillId, Map<KindKey, KindLadder>> {
+  const byId = new Map(pool.map((a) => [a.id, a] as const));
+  const out = new Map<SkillId, Map<KindKey, KindLadder>>();
+  for (const [skill, ids] of ladders) {
+    const byKind = new Map<KindKey, string[]>();
+    for (const id of ids) {
+      const item = byId.get(id);
+      if (item === undefined) continue;
+      const kind = kindKey(item);
+      const list = byKind.get(kind) ?? [];
+      list.push(id);
+      byKind.set(kind, list);
+    }
+    const perKind = new Map<KindKey, KindLadder>();
+    for (const [kind, list] of byKind) {
+      const demo = list.findIndex((id) => demonstrable(byId.get(id) as Activity));
+      perKind.set(kind, { ids: list, at: new Map(list.map((id, i) => [id, i])), demo: Math.max(0, demo) });
+    }
+    out.set(skill, perKind);
+  }
+  return out;
 }
 
 /** The distinct items answered right on the first try, per skill. */
 export type Solved = Map<SkillId, Set<string>>;
 
-export function solvedFromAttempts(attempts: readonly { activityId: string; skills: readonly SkillId[]; correct: boolean }[]): Solved {
+/**
+ * The solved sets from the attempt log. A guided attempt (the guide demonstrated the answer first) is
+ * not evidence, so it is skipped.
+ */
+export function solvedFromAttempts(
+  attempts: readonly { activityId: string; skills: readonly SkillId[]; correct: boolean; guided?: true }[],
+): Solved {
   const solved: Solved = new Map();
-  for (const a of attempts) if (a.correct) recordSolved(solved, a.activityId, a.skills);
+  for (const a of attempts) if (a.correct && !a.guided) recordSolved(solved, a.activityId, a.skills);
   return solved;
 }
 
@@ -47,7 +122,10 @@ export function recordSolved(solved: Solved, activityId: string, skills: readonl
   }
 }
 
-/** Whether `skill` has been answered right across its range (see the module comment). */
+/**
+ * Whether `skill` has been answered right across its range (see the module comment). Inputs: the skill,
+ * the solved sets and the band-sorted ladders.
+ */
 export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders): boolean {
   const ladder = ladders.get(skill);
   if (!ladder || ladder.length === 0) return true;
@@ -55,8 +133,18 @@ export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders): bo
   if (!done) return false;
   const need = Math.min(MASTERY_MIN_ITEMS, ladder.length);
   if (done.size < need) return false;
-  const hardFrom = Math.floor(((ladder.length - 1) * 2) / 3);
-  return ladder.some((id, i) => i >= hardFrom && done.has(id));
+  return hardSolved(ladder, done);
+}
+
+/** Where a ladder's hardest third starts: the index of its first hardest-third item. */
+function hardFrom(ladder: readonly string[]): number {
+  return Math.floor(((ladder.length - 1) * 2) / 3);
+}
+
+/** Whether one of the solved items sits in the ladder's hardest third (by its position on the band-sorted ladder). */
+function hardSolved(ladder: readonly string[], done: ReadonlySet<string>): boolean {
+  const from = hardFrom(ladder);
+  return ladder.some((id, i) => i >= from && done.has(id));
 }
 
 /**
@@ -69,21 +157,93 @@ export function gatedPKnown(before: number, after: number, shown: boolean): numb
 }
 
 /**
- * Extra selection distance for an item: how far it sits from the rung the learner should try next
- * (the ladder climbs from the easiest item to the hardest over `MASTERY_MIN_ITEMS` right answers),
- * plus a penalty for an item already solved. Added to the success-band distance, so within one skill
- * the learner climbs instead of replaying item 1, while across skills the band still decides.
+ * Extra selection distance on an item of a kind that cannot finish its skill's range evidence (see
+ * {@link reachCost}). Small: it only decides between otherwise equal kinds, never against the band.
  */
-export function rungCost(item: Activity, solved: Solved, ladders: Ladders): number {
+export const REACH_COST = 0.1;
+
+/**
+ * The kinds of each skill with at least one item in the skill's hardest third, as {@link rangeShown}
+ * counts it. Inputs: the band-sorted ladders and the pool they came from. Returns a new map; changes nothing.
+ */
+export function kindsReachingRange(ladders: Ladders, pool: readonly Activity[]): Map<SkillId, Set<KindKey>> {
+  const kindOf = new Map(pool.map((a) => [a.id, kindKey(a)] as const));
+  const out = new Map<SkillId, Set<KindKey>>();
+  for (const [skill, ids] of ladders) {
+    if (ids.length === 0) continue;
+    const kinds = new Set<KindKey>();
+    for (const id of ids.slice(hardFrom(ids))) {
+      const kind = kindOf.get(id);
+      if (kind !== undefined) kinds.add(kind);
+    }
+    out.set(skill, kinds);
+  }
+  return out;
+}
+
+/**
+ * Extra distance on an item whose kind cannot finish its skill's range: {@link REACH_COST} for each of
+ * its skills that is under way (at least one right answer), not mastered, has no hardest-third item
+ * solved yet and has no hardest-third item of this kind; averaged over the item's skills. So
+ * when a skill rotates to another mechanic, a kind that can show the rest of the range comes first (a
+ * kind of only small numbers cannot). A skill's first item is unaffected. Inputs: the item, the solved
+ * sets, the ladders, {@link kindsReachingRange} and the mastered skills. Changes nothing.
+ */
+export function reachCost(
+  item: Activity,
+  solved: Solved,
+  ladders: Ladders,
+  reaching: ReadonlyMap<SkillId, ReadonlySet<KindKey>>,
+  mastered: ReadonlySet<SkillId>,
+): number {
+  if (item.skills.length === 0) return 0;
+  const kind = kindKey(item);
   let cost = 0;
   for (const s of item.skills) {
+    const done = solved.get(s);
     const ladder = ladders.get(s);
-    if (!ladder || ladder.length < 2) continue;
-    const done = solved.get(s)?.size ?? 0;
-    const target = Math.round(Math.min(1, done / (MASTERY_MIN_ITEMS - 1)) * (ladder.length - 1));
-    const at = ladder.indexOf(item.id);
-    if (at >= 0) cost += (Math.abs(at - target) / (ladder.length - 1)) * RUNG_WEIGHT;
-    if (solved.get(s)?.has(item.id)) cost += SOLVED_PENALTY;
+    if (mastered.has(s) || !done || done.size === 0 || !ladder || ladder.length === 0) continue;
+    if (reaching.get(s)?.has(kind) ?? true) continue; // this kind can show the hardest third
+    if (!hardSolved(ladder, done)) cost += REACH_COST;
+  }
+  return cost / item.skills.length;
+}
+
+/** How {@link rungCost} places the target rung. */
+export interface RungOptions {
+  /** The on-ramp of an area whose skills are not ready yet: the target stays on the lowest rung. */
+  floor?: boolean;
+  /**
+   * The item's kind has never been played: the target is the kind's demonstration rung (`KindLadder.demo`),
+   * its easiest item that makes a real worked example. It wins over `floor`.
+   */
+  fresh?: boolean;
+}
+
+/**
+ * Extra selection distance for an item: how far it sits from the rung the learner should try next on
+ * its kind's ladder, plus a penalty for an item already solved. The target is the skill's height (its
+ * distinct right answers of any kind, over `MASTERY_MIN_ITEMS - 1`, at most the top) on that kind's
+ * ladder, so the skill reaches its hardest third in `MASTERY_MIN_ITEMS` right answers whichever kinds
+ * it rotates through. With `fresh` the target is the kind's demonstration rung, with `floor` the lowest
+ * rung (see {@link RungOptions}). Added to the success-band distance, so within one kind the learner
+ * climbs instead of replaying item 1, while across skills the band still decides. Averaged over the
+ * item's skills.
+ */
+export function rungCost(item: Activity, solved: Solved, ladders: KindLadders, { floor = false, fresh = false }: RungOptions = {}): number {
+  if (item.skills.length === 0) return 0;
+  const kind = kindKey(item);
+  let cost = 0;
+  for (const s of item.skills) {
+    const done = solved.get(s);
+    if (done?.has(item.id)) cost += SOLVED_PENALTY;
+    const ladder = ladders.get(s)?.get(kind);
+    if (!ladder || ladder.ids.length < 2) continue;
+    const top = ladder.ids.length - 1;
+    const height = Math.min(1, (done?.size ?? 0) / (MASTERY_MIN_ITEMS - 1)); // how far the skill has climbed
+    const target = fresh ? ladder.demo : floor ? 0 : Math.round(height * top);
+    const at = ladder.at.get(item.id);
+    if (at !== undefined) cost += (Math.abs(at - target) / top) * RUNG_WEIGHT;
   }
   return cost / item.skills.length;
 }

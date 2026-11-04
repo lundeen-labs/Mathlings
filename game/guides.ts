@@ -128,11 +128,66 @@ export function numberLineTheme(activity: Activity): NumberLineTheme {
 }
 
 /**
+ * The host-region board override. A warm-up item from another place (the on-ramp of an area whose
+ * skills are not ready yet: at Tower Cliffs, counting how many on a ten-frame) is drawn on the board
+ * of the place the child is in, so it belongs to that place's scene. Only the container changes: the
+ * item's story, its pieces, its words and its guide's voice stay its own, so every line it speaks is
+ * one already rendered (`audio/lines.ts` lists each item with its own guide).
+ *
+ * The board is read where the board is drawn (`game/Stage.tsx` calls `boardThemeFor(activity)`), so the
+ * host travels with the item: `hostedBy` returns a copy of the item with the same fields (it grades,
+ * reads and is spoken exactly as the item) that carries the host, and `boardThemeFor` reads it. The
+ * copy is remembered only as long as something holds it.
+ */
+const BOARD_HOSTS = new WeakMap<Activity, JungleRegionId>();
+
+/**
+ * A copy of `activity` drawn on `host`'s board (see `BOARD_HOSTS`). Inputs: the item and the region the
+ * child is playing in. Returns the item itself when the host is not a Jungle region or is the item's own
+ * region, else a new object with the same fields. Changes nothing.
+ */
+export function hostedBy(activity: Activity, host: string): Activity {
+  if (!isJungleRegion(host) || host === regionOf(activity)) return activity;
+  const copy: Activity = { ...activity };
+  BOARD_HOSTS.set(copy, host);
+  return copy;
+}
+
+/** The region whose board an item is drawn on: the host set by `hostedBy`, else the item's own region. */
+export function boardHostOf(activity: Activity): JungleRegionId {
+  return BOARD_HOSTS.get(activity) ?? regionOf(activity);
+}
+
+/**
+ * The board of a hosted item, when the host has a board of that shape: a cell board (a ten-frame laid
+ * flat, a make-ten frame) takes the host's cells (Beaker's basket, Rhythm's raft, Atlas's crates).
+ * The other boards keep the item's own, because their decor is drawn by the renderer from the item
+ * itself (a number line's pond, vines or bed, which its ask names) or no other place has one (the
+ * bamboo mats, the seesaw). Returns null when the item keeps its own board.
+ */
+function hostBoard(activity: Activity, host: JungleRegionId): BoardTheme | null {
+  const cells = (activity.type === "ten_frame_build" && activity.layout !== "chain") || activity.type === "make_ten";
+  if (!cells) return null;
+  if (host === "number_meadow") return "basket";
+  if (host === "fact_forest") return "raft";
+  if (host === "place_valley") return "crate";
+  return null; // Seesaw River has no cell board; Jaguar Rocks and Hammock Hollow are not painted yet
+}
+
+/**
  * The board for an activity: Beaker's woven banana basket, Atlas's nut crates (teen ten-frames),
  * Rhythm's coconut raft, the lily pads on the pond log, the bamboo and nut mats on Tower Cliffs, and
- * the log seesaw on Seesaw River.
+ * the log seesaw on Seesaw River. A warm-up hosted by another place (`hostedBy`) is drawn on that
+ * place's board when it has one of the same shape.
  */
 export function boardThemeFor(activity: Activity): BoardTheme {
+  const host = BOARD_HOSTS.get(activity);
+  const hosted = host === undefined ? null : hostBoard(activity, host);
+  return hosted ?? ownBoard(activity);
+}
+
+/** The board of the place an activity belongs to. */
+function ownBoard(activity: Activity): BoardTheme {
   switch (activity.type) {
     case "ten_frame_build":
       return activity.target > 10 ? "crate" : activity.layout === "chain" ? "chain" : "basket";

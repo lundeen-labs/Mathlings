@@ -51,33 +51,50 @@ export function initialPhase(): ActivityPhase {
 }
 
 /**
- * Hint-ladder policy. HARD INVARIANT (spec §8): the first miss never auto-solves
- * — `ladderStep(1) !== "worked"`. Mapping: <=1 nudge, 2 strategy, 3 narrowed,
- * >= WORKED_EXAMPLE_THRESHOLD (4) worked. So a child always sees three lighter
- * scaffolds before a fully worked example.
+ * The rung a hint ladder may start on. The worked example is never a start: it gives the answer away,
+ * so it stays behind WORKED_EXAMPLE_THRESHOLD misses whatever the start.
  */
-export function ladderStep(missCount: number): HintStep {
+export type HintStart = Exclude<HintStep, "worked">;
+
+/** The three lighter rungs, in climbing order. */
+const LIGHT_RUNGS: readonly HintStart[] = ["nudge", "strategy", "narrowed"];
+
+/**
+ * Hint-ladder policy. HARD INVARIANT (spec §8): the first miss never auto-solves
+ * — `ladderStep(1, start) !== "worked"` for every start. The ladder climbs one rung per
+ * miss from `start` and holds at "narrowed"; only a miss count of
+ * WORKED_EXAMPLE_THRESHOLD (4) or more reaches "worked".
+ *
+ * From the default start ("nudge"): <=1 nudge, 2 strategy, 3 narrowed, >=4 worked, so a child
+ * always sees three lighter scaffolds before a fully worked example. From "strategy" (the
+ * on-ramp of an area whose skills are not ready yet, where the nudge would only restate the
+ * task): <=1 strategy, 2 and 3 narrowed, >=4 worked.
+ */
+export function ladderStep(missCount: number, start: HintStart = "nudge"): HintStep {
   if (missCount >= WORKED_EXAMPLE_THRESHOLD) return "worked";
-  if (missCount >= 3) return "narrowed";
-  if (missCount >= 2) return "strategy";
-  return "nudge";
+  const climbed = LIGHT_RUNGS.indexOf(start) + Math.max(0, missCount - 1);
+  return LIGHT_RUNGS[Math.min(climbed, LIGHT_RUNGS.length - 1)];
 }
 
-function commit(missCount: number, grade: Grade): ActivityPhase {
+function commit(missCount: number, grade: Grade, start: HintStart): ActivityPhase {
   if (grade.correct) {
     return { name: "celebrating", grade, firstTry: missCount === 0 };
   }
   const nextMiss = missCount + 1;
   const phase: ActivityPhase = {
     name: "hinting",
-    step: ladderStep(nextMiss),
+    step: ladderStep(nextMiss, start),
     missCount: nextMiss,
   };
   if (grade.misconceptionTag !== undefined) phase.misconceptionTag = grade.misconceptionTag;
   return phase;
 }
 
-export function reduceActivity(phase: ActivityPhase, ev: ActivityEvent): ActivityPhase {
+/**
+ * One transition. `start` is where this item's hint ladder starts (fixed for the item); the default
+ * is the full ladder from "nudge".
+ */
+export function reduceActivity(phase: ActivityPhase, ev: ActivityEvent, start: HintStart = "nudge"): ActivityPhase {
   switch (phase.name) {
     case "presenting":
       return ev.type === "PROMPT_DONE" ? { name: "awaitingAttempt", missCount: 0 } : phase;
@@ -85,9 +102,9 @@ export function reduceActivity(phase: ActivityPhase, ev: ActivityEvent): Activit
     case "awaitingAttempt":
       switch (ev.type) {
         case "COMMIT":
-          return commit(phase.missCount, ev.grade);
+          return commit(phase.missCount, ev.grade, start);
         case "HINT_REQUESTED":
-          return { name: "hinting", step: ladderStep(phase.missCount), missCount: phase.missCount };
+          return { name: "hinting", step: ladderStep(phase.missCount, start), missCount: phase.missCount };
         default:
           return phase;
       }
@@ -95,7 +112,7 @@ export function reduceActivity(phase: ActivityPhase, ev: ActivityEvent): Activit
     case "hinting":
       switch (ev.type) {
         case "COMMIT":
-          return commit(phase.missCount, ev.grade);
+          return commit(phase.missCount, ev.grade, start);
         case "RETRY":
           return { name: "awaitingAttempt", missCount: phase.missCount };
         default:

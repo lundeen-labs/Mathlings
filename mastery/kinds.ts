@@ -1,0 +1,161 @@
+/**
+ * How the engine treats an item's kind (`core/kind.ts`: one mechanic of one activity type).
+ *
+ * - **Kind rotation within a skill.** Variety helps transfer, but a new mechanic costs a five-year-old
+ *   learning time (`docs/curriculum/architecture.md` §6, "Variety hurts practice"). So the selector keeps
+ *   a skill on its current kind until the learner has answered {@link KIND_HOLD_SUCCESSES} items of that
+ *   kind right on the first try, and only then leans toward another kind of the same skill. The per-skill
+ *   "run" (which kind is current, and its first-try successes) is rebuilt from the attempt log at every
+ *   session start and updated live, so it survives a reload.
+ * - **Kinds seen.** The first item of a kind the learner has never played opens with the guide's worked
+ *   demonstration, as a guided attempt that the evidence skips (`Attempt.guided`).
+ * - **BKT guess and slip per kind.** A choice between three answers is a one-in-three guess; a board the
+ *   child builds or a number pad has a large answer space, so a lucky right answer is rare.
+ * - **One review schedule per fact.** A fact's spaced-review slot is keyed by the fact itself, not by the
+ *   item, so "2 + 3" in Five-Finger Facts and in the facts to 20 share one schedule (contract D4).
+ *
+ * Pure: no React, no storage. The session (`shell/session.ts`) owns the live state.
+ */
+
+import { BKT_DEFAULTS } from "../core/constants";
+import { kindKey, type KindKey } from "../core/kind";
+import type { Activity, ActivityOf, Attempt, SkillId } from "../core/types";
+import type { BktParams } from "./bkt";
+
+/** First-try successes on a skill's current kind before the selector rotates to another kind of it. */
+export const KIND_HOLD_SUCCESSES = 2;
+/**
+ * Extra selection distance on another kind of a skill while its current kind has fewer than
+ * {@link KIND_HOLD_SUCCESSES} successes. Two items of one skill differ in band distance only through
+ * Elo (blended at half weight, so at most 0.5), in the ladder and solved costs (at most 0.45 together),
+ * in the reach cost (at most `REACH_COST`, 0.1) and in readiness (at most half of `NOT_READY_COST`,
+ * 0.125, for a second skill on one of them): 1.175 at most, and this is larger, so while the held kind
+ * has an item to serve, an item of another kind of that skill never wins. An item with several skills
+ * pays it in full when any one of them is held on another kind (it is not averaged), so the hold is
+ * exact for those items too. Items of other skills are unaffected.
+ */
+export const KIND_HOLD_COST = 1.25;
+/**
+ * Extra distance on the current kind once it has its successes, when the skill has another kind in the
+ * pool: the next item of that skill leans toward a different mechanic.
+ */
+export const KIND_STAY_COST = 0.2;
+
+/** A skill's current kind and the first-try successes on it since it became current. */
+export interface KindRun {
+  kind: KindKey;
+  successes: number;
+}
+
+/** The current kind run of every skill the learner has played. */
+export type KindRuns = Map<SkillId, KindRun>;
+
+/**
+ * Record one answered item in the runs: each of its skills moves to the item's kind (starting at 0
+ * successes, or 1 when it was a first-try success), or, on the same kind, adds a first-try success.
+ * A miss keeps the kind (the CPA fallback and the hints handle struggle). A guided attempt (the guide
+ * demonstrated first) is passed as `firstTry: false`: the kind becomes current, with no success.
+ * Inputs: the runs (changed in place), the item and whether it was a first-try success.
+ */
+export function recordKind(runs: KindRuns, item: Activity, firstTry: boolean): void {
+  const kind = kindKey(item);
+  for (const skill of item.skills) {
+    const run = runs.get(skill);
+    if (run && run.kind === kind) {
+      if (firstTry) run.successes += 1;
+    } else {
+      runs.set(skill, { kind, successes: firstTry ? 1 : 0 });
+    }
+  }
+}
+
+/** An attempt row as the log keeps it (the fields this module reads). */
+type LoggedAttempt = Pick<Attempt, "activityId" | "correct" | "ts" | "guided">;
+
+/**
+ * Rebuild the runs by replaying the attempt log in time order. Attempts on items that no longer exist
+ * are skipped. Inputs: the log and a lookup from item id to item. Returns new runs; changes nothing.
+ */
+export function kindRunsFromAttempts(attempts: readonly LoggedAttempt[], itemById: ReadonlyMap<string, Activity>): KindRuns {
+  const runs: KindRuns = new Map();
+  for (const a of [...attempts].sort((x, y) => x.ts - y.ts)) {
+    const item = itemById.get(a.activityId);
+    if (item) recordKind(runs, item, a.correct && !a.guided);
+  }
+  return runs;
+}
+
+/**
+ * Every kind the learner has played at least once, guided attempts included (a demonstrated kind has
+ * been shown). Inputs: the log and the item lookup. Returns a new set; changes nothing.
+ */
+export function kindsSeenFromAttempts(attempts: readonly Pick<Attempt, "activityId">[], itemById: ReadonlyMap<string, Activity>): Set<KindKey> {
+  const seen = new Set<KindKey>();
+  for (const a of attempts) {
+    const item = itemById.get(a.activityId);
+    if (item) seen.add(kindKey(item));
+  }
+  return seen;
+}
+
+/** The kinds each skill can be practised with in a pool of items. Returns a new map; changes nothing. */
+export function kindsBySkill(pool: readonly Activity[]): Map<SkillId, Set<KindKey>> {
+  const bySkill = new Map<SkillId, Set<KindKey>>();
+  for (const item of pool) {
+    for (const skill of item.skills) {
+      const kinds = bySkill.get(skill) ?? new Set<KindKey>();
+      kinds.add(kindKey(item));
+      bySkill.set(skill, kinds);
+    }
+  }
+  return bySkill;
+}
+
+/**
+ * The kind-rotation distance of an item: {@link KIND_HOLD_COST}, in full, when any of its skills is held
+ * on another kind (that kind is still short of its successes); otherwise {@link KIND_STAY_COST} for each
+ * skill whose current kind this is and has its successes (only when the skill has another kind in the
+ * pool to move to), averaged over the item's skills. A skill with no run yet, or one already mastered
+ * (its kind no longer steers anything), adds nothing. Inputs: the item, the runs, the kinds per skill in
+ * the pool and the mastered skills. Changes nothing.
+ */
+export function kindCost(
+  item: Activity,
+  runs: ReadonlyMap<SkillId, KindRun>,
+  kindsInPool: ReadonlyMap<SkillId, ReadonlySet<KindKey>>,
+  mastered: ReadonlySet<SkillId> = new Set(),
+): number {
+  if (item.skills.length === 0) return 0;
+  const kind = kindKey(item);
+  let stay = 0;
+  for (const skill of item.skills) {
+    const run = runs.get(skill);
+    if (!run || mastered.has(skill)) continue;
+    const held = run.successes < KIND_HOLD_SUCCESSES;
+    if (run.kind !== kind) {
+      if (held) return KIND_HOLD_COST; // one held skill is enough: the hold is never averaged away
+    } else if (!held && (kindsInPool.get(skill)?.size ?? 0) >= 2) {
+      stay += KIND_STAY_COST;
+    }
+  }
+  return stay / item.skills.length;
+}
+
+/**
+ * BKT's guess and slip for an item's kind. Comparing two quantities or two numerals is a choice among
+ * three answers (the first, the second, the same), so a lucky right answer is one in three. Every other
+ * kind is built on a board or typed on a number pad, where a lucky right answer is rare.
+ */
+export function bktParamsFor(kind: KindKey): BktParams {
+  if (kind === "compare_quantity:default" || kind === "compare_quantity:numerals") return { ...BKT_DEFAULTS, pGuess: 1 / 3 };
+  return { ...BKT_DEFAULTS, pGuess: 0.1 };
+}
+
+/**
+ * The key of a fact's spaced-review slot: `fact:a+b` or `fact:a-b`, the same for every kind that asks
+ * the fact. It equals the ids of the facts-to-20 items, so slots saved before this key existed carry on.
+ */
+export function factKey(item: ActivityOf<"fact_recall">): string {
+  const [a, op, b] = item.fact;
+  return `fact:${a}${op}${b}`;
+}

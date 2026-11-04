@@ -4,7 +4,7 @@ import type { Activity } from "../core/types";
 import { playRetryChime, playSuccessChime } from "../audio/narration";
 import { gradeAnswer, type Answer, type Grade } from "./kernel";
 import { lastInputWasKeyboard } from "./lastInput";
-import { initialPhase, reduceActivity, type ActivityPhase } from "./lifecycle";
+import { type ActivityEvent, type ActivityPhase, type HintStart, initialPhase, reduceActivity } from "./lifecycle";
 
 /**
  * The React hook that owns the gap between an attempt and the advance.
@@ -53,10 +53,17 @@ export function useActivityMachine(args: {
   /** Called once as the celebration opens, so the answer is saved even if the child leaves mid-beat. */
   onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
+  /**
+   * The rung this item's hint ladder starts on (default "nudge"). The session's on-ramp starts it at
+   * "strategy" in an area whose skills are not ready yet; the worked example still needs 4 misses.
+   */
+  hintStart?: HintStart;
 }): ActivityMachine {
-  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, onAnswered, onComplete } = args;
+  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, onAnswered, onComplete, hintStart = "nudge" } = args;
 
-  const [phase, dispatch] = useReducer(reduceActivity, undefined, initialPhase);
+  // The start is fixed for the item (the player is keyed on the item), so the reducer closes over it.
+  const reduce = useCallback((phase: ActivityPhase, ev: ActivityEvent) => reduceActivity(phase, ev, hintStart), [hintStart]);
+  const [phase, dispatch] = useReducer(reduce, undefined, initialPhase);
 
   // Keep the latest onComplete without re-arming effects when the caller passes
   // a fresh closure each render — onComplete must fire exactly once per advance.

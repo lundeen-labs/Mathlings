@@ -1,13 +1,36 @@
 import type { IDBPDatabase } from "idb";
-import type { Activity, SkillId } from "../core/types";
-import { CONTENT } from "../content/index";
-import { BKT_DEFAULTS } from "../core/constants";
-import { type BktParams, initBkt, isMastered, updateBkt } from "../mastery/bkt";
-import { gatedPKnown, rangeShown, recordSolved, rungCost, skillLadders, solvedFromAttempts } from "../mastery/evidence";
-import { selectNextItem, predictSuccess, masteredSet, type MasteryState } from "../mastery/select";
+import type { Activity, CpaLevel, SkillId } from "../core/types";
+import { kindKey, type KindKey } from "../core/kind";
+import { CONTENT, SKILLS_WITH_ITEMS } from "../content/index";
+import { initBkt, isMastered, updateBkt } from "../mastery/bkt";
+import {
+  gatedPKnown,
+  kindLadders,
+  kindsReachingRange,
+  rangeShown,
+  reachCost,
+  recordSolved,
+  rungCost,
+  skillLadders,
+  solvedFromAttempts,
+} from "../mastery/evidence";
+import {
+  bktParamsFor,
+  factKey,
+  KIND_HOLD_COST,
+  kindCost,
+  kindRunsFromAttempts,
+  kindsBySkill,
+  kindsSeenFromAttempts,
+  recordKind,
+} from "../mastery/kinds";
+import { blendedSuccess, masteredSet, type MasteryState, playableGraph, predictSuccess, readinessCost, readyFor, selectNextItem } from "../mastery/select";
+import { SKILL_DAG } from "../mastery/dag";
 import { retrievability, isDueForReview } from "../mastery/retention";
 import { initFact, reviewFact, factRetrievability, type FactState } from "../mastery/facts";
 import { fromAttempts, updateElo, expectedSuccess, type EloModel } from "../mastery/calibration";
+import type { HintStart } from "../player/lifecycle";
+import { answerKey } from "../player/kernel"; // what a right answer is (a demonstration needs one of 2 or more)
 import {
   openMathlingsDB,
   putMastery,
@@ -22,6 +45,7 @@ import {
 } from "../persistence/db";
 import { REGIONS, newlyEarned, type Mathling } from "../rewards/index";
 import { earnedItems } from "../rewards/earn"; // the reward catalogue's deterministic earning rules
+import { junglePlace, OFFER_SPEAKER, offerLine, offerPlaceFor } from "./sessionLines"; // the warm-up skills and Newton's offer
 
 /** Serve a spaced review roughly every Nth new-learning item while reviews are
  *  due, so practice interleaves old and new (the spacing/interleaving that makes
@@ -32,13 +56,37 @@ const REVIEW_CADENCE = 4;
 const RECENT_WINDOW = 3;
 
 /**
- * BKT's guess rate per kind of item: a three-way compare is a 1-in-3 guess, while a number pad or
- * a board the child builds has a large answer space, so a lucky right answer is rare.
+ * The on-ramp's warm-up rule (`docs/curriculum/architecture.md` §3.3 step 4): in an area whose skills
+ * are not ready yet, when even the area's easiest item is predicted below this success, a warm-up from
+ * the place's `warmUp` skills (a nearer prerequisite) comes first.
  */
-export function bktParamsFor(type: Activity["type"]): BktParams {
-  if (type === "compare_quantity") return { ...BKT_DEFAULTS, pGuess: 1 / 3 };
-  return { ...BKT_DEFAULTS, pGuess: 0.1 };
+export const WARM_UP_BELOW = 0.5;
+
+/**
+ * Warm-ups never run more than this many in a row: then the area's own lowest-rung item is served
+ * again, so the area's own skills keep getting evidence and the area never stalls on warm-ups.
+ */
+export const MAX_WARM_UPS_IN_ROW = 2;
+
+/**
+ * First-try misses in a row, in an area whose skills are not ready, before Newton offers another place.
+ * Each offer the child turns down (Keep playing, or playing on the item it came with) doubles the misses
+ * the next one waits for, so Newton never nags: 3, then 6 more, then 12 more.
+ */
+export const OFFER_AFTER_MISSES = 3;
+
+/**
+ * Whether an item makes a real worked example for the guide's demonstration of its kind: a choice
+ * (which side has more), or a number answer of at least 2, so Newton never counts "one, two, all the
+ * way to 1" over a single banana. A kind's demonstration is its easiest such item (`KindLadder.demo`).
+ */
+export function demonstrable(item: Activity): boolean {
+  const key = answerKey(item);
+  return typeof key !== "number" || key >= 2;
 }
+
+/** No kinds per skill: a warm-up's cost with no lean toward another kind (warm-ups stay on familiar kinds). */
+const NO_ROTATION: ReadonlyMap<SkillId, ReadonlySet<KindKey>> = new Map();
 
 /**
  * The pool item served longest ago (never-served items first, then pool order), or null for an
@@ -57,19 +105,95 @@ export function leastRecentlyServed(pool: readonly Activity[], servedAt: Readonl
   return best;
 }
 
+/** Which stream served the current item. */
+export type ServedFrom =
+  /** New learning in the area (selectNextItem, at the success band). */
+  | "learn"
+  /** A warm-up from the place's `warmUp` skills, while the area's own item is still too hard. */
+  | "warm-up"
+  /** A mastered skill (or fact) due for spaced review. */
+  | "review"
+  /** Practice past mastery in a finished area. */
+  | "stretch"
+  /** The last resort: the item served longest ago. */
+  | "replay";
+
+/** Newton's offer to play somewhere easier for a while. */
+export interface SessionOffer {
+  /** The region to start if the child says yes. */
+  placeId: string;
+  placeName: string;
+  /** What Newton says ("Want to try Banana Grove for a bit?"); listed for narration by `sessionLines()`. */
+  line: string;
+  /** Who says it. */
+  speaker: string;
+}
+
+/** How the current item is presented: everything the shell passes on to the activity player. */
+export interface Presentation {
+  servedFrom: ServedFrom;
+  /**
+   * The area's skills are not ready yet (none of its unmastered skills with items has its prerequisites
+   * known), and this item was served by the on-ramp: the area's own lowest rung, or a warm-up.
+   */
+  onRamp: boolean;
+  /** This item is a warm-up from another place, drawn on this area's board (`host`). */
+  warmUp: boolean;
+  /** The tier to start the item at instead of its authored one (the on-ramp's concrete start), or undefined. */
+  cpa?: CpaLevel;
+  /** Where the hint ladder starts: "strategy" on the on-ramp (worked still needs 4 misses), else "nudge". */
+  hintStart: HintStart;
+  /**
+   * The first item of a kind the learner has never played: the guide demonstrates it before the first
+   * try, and the attempt is recorded as guided, which BKT, Elo and the solved sets skip.
+   */
+  demonstrate: boolean;
+  /** Newton's offer after three first-try misses in a row on the on-ramp; null otherwise. Never forced. */
+  offer: SessionOffer | null;
+  /** The region whose board a warm-up is drawn on (the session's area); null for an item of the area. */
+  host: string | null;
+}
+
+/** What the player reports about an answered item. */
+export interface Answered {
+  /** Right on the first try (a miss-then-correct is a slip). */
+  correct: boolean;
+  /**
+   * Whether the worked demonstration was shown before the first try. Only read for an item the session
+   * asked to demonstrate; omitted, that item counts as guided.
+   */
+  guided?: boolean;
+}
+
 export interface Session {
   /** The activity the learner should see now; null only when the session's pool holds no items. */
   current(): Activity | null;
+  /** How to present the current activity (null when there is none). */
+  presentation(): Presentation | null;
   /**
    * Record the outcome of the current activity: update BKT + the spaced-review
    * schedule, log the attempt, persist, award, advance. Returns any Mathlings
    * newly earned by this answer (a skill crossing the mastery threshold).
+   * A demonstrated item (`presentation().demonstrate`) is logged as guided and
+   * leaves the evidence (BKT, Elo, solved sets, fact schedules) as it was, unless
+   * the player says the demonstration never opened (`guided: false`: the child
+   * answered before Newton showed it), which counts as an ordinary attempt.
+   * `guided` is ignored on an item the session did not ask to demonstrate.
    */
-  submit(grade: { correct: boolean }): Promise<Mathling[]>;
+  submit(grade: Answered): Promise<Mathling[]>;
   /** Live read of per-skill mastery (for shell UI / debugging). */
   mastery(): Readonly<MasteryState>;
-  /** Whether answering the current activity right on the first try would master one of its skills. */
-  wouldMaster(correct: boolean): boolean;
+  /**
+   * Whether answering the current activity right on the first try would master one of its skills.
+   * `guided` as in {@link Session.submit}: a guided try never masters anything.
+   */
+  wouldMaster(correct: boolean, guided?: boolean): boolean;
+  /**
+   * The child turned down the current item's offer ("Keep playing"): the next offer waits for twice as
+   * many misses. Answering the item an offer came with turns it down as well; either way it counts once.
+   * Does nothing when the current item carries no offer.
+   */
+  declineOffer(): void;
   /** Live read of collected Mathling ids. */
   owned(): ReadonlySet<string>;
   /** Close the IndexedDB connection (call on unmount / before deleteDB in tests). */
@@ -79,9 +203,18 @@ export interface Session {
 /**
  * The continuous-learning loop. Hydrate mastery + spaced-review state from local
  * storage, then on each `pick` interleave two streams:
- *   - NEW learning: a DAG-fringe item at the [0.75,0.85] success band (selectNextItem).
+ *   - NEW learning: a DAG-fringe item at the [0.75,0.85] success band (selectNextItem),
+ *     preferring ready skills (readinessCost), climbing each kind's range ladder (rungCost)
+ *     and holding a skill on its current kind until two first-try successes (kindCost).
  *   - REVIEW: a once-mastered skill whose retention has decayed below the review
  *     bar, or a fact whose spaced-repetition slot is due.
+ * In an area whose skills are not ready yet, new learning is the on-ramp: the area's
+ * own items at the lowest rung of their ladders, started concrete with the hints from
+ * "strategy", and warm-ups from the place's `warmUp` skills while even those are
+ * predicted below 50% (at most two warm-ups in a row). Warm-ups climb their own ladder
+ * from its lowest rung, one rung per success, and stay on kinds the child has played.
+ * After three first-try misses in a row there, Newton offers a warm-up place, never
+ * forcing it; each offer turned down doubles the misses the next one waits for.
  * When nothing is learnable or due, it serves stretch practice from the region's
  * mastered skills, so a learner who has "finished" a region keeps playing instead
  * of dead-ending. Nothing is locked: every region serves an item from a cold start,
@@ -115,6 +248,10 @@ export async function createSession(
   let elo: EloModel = fromAttempts(attempts);
   // Which items of each skill were answered right on the first try (the range behind mastery).
   const solved = solvedFromAttempts(attempts);
+  // Each skill's current kind and its first-try successes, and every kind already played.
+  const itemById = new Map(CONTENT.map((c) => [c.id, c] as const));
+  const kindRuns = kindRunsFromAttempts(attempts, itemById);
+  const kindsSeen = kindsSeenFromAttempts(attempts, itemById);
 
   const collectionRows = await database.getAll("collection");
   const owned = new Set<string>(collectionRows.map((c) => c.id));
@@ -129,17 +266,38 @@ export async function createSession(
     regionSkills && regionSkills.size > 0
       ? CONTENT.filter((c) => c.skills.some((s) => regionSkills.has(s)))
       : CONTENT;
+  // The area's skills that something here trains (the on-ramp reads only these: a skill with no items
+  // can never be practised, so it neither makes an area ready nor keeps it on the on-ramp).
+  const areaSkills = regionSkills ? [...regionSkills].filter((s) => basePool.some((c) => c.skills.includes(s))) : [];
+  // The on-ramp's warm-ups: items whose skills are all among the place's warm-up skills, from all the content.
+  const warmSkills = new Set(regionId ? (junglePlace(regionId)?.warmUp ?? []) : []);
+  const warmPool = CONTENT.filter((c) => c.skills.length > 0 && c.skills.every((s) => warmSkills.has(s)));
 
+  // Each skill's ladder, easiest band first, split per kind (the rung the learner tries next, and the rung
+  // a first visit demonstrates).
   const ladders = skillLadders(CONTENT);
+  const ladderByKind = kindLadders(ladders, CONTENT, demonstrable);
+  const reaching = kindsReachingRange(ladders, CONTENT); // the kinds of each skill that can show its hardest third
+  // The skill graph without prerequisites nothing trains: they can neither make a skill unready nor keep
+  // an area on its on-ramp (a child can never practise them).
+  const dag = playableGraph(SKILL_DAG, SKILLS_WITH_ITEMS);
+  const poolKinds = kindsBySkill(basePool);
   const recent: string[] = [];
   let sinceReview = 0;
   const servedAt = new Map<string, number>(); // item id -> the serve count when it was last served
   let serves = 0;
+  let warmUpsInRow = 0;
+  let missesInRow = 0; // first-try misses in a row, guided attempts aside
+  let offerAfter = OFFER_AFTER_MISSES; // the misses in a row the next offer waits for
+  let offerNext: SessionOffer | null = null; // Newton's offer, shown with the next item
+  let offerOpen = false; // the current item's offer has not been turned down yet
+
+  const eloFor = (a: Activity) => expectedSuccess(elo, a.id);
 
   /** BKT's update for one skill, held under the threshold until its range is shown. */
   function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
     const before = mastery[skill] ?? initBkt();
-    const after = updateBkt(before, correct, bktParamsFor(item.type));
+    const after = updateBkt(before, correct, bktParamsFor(kindKey(item)));
     return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders)) };
   }
 
@@ -151,13 +309,48 @@ export async function createSession(
     return copy;
   }
 
+  /**
+   * Whether the area's skills are not ready yet: it has a skill with items still to master, and none of
+   * those is ready, by its own P(known) or by its prerequisites that have items (`readyFor`). False
+   * without a region, and for a finished area.
+   */
+  function onRampNow(): boolean {
+    const toLearn = areaSkills.filter((s) => !isMastered(mastery[s] ?? initBkt()));
+    return toLearn.length > 0 && !toLearn.some((s) => readyFor(s, mastery, dag));
+  }
+
+  /**
+   * The new-learning distance of an item: its rung (the lowest one on the on-ramp, and for a kind never
+   * played), kind rotation, whether its kind can finish the skill's range, and readiness. Inputs: the
+   * item, the on-ramp floor, the kinds per skill in the pool it is chosen from and the skills mastered now.
+   */
+  function learnCost(item: Activity, floor: boolean, kinds: ReadonlyMap<SkillId, ReadonlySet<KindKey>>, mastered: ReadonlySet<SkillId>): number {
+    const fresh = !kindsSeen.has(kindKey(item));
+    return (
+      rungCost(item, solved, ladderByKind, { floor, fresh }) +
+      kindCost(item, kindRuns, kinds, mastered) +
+      reachCost(item, solved, ladders, reaching, mastered) +
+      readinessCost(item, mastery, dag)
+    );
+  }
+
+  /**
+   * The distance of a warm-up: on the floor (its ladder climbed from the lowest rung, one rung per
+   * success, never by the skill's height), with no lean toward another kind, and a kind the child has
+   * never played only when no played kind of the warm-up skills has an item to give. A warm-up is
+   * there because the area was too hard: it is never a new mechanic, or a harder rung, on top.
+   */
+  function warmCost(item: Activity, mastered: ReadonlySet<SkillId>): number {
+    return learnCost(item, true, NO_ROTATION, mastered) + (kindsSeen.has(kindKey(item)) ? 0 : KIND_HOLD_COST);
+  }
+
   /** Staleness of a candidate as a review item (lower = more urgent), or null if
    *  it is not review-eligible right now. Facts are due by their DSR schedule;
    *  non-fact items are due when a mastered skill they exercise has decayed. */
   function reviewScore(c: Activity, nowMs: number): number | null {
     if (recent.includes(c.id)) return null;
     if (c.type === "fact_recall") {
-      const fs = factStates.get(c.id);
+      const fs = factStates.get(factKey(c));
       if (fs && fs.reps > 0 && fs.dueAt <= nowMs) return factRetrievability(fs, nowMs);
       return null;
     }
@@ -199,56 +392,110 @@ export async function createSession(
     return open.find((c) => !c.skills.every((s) => solved.get(s)?.has(c.id))) ?? open[0] ?? null;
   }
 
-  /** The next item to serve, remembered as served now. */
-  function pick(): Activity | null {
-    const item = choose();
-    if (item) servedAt.set(item.id, serves++);
-    return item;
+  /** The next item to serve, remembered as served now, with how to present it. */
+  function pick(): { item: Activity; presentation: Presentation } | null {
+    const chosen = choose();
+    if (!chosen) return null;
+    const { item, from, ramp } = chosen;
+    servedAt.set(item.id, serves++);
+    warmUpsInRow = from === "warm-up" ? warmUpsInRow + 1 : 0;
+    const onRamp = ramp && (from === "learn" || from === "warm-up");
+    const presentation: Presentation = {
+      servedFrom: from,
+      onRamp,
+      warmUp: from === "warm-up",
+      hintStart: onRamp ? "strategy" : "nudge",
+      demonstrate: !kindsSeen.has(kindKey(item)),
+      offer: null,
+      host: from === "warm-up" && regionId ? regionId : null,
+    };
+    if (onRamp) presentation.cpa = "concrete";
+    // An offer is made once, with the next item after the third miss that is not a demonstration (Newton
+    // says one thing at a time: a demonstration's worked example would talk over the offer).
+    if (offerNext && !presentation.demonstrate) {
+      presentation.offer = offerNext;
+      offerNext = null;
+    }
+    offerOpen = presentation.offer !== null;
+    return { item, presentation };
   }
 
-  function choose(): Activity | null {
+  /** The current item's offer is turned down (once): the next offer waits for twice the misses. */
+  function turnDownOffer(): void {
+    if (!offerOpen) return;
+    offerOpen = false;
+    offerAfter *= 2;
+  }
+
+  function choose(): { item: Activity; from: ServedFrom; ramp: boolean } | null {
     const nowMs = now();
+    const ramp = onRampNow();
+    const mastered = masteredSet(mastery);
     const pool = basePool.filter((c) => !recent.includes(c.id));
-    const newItem = selectNextItem(
-      pool,
-      mastery,
-      undefined,
-      (a) => expectedSuccess(elo, a.id),
-      (a) => rungCost(a, solved, ladders),
-    );
+    let newItem = selectNextItem(pool, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
+    let from: ServedFrom = "learn";
+    // The on-ramp: while even the area's easiest item is predicted below 50%, a warm-up of a nearer
+    // prerequisite comes first, at most two in a row.
+    if (ramp && newItem && warmUpsInRow < MAX_WARM_UPS_IN_ROW && blendedSuccess(newItem, mastery, undefined, eloFor) < WARM_UP_BELOW) {
+      const warm = selectNextItem(
+        warmPool.filter((c) => !recent.includes(c.id)),
+        mastery,
+        undefined,
+        eloFor,
+        (a) => warmCost(a, mastered),
+      );
+      if (warm) {
+        newItem = warm;
+        from = "warm-up";
+      }
+    }
     const reviewItem = pickReview(nowMs);
 
     // Inject a review when one is due and either new learning is exhausted or the
     // interleave cadence has come round; otherwise keep teaching new material.
     if (reviewItem && (newItem === null || sinceReview >= REVIEW_CADENCE)) {
       sinceReview = 0;
-      return reviewItem;
+      return { item: reviewItem, from: "review", ramp };
     }
     if (newItem) {
       sinceReview += 1;
-      return newItem;
+      return { item: newItem, from, ramp };
     }
     // Nothing learnable or due: keep practising the region's mastered skills, and when every
     // item has just been played (a pool no bigger than the recent window), replay the oldest.
-    return reviewItem ?? pickStretch() ?? leastRecentlyServed(basePool, servedAt);
+    const stretch = pickStretch();
+    if (stretch) return { item: stretch, from: "stretch", ramp };
+    const replay = leastRecentlyServed(basePool, servedAt);
+    return replay ? { item: replay, from: "replay", ramp } : null;
   }
 
-  let current = pick();
+  let served = pick();
+
+  /**
+   * Whether the current item's answer is a guided one: the session asked for a demonstration and the
+   * player did not say it never opened. Input: the player's report (undefined when it says nothing).
+   */
+  function isGuided(reported: boolean | undefined): boolean {
+    return (served?.presentation.demonstrate ?? false) && reported !== false;
+  }
 
   return {
-    current: () => current,
+    current: () => served?.item ?? null,
+    presentation: () => served?.presentation ?? null,
     mastery: () => mastery,
     owned: () => owned,
     close: () => database.close(),
-    wouldMaster(correct) {
-      if (!current || !correct) return false;
-      const item = current;
+    declineOffer: turnDownOffer,
+    wouldMaster(correct, guided) {
+      if (!served || !correct || isGuided(guided)) return false; // a demonstrated item is no evidence
+      const item = served.item;
       const after = solvedAfter(item, true);
       return item.skills.some((s) => !isMastered(mastery[s] ?? initBkt()) && isMastered(nextState(s, item, true, after)));
     },
     async submit(grade) {
-      if (!current) return [];
-      const answered = current;
+      if (!served) return [];
+      const answered = served.item;
+      const guided = isGuided(grade.guided); // Newton showed the answer before the first try
       const nowMs = now();
 
       // Predicted success at serve time (mean over the item's skills) — logged so
@@ -256,20 +503,23 @@ export async function createSession(
       const preds = answered.skills.map((s) => predictSuccess(mastery[s] ?? initBkt()));
       const predicted = preds.reduce((a, b) => a + b, 0) / preds.length;
 
-      const solvedNow = solvedAfter(answered, grade.correct);
-      for (const skill of answered.skills) {
-        const next = nextState(skill, answered, grade.correct, solvedNow);
-        mastery[skill] = next;
-        lastSeen[skill] = nowMs;
-        await putMastery(database, skill, next, nowMs);
-      }
+      if (!guided) {
+        const solvedNow = solvedAfter(answered, grade.correct);
+        for (const skill of answered.skills) {
+          const next = nextState(skill, answered, grade.correct, solvedNow);
+          mastery[skill] = next;
+          lastSeen[skill] = nowMs;
+          await putMastery(database, skill, next, nowMs);
+        }
 
-      // Fact_recall items also advance their DSR spaced-repetition slot.
-      if (answered.type === "fact_recall") {
-        const prev = factStates.get(answered.id) ?? initFact(answered.id, nowMs);
-        const updated = reviewFact(prev, grade.correct, nowMs);
-        factStates.set(answered.id, updated);
-        await putFact(database, updated);
+        // Fact_recall items also advance their DSR spaced-repetition slot, shared by every kind that asks the fact.
+        if (answered.type === "fact_recall") {
+          const key = factKey(answered);
+          const prev = factStates.get(key) ?? initFact(key, nowMs);
+          const updated = reviewFact(prev, grade.correct, nowMs);
+          factStates.set(key, updated);
+          await putFact(database, updated);
+        }
       }
 
       // Append the raw attempt to the on-device trace (continuous-learning substrate).
@@ -279,14 +529,31 @@ export async function createSession(
         correct: grade.correct,
         predicted,
         ts: nowMs,
+        ...(guided ? { guided: true as const } : {}),
       });
 
-      // Advance the online Elo model with this outcome (Birdbrain-style).
-      elo = updateElo(elo, answered.id, grade.correct);
-
-      if (grade.correct) recordSolved(solved, answered.id, answered.skills);
+      if (!guided) {
+        // Advance the online Elo model with this outcome (Birdbrain-style).
+        elo = updateElo(elo, answered.id, grade.correct);
+        if (grade.correct) recordSolved(solved, answered.id, answered.skills);
+      }
+      // The kind is current now (a guided try counts no success), and it has been seen.
+      recordKind(kindRuns, answered, grade.correct && !guided);
+      kindsSeen.add(kindKey(answered));
       recent.push(answered.id);
       if (recent.length > RECENT_WINDOW) recent.shift();
+
+      // Newton's offer: three first-try misses in a row while the area's skills are not ready. An item
+      // answered with an offer on screen means the child stayed: that offer is turned down.
+      turnDownOffer();
+      if (!guided) missesInRow = grade.correct ? 0 : missesInRow + 1;
+      if (missesInRow >= offerAfter && regionId && onRampNow()) {
+        const place = offerPlaceFor(regionId, mastery);
+        if (place) {
+          offerNext = { ...place, line: offerLine(place.placeName), speaker: OFFER_SPEAKER };
+          missesInRow = 0; // the next offer counts its misses from here
+        }
+      }
 
       // Award any Mathlings whose skill just crossed the mastery threshold.
       const fresh = newlyEarned(mastery, owned);
@@ -302,7 +569,7 @@ export async function createSession(
         await putOwnedReward(database, { id: item.id, kind: item.kind, earnedAt: nowMs }); // kept on this device
       }
 
-      current = pick();
+      served = pick();
       return fresh;
     },
   };

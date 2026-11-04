@@ -1,6 +1,6 @@
 import { NARRATION_RATE } from "../core/constants";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
 import { ActivityPlayer } from "./ActivityPlayer";
 import { registerRenderer, clearRenderers } from "./registry";
 import type { RendererProps } from "./kernel";
@@ -98,7 +98,7 @@ describe("ActivityPlayer", () => {
     expect(onComplete).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("with motion off the beat is the short calm beat", () => {
@@ -115,7 +115,7 @@ describe("ActivityPlayer", () => {
     render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onAnswered={onAnswered} onComplete={vi.fn()} />);
     fireEvent.click(screen.getByText("right"));
     expect(onAnswered).toHaveBeenCalledTimes(1);
-    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("a double tap on Done does not skip the celebration: Keep going arms after a moment", () => {
@@ -145,7 +145,7 @@ describe("ActivityPlayer", () => {
     act(() => { vi.advanceTimersByTime(CONTINUE_ARM_MS); });
     fireEvent.click(screen.getByTestId("beat-continue"));
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
 
     // The timer that was still pending must not fire a second time.
     act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
@@ -157,7 +157,7 @@ describe("ActivityPlayer", () => {
     fireEvent.click(screen.getByText("right"));
     expect(screen.getByText(/You did it/)).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("wrong answer shows the hint panel, does not complete, and the renderer stays interactive for a later correct answer (firstTry=false)", () => {
@@ -179,7 +179,7 @@ describe("ActivityPlayer", () => {
     act(() => { vi.advanceTimersByTime(RETRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
     // A miss before success is a slip — BKT must NOT treat this as known.
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false, false);
   });
 
   it("keeps the board on screen but inert through the celebration, so the child cannot re-answer", () => {
@@ -194,7 +194,7 @@ describe("ActivityPlayer", () => {
     fireEvent.click(screen.getByText("wrong"));
     act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("shows the specific process praise for what the child did", () => {
@@ -432,6 +432,21 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
   });
 
+  it("a tap on a bubble tucks it, so a piece under it is one tap away; a button inside Newton's bubble still works", () => {
+    play(item, 0.9);
+    fireEvent.pointerDown(screen.getByTestId("guide-bubble")); // the child taps where the ask covers the board
+    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
+    expect(screen.getByTestId("guide-button")).toBeInTheDocument(); // the guide stays: tapping it shows the ask again
+    fireEvent.click(screen.getByTestId("tenframe-done")); // a miss: Newton's bubble with the hint and the switch
+    const drop = screen.getByTestId("drop-to-concrete");
+    fireEvent.pointerDown(drop); // a press on the switch is not a tuck
+    fireEvent.click(drop);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "concrete");
+    fireEvent.pointerDown(screen.getByTestId("hint-panel")); // a tap on the hint's words tucks it
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument();
+    expect(screen.getByTestId("hint-guide-button")).toBeInTheDocument();
+  });
+
   it("mastery moves an authored-pictorial item to abstract (the pad); a miss + 'Show me with blocks' drops to concrete", () => {
     play(line, 0.9);
     expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "abstract");
@@ -503,6 +518,17 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
   it("the guide's ask follows the tier on screen", () => {
     play(line, 0.9);
     expect(screen.getByTestId("story-ask")).toHaveTextContent("What number goes in the box?");
+  });
+
+  it("while Newton demonstrates, the board points at what he means: the cells to fill glow until the first try", () => {
+    const two: Activity = { ...item, id: "tf2", target: 2 };
+    render(<ActivityPlayer activity={two} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} demonstrate />);
+    expect(screen.queryAllByTestId("hint-ring")).toEqual([]); // the guide asks first: nothing glows yet
+    act(() => { vi.advanceTimersByTime(bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null)); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    expect(screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"))).toEqual(["cell-0", "cell-1"]);
+    fireEvent.click(screen.getByTestId("tenframe-done")); // the first try (an empty frame): the demonstration is over
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
   });
 
   it("the narrowed hint's highlight reaches the stage: the cells to fill get the hint ring", () => {
@@ -686,14 +712,14 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     const masteredBy = vi.fn(() => true);
     play({ masteredBy, onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("right"));
-    expect(masteredBy).toHaveBeenCalledWith(true);
+    expect(masteredBy).toHaveBeenCalledWith(true, false); // no demonstration opened before this try
     expect(guideState()).toBe("celebrate3");
     expect(screen.getByTestId("journey")).toHaveAttribute("data-animal", "journey");
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "true");
     act(() => { vi.advanceTimersByTime(STATE_DURATION_MS.celebrate3 - 1); });
     expect(onComplete).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("mastery only counts on a first try (the session records a slip as not-known)", () => {
@@ -720,5 +746,263 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(guideState()).toBe("idle");
     act(() => clock.advance(10_000));
     expect(guideState()).toBe("attention");
+  });
+});
+
+describe("ActivityPlayer — how the session presents an item", () => {
+  /** A cardinality ten-frame (Banana Grove's), seven bananas. */
+  const seven: Activity = { ...item, id: "tf7", skills: ["number_sense.cardinality"] };
+  const WORKED = "Watch: I put one in each space and count one, two, all the way to 7. Now you try.";
+  const askWait = () => bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null); // the ask's bubble time, audio off
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", StubRenderer);
+    fireEvent.pointerDown(document.body);
+    vi.mocked(speakText).mockClear();
+    vi.mocked(narrationDurationMs).mockReset().mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  function play(props: Partial<Parameters<typeof ActivityPlayer>[0]> = {}) {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} {...props} />
+      </ClockContext.Provider>,
+    );
+    return clock;
+  }
+  const section = () => screen.getByRole("region", { name: "activity" });
+
+  it("demonstrates a kind never played: after the guide's ask, Newton shows the worked example before any try", () => {
+    const clock = play({ demonstrate: true });
+    expect(section()).toHaveAttribute("data-demonstrate", "true");
+    expect(section()).toHaveAttribute("data-guide-state", "demonstrate"); // the guide shows the move (no welcome: not the session's first item)
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "true");
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument(); // the ask comes first
+    act(() => { vi.advanceTimersByTime(askWait() - 1); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(1); });
+    const demo = screen.getByTestId("demonstration");
+    expect(demo).toHaveTextContent("Filled 7 spaces, counting each one. Now you try!");
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+    // One spoken line and its caption, no numbered steps: a small bubble a pre-reader does not have to read.
+    expect(demo.querySelector("ol")).toBeNull();
+    act(() => clock.advance(STATE_DURATION_MS.demonstrate));
+    expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-demonstrating", "false");
+  });
+
+  it("the demonstration counts no miss: a later miss opens the first hint rung, and the worked example never returns", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge"); // miss 1: the lightest rung, as ever
+  });
+
+  it("a demonstration still waiting when the child answers never opens over the hint", () => {
+    play({ demonstrate: true });
+    fireEvent.click(screen.getByText("wrong")); // the child tries before the ask has been heard
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+    act(() => { vi.advanceTimersByTime(askWait() + 1000); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // Newton's bubble again: still the miss's hint
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+  });
+
+  it("reports whether the demonstration opened before the first try, so only a shown one is guided", () => {
+    const onAnswered = vi.fn();
+    const masteredBy = vi.fn(() => false);
+    play({ demonstrate: true, onAnswered, masteredBy });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("right"));
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, true);
+    expect(masteredBy).toHaveBeenCalledWith(true, true); // the session answers false for a guided try
+  });
+
+  it("an answer before the demonstration opened is reported as not demonstrated", () => {
+    const onAnswered = vi.fn();
+    play({ demonstrate: true, onAnswered });
+    fireEvent.click(screen.getByText("right")); // before the ask's bubble time is up
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
+  });
+
+  it("a press on the board before the demonstration opens means the child is trying: it never opens, and the try is ordinary", () => {
+    const onAnswered = vi.fn();
+    const masteredBy = vi.fn(() => false);
+    play({ demonstrate: true, onAnswered, masteredBy });
+    fireEvent.pointerDown(screen.getByText("wrong")); // the child reaches into the board during the guide's ask
+    act(() => { vi.advanceTimersByTime(askWait() + 1000); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument(); // it never lands over the attempt
+    fireEvent.click(screen.getByText("right"));
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false); // not guided
+    expect(masteredBy).toHaveBeenCalledWith(true, false);
+  });
+
+  it("a key that acts on the board before the demonstration opens skips it too; Tab does not", () => {
+    play({ demonstrate: true });
+    fireEvent.keyDown(screen.getByText("wrong"), { key: "Tab" }); // moving focus is not trying
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    cleanup();
+    play({ demonstrate: true });
+    fireEvent.keyDown(screen.getByText("wrong"), { key: "Enter" });
+    act(() => { vi.advanceTimersByTime(askWait() + 1000); });
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+  });
+
+  it("a press outside the board before it opens (the guide, the page) leaves the demonstration to open", () => {
+    play({ demonstrate: true });
+    fireEvent.pointerDown(screen.getByTestId("guide-button")); // tapping the guide to hear the ask again
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+  });
+
+  it("the child's first press tucks the demonstration away, and tapping Newton shows it again", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("hint-area")).toContainElement(screen.getByTestId("demonstration"));
+    fireEvent.pointerDown(screen.getByTestId("board")); // the child reaches for the board
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument(); // nothing covers a piece now
+    const newton = screen.getByTestId("hint-guide-button"); // Newton stays in the corner
+    fireEvent.pointerDown(newton);
+    fireEvent.click(newton);
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument(); // shown again, and pressing Newton tucked nothing
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+  });
+
+  it("Tab moving focus does not tuck the demonstration; an acting key on the board does", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    fireEvent.keyDown(screen.getByText("right"), { key: "Tab" });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByText("right"), { key: "Enter" });
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument();
+  });
+
+  it("an aside sits above the board, in the flow, never over it", () => {
+    play({ aside: <p data-testid="note">Newton's note</p> });
+    const aside = screen.getByTestId("board-aside");
+    const board = screen.getByTestId("board");
+    expect(aside).toContainElement(screen.getByTestId("note"));
+    expect(board).not.toContainElement(aside);
+    expect(aside.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // the board comes after it
+    expect(aside.parentElement).toBe(board.parentElement); // siblings in the board's column, so the board fits under it
+    expect(aside.className).not.toMatch(/\babsolute\b/);
+  });
+
+  it("beside a note docked on a sideways phone, the board starts right of the Map button; without one it is untouched", () => {
+    // On a short screen the note docks in a column at the board's right (flex-row-reverse), so the narrower
+    // board would be centred further left, under the floating "← Map" button: the board gets a left margin
+    // as wide as the button (live check: a tap on the top-left space at 640x320 and 667x375 stays on the board).
+    play({ aside: <p data-testid="note">Newton's note</p> });
+    expect(screen.getByTestId("board").className).toMatch(/(^|\s)short:ml-32(\s|$)/);
+    expect(screen.getByTestId("board-aside").parentElement!.className).toMatch(/(^|\s)short:flex-row-reverse(\s|$)/);
+  });
+
+  it("with no note, the board keeps the whole width (no Map margin)", () => {
+    play();
+    expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);
+    expect(screen.queryByTestId("board-aside")).not.toBeInTheDocument();
+  });
+
+  it("with sound on, Newton says the worked example only after the guide's ask, and once", () => {
+    vi.mocked(narrationDurationMs).mockReturnValue(2500); // the ask's clip length
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled calmMode={false} onComplete={vi.fn()} demonstrate />);
+    const wait = bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", 2500);
+    act(() => { vi.advanceTimersByTime(wait - 1); });
+    expect(speakText).not.toHaveBeenCalledWith(WORKED, "newton");
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(vi.mocked(speakText).mock.calls.filter(([text]) => text === WORKED)).toEqual([[WORKED, "newton"]]);
+  });
+
+  it("a hint is said once, not again each time the guide changes pose", () => {
+    const clock = createManualClock(0);
+    render(
+      <ClockContext.Provider value={clock}>
+        <ActivityPlayer activity={seven} reducedMotion audioEnabled calmMode={false} onComplete={vi.fn()} />
+      </ClockContext.Provider>,
+    );
+    fireEvent.click(screen.getByText("wrong"));
+    const nudge = screen.getByTestId("hint-panel").textContent ?? "";
+    expect(nudge).not.toBe("");
+    const said = () => vi.mocked(speakText).mock.calls.filter(([, speaker]) => speaker === "newton").length;
+    const once = said();
+    expect(once).toBe(1);
+    act(() => clock.advance(STATE_DURATION_MS.encourage)); // the guide's encouragement ends: a re-render
+    expect(section()).toHaveAttribute("data-guide-state", "idle");
+    expect(said()).toBe(once);
+  });
+
+  it("starts the hint ladder where the session says: on the on-ramp the first miss gives the strategy", () => {
+    play({ hintStart: "strategy" });
+    expect(section()).toHaveAttribute("data-hint-start", "strategy");
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "strategy");
+    for (let i = 0; i < 2; i += 1) fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "narrowed"); // misses 2 and 3
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked"); // miss 4
+  });
+
+  it("a tier override (the on-ramp's concrete start) wins over the authored tier and the mastery nudge", () => {
+    play({ activity: { ...seven, cpa: "pictorial" }, skillMastery: 0.99, cpa: "concrete" });
+    expect(section()).toHaveAttribute("data-cpa-level", "concrete");
+  });
+
+  it("without an override the authored tier and the mastery nudge apply as before", () => {
+    play({ activity: { ...seven, cpa: "pictorial" }, skillMastery: 0.99 });
+    expect(section()).toHaveAttribute("data-cpa-level", "abstract");
+  });
+});
+
+describe("ActivityPlayer — a warm-up on the host place's board", () => {
+  const seven: Activity = { ...item, id: "tf7", skills: ["number_sense.cardinality"] };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", TenFrame);
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  const board = () => document.querySelector("[data-theme]")?.getAttribute("data-theme");
+
+  it("draws a Banana Grove ten-frame on Atlas's crates at Tower Cliffs, while Beaker still asks for it", () => {
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} host="place_valley" />);
+    expect(board()).toBe("crate");
+    const section = screen.getByRole("region", { name: "activity" });
+    expect(section).toHaveAttribute("data-host", "place_valley");
+    expect(section).toHaveAttribute("data-guide", "beaker"); // the item's own guide and voice
+    expect(section).toHaveAttribute("data-region", "number_meadow");
+  });
+
+  it("grades a hosted warm-up exactly as the item: seven bananas placed is the celebration", () => {
+    const onAnswered = vi.fn();
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} onAnswered={onAnswered} host="fact_forest" />);
+    expect(board()).toBe("raft");
+    for (const berry of screen.getAllByTestId("entity-node").slice(0, 7)) {
+      fireEvent.keyDown(berry, { key: "Enter" });
+      fireEvent.keyDown(berry, { key: "Enter" });
+    }
+    fireEvent.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
+  });
+
+  it("without a host the item keeps its own board", () => {
+    render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    expect(board()).toBe("basket");
   });
 });

@@ -136,6 +136,28 @@ describe("activity lifecycle", () => {
     }
   });
 
+  it("the ladder can start at strategy (the on-ramp), and worked is still only reachable at 4 misses", () => {
+    expect([0, 1, 2, 3, 4, 5].map((n) => ladderStep(n, "strategy"))).toEqual(["strategy", "strategy", "narrowed", "narrowed", "worked", "worked"]);
+    expect([0, 1, 2, 3, 4].map((n) => ladderStep(n, "nudge"))).toEqual(["nudge", "nudge", "strategy", "narrowed", "worked"]);
+    expect([0, 1, 2, 3].map((n) => ladderStep(n, "narrowed"))).toEqual(["narrowed", "narrowed", "narrowed", "narrowed"]);
+    for (const start of ["nudge", "strategy", "narrowed"] as const) {
+      for (let miss = 0; miss < WORKED_EXAMPLE_THRESHOLD; miss += 1) expect(ladderStep(miss, start), `${start} after ${miss}`).not.toBe("worked");
+      expect(ladderStep(WORKED_EXAMPLE_THRESHOLD, start)).toBe("worked");
+    }
+  });
+
+  it("the reducer climbs from the item's hint start: a first miss opens at strategy, never at worked", () => {
+    let phase: ActivityPhase = reduceActivity(initialPhase(), { type: "PROMPT_DONE" }, "strategy");
+    expect(reduceActivity(phase, { type: "HINT_REQUESTED" }, "strategy")).toMatchObject({ name: "hinting", step: "strategy", missCount: 0 });
+    const steps: string[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      phase = reduceActivity(phase, { type: "COMMIT", grade: WRONG }, "strategy");
+      if (phase.name === "hinting") steps.push(phase.step);
+      phase = reduceActivity(phase, { type: "RETRY" }, "strategy");
+    }
+    expect(steps).toEqual(["strategy", "narrowed", "narrowed", "worked"]);
+  });
+
   it("irrelevant events in a phase return the phase unchanged (no throw)", () => {
     const presenting = initialPhase();
     expect(reduceActivity(presenting, { type: "COMMIT", grade: RIGHT })).toBe(presenting);

@@ -37,6 +37,7 @@ function setup(opts?: {
   calmMode?: boolean;
   beatHoldMs?: (firstTry: boolean) => number;
   onComplete?: (grade: Grade, firstTry: boolean) => void;
+  hintStart?: "nudge" | "strategy";
 }) {
   const onComplete = opts?.onComplete ?? vi.fn();
   const hook = renderHook(() =>
@@ -47,6 +48,7 @@ function setup(opts?: {
       calmMode: opts?.calmMode ?? false,
       beatHoldMs: opts?.beatHoldMs,
       onComplete,
+      hintStart: opts?.hintStart,
     }),
   );
   return { ...hook, onComplete };
@@ -133,6 +135,17 @@ describe("useActivityMachine", () => {
     if (result.current.phase.name === "awaitingAttempt") {
       expect(result.current.phase.missCount).toBe(1);
     }
+  });
+
+  it("with hintStart strategy (the on-ramp) the first miss opens the ladder at strategy, and it climbs from there", () => {
+    const { result } = setup({ hintStart: "strategy" });
+    const steps: string[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      act(() => result.current.commit(wrong));
+      if (result.current.phase.name === "hinting") steps.push(result.current.phase.step);
+      act(() => result.current.retry());
+    }
+    expect(steps).toEqual(["strategy", "narrowed", "narrowed", "worked"]); // worked still waits for the fourth miss
   });
 
   it("requestHint from awaitingAttempt moves to hinting without onComplete", () => {
