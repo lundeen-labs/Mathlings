@@ -307,7 +307,7 @@ function buildTakeScene(spec: BalanceSpec, tier: SceneTier): Scene {
   const entities = new Map<string, Entity>();
   for (const w of weights) entities.set(w.id, w);
   const deriveAnswer = (s: Scene): Answer => ({ kind: "count", value: spec.start - onPan(s, true) });
-  const scene = createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer });
+  const scene = createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer, homeLabel: "in the basket" });
   // After createScene, so each stone keeps its tray spot as the place a tap sends it back to.
   placePrefill(scene, weights.map((w) => ({ entityId: w.id, snapId: PAN_SNAP_ID })));
   return scene;

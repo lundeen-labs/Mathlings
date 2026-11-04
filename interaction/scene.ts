@@ -96,6 +96,17 @@ export interface Scene {
    * piece still takes a 56 px press on screen (56 divided by its drawn scale). Default MIN_HIT.
    */
   hitMin?: number;
+  /**
+   * How far a piece is drawn from its `pos` right now, in scene px: a stone riding a seesaw pan is
+   * drawn where the tilted pan has carried it, while its `pos` stays where the level pan holds it. A
+   * stage with a moving carrier sets this so a press lands on the piece where it is seen. Default: none.
+   */
+  hitOffset?: (e: Entity) => Vec2;
+  /**
+   * Where a piece sent home goes, as the live region says it ("on the sand", "in the basket"), for a
+   * board whose pieces wait somewhere other than a tray. Default "in the tray".
+   */
+  homeLabel?: string;
 }
 
 /**
@@ -355,15 +366,19 @@ function hitShape(p: Vec2, entity: Entity, min: number): boolean {
 
 /**
  * Hit-test the draggable entity under a point. Hit boxes grown to the minimum size can overlap on
- * a crowded tray, so the piece whose centre is nearest wins (then the highest tabIndexOrder).
+ * a crowded tray, so the piece whose centre is nearest wins (then the highest tabIndexOrder). A piece
+ * drawn away from its `pos` ({@link Scene.hitOffset}, a stone on a tilted pan) is tested where it is drawn.
  */
 export function entityAt(s: Scene, p: Vec2): Entity | null {
   const min = s.hitMin ?? MIN_HIT;
   let best: Entity | null = null;
   let bestD = Infinity;
   for (const e of s.entities.values()) {
-    if (!e.draggable || !hitShape(p, e, min)) continue;
-    const d = (p.x - e.pos.x) ** 2 + (p.y - e.pos.y) ** 2;
+    if (!e.draggable) continue;
+    const off = s.hitOffset?.(e);
+    const q = off === undefined ? p : { x: p.x - off.x, y: p.y - off.y };
+    if (!hitShape(q, e, min)) continue;
+    const d = (q.x - e.pos.x) ** 2 + (q.y - e.pos.y) ** 2;
     if (d < bestD || (d === bestD && best !== null && e.tabIndexOrder > best.tabIndexOrder)) {
       best = e;
       bestD = d;

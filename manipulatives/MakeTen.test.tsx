@@ -256,6 +256,17 @@ describe("Coconut Spill", () => {
     expect(onAnswer).toHaveBeenCalledWith({ kind: "partition", parts: [2, 5] });
   });
 
+  it("says a coconut taken out of a shell is on the sand (below the groups when drawn), not in a tray", async () => {
+    const user = userEvent.setup();
+    for (const [tier, where] of [["concrete", "on the sand"], ["pictorial", "below the groups"]] as const) {
+      const view = render(<MakeTen activity={bond("spill", 7, 3, tier)} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
+      screen.getAllByTestId("entity-node")[0].focus();
+      await user.keyboard("{Enter}{Enter}"); // picked up and put down with no aim: a tap, out to the sand
+      expect(screen.getByTestId("dom-mirror-live"), tier).toHaveTextContent(new RegExp(` back ${where}$`));
+      view.unmount();
+    }
+  });
+
   it("asks for a hint instead of grading when Done is pressed on the untouched split", async () => {
     const user = userEvent.setup();
     const onAnswer = vi.fn<(a: Answer) => void>();

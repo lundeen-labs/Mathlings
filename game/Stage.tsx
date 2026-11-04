@@ -411,6 +411,9 @@ export default function Stage({
     },
   });
   physics.sync();
+  // A press is hit-tested where a piece is drawn: a stone on a tilted seesaw pan is drawn below or
+  // above its scene position (useInteraction's pointer pick reads the same scene field).
+  scene.hitOffset = (e) => physics.offsetOf(e.id);
 
   useEffect(
     () =>
@@ -422,7 +425,7 @@ export default function Stage({
           const snap = scene.snaps.find((s) => s.id === ev.snapId);
           setAutoMessage(`${name} placed in ${snap?.a11yLabel ?? "a slot"}`);
         } else {
-          setAutoMessage(`${name} back in the tray`);
+          setAutoMessage(`${name} back ${scene.homeLabel ?? "in the tray"}`);
         }
       }),
     [scene],

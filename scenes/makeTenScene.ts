@@ -311,7 +311,7 @@ function buildSpillScene(activity: ActivityOf<"make_ten">, tier: SceneTier): Sce
   const entities = new Map<string, Entity>();
   for (let i = 0; i < whole; i++) entities.set(`counter-${i}`, freeCounter(`counter-${i}`, sandPosition(i, whole), r, i));
   const deriveAnswer = (s: Scene): Answer => ({ kind: "partition", parts: [placedIn(s, SHELL_LEFT), placedIn(s, SHELL_RIGHT)] });
-  const scene = createScene({ entities, snaps, allowPan: false, deriveAnswer });
+  const scene = createScene({ entities, snaps, allowPan: false, deriveAnswer, homeLabel: tier === "pictorial" ? "below the groups" : "on the sand" });
   // After createScene, so each coconut keeps its spot on the sand as the place a tap sends it back to.
   placePrefill(
     scene,

@@ -188,6 +188,18 @@ describe("scene — moveEntityToSnap (keyboard path)", () => {
 });
 
 describe("scene — entityAt topmost hit-test", () => {
+  it("tests a piece where it is drawn when the scene says it is drawn away from its pos (a tilted pan)", () => {
+    // two stones one above the other, both carried 34 px down by their pan
+    const top = entity({ id: "top", pos: { x: 0, y: 0 }, shape: { type: "circle", r: 10 } });
+    const below = entity({ id: "below", pos: { x: 0, y: 32 }, shape: { type: "circle", r: 10 } });
+    const s = scene([top, below]);
+    expect(entityAt(s, { x: 0, y: 34 })!.id).toBe("below"); // without the offset the drawn top stone picks the one below it
+    s.hitOffset = () => ({ x: 0, y: 34 });
+    expect(entityAt(s, { x: 0, y: 34 })!.id).toBe("top");
+    expect(entityAt(s, { x: 0, y: 66 })!.id).toBe("below");
+    expect(entityAt(s, { x: 0, y: -30 })).toBeNull(); // where nothing is drawn any more
+  });
+
   it("hits a circle when the point is inside its radius", () => {
     const e = entity({ id: "e1", pos: { x: 0, y: 0 }, shape: { type: "circle", r: 10 } });
     const s = scene([e]);

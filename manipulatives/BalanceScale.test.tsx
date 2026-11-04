@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import BalanceScale from "./BalanceScale";
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "../player/kernel";
+import type { SceneEvent } from "../interaction/scene";
 import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
-import { MAX_TILT } from "../game/physics/lever";
-import { BEAM_HALF } from "./balanceLayout";
+import { createLever, MAX_TILT, panOffset } from "../game/physics/lever";
+import { BEAM_HALF, PIVOT_X, PIVOT_Y } from "./balanceLayout";
 
 function makeActivity(left: Expr, right: Expr, missing: "left" | "right"): Activity {
   return {
@@ -277,6 +278,34 @@ describe("BalanceScale with the box on an operand", () => {
       const rise = BEAM_HALF * Math.sin(MAX_TILT);
       expect(top, tier).toBeLessThanOrEqual(Number(label.getAttribute("y")) - 22 - rise);
       unmount();
+    }
+  });
+
+  it("takes off exactly the stone a pointer taps where it is drawn, on a pan tilted down by its load", () => {
+    // 6 − ? = 1: six dots on the left pan against one, so the pan rests on the end stop, drawn below
+    // where its stones sit in the scene.
+    const take = operandItem({ left: 6, op: "-", right: 5 }, 1, "left", "right", "any_slot", "pictorial");
+    const scene = buildBalanceScene(take, "pictorial");
+    const lever = createLever(
+      { id: "seesaw", pivot: { x: PIVOT_X, y: PIVOT_Y }, arm: BEAM_HALF, left: { snapId: PAN_SNAP_ID, fixed: 0 }, right: { snapId: null, fixed: 1 } },
+      6,
+      0,
+    );
+    const drop = panOffset(lever, "left");
+    expect(drop.y).toBeGreaterThan(28); // further than a stone's 28 px hit radius from where the scene holds it
+    for (const stone of [...scene.entities.values()].filter((e) => e.draggable)) {
+      const events: SceneEvent[] = [];
+      const view = render(<BalanceScale activity={take} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} onSceneEvent={(e) => events.push(e)} testHarness />);
+      // happy-dom lays nothing out: the stage is drawn at scale 1 with its fitted bounds' origin at (0, 0)
+      const [bx, by] = view.container.querySelector("svg[viewBox]")!.getAttribute("viewBox")!.split(" ").map(Number);
+      const stage = screen.getByTestId("dom-mirror");
+      const at = { clientX: stone.pos.x + drop.x - bx, clientY: stone.pos.y + drop.y - by };
+      fireEvent.pointerDown(stage, { pointerId: 1, ...at, button: 0, timeStamp: 0 });
+      fireEvent.pointerUp(stage, { pointerId: 1, ...at, button: 0, timeStamp: 60 });
+      expect(events.filter((e) => e.type === "drop"), stone.id).toEqual([{ type: "drop", entityId: stone.id, snapId: null, via: "tap" }]);
+      expect(screen.getByTestId("snap-missing-pan"), stone.id).toHaveAttribute("aria-label", "balance pan: filled, 5 of 20");
+      expect(screen.getByTestId("dom-mirror-live"), stone.id).toHaveTextContent(/ back in the basket$/);
+      view.unmount();
     }
   });
 

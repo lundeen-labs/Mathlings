@@ -33,6 +33,7 @@ import { createLever, leverEquilibrium, panOffset, type Lever, type LeverSide } 
 import {
   addBody,
   addLever,
+  carrierOffset,
   createWorld,
   drop,
   finishAll,
@@ -158,6 +159,12 @@ export interface PhysicsBinding {
   ghosts: () => GhostPiece[];
   /** The seesaw's pose now (read after {@link sync}), or null when the board has none. */
   readonly lever: LeverView | null;
+  /**
+   * How far a piece is drawn from its scene position by the pan it rides (scene px; zero for a piece
+   * on no pan). The stage hit-tests a press against it (`Scene.hitOffset`), so a stone on a tilted pan
+   * is picked where it is seen.
+   */
+  offsetOf: (id: string) => { x: number; y: number };
   wiggle: (id: string, strength?: number) => void;
   setHeld: (id: string, held: boolean) => void;
   /** Placed pieces jump in turn (the celebration). */
@@ -461,6 +468,10 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
       },
       get lever() {
         return st.lever === null ? null : leverView(world, st.lever);
+      },
+      offsetOf: (id) => {
+        const b = world.bodies.get(id);
+        return b === undefined ? { x: 0, y: 0 } : carrierOffset(world, b);
       },
       wiggle: (id, strength) => command(() => wiggle(world, id, strength)),
       setHeld: (id, held) => command(() => setHeld(world, id, held)),
