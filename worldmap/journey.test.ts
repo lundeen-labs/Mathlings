@@ -3,6 +3,7 @@ import { REGIONS } from "../rewards/catalog";
 import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // the places whose stage is painted
 import { LANDS } from "../story/lands"; // each station's topic, the words on its card
 import { BANNER_PX, buildTrail, LANDSCAPE, lengthAtControl, MAP_INSETS, mapPlacement, PORTRAIT, pointAt, SHORT_FRAME, WALK, walkFrame } from "./journey";
+import { type Box as ChipBoxT, chipField, chipFontPx, chipMaxWidth, type ChipSpot, drawnBox, guideBox, narrowChip, placeChips } from "./WorldMapView";
 
 describe("the journey trail", () => {
   for (const layout of [LANDSCAPE, PORTRAIT]) {
@@ -59,40 +60,66 @@ describe("the journey trail", () => {
     }
   });
 
-  it("keeps every station, its topic card and Newton at every stop clear of each other on tablet and laptop screens", () => {
-    // Model of WorldMapView: a station is a guide-sized square standing on its stage (at least 56 px); its
-    // card sits 4 px above it, centred, or flush with the guide's outer side near the map's edge. Card
-    // widths are an upper bound measured in the browser for the 0.95rem card: 115 px plus 8.6 px a character
-    // of the topic ("Counting" 181 px, "Adding & Taking Away" 280 px), 30 px tall.
-    type Box = [number, number, number, number];
-    const meet = (a: Box, b: Box) => Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1]);
-    const topic = (id: string) => LANDS[0].places.find((p) => p.id === id)?.topic ?? "";
-    for (const [w, h] of [[1366, 1024], [1280, 860], [1024, 768], [1920, 1080]] as [number, number][]) {
-      const r = mapPlacement(LANDSCAPE, w, h);
-      const s = r.width / LANDSCAPE.width;
-      const g = Math.max(56, Math.round(r.width * LANDSCAPE.guideShare));
-      const boxes = REGIONS.map((region) => {
-        const stage = LANDSCAPE.stages[region.id];
-        const cx = r.left + stage.x * s;
-        const by = r.top + stage.y * s;
-        const cw = 115 + 8.6 * topic(region.id).length;
-        const edge = stage.x > LANDSCAPE.width * 0.8 ? "right" : stage.x < LANDSCAPE.width * 0.2 ? "left" : "middle";
-        const right = edge === "right" ? cx + g / 2 + 6 : edge === "left" ? cx - g / 2 - 6 + cw : cx + cw / 2;
-        return { id: region.id, guide: [cx - g / 2, by - g, cx + g / 2, by] as Box, card: [right - cw, by - g - 34, right, by - g - 4] as Box };
-      });
-      const newton = Object.values(LANDSCAPE.stops).map((i): Box => {
-        const p = LANDSCAPE.controls[i];
-        const cx = r.left + p.x * s;
-        const cy = r.top + p.y * s;
-        return [cx - g / 2, cy - 0.95 * g, cx + g / 2, cy + 0.05 * g];
-      });
-      for (const [i, a] of boxes.entries()) {
-        for (const b of boxes.slice(i + 1)) {
-          for (const [x, y] of [[a.guide, b.guide], [a.guide, b.card], [a.card, b.guide], [a.card, b.card]] as [Box, Box][]) {
-            expect(meet(x, y), `${w}x${h}: ${a.id} and ${b.id}`).toBe(false);
-          }
+  /**
+   * Model of WorldMapView's label chips (§3.2), run through the map's own solver (`placeChips` over
+   * `chipField`): each guide is its focused box (`guideBox`, grown by FOCUS_GROW, with its stage), each
+   * chip rests CHIP_GAP above it (`chipBox`) at its topic's size in Atkinson at `chipFontPx`, capped at
+   * `chipMaxWidth`, and gets its narrow two-line form (`narrowChip`). Widths err wide: the pill is 60 px
+   * at 16 px, the topic 0.58 em a character (Chromium measures 0.51-0.54), one line 1.15 em plus 10.6 px
+   * of padding and border, two lines 2.3 em plus 10.2 (the heights measured at 16 and 20 px). Newton is
+   * a guide-sized box standing on each place's stop.
+   */
+  function chipsAt(layout: typeof LANDSCAPE, w: number, h: number) {
+    const rect = mapPlacement(layout, w, h);
+    const s = rect.width / layout.width;
+    const g = Math.max(56, Math.round(rect.width * layout.guideShare));
+    const f = chipFontPx(g);
+    const topicOf = (id: string) => LANDS[0].places.find((p) => p.id === id)?.topic ?? "";
+    const spots: ChipSpot[] = REGIONS.map((r) => {
+      const topic = topicOf(r.id);
+      const oneLine = Math.ceil((60 * f) / 16 + 0.25 * f + 0.58 * f * topic.length + 20);
+      const max = chipMaxWidth(g, topic, f);
+      const cw = Math.min(oneLine, max);
+      const ch = oneLine <= max ? Math.ceil(1.15 * f + 10.6) : Math.ceil(2.3 * f + 10.2);
+      const stage = layout.stages[r.id];
+      return { id: r.id, x: stage.x * s, feetY: stage.y * s, guide: g, w: cw, h: ch, narrow: narrowChip(g, topic, { w: cw, h: ch }) };
+    });
+    const placed = placeChips(spots, chipField(layout, buildTrail(layout.controls), rect, { w, h }, []));
+    const newton = REGIONS.map((r): [string, ChipBoxT] => {
+      const p = layout.controls[layout.stops[r.id]];
+      return [r.id, { x0: p.x * s - g / 2, y0: p.y * s - 0.95 * g, x1: p.x * s + g / 2, y1: p.y * s + 0.05 * g }];
+    });
+    return { spots, placed, newton };
+  }
+  const meet = (a: ChipBoxT, b: ChipBoxT) => Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) && Math.min(a.y1, b.y1) > Math.max(a.y0, b.y0);
+
+  it("keeps every label chip clear of every other chip, every guide and Newton at every stop on landscape tablets and laptops", () => {
+    for (const [w, h] of [[1366, 1024], [1280, 860], [1024, 768], [1920, 1080], [1180, 820], [1112, 834], [1280, 720], [1366, 768], [1133, 744]] as [number, number][]) {
+      const { spots, placed, newton } = chipsAt(LANDSCAPE, w, h);
+      for (const a of spots) {
+        const chip = drawnBox(a, placed[a.id]);
+        expect(placed[a.id].clear, `${w}x${h}: ${a.id}'s chip finds a clear spot`).toBe(true);
+        for (const b of spots.filter((x) => x.id !== a.id)) {
+          expect(meet(chip, drawnBox(b, placed[b.id])), `${w}x${h}: ${a.id}'s chip and ${b.id}'s chip`).toBe(false);
+          expect(meet(chip, guideBox(b)), `${w}x${h}: ${a.id}'s chip and ${b.id}'s guide`).toBe(false);
         }
-        for (const n of newton) expect(meet(a.guide, n) || meet(a.card, n), `${w}x${h}: Newton on ${a.id}`).toBe(false);
+        for (const [stop, n] of newton) expect(meet(chip, n), `${w}x${h}: ${a.id}'s chip and Newton at ${stop}`).toBe(false);
+      }
+    }
+  });
+
+  it("keeps every chip clear of the other chips and guides on upright tablets; there Newton can stand under the chip of the place he is beside", () => {
+    // The solver does not treat Newton as an obstacle (docs/curriculum/architecture.md §6 records it):
+    // on an upright tablet the chip over the guide next to his stop can cover his head while he waits there.
+    for (const [w, h] of [[768, 1024], [810, 1080], [820, 1180], [834, 1194], [1024, 1366]] as [number, number][]) {
+      const { spots, placed } = chipsAt(PORTRAIT, w, h);
+      for (const a of spots) {
+        const chip = drawnBox(a, placed[a.id]);
+        expect(placed[a.id].clear, `${w}x${h}: ${a.id}'s chip finds a clear spot`).toBe(true);
+        for (const b of spots.filter((x) => x.id !== a.id)) {
+          expect(meet(chip, drawnBox(b, placed[b.id])), `${w}x${h}: ${a.id}'s chip and ${b.id}'s chip`).toBe(false);
+          expect(meet(chip, guideBox(b)), `${w}x${h}: ${a.id}'s chip and ${b.id}'s guide`).toBe(false);
+        }
       }
     }
   });

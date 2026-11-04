@@ -18,8 +18,10 @@ Newton's pick and the always-open rule of `docs/curriculum/architecture.md` §3.
     width (`chipMaxWidth`; wider only where a phone's 56 px guide cannot hold the topic in two lines at
     16 px). `placeChips` nudges each chip up, sideways, or (when both are blocked) down beside its
     guide's head, clear of the other chips, every guide (grown as when focused), the title, the button
-    bar, the globe, the sound button and the signposts, and never onto the path or water (`FOCAL`, measured
-    on the paintings, `chipField`); a chip nearer another guide's head than its own counts as covering it.
+    bar, the globe, the sound button and the signposts, preferring spots off the path and water (`FOCAL`,
+    measured on the paintings, `chipField`: a soft cost, so when every spot clear of the chips, guides and
+    buttons lies over them, the chip takes the one that covers least); a chip nearer another guide's head
+    than its own counts as covering it. Newton is not one of its obstacles.
     Only when its usual form finds no spot clear of the chips, guides and buttons does a chip try its
     **narrow form** (`narrowChip`, `chipNarrowWidth`: its narrowest two-line split, the pill alone or with
     the first words on line one), then both forms in a **wide reach**: two chip heights up, and down
@@ -50,7 +52,12 @@ Newton's pick and the always-open rule of `docs/curriculum/architecture.md` §3.
     the 56 px guide (16 px text and two lines cannot both fit in 90 px) and some chips hide until a clear
     spot exists, as listed above; the chip is placed over the guide's head at a fixed offset (the guide's
     grown head), not on a head bone, so it does not follow the guide's idle bob. Moving it with the head
-    bone is deferred until the rigs expose one.
+    bone is deferred until the rigs expose one. When nothing up or sideways is clear, a chip drops beside or
+    below its guide's stage: Seesaw River's chip, on every upright iPad (768x1024 to 1024x1366), sits under
+    Pixel over the river, and on most landscape tablets it is nudged over the river because Pixel stands in
+    it. Newton is not an obstacle to the solver, so on phones and upright tablets the chip of the place he
+    stands beside can cover his head while he waits there (`journey.test.ts` pins the upright-tablet case;
+    architecture.md §6 records both).
   - **Newton's pick** (§3.3): the `suggested` prop is `world/pick.ts` `newtonsPick(...).regionId`, `null`
     for none; left out, the map works one out from mastery alone. Newton walks to it (he starts there),
     `PickMark` draws a glowing leaf trail from his stop to the guide's stage (a still ring under reduced
@@ -106,7 +113,8 @@ the focused station.
 
 `WorldMapView.test.tsx` (chips, the narrow form and the wide reach, the solver on two iPad layouts
 measured live, calm mode's pointing, the pick, the welcome and the hold, `mapLines`), `journey.test.ts`
-(which still models the older, wider card), and the browser spec `e2e/map.spec.ts` (every station opens
+(the chips as the solver places them, at their topics' sizes: clear of each other, every guide and Newton
+at every stop on landscape tablets and laptops, and of each other and the guides on upright tablets), and the browser spec `e2e/map.spec.ts` (every station opens
 an activity or the practice fallback by pointer and keyboard, no progress numerals, the pick announced,
 chips at most two lines and clear on every project, every chip shown and clear on eight tablet and laptop
 sizes, no chip over another place or tap target with any station focused, axe clean).
