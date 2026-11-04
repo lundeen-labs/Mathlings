@@ -1,4 +1,5 @@
 import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ChunkBoundary from "./ChunkBoundary"; // a calm card, never a blank page, when a lazy screen fails to load
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import type { Grade } from "../player/kernel";
@@ -177,7 +178,9 @@ function Screen({
     <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
       {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
       <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
-        <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
+        <ChunkBoundary>
+          <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
+        </ChunkBoundary>
       </div>
     </main>
   );
@@ -819,30 +822,33 @@ export default function App() {
         </button>
         <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
         {/* Its own boundary, so "← Map" and the sound button stand while the play screen's chunk loads the first
-            time (from the offline cache): nothing is drawn in its place, so nothing moves or spins. */}
-        <Suspense fallback={null}>
-          <PlayScreen
-            key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
-            activity={activity}
-            reducedMotion={reducedMotion}
-            audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
-            calmMode={calm}
-            skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
-            firstOfSession={served === 0}
-            masteredBy={(firstTry, demonstrated) => {
-              const pending = pendingRef.current;
-              if (pending?.id === activity.id) return firstTry && pending.mastered;
-              return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
-            }}
-            onAnswered={handleAnswered}
-            onComplete={handleComplete}
-            demonstrate={presentation?.demonstrate ?? false} // a kind never played: the guide shows it first
-            hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
-            cpa={presentation?.cpa} // the on-ramp starts concrete
-            host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
-            offer={playOffer} // Newton's offer: a row above the board, or a card beside it on a sideways phone
-          />
-        </Suspense>
+            time (from the offline cache): nothing is drawn in its place, so nothing moves or spins. If the chunk
+            fails to load, a calm card offers "Try again" and "← Map" still stands. */}
+        <ChunkBoundary>
+          <Suspense fallback={null}>
+            <PlayScreen
+              key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
+              activity={activity}
+              reducedMotion={reducedMotion}
+              audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
+              calmMode={calm}
+              skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
+              firstOfSession={served === 0}
+              masteredBy={(firstTry, demonstrated) => {
+                const pending = pendingRef.current;
+                if (pending?.id === activity.id) return firstTry && pending.mastered;
+                return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
+              }}
+              onAnswered={handleAnswered}
+              onComplete={handleComplete}
+              demonstrate={presentation?.demonstrate ?? false} // a kind never played: the guide shows it first
+              hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
+              cpa={presentation?.cpa} // the on-ramp starts concrete
+              host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
+              offer={playOffer} // Newton's offer: a row above the board, or a card beside it on a sideways phone
+            />
+          </Suspense>
+        </ChunkBoundary>
       </Screen>
     );
   }
