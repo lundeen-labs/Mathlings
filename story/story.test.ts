@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs"; // the source guard below reads the app's modules
+import { join, resolve } from "node:path";
 import { CONTENT } from "../content/index"; // every item: which skills have something to play
 import { SKILL_DAG } from "../mastery/dag";
 import { REGIONS } from "../rewards/catalog";
 import { WORLD_LANDS } from "../world/graph"; // the World map's 14 lands, to match against the story's
+import { LAND_ART, PLACE_ART } from "./artDirection"; // what the painters draw, kept out of the app
 import { LANDS, livePlaces } from "./lands"; // the story's lands, and the filter that skips charted areas
 import { allStoryBeats, dueBeats, localDay, nextBeat, placeGoal, storyState } from "./progress"; // allStoryBeats: what the narration renders
 import { CHARTED_SKILLS } from "./skills";
@@ -158,6 +161,31 @@ describe("the saga's lands", () => {
         expect(p.guide.catchphrase.length).toBeGreaterThan(0);
         expect(p.guide.factSource, `${p.guide.name}'s fact needs a source`).toMatch(/^https:\/\//);
       }
+  });
+
+  it("keeps the art direction complete: one painting note per land and per place, and none for a stray id", () => {
+    const landIds = LANDS.map((l) => l.id); // every land, in saga order
+    const placeIds = LANDS.flatMap((l) => l.places.map((p) => p.id)); // every place, charted areas too
+    expect(Object.keys(LAND_ART)).toEqual(landIds); // same lands, same order
+    expect(Object.keys(PLACE_ART)).toEqual(placeIds); // same places, same order
+    for (const art of Object.values(LAND_ART)) for (const words of [art.palette, art.ambient, art.sound]) expect(words.trim().length).toBeGreaterThan(0);
+    for (const art of Object.values(PLACE_ART)) for (const words of [art.stage, art.props]) expect(words.trim().length).toBeGreaterThan(0);
+  });
+
+  it("keeps the art direction out of the app: no app module imports it", () => {
+    const root = resolve(__dirname, ".."); // the repository
+    const skip = new Set(["node_modules", "dist", "godot", "docs", "notebooks", "public", "android", "ios", "e2e", "scripts", "test-results"]); // not app code
+    const importers: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name.startsWith(".") || skip.has(entry.name)) continue; // hidden folders and non-app trees
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) && /artDirection["']/.test(readFileSync(path, "utf8"))) importers.push(path); // an app module naming it
+      }
+    };
+    walk(root);
+    expect(importers).toEqual([]); // the painters' notes would ship to every tablet (about 4 KB gzip)
   });
 
   it("never gives one animal two areas inside the same land", () => {

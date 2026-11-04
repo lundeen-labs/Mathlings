@@ -47,10 +47,7 @@ export interface Place {
   id: string;
   name: string;
   guide: Guide;
-  /** The spot painted for the guide to stand on. */
-  stage: string;
-  /** What in the place is the math: the props the favours are made of. */
-  props: string;
+  // The painted stage and the props are art direction, in `artDirection.ts` PLACE_ART (not loaded by the app).
   /** The skills practised here, one to five, in teaching order (world-design §3 gives Toucan Treetops five). */
   skills: SkillId[];
   /** The adventure: what the place needs, and what changes when the child has helped. */
@@ -87,12 +84,8 @@ export interface Land {
   vehicle: string;
   /** The keepsake the land gives when every place in it is helped, as said in a sentence ("a brass bell"); it becomes a part of the Star Rocket. */
   souvenir: string;
-  /** Mood colours of the painting (meaning is never carried by colour: Okabe-Ito plus icon and word). */
-  palette: string;
-  /** What the living painting moves (the shader's effects for this land). */
-  ambient: string;
-  /** The land's ambient sound bed and motif (audio is behind AUDIO_FEATURE_ENABLED). */
-  sound: string;
+  // The painting's palette, its living-painting motion and the sound bed are art direction, in
+  // `artDirection.ts` LAND_ART (not loaded by the app).
   /** Said once, when the child first arrives. */
   arrival: string;
   /** Said once, when every place is helped. */

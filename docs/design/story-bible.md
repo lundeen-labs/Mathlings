@@ -102,11 +102,13 @@ flowchart LR
 | 7 | Polar Ice | charted | 3 | Igloo Village (Frost, arctic fox), Puffin Cliffs (Poppy, puffin), Aurora Pond (Bo, polar bear), Whale Bay (Bella, beluga) | icebreaker | rocket fins |
 | 8 | Starlit Space | charted | 3 | Moon Garden (Journey), Planet Parade (Sage), Comet Slide (Echo), Star Bridge (Newton) | Star Rocket | the Star Map |
 
-Each place in `lands.ts` carries its stage (the painted spot the guide stands on), the props that
-embody its math (shells in tide-pool ten-frames, kite tails measured end to end, igloo floors tiled
-in rows and columns), the need that starts its adventure and the thanks that ends it. Each land
-carries its palette, ambient animation for the living-painting shader, soundscape, arrival and
-farewell lines. Polar Ice is the Arctic only (puffins, polar bears, belugas): penguins live in the
+Each place in `lands.ts` carries the need that starts its adventure and the thanks that ends it, and
+each land its arrival and farewell lines. The art direction sits beside them in `artDirection.ts`,
+keyed by the same ids and never loaded by the app (2026-11-04: it kept about 4 KB gzip of painters'
+notes off every tablet): each place's stage (the painted spot the guide stands on) and the props
+that embody its math (shells in tide-pool ten-frames, kite tails measured end to end, igloo floors
+tiled in rows and columns), and each land's palette, ambient animation for the living-painting
+shader and soundscape. Polar Ice is the Arctic only (puffins, polar bears, belugas): penguins live in the
 south, so they are not mixed in.
 
 **Why this order.**
