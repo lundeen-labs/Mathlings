@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
 import { createSession, demonstrable, leastRecentlyServed, MAX_WARM_UPS_IN_ROW, OFFER_AFTER_MISSES, type Session } from "./session";
-import { CONTENT } from "../content/index";
+import { CONTENT, SKILLS_WITH_ITEMS } from "../content/index";
 import { REGIONS } from "../rewards/catalog";
 import { getAllAttempts, getAllFacts, getOwnedRewards, openMathlingsDB, putAttempt, putMastery } from "../persistence/db"; // read saved rewards back
 import { storyFor } from "../game/story"; // the ask the child sees and hears
@@ -301,10 +301,18 @@ describe("the on-ramp of an area whose skills are not ready", () => {
     expect(regionSkills("place_valley")).toContain(s.current()!.skills[0]);
   });
 
-  it("a skill the child already shows is ready, and a prerequisite nothing trains is ignored", async () => {
-    // make ten waits on counting how many and on number bonds, which have no items yet: with counting how
-    // many well known, Lily Pond is ready (and plays at the tier the mastery nudge picks, not the floor).
+  it("a skill whose prerequisites the child knows is ready, and so is a skill the child already shows", async () => {
+    // make ten waits on counting how many and on number bonds, which Under the Leaf and Coconut Spill
+    // train at Hammock Hollow: with counting how many known but number bonds not, Lily Pond is on its
+    // on-ramp. (A prerequisite nothing trains is ignored: mastery/select.test.ts, playableGraph.)
     await seed({ "number_sense.count": 0.97, "number_sense.cardinality": 0.97 });
+    const r = track(await createSession(undefined, "fact_forest"));
+    expect(r.presentation()).toMatchObject({ onRamp: true, hintStart: "strategy" });
+    r.close();
+    await deleteDB("mathlings");
+    // With number bonds known as well, Lily Pond is ready (and plays at the tier the mastery nudge picks,
+    // not the floor).
+    await seed({ "number_sense.count": 0.97, "number_sense.cardinality": 0.97, "operations.number_bonds_10": 0.97 });
     const s = track(await createSession(undefined, "fact_forest"));
     expect(s.presentation()).toMatchObject({ onRamp: false, warmUp: false, hintStart: "nudge" });
     expect(s.presentation()?.cpa).toBeUndefined();
@@ -492,13 +500,20 @@ describe("Newton's offer after three first-try misses in a row", () => {
     // walks on to Banana Grove (counting is a root skill, always ready).
     expect(offerPlaceFor("balance_bay", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
     expect(offerPlaceFor("fact_forest", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
-    // Counting how many known: Lily Pond's make ten is ready, so Seesaw River offers Lily Pond.
+    // Counting how many known: Lily Pond's make ten still waits on number bonds, so the offer walks on to
+    // Hammock Hollow (Lily Pond's warm-up home for number bonds), where adding and taking away is ready.
     const known = { "number_sense.count": { pKnown: 0.97 }, "number_sense.cardinality": { pKnown: 0.97 } };
-    expect(offerPlaceFor("balance_bay", known)).toEqual({ placeId: "fact_forest", placeName: "Lily Pond" });
+    expect(offerPlaceFor("balance_bay", known)).toEqual({ placeId: "hammock_hollow", placeName: "Hammock Hollow" });
+    // Number bonds known too: Lily Pond's make ten is ready, so Seesaw River offers Lily Pond.
+    const bonds = { ...known, "operations.number_bonds_10": { pKnown: 0.97 } };
+    expect(offerPlaceFor("balance_bay", bonds)).toEqual({ placeId: "fact_forest", placeName: "Lily Pond" });
+    // A prerequisite nothing trains is ignored: with no number-bond items, counting how many is enough.
+    const noBonds = new Set([...SKILLS_WITH_ITEMS].filter((sk) => sk !== "operations.number_bonds_10"));
+    expect(offerPlaceFor("balance_bay", known, noBonds)).toEqual({ placeId: "fact_forest", placeName: "Lily Pond" });
     expect(offerPlaceFor("number_meadow", {})).toBeNull(); // the root area has no warm-up place
     // Whatever the mastery, the place named is one whose line is listed for narration.
     const listed = new Set(sessionLines().map((l) => l.text));
-    const states: Record<SkillId, { pKnown: number }>[] = [{}, known, { "number_sense.count": { pKnown: 0.97 } }];
+    const states: Record<SkillId, { pKnown: number }>[] = [{}, known, bonds, { "number_sense.count": { pKnown: 0.97 } }];
     for (const region of REGIONS) {
       for (const m of states) {
         const place = offerPlaceFor(region.id, m);
@@ -716,11 +731,14 @@ describe("simulated learners in every region", () => {
           // Exactly the first item of each kind is demonstrated, and it makes a real example.
           expect(p.demonstrate, `${item!.id} demonstrated`).toBe(!seen.has(kind));
           if (p.demonstrate) expect(demonstrable(item!), `${item!.id} as a demonstration`).toBe(true);
-          // A skill moves to another kind only after two first-try successes, unless its kind had nothing to serve.
+          // A skill moves to another kind only after two first-try successes, unless its kind had nothing to
+          // serve. A mastered skill is held no longer (mastery/kinds.ts kindCost): an item can carry one beside
+          // its home skill, as Under the Leaf's and Coconut Spill's whole-10 items carry making ten.
           if (p.servedFrom === "learn") {
             for (const skill of item!.skills) {
               const run = runs.get(skill);
               if (!run || run.kind === kind || run.successes >= KIND_HOLD_SUCCESSES) continue;
+              if (isMastered(s.mastery()[skill] ?? { pKnown: 0 })) continue;
               const mastered = (c: Activity) => c.skills.every((sk) => isMastered(s.mastery()[sk] ?? { pKnown: 0 }));
               const heldOpen = pool.filter((c) => c.skills.includes(skill) && kindKey(c) === run.kind && !recent.includes(c.id) && !mastered(c));
               expect(heldOpen.map((c) => c.id), `${item!.id} left ${skill}'s ${run.kind} after ${run.successes} successes`).toEqual([]);

@@ -73,6 +73,28 @@ describe("mastery evidence", () => {
     }
   });
 
+  it("interleaves the kinds of one band, so a kind appended later shares the hardest third", () => {
+    // Six number lines then three ten-frames, all in the 10 band. Authored order alone would put the
+    // three ten-frames at the end and the lines' hardest items out of the hardest third.
+    const lines = [line(1, 6), line(2, 7), line(3, 8), line(4, 9), line(5, 10), line(6, 10)];
+    const frames = [6, 8, 10].map((target, i) => ({ ...items[0], id: `f:${i + 1}`, target })) as Activity[];
+    const pool = [...lines, ...frames];
+    const ladder = skillLadders(pool).get("number_sense.count")!;
+    // Lines sit at 1/12, 3/12 ... 11/12 of their run, frames at 1/6, 3/6, 5/6.
+    expect(ladder).toEqual(["l:1", "f:1", "l:2", "l:3", "f:2", "l:4", "l:5", "f:3", "l:6"]);
+    // Each kind keeps its own authored order.
+    expect(ladder.filter((id) => id.startsWith("l:"))).toEqual(lines.map((a) => a.id));
+    // Both kinds can show the hardest third (index 5 on).
+    expect([...kindsReachingRange(skillLadders(pool), pool).get("number_sense.count")!].sort()).toEqual([
+      "number_line_jump:default",
+      "ten_frame_build:default",
+    ]);
+    // Over the real content, Lily Pond's own Make Ten boards can show making ten's range, although Under
+    // the Leaf's and Coconut Spill's whole-10 items (authored after them, in the same band) train it too.
+    const real = skillLadders(CONTENT);
+    expect(kindsReachingRange(real, CONTENT).get("fluency.make_ten")).toContain("make_ten:default");
+  });
+
   it("builds the kind ladders from the band-sorted skill ladder, one ladder per kind", () => {
     const pool = [...items.slice(0, 3), line(1, 18), line(2, 3)];
     const kinds = kindLadders(skillLadders(pool), pool).get("number_sense.count")!;

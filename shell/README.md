@@ -12,9 +12,9 @@ between the DOM app and the engine.
   celebration), and advances. The last three items are excluded from the next pick (anti-repeat).
   Nothing is locked: every region serves an item from a cold start, and when new learning, review and
   stretch practice all come up empty the least recently served item is replayed (`leastRecentlyServed`),
-  so `current()` is null only for an empty pool. A place whose skills have no items yet (Jaguar Rocks and
-  Hammock Hollow, opened with Wave 1a before their families ship) has an empty pool, never the whole
-  content: `App` shows its empty-state screen ("Nothing to practise here right now"), whose row keeps 8% of room on
+  so `current()` is null only for an empty pool. A place whose skills have no items (none since Wave 1a's
+  families shipped; Jaguar Rocks and Hammock Hollow had none while they were being built) has an empty
+  pool, never the whole content: `App` shows its empty-state screen ("Nothing to practise here right now"), whose row keeps 8% of room on
   its right so Newton's bubble pops in (to about 108% of its width) without passing the screen's edge.
   `Session` exposes `current` / `presentation` / `submit` / `mastery` / `wouldMaster` / `declineOffer` /
   `owned` / `close`.

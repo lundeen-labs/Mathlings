@@ -10,9 +10,10 @@ import { kindKey, type KindKey, rangeBand } from "../core/kind";
  * on the first try, one of them from the hardest third of its ladder (easiest first, see below).
  * Until then its P(known) is held just under the threshold.
  *
- * The ladders are sorted by range band (`core/kind.ts` `rangeBand`: 5, 10, 20, 100, 1000), keeping the
- * authored order within a band, so a kind appended to the content later lands at its real difficulty
- * instead of in the hardest third just by its position. The hardest third is then read by position on
+ * The ladders are sorted by range band (`core/kind.ts` `rangeBand`: 5, 10, 20, 100, 1000), and within a
+ * band the kinds are interleaved, each keeping its authored order (see {@link skillLadders}), so a kind
+ * appended to the content later lands at its real difficulty instead of in the hardest third just by
+ * its position. The hardest third is then read by position on
  * that sorted ladder (its last third of items), so it always holds the skill's biggest numbers: four
  * right answers inside the easier part of one wide band (teen numbers 11 to 14) are not range.
  *
@@ -33,21 +34,38 @@ const SOLVED_PENALTY = 0.15;
 export type Ladders = ReadonlyMap<SkillId, readonly string[]>;
 
 /**
- * Every skill's ladder over a pool: the ids of its items, sorted by range band, the pool's order kept
- * within a band (a stable sort). Returns a new map; changes nothing.
+ * Every skill's ladder over a pool: the ids of its items, sorted by range band. Within a band, each
+ * kind's items keep their authored order (easiest first) and the kinds are interleaved by how far along
+ * their own run of the band each item is, so every kind's hardest items of the band sit at the band's
+ * hard end: a kind of the same band appended to the content later (Under the Leaf's whole-10 items
+ * beside Make Ten's) shares the hardest third instead of filling it. With one kind in a band this is the
+ * authored order. Returns a new map; changes nothing.
  */
 export function skillLadders(pool: readonly Activity[]): Map<SkillId, string[]> {
-  const entries = new Map<SkillId, { id: string; band: number }[]>();
+  const entries = new Map<SkillId, { id: string; band: number; kind: KindKey }[]>();
   for (const a of pool) {
     const band = rangeBand(a);
+    const kind = kindKey(a);
     for (const s of a.skills) {
       const list = entries.get(s) ?? [];
-      list.push({ id: a.id, band });
+      list.push({ id: a.id, band, kind });
       entries.set(s, list);
     }
   }
   const ladders = new Map<SkillId, string[]>();
-  for (const [s, list] of entries) ladders.set(s, list.sort((x, y) => x.band - y.band).map((e) => e.id)); // Array.prototype.sort is stable
+  for (const [s, list] of entries) {
+    // How far along its kind's run of its band each item is: (rank + 0.5) / run length, in (0, 1).
+    const runs = new Map<string, number>();
+    for (const e of list) runs.set(`${e.band} ${e.kind}`, (runs.get(`${e.band} ${e.kind}`) ?? 0) + 1);
+    const ranks = new Map<string, number>();
+    const placed = list.map((e) => {
+      const run = `${e.band} ${e.kind}`;
+      const rank = ranks.get(run) ?? 0;
+      ranks.set(run, rank + 1);
+      return { ...e, along: (rank + 0.5) / (runs.get(run) ?? 1) };
+    });
+    ladders.set(s, placed.sort((x, y) => x.band - y.band || x.along - y.along).map((e) => e.id)); // Array.prototype.sort is stable
+  }
   return ladders;
 }
 

@@ -17,11 +17,15 @@ Adaptive progression.
   reads) and `readinessCost`: `NOT_READY_COST` (0.25) times the share of an item's skills that are not
   ready, so ready skills are taught first and nothing is ever filtered out. `readyFor` is the readiness
   the engine acts on: a skill is ready when its own P(known) reaches `READY_THRESHOLD`, or its
-  prerequisites do (`isReady`); `playableGraph` drops prerequisites nothing trains (today number bonds,
-  a prerequisite of make ten), so a skill a child can never practise never holds another back.
+  prerequisites do (`isReady`); `playableGraph` drops prerequisites nothing trains (since Wave 1a every
+  prerequisite has items; subitize has none yet but is nobody's prerequisite), so a skill a child can
+  never practise never holds another back.
 - `evidence.ts` — the range behind a mastery claim (`rangeShown`, `gatedPKnown`) and the ladders the
-  learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`;
-  authored order within a band, a stable sort), and `kindLadders` splits that band order into one ladder
+  learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`) and,
+  within a band, interleaves the kinds by how far along their own run of the band each item is, each kind
+  keeping its authored order: so Under the Leaf's and Coconut Spill's whole-10 items, which also train
+  making ten and are authored after Make Ten's, share its hardest third instead of filling it, and Lily
+  Pond's own boards can still show making ten's range. `kindLadders` splits that order into one ladder
   per kind. `rangeShown` reads the hardest third by position on that band-sorted ladder (its last third),
   so building 11 to 14 is not the teen range. `rungCost` targets the skill's height (its right answers of
   any kind) on the ladder of the kind being played, so rotating to another mechanic keeps climbing; the
