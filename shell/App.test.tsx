@@ -329,23 +329,30 @@ describe("App shell", () => {
     expect(section.querySelector("[data-theme]")).toHaveAttribute("data-theme", "basket");
   });
 
-  it("shows Newton's offer over the board; Keep playing closes it, Let's go starts the offered place", async () => {
-    // Give Tower Cliffs' first item the offer the session makes after three first-try misses in a row.
+  /** Give every Tower Cliffs item the offer the session makes after three first-try misses in a row. */
+  const OFFER = { placeId: "number_meadow", placeName: "Banana Grove", line: "Want to try Banana Grove for a bit?", speaker: "newton" };
+  function offerAtTowerCliffs(current?: () => ReturnType<Session["current"]>) {
     sessionHook.wrap = (s, regionId) => {
       if (regionId !== "place_valley") return s;
       const withOffer = new Map<string, Presentation>();
+      const now = current ?? (() => s.current());
       return {
         ...s,
+        current: now,
         presentation: () => {
           const p = s.presentation();
-          const item = s.current();
+          const item = now();
           if (!p || !item) return p;
-          const memo = withOffer.get(item.id) ?? { ...p, offer: { placeId: "number_meadow", placeName: "Banana Grove", line: "Want to try Banana Grove for a bit?", speaker: "newton" } };
+          const memo = withOffer.get(item.id) ?? { ...p, offer: OFFER };
           withOffer.set(item.id, memo);
           return memo;
         },
       };
     };
+  }
+
+  it("shows Newton's offer in a row above the board; Keep playing closes it, Let's go starts the offered place", async () => {
+    offerAtTowerCliffs();
     const user = userEvent.setup();
     render(<App />);
     await skipWarmup(user);
@@ -354,8 +361,11 @@ describe("App shell", () => {
     expect(offer).toHaveTextContent("Want to try Banana Grove for a bit?");
     expect(offer).toHaveAttribute("data-place", "number_meadow");
     expect(screen.getByTestId("board")).toBeInTheDocument(); // never blocking: the board is still there to play
+    expect(screen.getByTestId("board-aside")).toContainElement(offer); // laid out above the board, in the flow
+    expect(screen.getByTestId("board")).not.toContainElement(offer);
     await user.click(screen.getByTestId("offer-stay"));
     expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByTestId("story-ask")); // focus goes to the question, never the page
     expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-host", "place_valley"); // still at Tower Cliffs
 
     await user.click(screen.getByTestId("activity-back")); // back to the map, and in again: a new session, a new offer
@@ -365,6 +375,38 @@ describe("App shell", () => {
     expect(screen.getAllByRole("region", { name: "activity", hidden: true })).toHaveLength(1); // the Tower Cliffs player is gone
     expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-region", "number_meadow");
     expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
+  });
+
+  it("Keep playing by keyboard keeps focus on the play screen", async () => {
+    offerAtTowerCliffs();
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("region-place_valley"));
+    (await screen.findByTestId("offer-stay")).focus(); // reached by Tab
+    await user.keyboard("{Enter}");
+    expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(screen.getByTestId("story-ask"));
+  });
+
+  it("Let's go onto the very item on screen still mounts a fresh player for the new session, and records nothing", async () => {
+    // Tower Cliffs shows Banana Grove's first item, the one a new Banana Grove session opens on.
+    const first = CONTENT.find((c) => c.id === "ten_frame_build:1")!;
+    offerAtTowerCliffs(() => first);
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("region-place_valley"));
+    await screen.findByTestId("session-offer");
+    const before = screen.getByRole("region", { name: "activity" });
+    expect(before).toHaveAttribute("data-region", "number_meadow"); // the borrowed item's own region
+    await user.click(screen.getByTestId("offer-go"));
+    await waitFor(() => expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument());
+    const after = screen.getByRole("region", { name: "activity" });
+    expect(after).not.toBe(before); // a new player, not the old one carried over on the same item id
+    expect(screen.getAllByRole("region", { name: "activity", hidden: true })).toHaveLength(1);
+    expect((await snapshot()).attempts).toHaveLength(0); // nothing was answered, nothing recorded
   });
 
   it("travels the World: Jungle -> globe -> World map -> Coral Reef -> east arrow -> Jungle map", async () => {

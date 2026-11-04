@@ -107,9 +107,14 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
 
 /**
  * Newton's offer on the play screen after three first-try misses in a row in an area whose skills are
- * not ready yet: a place for the warm-up skills, never forced. It floats in the bottom-right corner and
- * the board stays playable beside it; "Keep playing" closes it, and the next item clears it anyway.
- * Newton says it once the guide has asked for the item, so the two never talk over each other.
+ * not ready yet: a place for the warm-up skills, never forced. "Keep playing" closes it (and keyboard
+ * focus moves to the item's question, never to the page), and the next item clears it anyway. Newton
+ * says it once the guide has asked for the item, so the two never talk over each other.
+ *
+ * Where it sits, so it never covers the board: on a tablet, laptop or upright phone it is a row laid out
+ * above the board, in the flow (`ActivityPlayer`'s `aside`), and the board fits the room under it. On a
+ * sideways phone (`docked`) the board needs the whole height, so it is a narrow card in the strip right of
+ * the board, under the sound button.
  */
 function OfferBubble({
   offer,
@@ -118,6 +123,7 @@ function OfferBubble({
   audioEnabled,
   reducedMotion,
   calm,
+  docked,
   onGo,
   onStay,
 }: {
@@ -127,6 +133,8 @@ function OfferBubble({
   audioEnabled: boolean;
   reducedMotion: boolean;
   calm: boolean;
+  /** A sideways phone: a narrow card in the strip beside the board instead of a row above it. */
+  docked: boolean;
   onGo: () => void;
   onStay: () => void;
 }) {
@@ -137,34 +145,42 @@ function OfferBubble({
     const id = setTimeout(() => void speakText(offer.line, offer.speaker), bubbleHoldMs(ask, narrationDurationMs(ask, guide)));
     return () => clearTimeout(id);
   }, [activity, audioEnabled, cpa, offer]);
-  const short = useShortScreen(); // a sideways phone: the board fills the height, so the offer is a narrow card beside it
-  const body = (
+  /** "Keep playing": focus goes to the item's question first, so it is not lost when the buttons go. */
+  const stay = (ev: { currentTarget: Element }) => {
+    const play = ev.currentTarget.closest('[data-testid="screen"]') ?? document;
+    play.querySelector<HTMLElement>('[data-testid="story-ask"]')?.focus({ preventScroll: true });
+    onStay();
+  };
+  const buttons = (
     <>
-      <output className="block text-lg font-bold leading-snug short:text-base">{offer.line}</output>
-      <div className="mt-2 flex flex-wrap gap-2 short:flex-col">
-        <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} short:w-full short:px-2 short:text-base`}>
-          Let&apos;s go!
-        </button>
-        <button type="button" data-testid="offer-stay" data-wiggle="" onClick={onStay} className={`${jungleButton.secondary} short:w-full short:px-2 short:text-base`}>
-          Keep playing
-        </button>
-      </div>
+      <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${docked ? "w-full px-2 text-base" : ""}`}>
+        Let&apos;s go!
+      </button>
+      <button type="button" data-testid="offer-stay" data-wiggle="" onClick={stay} className={`${jungleButton.secondary} ${docked ? "w-full px-2 text-base" : ""}`}>
+        Keep playing
+      </button>
     </>
   );
-  return (
-    // The bottom-right corner: beside the board on a tablet or laptop, and clear of the guide's corner
-    // (bottom-left) on an upright phone, so the offer never covers the slots the child is filling. On a
-    // sideways phone it is a narrow card in the strip right of the board, under the sound button.
-    <div className="pointer-events-none absolute right-2 bottom-2 z-30 flex justify-end short:top-16 short:-right-6 short:bottom-auto">
-      <div data-testid="session-offer" data-place={offer.placeId} className="pointer-events-auto w-[min(70vw,24rem)] short:w-36">
-        {short ? (
-          <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-3 py-2 text-jg-ink">{body}</div>
-        ) : (
-          <HostSpeech animal="newton" state="welcome" size={64} reducedMotion={reducedMotion} calm={calm}>
-            {body}
-          </HostSpeech>
-        )}
+  if (docked) {
+    return (
+      <div className="pointer-events-none absolute top-16 -right-6 z-30 flex justify-end">
+        <div data-testid="session-offer" data-place={offer.placeId} className="pointer-events-auto w-36">
+          <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-3 py-2 text-jg-ink">
+            <output className="block text-base font-bold leading-snug">{offer.line}</output>
+            <div className="mt-2 flex flex-col gap-2">{buttons}</div>
+          </div>
+        </div>
       </div>
+    );
+  }
+  return (
+    <div data-testid="session-offer" data-place={offer.placeId} className="w-full max-w-3xl">
+      <HostSpeech animal="newton" state="welcome" size={56} reducedMotion={reducedMotion} calm={calm} testid="offer-host">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <output className="block text-lg font-bold leading-snug">{offer.line}</output>
+          <div className="flex flex-wrap gap-2">{buttons}</div>
+        </div>
+      </HostSpeech>
     </div>
   );
 }
@@ -281,6 +297,10 @@ export default function App() {
   // and the presentation whose offer the child closed with "Keep playing".
   const [presentation, setPresentation] = useState<Presentation | null>(null);
   const [offerClosed, setOfferClosed] = useState<Presentation | null>(null);
+  // Counts the sessions started, so a new session's first item always mounts a fresh player, even when it
+  // is the very item the last session was showing (Newton's offer can lead straight to it).
+  const [sessionSerial, setSessionSerial] = useState(0);
+  const short = useShortScreen(); // a sideways phone: Newton's offer docks beside the board instead of above it
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
   // The land the child is in (the Jungle until they travel), the trip being played, and whether the land page greets them.
@@ -399,6 +419,7 @@ export default function App() {
     if (!db) return;
     const s = await createSession(db, regionId);
     sessionRef.current = s;
+    setSessionSerial((n) => n + 1);
     setRegionId(regionId);
     setActivity(s.current());
     setPresentation(s.presentation());
@@ -430,20 +451,21 @@ export default function App() {
     setView(currentLandId === HOME_LAND ? "home" : "land"); // back to the map of the land the child is in
   }, [currentLandId]);
 
-  // "Let's go!" on Newton's offer: carry what this session learned over, then start the offered place.
+  // "Let's go!" on Newton's offer: this session takes no more answers, an answer it is still saving is
+  // saved first (so the offered place starts from it, and is never submitted twice), what it learned is
+  // carried over, and then the offered place starts.
   const acceptOffer = useCallback(
-    (placeId: string) => {
+    async (placeId: string) => {
       const s = sessionRef.current;
-      if (s) {
-        const refresh = () => {
-          setMastery({ ...s.mastery() });
-          setOwned(new Set(s.owned()));
-        };
-        refresh();
-        pendingRef.current?.earned.then(refresh, refresh); // an answer still being saved
-      }
+      const pending = pendingRef.current;
+      sessionRef.current = null; // the old player's answers now go nowhere
       pendingRef.current = null;
-      void startRegion(placeId);
+      if (pending) await pending.earned.catch(() => []);
+      if (s) {
+        setMastery({ ...s.mastery() });
+        setOwned(new Set(s.owned()));
+      }
+      await startRegion(placeId);
     },
     [startRegion],
   );
@@ -473,22 +495,23 @@ export default function App() {
     [startRegion, storySeen],
   );
 
-  const handleAnswered = useCallback((_grade: Grade, firstTry: boolean) => {
+  const handleAnswered = useCallback((_grade: Grade, firstTry: boolean, demonstrated: boolean) => {
     const s = sessionRef.current;
     const item = s?.current();
     if (!s || !item || pendingRef.current?.id === item.id) return;
     // The child always lands on the correct answer (retry-until-right, spec §8),
     // so the mastery signal is whether they got it on the first try. A miss-then-
     // correct is a slip → BKT sees correct:false and the skill stays in rotation.
-    const mastered = s.wouldMaster(firstTry);
-    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry }) };
+    // A try the worked demonstration opened before is guided: no evidence either way.
+    const mastered = s.wouldMaster(firstTry, demonstrated);
+    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry, guided: demonstrated }) };
   }, []);
 
-  const handleComplete = useCallback(async (grade: Grade, firstTry: boolean) => {
+  const handleComplete = useCallback(async (grade: Grade, firstTry: boolean, demonstrated: boolean) => {
     const s = sessionRef.current;
     if (!s) return;
     try {
-      if (!pendingRef.current) handleAnswered(grade, firstTry);
+      if (!pendingRef.current) handleAnswered(grade, firstTry, demonstrated);
       const earned = (await pendingRef.current?.earned) ?? [];
       pendingRef.current = null;
       setServed((n) => n + 1);
@@ -802,6 +825,21 @@ export default function App() {
 
   if (view === "activity") {
     const offer = presentation?.offer && offerClosed !== presentation ? presentation.offer : null; // Newton's offer, until "Keep playing"
+    const offerBubble =
+      offer && presentation && activity ? (
+        <OfferBubble
+          key={`offer-${sessionSerial}:${activity.id}`} // its own key, never the player's
+          offer={offer}
+          activity={activity}
+          cpa={presentation.cpa}
+          audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
+          reducedMotion={reducedMotion}
+          calm={calm}
+          docked={short}
+          onGo={() => void acceptOffer(offer.placeId)}
+          onStay={() => setOfferClosed(presentation)}
+        />
+      ) : null;
     const picked = choices.background !== undefined; // the child chose a background in My Jungle
     // The play screen stands in the child's chosen background when there is one, else in its place's own painting.
     const variant = picked ? undefined : regionVariant(regionId); // a place's painting, or the jungle path for one not painted yet
@@ -843,17 +881,17 @@ export default function App() {
         </button>
         <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
         <ActivityPlayer
-          key={activity.id}
+          key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
           activity={activity}
           reducedMotion={reducedMotion}
           audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
           calmMode={calm}
           skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
           firstOfSession={served === 0}
-          masteredBy={(firstTry) => {
+          masteredBy={(firstTry, demonstrated) => {
             const pending = pendingRef.current;
             if (pending?.id === activity.id) return firstTry && pending.mastered;
-            return sessionRef.current?.wouldMaster(firstTry) ?? false;
+            return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
           }}
           onAnswered={handleAnswered}
           onComplete={handleComplete}
@@ -861,20 +899,9 @@ export default function App() {
           hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
           cpa={presentation?.cpa} // the on-ramp starts concrete
           host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
+          aside={!short && offerBubble ? offerBubble : undefined} // Newton's offer, in a row above the board
         />
-        {offer && presentation && (
-          <OfferBubble
-            key={`offer-${activity.id}`} // its own key: a sibling of the player, which is keyed on the id
-            offer={offer}
-            activity={activity}
-            cpa={presentation.cpa}
-            audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
-            reducedMotion={reducedMotion}
-            calm={calm}
-            onGo={() => acceptOffer(offer.placeId)}
-            onStay={() => setOfferClosed(presentation)}
-          />
-        )}
+        {short && offerBubble} {/* a sideways phone: Newton's offer docks in the strip beside the board */}
       </Screen>
     );
   }

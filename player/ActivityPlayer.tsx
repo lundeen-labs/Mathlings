@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
 import { clampTier, tiersFor } from "../core/kind";
@@ -91,11 +91,12 @@ export interface ActivityPlayerProps {
    */
   firstOfSession?: boolean;
   /**
-   * Whether a correct answer now would master a skill (given whether it was a first try). A
-   * mastered skill gets the big celebration: confetti and Journey the Butterfly. Read-only: the
-   * mastery model itself is updated by the session after the beat, exactly as before.
+   * Whether a correct answer now would master a skill (given whether it was a first try, and whether
+   * the worked demonstration was shown before it: a guided try masters nothing). A mastered skill
+   * gets the big celebration: confetti and Journey the Butterfly. Read-only: the mastery model itself
+   * is updated by the session after the beat, exactly as before.
    */
-  masteredBy?: (firstTry: boolean) => boolean;
+  masteredBy?: (firstTry: boolean, demonstrated: boolean) => boolean;
   /**
    * Called once the child answers correctly, with the winning grade and whether
    * it was a first-try success. `firstTry` is the real mastery signal: a correct
@@ -106,13 +107,19 @@ export interface ActivityPlayerProps {
    * for the guide's celebration length before `advancing`), so the feedback is seen
    * before the next activity swaps in: the fix for the "flashcard feel" bug.
    */
-  /** Fired as the celebration opens, so the answer is recorded even if the child leaves mid-beat. */
-  onAnswered?: (grade: Grade, firstTry: boolean) => void;
-  onComplete: (grade: Grade, firstTry: boolean) => void;
+  /**
+   * Fired as the celebration opens, so the answer is recorded even if the child leaves mid-beat.
+   * `demonstrated` says whether the worked demonstration (see `demonstrate`) opened before the first
+   * try; false when the child answered first, so the session can count it as an ordinary attempt.
+   */
+  onAnswered?: (grade: Grade, firstTry: boolean, demonstrated: boolean) => void;
+  onComplete: (grade: Grade, firstTry: boolean, demonstrated: boolean) => void;
   /**
    * The first item of a kind the learner has never played: once the guide has asked for it, Newton
    * shows the worked example (this item's `worked` hint, steps and all) before the first try, and the
-   * guide plays the demonstration. No miss is counted; the session records the attempt as guided.
+   * guide plays the demonstration. No miss is counted; the session records the attempt as guided
+   * when it opened (`onAnswered`'s `demonstrated`). The child's first press on the screen (outside
+   * the guide and Newton) tucks the bubble away so no piece stays covered; tapping Newton shows it again.
    */
   demonstrate?: boolean;
   /** Where this item's hint ladder starts (default "nudge"; the on-ramp starts it at "strategy"). */
@@ -128,6 +135,11 @@ export interface ActivityPlayerProps {
    * words stay the item's own.
    */
   host?: string;
+  /**
+   * A note laid out above the board, in the flow (Newton's offer to play somewhere easier): the board
+   * fits the room left under it, so the note can never cover a piece, a slot or the Done button.
+   */
+  aside?: ReactNode;
 }
 
 /** The guide's celebration for a correct answer (the spec's levels 1 to 3). */
@@ -191,6 +203,7 @@ export function ActivityPlayer({
   hintStart = "nudge",
   cpa,
   host,
+  aside,
 }: ActivityPlayerProps) {
   const [speaking, setSpeaking] = useState(false);
   // "Show me with bananas": the child can drop the presentation to concrete on demand (spec §4.3).
@@ -206,11 +219,14 @@ export function ActivityPlayer({
   // else about it (grading, words, pieces, the guide's voice) is the item's own.
   const boardActivity = useMemo(() => (host ? hostedBy(activity, host) : activity), [activity, host]);
 
+  // Whether the worked demonstration opened before the first try (set once it shows): the session counts
+  // that try as guided, and a guided try never masters anything.
+  const demoShownRef = useRef(false);
   // Mastery is predicted from the model as it stands before this answer.
   const masteredByRef = useRef(masteredBy);
   masteredByRef.current = masteredBy;
   const celebrationFor = useCallback(
-    (firstTry: boolean) => celebrationState(firstTry, firstTry && (masteredByRef.current?.(true) ?? false)),
+    (firstTry: boolean) => celebrationState(firstTry, firstTry && (masteredByRef.current?.(true, demoShownRef.current) ?? false)),
     [],
   );
 
@@ -233,7 +249,17 @@ export function ActivityPlayer({
     (firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(firstTry)] : CELEBRATE_MS_CALM),
     [celebrationFor, motion],
   );
-  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete, hintStart });
+  const machine = useActivityMachine({
+    activity,
+    audioEnabled,
+    reducedMotion,
+    calmMode,
+    beatHoldMs,
+    beatMs,
+    onAnswered: onAnswered && ((grade, firstTry) => onAnswered(grade, firstTry, demoShownRef.current)),
+    onComplete: (grade, firstTry) => onComplete(grade, firstTry, demoShownRef.current),
+    hintStart,
+  });
   const Renderer = getRenderer(activity.type);
   const { phase } = machine;
 
@@ -279,6 +305,37 @@ export function ActivityPlayer({
     signal({ type: "touch" }); // the director's own idle timer
     setQuietKey((n) => n + 1); // and the guide corner's
   }, [signal]);
+
+  // While the demonstration is up before the first try, the child's first press tucks the bubbles away, so
+  // the worked example never sits over a piece the child reaches for (Newton stays in the corner: tapping
+  // him shows it again). The guide corner closes every bubble when its `celebrating` turns true, so the
+  // tuck raises it for one render. A press on the guide or Newton is theirs to handle, and keyboard focus
+  // moving with Tab is not a press: only keys that act on the board are.
+  const demoUpRef = useRef(false);
+  const [tucking, setTucking] = useState(false);
+  useEffect(() => {
+    if (tucking) setTucking(false); // the guide corner has seen it (child effects run first)
+  }, [tucking]);
+  const tuckDemo = useCallback((target: EventTarget | null) => {
+    if (!demoUpRef.current) return;
+    if (target instanceof Element && target.closest('[data-testid="guide-button"], [data-testid="hint-guide-button"]')) return;
+    setTucking(true);
+  }, []);
+  const onPress = useCallback(
+    (ev: { target: EventTarget | null }) => {
+      touch();
+      tuckDemo(ev.target);
+    },
+    [touch, tuckDemo],
+  );
+  const onKey = useCallback(
+    (ev: { target: EventTarget | null; key: string }) => {
+      touch();
+      const acts = ev.key === "Enter" || ev.key === " " || ev.key.startsWith("Arrow");
+      if (acts && ev.target instanceof Element && ev.target.closest('[data-testid="board"]')) tuckDemo(ev.target);
+    },
+    [touch, tuckDemo],
+  );
 
   // Misses on this item drive both the CPA fallback and the hint rung. The
   // celebrating/advancing phases carry no miss count, so the peak is held for the
@@ -398,6 +455,8 @@ export function ActivityPlayer({
   // Before the first try on a kind the child has never played: Newton's worked example is the demonstration
   // (re-said about the sentence on the pad). No miss is counted; the session records the try as guided.
   const demoShowing = demoOpen && phase.name === "awaitingAttempt" && phase.missCount === 0;
+  if (demoShowing) demoShownRef.current = true; // it opened before the first try: that try is guided
+  demoUpRef.current = demoShowing;
   const workedRung = demoShowing ? selectHint(activity, "worked") : null;
   const demoHint = workedRung !== null && onPad ? abstractHint(activity, workedRung) : workedRung;
   // Counts every hint that begins (a miss, or Done on an untouched board, which hints without a miss),
@@ -453,8 +512,8 @@ export function ActivityPlayer({
       data-host={host}
       // The whole activity is one screen tall and never scrolls: the board takes the height that is left.
       className="relative flex h-full min-h-0 flex-col"
-      onPointerDownCapture={touch}
-      onKeyDownCapture={touch}
+      onPointerDownCapture={onPress}
+      onKeyDownCapture={onKey}
     >
       {/* The task in words for screen readers and keyboard focus; on screen it lives in the guide's bubble. */}
       <p ref={askRef} tabIndex={-1} data-testid="story-ask" data-speaking={speaking ? "true" : undefined} className="sr-only">
@@ -463,6 +522,12 @@ export function ActivityPlayer({
 
       {/* The board fills the room below the Map and sound buttons (beside them on a sideways phone). */}
       <div className="relative flex min-h-0 flex-1 flex-col pt-16 short:pt-1">
+        {/* A note above the board takes its own room, and the board fits what is left under it. */}
+        {aside && (
+          <div data-testid="board-aside" className="relative z-30 flex shrink-0 justify-center pb-2">
+            {aside}
+          </div>
+        )}
         <BoardFitContext.Provider value={boardRef}>
           <div
             ref={boardRef}
@@ -531,7 +596,7 @@ export function ActivityPlayer({
         hintSpokenMs={audioEnabled && hintSpoken ? narrationDurationMs(hintSpoken, HINT_GUIDE) : null}
         quietKey={quietKey}
         awaiting={phase.name === "awaitingAttempt" || phase.name === "hinting"}
-        celebrating={celebrating}
+        celebrating={celebrating || tucking} // a tuck closes the bubbles the way the celebration does
         size={cornerSize}
         motion={motion}
         reducedMotion={reducedMotion}

@@ -98,7 +98,7 @@ describe("ActivityPlayer", () => {
     expect(onComplete).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("with motion off the beat is the short calm beat", () => {
@@ -115,7 +115,7 @@ describe("ActivityPlayer", () => {
     render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onAnswered={onAnswered} onComplete={vi.fn()} />);
     fireEvent.click(screen.getByText("right"));
     expect(onAnswered).toHaveBeenCalledTimes(1);
-    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("a double tap on Done does not skip the celebration: Keep going arms after a moment", () => {
@@ -145,7 +145,7 @@ describe("ActivityPlayer", () => {
     act(() => { vi.advanceTimersByTime(CONTINUE_ARM_MS); });
     fireEvent.click(screen.getByTestId("beat-continue"));
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
 
     // The timer that was still pending must not fire a second time.
     act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
@@ -157,7 +157,7 @@ describe("ActivityPlayer", () => {
     fireEvent.click(screen.getByText("right"));
     expect(screen.getByText(/You did it/)).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("wrong answer shows the hint panel, does not complete, and the renderer stays interactive for a later correct answer (firstTry=false)", () => {
@@ -179,7 +179,7 @@ describe("ActivityPlayer", () => {
     act(() => { vi.advanceTimersByTime(RETRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
     // A miss before success is a slip — BKT must NOT treat this as known.
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false, false);
   });
 
   it("keeps the board on screen but inert through the celebration, so the child cannot re-answer", () => {
@@ -194,7 +194,7 @@ describe("ActivityPlayer", () => {
     fireEvent.click(screen.getByText("wrong"));
     act(() => { vi.advanceTimersByTime(FIRST_TRY_BEAT); });
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("shows the specific process praise for what the child did", () => {
@@ -686,14 +686,14 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     const masteredBy = vi.fn(() => true);
     play({ masteredBy, onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("right"));
-    expect(masteredBy).toHaveBeenCalledWith(true);
+    expect(masteredBy).toHaveBeenCalledWith(true, false); // no demonstration opened before this try
     expect(guideState()).toBe("celebrate3");
     expect(screen.getByTestId("journey")).toHaveAttribute("data-animal", "journey");
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "true");
     act(() => { vi.advanceTimersByTime(STATE_DURATION_MS.celebrate3 - 1); });
     expect(onComplete).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
-    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("mastery only counts on a first try (the session records a slip as not-known)", () => {
@@ -789,6 +789,57 @@ describe("ActivityPlayer — how the session presents an item", () => {
     expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
   });
 
+  it("reports whether the demonstration opened before the first try, so only a shown one is guided", () => {
+    const onAnswered = vi.fn();
+    const masteredBy = vi.fn(() => false);
+    play({ demonstrate: true, onAnswered, masteredBy });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("right"));
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, true);
+    expect(masteredBy).toHaveBeenCalledWith(true, true); // the session answers false for a guided try
+  });
+
+  it("an answer before the demonstration opened is reported as not demonstrated", () => {
+    const onAnswered = vi.fn();
+    play({ demonstrate: true, onAnswered });
+    fireEvent.click(screen.getByText("right")); // before the ask's bubble time is up
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
+  });
+
+  it("the child's first press tucks the demonstration away, and tapping Newton shows it again", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    expect(screen.getByTestId("hint-area")).toContainElement(screen.getByTestId("demonstration"));
+    fireEvent.pointerDown(screen.getByTestId("board")); // the child reaches for the board
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument(); // nothing covers a piece now
+    const newton = screen.getByTestId("hint-guide-button"); // Newton stays in the corner
+    fireEvent.pointerDown(newton);
+    fireEvent.click(newton);
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument(); // shown again, and pressing Newton tucked nothing
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "worked");
+  });
+
+  it("Tab moving focus does not tuck the demonstration; an acting key on the board does", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(askWait()); });
+    fireEvent.keyDown(screen.getByText("right"), { key: "Tab" });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByText("right"), { key: "Enter" });
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument();
+  });
+
+  it("an aside sits above the board, in the flow, never over it", () => {
+    play({ aside: <p data-testid="note">Newton's note</p> });
+    const aside = screen.getByTestId("board-aside");
+    const board = screen.getByTestId("board");
+    expect(aside).toContainElement(screen.getByTestId("note"));
+    expect(board).not.toContainElement(aside);
+    expect(aside.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // the board comes after it
+    expect(aside.parentElement).toBe(board.parentElement); // siblings in the board's column, so the board fits under it
+    expect(aside.className).not.toMatch(/\babsolute\b/);
+  });
+
   it("with sound on, Newton says the worked example only after the guide's ask, and once", () => {
     vi.mocked(narrationDurationMs).mockReturnValue(2500); // the ask's clip length
     render(<ActivityPlayer activity={seven} reducedMotion audioEnabled calmMode={false} onComplete={vi.fn()} demonstrate />);
@@ -873,7 +924,7 @@ describe("ActivityPlayer — a warm-up on the host place's board", () => {
       fireEvent.keyDown(berry, { key: "Enter" });
     }
     fireEvent.click(screen.getByTestId("tenframe-done"));
-    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+    expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false);
   });
 
   it("without a host the item keeps its own board", () => {
