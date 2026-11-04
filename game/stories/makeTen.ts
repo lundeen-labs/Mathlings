@@ -1,8 +1,7 @@
 import type { ActivityOf, CpaLevel } from "../../core/types";
 import { answerKey } from "../../player/kernel";
 import type { Story } from "../story";
-import { abstractPraise, abstractStory, plural } from "./shared";
-import { onBoard } from "./tenFrame"; // a warm-up on another place's cells names that board
+import { abstractPraise, abstractStory, onBoard, plural } from "./shared"; // onBoard: a warm-up on another place's cells names that board
 
 type MakeTen = ActivityOf<"make_ten">;
 
