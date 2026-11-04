@@ -1,8 +1,9 @@
 // Measures whether every Mathlings screen fits a phone without scrolling, in portrait and landscape.
 //
 // Usage: node e2e/fit-probe.mjs [baseURL]   (default http://127.0.0.1:4173, a `vite preview` of dist/)
-// For each viewport it walks the map, the first activity of every place (or its empty-state screen while
-// the place has no activities yet), the same activity after a
+// For each viewport it walks the map (every station, the globe and the signposts must answer a tap at their
+// centre, and every shown label chip's subject pill must be uncovered), the first activity of every place
+// (or its empty-state screen while the place has no activities yet), the same activity after a
 // wrong answer (hint panel open), the World map, two land pages (Coral Reef, Word Waterfall), free play, the
 // collection and the grown-up gate, and prints how many
 // pixels the page overflows vertically and horizontally and whether the Done button is fully visible.
@@ -49,6 +50,32 @@ async function blockedOn(page) {
     .map((el) => el.getAttribute("data-testid")), TAPPABLE); // named by test id
 }
 
+/**
+ * The station label chips whose subject pill (the MATH word and its picture) something else covers: a tap
+ * or a look at the pill's centre would land on another chip or station, or under Newton's speech bubble.
+ * A chip hidden on purpose (`data-shown="false"`: no clear spot on a crowded phone, its name still spoken
+ * and in the station's accessible name) is skipped; so is one hidden in calm mode. Newton himself stands
+ * below the stations (z-20), so he can never cover a pill; his bubble (z-40, pointer-events none) is
+ * checked by its box. Returns the covered chips' test ids.
+ */
+async function pillsCovered(page) {
+  return page.evaluate(() => {
+    const bubble = document.querySelector('[data-testid="map-offer"]')?.getBoundingClientRect(); // Newton's bubble, when drawn
+    return [...document.querySelectorAll('[data-testid^="chip-"]')]
+      .filter((chip) => chip.getAttribute("data-shown") !== "false" && getComputedStyle(chip).visibility !== "hidden") // shown chips only
+      .filter((chip) => {
+        const pill = chip.querySelector('[data-testid^="subject-"]');
+        const r = pill?.getBoundingClientRect();
+        if (!r || r.width === 0) return false; // no pill drawn
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2]; // the pill's centre
+        const hit = document.elementFromPoint(x, y);
+        const underBubble = bubble !== undefined && x > bubble.left && x < bubble.right && y > bubble.top && y < bubble.bottom;
+        return !hit || !chip.contains(hit) || underBubble; // something else answers there
+      })
+      .map((chip) => chip.getAttribute("data-testid"));
+  });
+}
+
 /** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
 async function openMap(page, rows, vp) {
   await page.goto(BASE); // the app's home
@@ -78,7 +105,7 @@ for (const vp of VIEWPORTS) {
   // Let the stations finish sliding in (jg-card-in: 620 ms, 80 ms later per station; six stations take about
   // 1 s), so the check sees where each one rests, not one passing over its neighbour on the way up.
   await page.waitForTimeout(1200);
-  const blocked = await blockedOn(page); // stations, the globe and the Jungle's signposts
+  const blocked = [...(await blockedOn(page)), ...(await pillsCovered(page))]; // stations, the globe, the Jungle's signposts, and each shown chip's subject pill
   rows.push({ vp: vp.name, screen: "map", ...(await measure(page)), blocked: blocked.join(" ") || "-" }); // the home screen
   await page.getByTestId("globe-button").press("Enter"); // the World map
   await page.getByTestId("world-view").waitFor();
