@@ -60,7 +60,10 @@ async function blockedOn(page) {
  */
 async function pillsCovered(page) {
   return page.evaluate(() => {
-    const bubble = document.querySelector('[data-testid="map-offer"]')?.getBoundingClientRect(); // Newton's bubble, when drawn
+    // Newton's bubble covers a pill only while it is drawn: where no spot clears every guide and
+    // chip the map keeps it mounted but hidden (data-clear="false"), and Newton is heard, not seen.
+    const offer = document.querySelector('[data-testid="map-offer"]');
+    const bubble = offer && getComputedStyle(offer).visibility !== "hidden" ? offer.getBoundingClientRect() : undefined;
     return [...document.querySelectorAll('[data-testid^="chip-"]')]
       .filter((chip) => chip.getAttribute("data-shown") !== "false" && getComputedStyle(chip).visibility !== "hidden") // shown chips only
       .filter((chip) => {
