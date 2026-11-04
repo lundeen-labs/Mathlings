@@ -56,6 +56,14 @@ The story tests in `game.test.ts` run across every family through `storyFor` and
 `PieceArt` draws every skin as hand-built SVG in a 100-unit box; each skin differs by shape, not
 only colour. A locked pre-fill (a piece already given, which the child cannot move) keeps its shape
 with a pale fill and a dashed outline (banana, coconut, nut, stone, firefly, frog, cane and dot; the
-little monkey is drawn faded). `pieces/Firefly.tsx` and `pieces/Froglet.tsx` are placeholder drawings that the ten-frame
-package owns and finishes, and `pieces/Cane.tsx` one the base-ten package owns and finishes;
+little monkey is drawn faded). `pieces/Firefly.tsx` (Firefly Count's fireflies) and `pieces/Froglet.tsx`
+(Hop On the Log's little frogs) are finished drawings, each with its pictorial and locked forms;
+`pieces/Cane.tsx` (Bamboo Bundler's loose bamboo stick) is still the F0.4 placeholder, a thin jointed
+stick that reads small on a phone (a wider, tied-bundle drawing is open; see architecture.md §6).
 `art.test.tsx` checks every new skin draws and that locked pieces are dashed.
+
+`decor/` holds the boards a Wave 1a family draws under its own slots and pieces, in scene coordinates
+and aria-hidden (the pieces' own names tell what is where): `decor/tenFrame.tsx` draws Firefly Count's
+glass jar beside a dusk meadow (a firefly in the jar glows) and Hop On the Log's log over the pond, and
+One More Banana reuses Beaker's woven basket from `boards.tsx`, one per ten; `decor/makeTen.tsx` draws
+Under the Leaf's leaf and basket and Coconut Spill's two shells and sand.
