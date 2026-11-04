@@ -245,6 +245,7 @@ describe("Coconut Spill", () => {
     // Coconut 1 rests left of its shell's middle: the first ArrowRight aims at its own (left) shell, the
     // second at the right shell, and the live region says each aim.
     const coconut = screen.getAllByTestId("entity-node")[0];
+    expect(coconut).toHaveAccessibleDescription("coconut 1, placed in left shell"); // the shell it is in is the answer
     coconut.focus();
     await user.keyboard("{Enter}{ArrowRight}");
     expect(screen.getByTestId("dom-mirror-live")).toHaveTextContent("coconut 1 aimed at left shell");
@@ -252,6 +253,7 @@ describe("Coconut Spill", () => {
     expect(screen.getByTestId("dom-mirror-live")).toHaveTextContent("coconut 1 aimed at right shell");
     await user.keyboard("{Enter}");
     expect(screen.getByTestId("snap-shell-left")).toHaveAttribute("aria-label", "left shell: filled, 2 of 7");
+    expect(coconut).toHaveAccessibleDescription("coconut 1, placed in right shell"); // read again on the next visit
     await user.click(screen.getByTestId("maketen-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "partition", parts: [2, 5] });
   });

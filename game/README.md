@@ -5,6 +5,10 @@ real buttons), the piece and board art (`art.tsx`, `boards.tsx`), the cast (`cha
 backdrops (`environment/`), physics (`physics/`, `usePhysics.ts`), particles, the palette, viewport
 and board-fit rules, and who hosts each activity (`guides.ts`).
 
+Each piece is a button named for its story object ("coconut 3") and described by where it is, by the
+slot's own name: "coconut 3, placed in left shell", or "free" in the tray. On Coconut Spill the shell
+holding a coconut is the answer, so a screen reader hears it every time focus reaches the piece.
+
 On the Stage a slot carries `data-snap-id`, and a hint ring glowing round it carries `data-ring-for`
 (the slot's id), so `[data-snap-id]` always reads slots, never a ring, while a hint or Newton's
 demonstration glows. A stone on a tilted seesaw pan is hit-tested where it is drawn (the Stage sets

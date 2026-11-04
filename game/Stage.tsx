@@ -658,7 +658,9 @@ export default function Stage({
         </span>
       );
     }
-    const where = entity.occupies !== null ? "placed" : "free";
+    // Where the piece is, by the slot's own name: on Coconut Spill the shell holding a coconut is the
+    // answer, so a screen reader hears "coconut 3, placed in left shell", not just "placed".
+    const where = entity.occupies !== null ? `placed in ${scene.snaps.find((s) => s.id === entity.occupies)?.a11yLabel ?? "a slot"}` : "free";
     const name = nameOf(entity);
     return (
       <button
