@@ -248,7 +248,8 @@ coconuts to count (concrete), dots (pictorial), or the bare equation (abstract).
 (`useShortScreen`, a phone held sideways, 320 to 335 px of board) the fact starts 60 px down, below the
 floating Map and sound buttons, the picture or hands stand beside the equation at about half size, and
 Back and Done stand beside the keys, so every key, Back and Done stay on screen and free to tap; the
-keys keep their 56 px.
+keys keep their 56 px. Elsewhere the keys are 60 px and the gap between them narrows with the screen
+(`clamp(4px, 2vw, 12px)`), so a row of five fits a phone held upright (360 px).
 
 **Five-Finger Facts** (`variant: "within_5"`, every number 0 to 5) draws its concrete tier on hands:
 a sum is two hands with each number's fingers up (index finger first, thumb fifth); a take-away is

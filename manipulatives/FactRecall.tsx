@@ -21,6 +21,11 @@ const PAD_KEYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
 const KEY_SHORT_PX = 56;
 /** On a short screen, the room left above the fact for the floating Map and sound buttons. */
 const SHORT_TOP_PX = 60;
+/**
+ * The gap between pad keys elsewhere: 12 px on a tablet, narrower on a phone held upright, so five
+ * 60 px keys fit a 360 px screen (a 12 px gap made the row 348 px wide, 8 px past the board's edge).
+ */
+const PAD_GAP_TALL = "clamp(4px, 2vw, 12px)";
 
 export interface FactRecallProps extends RendererProps {
   testHarness?: boolean;
@@ -261,7 +266,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
           minWidth: 0,
           display: "grid",
           gridTemplateColumns: "repeat(5, 1fr)",
-          gap: short ? 8 : 12,
+          gap: short ? 8 : PAD_GAP_TALL,
           maxWidth: 360,
         }}
       >

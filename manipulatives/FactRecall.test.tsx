@@ -201,6 +201,8 @@ describe("FactRecall on a short screen (a phone held sideways)", () => {
       expect(screen.getByTestId("fact-keys").style.flexDirection).toBe("column");
       expect(screen.getByTestId("fact-actions").style.flexDirection).toBe("row");
       expect(screen.getByTestId("pad-0").style.width).toBe("60px");
+      // the key gap narrows with the screen, so five keys fit a phone held upright (360 px)
+      expect(screen.getByRole("group", { name: "Number pad" }).style.gap).toBe("clamp(4px, 2vw, 12px)");
     } finally {
       restore();
     }
