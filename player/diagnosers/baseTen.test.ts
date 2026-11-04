@@ -34,6 +34,25 @@ const rows: Row[] = [
     answer: { kind: "compose", tens: 5, ones: 4 },
     expected: "baseten.miscounted-tens",
   },
+  // ---- base_ten_compose:bundle (Bamboo Bundler, value 23): the same misses, in its own words ----
+  {
+    name: "bundle tens-ones-swapped (3 tens and 2 ones for 23)",
+    activity: { ...base, id: "base_ten_compose:bundle-23", type: "base_ten_compose", variant: "bundle", value: 23, supply: { rods: 0, units: 33 } },
+    answer: { kind: "compose", tens: 3, ones: 2 },
+    expected: "baseten.bundle-tens-ones-swapped",
+  },
+  {
+    name: "bundle miscounted-ones (2 tens right, 5 ones left over)",
+    activity: { ...base, id: "base_ten_compose:bundle-23", type: "base_ten_compose", variant: "bundle", value: 23, supply: { rods: 0, units: 33 } },
+    answer: { kind: "compose", tens: 2, ones: 5 },
+    expected: "baseten.bundle-miscounted-ones",
+  },
+  {
+    name: "bundle miscounted-tens (1 ten tied)",
+    activity: { ...base, id: "base_ten_compose:bundle-23", type: "base_ten_compose", variant: "bundle", value: 23, supply: { rods: 0, units: 33 } },
+    answer: { kind: "compose", tens: 1, ones: 3 },
+    expected: "baseten.bundle-miscounted-tens",
+  },
 ];
 
 describe("diagnose", () => {

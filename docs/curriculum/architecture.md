@@ -532,6 +532,5 @@ Assumptions 2 and 4 can be measured from the existing `attempts` log once wave 1
 - Selection predicts success with `BKT_DEFAULTS` while BKT updates with `bktParamsFor(kind)` (pGuess 1/3 for compare): the selector, the warm-up rule and the logged prediction use a different model from the one that moves P(known).
 - Until Tyler renders the pending ledger, Newton's tap welcome on the map is cut within a second by the activity's opening line (the place opens at once when no clip length is known).
 - The first-of-kind demonstration shows the worked rung's past-tense caption ("Filled 2 spaces ...") over an empty board.
-- Bamboo Bundler's miscount correction says "singles" in its frozen legacy speech while the kind's hints say "ones"; changing it needs a kind-specific correction.
 - The grown-ups' reason names a skill by its topic ("make ten"), the chooser by its phrase ("making ten"); the chooser's longer phrases break the reason's 14-word cap, so aligning them needs a new sentence frame.
 - `game/pieces/Cane.tsx` is a placeholder; Coconut Countdown has no falling-coconut decor; a pictorial locked dot (Hop On the Log) looks like an empty space.

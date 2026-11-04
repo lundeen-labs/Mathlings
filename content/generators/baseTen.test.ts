@@ -7,6 +7,7 @@ import { hintsFor } from "../hintLibrary";
 import { rangeBand, tiersFor } from "../../core/kind";
 import type { Activity, ActivityOf } from "../../core/types";
 import { PRODUCIBLE_BASE_TEN } from "../../player/diagnosers/baseTen";
+import { CORRECTIONS } from "../misconceptions"; // each tag's spoken correction and caption
 import { gradeAnswer, type Answer } from "../../player/kernel";
 import { abstractHint, abstractSentence, answerFromEntry, sentenceText } from "../../manipulatives/abstractSentence";
 import { praiseFor, storyFor } from "../../game/story";
@@ -79,9 +80,15 @@ describe("Bamboo Bundler's grading and diagnosis", () => {
   });
 
   it("names a miscounted bundle, miscounted loose sticks, and swapped digits typed on the pad", () => {
-    expect(gradeAnswer(b23, compose(1, 3)).misconceptionTag).toBe("baseten.miscounted-tens");
-    expect(gradeAnswer(b23, compose(2, 2)).misconceptionTag).toBe("baseten.miscounted-ones");
-    expect(gradeAnswer(b23, answerFromEntry(b23, 32)).misconceptionTag).toBe("baseten.tens-ones-swapped");
+    // In the kind's own words (tens, ones left over), never the legacy board's long sticks and singles.
+    expect(gradeAnswer(b23, compose(1, 3)).misconceptionTag).toBe("baseten.bundle-miscounted-tens");
+    expect(gradeAnswer(b23, compose(2, 2)).misconceptionTag).toBe("baseten.bundle-miscounted-ones");
+    expect(gradeAnswer(b23, answerFromEntry(b23, 32)).misconceptionTag).toBe("baseten.bundle-tens-ones-swapped");
+    expect(gradeAnswer(b23, compose(3, 2)).misconceptionTag).toBe("baseten.bundle-tens-ones-swapped"); // swapped on the mat too
+    for (const tag of PRODUCIBLE_BASE_TEN["base_ten_compose:bundle"]) {
+      const words = `${CORRECTIONS[tag].speech} ${CORRECTIONS[tag].caption}`.toLowerCase();
+      expect(words, tag).not.toMatch(/single|long stick/); // the hints' words, at both tiers
+    }
   });
 
   it("reaches every tag the kind declares from some wrong answer", () => {

@@ -58,6 +58,7 @@ describe("CORRECTIONS", () => {
   it("routes the conceptual reversals to drop-to-concrete", () => {
     const reversals = [
       "baseten.tens-ones-swapped",
+      "baseten.bundle-tens-ones-swapped",
       "equality.operator-on-equals",
       "compare.chose-fewer",
       "maketen.filled-to-ten-total",

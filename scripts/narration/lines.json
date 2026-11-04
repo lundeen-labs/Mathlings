@@ -3089,6 +3089,14 @@
       ]
     },
     {
+      "id": "n0f9684ff719571",
+      "text": "Count the tens again. Every ten ones make one ten.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
       "id": "n01a298e98afe99",
       "text": "Count them. Is the number you need one more, or one less?",
       "speaker": "newton",
@@ -34153,8 +34161,24 @@
       ]
     },
     {
+      "id": "n1be6f6f4d9061a",
+      "text": "The tens and ones got swapped. The first digit tells how many tens to make.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
       "id": "n0fbdd3822de264",
       "text": "The tens and ones got swapped. The tens go first — they're the long sticks.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "n12aa46cecb0fa1",
+      "text": "The tens are right! Count the ones left over one more time.",
       "speaker": "newton",
       "kinds": [
         "correction"
