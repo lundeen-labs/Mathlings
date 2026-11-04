@@ -10,7 +10,7 @@ export const COMPARE_KIND_META: Record<KindKeyOf<"compare_quantity">, KindMeta> 
     row: 13,
     concreteOnly: "Counters draws the bunches of bananas with their numerals and has no pictorial or abstract form",
   },
-  "compare_quantity:numerals": { name: "Number Showdown", row: 15, pending: true },
+  "compare_quantity:numerals": { name: "Number Showdown", row: 15 },
 };
 
 export function compareQuantityItems(): Activity[] {
@@ -42,9 +42,41 @@ export function compareQuantityItems(): Activity[] {
 }
 
 /**
+ * Number Showdown at Jaguar Rocks (#15, K.CC.7): two numerals from 1 to 10, choose the bigger, or
+ * say they are the same. Pairs a ten-frame's width apart or less: for each smaller number, one 4,
+ * 2 and 1 bigger (a clear call, then closer ones), and three pairs that are the same. The bigger
+ * number takes turns being on the left and the right. Easiest first: numbers to 5, then to 10; within
+ * each, the clear calls first and the same pair last.
+ */
+function numeralsItems(): Activity[] {
+  const pairs: [number, number][] = [];
+  for (let lo = 1; lo <= 9; lo++) for (const d of [4, 2, 1]) if (lo + d <= 10) pairs.push([lo, lo + d]);
+  for (const n of [3, 6, 9]) pairs.push([n, n]);
+  const band = ([, hi]: [number, number]) => (hi <= 5 ? 0 : 1);
+  pairs.sort((x, y) => band(x) - band(y) || y[1] - y[0] - (x[1] - x[0]) || x[1] - y[1] || x[0] - y[0]);
+  return pairs.map(([lo, hi], i) => {
+    const [a, b] = i % 2 === 0 ? [hi, lo] : [lo, hi];
+    return {
+      id: `compare_quantity:numerals-${a}v${b}`,
+      type: "compare_quantity",
+      variant: "numerals",
+      a,
+      b,
+      skills: ["number_sense.compare_numerals", "number_sense.compare"],
+      // The kind is the compare concept's written-numeral step (K.CC.7; Bigger Bunch is its concrete
+      // board), so the numerals stand alone as soon as they can: dots under them to 5, the bare
+      // numerals to 10. A miss reveals the dots beneath, and the drop to concrete brings bananas.
+      cpa: hi <= 5 ? "pictorial" : "abstract",
+      promptAudio: `numerals.${a}.${b}`,
+      misconceptionTags: [...PRODUCIBLE_COMPARE["compare_quantity:numerals"]],
+    };
+  });
+}
+
+/**
  * The items of the family's Wave 1a kinds, which CONTENT appends after every legacy family so the
- * legacy order (each skill's range ladder) is unchanged. Empty until the first of them ships.
+ * legacy order (each skill's range ladder) is unchanged.
  */
 export function compareVariants(): Activity[] {
-  return [];
+  return numeralsItems();
 }

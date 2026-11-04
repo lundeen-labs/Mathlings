@@ -160,3 +160,55 @@ describe("BaseTenBlocks (direct-manipulation, DOM mirror path)", () => {
     expect(onAnswer).toHaveBeenCalledWith({ kind: "compose", tens: 2, ones: 3 });
   });
 });
+
+describe("Bamboo Bundler (loose bamboo sticks that tie into bundles)", () => {
+  function bundle(value: number, units: number): Activity {
+    return {
+      id: `base_ten_compose:bundle-${value}`,
+      type: "base_ten_compose",
+      variant: "bundle",
+      value,
+      supply: { rods: 0, units },
+      skills: ["place_value.teen"],
+      cpa: "concrete",
+      promptAudio: "a",
+    };
+  }
+
+  it("offers only loose bamboo sticks, no bundles, and says how they tie", () => {
+    render(<BaseTenBlocks activity={bundle(13, 18)} reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(nodesLabelled("bamboo stick of ten")).toHaveLength(0);
+    expect(nodesLabelled("bamboo stick ")).toHaveLength(18); // "bamboo stick 1".."bamboo stick 18"
+    expect(screen.getByTestId("dom-mirror")).toHaveAccessibleName(/loose bamboo sticks; ten sticks in the ones zone tie into a bundle of ten/);
+  });
+
+  it("ties the tenth stick's ten into a bundle in the Tens zone and commits 1 ten and 3 ones", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<BaseTenBlocks activity={bundle(13, 18)} reducedMotion onAnswer={onAnswer} testHarness />);
+    for (let i = 0; i < 10; i++) await drag(user, freeNodes("bamboo stick ")[0]);
+    expect(nodesLabelled("bamboo stick of ten (ten bamboo sticks joined)")).toHaveLength(1);
+    expect(screen.getByTestId("snap-tens-zone").getAttribute("aria-label")).toMatch(/filled|1/i);
+    for (let i = 0; i < 3; i++) await drag(user, freeNodes("bamboo stick ")[0]);
+    expect(freeNodes("bamboo stick ")).toHaveLength(5); // 18 sticks: 10 tied, 3 loose, 5 still in the tray
+    await user.click(screen.getByTestId("baseten-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "compose", tens: 1, ones: 3 });
+  });
+
+  it("ties squares into a stick of ten at the pictorial tier, the same answer", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<BaseTenBlocks activity={bundle(10, 15)} cpaLevel="pictorial" reducedMotion onAnswer={onAnswer} testHarness />);
+    expect(screen.getByTestId("base-ten")).toHaveAttribute("data-tier", "pictorial");
+    for (let i = 0; i < 10; i++) await drag(user, freeNodes("square")[0]);
+    expect(nodesLabelled("stick of ten")).toHaveLength(1);
+    await user.click(screen.getByTestId("baseten-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "compose", tens: 1, ones: 0 });
+  });
+
+  it("is answered on the pad at the abstract tier", () => {
+    render(<BaseTenBlocks activity={bundle(23, 28)} cpaLevel="abstract" reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("base-ten")).toHaveAttribute("data-tier", "abstract");
+    expect(screen.queryByTestId("dom-mirror")).not.toBeInTheDocument();
+  });
+});

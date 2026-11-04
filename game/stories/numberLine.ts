@@ -5,9 +5,81 @@ import { abstractPraise, abstractStory, plural } from "./shared";
 
 type NumberLine = ActivityOf<"number_line_jump">;
 
+/**
+ * The three Wave 1a counting lines on Beaker's vines. Each ask gives the start and how far to count,
+ * never the landing, because finding the landing is the counting: Start Here counts on from 6 or
+ * more, Vine Climb by Tens counts tens on knots ten apart, Coconut Countdown counts back from past ten.
+ */
+function countingStory(activity: NumberLine, level: "concrete" | "pictorial"): Story | undefined {
+  const { start, target } = activity;
+  const pictorial = level === "pictorial";
+  const prop = pictorial ? "pin" : "beaker";
+  const icon = pictorial ? "✏️" : "🐒";
+  switch (activity.variant) {
+    case "count_on_from": {
+      const hops = target - start;
+      return {
+        ask: pictorial
+          ? `Start at ${start}. Hop forward ${hops} more. Where does the marker land?`
+          : `Ooh! I start on vine ${start}, not on 1. Count on ${hops} more! Where do I land?`,
+        icon,
+        prop,
+        pieces: pictorial ? "hops" : "swings",
+      };
+    }
+    case "decades": {
+      const tens = (target - start) / (activity.interval ?? 10);
+      const climb = `${tens} ${plural(tens, "ten", "tens")}`;
+      // "Swing 3 tens" reads as nothing a child does; the knots are what Beaker swings over.
+      const knots = tens === 1 ? "Swing over 1 knot, ten more!" : `Swing over ${tens} knots, ten each!`;
+      return {
+        ask: pictorial
+          ? `Each hop is ten more. Start at ${start} and hop ${climb}. Where does the marker land?`
+          : start === 0
+            ? `Ooh! Each knot is ten more. ${knots} Where do I land?`
+            : `Ooh! I'm on knot ${start}. Each knot is ten more. ${knots} Where do I land?`,
+        icon,
+        prop,
+        pieces: pictorial ? "hops" : "swings",
+      };
+    }
+    case "count_back": {
+      const hops = start - target;
+      return {
+        ask: pictorial
+          ? `Start at ${start}. Hop back ${hops}. Where does the marker land?`
+          : `Coconut countdown! I'm on vine ${start}. Count back ${hops}! Where do I land?`,
+        icon,
+        prop,
+        pieces: pictorial ? "hops" : "swings",
+      };
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** The praise for the three counting lines, naming the count the child made. */
+function countingPraise(activity: NumberLine, lead: string, level: "concrete" | "pictorial"): string | undefined {
+  const { start, target } = activity;
+  const what = level === "pictorial" ? "You hopped the marker" : "You swung me";
+  switch (activity.variant) {
+    case "count_on_from":
+      return `${lead}${what} on from ${start} to ${target}, counting on!`;
+    case "decades":
+      return `${lead}${what} from ${start} to ${target}, counting by tens!`;
+    case "count_back":
+      return `${lead}${what} back from ${start} to ${target}, counting back!`;
+    default:
+      return undefined;
+  }
+}
+
 /** By board theme: monkeys on the bed, Beaker on the vines, Rhythm on the lily pads; a marker when drawn. */
 export function numberLineStory(activity: NumberLine, level: CpaLevel): Story {
   if (level === "abstract") return abstractStory();
+  const counting = countingStory(activity, level);
+  if (counting !== undefined) return counting;
   if (level === "pictorial") {
     return {
       ask: `Hop to ${activity.target}! Move the marker along the number line.`,
@@ -53,6 +125,8 @@ export function numberLineStory(activity: NumberLine, level: CpaLevel): Story {
 
 export function numberLinePraise(activity: NumberLine, lead: string, level: CpaLevel): string {
   if (level === "abstract") return abstractPraise(activity, lead);
+  const counting = countingPraise(activity, lead, level);
+  if (counting !== undefined) return counting;
   if (level === "pictorial") return `${lead}You hopped the marker to ${activity.target}!`;
   switch (numberLineTheme(activity)) {
     case "bed":

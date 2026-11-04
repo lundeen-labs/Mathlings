@@ -22,7 +22,7 @@ function makeActivity(start: number, target: number, step?: number): Activity {
 function markerNode(): HTMLElement {
   const marker = screen
     .getAllByTestId("entity-node")
-    .find((n) => /^(Beaker the monkey|Rhythm the frog)$/.test(n.getAttribute("aria-label") ?? ""));
+    .find((n) => /^(Beaker the monkey|Rhythm the frog|marker)$/.test(n.getAttribute("aria-label") ?? ""));
   if (marker === undefined) throw new Error("marker entity node not found");
   return marker;
 }
@@ -166,5 +166,75 @@ describe("NumberLine (direct-manipulation, DOM mirror path)", () => {
     await hop(user, 3);
     await user.click(screen.getByTestId("numberline-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "position", value: 3 });
+  });
+});
+
+describe("NumberLine's Wave 1a counting lines", () => {
+  const variant = (a: Activity, extra: Partial<Activity>): Activity => ({ ...a, ...extra }) as Activity;
+
+  it("Start Here: Beaker on the vines from 7, counting on to 10", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const item = variant(makeActivity(7, 10, 3), { variant: "count_on_from", skills: ["number_sense.count_sequence"] });
+    render(<NumberLine activity={item} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    expect(markerNode().getAttribute("aria-label")).toBe("Beaker the monkey");
+    expect(document.querySelector('[data-board="bed"]')).toBeNull();
+    await hop(user, 3);
+    await user.click(screen.getByTestId("numberline-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "position", value: 10 });
+  });
+
+  it("Start Here: the line runs to 20 whatever the target, so the board's name never says the landing", () => {
+    const item = variant(makeActivity(13, 16, 3), { variant: "count_on_from", skills: ["number_sense.count_sequence"] });
+    render(<NumberLine activity={item} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("snap-tick-20")).toBeInTheDocument();
+    expect(screen.queryByTestId("snap-tick-21")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dom-mirror")).toHaveAccessibleName(/Number line from 0 to 20/);
+    expect(screen.getByTestId("dom-mirror")).not.toHaveAccessibleName(/16/);
+  });
+
+  it("Vine Climb by Tens: a knot every ten to 100, and each arrow key hop is one ten", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const item = variant(makeActivity(20, 50, 30), { variant: "decades", interval: 10, skills: ["number_sense.count_sequence"] });
+    render(<NumberLine activity={item} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    for (let n = 0; n <= 100; n += 10) expect(screen.getByTestId(`snap-tick-${n}`)).toBeInTheDocument();
+    expect(screen.queryByTestId("snap-tick-21")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("snap-tick-110")).not.toBeInTheDocument();
+    // the whole vine, not one ending on the answer
+    expect(screen.getByTestId("dom-mirror")).toHaveAccessibleName(/knots numbered 0 to 100, a knot every 10/);
+    await hop(user, 3); // 20 → 30 → 40 → 50
+    await user.click(screen.getByTestId("numberline-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "position", value: 50 });
+  });
+
+  it("Vine Climb by Tens draws one hop arc per ten at the pictorial tier", async () => {
+    const user = userEvent.setup();
+    const item = variant(makeActivity(0, 40, 40), { variant: "decades", interval: 10, skills: ["number_sense.count_sequence"] });
+    render(<NumberLine activity={item} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(screen.queryAllByTestId("hop-arc")).toHaveLength(0);
+    markerNode().focus();
+    await user.keyboard("{Enter}{ArrowRight}{Enter}{Enter}{ArrowRight}{Enter}");
+    expect(screen.getAllByTestId("hop-arc")).toHaveLength(2); // 0 → 10 → 20
+  });
+
+  it("Coconut Countdown: the line holds the start past ten, and counting back 3 lands on the target", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const item = variant(makeActivity(15, 12, -3), { variant: "count_back", skills: ["number_sense.count_sequence", "number_sense.one_more_less"] });
+    render(<NumberLine activity={item} reducedMotion={false} onAnswer={onAnswer} testHarness />);
+    expect(screen.getByTestId("snap-tick-15")).toBeInTheDocument();
+    expect(screen.queryByTestId("snap-tick-16")).not.toBeInTheDocument();
+    expect(document.querySelector('[data-board="bed"]')).toBeNull(); // past ten: the vines, not the bed of ten
+    await hop(user, 3, "{ArrowLeft}");
+    await user.click(screen.getByTestId("numberline-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "position", value: 12 });
+  });
+
+  it("plays every counting line on the pad at the abstract tier", () => {
+    const item = variant(makeActivity(0, 100, 100), { variant: "decades", interval: 10, skills: ["number_sense.count_sequence"] });
+    render(<NumberLine activity={item} cpaLevel="abstract" reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "abstract");
+    expect(screen.queryByTestId("dom-mirror")).not.toBeInTheDocument();
   });
 });

@@ -2,7 +2,8 @@
  * Scene builder for the number-line manipulative — the data the new `interaction/`
  * runtime plays. This is the second renderer port (after `tenFrameScene.ts`): it
  * turns a `number_line_jump` {@link Activity} into a pure {@link Scene} — one
- * axis-constrained `marker` entity, a {@link SnapTarget} per integer tick, and a
+ * axis-constrained `marker` entity, a {@link SnapTarget} per drawn tick (every whole
+ * number, or every ten when the item's `interval` is 10), and a
  * `deriveAnswer` that reports the tick the marker currently sits on. The adapter
  * component ({@link import("../manipulatives/NumberLine").default}) feeds this to
  * {@link import("../interaction/useInteraction").useInteraction}; the kernel owns
@@ -37,7 +38,7 @@ import {
   createScene,
   moveEntityToSnap,
 } from "../interaction/scene";
-import { asNumberLine, tickX, AXIS_Y, MARKER_R } from "../manipulatives/numberLineLayout";
+import { asNumberLine, tickValues, tickX, AXIS_Y, MARKER_R } from "../manipulatives/numberLineLayout";
 import { markSize, sceneTier } from "./tier";
 
 /**
@@ -47,13 +48,17 @@ import { markSize, sceneTier } from "./tier";
  */
 const TICK_SNAP_R = Math.round((44 /* TICK_GAP */) * 0.5);
 
-/** Build the 0..max tick snap targets along the axis from the shared layout. */
-function buildTicks(max: number): SnapTarget[] {
+/**
+ * Build the tick snap targets along the axis from the shared layout: one per drawn tick, 0..max in
+ * steps of `interval` (every whole number on most lines, every ten on Vine Climb by Tens). Each id
+ * carries the tick's value, `tick-<n>`, so a ten's tick is `tick-40`.
+ */
+function buildTicks(max: number, interval: number): SnapTarget[] {
   const ticks: SnapTarget[] = [];
-  for (let n = 0; n <= max; n++) {
+  for (const n of tickValues(max, interval)) {
     ticks.push({
       id: `tick-${n}`,
-      pos: { x: tickX(n), y: AXIS_Y },
+      pos: { x: tickX(n, interval), y: AXIS_Y },
       radius: TICK_SNAP_R,
       capacity: 1,
       occupants: [],
@@ -86,20 +91,20 @@ export function buildNumberLineScene(activity: Activity, cpaLevel: CpaLevel): Sc
   const spec = asNumberLine(activity);
   const tier = sceneTier(cpaLevel);
 
-  const snaps = buildTicks(spec.max);
+  const snaps = buildTicks(spec.max, spec.interval);
 
   // The single axis-constrained marker, starting on (and occupying) the start tick.
   const startSnap = snaps.find((s) => s.id === `tick-${spec.start}`);
   const marker: Entity = {
     id: "marker",
     kind: "marker",
-    pos: { x: tickX(spec.start), y: AXIS_Y },
+    pos: { x: tickX(spec.start, spec.interval), y: AXIS_Y },
     shape: { type: "circle", r: markSize(MARKER_R, tier) },
     draggable: true,
     constraint: {
       type: "axis",
-      from: { x: tickX(0), y: AXIS_Y },
-      to: { x: tickX(spec.max), y: AXIS_Y },
+      from: { x: tickX(0, spec.interval), y: AXIS_Y },
+      to: { x: tickX(spec.max, spec.interval), y: AXIS_Y },
     },
     occupies: startSnap?.id ?? null,
     a11yLabel: "marker",
@@ -135,8 +140,12 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"number_line_jump">,
   moveEntityToSnap(scene, "marker", `tick-${value}`);
 }
 
-/** The answer key, and a neighbouring value the same board can hold. */
+/**
+ * The answer key, and a neighbouring value the same board can hold: the tick one before the key's
+ * (one `interval` back), or the one after it when the key is the first tick.
+ */
 export function keyAndMiss(activity: ActivityOf<"number_line_jump">): [number, number] {
   const key = answerKey(activity);
-  return [key, key === 0 ? 1 : key - 1];
+  const interval = activity.interval ?? 1;
+  return [key, key === 0 ? interval : key - interval];
 }

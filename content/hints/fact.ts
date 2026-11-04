@@ -1,10 +1,78 @@
 import type { ActivityOf, HintStep, Op } from "../../core/types";
 import { answerKey } from "../../player/kernel";
-import { rung, type ResolvedHint } from "./shared";
+import { counted, rung, type ResolvedHint } from "./shared";
 
 /** The fact-recall family's four-rung ladder. */
 export function factHints(activity: ActivityOf<"fact_recall">): Record<HintStep, ResolvedHint> {
-  return factRecall(activity.fact[0], activity.fact[1], activity.fact[2], answerKey(activity));
+  const [a, op, b] = activity.fact;
+  if (activity.variant === "within_5") return fiveFingerFact(a, op, b, answerKey(activity));
+  return factRecall(a, op, b, answerKey(activity));
+}
+
+/** "1 finger", "4 fingers". */
+function fingers(n: number): string {
+  return counted(n, "finger", "fingers");
+}
+
+/**
+ * Five-Finger Facts: every number is 5 or less, so it fits on one hand. The rungs say to show the fact
+ * on the child's own fingers (true at every tier: the hands on screen, the dots and the bare fact),
+ * and say the answer only on the worked rung.
+ */
+function fiveFingerFact(a: number, op: Op, b: number, result: number): Record<HintStep, ResolvedHint> {
+  const word = opWord(op);
+  const adding = op === "+";
+  // A zero adds or takes away no fingers, so there is no counting on or back to point at.
+  const zero = adding ? Math.min(a, b) === 0 : b === 0;
+  return {
+    nudge: rung(
+      "nudge",
+      `What is ${a} ${word} ${b}? You can show it on your fingers.`,
+      `What is ${a} ${word} ${b}? Use your fingers.`
+    ),
+    strategy: adding
+      ? rung(
+          "strategy",
+          `Hold up ${fingers(a)} on one hand and ${fingers(b)} on the other. Count all the fingers up.`,
+          `${fingers(a)} up, then ${fingers(b)} up. Count them all.`
+        )
+      : rung(
+          "strategy",
+          `Hold up ${fingers(a)}. Fold down ${b}. Count the fingers still up.`,
+          `${fingers(a)} up, fold ${b} down. Count what is still up.`
+        ),
+    narrowed: zero
+      ? rung(
+          "narrowed",
+          adding ? "Adding zero puts up no more fingers, so nothing changes." : "Taking away zero folds no fingers down, so nothing changes.",
+          adding ? "Adding zero changes nothing." : "Taking away zero changes nothing."
+        )
+      : adding
+        ? rung(
+            "narrowed",
+            `Start at ${Math.max(a, b)} and count on ${Math.min(a, b)} more, one finger at a time.`,
+            `Begin at ${Math.max(a, b)}, then count on ${Math.min(a, b)}.`
+          )
+        : rung(
+            "narrowed",
+            `Start at ${a} and count back ${b}, folding one finger each time.`,
+            `Begin at ${a}, then count back ${b}.`
+          ),
+    worked: rung(
+      "worked",
+      adding
+        ? `Watch: ${fingers(a)} and ${fingers(b)} make ${fingers(result)}. So ${a} ${word} ${b} is ${result}. Now you try.`
+        : `Watch: I hold up ${fingers(a)} and fold ${b} down. ${fingers(result)} ${result === 1 ? "is" : "are"} still up. So ${a} ${word} ${b} is ${result}. Now you try.`,
+      `${a} ${op} ${b} = ${result}. Now you try!`,
+      {
+        workedExample: {
+          steps: adding
+            ? [`Hold up ${fingers(a)}.`, `Hold up ${fingers(b)} more.`, `Count them all: ${result}.`, `So ${a} plus ${b} is ${result}.`, "Now you try."]
+            : [`Hold up ${fingers(a)}.`, `Fold down ${b}.`, `Count the fingers still up: ${result}.`, `So ${a} minus ${b} is ${result}.`, "Now you try."],
+        },
+      }
+    ),
+  };
 }
 
 function opWord(op: Op): string {

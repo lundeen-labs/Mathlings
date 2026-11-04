@@ -42,21 +42,22 @@ export interface NumberLineProps extends RendererProps {
 /**
  * The tick the marker stands on: its snap when it is set down, else (mid-drag, when
  * it has been lifted off its snap) the tick nearest to where it is, so the drawn
- * hops follow the hand instead of vanishing while the marker is carried.
+ * hops follow the hand instead of vanishing while the marker is carried. Ticks are
+ * `interval` apart in value (10 on Vine Climb by Tens), so the nearest one is too.
  */
-export function markerTick(scene: Scene, start: number): number {
+export function markerTick(scene: Scene, start: number, interval = 1): number {
   const m = scene.entities.get("marker");
   if (m === undefined) return start;
   const occupied = m.occupies !== null ? /^tick-(\d+)$/.exec(m.occupies) : null;
   if (occupied !== null) return Number(occupied[1]);
-  return Math.max(0, Math.round((m.pos.x - tickX(0)) / (tickX(1) - tickX(0))));
+  return Math.max(0, Math.round((m.pos.x - tickX(0, interval)) / (tickX(interval, interval) - tickX(0, interval))) * interval);
 }
 
-/** One unit hop per number from `start` to `at`, as [from, to] tick pairs. */
-export function hopArcs(start: number, at: number): Array<[number, number]> {
-  const dir = at >= start ? 1 : -1;
+/** One hop per tick from `start` to `at` (one per number, or one per ten), as [from, to] tick pairs. */
+export function hopArcs(start: number, at: number, interval = 1): Array<[number, number]> {
+  const dir = at >= start ? interval : -interval;
   const hops: Array<[number, number]> = [];
-  for (let n = start; n !== at; n += dir) hops.push([n, n + dir]);
+  for (let n = start; dir > 0 ? n < at : n > at; n += dir) hops.push([n, n + dir]);
   return hops;
 }
 
@@ -91,14 +92,16 @@ function NumberLineBoard({
     calmMode,
     onEvent: onSceneEvent,
   });
-  const { start, max } = asNumberLine(activity);
-  const { width, height } = canvasSize(max);
-  const x0 = tickX(0) - 26;
-  const x1 = tickX(max) + 26;
+  const { start, max, interval } = asNumberLine(activity);
+  const { width, height } = canvasSize(max, interval);
+  const x0 = tickX(0, interval) - 26;
+  const x1 = tickX(max, interval) + 26;
   const pictorial = tier === "pictorial";
   const theme = numberLineTheme(activity);
   const still = usePoseOnly(reducedMotion, calmMode);
-  const at = markerTick(interaction.scene, start);
+  const at = markerTick(interaction.scene, start, interval);
+  /** Vine Climb by Tens draws a tick (a knot) every ten; the screen reader hears that too. */
+  const every = interval === 1 ? "" : ` every ${interval}`;
   /** How far above the line the bed reaches (scene px), for the fitted board. */
   const BED_RISE = 190;
 
@@ -108,9 +111,9 @@ function NumberLineBoard({
       <path d={`M ${x1 + 2} ${AXIS_Y} l -12 -7 v 14 z`} fill={INK} />
       <path d={`M ${x0 - 2} ${AXIS_Y} l 12 -7 v 14 z`} fill={INK} />
       <g data-testid="hop-arcs">
-        {hopArcs(start, markerTick(interaction.scene, start)).map(([a, b]) => {
-          const xa = tickX(a);
-          const xb = tickX(b);
+        {hopArcs(start, at, interval).map(([a, b]) => {
+          const xa = tickX(a, interval);
+          const xb = tickX(b, interval);
           const back = b > a ? -1 : 1; // the arrowhead's barbs trail behind the hop
           return (
             <g key={`${a}-${b}`} data-testid="hop-arc">
@@ -144,12 +147,12 @@ function NumberLineBoard({
     <PondLog x0={x0} x1={x1} y={AXIS_Y} width={width} />
   );
   const label = pictorial
-    ? `Number line from 0 to ${max}, and a marker to move`
+    ? `Number line from 0 to ${max}${every && `, a tick${every}`}, and a marker to move`
     : theme === "pond"
       ? `Log with lily pads numbered 0 to ${max}, and Rhythm the frog to move`
       : theme === "bed"
         ? `A bed with ${Math.min(at, start)} little monkeys jumping on it, ${Math.max(0, start - at)} fell off. Vine knots numbered 0 to ${max}, and Beaker the monkey to move`
-        : `A vine with knots numbered 0 to ${max}, and Beaker the monkey to move`;
+        : `A vine with knots numbered 0 to ${max}${every && `, a knot${every}`}, and Beaker the monkey to move`;
 
   return (
     <>
