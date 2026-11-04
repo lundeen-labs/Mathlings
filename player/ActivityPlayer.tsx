@@ -120,6 +120,7 @@ export interface ActivityPlayerProps {
    * guide plays the demonstration. No miss is counted; the session records the attempt as guided
    * when it opened (`onAnswered`'s `demonstrated`). The child's first press on the screen (outside
    * the guide and Newton) tucks the bubble away so no piece stays covered; tapping Newton shows it again.
+   * (At any time a tap on a bubble itself tucks it as well.)
    */
   demonstrate?: boolean;
   /** Where this item's hint ladder starts (default "nudge"; the on-ramp starts it at "strategy"). */
@@ -136,8 +137,9 @@ export interface ActivityPlayerProps {
    */
   host?: string;
   /**
-   * A note laid out above the board, in the flow (Newton's offer to play somewhere easier): the board
-   * fits the room left under it, so the note can never cover a piece, a slot or the Done button.
+   * A note laid out beside the board, in the flow (Newton's offer to play somewhere easier): above it,
+   * or on a sideways phone in a narrow column at its right. The board fits the room left, so the note
+   * can never cover a piece, a slot or the Done button.
    */
   aside?: ReactNode;
 }
@@ -306,20 +308,25 @@ export function ActivityPlayer({
     setQuietKey((n) => n + 1); // and the guide corner's
   }, [signal]);
 
-  // While the demonstration is up before the first try, the child's first press tucks the bubbles away, so
-  // the worked example never sits over a piece the child reaches for (Newton stays in the corner: tapping
-  // him shows it again). The guide corner closes every bubble when its `celebrating` turns true, so the
-  // tuck raises it for one render. A press on the guide or Newton is theirs to handle, and keyboard focus
-  // moving with Tab is not a press: only keys that act on the board are.
+  // Bubbles never trap a piece under them. While the demonstration is up before the first try, the child's
+  // first press tucks the bubbles away, so the worked example never sits over a piece the child reaches
+  // for; and at any time a tap on a bubble itself (the guide's ask, Newton's hint) tucks it, so whatever
+  // it covers is one tap away. Newton and the guide stay in the corner: tapping them shows a bubble again.
+  // The guide corner closes every bubble when its `celebrating` turns true, so the tuck raises it for one
+  // render. A press on the guide or Newton is theirs to handle, a button inside a bubble ("Show me with
+  // ...") does its own job, and keyboard focus moving with Tab is not a press: only keys that act on the
+  // board are.
   const demoUpRef = useRef(false);
   const [tucking, setTucking] = useState(false);
   useEffect(() => {
     if (tucking) setTucking(false); // the guide corner has seen it (child effects run first)
   }, [tucking]);
   const tuckDemo = useCallback((target: EventTarget | null) => {
-    if (!demoUpRef.current) return;
-    if (target instanceof Element && target.closest('[data-testid="guide-button"], [data-testid="hint-guide-button"]')) return;
-    setTucking(true);
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-testid="guide-button"], [data-testid="hint-guide-button"]')) return;
+    const bubble = target.closest('[data-testid="guide-bubble"], [data-testid="hint-area"], [data-testid="guide-nudge"]');
+    if (bubble && target.closest("button")) return;
+    if (demoUpRef.current || bubble) setTucking(true);
   }, []);
   const onPress = useCallback(
     (ev: { target: EventTarget | null }) => {
@@ -332,7 +339,7 @@ export function ActivityPlayer({
     (ev: { target: EventTarget | null; key: string }) => {
       touch();
       const acts = ev.key === "Enter" || ev.key === " " || ev.key.startsWith("Arrow");
-      if (acts && ev.target instanceof Element && ev.target.closest('[data-testid="board"]')) tuckDemo(ev.target);
+      if (acts && demoUpRef.current && ev.target instanceof Element && ev.target.closest('[data-testid="board"]')) tuckDemo(ev.target);
     },
     [touch, tuckDemo],
   );
@@ -522,9 +529,13 @@ export function ActivityPlayer({
 
       {/* The board fills the room below the Map and sound buttons (beside them on a sideways phone). */}
       <div className="relative flex min-h-0 flex-1 flex-col pt-16 short:pt-1">
-        {/* A note above the board takes its own room, and the board fits what is left under it. */}
+        {/* A note takes its own room and the board fits what is left: above the board, or on a sideways
+            phone (where the board needs the whole height) in a narrow column at its right, under the sound button.
+            It stays above the guide's corner (z-40 over z-30): a long ask bubble may pass under its edge for the
+            few seconds it is up, but never over the note's buttons. */}
+        <div className="flex min-h-0 flex-1 flex-col short:flex-row-reverse">
         {aside && (
-          <div data-testid="board-aside" className="relative z-30 flex shrink-0 justify-center pb-2">
+          <div data-testid="board-aside" className="relative z-40 flex shrink-0 justify-center pb-2 short:w-44 short:justify-end short:pt-14 short:pb-0 short:pl-2">
             {aside}
           </div>
         )}
@@ -535,7 +546,7 @@ export function ActivityPlayer({
             data-celebrating={celebrating ? "true" : undefined}
             inert={celebrating}
             // No frame and no glow: the pieces sit straight on the place's stage in the scene.
-            className={`relative min-h-0 flex-1 ${nudging ? "board-nudge" : ""}`}
+            className={`relative min-h-0 min-w-0 flex-1 ${nudging ? "board-nudge" : ""}`}
           >
             <Renderer
               activity={boardActivity}
@@ -552,6 +563,7 @@ export function ActivityPlayer({
             />
           </div>
         </BoardFitContext.Provider>
+        </div>
 
         {/* The praise card rests over the lower board, so what the child built stays in view. */}
         {phase.name === "celebrating" && (

@@ -432,6 +432,21 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
   });
 
+  it("a tap on a bubble tucks it, so a piece under it is one tap away; a button inside Newton's bubble still works", () => {
+    play(item, 0.9);
+    fireEvent.pointerDown(screen.getByTestId("guide-bubble")); // the child taps where the ask covers the board
+    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
+    expect(screen.getByTestId("guide-button")).toBeInTheDocument(); // the guide stays: tapping it shows the ask again
+    fireEvent.click(screen.getByTestId("tenframe-done")); // a miss: Newton's bubble with the hint and the switch
+    const drop = screen.getByTestId("drop-to-concrete");
+    fireEvent.pointerDown(drop); // a press on the switch is not a tuck
+    fireEvent.click(drop);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "concrete");
+    fireEvent.pointerDown(screen.getByTestId("hint-panel")); // a tap on the hint's words tucks it
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument();
+    expect(screen.getByTestId("hint-guide-button")).toBeInTheDocument();
+  });
+
   it("mastery moves an authored-pictorial item to abstract (the pad); a miss + 'Show me with blocks' drops to concrete", () => {
     play(line, 0.9);
     expect(screen.getByTestId("number-line")).toHaveAttribute("data-tier", "abstract");

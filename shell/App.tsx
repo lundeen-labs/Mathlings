@@ -52,6 +52,7 @@ import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, regionVariant } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
+import { Character } from "../game/characters"; // Newton beside his offer
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import type { MasteryState } from "../mastery/select";
 import { isDueForReview } from "../mastery/retention";
@@ -111,10 +112,10 @@ function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: s
  * focus moves to the item's question, never to the page), and the next item clears it anyway. Newton
  * says it once the guide has asked for the item, so the two never talk over each other.
  *
- * Where it sits, so it never covers the board: on a tablet, laptop or upright phone it is a row laid out
- * above the board, in the flow (`ActivityPlayer`'s `aside`), and the board fits the room under it. On a
- * sideways phone (`docked`) the board needs the whole height, so it is a narrow card in the strip right of
- * the board, under the sound button.
+ * Where it sits, so it never covers the board: it is the player's `aside`, laid out in the flow, and the
+ * board fits the room left. On a tablet, laptop or upright phone it is a slim row above the board; on a
+ * sideways phone (`docked`), where the board needs the whole height, it is a narrow card in a column at
+ * the board's right, under the sound button.
  */
 function OfferBubble({
   offer,
@@ -133,7 +134,7 @@ function OfferBubble({
   audioEnabled: boolean;
   reducedMotion: boolean;
   calm: boolean;
-  /** A sideways phone: a narrow card in the strip beside the board instead of a row above it. */
+  /** A sideways phone: a narrow card for the column beside the board instead of a row above it. */
   docked: boolean;
   onGo: () => void;
   onStay: () => void;
@@ -151,36 +152,38 @@ function OfferBubble({
     play.querySelector<HTMLElement>('[data-testid="story-ask"]')?.focus({ preventScroll: true });
     onStay();
   };
+  const fit = docked ? "w-full whitespace-nowrap px-2 text-base" : ""; // a narrow card: one line per button
   const buttons = (
     <>
-      <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${docked ? "w-full px-2 text-base" : ""}`}>
+      <button type="button" data-testid="offer-go" data-wiggle="" onClick={onGo} className={`${jungleButton.primary} ${fit}`}>
         Let&apos;s go!
       </button>
-      <button type="button" data-testid="offer-stay" data-wiggle="" onClick={stay} className={`${jungleButton.secondary} ${docked ? "w-full px-2 text-base" : ""}`}>
+      <button type="button" data-testid="offer-stay" data-wiggle="" onClick={stay} className={`${jungleButton.secondary} ${fit}`}>
         Keep playing
       </button>
     </>
   );
   if (docked) {
+    // A narrow card for the column the player gives it at the board's right.
     return (
-      <div className="pointer-events-none absolute top-16 -right-6 z-30 flex justify-end">
-        <div data-testid="session-offer" data-place={offer.placeId} className="pointer-events-auto w-36">
-          <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-3 py-2 text-jg-ink">
-            <output className="block text-base font-bold leading-snug">{offer.line}</output>
-            <div className="mt-2 flex flex-col gap-2">{buttons}</div>
-          </div>
+      <div data-testid="session-offer" data-place={offer.placeId} className="w-full">
+        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-2 py-2 text-jg-ink">
+          <output className="block text-sm font-bold leading-snug">{offer.line}</output>
+          <div className="mt-2 flex flex-col gap-2">{buttons}</div>
         </div>
       </div>
     );
   }
+  // One slim row (Newton, his line and the two buttons), so the board gives up as little height as it can.
   return (
-    <div data-testid="session-offer" data-place={offer.placeId} className="w-full max-w-3xl">
-      <HostSpeech animal="newton" state="welcome" size={56} reducedMotion={reducedMotion} calm={calm} testid="offer-host">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <output className="block text-lg font-bold leading-snug">{offer.line}</output>
-          <div className="flex flex-wrap gap-2">{buttons}</div>
-        </div>
-      </HostSpeech>
+    <div data-testid="session-offer" data-place={offer.placeId} data-animal="newton" className="flex w-full max-w-3xl items-center gap-2">
+      <div aria-hidden="true" className="shrink-0" style={{ width: 48, height: 48 }}>
+        <Character animal="newton" state="welcome" size={48} reducedMotion={reducedMotion} calm={calm} />
+      </div>
+      <div className="jg-pop flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-[24px] border-[3px] border-jg-ink bg-white px-4 py-1 text-jg-ink">
+        <output className="block text-lg font-bold leading-snug">{offer.line}</output>
+        <div className="flex flex-wrap gap-2">{buttons}</div>
+      </div>
     </div>
   );
 }
@@ -513,6 +516,7 @@ export default function App() {
     try {
       if (!pendingRef.current) handleAnswered(grade, firstTry, demonstrated);
       const earned = (await pendingRef.current?.earned) ?? [];
+      if (sessionRef.current !== s) return; // the child left for another place meanwhile ("Let's go!", the map)
       pendingRef.current = null;
       setServed((n) => n + 1);
       setCelebration(earned); // empty array clears any prior banner
@@ -899,9 +903,8 @@ export default function App() {
           hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
           cpa={presentation?.cpa} // the on-ramp starts concrete
           host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
-          aside={!short && offerBubble ? offerBubble : undefined} // Newton's offer, in a row above the board
+          aside={offerBubble ?? undefined} // Newton's offer: a row above the board, or a card beside it on a sideways phone
         />
-        {short && offerBubble} {/* a sideways phone: Newton's offer docks in the strip beside the board */}
       </Screen>
     );
   }
