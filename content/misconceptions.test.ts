@@ -17,11 +17,25 @@ describe("CORRECTIONS", () => {
     }
   });
 
-  it("does not declare orphan corrections beyond the producible set", () => {
+  /**
+   * Corrections kept although no kind declares their tag, each with the reason (an exact list: a tag that
+   * becomes producible again, or a new unproduced correction, fails the test below).
+   * `equality.operator-on-equals` was declared by the default balance kind, where the expression's sum is
+   * always the key, so it was never produced; Wave 1a's integration dropped it from that kind. Its speech is
+   * already rendered in the narration sprite, so removing the correction would leave an orphan clip, which
+   * only Tyler's prune procedure (scripts/narration/PIPELINE.md, W-N3) may remove.
+   */
+  const KEPT_UNPRODUCED: Record<string, string> = {
+    "equality.operator-on-equals": "rendered narration; no kind produces it since the default balance kind dropped it",
+  };
+
+  it("does not declare orphan corrections beyond the producible set, apart from the kept list", () => {
     const producible = new Set(allTags);
     for (const tag of Object.keys(CORRECTIONS)) {
-      expect(producible.has(tag), `orphan correction ${tag}`).toBe(true);
+      if (KEPT_UNPRODUCED[tag]) expect(producible.has(tag), `${tag} is producible again: drop it from KEPT_UNPRODUCED`).toBe(false);
+      else expect(producible.has(tag), `orphan correction ${tag}`).toBe(true);
     }
+    for (const tag of Object.keys(KEPT_UNPRODUCED)) expect(CORRECTIONS[tag], tag).toBeDefined();
   });
 
   it("is the union of the family tables, and no two families claim the same tag", async () => {

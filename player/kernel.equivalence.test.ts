@@ -110,15 +110,9 @@ describe("diagnosis closure from below", () => {
    * exact ratchet: a listed tag that starts being produced fails the test (delete its entry), and so does
    * a new declared tag nothing produces.
    */
-  const UNPRODUCED: Partial<Record<KindKey, Record<string, string>>> = {
-    "balance_equation:default": {
-      // The diagnoser fires when the answer is the expression side's sum; on a default item one side is a
-      // number and the other its expression, so that sum is the key and the answer is right, never tagged.
-      // It becomes reachable on Mystery Stone's operand boxes (P4); then drop it from the default kind's
-      // list in player/diagnosers/balance.ts (its correction stays, produced by any_slot) and delete this entry.
-      "equality.operator-on-equals": "dead on whole-side items: the expression's sum is the answer key",
-    },
-  };
+  // Empty since Wave 1a's integration: the default balance kind stopped declaring the dead
+  // equality.operator-on-equals (its expression's sum is always the key), and no other kind declares it.
+  const UNPRODUCED: Partial<Record<KindKey, Record<string, string>>> = {};
 
   it("produces every tag a shipped kind declares from some wrong answer", () => {
     const produced = new Map<KindKey, Set<string>>();

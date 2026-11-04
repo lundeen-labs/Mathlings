@@ -3,7 +3,8 @@ import { diagnoseBalance, PRODUCIBLE_BALANCE } from "./balance";
 import { diagnose } from "../diagnose";
 import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
-import type { Answer } from "../kernel";
+import { CONTENT } from "../../content/index";
+import { answerKey, type Answer } from "../kernel";
 
 const base = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
 
@@ -16,21 +17,6 @@ interface Row {
 
 const rows: Row[] = [
   // ---- balance_equation ----
-  {
-    // missing left; visible Expr side sums to 7 but relational answer is 2.
-    // Child types 7 (computed the sum) → operator-on-equals.
-    name: "equality operator-on-equals (computed the sum)",
-    activity: {
-      ...base,
-      id: "be",
-      type: "balance_equation",
-      left: { left: 3, op: "+", right: 4 },
-      right: 2,
-      missing: "left",
-    },
-    answer: { kind: "count", value: 7 },
-    expected: "equality.operator-on-equals",
-  },
   {
     name: "equality off-by-one (correct 7, answered 8)",
     activity: {
@@ -72,20 +58,6 @@ const rows: Row[] = [
     answer: { kind: "count", value: 4 },
     expected: "equality.off-by-one",
   },
-  {
-    name: "equality operator-on-equals with an unknown operand (answered the side's total, 8)",
-    activity: {
-      ...base,
-      id: "bt",
-      type: "balance_equation",
-      left: { left: 3, op: "+", right: 5 },
-      right: { left: 5, op: "+", right: 3 },
-      missing: "right",
-      unknown: "right",
-    },
-    answer: { kind: "count", value: 8 },
-    expected: "equality.operator-on-equals",
-  },
 ];
 
 describe("diagnose", () => {
@@ -101,5 +73,20 @@ describe("diagnose", () => {
     for (const row of rows) {
       if (row.expected) expect(PRODUCIBLE_BALANCE[kindKey(row.activity)], row.name).toContain(row.expected);
     }
+  });
+
+  it("on a real default item every wrong count is the count slip or nothing, never the equals-sign reading", () => {
+    // One side is a number and the other its expression, so the expression's sum is the key: answering it is right.
+    const items = CONTENT.filter((a): a is ActivityOf<"balance_equation"> => kindKey(a) === "balance_equation:default");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      const key = answerKey(item);
+      for (let value = 0; value <= 20; value++) {
+        if (value === key) continue; // the right answer is never diagnosed
+        const tag = diagnoseBalance(item, { kind: "count", value });
+        expect(tag, `${item.id} answered ${value}`).toBe(Math.abs(value - key) === 1 ? "equality.off-by-one" : undefined);
+      }
+    }
+    expect(PRODUCIBLE_BALANCE["balance_equation:default"]).toEqual(["equality.off-by-one"]);
   });
 });

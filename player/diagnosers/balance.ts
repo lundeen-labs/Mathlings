@@ -5,14 +5,15 @@ import { answerKey, slotValue, type Answer } from "../kernel";
 type Balance = ActivityOf<"balance_equation">;
 
 /**
- * Every tag `diagnoseBalance` can emit, per kind (see `PRODUCIBLE_TEN_FRAME` for the rules). On the
- * default kind `equality.operator-on-equals` is never produced (one side is a number and the other
- * its expression, so the expression's sum is the key); it stays declared, with its `UNPRODUCED`
- * ratchet entry, until it is dropped from both together. Swap Sides and Mystery Stone name the same
- * reading of an operand box `equality.total-in-box`, whose copy fits their boards.
+ * Every tag `diagnoseBalance` can emit, per kind (see `PRODUCIBLE_TEN_FRAME` for the rules). The
+ * default kind declares only the count slip: one side is a number and the other its expression, so
+ * the expression's sum is the answer key and "= means the answer goes here" can never be a wrong
+ * answer there. No kind produces `equality.operator-on-equals`: Swap Sides and Mystery Stone name that
+ * reading of an operand box `equality.total-in-box`, whose copy fits their boards. Its correction and
+ * rendered narration stay in `content/corrections/balance.ts`.
  */
 export const PRODUCIBLE_BALANCE: Record<KindKeyOf<"balance_equation">, readonly string[]> = {
-  "balance_equation:default": ["equality.operator-on-equals", "equality.off-by-one"],
+  "balance_equation:default": ["equality.off-by-one"],
   "balance_equation:turnaround": ["properties.turnaround-unknown", "equality.total-in-box", "equality.off-by-one"],
   "balance_equation:any_slot": ["equality.wrong-operation", "equality.total-in-box", "equality.off-by-one"],
 };
@@ -22,15 +23,8 @@ export function diagnoseBalance(activity: Balance, answer: Answer): string | und
   if (answer.kind !== "count") return undefined;
   if (activity.variant === "turnaround") return diagnoseTurnaround(activity, answer.value);
   if (activity.variant === "any_slot") return diagnoseAnySlot(activity, answer.value);
-  const { value } = answer;
-  const correct = answerKey(activity);
-  // The "full visible side" is whichever side is an Expr (the operator
-  // expression). Computing its arithmetic sum instead of supplying the
-  // relational term is the "= means the answer goes here" misconception.
-  const exprSide = typeof activity.left === "number" ? "right" : "left";
-  const fullSide = slotValue(activity, exprSide);
-  if (value === fullSide) return "equality.operator-on-equals";
-  if (Math.abs(value - correct) === 1) return "equality.off-by-one";
+  // A default item's expression sum is its key (see PRODUCIBLE_BALANCE), so its only wrong reading is the count slip.
+  if (Math.abs(answer.value - answerKey(activity)) === 1) return "equality.off-by-one";
   return undefined;
 }
 

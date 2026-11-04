@@ -11,8 +11,10 @@ The activity-playing engine that sits between the app shell and the manipulative
   fact's result, the balance box, the side with more): the diagnosers, the hint copy, the abstract
   box (`correctEntry`), the praise and the scene solvers all read it, so they cannot drift from the
   grader. `slotValue(activity, side, operand?)` is a balance side's value or one operand of it (the
-  `unknown` field). The `partition` answer (two parts of a whole) exists in the union but no kind
-  grades it yet: it is wrong for every item until the make-ten family adds its branch.
+  `unknown` field). The `partition` answer (two parts of a whole) is graded only for a Coconut Spill
+  (`make_ten:spill`, `isAnotherWay`): two parts, each at least one, making the whole, and not the shown
+  split in either order (2 + 3 and 3 + 2 are the same way). `anotherWay` is the worked split, and
+  `answerKey(spill)` is its left shell. A partition answer is wrong for every other item.
 - **`diagnose.ts`** — `diagnose(activity, answer)`, the wrong answer → misconception tag the kernel
   attaches to a miss. `diagnose` only dispatches on type: each family's checks live in
   **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`, `compare`, `numberLine`, `baseTen`, `fact`,
@@ -26,8 +28,10 @@ The activity-playing engine that sits between the app shell and the manipulative
   parts, each at least one, making the whole, not the shown split in either order).
   `kernel.equivalence.test.ts` holds the grader to it for every CONTENT item and answer, and checks
   diagnosis closure from below: a wrong answer's tag is always one its kind declares, and every declared tag
-  is produced by some wrong answer (one known exception, `equality.operator-on-equals` on whole-side balance
-  items, is listed in the test until Mystery Stone's operand boxes make it reachable).
+  is produced by some wrong answer. Its `UNPRODUCED` exceptions list is empty: the default balance kind no
+  longer declares `equality.operator-on-equals`, which its items could never produce (the expression's sum
+  is the key), and the operand boxes name that miss `equality.total-in-box`. The tag's correction stays,
+  with its rendered narration (`content/misconceptions.test.ts` `KEPT_UNPRODUCED`).
 - **`registry.ts`** — `Activity["type"] → renderer component` map. Adding an activity kind =
   register one renderer; the engine never changes (spec §7). `getRenderer` returns `null` for an
   unregistered type so the caller can render a safe fallback (spec §17).
