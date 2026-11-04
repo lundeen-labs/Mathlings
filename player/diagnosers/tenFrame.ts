@@ -28,7 +28,7 @@ const COUNT_SLIP = 2;
  *   default, chain  one off; a whole frame off (ten too many or too few)
  *   scatter         the numeral is over the count (some counted twice) or under it (some missed)
  *   fill_to         the basket left as it was; changed the other way (one less for one more); one off
- *   join            the start put on again (prefill + prefill); one off
+ *   join            one off; the start put on again (prefill + prefill) when that is not also one off
  */
 export function diagnoseTenFrame(activity: ActivityOf<"ten_frame_build">, answer: Answer): string | undefined {
   if (answer.kind !== "count") return undefined;
@@ -46,8 +46,10 @@ export function diagnoseTenFrame(activity: ActivityOf<"ten_frame_build">, answer
       if (Math.abs(value - target) === 1) return "tenframe.off-by-one";
       return undefined;
     case "join":
-      if (value === 2 * prefill) return "join.repeated-start";
+      // When the start put on again is also one off the total (2 + 3 answered 4), either slip could
+      // explain it; the plain "count again" correction is right for both, so one off wins there.
       if (Math.abs(value - target) === 1) return "tenframe.off-by-one";
+      if (value === 2 * prefill) return "join.repeated-start";
       return undefined;
     case "chain":
     case undefined:

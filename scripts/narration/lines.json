@@ -777,78 +777,6 @@
       ]
     },
     {
-      "id": "n032b4d213fef8c",
-      "text": "Add 1 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n03e9c93820cefa",
-      "text": "Add 2 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0e9f653f1d3f41",
-      "text": "Add 3 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1779981e1ed4ed",
-      "text": "Add 4 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n08ce7df3f4e823",
-      "text": "Add 5 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0fbcd4525c6d2b",
-      "text": "Add 6 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n04400b9d4a1178",
-      "text": "Add 7 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n0b62a1b60a3b08",
-      "text": "Add 8 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
-      "id": "n1a2004f7a92912",
-      "text": "Add 9 more. The glowing spaces show where.",
-      "speaker": "newton",
-      "kinds": [
-        "hint"
-      ]
-    },
-    {
       "id": "n0893cf00c1c0ec",
       "text": "Almost balanced! Add or take one to make both sides the same.",
       "speaker": "newton",
@@ -2027,6 +1955,14 @@
     {
       "id": "n1392e36fc8bfb7",
       "text": "Fill it up to ten, then count the empty spaces you filled.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n135b839d310055",
+      "text": "Fill the glowing spaces and leave the rest empty. Then count them all.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -9489,14 +9425,6 @@
       ]
     },
     {
-      "id": "n1de5f52aa85f5d",
-      "text": "One got missed. Tap each one as you count it, so none are left out.",
-      "speaker": "newton",
-      "kinds": [
-        "correction"
-      ]
-    },
-    {
       "id": "n116a9989d76050",
       "text": "Ooh! A barrel of monkeys! Hook 10 monkeys onto the branch!",
       "speaker": "beaker",
@@ -14563,6 +14491,14 @@
     {
       "id": "n130c4368c55f58",
       "text": "Some got counted twice. Tap each one just once, and it moves into a space.",
+      "speaker": "newton",
+      "kinds": [
+        "correction"
+      ]
+    },
+    {
+      "id": "n042c4207a17750",
+      "text": "Some got missed. Tap each one as you count it, so none are left out.",
       "speaker": "newton",
       "kinds": [
         "correction"
@@ -43913,16 +43849,296 @@
       ]
     },
     {
-      "id": "n0130f3a34faf69",
-      "text": "You need one less. Take away the glowing one, then count them all.",
+      "id": "n0aed8b79edc971",
+      "text": "You need one less than 10. Fill the glowing spaces and leave the rest empty.",
       "speaker": "newton",
       "kinds": [
         "hint"
       ]
     },
     {
-      "id": "n012926bbd933e8",
-      "text": "You need one more. Add one in the glowing space, then count them all.",
+      "id": "n030cee84a2ef79",
+      "text": "You need one less than 11. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n089cbcaa562f7e",
+      "text": "You need one less than 12. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n177338288b7270",
+      "text": "You need one less than 13. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15de6aab1b450d",
+      "text": "You need one less than 14. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d1d41966fc6ce",
+      "text": "You need one less than 15. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bff6fba0371d0",
+      "text": "You need one less than 16. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a4f7f7a68dbe6",
+      "text": "You need one less than 17. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fa63d6181280d",
+      "text": "You need one less than 18. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1053d4bbabd64f",
+      "text": "You need one less than 19. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bea624a1a34ee",
+      "text": "You need one less than 2. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ffac173dbc3ed",
+      "text": "You need one less than 3. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ba7ada3c3cacd",
+      "text": "You need one less than 4. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n114efb014a00eb",
+      "text": "You need one less than 5. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n085a1d27f5d280",
+      "text": "You need one less than 6. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n131d9e0d23e7ee",
+      "text": "You need one less than 7. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e9bdfe193210c",
+      "text": "You need one less than 8. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16d37af496d4ce",
+      "text": "You need one less than 9. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06fae33c733547",
+      "text": "You need one more than 1. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16d53b11cf5756",
+      "text": "You need one more than 10. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03ecda03f636bb",
+      "text": "You need one more than 11. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n003b42c511c596",
+      "text": "You need one more than 12. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01afa280d007d8",
+      "text": "You need one more than 13. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10b7a3432251e1",
+      "text": "You need one more than 14. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cb9f1d6a28b36",
+      "text": "You need one more than 15. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e5f5896d77c45",
+      "text": "You need one more than 16. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1af645ac31a735",
+      "text": "You need one more than 17. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17f6d26b3dcbf3",
+      "text": "You need one more than 18. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ad9f952d89ea2",
+      "text": "You need one more than 19. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bebd02b2fc8c3",
+      "text": "You need one more than 2. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cc91a1a44e90b",
+      "text": "You need one more than 3. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06355d9867d189",
+      "text": "You need one more than 4. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0aeee263ab1f3a",
+      "text": "You need one more than 5. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c68577c2d6af0",
+      "text": "You need one more than 6. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b2e00ba6faf0f",
+      "text": "You need one more than 7. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n024a1451a3cab8",
+      "text": "You need one more than 8. Fill the glowing spaces and leave the rest empty.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n073fa18e65f876",
+      "text": "You need one more than 9. Fill the glowing spaces and leave the rest empty.",
       "speaker": "newton",
       "kinds": [
         "hint"

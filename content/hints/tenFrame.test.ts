@@ -5,8 +5,22 @@ import { CONTENT } from "../index";
 import { kindKey } from "../../core/kind";
 import type { ActivityOf, HintStep } from "../../core/types";
 import { BANNED_CHILD_WORDS } from "../../story/terms";
+import { range } from "./shared";
+import { buildTenFrameScene, solveTo } from "../../scenes/tenFrameScene";
+import { moveEntityToSnap, tapEntity, type Scene } from "../../interaction/scene";
+import { gradeAnswer } from "../../player/kernel";
 
 type TenFrame = ActivityOf<"ten_frame_build">;
+
+/** Move every piece the child placed into the last empty spaces instead, so the board is out of order. */
+function moveToLastSpaces(scene: Scene): void {
+  const placed = [...scene.entities.values()].filter((e) => e.draggable && e.occupies !== null);
+  for (const piece of placed) tapEntity(scene, piece.id);
+  for (const piece of placed) {
+    const last = [...scene.snaps].reverse().find((s) => s.occupants.length === 0);
+    if (last !== undefined) moveEntityToSnap(scene, piece.id, last.id);
+  }
+}
 const STEPS: HintStep[] = ["nudge", "strategy", "narrowed", "worked"];
 const WAVE_1A = ["ten_frame_build:scatter", "ten_frame_build:fill_to", "ten_frame_build:join"];
 const items = CONTENT.filter((c): c is TenFrame => c.type === "ten_frame_build" && WAVE_1A.includes(kindKey(c)));
@@ -47,16 +61,42 @@ describe("tenFrameHints: the Wave 1a kinds", () => {
     }
   });
 
-  it("One More Banana rings the one space that changes; Hop On the Log rings the spaces the newcomers fill", () => {
-    for (const item of items.filter((i) => i.variant === "fill_to")) {
-      const prefill = item.prefill ?? 0;
-      const cell = item.target > prefill ? prefill : prefill - 1;
-      expect(tenFrameHints(item).narrowed.highlight, item.id).toEqual({ kind: "pulse-cells", cells: [cell] });
-    }
-    for (const item of items.filter((i) => i.variant === "join")) {
-      const prefill = item.prefill ?? 0;
-      const cells = Array.from({ length: item.target - prefill }, (_, k) => prefill + k);
+  it("One More Banana and Hop On the Log ring every space the answer fills, from the first", () => {
+    for (const item of items.filter((i) => i.variant === "fill_to" || i.variant === "join")) {
+      const cells = Array.from({ length: item.target }, (_, k) => k);
       expect(tenFrameHints(item).narrowed.highlight, item.id).toEqual({ kind: "pulse-cells", cells });
+    }
+  });
+
+  it("following the narrowed rung from any board a miss can leave ends on the answer", () => {
+    // The board is never reset after a miss, so the rung must be true whatever the board holds: fill
+    // the glowing spaces, empty the rest (a locked frog never moves), and the board grades correct.
+    for (const item of items.filter((i) => i.variant === "fill_to" || i.variant === "join")) {
+      const ring = tenFrameHints(item).narrowed.highlight;
+      if (ring?.kind !== "pulse-cells") throw new Error(`${item.id}: no ringed spaces`);
+      const lit = new Set(ring.cells);
+      const cells = buildTenFrameScene(item, "concrete").snaps.length;
+      for (const start of range(0, cells + 1)) {
+        for (const shuffled of [false, true]) {
+          const scene = buildTenFrameScene(item, "concrete");
+          solveTo(scene, item, start);
+          if (shuffled) moveToLastSpaces(scene); // the pieces need not sit in reading order
+          for (const [i, snap] of scene.snaps.entries()) {
+            const piece = snap.occupants[0] === undefined ? undefined : scene.entities.get(snap.occupants[0]);
+            if (!lit.has(i) && piece !== undefined) {
+              expect(piece.draggable, `${item.id} from ${start}: a locked piece sits outside the ring`).toBe(true);
+              tapEntity(scene, piece.id);
+            }
+          }
+          for (const [i, snap] of scene.snaps.entries()) {
+            if (!lit.has(i) || snap.occupants.length > 0) continue;
+            const free = [...scene.entities.values()].find((e) => e.draggable && e.occupies === null);
+            if (free === undefined) throw new Error(`${item.id} from ${start}: no piece left for cell ${i}`);
+            moveEntityToSnap(scene, free.id, snap.id);
+          }
+          expect(gradeAnswer(item, scene.deriveAnswer(scene)).correct, `${item.id} from ${start}${shuffled ? ", shuffled" : ""}`).toBe(true);
+        }
+      }
     }
   });
 

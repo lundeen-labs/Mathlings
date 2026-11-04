@@ -30,7 +30,7 @@ export const TEN_FRAME_CORRECTIONS: Record<string, Correction> = {
   },
   "count.skipped": {
     tag: "count.skipped",
-    speech: "One got missed. Tap each one as you count it, so none are left out.",
+    speech: "Some got missed. Tap each one as you count it, so none are left out.",
     caption: "Count every one. Leave none out.",
     icon: "🔍",
     cpaHint: "stay",

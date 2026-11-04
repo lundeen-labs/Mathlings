@@ -61,7 +61,7 @@ describe("abstractSentence", () => {
     expect(tenFrameAnswer(a, 5)).toEqual({ kind: "count", value: 5 });
     expect(gradeAnswer(a, tenFrameAnswer(a, 5)).correct).toBe(true);
     expect(gradeAnswer(a, tenFrameAnswer(a, 3))).toEqual({ correct: false, misconceptionTag: "onemore.wrong-direction" });
-    const j = kind(7, { variant: "join", prefill: 4 });
+    const j = kind(6, { variant: "join", prefill: 4 });
     expect(gradeAnswer(j, tenFrameAnswer(j, 8))).toEqual({ correct: false, misconceptionTag: "join.repeated-start" });
   });
 

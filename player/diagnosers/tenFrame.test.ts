@@ -72,10 +72,13 @@ const rows: Row[] = [
   { name: "fill_to off by one (4 for one less than 6)", activity: less6, answer: count(4), expected: "tenframe.off-by-one" },
   { name: "fill_to unclassifiable (9)", activity: more4, answer: count(9), expected: undefined },
   // ---- Hop On the Log: the start put on again, one off ----
-  { name: "join repeated start (4 + 4 for 4 + 3)", activity: join43, answer: count(8), expected: "join.repeated-start" },
+  { name: "join repeated start (4 + 4 for 4 + 2)", activity: { ...join43, id: "j42", target: 6 }, answer: count(8), expected: "join.repeated-start" },
+  { name: "join one off wins where the start again is also one over (8 for 4 + 3)", activity: join43, answer: count(8), expected: "tenframe.off-by-one" },
   { name: "join off by one (6 for 4 + 3)", activity: join43, answer: count(6), expected: "tenframe.off-by-one" },
-  // 2 + 2 is also one under 2 + 3: the named reversal comes before the count slip.
-  { name: "join repeated start comes before one off (2 + 2 for 2 + 3)", activity: join23, answer: count(4), expected: "join.repeated-start" },
+  // 2 + 2 is also one under 2 + 3: either slip explains it, so it gets the correction true of both.
+  { name: "join one off wins where the start again is also one off (4 for 2 + 3)", activity: join23, answer: count(4), expected: "tenframe.off-by-one" },
+  { name: "join one off wins above the total too (6 for 3 + 2)", activity: { ...join23, id: "j32", prefill: 3 }, answer: count(6), expected: "tenframe.off-by-one" },
+  { name: "join repeated start (2 + 2 for 2 + 5)", activity: { ...join23, id: "j25", target: 7 }, answer: count(4), expected: "join.repeated-start" },
   { name: "join unclassifiable (1 for 4 + 3)", activity: join43, answer: count(1), expected: undefined },
 ];
 

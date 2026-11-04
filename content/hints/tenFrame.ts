@@ -118,8 +118,16 @@ function scatterCount(target: number): Record<HintStep, ResolvedHint> {
 }
 
 /**
+ * The narrowed rung of a board the child builds to a number: it rings the spaces the answer fills,
+ * from the first one, and says to fill those and empty the rest. The board is never reset after a
+ * miss and this rung comes after several, so it must be true whatever the board holds now: following
+ * it from any board ends on the answer.
+ */
+const FILL_THE_RING = "Fill the glowing spaces and leave the rest empty.";
+
+/**
  * One More Banana: the strategy asks which way to go without saying it; the narrowed rung names the
- * way and rings the one space that changes (the next empty space, or the last full one).
+ * way from the starting number and rings the spaces the answer fills.
  */
 function oneMoreOrLess(prefill: number, target: number): Record<HintStep, ResolvedHint> {
   const more = target > prefill;
@@ -131,19 +139,12 @@ function oneMoreOrLess(prefill: number, target: number): Record<HintStep, Resolv
       "Count them. Is the number you need one more, or one less?",
       "Count them. Do you need one more, or one less?"
     ),
-    narrowed: more
-      ? rung(
-          "narrowed",
-          "You need one more. Add one in the glowing space, then count them all.",
-          "One more: add one in the glowing space.",
-          { highlight: { kind: "pulse-cells", cells: [prefill] } }
-        )
-      : rung(
-          "narrowed",
-          "You need one less. Take away the glowing one, then count them all.",
-          "One less: take away the glowing one.",
-          { highlight: { kind: "pulse-cells", cells: [prefill - 1] } }
-        ),
+    narrowed: rung(
+      "narrowed",
+      `You need ${way.toLowerCase()} than ${prefill}. ${FILL_THE_RING}`,
+      `${way} than ${prefill}: fill the glowing spaces, leave the rest empty.`,
+      { highlight: { kind: "pulse-cells", cells: range(0, target) } }
+    ),
     worked: rung(
       "worked",
       `Watch: there ${isAre(prefill)} ${prefill}. ${way} than ${prefill} is ${target}. Now you try.`,
@@ -164,8 +165,9 @@ function oneMoreOrLess(prefill: number, target: number): Record<HintStep, Resolv
 }
 
 /**
- * Hop On the Log: count on from the ones already there. The narrowed rung rings the spaces the ones
- * joining fill, as the basket's narrowed rung does; only the worked rung says the total.
+ * Hop On the Log: count on from the ones already there. The narrowed rung rings every space the total
+ * fills, the ones already full included, as the basket's narrowed rung does; only the worked rung says
+ * the total.
  */
 function joinOn(prefill: number, target: number): Record<HintStep, ResolvedHint> {
   const added = target - prefill;
@@ -182,9 +184,9 @@ function joinOn(prefill: number, target: number): Record<HintStep, ResolvedHint>
     ),
     narrowed: rung(
       "narrowed",
-      `Add ${added} more. The glowing spaces show where.`,
-      `Add ${added} more, in the glowing spaces.`,
-      { highlight: { kind: "pulse-cells", cells: range(prefill, target) } }
+      `${FILL_THE_RING} Then count them all.`,
+      "Fill the glowing spaces, leave the rest empty. Count them all.",
+      { highlight: { kind: "pulse-cells", cells: range(0, target) } }
     ),
     worked: rung(
       "worked",
