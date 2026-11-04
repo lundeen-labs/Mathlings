@@ -180,8 +180,18 @@ const bal: Activity = {
 } as Activity;
 
 function ringIds(): string[] {
-  return screen.queryAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id") ?? "");
+  return screen.queryAllByTestId("hint-ring").map((r) => r.getAttribute("data-ring-for") ?? "");
 }
+
+describe("Stage — a hint ring is never taken for a slot", () => {
+  it("marks the ring with data-ring-for, so [data-snap-id] reads only the slots while a ring glows", () => {
+    render(<TenFrame activity={tf} reducedMotion calmMode={false} onAnswer={vi.fn()} hintHighlight={{ kind: "pulse-cells", cells: [0, 1] }} />);
+    const rings = screen.getAllByTestId("hint-ring");
+    expect(rings.map((r) => r.getAttribute("data-ring-for"))).toEqual(["cell-0", "cell-1"]);
+    for (const ring of rings) expect(ring).not.toHaveAttribute("data-snap-id");
+    expect(document.querySelector("[data-snap-id]")?.getAttribute("data-testid")).not.toBe("hint-ring"); // the first one is a slot
+  });
+});
 
 describe("Stage — hint highlight overlay", () => {
   it("highlightedSnapIds maps each directive to this scene's snaps and drops ids it does not have", () => {

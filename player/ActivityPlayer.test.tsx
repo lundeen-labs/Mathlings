@@ -528,7 +528,7 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.queryAllByTestId("hint-ring")).toEqual([]); // the guide asks first: nothing glows yet
     act(() => { vi.advanceTimersByTime(bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null)); });
     expect(screen.getByTestId("demonstration")).toBeInTheDocument();
-    expect(screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"))).toEqual(["cell-0", "cell-1"]);
+    expect(screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-ring-for"))).toEqual(["cell-0", "cell-1"]);
     fireEvent.click(screen.getByTestId("tenframe-done")); // the first try (an empty frame): the demonstration is over
     expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
   });
@@ -541,7 +541,7 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     fireEvent.keyDown(berry, { key: "Enter" });
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getByTestId("tenframe-done"));
     expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "narrowed");
-    const rings = screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"));
+    const rings = screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-ring-for"));
     expect(rings).toEqual(["cell-0", "cell-1", "cell-2", "cell-3", "cell-4", "cell-5", "cell-6"]);
   });
 

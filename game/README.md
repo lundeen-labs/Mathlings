@@ -5,6 +5,13 @@ real buttons), the piece and board art (`art.tsx`, `boards.tsx`), the cast (`cha
 backdrops (`environment/`), physics (`physics/`, `usePhysics.ts`), particles, the palette, viewport
 and board-fit rules, and who hosts each activity (`guides.ts`).
 
+On the Stage a slot carries `data-snap-id`, and a hint ring glowing round it carries `data-ring-for`
+(the slot's id), so `[data-snap-id]` always reads slots, never a ring, while a hint or Newton's
+demonstration glows. A stone on a tilted seesaw pan is hit-tested where it is drawn (the Stage sets
+`scene.hitOffset` from the physics' `offsetOf`), and the guide's demonstration (`demoMove`) carries a
+piece the way the item asks: into a slot, one tick along, or, where the scene says `demoTakesOut`, the
+last placed piece home.
+
 ## Who hosts an activity (`guides.ts`)
 
 `JUNGLE_REGIONS` names the six live Jungle places and their hosts (Beaker, Rhythm, Atlas, Pixel, and,

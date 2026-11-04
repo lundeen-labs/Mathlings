@@ -826,7 +826,7 @@ export default function Stage({
                 >
                   <g
                     data-testid="hint-ring"
-                    data-snap-id={snap.id}
+                    data-ring-for={snap.id} // not data-snap-id: that marks the slots themselves, and a ring is not one
                     data-pulse={motion ? "true" : "false"}
                     className={motion ? "hint-ring-pulse" : undefined}
                   >
