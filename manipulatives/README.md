@@ -20,42 +20,62 @@ correctness logic.
 
 ## TenFrame
 
-Renders `ten_frame_build` activities (`{ target; frames: 1 | 2 }`). A ten-frame is a
-2×5 grid (10 cells); `frames: 2` stacks two frames (20 cells) for teen numbers. The
-child taps an empty cell to fill it and taps a filled cell to empty it (toggle), then
-presses **Done** to commit `{ kind: "count", value: <filledCount> }`.
+Renders `ten_frame_build` activities (`{ target; frames: 1 | 2 }`, plus each kind's own fields). A
+ten-frame is a 2×5 grid (10 cells); `frames: 2` stacks two frames (20 cells) for teen numbers. The
+scene (`scenes/tenFrameScene.ts`) is played on the shared `game/Stage.tsx`: the child drags a piece into
+a cell or taps it (tap-to-place; a tap on a placed piece sends it back), and from the keyboard Tabs to a
+piece, presses Enter to pick it up, an arrow to aim and Enter to drop (Enter with no aim taps it).
+**Done** commits `{ kind: "count", value: <filled cells> }`; Done on a board the child has not touched
+asks for a hint instead (`onUntouchedDone`). `TenFrame.tsx` supplies only each kind's board drawing,
+its accessible name and the Done row; all gesture, keyboard and answer logic is the runtime's.
 
-Extra prop: `testHarness?: boolean` — forces the DOM path (see below).
+Five kinds share the board (`variant`, `core/kind.ts`):
 
-### Two render paths, one interaction model
+| Kind | Board | The answer |
+|---|---|---|
+| default (Fill the Basket) | Beaker's basket; Atlas's nut crates past ten | the cells filled |
+| `chain` (Barrel of Monkeys) | two chains of five on a branch | the links filled |
+| `scatter` (Firefly Count) | a jar holding the ten-frame beside a dusk meadow; exactly `target` fireflies scattered there (`scatterSeed`); a firefly tapped into the jar glows | the numeral picked on `NumberChoice` |
+| `fill_to` (One More Banana) | Sage's basket, one per ten, starting with `prefill` **removable** bananas (`placePrefill` after `createScene`) | the whole basket, prefill included |
+| `join` (Hop On the Log) | Zen's log with `prefill` **locked** frogs (`lockedPrefill`), one frog waiting in the pond under each empty space | every frog on the log |
 
-`useTenFrameState` holds the `boolean[]` of filled cells plus `toggle`/`commit`.
-Both paths drive that same hook, so behaviour is pixel- and answer-identical:
+Firefly Count is the one kind whose board is not graded: moving the fireflies into the frame is a
+counting aid (counted ones leave the meadow, so none is counted twice or missed), and the answer is the
+numeral. `NumberChoice.tsx` is that numeral: the numerals 1 to `max` (10 or 20) as one native radio
+group in a fieldset with a visible legend ("How many fireflies?"), tiles of 60 px in rows of five, the
+chosen one marked by colour, a check mark and a thicker border. Choosing never commits (arrowing
+through the group is never an answer); Done commits the numeral, and Done with none chosen asks for a
+hint. The numerals and Done sit side by side, to the right on a wide screen (clear of the guide's and
+Newton's corner bubbles). On a sideways phone the row is too wide to start right of the guide and
+Newton in the bottom-left corner, so the numerals go to the right edge and Done sits to their left at
+the top of the row, above the guide's head; the DOM keeps the numerals first, so Tab order is still
+choose, then Done (the legend is then read only by a screen reader; the guide's ask already says it).
+The tiles' resting lip is a class, not an inline style, so the keyboard focus ring (a white outline in
+a thick ink ring) shows. The fireflies are named by letter ("firefly A"), never by number, and the jar's
+spaces are all "a space in the jar" ("a space in the ten-frame" for dots), so neither a name nor the
+"firefly J placed in ..." announcement says the count. One More Banana's bananas are named in their
+spaces' order (1 to `prefill` in the basket, the tray's on from there), so a screen reader never hears
+"banana 10" in a basket of one. The stage fits a board to where its pieces start, and the basket's
+bananas start in the cells but go home to the tray's end, so One More Banana passes the whole tray
+(`trayBox`) in its drawn bounds: a banana taken out always lands on the board, never under Done or off
+the screen (`TenFrame.test.tsx` checks every item at both board tiers).
 
-- **Pixi path (default)** — `PixiTenFrame.tsx`. `@pixi/react` v8: `extend({ Container, Graphics })`
-  registers the classes as `pixiContainer` / `pixiGraphics` JSX; cells are drawn with the
-  v8 `Graphics` chain (`g.roundRect(...).fill(...).stroke(...)`, **not** v7 `beginFill`);
-  taps use `eventMode="static"` + `onPointerTap`.
-- **DOM fallback path** — accessible `<button data-testid="cell-N" aria-pressed>` cells.
-  Used when `testHarness` is true **or** WebGL is unavailable. A React error boundary
-  (`WebGLBoundary`) wraps the Pixi subtree and renders the DOM grid as its fallback
-  (spec §17), so the same DOM path is both the unit-test seam and the real no-WebGL fallback.
-  The Pixi module is `lazy()`-imported, so the DOM/test path never loads
-  `@pixi/react` / `react-reconciler`.
+The narrowed hint of One More Banana and Hop On the Log rings every space the answer fills, from the
+first one, and says to fill those and leave the rest empty. The board is never reset after a miss, so
+the rung has to be true whatever the board holds; `content/hints/tenFrame.test.ts` follows it from every
+board count, in and out of order, and checks it always ends on the answer.
 
-### StrictMode lifecycle
+CPA tiers (from `cpaLevel`, kept to the kind's tiers with `clampTier`): concrete story pieces;
+pictorial dots in ink-outlined frames (the same cells and moves); abstract, the sentence on the
+`AbstractPad` ("5 + 2 = ?", "4 + 1 = ?", "4 − 1 = ?", "4 + 3 = ?"). A scattered count has no sentence
+(`KIND_TIERS` stops it at pictorial), so an abstract request draws it pictorially. The board is keyed on
+the tier, so a tier change builds a fresh scene. The drawings of the Wave 1a boards live in
+`game/decor/tenFrame.tsx` (the jar, the glows, the meadow, the log, the pond) and their pieces in
+`game/pieces/{Firefly,Froglet}.tsx`.
 
-We never call `Application.init()` in a bare `useEffect`. `@pixi/react`'s `<Application>`
-component owns the Pixi `Application` lifecycle (init on mount, destroy on unmount), which
-is what makes the canvas safe under React 19 StrictMode's intentional double-mount — the
-context7 `/pixijs/pixi-react` v8 docs show the canvas owned declaratively by `<Application>`,
-with no manual init/destroy effect to double-fire. Any per-cell resource is keyed to a ref
-inside the component and cleaned up by React, not by a hand-rolled effect.
-
-### `reducedMotion`
-
-Per `a11y/motion.ts`, `reducedMotion` makes fills instant (no scale/alpha entrance tween).
-It gates animation only — the committed answer is identical with it on or off.
+Extra prop: `testHarness?: boolean` — kept for API compatibility with the earlier Pixi build; the stage is
+DOM/SVG only now, so it has no effect. `reducedMotion` and calm mode stop the motion (the flight into a
+cell, the celebration) and never change the committed answer.
 
 ## NumberLine
 

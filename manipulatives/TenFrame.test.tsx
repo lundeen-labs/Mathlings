@@ -4,6 +4,10 @@ import userEvent from "@testing-library/user-event";
 import TenFrame from "./TenFrame";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
+import { CONTENT } from "../content";
+import { kindKey } from "../core/kind";
+import { buildTenFrameScene } from "../scenes/tenFrameScene";
+import { tapEntity } from "../interaction/scene";
 
 function makeActivity(target: number, frames: 1 | 2): Activity {
   return {
@@ -131,5 +135,188 @@ describe("TenFrame (direct-manipulation, DOM mirror path)", () => {
     await place(user, 4);
     await user.click(screen.getByTestId("tenframe-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 4 });
+  });
+});
+
+const wave1a = (extra: Partial<Extract<Activity, { type: "ten_frame_build" }>>): Activity =>
+  ({ ...makeActivity(5, 1), id: "w", skills: ["s"], ...extra }) as Activity;
+
+describe("Firefly Count (scatter): an ungraded organiser, then the numeral", () => {
+  const scatter = wave1a({ variant: "scatter", target: 6, scatterSeed: 61 });
+  const fireflies = () => screen.getAllByTestId("entity-node").filter((n) => n.getAttribute("aria-label")?.startsWith("firefly"));
+
+  it("shows the jar's ten spaces, the scattered fireflies by letter, and the numerals 1 to 10", () => {
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={vi.fn()} />);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-variant", "scatter");
+    expect(screen.getByRole("group", { name: "A jar with ten spaces, and fireflies in the meadow to count" })).toBeInTheDocument();
+    expect(fireflies().map((n) => n.getAttribute("aria-label"))).toEqual(["firefly A", "firefly B", "firefly C", "firefly D", "firefly E", "firefly F"]);
+    expect(screen.getAllByRole("radio")).toHaveLength(10);
+    expect(screen.getByRole("group", { name: "How many fireflies?" })).toBeInTheDocument();
+  });
+
+  it("commits the numeral chosen, not how many fireflies are in the jar", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={onAnswer} onUntouchedDone={vi.fn()} />);
+    fireflies()[0].focus(); // one firefly into the jar: pick it up, Enter again taps it into the next space
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
+    expect(screen.getAllByText(/^a space in the jar: filled, 1 of 1$/)).toHaveLength(1);
+    await user.click(screen.getByRole("radio", { name: "6" }));
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 6 });
+  });
+
+  it("asks for a hint, without grading, when Done is pressed before a numeral is chosen", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const onUntouchedDone = vi.fn();
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={onAnswer} onUntouchedDone={onUntouchedDone} />);
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onUntouchedDone).toHaveBeenCalledTimes(1);
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("keeps Done off until a numeral is chosen when there is no hint to ask for (the warm-up)", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={onAnswer} />);
+    expect(screen.getByTestId("tenframe-done")).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: "5" }));
+    expect(screen.getByTestId("tenframe-done")).toBeEnabled();
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 5 });
+  });
+
+  it("draws dots at the pictorial tier, and the pictorial tier again when the sentence is asked for (it has none)", () => {
+    const { unmount } = render(<TenFrame activity={scatter} reducedMotion onAnswer={vi.fn()} cpaLevel="pictorial" />);
+    expect(screen.getByRole("group", { name: "How many dots?" })).toBeInTheDocument();
+    unmount();
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={vi.fn()} cpaLevel="abstract" />);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "pictorial");
+    expect(screen.queryByTestId("abstract-pad")).not.toBeInTheDocument();
+  });
+
+  it("does not let the numeral change during the celebration", () => {
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={vi.fn()} celebrating />);
+    for (const radio of screen.getAllByRole("radio")) expect(radio).toBeDisabled();
+    expect(screen.getByTestId("tenframe-done")).toBeDisabled();
+  });
+});
+
+describe("One More Banana (fill_to): bananas the child may take out again", () => {
+  const more = wave1a({ variant: "fill_to", prefill: 4, target: 5 });
+  const less = wave1a({ variant: "fill_to", prefill: 4, target: 3 });
+
+  it("starts with the basket's bananas already in, each one a piece the child can move", () => {
+    render(<TenFrame activity={more} reducedMotion onAnswer={vi.fn()} />);
+    expect(screen.getAllByText(/^cell \d+: filled, 1 of 1$/)).toHaveLength(4);
+    const placed = screen.getAllByTestId("entity-node").filter((n) => (n.textContent ?? "").includes(", placed"));
+    expect(placed).toHaveLength(4);
+    expect(screen.queryAllByTestId("fixed-piece")).toHaveLength(0); // nothing locked
+  });
+
+  it("commits the whole basket: one added makes one more", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<TenFrame activity={more} reducedMotion onAnswer={onAnswer} onUntouchedDone={vi.fn()} />);
+    const free = screen.getAllByTestId("entity-node").filter((n) => (n.textContent ?? "").includes(", free"));
+    expect(free).toHaveLength(6);
+    free[0].focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard("{ArrowUp}");
+    await user.keyboard("{Enter}");
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 5 });
+  });
+
+  it("commits one less when a banana is taken out (keyboard: pick it up, Enter again sends it home)", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<TenFrame activity={less} reducedMotion onAnswer={onAnswer} onUntouchedDone={vi.fn()} />);
+    const placed = screen.getAllByTestId("entity-node").filter((n) => (n.textContent ?? "").includes(", placed"));
+    placed[3].focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
+    expect(screen.getAllByText(/^cell \d+: filled, 1 of 1$/)).toHaveLength(3);
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 3 });
+  });
+
+  it("fits the whole tray in the board, so every banana taken out of the basket lands on the board (every item, both board tiers)", () => {
+    // The stage fits a board to where its pieces start; the basket's bananas start in the cells and go
+    // home to the tray's end, so the board's own bounds must take the tray in.
+    const items = CONTENT.filter((c): c is Extract<Activity, { type: "ten_frame_build" }> => kindKey(c) === "ten_frame_build:fill_to");
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const { container, unmount } = render(<TenFrame activity={item} reducedMotion onAnswer={vi.fn()} cpaLevel={tier} />);
+        const viewBox = container.querySelector("svg[viewBox]")?.getAttribute("viewBox") ?? "";
+        const [bx, by, bw, bh] = viewBox.split(" ").map(Number);
+        unmount();
+        const scene = buildTenFrameScene(item, tier);
+        for (const e of [...scene.entities.values()].filter((p) => p.occupies !== null)) tapEntity(scene, e.id);
+        for (const e of scene.entities.values()) {
+          const half = Math.max(e.shape.type === "circle" ? e.shape.r : 0, 22); // a piece's 44 px hit box
+          const where = `${item.id} ${tier} ${e.id}`;
+          expect(e.pos.x - half, where).toBeGreaterThanOrEqual(bx);
+          expect(e.pos.x + half, where).toBeLessThanOrEqual(bx + bw);
+          expect(e.pos.y - half, where).toBeGreaterThanOrEqual(by);
+          expect(e.pos.y + half, where).toBeLessThanOrEqual(by + bh);
+        }
+      }
+    }
+  });
+
+  it("reads the board as untouched until the child moves something, so Done asks for a hint instead", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    const onUntouchedDone = vi.fn();
+    render(<TenFrame activity={more} reducedMotion onAnswer={onAnswer} onUntouchedDone={onUntouchedDone} />);
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onUntouchedDone).toHaveBeenCalledTimes(1);
+    expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("writes the sentence at the abstract tier: start, and one more or one less", () => {
+    const { unmount } = render(<TenFrame activity={more} reducedMotion onAnswer={vi.fn()} cpaLevel="abstract" />);
+    expect(screen.getByTestId("abstract-spoken")).toHaveTextContent("4 plus 1 equals what number?");
+    unmount();
+    render(<TenFrame activity={less} reducedMotion onAnswer={vi.fn()} cpaLevel="abstract" />);
+    expect(screen.getByTestId("abstract-spoken")).toHaveTextContent("4 minus 1 equals what number?");
+  });
+});
+
+describe("Hop On the Log (join): frogs already on the log, locked, counted in the total", () => {
+  const join = wave1a({ variant: "join", prefill: 4, target: 7 });
+
+  it("draws the frogs already there as fixed pieces and the pond's frogs as movable ones", () => {
+    render(<TenFrame activity={join} reducedMotion onAnswer={vi.fn()} />);
+    expect(screen.getByRole("group", { name: "A log with ten spaces, some frogs already on it, and frogs in the pond to add" })).toBeInTheDocument();
+    expect(screen.getAllByTestId("fixed-piece")).toHaveLength(4);
+    const frogs = screen.getAllByTestId("entity-node");
+    expect(frogs).toHaveLength(6);
+    for (const f of frogs) expect(f.getAttribute("aria-label")).toMatch(/^little frog \d+$/);
+  });
+
+  it("commits every frog on the log, the ones already there included", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<TenFrame activity={join} reducedMotion onAnswer={onAnswer} onUntouchedDone={vi.fn()} />);
+    const frogs = screen.getAllByTestId("entity-node");
+    for (let i = 0; i < 3; i++) {
+      frogs[i].focus();
+      await user.keyboard("{Enter}");
+      await user.keyboard("{ArrowUp}");
+      await user.keyboard("{Enter}");
+    }
+    await user.click(screen.getByTestId("tenframe-done"));
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "count", value: 7 });
+  });
+
+  it("writes the sentence at the abstract tier: the frogs there plus the ones that hop on", () => {
+    render(<TenFrame activity={join} reducedMotion onAnswer={vi.fn()} cpaLevel="abstract" />);
+    expect(screen.getByTestId("abstract-spoken")).toHaveTextContent("4 plus 3 equals what number?");
   });
 });
