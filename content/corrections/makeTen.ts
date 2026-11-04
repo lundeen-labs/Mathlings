@@ -35,7 +35,7 @@ export const MAKE_TEN_CORRECTIONS: Record<string, Correction> = {
   "bond.repeated-part": {
     tag: "bond.repeated-part",
     speech: "That is the part you can see. Count on from it to all of them.",
-    caption: "That's the part you see. Count on to all of them.",
+    caption: "That's the part you see. Count on to all.",
     icon: "👀",
     cpaHint: "stay",
   },

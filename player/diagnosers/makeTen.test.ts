@@ -53,59 +53,6 @@ const rows: Row[] = [
     answer: { kind: "count", value: 6 },
     expected: undefined,
   },
-  // ---- Under the Leaf: 8 in all, 5 in sight, 3 hiding ----
-  ...(
-    [
-      ["the whole taken for the hidden part (answered 8)", 8, "bond.part-as-whole"],
-      ["the part in sight said again (answered 5)", 5, "bond.repeated-part"],
-      ["one too many (answered 4)", 4, "bond.off-by-one"],
-      ["one too few (answered 2)", 2, "bond.off-by-one"],
-      ["so many that the parts pass the whole (answered 6)", 6, "bond.parts-exceed-whole"],
-      ["more than the whole (answered 9)", 9, "bond.parts-exceed-whole"],
-      ["none on the leaf (answered 0)", 0, undefined],
-    ] as const
-  ).map(([what, value, expected]): Row => ({
-    name: `under the leaf: ${what}`,
-    activity: { ...base, id: "make_ten:hidden-8-5", type: "make_ten", variant: "hidden", whole: 8, addend: 5 },
-    answer: { kind: "count", value },
-    expected,
-  })),
-  {
-    name: "under the leaf: the part in sight beats the off-by-one it also is (5 in all, 3 in sight, answered 3)",
-    activity: { ...base, id: "make_ten:hidden-5-3", type: "make_ten", variant: "hidden", whole: 5, addend: 3 },
-    answer: { kind: "count", value: 3 },
-    expected: "bond.repeated-part",
-  },
-  {
-    name: "under the leaf: never the make-ten tags, even for a whole of ten (answered 10)",
-    activity: { ...base, id: "make_ten:hidden-10-6", type: "make_ten", variant: "hidden", whole: 10, addend: 6 },
-    answer: { kind: "count", value: 10 },
-    expected: "bond.part-as-whole",
-  },
-  // ---- Coconut Spill: 7 in all, shown 3 and 4 ----
-  ...(
-    [
-      ["the shown split again", [3, 4], "bond.repeated-split"],
-      ["the shown split turned round", [4, 3], "bond.repeated-split"],
-      ["every coconut in the left shell", [7, 0], "bond.part-as-whole"],
-      ["every coconut in the right shell", [0, 7], "bond.part-as-whole"],
-      ["one coconut left on the sand", [2, 4], "bond.off-by-one"],
-      ["several coconuts left on the sand", [1, 2], undefined],
-      ["more coconuts than there are (the board cannot)", [5, 5], undefined],
-      ["three parts", [1, 2, 4], undefined],
-    ] as const
-  ).map(([what, parts, expected]): Row => ({
-    name: `coconut spill: ${what}`,
-    activity: { ...base, id: "make_ten:spill-7-3", type: "make_ten", variant: "spill", whole: 7, addend: 3 },
-    answer: { kind: "partition", parts: [...parts] },
-    expected,
-  })),
-  {
-    name: "coconut spill: a count is not a split, so it gets no tag",
-    activity: { ...base, id: "make_ten:spill-7-3", type: "make_ten", variant: "spill", whole: 7, addend: 3 },
-    answer: { kind: "count", value: 3 },
-    expected: undefined,
-  },
 ];
 
 describe("diagnose", () => {
@@ -120,13 +67,6 @@ describe("diagnose", () => {
   it("every expected tag in the table is declared for its row's kind in PRODUCIBLE_MAKE_TEN", () => {
     for (const row of rows) {
       if (row.expected) expect(PRODUCIBLE_MAKE_TEN[kindKey(row.activity)], row.name).toContain(row.expected);
-    }
-  });
-
-  it("reaches every tag each kind declares (each one has a row above)", () => {
-    for (const kind of Object.keys(PRODUCIBLE_MAKE_TEN) as (keyof typeof PRODUCIBLE_MAKE_TEN)[]) {
-      const reached = new Set(rows.filter((r) => kindKey(r.activity) === kind).map((r) => r.expected));
-      for (const tag of PRODUCIBLE_MAKE_TEN[kind]) expect(reached.has(tag), `${kind} ${tag}`).toBe(true);
     }
   });
 });

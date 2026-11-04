@@ -26,6 +26,7 @@ import {
   buildMakeTenScene,
   LEAF_CENTER,
   LEAF_ID,
+  leafTrayBox,
   sandPosition,
   seenPosition,
   SHELL_CENTERS,
@@ -39,7 +40,7 @@ import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
 import { RaftFrame } from "../game/boards";
-import { LeafBoard, leafSize, ShellsBoard } from "../game/decor/makeTen";
+import { LeafBoard, leafSize, ShellsBoard, storeBox } from "../game/decor/makeTen";
 import { PALETTE } from "../game/palette";
 
 export interface MakeTenProps extends RendererProps {
@@ -102,10 +103,15 @@ function MakeTenBoard(props: MakeTenProps & { tier: SceneTier }) {
     const last = seenPosition(Math.min(addend, 5) - 1);
     const rows = addend > 5 ? 2 : 1;
     const seen = { x: 2, y: 2, w: last.x + CELL / 2 + 10, h: rows * (CELL + 8) + 12 };
-    label = `${addend} ${seenNoun} you can see, a leaf with some hiding under it, and ${noun} to put on the leaf`;
+    label = `${addend} ${seenNoun} you can see, a leaf with some hiding under it, and a basket of ${noun} to put on the leaf`;
     const blade = leafSize(ZONE);
-    decor = <LeafBoard seen={seen} leaf={LEAF_CENTER} zone={ZONE} pictorial={pictorial} hot={heldOver(scene, LEAF_ID)} />;
-    decorBounds = { x: 0, y: LEAF_CENTER.y - blade.h / 2 - 6, w: LEAF_CENTER.x + blade.w / 2 + 10, h: blade.h + 12 };
+    const store = leafTrayBox(whole);
+    decor = <LeafBoard seen={seen} leaf={LEAF_CENTER} zone={ZONE} store={store} pictorial={pictorial} hot={heldOver(scene, LEAF_ID)} />;
+    // The leaf and the basket below it (the tray's pieces are measured by the Stage; the basket reaches past them).
+    const basket = storeBox(store);
+    const top = LEAF_CENTER.y - blade.h / 2 - 6;
+    const right = Math.max(LEAF_CENTER.x + blade.w / 2 + 10, basket.x + basket.w);
+    decorBounds = { x: 0, y: top, w: right, h: basket.y + basket.h + 4 - top };
     // The pieces in sight are drawn, not buttons, so their count is said in words.
     aside = (
       <p data-testid="hidden-seen" className="sr-only">

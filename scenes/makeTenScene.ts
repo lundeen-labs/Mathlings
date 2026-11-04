@@ -188,6 +188,18 @@ function trayPosition(i: number, n: number, x: number, y: number): { x: number; 
   return { x: x - ((perRow - 1) * TRAY_PITCH) / 2 + col * TRAY_PITCH, y: y + ZONE_TO_TRAY + row * TRAY_PITCH };
 }
 
+/**
+ * The box round the centres of Under the Leaf's tray spots (the `whole` bananas under the leaf), where
+ * the decor draws the basket they come from: that store is drawn apart from the bananas in sight, so
+ * the board never seems to show more bananas "in all" than the whole.
+ */
+export function leafTrayBox(whole: number): { x0: number; x1: number; y0: number; y1: number } {
+  const first = trayPosition(0, whole, LEAF_CENTER.x, LEAF_CENTER.y);
+  const last = trayPosition(whole - 1, whole, LEAF_CENTER.x, LEAF_CENTER.y);
+  const lastOfFirstRow = trayPosition(Math.min(TRAY_PER_ROW, whole) - 1, whole, LEAF_CENTER.x, LEAF_CENTER.y);
+  return { x0: first.x, x1: lastOfFirstRow.x, y0: first.y, y1: last.y };
+}
+
 /** Centre of the `i`-th of `n` coconuts on the sand: one row centred under the two shells. */
 export function sandPosition(i: number, n: number): { x: number; y: number } {
   const x = (SHELL_CENTERS[SHELL_LEFT].x + SHELL_CENTERS[SHELL_RIGHT].x) / 2;

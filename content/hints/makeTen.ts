@@ -76,7 +76,7 @@ function underTheLeaf(whole: number, seen: number, hidden: number): Record<HintS
     narrowed: rung(
       "narrowed",
       `Count on from the ones you can see, up to ${whole}. Put one on the glowing leaf for each count.`,
-      `Count on to ${whole}. Put one on the leaf for each count.`,
+      `Count on to ${whole}, one on the leaf each time.`,
       { highlight: { kind: "pulse-snap", snapId: "leaf" } }
     ),
     worked: rung(
@@ -125,7 +125,7 @@ function coconutSpill(activity: MakeTen): Record<HintStep, ResolvedHint> {
     narrowed: rung(
       "narrowed",
       "Take one from the glowing group and move it across. Each group keeps at least one.",
-      "Move one from the glowing group. Keep at least one in each.",
+      "Move one from the glowing group.",
       { highlight: { kind: "pulse-snap", snapId: giver } }
     ),
     worked: rung(

@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MakeTen from "./MakeTen";
-import { LeafBoard, ShellsBoard } from "../game/decor/makeTen";
+import { LeafBoard, leafSize, shellInside, ShellsBoard, storeBox } from "../game/decor/makeTen";
+import { buildMakeTenScene, LEAF_CENTER, leafTrayBox, SHELL_CENTERS, SHELL_LEFT, SHELL_RIGHT, solveTo, ZONE } from "../scenes/makeTenScene";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 
@@ -161,6 +162,25 @@ describe("Under the Leaf", () => {
     expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5); // in sight, not buttons
     expect(screen.getAllByTestId("entity-node")).toHaveLength(8);
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("5 bananas you can see"));
+    expect(screen.getByTestId("dom-mirror")).toHaveAttribute("aria-label", expect.stringContaining("and a basket of bananas to put on the leaf"));
+  });
+
+  it("keeps the bananas to put on the leaf in a basket apart from the ones in sight and from the leaf", () => {
+    for (const whole of [2, 5, 6, 10]) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const a = bond("hidden", whole, 1, tier);
+        const scene = buildMakeTenScene(a, tier);
+        const basket = storeBox(leafTrayBox(whole));
+        const blade = leafSize(ZONE);
+        expect(basket.y, `${whole} ${tier}`).toBeGreaterThan(LEAF_CENTER.y + blade.h / 2); // below the leaf
+        for (const e of scene.entities.values()) {
+          const r = e.shape.type === "circle" ? e.shape.r : 0;
+          const inBasket = e.pos.x - r >= basket.x && e.pos.x + r <= basket.x + basket.w && e.pos.y - r >= basket.y && e.pos.y + r <= basket.y + basket.h;
+          // every banana to put on the leaf is in the basket; the one in sight is not
+          expect(inBasket, `${whole} ${tier} ${e.id}`).toBe(e.draggable);
+        }
+      }
+    }
   });
 
   it("commits the count put on the leaf, by keyboard", async () => {
@@ -188,7 +208,7 @@ describe("Under the Leaf", () => {
     const { container } = render(
       // aria-hidden, as the Stage's own board layer is (the boards are decoration)
       <svg aria-hidden="true">
-        <LeafBoard seen={{ x: 0, y: 0, w: 100, h: 60 }} leaf={{ x: 300, y: 80 }} zone={{ w: 260, h: 120 }} pictorial={false} hot />
+        <LeafBoard seen={{ x: 0, y: 0, w: 100, h: 60 }} leaf={{ x: 300, y: 80 }} zone={{ w: 260, h: 120 }} store={{ x0: 200, x1: 400, y0: 230, y1: 280 }} pictorial={false} hot />
         <ShellsBoard shells={[{ x: 150, y: 70 }, { x: 460, y: 70 }]} zone={{ w: 260, h: 120 }} sand={{ x0: 60, x1: 540, y: 220 }} pictorial hot={[false, true]} />
       </svg>,
     );
@@ -244,6 +264,35 @@ describe("Coconut Spill", () => {
     await user.click(screen.getByTestId("maketen-done"));
     expect(onUntouchedDone).toHaveBeenCalledTimes(1);
     expect(onAnswer).not.toHaveBeenCalled();
+  });
+
+  it("draws each shell (or group) round every place its coconuts can sit, for every split of every whole", () => {
+    /**
+     * Is the circle inside the box with all four corners rounded (stricter than the bowl, whose top is
+     * square)? It is when its centre lies within `corner - r` of the box's inner rectangle.
+     */
+    const inside = (p: { x: number; y: number }, r: number, b: ReturnType<typeof shellInside>) => {
+      const cx = Math.min(Math.max(p.x, b.x0 + b.corner), b.x1 - b.corner);
+      const cy = Math.min(Math.max(p.y, b.y0 + b.corner), b.y1 - b.corner);
+      return r <= b.corner && Math.hypot(p.x - cx, p.y - cy) + r <= b.corner;
+    };
+    let checked = 0;
+    for (let whole = 4; whole <= 10; whole++) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        for (let left = 0; left <= whole; left++) {
+          const a = bond("spill", whole, 1, tier);
+          const scene = buildMakeTenScene(a, tier);
+          if (a.type === "make_ten") solveTo(scene, a, left); // `left` in the left shell, the rest in the right
+          for (const e of scene.entities.values()) {
+            const shell = e.occupies === SHELL_LEFT || e.occupies === SHELL_RIGHT ? e.occupies : null;
+            if (shell === null || e.shape.type !== "circle") continue;
+            checked += 1;
+            expect(inside(e.pos, e.shape.r, shellInside(SHELL_CENTERS[shell], ZONE)), `${whole} ${tier} ${left} ${e.id}`).toBe(true);
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(500);
   });
 
   it("names the groups and dots at the pictorial tier", () => {
