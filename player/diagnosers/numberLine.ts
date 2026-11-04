@@ -12,8 +12,10 @@ const HOP_TAGS: readonly string[] = [
 /**
  * Every tag `diagnoseNumberLine` can emit, per kind (see `PRODUCIBLE_TEN_FRAME` for the rules). Each
  * list holds exactly the tags some wrong landing on the kind's own line can produce (the closure test
- * in player/kernel.equivalence.test.ts): the line runs 0 to max(10, start, target), one tick every
- * `interval`, so a tag that needs a landing past that end is left out.
+ * in player/kernel.equivalence.test.ts, which sweeps the positions 0 to max(10, start, target), one
+ * every `interval`), so a tag that needs a landing past that end is left out. Start Here and Vine
+ * Climb by Tens draw longer lines (`lineMax` in manipulatives/numberLineLayout.ts); a landing past
+ * their target is one past it (off by one, or a ten too far) or names no tag.
  */
 export const PRODUCIBLE_NUMBER_LINE: Record<KindKeyOf<"number_line_jump">, readonly string[]> = {
   "number_line_jump:default": HOP_TAGS,

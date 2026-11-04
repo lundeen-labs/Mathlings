@@ -184,15 +184,25 @@ describe("NumberLine's Wave 1a counting lines", () => {
     expect(onAnswer).toHaveBeenCalledWith({ kind: "position", value: 10 });
   });
 
-  it("Vine Climb by Tens: a knot every ten, and each arrow key hop is one ten", async () => {
+  it("Start Here: the line runs to 20 whatever the target, so the board's name never says the landing", () => {
+    const item = variant(makeActivity(13, 16, 3), { variant: "count_on_from", skills: ["number_sense.count_sequence"] });
+    render(<NumberLine activity={item} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} testHarness />);
+    expect(screen.getByTestId("snap-tick-20")).toBeInTheDocument();
+    expect(screen.queryByTestId("snap-tick-21")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dom-mirror")).toHaveAccessibleName(/Number line from 0 to 20/);
+    expect(screen.getByTestId("dom-mirror")).not.toHaveAccessibleName(/16/);
+  });
+
+  it("Vine Climb by Tens: a knot every ten to 100, and each arrow key hop is one ten", async () => {
     const user = userEvent.setup();
     const onAnswer = vi.fn<(a: Answer) => void>();
     const item = variant(makeActivity(20, 50, 30), { variant: "decades", interval: 10, skills: ["number_sense.count_sequence"] });
     render(<NumberLine activity={item} reducedMotion={false} onAnswer={onAnswer} testHarness />);
-    for (const n of [0, 10, 20, 30, 40, 50]) expect(screen.getByTestId(`snap-tick-${n}`)).toBeInTheDocument();
+    for (let n = 0; n <= 100; n += 10) expect(screen.getByTestId(`snap-tick-${n}`)).toBeInTheDocument();
     expect(screen.queryByTestId("snap-tick-21")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("snap-tick-60")).not.toBeInTheDocument();
-    expect(screen.getByTestId("dom-mirror")).toHaveAccessibleName(/knots numbered 0 to 50, a knot every 10/);
+    expect(screen.queryByTestId("snap-tick-110")).not.toBeInTheDocument();
+    // the whole vine, not one ending on the answer
+    expect(screen.getByTestId("dom-mirror")).toHaveAccessibleName(/knots numbered 0 to 100, a knot every 10/);
     await hop(user, 3); // 20 → 30 → 40 → 50
     await user.click(screen.getByTestId("numberline-done"));
     expect(onAnswer).toHaveBeenCalledWith({ kind: "position", value: 50 });

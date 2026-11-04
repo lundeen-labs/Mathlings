@@ -1,4 +1,4 @@
-import type { Activity } from "../core/types";
+import type { Activity, ActivityOf } from "../core/types";
 
 /** Geometry shared by the Pixi and DOM number-line paths so both stay pixel-identical. */
 export const AXIS_PAD = 32; // px padding on each end of the axis
@@ -17,13 +17,26 @@ export interface NumberLineSpec {
 }
 
 /**
- * Narrow the activity union to the number-line variant (the only kind this renderer plays).
+ * The line's last number. Every line runs from 0 to at least `max(10, start, target)`: at least 0..10,
+ * and always far enough to hold both the start and the target. Coconut Countdown counts back from past
+ * ten (start 15, target 12), so a line sized by the target alone would leave the start, where the guide
+ * stands, off the end; its last tick is the start it was given, never the answer.
  *
- * The line runs from 0 to `max(10, start, target)`: at least 0..10, and always far enough to hold
- * both the start and the target. Coconut Countdown counts back from past ten (start 15, target 12),
- * so a line sized by the target alone would leave the start, where the guide stands, off the end.
- * The grader's answer space (`player/answerSpace.ts`) sizes every line the same way.
+ * The two counting-on lines run to their whole band instead: Start Here to 20, Vine Climb by Tens to
+ * 100. Sized to the target, the target would be the last tick on almost every item, so a child could
+ * hop to the end, and the board's name ("knots numbered 0 to 50") would say the answer before the ask.
+ *
+ * `player/answerSpace.ts` still sizes its sweep of positions by `max(10, start, target)`, a part of
+ * this line on the two counting-on kinds; every tag either kind declares is reached inside that part.
  */
+export function lineMax(activity: ActivityOf<"number_line_jump">): number {
+  const fits = Math.max(10, activity.start, activity.target);
+  if (activity.variant === "count_on_from") return Math.max(20, fits);
+  if (activity.variant === "decades") return Math.max(100, fits);
+  return fits;
+}
+
+/** Narrow the activity union to the number-line variant (the only kind this renderer plays). */
 export function asNumberLine(activity: Activity): NumberLineSpec {
   if (activity.type !== "number_line_jump") {
     throw new Error(`NumberLine received a ${activity.type} activity`);
@@ -32,7 +45,7 @@ export function asNumberLine(activity: Activity): NumberLineSpec {
     start: activity.start,
     target: activity.target,
     step: activity.step ?? 1,
-    max: Math.max(10, activity.start, activity.target),
+    max: lineMax(activity),
     interval: activity.interval ?? 1,
   };
 }

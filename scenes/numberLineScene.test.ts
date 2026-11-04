@@ -119,11 +119,11 @@ describe("buildNumberLineScene", () => {
     expect(gradeAnswer(back, scene.deriveAnswer(scene)).correct).toBe(true);
   });
 
-  it("Vine Climb by Tens draws a knot every ten, a hop apart, and grades the knot it lands on", () => {
+  it("Vine Climb by Tens draws a knot every ten to 100, a hop apart, and grades the knot it lands on", () => {
     const tens: Activity = { ...line(20, 50, 30), variant: "decades", interval: 10 };
     for (const tier of ["concrete", "pictorial"] as const) {
       const scene = buildNumberLineScene(tens, tier);
-      expect(scene.snaps.map((s) => s.id)).toEqual(["tick-0", "tick-10", "tick-20", "tick-30", "tick-40", "tick-50"]);
+      expect(scene.snaps.map((s) => s.id)).toEqual(Array.from({ length: 11 }, (_, i) => `tick-${i * 10}`));
       // one TICK_GAP between knots, the same pitch as a line of ones
       expect(scene.snaps[1].pos.x - scene.snaps[0].pos.x).toBe(tickX(1) - tickX(0));
       expect(scene.snaps[3].pos.x).toBe(tickX(30, 10));
@@ -131,15 +131,30 @@ describe("buildNumberLineScene", () => {
       expect(marker.pos.x).toBe(tickX(20, 10));
       const c = marker.constraint!;
       if (c.type !== "axis") throw new Error("expected axis constraint");
-      expect(c.to).toEqual({ x: tickX(50, 10), y: AXIS_Y });
+      expect(c.to).toEqual({ x: tickX(100, 10), y: AXIS_Y });
       expect(scene.deriveAnswer(scene)).toEqual({ kind: "position", value: 20 });
       moveEntityToSnap(scene, "marker", "tick-40");
       const short = scene.deriveAnswer(scene);
       expect(short).toEqual({ kind: "position", value: 40 });
       expect(gradeAnswer(tens, short)).toEqual({ correct: false, misconceptionTag: "skip.lost-place" });
+      // a ten too far: the vine goes on past the answer, and losing count past it is the same slip
+      moveEntityToSnap(scene, "marker", "tick-70");
+      expect(gradeAnswer(tens, scene.deriveAnswer(scene))).toEqual({ correct: false, misconceptionTag: "skip.lost-place" });
       moveEntityToSnap(scene, "marker", "tick-50");
       expect(gradeAnswer(tens, scene.deriveAnswer(scene)).correct).toBe(true);
     }
+  });
+
+  it("Start Here's line runs to 20 past its target, and a landing past it is graded wrong", () => {
+    const on: Activity = { ...line(7, 9, 2), variant: "count_on_from" };
+    const scene = buildNumberLineScene(on, "concrete");
+    expect(scene.snaps.map((s) => s.id).at(-1)).toBe("tick-20");
+    moveEntityToSnap(scene, "marker", "tick-15");
+    expect(gradeAnswer(on, scene.deriveAnswer(scene))).toEqual({ correct: false });
+    moveEntityToSnap(scene, "marker", "tick-10");
+    expect(gradeAnswer(on, scene.deriveAnswer(scene))).toEqual({ correct: false, misconceptionTag: "numberline.off-by-one" });
+    moveEntityToSnap(scene, "marker", "tick-9");
+    expect(gradeAnswer(on, scene.deriveAnswer(scene)).correct).toBe(true);
   });
 
   it("keeps a whole-number line one tick per number, as free play's frog log reads it", () => {

@@ -110,6 +110,23 @@ describe("the number line's Wave 1a kinds", () => {
     expect(back.slice(0, 10)).toEqual(Array(10).fill(1));
   });
 
+  it("never ends a counting-on line on its answer, but on its band: Start Here at 20, Vine Climb at 100", () => {
+    for (const a of ofVariant("count_on_from")) expect(asNumberLine(a).max, a.id).toBe(20);
+    for (const a of ofVariant("decades")) expect(asNumberLine(a).max, a.id).toBe(100);
+    // only the items whose answer is the band's own end still land on the last tick
+    const onLastTick = lines.filter((a) => a.variant !== "count_back" && asNumberLine(a).max === a.target).map((a) => a.id);
+    expect(onLastTick.sort()).toEqual(
+      [
+        "number_line_jump:count_on_from-17-20",
+        "number_line_jump:decades-0-100",
+        "number_line_jump:decades-70-100",
+        "number_line_jump:decades-80-100",
+      ].sort(),
+    );
+    // Coconut Countdown's line ends on the start it was given (contract: max(10, start, target)), never the answer
+    for (const a of ofVariant("count_back")) expect(asNumberLine(a).max, a.id).toBe(a.start);
+  });
+
   it("starts each kind's ladder on a concrete board", () => {
     for (const variant of ["count_on_from", "decades", "count_back"]) expect(ofVariant(variant)[0].cpa, variant).toBe("concrete");
     for (const a of lines) expect(kindKey(a)).toBe(`number_line_jump:${a.variant}`);
@@ -197,8 +214,11 @@ describe("the counting lines' number sentence on the pad", () => {
     expect(sentenceText(abstractSentence(line("count_back", 15, 12)))).toBe("15 − 3 = ?");
     expect(sentenceText(abstractSentence(line("decades", 20, 50)))).toBe("20 + 30 = ?");
     expect(abstractSentence(line("decades", 0, 100)).maxDigits).toBe(3);
-    expect(abstractSentence(line("decades", 20, 50)).maxDigits).toBe(2);
+    // the vine runs to 100 on every item, so the pad takes any knot the board has
+    expect(abstractSentence(line("decades", 20, 50)).maxDigits).toBe(3);
+    expect(abstractSentence(line("count_on_from", 7, 10)).maxDigits).toBe(2);
     expect(abstractSentence(line("count_back", 20, 17)).maxDigits).toBe(2);
+    for (const a of lines) expect(abstractSentence(a).maxDigits, a.id).toBe(String(asNumberLine(a).max).length);
     for (const a of lines) expect(String(correctEntry(a)).length, a.id).toBeLessThanOrEqual(abstractSentence(a).maxDigits);
   });
 

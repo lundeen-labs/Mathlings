@@ -60,9 +60,13 @@ It gates animation only — the committed answer is identical with it on or off.
 ## NumberLine
 
 Renders `number_line_jump` (`{ start; target; step?; interval? }`) on the shared `Stage`, a thin
-adapter over `scenes/numberLineScene.ts`. A horizontal line from 0 to `max(10, start, target)` (so a
-count back from past ten keeps its start on the line) with a tick every `interval` (default 1; 10 on
-Vine Climb by Tens, whose ticks are the knots 0, 10, 20, …, one `TICK_GAP` apart). The marker starts
+adapter over `scenes/numberLineScene.ts`. A horizontal line from 0 to `lineMax(activity)` with a tick
+every `interval` (default 1; 10 on Vine Climb by Tens, whose ticks are the knots 0, 10, 20, …, one
+`TICK_GAP` apart). `lineMax` is `max(10, start, target)` (so a count back from past ten keeps its start
+on the line), except on the two counting-on kinds, which run to their band whatever the target: Start
+Here to 20, Vine Climb by Tens to 100. Sized to the target, their answer would be the last tick on 62 of
+68 items, and the board's name ("knots numbered 0 to 50") would say it before the ask. The pad's
+`maxDigits` is the digits of `lineMax`. The marker starts
 on `start` and the child drags it (or picks it up and hops it with the arrow keys, one tick per hop)
 to a tick, then presses **Done** to commit `{ kind: "position", value: <marker tick> }`. `gradeAnswer`
 checks `value === target`. `numberLineLayout.ts` holds `asNumberLine` (start, target, step, max,
@@ -76,6 +80,12 @@ within ten). The Wave 1a kinds, all on the vines at Banana Grove: **Start Here**
 count on 1 to 3 from 6 to 17), **Vine Climb by Tens** (`decades`, `interval: 10`, up to 100) and
 **Coconut Countdown** (`count_back`, back 1 to 3 from 11 to 20). Their asks give the start and the
 count, never the landing.
+
+On the pad Vine Climb by Tens writes "20 + 30 = ?" and its strategy rung counts the tens ("Start at 20
+and count on by tens, 3 tens in all."). The catalogue's abstract form is the count itself ("10, 20,
+?"); the pad's sentences are equations with one box (`sentences/shared.ts` has no separator token, and
+`abstractSentence.test.ts` checks both sides of the equals sign), so the sequence form waits on a pad
+that can show one.
 
 ## BaseTenBlocks
 
