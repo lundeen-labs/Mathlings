@@ -24,7 +24,8 @@
  * An unknown OPERAND (Swap Sides "3 + 5 = 5 + ?", Mystery Stone "3 + ? = 8" / "8 − ? = 5") keeps the
  * same one pan, starting with the missing side's known number on it ({@link BalanceSpec}.mode):
  *   add   the known operand's stones lie on the pan, locked ({@link lockedPrefill}); the child adds the
- *         unknown operand's stones, and the answer counts only those;
+ *         unknown operand's stones from a tray on the board's right, under the floor, and the answer
+ *         counts only those;
  *   take  the first number's stones lie on the pan, removable ({@link placePrefill}); the child takes
  *         stones off, and the answer is how many came off. A stone taken off waits in a basket on the
  *         board's right ({@link takeBasket}; {@link boardBounds} keeps it on the fitted board, in sight
@@ -79,12 +80,18 @@ const TRAY_PITCH = WEIGHT_R * 2 + 10;
 const TRAY_TOP = SCENE_H + TRAY_GAP;
 /** Vertical pitch of the tray's rows. */
 const ROW_PITCH = WEIGHT_R * 2 + 10;
-/** Stones per row in the basket a take-away pan's stones are taken off into. */
-const TAKE_PER_ROW = 5;
-/** How far the basket reaches past the centres of the stones in it (a stone's radius and a margin). */
+/** Stones per row on an operand board's bank: its tray, or the basket a take-away pan's stones are taken off into. */
+const TAKE_PER_ROW = 4;
+/** How far the bank (and the basket drawn round it) reaches past the centres of the stones on it (a stone's radius and a margin). */
 const BASKET_PAD = WEIGHT_R + 9;
-/** The x of the basket rows' first stone: the basket starts just right of the seesaw's middle. */
-const TAKE_LEFT = PIVOT_X + 10 + BASKET_PAD;
+/**
+ * The x of the bank rows' first stone: one stone's pitch right of the seesaw's middle. Measured in the
+ * browser, the guide's hint and correction panels reach scene x 224 on a 1024 x 768 screen (172 at
+ * 1180 x 820), so the bank's first stone starts past 235 and four to a row keep the board no wider.
+ */
+const TAKE_LEFT = PIVOT_X + 10 + BASKET_PAD + TRAY_PITCH;
+/** Stones a sum's operand board offers: more than any total its two numbers make (ten at most), so every miss stays reachable. */
+const ADD_SUPPLY = 12;
 
 /** One box in scene coordinates. */
 export interface BoardBox {
@@ -95,23 +102,39 @@ export interface BoardBox {
 }
 
 /**
- * Where the `i`-th of `n` stones taken off a take-away pan waits: in a basket on the right half of the
- * board, just under the floor, in rows of five. The right, whichever pan is missing, because the guide's
- * bubble and the hint and correction panels open over the board's lower left: a stone taken off must
- * stay in sight and countable, since the count taken off is the answer. A stone is aimed back at the pan
- * with the arrow that points that way (up, or left from the far end).
+ * Where the `i`-th of `n` stones on the bank of an operand board waits: on the right half of the board,
+ * just under the floor, in rows of four. On a take-away pan these are the spots in the basket the stones
+ * taken off go into; on a sum's operand board, the tray of stones to put on the pan. The right, whichever
+ * pan is missing, because the guide's bubble and the hint and correction panels open over the board's
+ * lower left: the stones must stay in sight and countable, since a count of them is the answer. A stone is
+ * aimed at the pan with the arrow that points that way (up, or left from the far end).
  */
-function takeSpot(i: number, n: number): { x: number; y: number } {
+function bankSpot(i: number, n: number): { x: number; y: number } {
   const perRow = Math.min(TAKE_PER_ROW, n);
   return { x: TAKE_LEFT + (i % perRow) * TRAY_PITCH, y: TRAY_TOP + Math.floor(i / perRow) * ROW_PITCH };
 }
 
-/** The basket the stones taken off a take-away pan go into (the box round their spots), or null on any other board. */
-export function takeBasket(activity: Activity): BoardBox | null {
-  const { mode, start } = asBalance(activity);
-  if (mode !== "take" || start === 0) return null;
-  const lastOfRow = takeSpot(Math.min(TAKE_PER_ROW, start) - 1, start);
-  const last = takeSpot(start - 1, start);
+/**
+ * The stones a sum's operand board offers to put on the pan: {@link ADD_SUPPLY}, within the pan's room.
+ * Enough for the key with headroom and for the whole other side (the total-in-box miss), and three rows
+ * of four at most, so the bank never grows down under the read-out.
+ */
+function addSupply(spec: BalanceSpec): number {
+  return Math.min(PAN_CAPACITY - spec.start, ADD_SUPPLY);
+}
+
+/**
+ * The box round an operand board's bank spots ({@link bankSpot}): the basket on a take-away pan, the
+ * tray's place on a sum's operand board. Null on the legacy whole-side board, whose tray stays under its
+ * pan, and on a board that is played only as the sentence.
+ */
+function bankBox(activity: Activity): BoardBox | null {
+  const spec = asBalance(activity);
+  const operand = spec.missingLabel !== "?";
+  const n = !operand ? 0 : spec.mode === "take" ? spec.start : spec.mode === "add" ? addSupply(spec) : 0;
+  if (n === 0) return null;
+  const lastOfRow = bankSpot(Math.min(TAKE_PER_ROW, n) - 1, n);
+  const last = bankSpot(n - 1, n);
   return {
     x: TAKE_LEFT - BASKET_PAD,
     y: TRAY_TOP - BASKET_PAD,
@@ -120,18 +143,23 @@ export function takeBasket(activity: Activity): BoardBox | null {
   };
 }
 
+/** The basket the stones taken off a take-away pan go into (the box round their spots), or null on any other board. */
+export function takeBasket(activity: Activity): BoardBox | null {
+  return asBalance(activity).mode === "take" ? bankBox(activity) : null;
+}
+
 /**
  * The part of the board the Stage must fit beyond where the pieces first stand: the seesaw (its
- * labels above the beam down to the floor), and on a take-away pan also the basket the stones taken
- * off go into. Those stones start on the pan, so without it the Stage, which measures the first layout,
- * would fit the board without the basket and the stones taken off would land outside it, over the Done
- * button and the read-out.
+ * labels above the beam down to the floor), and on an operand board also its bank: the tray's place, or
+ * on a take-away pan the basket the stones taken off go into. Those stones start on the pan, so without
+ * it the Stage, which measures the first layout, would fit the board without the basket and the stones
+ * taken off would land outside it, over the Done button and the read-out.
  */
 export function boardBounds(activity: Activity): BoardBox {
   const top = PIVOT_Y - 82;
-  const basket = takeBasket(activity);
-  const bottom = basket === null ? SCENE_H : basket.y + basket.h + 4;
-  const right = basket === null ? SCENE_W : Math.max(SCENE_W, basket.x + basket.w + 4);
+  const bank = bankBox(activity);
+  const bottom = bank === null ? SCENE_H : bank.y + bank.h + 4;
+  const right = bank === null ? SCENE_W : Math.max(SCENE_W, bank.x + bank.w + 4);
   return { x: 0, y: top, w: right, h: bottom - top };
 }
 
@@ -230,9 +258,13 @@ export function buildBalanceScene(activity: Activity, cpaLevel: CpaLevel): Scene
     shape: { type: "circle", r: tier === "pictorial" ? DOT_R : WEIGHT_R },
     a11yLabel: `stone already on the pan ${i + 1}`,
   }));
-  // Supply enough to reach the key with headroom, without passing the pan's capacity.
-  const supply = Math.min(PAN_CAPACITY - spec.start, Math.max(spec.key + 4, 12));
-  const weights = buildTray(supply, pan.pos.x, tier);
+  // Supply enough to reach the key with headroom, without passing the pan's capacity. A whole missing
+  // side keeps its legacy tray under the pan; an operand board's tray waits on the bank (`bankSpot`),
+  // clear of the guide's corner whichever pan is missing.
+  const operand = spec.missingLabel !== "?";
+  const supply = operand ? addSupply(spec) : Math.min(PAN_CAPACITY - spec.start, Math.max(spec.key + 4, 12));
+  const tray = buildTray(supply, pan.pos.x, tier);
+  const weights = operand ? tray.map((w, i) => ({ ...w, pos: bankSpot(i, supply) })) : tray;
 
   const entities = new Map<string, Entity>();
   for (const g of given) entities.set(g.id, g);
@@ -263,7 +295,7 @@ function onPan(s: Scene, all: boolean): number {
  */
 function buildTakeScene(spec: BalanceSpec, tier: SceneTier): Scene {
   const pan = buildPan(spec.missing);
-  const weights = buildTray(spec.start, pan.pos.x, tier).map((w, i) => ({ ...w, pos: takeSpot(i, spec.start) }));
+  const weights = buildTray(spec.start, pan.pos.x, tier).map((w, i) => ({ ...w, pos: bankSpot(i, spec.start) }));
   const entities = new Map<string, Entity>();
   for (const w of weights) entities.set(w.id, w);
   const deriveAnswer = (s: Scene): Answer => ({ kind: "count", value: spec.start - onPan(s, true) });

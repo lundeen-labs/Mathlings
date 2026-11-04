@@ -131,8 +131,9 @@ describe("the operand kinds' copy", () => {
     }
   });
 
-  it("talks about the sides in its corrections, never a box to type in (a correction is shown only on the boards)", () => {
-    for (const c of kindCorrections) expect(`${c.speech} ${c.caption}`.toLowerCase(), c.tag).not.toMatch(/\btry your number\b|\btype\b|\bput your number\b/);
+  it("talks about the sides in its corrections, never a box or a number to type (a correction is shown only on the boards)", () => {
+    // The boards draw the missing number as "?" and no box; the take-away board's basket is the only box-like thing on it.
+    for (const c of kindCorrections) expect(`${c.speech} ${c.caption}`.toLowerCase(), c.tag).not.toMatch(/\bbox\b|\btry your number\b|\btype\b|\bput your number\b/);
     // the "= means the answer goes here" reading of an operand box drops to the stones, as the whole-side one does
     expect(CORRECTIONS["equality.total-in-box"].cpaHint).toBe(CORRECTIONS["equality.operator-on-equals"].cpaHint);
   });
@@ -181,6 +182,19 @@ describe("the operand kinds' copy", () => {
       expect(h.narrowed.highlight, a.id).toEqual({ kind: "pulse-snap", snapId: `balance-${a.missing}` });
     }
     expect(checked).toBeGreaterThan(3 * turnaround.length); // the check ran on every Swap Sides rung and on Mystery Stone's
+  });
+
+  it("rings the side on every rung that says it glows", () => {
+    let glowing = 0;
+    for (const a of variants) {
+      for (const h of Object.values(hintsFor(a))) {
+        const said = [h.speech, h.caption, ...(h.workedExample?.steps ?? [])].join(" ");
+        if (!/\bglow/i.test(said)) continue;
+        glowing += 1;
+        expect(h.highlight, `${a.id} ${h.step}`).toEqual({ kind: "pulse-snap", snapId: `balance-${a.missing}` });
+      }
+    }
+    expect(glowing).toBeGreaterThan(variants.length); // every narrowed rung, and the worked rungs that say it too
   });
 
   it("maps every tag the two kinds declare to a correction", () => {

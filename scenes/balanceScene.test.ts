@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { boardBounds, buildBalanceScene, keyAndMiss, PAN_SNAP_ID, solveTo, takeBasket } from "./balanceScene";
-import { asBalance, PIVOT_X, SCENE_H } from "../manipulatives/balanceLayout";
+import { asBalance, PIVOT_X, PIVOT_Y, SCENE_H, SCENE_W } from "../manipulatives/balanceLayout";
 import { sceneBounds } from "../game/Stage";
 import type { Activity, ActivityOf, Expr } from "../core/types";
 import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
@@ -150,9 +150,45 @@ describe("an unknown operand of a sum (Swap Sides, Mystery Stone +)", () => {
     }
   });
 
-  it("keeps every tray stone an ArrowUp below the pan, given stones or not", () => {
+  it("keeps every tray stone an ArrowUp below a right pan, given stones or not", () => {
     for (const a of [swap, operand(9, { left: 1, op: "+", right: 8 }, "right", "left")]) {
       const scene = buildBalanceScene(a, "concrete");
+      for (const e of tray(scene)) expect(nearestSnapInDirection(e, scene.snaps, "up"), e.id).toBe(PAN_SNAP_ID);
+    }
+  });
+
+  it("lays every operand board's tray on the right half under the floor, on the fitted board, an arrow key from the pan", () => {
+    const adds = balanceVariants().filter((a) => a.type === "balance_equation" && asBalance(a).mode === "add" && tiersFor(a).includes("concrete"));
+    expect(new Set(adds.map((a) => a.type === "balance_equation" && a.missing))).toEqual(new Set(["left", "right"]));
+    for (const a of adds) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        const scene = buildBalanceScene(a, tier);
+        const board = sceneBounds(scene.entities.values(), scene.snaps, boardBounds(a));
+        expect(boardBounds(a).h, a.id).toBeGreaterThan(boardBounds(ACTIVITY).h); // the bank is part of the fitted board
+        const stones = tray(scene);
+        expect(new Set(stones.map((e) => `${e.pos.x},${e.pos.y}`)).size, a.id).toBe(stones.length);
+        for (const e of stones) {
+          const r = e.shape.type === "circle" ? e.shape.r : 0;
+          const where = `${a.id} ${tier} ${e.id}`;
+          // clear of the guide's bubble and the hint and correction panels over the board's lower left
+          expect(e.pos.x - r, where).toBeGreaterThan(PIVOT_X);
+          expect(e.pos.y - r, where).toBeGreaterThan(SCENE_H);
+          expect(e.pos.x + r, where).toBeLessThanOrEqual(board.x + board.w);
+          expect(e.pos.y + r, where).toBeLessThanOrEqual(board.y + board.h);
+          const aims = (["up", "left"] as const).filter((d) => nearestSnapInDirection(e, scene.snaps, d) === PAN_SNAP_ID);
+          expect(aims.length, where).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("keeps the legacy whole-side tray under its pan", () => {
+    for (const missing of ["left", "right"] as const) {
+      const a = makeActivity({ left: 3, op: "+", right: 4 }, 7, missing);
+      const scene = buildBalanceScene(a, "concrete");
+      const panX = pan(scene).pos.x;
+      const xs = tray(scene).map((e) => e.pos.x);
+      expect((Math.min(...xs) + Math.max(...xs)) / 2, missing).toBeCloseTo(panX);
       for (const e of tray(scene)) expect(nearestSnapInDirection(e, scene.snaps, "up"), e.id).toBe(PAN_SNAP_ID);
     }
   });
@@ -184,7 +220,8 @@ describe("an unknown second number of a take-away (Mystery Stone \"8 − ? = 5\"
     const [stone] = tray(scene);
     tapEntity(scene, stone.id); // taken off
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 1 });
-    expect(nearestSnapInDirection(stone, scene.snaps, "up")).toBe(PAN_SNAP_ID);
+    // the basket is on the board's right and this pan on the left: the arrow that points at it
+    expect((["up", "left"] as const).map((d) => nearestSnapInDirection(stone, scene.snaps, d))).toContain(PAN_SNAP_ID);
     moveEntityToSnap(scene, stone.id, PAN_SNAP_ID);
     expect(scene.deriveAnswer(scene)).toEqual({ kind: "count", value: 0 });
   });
@@ -229,12 +266,14 @@ describe("an unknown second number of a take-away (Mystery Stone \"8 − ? = 5\"
     }
   });
 
-  it("fits only the seesaw on a board that does not take stones off", () => {
+  it("draws a basket only where stones are taken off, and fits only the seesaw on the legacy board", () => {
     const add = operand({ left: 3, op: "+", right: 5 }, 8, "left", "right");
     expect(takeBasket(add)).toBeNull();
     expect(takeBasket(ACTIVITY)).toBeNull();
-    expect(boardBounds(add)).toEqual(boardBounds(ACTIVITY));
-    expect(boardBounds(take).h).toBeGreaterThan(boardBounds(add).h);
+    expect(boardBounds(ACTIVITY)).toEqual({ x: 0, y: PIVOT_Y - 82, w: SCENE_W, h: SCENE_H - (PIVOT_Y - 82) });
+    // an operand board fits its bank too: the tray's place on a sum, the basket on a take-away
+    expect(boardBounds(add).h).toBeGreaterThan(boardBounds(ACTIVITY).h);
+    expect(boardBounds(take).h).toBeGreaterThan(boardBounds(ACTIVITY).h);
   });
 });
 

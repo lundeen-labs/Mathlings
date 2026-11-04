@@ -129,13 +129,14 @@ function mysteryStone(activity: Balance, side: Exclude<Expr, number>, unknown: "
     const given = unknown === "left" ? side.right : side.left;
     return {
       nudge: nudgeEven(),
-      strategy: rung("strategy", "Count what the glowing side has. Then count on until it matches the other side.", "Count on until both sides match."),
+      // No ring on this rung (only the narrowed one rings the pan), so it names the side by its "?".
+      strategy: rung("strategy", "Count what is on the side with the question mark. Then count on until both sides match.", "Count on until both sides match."),
       narrowed: rung("narrowed", `The glowing side has ${given}. Count on from ${given} until you reach ${total}.`, `Count on from ${given} to ${total}.`, glow),
       worked: rung(
         "worked",
         `Watch: the glowing side has ${given}. I count on: ${countFrom(given, total)}. That is ${key} more. Now you try.`,
         `${filled} = ${total}. Now you try!`,
-        { workedExample: { steps: [`The glowing side has ${given}.`, `Count on to ${total}: ${countFrom(given, total)}.`, `That is ${key} more.`, `So ${filled} = ${total}.`, "Now you try."] } }
+        { ...glow, workedExample: { steps: [`The glowing side has ${given}.`, `Count on to ${total}: ${countFrom(given, total)}.`, `That is ${key} more.`, `So ${filled} = ${total}.`, "Now you try."] } }
       ),
     };
   }
@@ -148,7 +149,7 @@ function mysteryStone(activity: Balance, side: Exclude<Expr, number>, unknown: "
         "worked",
         `Watch: I take off one at a time. I count back: ${countFrom(side.left, total)}. That is ${key} taken off. Now you try.`,
         `${filled} = ${total}. Now you try!`,
-        { workedExample: { steps: [`The glowing side starts with ${side.left}.`, `Take off one at a time: ${countFrom(side.left, total)}.`, `That is ${key} taken off.`, `So ${filled} = ${total}.`, "Now you try."] } }
+        { ...glow, workedExample: { steps: [`The glowing side starts with ${side.left}.`, `Take off one at a time: ${countFrom(side.left, total)}.`, `That is ${key} taken off.`, `So ${filled} = ${total}.`, "Now you try."] } }
       ),
     };
   }
