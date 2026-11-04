@@ -8,8 +8,8 @@ Journey Maps"), mapped onto Mathlings in `docs/plans/2026-10-16-jungle-revamp.md
 - `WorldMapView.tsx`: a dirt trail winds through four stations, one per `rewards/catalog.ts`
   `Region`, each guided by its jungle animal: Banana Grove (Beaker the Monkey), Lily Pond
   (Rhythm the Frog), Tower Cliffs (Atlas the Gorilla), Seesaw River (Pixel the Chameleon).
-  Newton the Elephant stands still on the sandy path in the middle, part of the scene (since
-  2026-11-03 he no longer walks to the station the child points at). Each station
+  Newton the Elephant, the Jungle's host, is not on the painting: his face sits beside the title
+  "Mathlings Jungle", as every land page shows its host (2026-11-03). Each station
   is one button: guide, name, what is practised, a progress bar that fills with sparkles, the
   whole-number `X / Y` count, and when locked a padlock with the words "After <station>".
   Also `regionUnlocked`, `blockingRegion` and `startStation` (the station a keyboard player starts on).

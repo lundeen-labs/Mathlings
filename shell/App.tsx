@@ -208,7 +208,7 @@ export default function App() {
   const [celebration, setCelebration] = useState<Mathling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
   // The land the child is in (the Jungle until they travel), the trip being played, and whether the land page greets them.
-  const [currentLandId, setCurrentLandId] = useState<string>(HOME_LAND); // where Newton stands on the World map
+  const [currentLandId, setCurrentLandId] = useState<string>(HOME_LAND); // the land the child is in, ringed on the World map
   const [trip, setTrip] = useState<{ landId: string; key: number } | null>(null); // the fade into a land, while it plays
   const [greetLand, setGreetLand] = useState(true); // false when the child came by signpost (the host's line is still playing)
   // Story moments already shown (saved on the device), and the mastered skills due for review at boot.
@@ -755,7 +755,6 @@ export default function App() {
           currentLandId={currentLandId}
           onOpenLand={(id) => openLand(id, "world")} // travel to the tapped land
           audioEnabled={speechOn}
-          reducedMotion={reducedMotion}
           calmMode={calm}
         />
       </Screen>

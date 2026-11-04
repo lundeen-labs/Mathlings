@@ -519,26 +519,51 @@ def pack(lines: list[dict], paths: dict[str, Path], out_dir: Path, work: Path) -
 
 CREDITS_JSON = Path(__file__).with_name("voice-credits.json")  # each speaker's reader and that reader's measured pitch
 STORYTELLER = "narrator"  # the one voice that stays a human storyteller; every animal becomes a cartoon (toon.py)
+CONSTANTS_TS = Path(__file__).resolve().parents[2] / "core/constants.ts"  # the app's constants, where NARRATION_RATE lives
+
+
+def speaking_speed() -> float:
+    """The app's speaking speed (NARRATION_RATE in core/constants.ts, 0.7 = 70%), read from the one place it is set,
+    so the speed baked into the clips and the app's device-voice speed never disagree. Raises when it cannot be found."""
+    found = re.search(r"export const NARRATION_RATE = ([0-9.]+)", CONSTANTS_TS.read_text(encoding="utf-8"))  # the constant's line
+    if not found:  # renamed or moved: fail rather than bake a wrong speed into thousands of clips
+        raise SystemExit(f"NARRATION_RATE not found in {CONSTANTS_TS}")
+    return float(found.group(1))  # e.g. 0.7
+
+
+def slow_cues(cues: str, speed: float) -> str:
+    """Lip-sync cues measured on a clip at its recorded speed, moved to the slowed clip. Input: compact cues
+    ("X0,B30,D110": shape then start in ms) and the speed (0.7). Returns the same shapes with every start divided by the
+    speed, rounded to the millisecond (the slowing is uniform, so each sound moves in proportion)."""
+    if not cues:  # a clip with no cues keeps none
+        return cues
+    return ",".join(f"{c[0]}{round(int(c[1:]) / speed)}" for c in cues.split(","))  # each cue's shape, its start stretched
 
 
 def toon_job(job: tuple[str, str, dict[str, float]]) -> None:
     """One clip into its cartoon voice, for a worker process. Input: (source WAV, destination WAV, toon settings).
     Writes the destination atomically (a partial file first), so an interrupted run never leaves a broken clip."""
     sys.path.insert(0, str(Path(__file__).parent))  # toon.py sits beside this file
-    import toon  # the WORLD vocoder transform; imported here so the Kokoro path never needs pyworld
+    import toon  # the PSOLA transform; imported here so the Kokoro path never needs parselmouth
 
     src, dst, settings = job  # what to convert, where to, and how
     audio, sr = sf.read(src, dtype="float32")  # the human-voiced clip
     partial = Path(dst).with_suffix(".partial.wav")  # written first
-    sf.write(partial, toon.cartoonise(audio, sr, **settings), sr, subtype="PCM_16")  # the cartoon voice
+    try:
+        voiced = toon.cartoonise(audio, sr, **settings)  # the cartoon voice, slowed
+    except Exception as error:  # name the clip, so a failure deep in a worker can be traced to its file
+        raise RuntimeError(f"cartoon voice failed on {src}: {error}") from error
+    sf.write(partial, voiced, sr, subtype="PCM_16")  # written whole before it is put in place
     os.replace(partial, dst)  # then put in place in one step
 
 
-def cartoon_clips(lines: list[dict], paths: dict[str, Path], workers: int = 16) -> dict[str, Path]:
-    """Every animal's clip in its cartoon voice (Tyler, 2026-11-03: "way more animated and cute, not actual human like").
-    Inputs: the lines and id -> human-voiced clip. Returns id -> the clip to pack: a cartoon copy cached beside each
-    animal's clip (named by its settings, so changed settings make new copies), and the narrator's clip unchanged.
-    The settings come from each speaker's reader pitch (voice-credits.json) and tone energy (voices.json)."""
+def cartoon_clips(lines: list[dict], paths: dict[str, Path], speed: float, workers: int = 16) -> dict[str, Path]:
+    """Every animal's clip in its cartoon voice (Tyler, 2026-11-03: "way more animated and cute, not actual human like"),
+    and every clip slowed to `speed` in the same pass, so the app plays them at normal speed and nothing stretches the
+    audio twice (Tyler: "a lot of reverb, and robotic sounding still"). Inputs: the lines, id -> human-voiced clip and
+    the speaking speed. Returns id -> the clip to pack: a copy cached beside each clip, named by its settings (changed
+    settings make new copies). The narrator keeps its human voice and is only slowed. The animals' settings come from
+    each speaker's reader pitch (voice-credits.json) and tone energy (voices.json)."""
     from concurrent.futures import ProcessPoolExecutor
 
     sys.path.insert(0, str(Path(__file__).parent))  # toon.py sits beside this file
@@ -550,10 +575,10 @@ def cartoon_clips(lines: list[dict], paths: dict[str, Path], workers: int = 16) 
     for line in lines:
         speaker = line.get("speaker", STORYTELLER)  # whose line it is
         src = paths[line["id"]]  # the human-voiced clip
-        if speaker == STORYTELLER:  # the storyteller keeps the human voice
-            out[line["id"]] = src
-            continue
-        settings = toon.toon_settings(float(credits[speaker]["median_f0_hz"]), tone_of(speaker)[0])  # this animal's cartoon
+        if speaker == STORYTELLER:  # the storyteller keeps the human voice, only slowed
+            settings = {**toon.HUMAN, "speed": speed}
+        else:  # an animal: its cartoon voice, slowed
+            settings = {**toon.toon_settings(float(credits[speaker]["median_f0_hz"]), tone_of(speaker)[0]), "speed": speed}
         key = hashlib.sha1(json.dumps([toon.VERSION, settings], sort_keys=True).encode()).hexdigest()[:10]  # names the settings
         dst = src.with_name(f"{src.stem}.toon-{key}.wav")  # its cartoon copy
         out[line["id"]] = dst
@@ -561,7 +586,7 @@ def cartoon_clips(lines: list[dict], paths: dict[str, Path], workers: int = 16) 
             jobs.append((str(src), str(dst), settings))
     print(f"cartoon voices: {len(out)} clips, {len(jobs)} to convert")
     if jobs:
-        with ProcessPoolExecutor(max_workers=workers) as pool:  # WORLD is CPU-bound: one clip per core
+        with ProcessPoolExecutor(max_workers=workers) as pool:  # PSOLA is CPU-bound: one clip per core
             for done, _ in enumerate(pool.map(toon_job, jobs, chunksize=8), 1):
                 if done % 500 == 0:  # progress now and then
                     print(f"  {done}/{len(jobs)}", flush=True)
@@ -613,11 +638,13 @@ def main() -> int:
         paths = synthesise(lines, args.cache, voices)
     if args.synth_only:  # a parallel worker: the supervisor runs lip sync and packing once every clip exists
         return 0
-    mouths = all_mouths(lines, paths)  # lip sync from the clearly spoken human clips; the cartoon copies keep their timing
+    mouths = all_mouths(lines, paths)  # lip sync from the clearly spoken human clips
+    if args.engine == "chatterbox":  # every clip slowed (and every animal's made a cartoon) in one pass
+        speed = speaking_speed()  # the app's NARRATION_RATE
+        mouths = {key: slow_cues(cues, speed) for key, cues in mouths.items()}  # the cues moved to the slowed clips
+        paths = cartoon_clips(lines, paths, speed)  # the clips that ship
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "narration-mouth.json").write_text(json.dumps(mouths, separators=(",", ":")) + "\n", encoding="utf-8")
-    if args.engine == "chatterbox":  # every animal's line in its cartoon voice; the narrator stays the storyteller
-        paths = cartoon_clips(lines, paths)
 
     # Skip the encode when the clip set, order and settings are unchanged.
     signature = hashlib.sha256(

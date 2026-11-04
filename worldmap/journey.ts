@@ -2,9 +2,8 @@
  * The jungle journey map's geometry, measured on the painted world map (concept art of 2026-10-17,
  * `public/sprites/jungle/map_<layout>.webp`): one unit is one pixel of the painting. Each place has a
  * STAGE, the spot painted for its guide to stand on (Beaker's wooden platform in the banana grove,
- * Rhythm's giant lily pad, Atlas's grassy ledge, Pixel's mossy rock by the seesaw). Newton the Elephant
- * stands still on the painted sandy path (`host`), part of the scene (Tyler, 2026-11-03: he no longer
- * walks the path to the place the child points at).
+ * Rhythm's giant lily pad, Atlas's grassy ledge, Pixel's mossy rock by the seesaw). Newton the Elephant is
+ * not on the painting: he is the Jungle's host, shown beside its name (Tyler, 2026-11-03).
  *
  * Two layouts: a wide painting for tablets and computers, and a tall one for phones.
  */
@@ -29,8 +28,6 @@ export interface JourneyLayout {
    * this painting on each side, in painting pixels: real jungle, so the map can fill any screen shape.
    */
   artPad: { x: number; y: number };
-  /** Where Newton's feet rest: a spot on the painted sandy path, clear of every place's stage and card. */
-  host: Point;
   /** For each region id, where its guide's feet rest on the painted stage. */
   stages: Record<string, Point>;
   /** A guide's height as a share of the map's width (bigger on the phone map, which is narrower). */
@@ -48,7 +45,6 @@ export const LANDSCAPE: JourneyLayout = {
   artPad: { x: 576, y: 144 },
   width: 1664,
   height: 928,
-  host: { x: 760, y: 640 }, // the bend of the sandy path in the middle of the map, between the grove and the river
   stages: {
     number_meadow: { x: 380, y: 708 },
     fact_forest: { x: 440, y: 268 },
@@ -67,7 +63,6 @@ export const PORTRAIT: JourneyLayout = {
   artPad: { x: 176, y: 320 },
   width: 928,
   height: 1664,
-  host: { x: 160, y: 850 }, // the sandy path on the left, between the bamboo and the pond
   stages: {
     number_meadow: { x: 465, y: 1372 },
     fact_forest: { x: 520, y: 842 },
@@ -124,7 +119,7 @@ export function mapPlacement(
   const x0 = Math.min(...pts.map((p) => p.x)) - guide * 0.6;
   const x1 = Math.max(...pts.map((p) => p.x)) + guide * 0.6;
   const y0 = Math.min(...pts.map((p) => p.y)) - guide;
-  const y1 = Math.max(...pts.map((p) => p.y + guide * 0.15), layout.host.y + guide * 0.1); // the lowest guide's feet, or Newton's
+  const y1 = Math.max(...pts.map((p) => p.y + guide * 0.15)); // the lowest guide's feet
   return fitBox({ x0, y0, x1, y1 }, layout.width, layout.height, viewW, viewH, frame);
 }
 

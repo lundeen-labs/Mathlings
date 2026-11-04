@@ -246,7 +246,7 @@ The World map is the top screen, one tap from anywhere.
   - star: every skill in the area mastered
 - **Spoken counts.** The screen reader speaks the counts in words, for example "Coral Reef. Math. Four places, one helped. Host: Shelly the Hermit Crab."
 - **Living scenery.** As areas are helped, a land's painting blooms on the World map, so progress shows at world scale too.
-- **You are here.** Newton stands on the land the child is in.
+- **You are here.** The land the child is in wears a thick orange ring. Newton is not a marker that moves with the child: he lives in his own land, the Jungle, whose tile shows his face like every other host's (2026-11-03).
 - **Newton's pick.** The land holding Newton's suggested area has a soft glow. With reduced motion it is a still ring. Newton says "Let's visit Word Waterfall!"
 - **World key (for grown-ups).** A button behind the parental gate opens a table with the numbers: 3 subjects, 14 lands, 64 areas, and how many are open now. It shows each subject and each land with the share of skills mastered as a percentage. This is where "how many areas there are" appears as a number.
 - **Starlit Space** is the starry band above the map. The Star Rocket flies there from Sky Isles. Souvenirs from the lands decorate the rocket, but they never gate the trip, because the world stays open.
@@ -268,7 +268,7 @@ Newton stays a Jungle feature.
 ### How the child moves
 
 1. **Tap a land on the World map.** Newton rides that land's vehicle there. The trip lasts under 2 seconds and a tap skips it. With reduced motion or calm mode, it is a 300 ms crossfade. The child arrives on that land's map.
-2. **Tap an area.** The area's activities begin. (Newton walking the trail to the guide was removed on 2026-11-03; he stands still on the path as part of the scene.)
+2. **Tap an area.** The area's activities begin. (Newton walking the trail to the guide was removed on 2026-11-03, and he is no longer drawn on the Jungle map: he is its host, his face beside the title.)
 3. **Tap a signpost arrow.** The host names the neighbour and its subject ("This way to Word Waterfall, for reading!"). Then the trip plays, and the child arrives at the **opposite edge** of the neighbour, with Newton walking in from that side. Leaving the Jungle east means arriving at Word Waterfall's west edge.
 4. **Tap the globe.** The World map opens.
 

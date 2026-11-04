@@ -3,10 +3,9 @@ import { REGIONS } from "../rewards/catalog";
 import { BANNER_PX, LANDSCAPE, MAP_INSETS, mapPlacement, PORTRAIT, SHORT_FRAME } from "./journey";
 
 describe("the journey map's places", () => {
-  it("gives every place a stage inside the painting, and Newton a spot of his own clear of every guide", () => {
+  it("gives every place a stage inside the painting", () => {
     for (const layout of [LANDSCAPE, PORTRAIT]) {
-      const guide = layout.width * layout.guideShare; // a guide's height on the painting
-      for (const point of [...Object.values(layout.stages), layout.host]) {
+      for (const point of Object.values(layout.stages)) {
         expect(point.x).toBeGreaterThan(0); // inside the painting, left to right
         expect(point.x).toBeLessThan(layout.width);
         expect(point.y).toBeGreaterThan(0); // and top to bottom
@@ -14,9 +13,7 @@ describe("the journey map's places", () => {
       }
       for (const region of REGIONS) {
         const stage = layout.stages[region.id]; // where this place's guide stands
-        expect(stage, region.id).toBeDefined();
-        // Newton and the guide never overlap: their feet are more than a guide's height apart
-        expect(Math.hypot(stage.x - layout.host.x, stage.y - layout.host.y), `${layout.name} ${region.id}`).toBeGreaterThan(guide);
+        expect(stage, region.id).toBeDefined(); // every place has one
       }
     }
   });

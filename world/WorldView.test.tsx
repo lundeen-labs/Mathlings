@@ -13,7 +13,7 @@ const story = storyState({ pKnown: {} }); // a child with nothing mastered
 /** Draw the World map with the Jungle as the current land. Returns the tap handler. */
 function renderWorld(currentLandId = "jungle") {
   const onOpenLand = vi.fn<(id: string) => void>(); // records land taps
-  render(<WorldView story={story} mastery={{}} currentLandId={currentLandId} onOpenLand={onOpenLand} reducedMotion />); // the map, still
+  render(<WorldView story={story} mastery={{}} currentLandId={currentLandId} onOpenLand={onOpenLand} />); // the map
   return onOpenLand; // for the tap test
 }
 
@@ -39,10 +39,14 @@ describe("WorldView", () => {
     expect(screen.getByTestId("land-jungle")).toHaveAccessibleName("Mathlings Jungle. Math. Seven places, none helped. Host: Newton the Elephant. You are here."); // the current land
   });
 
-  it("stands Newton on the current land only", () => {
+  it("rings the current land only, and keeps Newton in his own land, the Jungle", () => {
     renderWorld("reef");
-    expect(within(screen.getByTestId("land-reef")).getByTestId("you-are-here")).toBeInTheDocument(); // Newton on the Reef
-    expect(screen.getAllByTestId("you-are-here")).toHaveLength(1); // and nowhere else
+    const here = screen.getAllByRole("button").filter((b) => b.getAttribute("data-here") === "true"); // the you-are-here tiles
+    expect(here.map((b) => b.getAttribute("data-testid"))).toEqual(["land-reef"]); // only the Reef
+    expect(screen.getByTestId("land-reef").style.outline).toContain("solid"); // wearing the ring
+    expect(screen.getByTestId("land-jungle").style.outline).toBe(""); // the Jungle does not
+    const newtons = screen.getByTestId("world-view").querySelectorAll('[data-animal="newton"]'); // every Newton on the map
+    expect([...newtons].map((n) => n.closest("[data-here]")?.getAttribute("data-testid"))).toEqual(["land-jungle"]); // one, his face on the Jungle tile
   });
 
   it("marks lands being painted with a paintbrush, never a padlock, and keeps them tappable", async () => {

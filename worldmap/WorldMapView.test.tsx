@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import WorldMapView, { startStation } from "./WorldMapView";
 import { REGIONS } from "../rewards/catalog";
@@ -130,7 +130,6 @@ describe("WorldMapView", () => {
       const card = screen.getByTestId(`region-${id}`);
       expect(card.querySelector(`[data-testid="character"][data-animal="${animal}"]`)).not.toBeNull();
     }
-    expect(screen.getByTestId("map-host").querySelector('[data-animal="newton"]')).not.toBeNull();
   });
 
   it("the map starts on the first open station that is not finished", () => {
@@ -145,15 +144,12 @@ describe("WorldMapView", () => {
     expect(startStation({}, true)).toBe("number_meadow");
   });
 
-  it("Newton stands still on the path, part of the scene: pointing at a place does not move him", () => {
+  it("keeps Newton off the painting: he is the Jungle's host, his face beside its name", () => {
     renderMap({});
-    const host = screen.getByTestId("map-host"); // Newton
-    const before = { left: host.style.left, top: host.style.top }; // where he stands
-    fireEvent.mouseEnter(screen.getByTestId("region-place_valley")); // the child points at the cliffs
-    fireEvent.focus(screen.getByTestId("region-balance_bay")); // then tabs to the river
-    expect({ left: host.style.left, top: host.style.top }).toEqual(before); // he has not moved
-    expect(host).toHaveAttribute("aria-hidden", "true"); // scenery, not a control
-    expect(host.querySelector('[data-testid="character"]')).toHaveAttribute("data-state", "idle"); // idling where he stands
+    expect(screen.getByTestId("journey").querySelector('[data-animal="newton"]')).toBeNull(); // not on the map itself
+    const host = screen.getByTestId("jungle-host"); // the host beside the title
+    expect(host.querySelector('[data-animal="newton"]')).not.toBeNull(); // is Newton
+    expect(host.closest("h1")).toHaveTextContent("Mathlings Jungle"); // in the Jungle's title, like every land page's host
   });
 
   it("calm mode shows Zen the Sloth and holds the jungle still", () => {

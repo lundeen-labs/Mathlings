@@ -32,20 +32,45 @@ line is shown in the Grown-up area. Emotion follows the line's kind (`EMOTION` i
 Every clip is then normalised to -18 LUFS, with peaks kept under -1.5 dBFS.
 
 **Cartoon voices (2026-11-03).** Tyler: *"the voices need to be way more animated and cute, not actual human like."*
-After lip sync, every animal's clip is turned into a cartoon voice by `toon.py` (the WORLD vocoder, `pyworld`), on the
-CPU, with no re-recording. The narrator stays a human storyteller. Three changes, set per animal from its reader's
-measured pitch (`voice-credits.json`) and its tone (`voices.json` `energy`):
+After lip sync, every clip goes through `toon.py`: one pass of Praat's PSOLA resynthesis ("Change gender", via
+`praat-parselmouth`), on the CPU, with no re-recording. The pass makes each animal a cartoon AND slows every clip to the
+app's speaking speed (`NARRATION_RATE`, 0.7, read from `core/constants.ts`), so the app plays clips as recorded. The
+narrator keeps its human voice and is only slowed. The animal settings come from its reader's measured pitch
+(`voice-credits.json`) and its tone (`voices.json` `energy`):
 
 | Change | Biggest animal (95 Hz reader) | Smallest animal (270 Hz reader) |
 |---|---|---|
 | Pitch raised to | about 165 Hz (+9.5 semitones) | about 390 Hz (+6.5 semitones) |
 | Throat made smaller (formants up) | 10% | 18% |
 | Tune made bouncier (pitch swings widened) | 30% (calm animals) to 50% (lively animals) | same |
+| Speed | 70% (every clip, narrator too) | same |
 
-Timing is unchanged, so the lip-sync cues measured on the clear human clip still match. Cartoon copies are cached beside
-each clip as `<clip>.toon-<settings>.wav`; changing `toon_settings` or bumping `toon.VERSION` makes new ones. UTMOS
-(predicted human naturalness, 1 to 5) fell from 4.0-4.5 to 2.4-4.2 on seven sample animals. A lower score is expected
-for a voice that should not sound human; the smallest animals score lowest, and they are the first to listen to.
+**Why one pass.** The first version (WORLD vocoder, `pyworld`) changed the voice and left the slowing to the browser,
+which stretches audio again while keeping its pitch. Tyler: *"a lot of reverb, and like robotic sounding still."* Two
+stretches in a row smear each sound into the next, which is heard as an echo. UTMOS (predicted naturalness, 1 to 5) on the
+same seven sample lines, each heard at 70% speed:
+
+| Animal | Human reader | WORLD, then browser slow-down | One PSOLA pass |
+|---|---|---|---|
+| Newton | 4.31 | 3.52 | 3.53 |
+| Beaker | 4.44 | 3.37 | 3.52 |
+| Zen | 4.44 | 3.13 | 2.99 |
+| Shelly | 4.17 | 2.36 | 2.79 |
+| Bruno | 4.21 | 2.69 | 3.46 |
+| Hummy | 3.40 | 1.70 | 2.26 |
+| Moss | 4.45 | 3.84 | 4.04 |
+| **Mean** | 4.20 | 2.94 | **3.23** |
+
+The slowing is uniform, so the lip-sync cues measured on the human clip are divided by the speed (`render.py`
+`slow_cues`). A clip Praat cannot reshape keeps its voice and is only slowed (overlap-add). Copies are cached beside each
+clip as `<clip>.toon-<settings>.wav`; changing `toon_settings`, the speed, or `toon.VERSION` makes new ones. Changing
+`NARRATION_RATE` now needs a re-render (about 2 minutes on the CPU when every clip is cached). Run the final pass with the
+same flags the clips were recorded with (`--tempo 1.0 --stretch none`); other flags miss the cache and re-record
+every line on the GPU.
+
+Each clip's pitch floor is half its own median pitch (`toon.VERSION` 3). With a fixed 60 Hz floor, a pitch-tracking
+error near 60 Hz was pushed below 0 Hz by the bounce, and Praat looped forever on it: 39 of 4,683 clips, which froze
+the whole render for hours with its workers at full CPU. Half the median keeps every reshaped pitch above 0 Hz.
 
 **Rendering in parallel under a GPU cap.** One Chatterbox worker leaves the GPU about 20% busy, because its
 token loop is single-threaded Python. So `npm run narration:build` runs `render_parallel.py`, which works like this:

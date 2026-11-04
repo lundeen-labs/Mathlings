@@ -99,11 +99,12 @@ export const SHOW_UNBUILT_LANDS: boolean = true; // true: the whole world is vis
  * then "the voice still sounds kind of robotish". Measured on the new human-reference voices (UTMOS
  * naturalness, 1-5, E:/tools/chatterbox-audition/slow_experiment.py): as recorded 4.40, at 0.8 4.36,
  * at 0.7 4.26, at 0.6 4.04, at 0.5 3.51. Stretching speech to half speed is what made it sound
- * robotic, so 0.7 is the slowest rate that keeps it natural (each line takes 43% longer). Lower this
- * one number for slower speech; no re-render is needed.
- * The recorded narration plays at this rate with its pitch kept (browsers preserve pitch when slowing
- * audio), and the device-voice fallback speaks at the same rate. Timings that wait for a line to finish
- * divide the recorded length by this rate.
+ * robotic, so 0.7 is the slowest rate that keeps it natural (each line takes 43% longer).
+ * Since 2026-11-03 this speed is BAKED INTO the recorded clips: scripts/narration/render.py reads this
+ * number and slows every clip in the same PSOLA pass that makes the cartoon voice (toon.py), and the
+ * sprite plays as recorded. Slowing in the browser on top of the cartoon pass stretched the audio twice,
+ * which Tyler heard as "a lot of reverb". Changing it needs a re-render (`npm run narration:build`).
+ * The device-voice fallback speaks at this rate, and waits for a device-voice line divide by it.
  */
 export const NARRATION_RATE = 0.7; // 70% speed: slow and clear for little kids, still natural
 

@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { NARRATION_RATE } from "../core/constants";
 
 // Howler is mocked: the real library needs a browser audio stack. The mock records
 // the options each Howl was built with and lets a test choose how loading ends.
@@ -175,11 +174,11 @@ describe("narration sprite", () => {
     expect(spriteLineDurationMs("constructor")).toBeNull();
   });
 
-  it("reports a clip's real length: the manifest's recorded length stretched by the playback rate", async () => {
+  it("reports a clip's real length: the recorded length, played as recorded (the slow speed is baked in)", async () => {
     stubNetwork();
     await loadNarrationSprite();
-    expect(spriteLineDurationMs("n0000000000000b")).toBe(2000 / NARRATION_RATE); // 2 s recorded, stretched by the slow playback rate
-    expect(howlState.instances[0].options.rate).toBe(NARRATION_RATE); // the rate goes in with the options (Howl.rate() would throw)
+    expect(spriteLineDurationMs("n0000000000000b")).toBe(2000); // 2 s recorded plays for 2 s
+    expect(howlState.instances[0].options.rate).toBeUndefined(); // no second slow-down in the browser
     expect(spriteLineDurationMs("nffffffffffffff")).toBeNull();
   });
 

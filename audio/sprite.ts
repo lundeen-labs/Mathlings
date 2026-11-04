@@ -16,7 +16,6 @@ import { z } from "zod";
 import type { Howl as HowlInstance } from "howler";
 import { type MouthCue, parseCues } from "./mouth";
 import { masterVolume, onMasterVolume } from "./volume";
-import { NARRATION_RATE } from "../core/constants";
 
 const SPRITE_BASENAME = "audio/narration";
 
@@ -118,7 +117,8 @@ async function loadSprite(): Promise<boolean> {
         format: [encoding.extension],
         html5: true,
         preload: true,
-        rate: NARRATION_RATE, // slow speech set here: Howl.rate() throws on a sprite with no __default clip (Howler 2.2.4)
+        // No rate: every clip is recorded at the slow speaking speed already (scripts/narration/toon.py), so it plays as
+        // recorded. Slowing it here too stretched it twice and sounded echoey (2026-11-03).
         sprite: manifest,
         onload: () => resolve(instance),
         onloaderror: (_id, error) => reject(new Error(`narration sprite failed to decode: ${String(error)}`)),
@@ -165,12 +165,12 @@ export function spriteHasLine(id: string): boolean {
 
 /**
  * How long a clip takes to say, in real milliseconds, or null when it is not in the loaded sprite.
- * The manifest stores the recorded length; played at NARRATION_RATE it lasts recorded / rate
- * (at 0.7x a 2 s clip lasts about 2.9 s), and that real length is what callers wait for.
+ * The manifest stores the recorded length, and clips play as recorded (the slow speaking speed is baked into
+ * them), so that length is what callers wait for.
  */
 export function spriteLineDurationMs(id: string): number | null {
   if (loaded === null || !Object.hasOwn(loaded.manifest, id)) return null; // unknown line: no length
-  return loaded.manifest[id][1] / NARRATION_RATE; // recorded ms stretched by the playback rate
+  return loaded.manifest[id][1]; // the recorded length, which is how long it plays
 }
 
 /** Play a clip from the sprite; false when it is not loaded or has no such line. */

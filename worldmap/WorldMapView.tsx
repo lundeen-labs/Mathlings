@@ -2,8 +2,9 @@
  * The home screen: the jungle journey map (Tyler's spec, "Learning Journey Maps"). A dirt trail
  * winds through the four stations, each guided by its jungle animal: Banana Grove (Beaker the
  * Monkey), Lily Pond (Rhythm the Frog), Tower Cliffs (Atlas the Gorilla) and Seesaw River (Pixel
- * the Chameleon). Newton the Elephant stands still on the sandy path in the middle, part of the scene
- * (Tyler, 2026-11-03: he no longer walks the path to the place the child points at).
+ * the Chameleon). Newton the Elephant, the Jungle's host, is not on the painting: his face sits beside the
+ * Jungle's name, as every land page shows its host (Tyler, 2026-11-03: "I want him in his own land like the
+ * other animals").
  *
  * Each station is one button: the guide, with a see-through card over its head saying the subject and
  * topic taught there ("MATH Counting"); the place's name is spoken, not printed. Every place is open (ALL_AREAS_OPEN): no
@@ -15,8 +16,8 @@ import { ALL_AREAS_OPEN } from "../core/constants";
 import type { SkillId } from "../core/types";
 import { ANIMALS, Character, type CharacterState } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
-import { HOME_LAND } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map
-import { GlobeButton } from "../world/pieces"; // the button that opens the World map
+import { HOME_LAND, worldLand } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map, and its host
+import { GlobeButton, HostFace } from "../world/pieces"; // the button that opens the World map, and a host's face
 import { Signposts } from "../world/Signposts"; // the Jungle's signpost arrows to its neighbours
 import { jungleButton, LockIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
@@ -120,26 +121,9 @@ function useLayout(): JourneyLayout {
 const pctX = (layout: JourneyLayout, x: number) => `${(x / layout.width) * 100}%`;
 const pctY = (layout: JourneyLayout, y: number) => `${(y / layout.height) * 100}%`;
 
-/**
- * Newton, standing still on the sandy path as part of the scene. Inputs: the layout (where his feet rest),
- * his drawn size in CSS px and the motion flags. Returns a decorative box (hidden from screen readers: he
- * is scenery, not a control) placed by his feet, with the ground shadow every guide casts.
- */
-function MapHost({ layout, size, calm, reducedMotion }: { layout: JourneyLayout; size: number; calm: boolean; reducedMotion: boolean }) {
-  return (
-    <div
-      data-testid="map-host"
-      aria-hidden="true"
-      className="pointer-events-none absolute z-20"
-      style={{ left: pctX(layout, layout.host.x), top: pctY(layout, layout.host.y), width: size, height: size, marginLeft: -size / 2, marginTop: -size * 0.95 }} // feet on his spot
-    >
-      <span className="absolute block" style={GROUND_SHADOW} /> {/* his shadow on the path */}
-      <Character animal="newton" state="idle" size={size} calm={calm} reducedMotion={reducedMotion} /> {/* Newton, idling */}
-    </div>
-  );
-}
+/** The Jungle's host, Newton the Elephant, from the World's land table (so his name and sprite match his World map tile). */
+const JUNGLE_HOST = worldLand(HOME_LAND)!.host;
 
-/** The soft shadow a guide casts on its painted stage, so it stands in the world instead of floating. */
 const GROUND_SHADOW: CSSProperties = {
   left: "16%",
   right: "16%",
@@ -332,6 +316,9 @@ export default function WorldMapView({
         <h1 className="m-0 flex items-center gap-1 text-xl font-black tracking-tight md:text-2xl short:text-base!">
           {buddy && <img data-testid="map-buddy" src={buddy.src} alt={`${buddy.name}, your buddy`} className="h-7 w-7 object-contain short:h-5 short:w-5" />} {/* the buddy, small */}
           Mathlings Jungle
+          <span data-testid="jungle-host" className="ml-1 inline-flex">
+            <HostFace name={JUNGLE_HOST.name} sprite={JUNGLE_HOST.sprite} size={shortScreen ? 22 : 30} calm={calmMode} reducedMotion /> {/* Newton, the Jungle's host, beside its name as every land page shows its host */}
+          </span>
         </h1>
         {/* the one instruction, smaller, with the child's name when there is one */}
         <p data-testid="map-greeting" className="m-0 text-sm font-bold opacity-80 md:text-base short:text-xs!">{greeting}</p>
@@ -343,7 +330,6 @@ export default function WorldMapView({
         className="absolute z-10"
         style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       >
-        <MapHost layout={layout} size={guideSize} calm={calmMode} reducedMotion={reducedMotion} /> {/* Newton, part of the scene */}
         {REGIONS.map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
           const waitingOn = open ? null : blockingRegion(region.skills, mastery);
