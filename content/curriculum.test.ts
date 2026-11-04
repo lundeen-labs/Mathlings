@@ -2,7 +2,7 @@
  * The curriculum invariants that need the skill graph or the places (`docs/curriculum/architecture.md`
  * §5.1; contract `docs/curriculum/delivery/wave-0-1a.md` §3 F0.6). The per-item rules run in
  * `validateContent` at import; these need data `content/` cannot import without a cycle.
- *   1 variety     every skill has at least 2 kinds, every live place at least 3 (ratchet: VARIETY_PENDING)
+ *   1 variety     every skill has at least 2 kinds, every live place at least 3 (exact ratchet: VARIETY_PENDING)
  *   2 tiers       every kind is played at 2 CPA tiers or more that the child can reach, or says why not
  *   3 grading     player/kernel.equivalence.test.ts
  *   7 standards   every item's skills are engine skills (the codes themselves: mastery/dag.test.ts)
@@ -35,10 +35,25 @@ describe("invariant 1: variety", () => {
     ...LIVE_PLACES.filter((place) => placeKinds(place.skills).size < MIN_KINDS_PER_PLACE).map((place) => place.id),
   ];
 
-  it("lists every skill and live place short of kinds in VARIETY_PENDING: no new violator", () => {
-    // While the Wave 1a packages land an entry may outlive its fix; INT makes the list exact.
+  it("lists exactly the skills and live places short of kinds in VARIETY_PENDING: no new violator, no stale entry", () => {
     const unlisted = violators.filter((id) => VARIETY_PENDING[id] === undefined);
-    expect(unlisted).toEqual([]);
+    expect(unlisted, "a violator VARIETY_PENDING does not list").toEqual([]);
+    const fixed = Object.keys(VARIETY_PENDING).filter((id) => !violators.includes(id));
+    expect(fixed, "an entry that now meets the rule: delete it").toEqual([]);
+  });
+
+  it("leaves only the six skills whose second kind comes after Wave 1a, and no place", () => {
+    expect(Object.keys(VARIETY_PENDING).sort()).toEqual(
+      [
+        "equality.unknown_position",
+        "fluency.within_5",
+        "number_sense.compare_numerals",
+        "number_sense.subitize",
+        "operations.join_separate_10",
+        "operations.story_problems_10",
+      ].sort(),
+    );
+    for (const entry of Object.values(VARIETY_PENDING)) expect(["1b", "2"]).toContain(entry.wave); // each one waits on a later wave
   });
 
   it("gives every pending entry a wave and a reason, and names a real skill or live place", () => {
@@ -51,14 +66,23 @@ describe("invariant 1: variety", () => {
   });
 
   it("holds the skills and places that already meet it (they never fall back)", () => {
-    // The skills whose kinds shipped before Wave 1a: counting, how many and adding within 20; and the two first places.
-    for (const skill of ["number_sense.count", "number_sense.cardinality", "fluency.add_within_20"]) {
+    // Every skill but the six still waiting, and every live place: Wave 1a gave each a second or third kind.
+    for (const skill of Object.keys(SKILL_DAG).filter((s) => VARIETY_PENDING[s] === undefined)) {
       expect(skillKinds(skill).size, skill).toBeGreaterThanOrEqual(MIN_KINDS_PER_SKILL);
     }
-    for (const id of ["number_meadow", "fact_forest"]) {
-      const place = LIVE_PLACES.find((p) => p.id === id);
-      expect(place && placeKinds(place.skills).size, id).toBeGreaterThanOrEqual(MIN_KINDS_PER_PLACE);
-    }
+    expect(LIVE_PLACES.map((p) => p.id).sort()).toEqual(["balance_bay", "fact_forest", "hammock_hollow", "jaguar_rocks", "number_meadow", "place_valley"]);
+    for (const place of LIVE_PLACES) expect(placeKinds(place.skills).size, place.id).toBeGreaterThanOrEqual(MIN_KINDS_PER_PLACE);
+  });
+
+  it("trains making ten with two kinds of its own, through Under the Leaf's and Coconut Spill's wholes of ten", () => {
+    expect([...skillKinds("fluency.make_ten")].sort()).toEqual(["make_ten:default", "make_ten:hidden", "make_ten:spill"]);
+  });
+});
+
+describe("no pending kinds", () => {
+  it("ships every kind Wave 1a declared: none is still pending", () => {
+    expect(ALL_KINDS.filter((kind) => KIND_META[kind].pending)).toEqual([]);
+    expect(SHIPPED).toEqual(ALL_KINDS);
   });
 });
 

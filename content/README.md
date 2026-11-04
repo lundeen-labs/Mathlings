@@ -14,14 +14,16 @@ The curriculum as typed data.
   (`PRODUCIBLE_<FAMILY>` from `player/diagnosers/<family>.ts`), each item with its own copy of the list.
 - `kinds.ts` — the per-kind tables gathered from the families: `KIND_META` and `PRODUCIBLE_TAGS` (both
   `Record<KindKey, …>`, so a kind without an entry is a compile error) and `producibleTags(item)`. A `pending` kind
-  is declared but not built: it has no items (`validateContent` rejects one) and lists no tags. The 13 Wave 1a kinds
-  are pending until their family packages clear the flag. A kind's `concreteOnly` says why it reaches one CPA tier
+  is declared but not built: it has no items (`validateContent` rejects one) and lists no tags. All 22 kinds have
+  shipped since Wave 1a's integration (none is pending); a later wave declares its kinds pending until their family
+  clears the flag. A kind's `concreteOnly` says why it reaches one CPA tier
   only (Bigger Bunch) and `minItems` lowers its item floor with a reason (the three legacy kinds whose counts are
   fixed by design). Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
   `MIN_KINDS_PER_PLACE` (3), and `VARIETY_PENDING`, the skills and live places short of kinds today, each with the
-  wave that fixes it and why.
+  wave that fixes it and why: exactly the six skills whose second kind comes in Wave 1b or 2 (subitize,
+  compare_numerals, within_5, unknown_position, join_separate_10, story_problems_10), and no place.
 - `curriculum.test.ts` — the curriculum invariants that need the skill graph or the places (architecture §5.1):
-  1 variety ("no new violator" against `VARIETY_PENDING` while the Wave 1a packages land; INT makes it exact),
+  1 variety (exact against `VARIETY_PENDING`: every violator listed, no entry that now meets the rule; no kind pending),
   2 tiers (every kind reaches two CPA tiers through the real CPA policy, or says why not), 7 every item's skills are
   engine skills homed in a live place, 8 the item floor. Invariant 3 (grading) is `player/kernel.equivalence.test.ts`,
   the standards codes are `mastery/dag.test.ts`.
