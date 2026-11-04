@@ -316,6 +316,11 @@ export function ActivityPlayer({
   useEffect(() => {
     askRef.current?.focus({ preventScroll: true });
   }, []);
+  // "Show me with ..." unmounts itself once the board is concrete: focus goes to the question, which now
+  // names the pieces, instead of falling to the page (a keyboard or screen-reader child would be lost).
+  useEffect(() => {
+    if (forcedConcrete) askRef.current?.focus({ preventScroll: true });
+  }, [forcedConcrete]);
 
   const missesSignalled = useRef(0);
   useEffect(() => {

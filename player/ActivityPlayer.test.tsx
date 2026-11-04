@@ -434,6 +434,20 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
   });
 
+  it("'Show me with ...' pressed by keyboard leaves focus on the question, never on the page", () => {
+    play(item, 0.9);
+    fireEvent.click(screen.getByTestId("tenframe-done")); // a miss: Newton's bubble offers the blocks
+    const drop = screen.getByTestId("drop-to-concrete");
+    drop.focus(); // the child has tabbed to the switch
+    expect(document.activeElement).toBe(drop);
+    fireEvent.keyDown(drop, { key: "Enter" }); // and presses Enter, which a browser turns into the button's click
+    fireEvent.click(drop);
+    expect(screen.getByTestId("ten-frame")).toHaveAttribute("data-tier", "concrete"); // the board is concrete now
+    expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument(); // the switch has gone
+    expect(document.activeElement).not.toBe(document.body); // focus did not fall to the page
+    expect(document.activeElement).toBe(screen.getByTestId("story-ask")); // it is on the question, which a screen reader reads
+  });
+
   it("a tap on a bubble tucks it, so a piece under it is one tap away; a button inside Newton's bubble still works", () => {
     play(item, 0.9);
     fireEvent.pointerDown(screen.getByTestId("guide-bubble")); // the child taps where the ask covers the board
