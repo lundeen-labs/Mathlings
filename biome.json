@@ -15,7 +15,8 @@
       "!**/public",
       "!**/.lighthouseci",
       "!**/playwright-report",
-      "!**/test-results"
+      "!**/test-results",
+      "!scripts/narration/lines.json"
     ]
   },
   "formatter": { "enabled": false },

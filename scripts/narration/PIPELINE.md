@@ -125,7 +125,9 @@ the wrong words on every clip after the first new one. So, anywhere but Tyler's 
 
 `npm run narration:lines` writes two files:
 
-- `scripts/narration/lines.json`: every line the app can say (`allNarrationLines()`).
+- `scripts/narration/lines.json`: every line the app can say (`allNarrationLines()`). It is generated and
+  grew past Biome's 1 MiB `files.maxSize` with Wave 1a, so `biome.json` leaves it out by name; the tests
+  below check it instead.
 - `scripts/narration/pending.json`: `{ "ids": [...] }`, the sorted ids of the lines the sprite manifest has no
   clip for yet (`lines − keys(public/audio/narration.json)`).
 
