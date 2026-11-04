@@ -16,7 +16,9 @@ Hop On the Log, Coconut Spill, Under the Leaf and Five-Finger Facts at Hammock H
 Vine Climb by Tens and Coconut Countdown on Banana Grove's vines (`numberLineTheme`: the bed only for a
 count back from ten or less). `FIRST_TRY_CHEER` has a cheer for each region. The painted scene a region
 plays in is `environment/JungleBackdrop.tsx` `regionVariant` (the jungle path for a place whose
-painting is not drawn yet).
+painting is not drawn yet). A warm-up from another place (`hostedBy`) is drawn on the host's cells
+(basket, raft or crates) only when it is a default ten-frame of up to ten or a default make-ten frame;
+every Wave 1a kind keeps its own board (`boardThemeFor`), since none was checked on a host's theme.
 
 ## Story framing (`story.ts` + `stories/`)
 
