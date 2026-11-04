@@ -42,6 +42,29 @@ export interface LivingPaintingProps {
 
 /** Ambient motion runs at 30 frames a second: every movement in it is slow, and a tablet's battery lasts. */
 const FRAME_MS = 1000 / 30;
+/**
+ * Where WebGL has no GPU (a software rasteriser such as SwiftShader or llvmpipe draws every pixel on the
+ * CPU), the painting still moves, but at a quarter of the resolution and 10 frames a second, so the page
+ * stays responsive: at full size and 30 fps the main thread never idled there (Lighthouse performance 53,
+ * total blocking time over 30 s). Devices with a GPU are unchanged.
+ */
+const SOFTWARE_FRAME_MS = 1000 / 10;
+const SOFTWARE_SCALE = 0.25;
+const SOFTWARE_RENDERER = /SwiftShader|llvmpipe|softpipe|software|Microsoft Basic Render/i;
+
+/** Whether this WebGL context draws in software (no GPU): read from the renderer's name. */
+export function isSoftwareRenderer(name: string): boolean {
+  return SOFTWARE_RENDERER.test(name);
+}
+
+function rendererName(g: WebGL2RenderingContext): string {
+  try {
+    const info = g.getExtension("WEBGL_debug_renderer_info");
+    return String(g.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : g.RENDERER) ?? "");
+  } catch {
+    return "";
+  }
+}
 /** The phase a still frame is drawn at (a pleasant arrangement of rays and motes). */
 const STILL_T = 14;
 const NO_PAD = { x: 0, y: 0 };
@@ -172,6 +195,8 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     }
     if (!gl) return;
     const g = gl;
+    const software = isSoftwareRenderer(rendererName(g));
+    const frameMs = software ? SOFTWARE_FRAME_MS : FRAME_MS;
     let disposed = false;
     let raf = 0;
     let last = 0;
@@ -205,7 +230,7 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     g.uniform1i(u("uMask"), 1);
 
     const fit = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * (software ? SOFTWARE_SCALE : 1);
       const w = Math.max(1, Math.round(box.clientWidth * dpr));
       const h = Math.max(1, Math.round(box.clientHeight * dpr));
       if (canvas.width !== w || canvas.height !== h) {
@@ -240,7 +265,7 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
         const loop = (now: number) => {
           raf = 0;
           if (disposed || state.current.still || document.hidden) return;
-          if (now - last >= FRAME_MS - 2) {
+          if (now - last >= frameMs - 2) {
             last = now;
             draw(now);
           }
