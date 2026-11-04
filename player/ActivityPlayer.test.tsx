@@ -520,6 +520,17 @@ describe("ActivityPlayer — CPA tiers on the real renderers", () => {
     expect(screen.getByTestId("story-ask")).toHaveTextContent("What number goes in the box?");
   });
 
+  it("while Newton demonstrates, the board points at what he means: the cells to fill glow until the first try", () => {
+    const two: Activity = { ...item, id: "tf2", target: 2 };
+    render(<ActivityPlayer activity={two} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} demonstrate />);
+    expect(screen.queryAllByTestId("hint-ring")).toEqual([]); // the guide asks first: nothing glows yet
+    act(() => { vi.advanceTimersByTime(bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null)); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    expect(screen.getAllByTestId("hint-ring").map((r) => r.getAttribute("data-snap-id"))).toEqual(["cell-0", "cell-1"]);
+    fireEvent.click(screen.getByTestId("tenframe-done")); // the first try (an empty frame): the demonstration is over
+    expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument();
+  });
+
   it("the narrowed hint's highlight reaches the stage: the cells to fill get the hint ring", () => {
     play(item);
     // One berry placed (a real attempt), then three wrong Dones climb to the narrowed rung.

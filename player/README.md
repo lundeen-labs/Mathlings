@@ -46,6 +46,8 @@ The activity-playing engine that sits between the app shell and the manipulative
   - `demonstrate`: the first item of a kind the child has never played. Once the guide's ask has been
     heard (its bubble time), Newton's bubble shows the item's worked hint (steps and all; re-said about
     the sentence on the pad) and the guide plays its demonstration, before any try and counting no miss.
+    While it shows, the board glows where Newton means (the narrowed rung's highlight: the spaces to
+    fill, the ticks to hop, the pan or the mat) until the first try, since the worked rung marks nothing.
     An answer before it opens cancels it. `onAnswered`, `onComplete` and `masteredBy` get a third
     argument, `demonstrated`: whether the demonstration opened before the first try, so the session
     records only a shown one as guided. The child's first press while it is up (anywhere but the guide

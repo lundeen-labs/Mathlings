@@ -466,6 +466,9 @@ export function ActivityPlayer({
   demoUpRef.current = demoShowing;
   const workedRung = demoShowing ? selectHint(activity, "worked") : null;
   const demoHint = workedRung !== null && onPad ? abstractHint(activity, workedRung) : workedRung;
+  // While Newton says "Watch", the board points at what he means: the narrowed rung's glow (the spaces to
+  // fill, the ticks to hop, the pan or the mat), since the worked rung itself marks nothing.
+  const demoPoint = demoShowing ? (demoHint?.highlight ?? selectHint(activity, "narrowed").highlight) : undefined;
   // Counts every hint that begins (a miss, or Done on an untouched board, which hints without a miss),
   // so Newton's bubble opens for each one, and the demonstration's opening.
   const [hintSerial, setHintSerial] = useState(0);
@@ -559,7 +562,7 @@ export function ActivityPlayer({
               onUntouchedDone={machine.requestHint}
               onSceneEvent={touch}
               cpaLevel={cpaLevel}
-              hintHighlight={(hint ?? demoHint)?.highlight}
+              hintHighlight={hint ? hint.highlight : demoPoint}
             />
           </div>
         </BoardFitContext.Provider>
