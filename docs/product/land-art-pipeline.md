@@ -5,6 +5,10 @@ standing on its painted stage, and each animal drawn and animated in the jungle 
 local ComfyUI (Qwen-Image 2512 and Qwen-Image-Edit Lightning, 127.0.0.1:8188). It costs nothing, and it keeps the
 style of the existing cast (Tyler, 2026-11-02: "Keep it local").
 
+ComfyUI lives at `C:\ComfyUI`: models, venv, input and output, 85 GB. It was moved off the full E: drive on 2026-11-03.
+`E:\ComfyUI` is a directory junction to it, so older absolute paths still work. Start it with
+`C:\ComfyUI\.venv\Scripts\python.exe main.py --listen 127.0.0.1 --port 8188`, run from `C:\ComfyUI`.
+
 ## The four steps
 
 | Step | Command | Output | Who checks it |

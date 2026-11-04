@@ -31,8 +31,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cast  # noqa: E402
 
 HOST = "http://127.0.0.1:8188"
-COMFY_IN = Path(r"E:\ComfyUI\input")
-COMFY_OUT = Path(r"E:\ComfyUI\output")
+COMFY_IN = Path(r"C:\ComfyUI\input")  # where ComfyUI reads the base pictures it edits (moved to C: 2026-11-03)
+COMFY_OUT = Path(r"C:\ComfyUI\output")  # where ComfyUI writes each rendered frame
 RAW = Path(r"E:\tmp\sprites-raw")
 SIDE = int(__import__("os").environ.get("SPRITE_SIDE", "1024"))
 BG_EDIT = (1376, 768)  # the 1664x928 backgrounds' shape (179%), in multiples of 16

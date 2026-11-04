@@ -7,7 +7,7 @@
 # Usage: bash scripts/sprites/queue_natives.sh > E:/tmp/natives_queue.log 2>&1   (ComfyUI running on 127.0.0.1:8188)
 set -euo pipefail  # stop on the first failure, so a sick GPU never burns the night
 cd "$(dirname "$0")/../.."  # the repo root
-PY="${COMFY_PYTHON:-E:/ComfyUI/.venv/Scripts/python.exe}"  # the ComfyUI venv's Python (has PIL)
+PY="${COMFY_PYTHON:-C:/ComfyUI/.venv/Scripts/python.exe}"  # the ComfyUI venv's Python (has PIL)
 RAW="E:/tmp/sprites-raw"  # where generate.py writes, outside the repo
 
 LANDS=$("$PY" -c "import sys; sys.path.insert(0, 'scripts/sprites'); import cast; print(' '.join(cast.LANDS))")  # every land beyond the Jungle
