@@ -188,6 +188,42 @@ function ringIds(): string[] {
   return screen.queryAllByTestId("hint-ring").map((r) => r.getAttribute("data-ring-for") ?? "");
 }
 
+describe("Stage — re-centred when its box changes width at the same scale (Wave 1b F7)", () => {
+  it("a narrower stage whose scene keeps its scale is centred in the new width, not the old one", () => {
+    // happy-dom lays nothing out: the stage's width is stubbed, and its resize observer called by hand.
+    const observers: Array<() => void> = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          observers.push(() => cb([], this as unknown as ResizeObserver));
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    let width = 1200;
+    const clientWidth = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute("data-testid") === "dom-mirror" ? width : 0;
+    });
+    try {
+      render(<TenFrame activity={tf} reducedMotion onAnswer={vi.fn()} />);
+      const inner = screen.getByTestId("dom-mirror").firstElementChild as HTMLElement;
+      const scaleOf = () => Number(inner.style.getPropertyValue("--board-scale"));
+      const before = { scale: scaleOf(), left: Number.parseFloat(inner.style.left) };
+      const drawn = Number.parseFloat(inner.style.width) * before.scale; // the scene's width on screen
+      expect(before.left).toBeCloseTo((1200 - drawn) / 2, 3);
+      width = 1100; // Newton's column docks beside the board: narrower, still wide enough for the same scale
+      act(() => observers.forEach((call) => call()));
+      expect(scaleOf()).toBe(before.scale); // the height still decides the scale
+      expect(Number.parseFloat(inner.style.left)).toBeCloseTo((1100 - drawn) / 2, 3); // centred in the room left
+    } finally {
+      clientWidth.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe("Stage — a hint ring is never taken for a slot", () => {
   it("marks the ring with data-ring-for, so [data-snap-id] reads only the slots while a ring glows", () => {
     render(<TenFrame activity={tf} reducedMotion calmMode={false} onAnswer={vi.fn()} hintHighlight={{ kind: "pulse-cells", cells: [0, 1] }} />);

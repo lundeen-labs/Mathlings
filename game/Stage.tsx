@@ -292,6 +292,11 @@ export default function Stage({
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  // The stage's width at the last fit. The scene is centred in it (below), and it is state, not read from the
+  // element while drawing: a box that narrows or widens with the scale unchanged (a board fitted by its height,
+  // beside Newton's column docking on a sideways phone, or his offer going) would otherwise keep the old centre,
+  // and the scene would hang past the box's edge (Wave 1b F7).
+  const [outerW, setOuterW] = useState<number | null>(null);
   const fitBox = useBoardFitBox(); // the play screen's fit box, if this board sits in one
   useLayoutEffect(() => {
     const el = outerRef.current;
@@ -299,6 +304,7 @@ export default function Stage({
     const fit = () => {
       const w = el.clientWidth;
       if (!w) return;
+      setOuterW(w);
       const byWidth = w / bounds.w;
       const box = fitBox?.current; // the box the whole board must fit inside, when the screen provides one
       const room = box ? sceneRoomInBox(box, el) : null; // the height left for the scene in that box
@@ -811,7 +817,7 @@ export default function Stage({
         ref={innerRef}
         style={{
           position: "absolute",
-          left: Math.max(0, ((outerRef.current?.clientWidth ?? bounds.w * scale) - bounds.w * scale) / 2),
+          left: Math.max(0, ((outerW ?? outerRef.current?.clientWidth ?? bounds.w * scale) - bounds.w * scale) / 2),
           top: 0,
           width: bounds.w,
           height: bounds.h,
