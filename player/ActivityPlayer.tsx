@@ -24,6 +24,7 @@ import { useShortScreen } from "../game/viewport";
 import { BoardFitContext, type BoardReach, boardKeepsClear, boardReach, slotWidth } from "../game/boardFit"; // the box the board must fit (no scrolling)
 import { GuideCorner, HINT_DOCK_WIDTH, type HintDock } from "./GuideCorner"; // the tappable guide and its speech bubbles
 import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
+import { type ScrollMore, useScrollMore } from "./useScrollMore"; // whether Newton's docked words scroll, and whether more is below
 import { abstractHint, answeredOnPad } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
 
@@ -44,6 +45,71 @@ const BOARD_BESIDE_MAP = "short:ml-32";
  * so a board that cannot give up the column gets its room back before a child reaches for it.
  */
 const DOCK_SETTLE_MS = 120;
+
+/** What a screen reader calls the box of Newton's docked words (a group; it takes focus when it scrolls). */
+const DOCKED_WORDS_LABEL = "Newton's hint";
+
+/** The words fade out at the foot of their box while more of them is below (a mask: nothing is drawn over them). */
+const FADE_BELOW = "[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_1.5rem),transparent)]";
+
+/**
+ * The small "more below" cue at the bottom-right corner of Newton's docked words while some of them are below the
+ * part shown: a chevron in a pill over the faded foot of the words (`FADE_BELOW`), outside their box so it neither
+ * scrolls nor fades with them. It is a picture (hidden from screen readers, who read every panel) and takes no
+ * presses: a press on it reaches the words under it.
+ */
+function MoreBelow() {
+  return (
+    <span aria-hidden="true" data-testid="hint-more" className="pointer-events-none absolute right-2 bottom-1 flex items-center rounded-full border-2 border-jg-ink bg-white px-1.5 py-0.5 text-jg-ink">
+      <svg aria-hidden="true" width="18" height="10" viewBox="0 0 18 10">
+        <path d="M2 2 L9 8 L16 2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+interface DockedWordsProps {
+  /** The words' box's test id: `hint-notes` after a miss, `demonstration` for the worked example before a first try. */
+  testId: string;
+  /** Docked on a sideways phone: the words have a box of their own; floating, they lay out in the bubble as before. */
+  docked: boolean;
+  /** Docked in the band over a pad, where the words take the width beside "Show me". */
+  inBand: boolean;
+  /** The box's class in the floating bubble (`contents` lays nothing out: the panels are the bubble's own children). */
+  floating: string;
+  /** The room between the panels, docked. */
+  gap: string;
+  boxRef: (el: HTMLDivElement | null) => void;
+  /** Whether the box scrolls and whether more is below (`useScrollMore`). */
+  scroll: ScrollMore;
+  children: ReactNode;
+}
+
+/**
+ * Newton's words docked on a sideways phone (contract wave-1b.md E19 (b)): a box that scrolls when they are taller
+ * than the room. It is a group named for him; while it scrolls it takes keyboard focus, so keys can scroll it
+ * (WCAG 2.1.1; axe `scrollable-region-focusable`), ringed on its frame (`.jg-words`, `src/index.css`: the box's own
+ * outline would be cut by its fade); and while more is below, its foot fades with the cue over it. The frame and the
+ * box are there floating too, laying nothing out, so docking never remounts a panel.
+ */
+function DockedWords({ testId, docked, inBand, floating, gap, boxRef, scroll, children }: DockedWordsProps) {
+  return (
+    <div className={docked ? `jg-words relative flex min-h-0 flex-col rounded-[18px] ${inBand ? "min-w-0 flex-1" : ""}` : "contents"}>
+      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the label is set only with role="group" (docked); floating, neither is. */}
+      <div
+        data-testid={testId}
+        ref={boxRef}
+        role={docked ? "group" : undefined}
+        aria-label={docked ? DOCKED_WORDS_LABEL : undefined}
+        tabIndex={docked && scroll.scrolls ? 0 : undefined}
+        className={docked ? `flex min-h-0 flex-col ${gap} overflow-y-auto outline-none ${scroll.more ? FADE_BELOW : ""}` : floating}
+      >
+        {children}
+      </div>
+      {docked && scroll.more && <MoreBelow />}
+    </div>
+  );
+}
 
 /** The one-screen frame around a board (`shell/Screen.tsx`), or the board itself outside one (a test). */
 function frameOf(board: HTMLElement): HTMLElement {
@@ -217,7 +283,7 @@ function ZenBreath({ misses, motion, reducedMotion, calm, compact = false }: { m
     <div
       data-testid="zen-support"
       data-animal={CALMER}
-      className={`${motion ? "slide-in " : ""}flex items-center border-[3px] border-jg-ink bg-[#EEF9F4] text-jg-ink ${compact ? "shrink-0 gap-2 rounded-[18px] px-2.5 py-1.5" : "gap-4 rounded-[24px] px-4 py-2"}`}
+      className={`${motion ? "slide-in " : ""}flex items-center border-[3px] border-jg-ink bg-[#EEF9F4] text-jg-ink ${compact ? "shrink-0 gap-2 rounded-[18px] px-2.5 py-1" : "gap-4 rounded-[24px] px-4 py-2"}`}
     >
       <div aria-hidden="true" className="relative shrink-0" style={{ width: side, height: side }}>
         <svg aria-hidden="true" width={side} height={side} viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
@@ -606,6 +672,15 @@ export function ActivityPlayer({
   // small words would make it shorter, and the bubble stands on the guide's buttons, so its wide panels would sit
   // lower, over what only the narrow "Show me with ..." button covered before (measured: Done on three lines).
   const compact = dock !== null;
+  // The box of Newton's docked words (the notes after a miss, or the demonstration), as it mounts and unmounts with
+  // his bubble: whether it scrolls and whether more is below (`useScrollMore`), read again when its panels change.
+  const [wordsEl, setWordsEl] = useState<HTMLDivElement | null>(null);
+  const wordsKey = phase.name === "hinting" ? `miss ${phase.missCount} ${phase.step} ${phase.misconceptionTag ?? ""}` : demoHint ? "demonstration" : "";
+  const words = useScrollMore(wordsEl, compact, wordsKey);
+  // A new hint (a miss, or the bubble shown again) starts at the top of its words.
+  useEffect(() => {
+    if (wordsEl) wordsEl.scrollTop = 0;
+  }, [wordsEl, hintSerial]);
   // The board before the column: how large it was drawn, and what of it was already out of reach.
   const slotBeforeRef = useRef<number | null>(null);
   const reachBeforeRef = useRef<BoardReach | undefined>(undefined);
@@ -637,38 +712,49 @@ export function ActivityPlayer({
     return () => clearTimeout(id);
   }, [dock, cpaLevel]);
 
-  // "Show me with ...": the drop to concrete, on a tier above it that the item can draw concretely.
+  // "Show me with ...": the drop to concrete, on a tier above it that the item can draw concretely. Docked it reads
+  // "Show me" beside the concrete prop's picture (its name stays "Show me with bananas", which starts with the words
+  // on it), so it takes one short line: in the column it stands in the guide's row beside Newton (`GuideCorner`
+  // `hintAction`), and the words above have the column's whole height (review of F7: below them, it cost a first
+  // miss's words 62 px and hid the hint at 640 x 320).
+  // In the band over a pad it stands as a small tile, the picture over the words, so the words beside it keep the
+  // band's width (measured: as a one-line button it left a first miss's words 10 px too tall at 640 x 320).
+  const noun = concreteNoun(activity);
+  const showMeLook = !compact
+    ? "min-h-14 items-center gap-2 px-4 py-2"
+    : dock === "top"
+      ? "min-h-[56px] shrink-0 flex-col items-center justify-center gap-0.5 px-2 py-1 text-center text-sm leading-tight"
+      : "min-h-[56px] min-w-0 shrink items-center gap-1.5 px-2.5 py-1 text-left text-sm leading-tight";
   const showMe =
     cpaLevel !== "concrete" && tiersFor(activity).includes("concrete") ? (
       <button
         type="button"
         data-testid="drop-to-concrete"
+        aria-label={compact ? `Show me with ${noun}` : undefined}
         onClick={() => setForcedConcrete(true)}
-        className={`flex cursor-pointer items-center self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1 ${compact ? `min-h-[56px] shrink-0 gap-1.5 px-2.5 py-1 text-left text-sm leading-tight ${dock === "top" ? "max-w-[7.5rem]" : ""}` : "min-h-14 gap-2 px-4 py-2"}`}
+        className={`pointer-events-auto flex cursor-pointer self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1 ${showMeLook}`}
       >
         <PropIcon skin={concreteProp} size={compact ? 20 : 26} />
-        Show me with {concreteNoun(activity)}
+        {compact ? "Show me" : `Show me with ${noun}`}
       </button>
     ) : null;
-  // Newton's bubble after a miss: the correction and/or the hint, Zen's breath after a third miss, and the
-  // "show me with ..." offer. The panels speak as they open (so re-opening the bubble says it again). Docked,
-  // the words scroll inside their own box when they are taller than the room, and the button below them stays
-  // in view, so it is always one tap away. The words' box is always there (it lays nothing out when the bubble
-  // floats), so docking, or falling back, never remounts a panel: a remounted panel would speak again.
+  // Newton's bubble after a miss: the correction and/or the hint, and Zen's breath after a third miss; the
+  // "show me with ..." offer goes with it (`hintAction`). The panels speak as they open (so re-opening the bubble
+  // says it again). Docked, the words have a box of their own (`DockedWords`) that scrolls when they are taller
+  // than the room (a later rung, the worked example). The words' box is always there (it lays nothing out when the
+  // bubble floats), so docking, or falling back, never remounts a panel: a remounted panel would speak again.
+  const wordsAt = { docked: compact, inBand: dock === "top", boxRef: setWordsEl, scroll: words };
   const hintNode =
     phase.name === "hinting" ? (
-      <>
-        <div data-testid="hint-notes" className={compact ? `flex min-h-0 flex-col gap-1.5 overflow-y-auto ${dock === "top" ? "min-w-0 flex-1" : ""}` : "contents"}>
-          {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} compact={compact} />}
-          {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} compact={compact} />}
-          {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} compact={compact} />}
-        </div>
-        {showMe}
-      </>
+      <DockedWords testId="hint-notes" floating="contents" gap="gap-1" {...wordsAt}>
+        {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} compact={compact} />}
+        {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} compact={compact} />}
+        {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} compact={compact} />}
+      </DockedWords>
     ) : demoHint ? (
-      <div data-testid="demonstration" className={`flex flex-col gap-2 ${compact ? "min-h-0 overflow-y-auto" : ""} ${dock === "top" ? "min-w-0 flex-1" : ""}`}>
+      <DockedWords testId="demonstration" floating="flex flex-col gap-2" gap="gap-2" {...wordsAt}>
         <HintPanel hint={demoHint} audioEnabled={audioEnabled} onSpeak={speak} compact={compact} />
-      </div>
+      </DockedWords>
     ) : null;
   // What Newton says first (the correction when there is one), for how long his bubble stays up.
   const hintSpoken = correction ? correction.speech : (hint?.speech ?? demoHint?.speech ?? "");
@@ -777,6 +863,7 @@ export function ActivityPlayer({
         onSayNudge={sayNudge}
         hintGuide={HINT_GUIDE}
         hint={hintNode}
+        hintAction={phase.name === "hinting" ? showMe : null}
         hintKey={hintSerial}
         hintText={hintSpoken}
         hintSpokenMs={audioEnabled && hintSpoken ? spokenDurationMs(hintSpoken, HINT_GUIDE) : null}

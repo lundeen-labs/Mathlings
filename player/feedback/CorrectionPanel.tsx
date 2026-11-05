@@ -17,7 +17,8 @@ export interface CorrectionPanelProps {
   onSpeak?: (text: string) => void;
   /**
    * Small words and padding, for Newton's hint area docked on a sideways phone (`player/GuideCorner.tsx`
-   * `HintDock`): the same panel and words, sized for a column a third of the phone's width. Default false.
+   * `HintDock`): the same panel and words, sized for the docked column (`HINT_DOCK_WIDTH`) or the band over a pad.
+   * Default false.
    */
   compact?: boolean;
 }
@@ -47,7 +48,7 @@ export function CorrectionPanel({
       data-feedback="correction"
       data-cpa-hint={correction.cpaHint}
       data-compact={compact ? "true" : undefined}
-      className={`flex items-center border-[3px] border-jg-ink bg-[#FFF3E6] text-jg-ink ${compact ? "shrink-0 gap-1.5 rounded-[18px] px-2.5 py-1.5" : "gap-3 rounded-[24px] px-4 py-3"}`}
+      className={`flex items-center border-[3px] border-jg-ink bg-[#FFF3E6] text-jg-ink ${compact ? "shrink-0 gap-1.5 rounded-[18px] px-2.5 py-1" : "gap-3 rounded-[24px] px-4 py-3"}`}
     >
       <span aria-hidden="true" className={compact ? "text-xl" : "text-3xl"}>
         {correction.icon}

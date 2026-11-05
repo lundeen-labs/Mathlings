@@ -134,17 +134,25 @@ The activity-playing engine that sits between the app shell and the manipulative
   board starts right of the Map button without `short:ml-32`; over a number pad (the facts, a board's sentence
   tier), which needs the whole width, in the band the pad keeps clear above its sentence between "← Map" and the
   sound button (`"top"`, at most 126 px tall, never down to the keys). Docked, the panels are drawn small
-  (`HintPanel` / `CorrectionPanel` `compact`, a small Zen and "Show me with ..." at the 56 px floor), the words
-  scroll in their own box when taller than the room (`hint-notes`), and "Show me with ..." stays below them, a
-  button Tab and a tap reach. Pads dock as the note opens; a board of pieces docks from a layout effect (before
+  (`HintPanel` / `CorrectionPanel` `compact`, a small Zen), and "Show me with ..." reads "Show me" beside the
+  concrete prop's picture (its accessible name stays "Show me with bananas"; 56 px floor; Tab and a tap reach
+  it): in the column it stands in the guide's row beside Newton (`GuideCorner` `hintAction`), so the words above
+  it have the column's whole height (a first miss's words fit: `npm run check:kinds` fails `fit:hint-scrolls`
+  otherwise; the tallest Wave 1a first miss takes 133 of about 144 px at 640 x 320), and over a pad it is a small
+  tile, picture over words, beside them in the band. The words have a box of their own (`DockedWords`,
+  `hint-notes`, or `demonstration` before a first try): a group named "Newton's hint"; when a later rung (Zen's
+  breath, the worked example) is taller than the room it scrolls, takes keyboard focus (`tabIndex` 0, axe
+  `scrollable-region-focusable`; `useScrollMore` reads whether it scrolls and whether more is below), is ringed on
+  its frame (`.jg-words`), and while more is below its foot fades with a small chevron over it (`hint-more`);
+  a new hint starts at the top. Pads dock as the note opens; a board of pieces docks from a layout effect (before
   paint) that first notes how large the board is drawn and what of it is already out of reach (`game/boardFit.ts`
   `slotWidth`, `boardReach`), and 120 ms after docking (`DOCK_SETTLE_MS`, once the board has re-fitted) asks
   `boardKeepsClear`: if the column put a piece, key, choice or slot out of reach that was not (under the floating
-  "← Map" or sound button, or under a neighbour's hit box), cut the board off further, or packed a free piece under
-  24 px from its nearest neighbour that was not, the board gets its room back, once, and the bubble floats exactly
-  as before (big words: small ones would sit its wide panels lower, over what only the button covered). The words'
-  box (`hint-notes`, `display: contents` when not docked) is always in the tree, so docking or falling back
-  never remounts a panel, and Newton says the hint once.
+  "← Map" or sound button, or under a neighbour's hit box), cut the board off further, or packed a piece (free or
+  placed) under 24 px from its nearest neighbour that was not, the board gets its room back, once, and the bubble
+  floats exactly as before (big words, "Show me with ..." in full under them: small ones would sit its wide panels
+  lower, over what only the button covered). The words' box and its frame (`display: contents` when not docked)
+  are always in the tree, so docking or falling back never remounts a panel, and Newton says the hint once.
   Newton's hint and correction panels are spoken through one stable callback, so a line is said once
   when its panel opens, not again on each re-render.
   `missedWith` (Wave 1b F6) opens the item as after one first-try miss with that (wrong) answer: it is committed

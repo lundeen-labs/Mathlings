@@ -1403,17 +1403,97 @@ describe("ActivityPlayer — on a sideways phone Newton's hint docks where it co
     expect(screen.getByTestId("hint-dock")).toBeInTheDocument();
   });
 
-  it("'Show me with ...' stays a button in the docked column, reached by Tab, and drops the board to concrete", () => {
+  it("'Show me with ...' stands in the guide's row beside Newton in the docked column, out of the words' height, reached by Tab, and drops the board to concrete", () => {
     play({ activity: { ...item, cpa: "pictorial" } });
     fireEvent.click(screen.getByText("wrong"));
-    const drop = screen.getByTestId("drop-to-concrete");
-    expect(screen.getByTestId("hint-area")).toContainElement(drop);
-    expect(drop.tagName).toBe("BUTTON");
+    const drop = screen.getByRole("button", { name: "Show me with bananas" }); // its full name
+    expect(drop).toHaveTextContent(/^Show me$/); // one short line beside Newton: the picture names the bananas
+    expect(drop).toHaveAttribute("data-testid", "drop-to-concrete");
+    expect(screen.getByTestId("guide-buttons")).toContainElement(drop); // beside Newton's button, below the words
+    expect(screen.getByTestId("guide-buttons").lastElementChild).toBe(drop);
+    expect(screen.getByTestId("hint-area")).not.toContainElement(drop); // the words have the column's whole height
     expect(drop).not.toHaveAttribute("tabindex", "-1");
     expect(drop.closest("[inert]")).toBeNull();
     expect(drop.className).toMatch(/min-h-\[56px\]/); // the touch floor
+    expect(drop.className).toMatch(/(^|\s)pointer-events-auto(\s|$)/); // the corner itself takes no presses
     fireEvent.click(drop);
     expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "concrete");
+  });
+
+  it("'Show me with ...' goes with Newton's bubble in the column: tucked with it, back with it", () => {
+    play({ activity: { ...item, cpa: "pictorial" } });
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("drop-to-concrete")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // Newton's bubble tucked
+    expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // and shown again
+    expect(screen.getByTestId("guide-buttons")).toContainElement(screen.getByTestId("drop-to-concrete"));
+  });
+
+  it("over a number pad 'Show me with ...' stays in the band beside the words, on one short line", () => {
+    const fact = CONTENT.find((c) => c.type === "fact_recall" && tiersFor(c).includes("concrete"))!;
+    play({ activity: { ...fact, cpa: "pictorial" }, cpa: "pictorial" });
+    fireEvent.click(screen.getByText("wrong"));
+    const drop = screen.getByTestId("drop-to-concrete");
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-dock", "top");
+    expect(screen.getByTestId("hint-area")).toContainElement(drop);
+    expect(screen.getByTestId("guide-buttons")).not.toContainElement(drop);
+    expect(drop).toHaveTextContent(/^Show me$/);
+    expect(drop).toHaveAccessibleName(`Show me with ${concreteNoun(fact)}`);
+  });
+
+  it("docked, Newton's words are a group named for him, focusable only while they scroll, with a cue while more is below", () => {
+    // happy-dom lays nothing out: the words' box is given a height and a taller content, then scrolled.
+    const sizes = { client: 120, content: 120, top: 0 };
+    const isWords = (el: Element) => el.getAttribute("data-testid") === "hint-notes";
+    const proto = HTMLElement.prototype;
+    const props = ["clientHeight", "scrollHeight", "scrollTop"] as const;
+    const saved = props.map((p) => [p, Object.getOwnPropertyDescriptor(proto, p)] as const);
+    Object.defineProperty(proto, "clientHeight", { configurable: true, get() { return isWords(this) ? sizes.client : 0; } });
+    Object.defineProperty(proto, "scrollHeight", { configurable: true, get() { return isWords(this) ? sizes.content : 0; } });
+    Object.defineProperty(proto, "scrollTop", { configurable: true, get() { return isWords(this) ? sizes.top : 0; }, set(v: number) { if (isWords(this)) sizes.top = v; } });
+    try {
+      play();
+      fireEvent.click(screen.getByText("wrong"));
+      const words = screen.getByRole("group", { name: "Newton's hint" });
+      expect(words).toHaveAttribute("data-testid", "hint-notes");
+      expect(words).not.toHaveAttribute("tabindex"); // the words fit: no stop for Tab
+      expect(screen.queryByTestId("hint-more")).not.toBeInTheDocument();
+      expect(words.className).not.toMatch(/mask-image/); // nothing below: no fade
+      expect(words.parentElement!.className).toMatch(/(^|\s)jg-words(\s|$)/); // its frame is ringed when it has focus (src/index.css)
+
+      sizes.content = 260; // a longer rung (Zen's breath, the worked example)
+      fireEvent.click(screen.getByText("wrong"));
+      expect(words).toHaveAttribute("tabindex", "0"); // keys can scroll it now
+      const cue = screen.getByTestId("hint-more");
+      expect(cue).toHaveAttribute("aria-hidden", "true");
+      expect(cue.className).toMatch(/(^|\s)pointer-events-none(\s|$)/); // a press on it reaches the words
+      expect(words.parentElement!.lastElementChild).toBe(cue); // on the frame, outside the box: it neither scrolls nor fades
+      expect(words).not.toContainElement(cue);
+      expect(words.className).toMatch(/mask-image/); // the words fade at the foot of the box
+
+      act(() => {
+        sizes.top = 140; // scrolled to the end
+        fireEvent.scroll(words);
+      });
+      expect(screen.queryByTestId("hint-more")).not.toBeInTheDocument();
+      expect(words.className).not.toMatch(/mask-image/);
+      expect(words).toHaveAttribute("tabindex", "0"); // still a scroll box
+    } finally {
+      for (const [p, d] of saved) {
+        if (d) Object.defineProperty(proto, p, d);
+        else delete (proto as unknown as Record<string, unknown>)[p];
+      }
+    }
+  });
+
+  it("a new miss starts Newton's docked words at their top", () => {
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    const words = screen.getByTestId("hint-notes");
+    words.scrollTop = 50;
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-notes").scrollTop).toBe(0);
   });
 
   it("Newton says the hint once as it docks: docking moves no panel", () => {
@@ -1459,6 +1539,26 @@ describe("ActivityPlayer — on a sideways phone Newton's hint docks where it co
     expect(screen.getByTestId("guide-corner")).not.toHaveAttribute("data-dock");
     expect(screen.getByTestId("hint-area").className).toMatch(/w-\[min\(92vw,30rem\)\]/);
     expect(screen.getByTestId("hint-notes").className).toBe("contents"); // lays nothing out
+    expect(screen.getByTestId("hint-notes").parentElement!.className).toBe("contents"); // and its frame neither
+    expect(screen.getByTestId("hint-notes")).not.toHaveAttribute("role"); // the bubble itself holds the panels
     for (const panel of panels()) expect(panel).not.toHaveAttribute("data-compact");
+  });
+
+  it("on a tall screen 'Show me with ...' keeps its full words, under the hint in the bubble", () => {
+    restore();
+    restore = () => {};
+    play({ activity: { ...item, cpa: "pictorial" } });
+    fireEvent.click(screen.getByText("wrong"));
+    const drop = screen.getByTestId("drop-to-concrete");
+    expect(drop).toHaveTextContent("Show me with bananas");
+    expect(drop).not.toHaveAttribute("aria-label"); // its words are its name
+    expect(screen.getByTestId("hint-area")).toContainElement(drop);
+    expect(screen.getByTestId("hint-area").lastElementChild).toBe(drop);
+  });
+
+  it("the docked demonstration is a group named for Newton too", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null)); });
+    expect(screen.getByRole("group", { name: "Newton's hint" })).toHaveAttribute("data-testid", "demonstration");
   });
 });

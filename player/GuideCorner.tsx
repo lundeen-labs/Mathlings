@@ -14,10 +14,11 @@
  *   guide's button still toggles it (contract wave-1b.md E19 (a)). Tall screens keep the rules above.
  * - On a sideways phone Newton's hint area docks (`dock`, contract wave-1b.md E19 (b)), so after a miss no
  *   piece, key or choice of the board is under it: beside a board of pieces it fills a column at the left,
- *   between "← Map" and the guide's buttons, that the player keeps free of the board (`HINT_DOCK_WIDTH`);
+ *   between "← Map" and the guide's buttons, that the player keeps free of the board (`HINT_DOCK_WIDTH`), with the
+ *   hint's button ("Show me", `hintAction`) in the guide's row beside Newton so the words have the column's height;
  *   above a number pad it sits in the band the pad keeps clear for the floating buttons, between "← Map" and
  *   the sound button; a board too wide to give up the column keeps the floating bubble. Its rules (when it
- *   opens, holds, tucks, and what Newton's button does) are the same.
+ *   opens, holds, tucks, and what Newton's button does) are the same, and the hint's button goes with it.
  *
  * Bubbles float over the scene (absolute), so opening one never moves the board or pushes Done off screen.
  * The task's words stay readable to a screen reader in ActivityPlayer's hidden copy of the ask; the hint
@@ -45,10 +46,13 @@ import { bubbleHoldMs, TAP_ME_LINE } from "./guideTalk";
 export type HintDock = "column" | "top";
 
 /**
- * The docked column's width: at least "← Map" (7.5rem) and the guide's two buttons (124 px), and 14rem (252 px)
- * where the phone is wide enough, so a hint and a correction of ten words each fit above the guide's buttons
- * two lines apiece on the smallest sideways phone (640 x 320; at a third of its width, 218 px, they took three
- * lines each and the second scrolled). The player's empty column and the hint area share this one class.
+ * The docked column's width: at least "← Map" (7.5rem) and the guide's row (the guide 64 px, Newton 56 px and
+ * "Show me" beside them), and 14rem (252 px at the app's 18 px root) where the phone is wide enough: on every
+ * sideways phone measured (640 x 320 to 932 x 400) the column is 252 px. There a first miss's correction and hint
+ * fit the column above the guide's row: on 640 x 320 the words have about 144 px from under "← Map" to the row, and
+ * the tallest first miss of any Wave 1a item measured takes 133 (`npm run check:kinds` fails `fit:hint-scrolls`
+ * when they do not). At a third of the phone's width (218 px) they took more lines and scrolled. The player's empty
+ * column and the hint area share this one class.
  */
 export const HINT_DOCK_WIDTH = "w-[clamp(8rem,40vw,14rem)]";
 
@@ -83,6 +87,12 @@ export interface GuideCornerProps {
   hintGuide: AnimalId;
   /** The hint and correction panels for the current miss, or null when there is no miss to explain. */
   hint: ReactNode | null;
+  /**
+   * A button that goes with the hint ("Show me with ...", the drop to concrete), or null. It shows while the hint's
+   * bubble is up: under the words in the hint area, or, docked in the column, in the guide's row beside Newton, so
+   * the words above it have the column's whole height. Default null.
+   */
+  hintAction?: ReactNode | null;
   /** Changes on every new miss (opens the hint bubble); the hint's words and spoken length for its timing. */
   hintKey: number;
   hintText: string;
@@ -159,8 +169,8 @@ function TalkButton({ animal, state, pulse, size, label, expanded, onClick, test
 
 /** The guide (and Newton after a miss) in the bottom-left corner, with the bubble rules described above. */
 export function GuideCorner(props: GuideCornerProps) {
-  const { guide, state, pulse, ask, askSpokenMs, onSayAsk, onHush, onSayNudge, hintGuide, hint, hintKey, hintText, hintSpokenMs,
-    quietKey, awaiting, celebrating, size, motion, reducedMotion, calm, short = false, tuckAskKey = 0, dock = null } = props;
+  const { guide, state, pulse, ask, askSpokenMs, onSayAsk, onHush, onSayNudge, hintGuide, hint, hintAction = null, hintKey, hintText,
+    hintSpokenMs, quietKey, awaiting, celebrating, size, motion, reducedMotion, calm, short = false, tuckAskKey = 0, dock = null } = props;
   const [open, setOpen] = useState<"task" | "hint" | "nudge" | null>("task"); // which bubble is up (a new task opens with its ask)
   const [opened, setOpened] = useState(0); // bumps on every (re)open, restarting that bubble's own timer
   const [nudges, setNudges] = useState(0); // nudges shown since the child last touched anything
@@ -258,6 +268,7 @@ export function GuideCorner(props: GuideCornerProps) {
       className={`${motion ? "bubble-pop " : ""}pointer-events-none flex ${hintPlace} *:pointer-events-auto`}
     >
       {hint}
+      {dock !== "column" && hintAction}
     </div>
   );
   // Docked in the column, the corner fills it from below "← Map" to the bottom, its buttons at the foot and the
@@ -284,7 +295,7 @@ export function GuideCorner(props: GuideCornerProps) {
         </Bubble>
       )}
       </div>
-      <div data-testid="guide-buttons" className="relative z-30 flex items-end gap-1">
+      <div data-testid="guide-buttons" className={`relative z-30 flex items-end gap-1 ${dock === "column" ? "max-w-full" : ""}`}>
         <TalkButton
           animal={guide}
           state={nudging ? "attention" : state}
@@ -313,6 +324,8 @@ export function GuideCorner(props: GuideCornerProps) {
             glow={false}
           />
         )}
+        {/* Docked in the column, the hint's button stands beside Newton, so the words above have the column's height. */}
+        {dock === "column" && hintUp && hintAction}
       </div>
     </div>
     {/* Above a number pad the hint area is placed against the play screen itself, not the corner. */}

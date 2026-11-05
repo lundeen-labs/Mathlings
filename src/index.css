@@ -165,6 +165,7 @@
 .jg-station:focus-visible,
 .jg-friend:focus-visible,
 .jg-key:focus-visible, /* Number Showdown's cards and Same, the compare buttons, the fact pad's keys, Back and Done */
+.jg-words:has(> :focus-visible), /* Newton's docked words on a sideways phone, on their frame, when they scroll */
 [data-testid="entity-node"]:focus-visible {
   outline: 4px solid #ffffff;
   outline-offset: 2px;

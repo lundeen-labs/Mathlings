@@ -15,7 +15,8 @@ export interface HintPanelProps {
   onSpeak?: (text: string) => void;
   /**
    * Small words and padding, for Newton's hint area docked on a sideways phone (`player/GuideCorner.tsx`
-   * `HintDock`): the same panel and words, sized for a column a third of the phone's width. Default false.
+   * `HintDock`): the same panel and words, sized for the docked column (`HINT_DOCK_WIDTH`) or the band over a pad.
+   * Default false.
    */
   compact?: boolean;
 }
@@ -53,7 +54,7 @@ export function HintPanel({ hint, audioEnabled, onReplay, onSpeak, compact = fal
       data-testid="hint-panel"
       data-hint-step={hint.step}
       data-compact={compact ? "true" : undefined}
-      className={`flex flex-col items-start border-[3px] border-jg-ink bg-[#F5F0FF] text-jg-ink ${compact ? "shrink-0 gap-1 rounded-[18px] px-2.5 py-1.5" : "gap-3 rounded-[24px] px-5 py-4"}`}
+      className={`flex flex-col items-start border-[3px] border-jg-ink bg-[#F5F0FF] text-jg-ink ${compact ? "shrink-0 gap-1 rounded-[18px] px-2.5 py-1" : "gap-3 rounded-[24px] px-5 py-4"}`}
     >
       <p className={`m-0 flex items-center font-bold ${compact ? "gap-1.5 text-sm leading-tight" : "gap-2 text-xl"}`}>
         <span aria-hidden="true" className={compact ? "text-lg" : "text-2xl"}>
