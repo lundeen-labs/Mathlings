@@ -118,6 +118,68 @@ budget table.)_
   board chunk 53,737 B (0), stylesheets 9,534 and 753 B (0), all scripts 252,165 to 252,346 B of 252,850 (+181,
   504 B left): the budget is still met.
 
+**F2** (`1d5db93` to `085baad`; the skill graph, places and rewards for 1b, trim T1, re-pins, ratchet mode; no
+content change, and no session plays differently):
+- **E3, E4, E5, E7 as specified.** Twenty skills; the edge list and the three new nodes (labels, domains, grades,
+  standards, topics) are pinned; readiness roots are count, subitize and attributes. REGIONS, Onny / Twinny / Hefty
+  (name cards), `PRACTICE`, Rhythm and Pixel's friendships, `SKILL_STICKER_ORDER` (appended) and the catalogue
+  (31 / 20 / 6 / 7 = 64). Hammock Hollow warms up with quick looks too. `VARIETY_PENDING` has the three new skills
+  and the post-1b reasons for subitize and story problems (now wave "2").
+- **Two readers of the graph made to read it as the session does** (deviation: neither file is in F2's list, and
+  without them F2 would not have been neutral):
+  1. Newton's pick (`world/pick.ts`) read readiness on the full `SKILL_DAG`, the session on `playableGraph`. With
+     the restored edges, adding within 20 (make ten known) and facts to 5 (number bonds known) would have left the
+     fringe until count_on and subitize items land. The pick now reads `playableGraph(SKILL_DAG, playable)`:
+     identical once those items land, neutral until then (test). One older pick test's `playable` set gains how
+     many in all and comparing, which have items in the app, so cardinality stays a prerequisite there; its
+     assertions are unchanged.
+  2. An offer named a warm-up skill's home whenever that home had any skill with items
+     (`shell/sessionLines.ts` `playableHome`), so subitize in Hammock Hollow's warm-up would have added "Want to try
+     Jaguar Rocks for a bit?" to `lines.json` and let a Hammock Hollow offer send a child to Jaguar Rocks with no
+     quick-looks items. A warm-up skill now names its home only once it has items itself (E7: the line appears
+     with Spots' items; test, with and without subitize playable). Every Wave 1a warm-up skill has items, so
+     nothing else changes.
+- **What does change, by design:** a child who passes the warm-up's facts-to-20 gate is now also seeded at 0.6
+  for counting on and counting from any number (prerequisite closure, E7; `placement` and `App` tests re-pinned).
+- **Re-pins, assertions unchanged:** the story and earn tests' "Wave 1a as integrated" is the 16 explicit ids
+  (with story problems, as before); the post-1b scenarios use an explicit 20-skill set, and a save that finished
+  the Jungle in 1a is the 15 skills that had items at f95f5cd (story problems had none), so its 1a goals are
+  measured against those 15. The on-ramp and offer session tests seed doubles and heavier and lighter known
+  (`WAVE_1B_ROOTS_KNOWN`); a new session test pins the Jaguar Rocks offer (absent now, present once subitize has
+  items). The pick test pins the three new topics' reasons ("... ready for heavier and lighter.", 13 words).
+- **Ratchet mode:** `PREDICTED_TO_CLEAR = ["operations.join_separate_10"]`; `ONE_MASTERING_KIND` stays exact. The
+  cross-place kinds computed at f95f5cd are exactly `compare_quantity:numerals` (compare at Banana Grove),
+  `make_ten:hidden` (make ten at Lily Pond) and `number_line_jump:count_back` (one more and one less at Jaguar
+  Rocks), now an exact invariant.
+- **Id freeze:** `content/__fixtures__/ids-f95f5cd.json` was written from a `git archive` of f95f5cd (1,066 ids,
+  all of 617a3f8's among them). The prefix check also accepts the type's own name (`${type}:`), which every Wave 1a
+  kind's ids carry.
+- **T1:** `need`, `catchphrase` and `factSource` moved by a script that copied each literal verbatim and checked it
+  against the module's values; `LANDS` with `PLACE_NOTES` merged back is byte-identical to the old `LANDS`
+  (sorted-key JSON). The `cast()` helper went with the catchphrase. `lines.json`, `pending.json` and `godot/data`
+  are byte-identical.
+- **Fit probe:** heavier and lighter is seeded known with Hefty already met (no friendship banner opens over the
+  board), and `seedSentenceTier` never lowers a skill already known, so that seed survives it.
+- **Simulation** (`npm run sim`, every mode, against a run at the F1 tip `967d1b6`): places, guess, heuristic and
+  saves output identical; the Newton-follower sequences identical (only the progress counters' denominators grow);
+  SIM-1 and SIM-2 pass with no cell above +0. Journeys: 15 of 20 Mathlings (Fable, Hefty, Onny, Peeka and Twinny
+  wait for their skills' items), rewards 50 of 64. SIM-6 without `--kinds` still fails on the same two cross-place
+  7-runs as at F1.
+- **Bundle** (gzip, against the F1 tip): entry 165,152 to **162,539 B (−2,613)**, board chunk 53,737 to 53,738 B
+  (+1), stylesheets 9,534 and 753 B (0), all scripts 252,346 to 249,737 B of 252,850 (−2,609, **3,113 B left**).
+- **Gates:** `npm run verify` exit 0 (vitest 1,989 tests / 152 files); e2e 101 of 102 (the phone seesaw);
+  `check:fit` 0 of 150.
+- **A scratch landing of F2's pins** (the engine scout's stand-in items, with E2's words and E6/E11/E14's skills,
+  added to a throwaway copy of the tip; each package's kinds alone, two merged pairs, and all eight): three of F2's
+  own new pins read today's `SKILLS_WITH_ITEMS` and turned red with Q1's or Q4's items, and the App pick test turned
+  red with Q1's doubles alone (a ready root while counting on has none, now that the pick reads the playable graph);
+  `085baad` fixes all four (explicit playable sets; doubles and heavier and lighter seeded known). What stays red is
+  not F2's: the tier and guess tables of kinds F3 has not declared yet (`content/curriculum.test.ts` invariant 2,
+  `mastery/kinds.test.ts`), and **the Lily Pond ratchet once count_on items also tag adding within 20**
+  (`shell/session.test.ts` "attempts to mastery", prior start: adding within 20 mastered after 7 items touching it,
+  limit 6). That last one is a Q3 and F7 item: the ratchet counts every item that touches the skill, and E14's
+  count_on items do (Q3's `supportOnly` fallback, or F7's landing, decides it with real items).
+
 ## 1. Running the gates in this container
 
 - **Your own checkout.** Never edit, build in or change git state in `/home/user/Mathlings` or another agent's

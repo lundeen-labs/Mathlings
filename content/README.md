@@ -27,14 +27,21 @@ The curriculum as typed data.
   invariant 1 but have one kind that masters them (make ten, comparing groups, one more and one less, number
   bonds), each with the wave of its second. Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
   `MIN_KINDS_PER_PLACE` (3), and `VARIETY_PENDING`, the skills and live places short of kinds today, each with the
-  wave that fixes it and why: exactly the six skills whose second kind comes in Wave 1b or 2 (subitize,
-  compare_numerals, within_5, unknown_position, join_separate_10, story_problems_10; subitize and, since the wave
-  review, story_problems_10 have no kind at all), and no place.
+  wave that fixes it and why: the six skills whose second kind comes in Wave 1b or later (subitize,
+  compare_numerals, within_5, unknown_position, join_separate_10, story_problems_10) and, since Wave 1b's F2, the
+  three skills Wave 1b adds (count_on, doubles_near and measurement.attributes, each with one kind in 1b); each
+  reason describes the skill once Wave 1b's kinds land. No place is listed.
 - `curriculum.test.ts` — the curriculum invariants that need the skill graph or the places (architecture §5.1):
-  1 variety (exact against `VARIETY_PENDING`: every violator listed, no entry that now meets the rule; no kind pending),
-  2 tiers (every kind reaches two CPA tiers through the real CPA policy, or says why not), 7 every item's skills are
-  engine skills homed in a live place, 8 the item floor. Invariant 3 (grading) is `player/kernel.equivalence.test.ts`,
-  the standards codes are `mastery/dag.test.ts`.
+  1 variety (against `VARIETY_PENDING`: every violator listed; while Wave 1b's packages land it runs in
+  no-new-violator mode, where an entry may go stale only if it is in `PREDICTED_TO_CLEAR`, adding to and taking
+  from; INT-2 makes it exact again, with the post-1b sets written beside it; no kind pending), 2 tiers (every kind
+  reaches two CPA tiers through the real CPA policy, or says why not), 7 every item's skills are engine skills
+  homed in a live place, 8 the item floor. It also pins the kinds whose items carry a skill homed in another
+  live place (Number Showdown, Under the Leaf and Coconut Countdown, as at f95f5cd), so a new cross-place tag is a
+  decision, not an accident (Wave 1b E16 d). Invariant 3 (grading) is `player/kernel.equivalence.test.ts`, the
+  standards codes are `mastery/dag.test.ts`.
+- `ids.test.ts` — the id freeze: every id CONTENT held at 617a3f8 (597) and at f95f5cd (1,066,
+  `__fixtures__/ids-f95f5cd.json`) must still name an item of the same type. New ids may be added.
 - `hintLibrary.ts` — `hintsFor(activity)`, the four-rung hint ladder, dispatched by type to `hints/<family>.ts`
   (the copy). `hints/shared.ts` holds `ResolvedHint` (re-exported from `hintLibrary.ts`) and the rung helpers
   more than one family uses (`rung`, `range`, `counted`, `isAre`).

@@ -9,20 +9,25 @@ in children).
 
 ## Contents
 
-- **`catalog.ts`** — `MATHLINGS` (one per skill node, 17 since Wave 1a; the 4 gateway skills yield rarer
-  "guardian" Mathlings) and `REGIONS` (the six live Jungle places in map order: Banana Grove, Lily Pond,
-  Tower Cliffs, Seesaw River, then Jaguar Rocks with Sage and Hammock Hollow with Zen, opened with Wave 1a).
+- **`catalog.ts`** — `MATHLINGS` (one per skill node: 17 since Wave 1a, 20 since Wave 1b's F2 added Onny,
+  Twinny and Hefty, appended; the 4 gateway skills yield rarer "guardian" Mathlings) and `REGIONS` (the six
+  live Jungle places in map order: Banana Grove, Lily Pond, Tower Cliffs, Seesaw River, then Jaguar Rocks with
+  Sage and Hammock Hollow with Zen, opened with Wave 1a). Lily Pond lists its skills in teaching order (make ten,
+  counting on, doubles, adding within 20); Seesaw River's heavier and lighter is appended last, because
+  Palette's heart reads each place's first skill (`docs/curriculum/delivery/wave-1b.md` E4).
   `mathlingForSkill(skill)` looks up the creature bound to a skill. The catalog's `gateway` flags mirror
   the DAG's gateway nodes, and each Mathling's `concept` is its skill's `topic` (tests assert both so they
   can't drift). Mathling ids are save keys and never change; a test pins the list.
-- **`rewardCatalog.ts`** — every sticker, character, background and theme with its earning rule (58 items).
+- **`rewardCatalog.ts`** — every sticker, character, background and theme with its earning rule (64 items:
+  31 stickers, 20 characters, 6 backgrounds, 7 themes).
   A place opened before its painting ships (Jaguar Rocks, Hammock Hollow) has its stickers but no
   background yet. `SKILL_STICKER_ORDER` lists each place's skills in the order they joined it; a skill
   sticker's picture and its page in the sticker book follow that order, so a skill inserted into a place
-  (count_sequence at Banana Grove in Wave 1a) goes last and never repaints a sticker a child owns.
+  (count_sequence at Banana Grove in Wave 1a; counting on and doubles at Lily Pond in Wave 1b) goes last and
+  never repaints a sticker a child owns.
   Mathlings have no art of their own yet: the first eight (`GUIDE_PICTURED_MATHLINGS`) keep borrowing
   their place's guide's idle frame, as before, so a chosen buddy keeps its look; every later Mathling
-  (the nine of Wave 1a, and any to come) is a **name card** (`NAME_CARD`, `{ source: "name-card", file: "" }`):
+  (the nine of Wave 1a, the three of Wave 1b, and any to come) is a **name card** (`NAME_CARD`, `{ source: "name-card", file: "" }`):
   its name only, never invented art or another animal (`docs/curriculum/architecture.md` §2.3 step 5).
 - **`rewardArt.tsx`** — `rewardArtUrl(item)` (an empty string for a name card, which has no file),
   `hasPicture(item)`, `NameCard` (the name set large on a plain card, drawn where the picture would be:

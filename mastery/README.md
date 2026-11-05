@@ -5,9 +5,11 @@ Adaptive progression.
 - `dag.ts` — K-2 skill graph, prerequisites and the cycle check. Prerequisites order the curriculum; they never
   lock a skill (every area is open, always). Each `SkillNode` carries its Common Core `domain`, its `grade`
   (`PK`, `K`, `1`, `2`, `3`; the `Grade` type is shared with `story/skills.ts`), its `standards` and its
-  child-facing `topic` (the word on its Mathling's card). Seventeen skills: the first eight plus the nine of
-  Wave 1a, with the contract's interim edges (no `fluency.count_on` until Wave 1b; see the comment above
-  `SKILL_DAG` and `docs/curriculum/delivery/wave-0-1a.md` §3 F0.5).
+  child-facing `topic` (the word on its Mathling's card). Twenty skills: the first eight, the nine of Wave 1a and
+  the three of Wave 1b (`fluency.count_on`, `fluency.doubles_near`, `measurement.attributes`;
+  `docs/curriculum/delivery/wave-1b.md` E3), with the doc's edges restored (`add_within_20 <- count_on`,
+  `within_5 <- subitize`) and only two that differ from it: `compare_numerals <- compare` (interim until
+  numerals_20 is charted) and the `unknown_position` contradiction (see the comment above `SKILL_DAG`).
 - `readiness.ts` — `readiness(skill, mastery)`, the product of the prerequisites' P(known) (an unseen one at the
   BKT prior, 0.2; a root is 1), and `isReady` at `READY_THRESHOLD` (0.6). It orders what is taught next and
   never locks anything.
@@ -17,9 +19,9 @@ Adaptive progression.
   reads) and `readinessCost`: `NOT_READY_COST` (0.25) times the share of an item's skills that are not
   ready, so ready skills are taught first and nothing is ever filtered out. `readyFor` is the readiness
   the engine acts on: a skill is ready when its own P(known) reaches `READY_THRESHOLD`, or its
-  prerequisites do (`isReady`); `playableGraph` drops prerequisites nothing trains (since Wave 1a every
-  prerequisite has items; subitize has none yet but is nobody's prerequisite), so a skill a child can
-  never practise never holds another back. The selector's `params` are one `BktParams`; the session passes
+  prerequisites do (`isReady`); `playableGraph` drops prerequisites nothing trains (until Wave 1b's kinds land,
+  count_on and subitize, so adding within 20 and facts to 5 read as they did in Wave 1a), so a skill a child can
+  never practise never holds another back. Newton's pick (`world/pick.ts`) reads readiness on the same graph. The selector's `params` are one `BktParams`; the session passes
   none, so it predicts with `BKT_DEFAULTS` while BKT updates with `kinds.ts` `bktParamsFor`. Predicting with
   the kind's guess (Wave 1b's S1) was measured and reverted: it made Coconut Spill's one-in-two guess the
   easiest-looking item for a struggling child (`docs/curriculum/delivery/wave-1b.md` §0, "F as built").

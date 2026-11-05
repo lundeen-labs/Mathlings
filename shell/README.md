@@ -79,7 +79,9 @@ between the DOM app and the engine.
   mastery)` (down the chain of warm-up places, nearest first and unmastered warm-up skills first, the first
   place with a ready skill still to learn: Seesaw River offers a fresh child Banana Grove, not Lily Pond,
   whose skills are not ready either; when none is ready, the nearest warm-up place; only a place with
-  something to play, never the area itself), `offerLine(placeName)` ("Want to try Banana Grove
+  something to play, never the area itself, and a warm-up skill names its home only once the skill itself has
+  items, so Hammock Hollow's quick-looks warm-up offers Jaguar Rocks only once Jaguar Spots ships, Wave 1b E7),
+  `offerLine(placeName)` ("Want to try Banana Grove
   for a bit?", said by `OFFER_SPEAKER`, Newton), `junglePlace(regionId)`, and `sessionLines()`: one offer
   line per place an offer can name, which `audio/lines.ts` lists for narration, so a new offer target
   enters the pending-render ledger by itself when its place gains items. `isWarmUpItem(item, warmUp)` is
