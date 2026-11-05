@@ -12,6 +12,12 @@
  * - On a sideways phone (`short`) the ask and the nudge bubbles let presses through to the board under
  *   them (they hold no buttons), and the first press on the board tucks the ask away (`tuckAskKey`); the
  *   guide's button still toggles it (contract wave-1b.md E19 (a)). Tall screens keep the rules above.
+ * - On a sideways phone Newton's hint area docks (`dock`, contract wave-1b.md E19 (b)), so after a miss no
+ *   piece, key or choice of the board is under it: beside a board of pieces it fills a column at the left,
+ *   between "← Map" and the guide's buttons, that the player keeps free of the board (`HINT_DOCK_WIDTH`);
+ *   above a number pad it sits in the band the pad keeps clear for the floating buttons, between "← Map" and
+ *   the sound button; a board too wide to give up the column keeps the floating bubble. Its rules (when it
+ *   opens, holds, tucks, and what Newton's button does) are the same.
  *
  * Bubbles float over the scene (absolute), so opening one never moves the board or pushes Done off screen.
  * The task's words stay readable to a screen reader in ActivityPlayer's hidden copy of the ask; the hint
@@ -22,6 +28,42 @@ import { NUDGE_FIRST_MS, NUDGE_REPEAT_MS, NUDGE_SHOW_MS } from "../core/constant
 import { type AnimalId, Character, type CharacterState } from "../game/characters";
 import { PALETTE } from "../game/palette";
 import { bubbleHoldMs, TAP_ME_LINE } from "./guideTalk";
+
+/**
+ * Where Newton's hint area docks on a sideways phone (contract wave-1b.md E19 (b)), or nowhere (tall screens):
+ * - `"column"`: a column at the board's left, from below "← Map" down to the guide's buttons. The player lays
+ *   an empty column of the same width ({@link HINT_DOCK_WIDTH}) beside the board, so the board fits the room to
+ *   its right and the hint area covers none of it.
+ * - `"top"`: over a number pad, which keeps the band above its sentence clear for the floating "← Map" and
+ *   sound buttons (`manipulatives/AbstractPad.tsx` `SHORT_TOP_PX`, Quick Facts the same): the hint area sits
+ *   in that band between the two buttons and may reach down over the sentence, but never to the keys. The pad
+ *   needs the whole width for its keys and Done (a column would leave it a layout too tall for the phone).
+ * A board that cannot give up the column (`player/ActivityPlayer.tsx` checks once it has re-fitted: the column
+ * put a piece, key, choice or slot out of reach, cut the board off, or packed its pieces tighter) gets no dock:
+ * the hint floats over the corner as on a tall screen.
+ */
+export type HintDock = "column" | "top";
+
+/**
+ * The docked column's width: at least "← Map" (7.5rem) and the guide's two buttons (124 px), and 14rem (252 px)
+ * where the phone is wide enough, so a hint and a correction of ten words each fit above the guide's buttons
+ * two lines apiece on the smallest sideways phone (640 x 320; at a third of its width, 218 px, they took three
+ * lines each and the second scrolled). The player's empty column and the hint area share this one class.
+ */
+export const HINT_DOCK_WIDTH = "w-[clamp(8rem,40vw,14rem)]";
+
+/**
+ * How far the docked column's top sits below the section's top: under "← Map" (3.5rem tall) with a small gap.
+ */
+const DOCK_COLUMN_TOP = "top-[3.75rem]";
+
+/**
+ * Where the hint area docks above a number pad, between "← Map" (7.5rem wide) and the sound button (3.5rem),
+ * and the tallest it and each of its parts may be: 126 CSS px, in px as the pad's own geometry is. The pad's
+ * keys start 139 px below the section's top on a sideways phone (its 60 px top room, the sentence and the gap
+ * under it; Quick Facts' 145 px), so the area ends 13 px above them. Taller words scroll inside their box.
+ */
+const DOCK_TOP_PLACE = "absolute top-0 right-[4rem] left-[8rem] z-[38] max-h-[126px] *:max-h-[126px]";
 
 export interface GuideCornerProps {
   /** The region's guide, who asks for the task. */
@@ -65,6 +107,12 @@ export interface GuideCornerProps {
   short?: boolean;
   /** Changes whenever the child presses the board on a short screen: the ask bubble tucks away (if it is up). */
   tuckAskKey?: number;
+  /**
+   * Where Newton's hint area docks on a sideways phone ({@link HintDock}), or null (default) for the bubble over
+   * the corner. The player sets it once a hint or demonstration has opened on a short screen, and keeps it for
+   * the rest of the item, so the board never jumps back under the child's finger.
+   */
+  dock?: HintDock | null;
 }
 
 /** One speech bubble above the corner, with its tail pointing down at the speaker. */
@@ -112,7 +160,7 @@ function TalkButton({ animal, state, pulse, size, label, expanded, onClick, test
 /** The guide (and Newton after a miss) in the bottom-left corner, with the bubble rules described above. */
 export function GuideCorner(props: GuideCornerProps) {
   const { guide, state, pulse, ask, askSpokenMs, onSayAsk, onHush, onSayNudge, hintGuide, hint, hintKey, hintText, hintSpokenMs,
-    quietKey, awaiting, celebrating, size, motion, reducedMotion, calm, short = false, tuckAskKey = 0 } = props;
+    quietKey, awaiting, celebrating, size, motion, reducedMotion, calm, short = false, tuckAskKey = 0, dock = null } = props;
   const [open, setOpen] = useState<"task" | "hint" | "nudge" | null>("task"); // which bubble is up (a new task opens with its ask)
   const [opened, setOpened] = useState(0); // bumps on every (re)open, restarting that bubble's own timer
   const [nudges, setNudges] = useState(0); // nudges shown since the child last touched anything
@@ -190,26 +238,46 @@ export function GuideCorner(props: GuideCornerProps) {
   };
 
   const nudging = open === "nudge"; // the guide is offering help
+  const hintUp = open === "hint" && hint !== null;
+  // Where the hint area is drawn: over the corner (tall screens), filling the docked column above the guide's
+  // buttons (its own height capped by the column, so long words scroll inside it and never cover the board), or
+  // in the band above a number pad. The area itself takes no presses, only its panels and buttons do: the gaps
+  // between them and the room beside a short button (the drop to concrete) let a tap through to what is under it.
+  // Above a pad the words and the drop to concrete stand side by side, so the area stays in the pad's top band.
+  const hintPlace =
+    dock === "column"
+      ? "mb-1 min-h-0 w-full flex-col gap-1.5"
+      : dock === "top"
+        ? `${DOCK_TOP_PLACE} flex-row items-start gap-1.5`
+        : "mb-2 w-[min(92vw,30rem)] flex-col gap-2";
+  const hintArea = hintUp && (
+    <div
+      data-testid="hint-area"
+      data-animal={hintGuide}
+      data-dock={dock ?? undefined}
+      className={`${motion ? "bubble-pop " : ""}pointer-events-none flex ${hintPlace} *:pointer-events-auto`}
+    >
+      {hint}
+    </div>
+  );
+  // Docked in the column, the corner fills it from below "← Map" to the bottom, its buttons at the foot and the
+  // bubbles above them; the ask and the nudge stay as wide as ever (they let presses through on a short screen).
+  const cornerPlace = dock === "column" ? `${DOCK_COLUMN_TOP} ${HINT_DOCK_WIDTH} justify-end` : "";
   return (
     // Three layers, not one (fix-verify, 2026-11-05): the bubbles and hint panels (z-38) over everything on the
     // board, a number pad's keys (z-35) over the guide's buttons (z-30), and Newton's note (z-40) over the bubbles.
     // On a sideways phone a pad fills the board's width, and a key whose corner the frog or Newton overlaps must
     // still take the tap; the buttons stay tappable wherever no key covers them. The corner itself sets no z, so
     // its layers stack among the board's.
-    <div data-testid="guide-corner" className="pointer-events-none absolute bottom-0 left-0 flex flex-col items-start">
-      <div data-testid="guide-bubbles" className="relative z-[38] flex flex-col items-start">
+    <>
+    <div data-testid="guide-corner" data-dock={dock ?? undefined} className={`pointer-events-none absolute bottom-0 left-0 flex flex-col items-start ${cornerPlace}`}>
+      <div data-testid="guide-bubbles" className={`relative z-[38] flex flex-col items-start ${dock === "column" ? "min-h-0 w-full" : ""}`}>
       {open === "task" && (
         <Bubble testId="guide-bubble" motion={motion} hidden passThrough={short}>
           {ask}
         </Bubble>
       )}
-      {open === "hint" && hint !== null && (
-        // The area itself takes no presses, only its panels and buttons do: the gaps between them and the
-        // room beside a short button (the drop to concrete) let a tap through to the board under it (Done).
-        <div data-testid="hint-area" data-animal={hintGuide} className={`${motion ? "bubble-pop " : ""}pointer-events-none mb-2 flex w-[min(92vw,30rem)] flex-col gap-2 *:pointer-events-auto`}>
-          {hint}
-        </div>
-      )}
+      {dock !== "top" && hintArea}
       {nudging && (
         <Bubble testId="guide-nudge" motion={motion} live passThrough={short}>
           {TAP_ME_LINE}
@@ -247,5 +315,8 @@ export function GuideCorner(props: GuideCornerProps) {
         )}
       </div>
     </div>
+    {/* Above a number pad the hint area is placed against the play screen itself, not the corner. */}
+    {dock === "top" && hintArea}
+    </>
   );
 }

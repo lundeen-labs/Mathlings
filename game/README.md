@@ -20,6 +20,17 @@ addend), into a slot, one tick along, or, where the scene says `demoTakesOut`, t
 A renderer's own moves use `moveEntityToSnap(..., { silent: true })`: the Stage draws the piece moving
 there on its next render, but its live region and every scene listener hear nothing.
 
+The Stage scales its scene to fit its box (`boardFit.ts`: the height the box leaves, `sceneRoomInBox`) and centres
+it in the stage's width at the last fit, kept in state (Wave 1b F7): a box that narrows or widens with the scale
+unchanged (a board fitted by its height, beside Newton's docked column or as his offer goes) re-centres, where
+reading the width while drawing left the scene centred for the old width, hanging past the box's edge.
+`boardFit.ts` also answers whether a board can give up room beside it (`player/ActivityPlayer.tsx` asks after
+docking Newton's column on a sideways phone): `slotWidth` (how large it is drawn, from its first drop slot, which
+physics never moves), `boardReach` (what of it a press at its centre does not reach, by the phone gate's rule: a
+piece, key or choice must take the press itself, a free piece may hand it to another free piece of its sort, a
+slot to anything of the board's own; and how far the frame overflows) and `boardKeepsClear` (nothing newly out of
+reach, no further overflow, and, drawn smaller, no free piece newly under 24 px from its nearest neighbour).
+
 On a seesaw each body weighs its `mass` in stones (`physics/world.ts` `Body.mass`, default 1; `leverLoads`
 sums it), read from the scene's `data.mass` at the start and on every sync (`usePhysics.ts`): Which Is
 Heavier?'s things weigh what their scene says, and every stone of Make It Balance, Swap Sides, Mystery

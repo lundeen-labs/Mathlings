@@ -124,14 +124,34 @@ The activity-playing engine that sits between the app shell and the manipulative
   (a tap on it tucks it). On a sideways phone (Wave 1b F5, E19 (a)) the ask and the "tap me" nudge let
   presses through (`GuideCorner` `short`: they hold no buttons), and the first press on the board tucks
   the ask (`tuckAskKey`), so one press reaches the piece under it and clears the ask; the guide's button
-  still toggles it, the screen reader's copy stays, Newton's hint area keeps its own rule (F7 docks it),
-  and tall screens are unchanged.
+  still toggles it, the screen reader's copy stays, and tall screens are unchanged.
+  **Newton's hint docks on a sideways phone** (Wave 1b F7, E19 (b); `GuideCorner` `dock`, `HintDock`), so after a
+  miss no piece, key or choice is under it. When a hint or the demonstration first opens on a short screen the
+  player docks it for the rest of the item (the player is keyed on the item, so the board shrinks once and never
+  jumps back as the bubble opens and tucks): beside a board of pieces in a column at the left (`"column"`): an
+  empty column the board gives up (`data-testid="hint-dock"`, `HINT_DOCK_WIDTH`, last in the board's row, which a
+  short screen reverses), under "← Map" and above the guide's buttons, where the corner draws the hint area, so the
+  board starts right of the Map button without `short:ml-32`; over a number pad (the facts, a board's sentence
+  tier), which needs the whole width, in the band the pad keeps clear above its sentence between "← Map" and the
+  sound button (`"top"`, at most 126 px tall, never down to the keys). Docked, the panels are drawn small
+  (`HintPanel` / `CorrectionPanel` `compact`, a small Zen and "Show me with ..." at the 56 px floor), the words
+  scroll in their own box when taller than the room (`hint-notes`), and "Show me with ..." stays below them, a
+  button Tab and a tap reach. Pads dock as the note opens; a board of pieces docks from a layout effect (before
+  paint) that first notes how large the board is drawn and what of it is already out of reach (`game/boardFit.ts`
+  `slotWidth`, `boardReach`), and 120 ms after docking (`DOCK_SETTLE_MS`, once the board has re-fitted) asks
+  `boardKeepsClear`: if the column put a piece, key, choice or slot out of reach that was not (under the floating
+  "← Map" or sound button, or under a neighbour's hit box), cut the board off further, or packed a free piece under
+  24 px from its nearest neighbour that was not, the board gets its room back, once, and the bubble floats exactly
+  as before (big words: small ones would sit its wide panels lower, over what only the button covered). The words'
+  box (`hint-notes`, `display: contents` when not docked) is always in the tree, so docking or falling back
+  never remounts a panel, and Newton says the hint once.
   Newton's hint and correction panels are spoken through one stable callback, so a line is said once
   when its panel opens, not again on each re-render.
   `missedWith` (Wave 1b F6) opens the item as after one first-try miss with that (wrong) answer: it is committed
-  once, as the board opens, through the same `machine.commit` a press on Done takes, so the correction and the
-  first hint rung show exactly as after a real miss and a right answer afterwards is not a first try; the board
-  opens fresh. Only the kind probe's `miss` state sets it (`shell/probe/`); a session never does.
+  once, when it is first set (as the board opens or later), through the same `machine.commit` a press on Done
+  takes, so the correction and the first hint rung show exactly as after a real miss and a right answer afterwards
+  is not a first try; the board opens fresh. Only the kind probe's `miss` state sets it (`shell/probe/`, once the
+  board has settled); a session never does.
 
 ## Public interface
 

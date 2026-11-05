@@ -167,6 +167,9 @@ between the DOM app and the engine.
   (`probeKinds()`) is every shipped kind at every tier it is drawn at, with its demonstration rung and two more
   items along its ladder; `window.__probe` is what is open and its answer key. `npm run check:kinds` and
   `npm run e2e:kinds` read them (`e2e/kinds-probe.mjs`, `e2e/kinds/`). It opens no database and saves nothing.
+  As on a child's screen (Wave 1b F7), the item is drawn once both faces of the app's font have loaded, and the
+  `miss` state's wrong answer comes 700 ms after the board is drawn, on a board that has settled (drawn before the
+  font, a board re-fitted when it swapped in; missed as it opened, pieces were still dropping into place).
 
 ## Public interface
 

@@ -31,6 +31,113 @@ export function sceneRoomInBox(box: HTMLElement, scene: HTMLElement): number | n
 }
 
 /**
+ * What a child presses on a board, and where a piece can land: every button (pieces are buttons), choice,
+ * number tile and drop slot. A number tile's radio input is measured by its label, which is what is drawn.
+ */
+const BOARD_TARGETS = 'button, [role="button"], [role="radio"], input, [data-testid^="snap-"]';
+
+/** The least room between two free pieces' centres a child's finger needs (CSS px; WCAG 2.2 target spacing). */
+const PIECE_PITCH_PX = 24;
+
+/**
+ * How large the board in `box` is drawn: the width (CSS px) of its first drop slot, which a board's scene
+ * scales with it (a slot is not moved by physics, unlike a piece settling in a tray). Null when the board has
+ * no slot laid out (a board of buttons and number tiles, which does not scale).
+ */
+export function slotWidth(box: HTMLElement): number | null {
+  const slot = box.querySelector<HTMLElement>('[data-testid^="snap-"]');
+  const width = slot?.getBoundingClientRect().width ?? 0;
+  return width > 0 ? width : null;
+}
+
+/**
+ * Whether drawing the board `shrink` times as large (under 1: smaller) left a free piece closer than
+ * {@link PIECE_PITCH_PX} to its nearest free neighbour that was not before (its nearest distance now under it,
+ * that distance divided by `shrink` at least it): the phone gate's pitch rule, by piece (`e2e/kinds-probe.mjs`).
+ * A piece is free when the board's mirror reads it so ("..., free": `game/Stage.tsx`); pieces with no size (not
+ * laid out) are skipped.
+ */
+function packedTighter(box: HTMLElement, shrink: number): boolean {
+  const free = [...box.querySelectorAll<HTMLElement>('[data-testid="entity-node"]')]
+    .filter(isFreePiece)
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
+  return free.some((p, i) => {
+    const nearest = Math.min(...free.filter((_, j) => j !== i).map((q) => Math.hypot(p.x - q.x, p.y - q.y)));
+    return nearest < PIECE_PITCH_PX && nearest / shrink >= PIECE_PITCH_PX;
+  });
+}
+
+/** What of a board cannot be reached where it is drawn ({@link boardReach}). */
+export interface BoardReach {
+  /** The pieces, keys, choices and drop slots whose centre does not take a press for them (`reached`). */
+  covered: Set<string>;
+  /** How far (CSS px) the frame around the board overflows, the larger of across and down. */
+  overflow: number;
+}
+
+/** A piece the board's mirror reads as free ("..., free": `game/Stage.tsx`). */
+function isFreePiece(el: Element): boolean {
+  return el.getAttribute("data-testid") === "entity-node" && (el.textContent ?? "").includes(", free");
+}
+
+/** A piece's sort: its name without its count ("nut 3" and "nut 4" are both "nut"). */
+function sortOf(el: Element): string {
+  return (el.getAttribute("aria-label") ?? "").replace(/\s+\d+$/, "");
+}
+
+/**
+ * Whether a press at the centre of `target`, landing on `hit`, gets the child what they reached for, by the
+ * phone gate's rule (`e2e/kinds-probe.mjs`): a piece, key or choice must take it itself, though a free piece is
+ * as good as another free piece of its sort (trays pack them closer than their hit boxes); a drop slot is
+ * reached by anything of the board's own (a piece resting on it, the board's ground).
+ */
+function reached(box: HTMLElement, target: HTMLElement, hit: Element | null): boolean {
+  if (hit === null || !box.contains(hit)) return false; // off screen, or under something that is not the board
+  if (target.getAttribute("data-testid")?.startsWith("snap-")) return true;
+  if (target.contains(hit)) return true;
+  const piece = hit.closest('[data-testid="entity-node"]');
+  return piece !== null && isFreePiece(target) && isFreePiece(piece) && sortOf(piece) === sortOf(target);
+}
+
+/**
+ * What of the board in `box` cannot be reached where it is drawn (`reached`): every piece, key, choice and drop
+ * slot whose centre does not take a press for it, named by its entity id, test id or label; and how far `frame`
+ * (the one-screen frame around the board; the box itself by default) overflows. Targets with no size (not laid
+ * out) are skipped, so a page without layout reaches all. Reads layout only; changes nothing.
+ */
+export function boardReach(box: HTMLElement, frame: HTMLElement = box): BoardReach {
+  const covered = new Set<string>();
+  const overflow = Math.max(0, frame.scrollWidth - frame.clientWidth, frame.scrollHeight - frame.clientHeight);
+  if (typeof document.elementFromPoint !== "function") return { covered, overflow }; // no hit testing here
+  box.querySelectorAll<HTMLElement>(BOARD_TARGETS).forEach((found, i) => {
+    const el = found instanceof HTMLInputElement ? (found.closest("label") ?? found) : found; // a tile's label is what is drawn
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return; // not drawn
+    if (reached(box, el, document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) return;
+    covered.add(found.getAttribute("data-entity-id") ?? found.getAttribute("data-testid") ?? found.getAttribute("aria-label") ?? `#${i}`);
+  });
+  return { covered, overflow };
+}
+
+/**
+ * Whether the board in `box` is no harder to play than it was (`before`, its {@link boardReach} before it gave up
+ * room; omitted, a board that reached everything and fitted): nothing is out of reach that was not (`covered`),
+ * `frame` overflows no more than it did (and never by more than 2 px when it fitted), and, when the board is now
+ * drawn `shrink` times as large (1 by default: unchanged), no free piece came closer than a finger's width to
+ * its nearest neighbour that was not. The play screen asks it after giving up a column beside the board on a
+ * sideways phone (`player/ActivityPlayer.tsx`, contract wave-1b.md E19 (b)): a board that fails gets its room
+ * back. Reads layout only; changes nothing.
+ */
+export function boardKeepsClear(box: HTMLElement, frame: HTMLElement = box, shrink = 1, before: BoardReach = { covered: new Set(), overflow: 0 }): boolean {
+  const now = boardReach(box, frame);
+  if (now.overflow > Math.max(2, before.overflow)) return false; // cut off, or cut off more
+  if (shrink < 1 && packedTighter(box, shrink)) return false; // pieces now too close for a finger
+  return [...now.covered].every((target) => before.covered.has(target)); // nothing newly out of reach
+}
+
+/**
  * The fit box's size in CSS px, kept up to date as it resizes (rotation, Newton's note docking beside the
  * board); null outside a fit box, or before it is laid out. A number pad (`manipulatives/AbstractPad.tsx`,
  * `FactRecall.tsx`) picks the layout that fits it from this, not from the window (fix-verify, 2026-11-05).

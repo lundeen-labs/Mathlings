@@ -15,6 +15,11 @@ export interface CorrectionPanelProps {
    * message for pre-readers' grown-ups and for color+icon redundancy).
    */
   onSpeak?: (text: string) => void;
+  /**
+   * Small words and padding, for Newton's hint area docked on a sideways phone (`player/GuideCorner.tsx`
+   * `HintDock`): the same panel and words, sized for a column a third of the phone's width. Default false.
+   */
+  compact?: boolean;
 }
 
 /**
@@ -28,6 +33,7 @@ export function CorrectionPanel({
   audioEnabled,
   onReplay,
   onSpeak,
+  compact = false,
 }: CorrectionPanelProps) {
   useEffect(() => {
     if (audioEnabled && onSpeak) onSpeak(correction.speech);
@@ -40,12 +46,13 @@ export function CorrectionPanel({
       role="status"
       data-feedback="correction"
       data-cpa-hint={correction.cpaHint}
-      className="flex items-center gap-3 rounded-[24px] border-[3px] border-jg-ink bg-[#FFF3E6] px-4 py-3 text-jg-ink"
+      data-compact={compact ? "true" : undefined}
+      className={`flex items-center border-[3px] border-jg-ink bg-[#FFF3E6] text-jg-ink ${compact ? "shrink-0 gap-1.5 rounded-[18px] px-2.5 py-1.5" : "gap-3 rounded-[24px] px-4 py-3"}`}
     >
-      <span aria-hidden="true" className="text-3xl">
+      <span aria-hidden="true" className={compact ? "text-xl" : "text-3xl"}>
         {correction.icon}
       </span>
-      <p className="m-0 flex-1 text-lg font-bold">{correction.caption}</p>
+      <p className={`m-0 flex-1 font-bold ${compact ? "text-sm leading-tight" : "text-lg"}`}>{correction.caption}</p>
       {onReplay && (
         <button
           type="button"

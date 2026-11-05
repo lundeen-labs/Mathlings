@@ -33,6 +33,13 @@ vi.mock("../audio/narration", async () => {
   };
 });
 import { estimatedSpeechMs, narrationDurationMs, speakPrompt, speakText, spokenDurationMs } from "../audio/narration";
+// Whether a board can give up a column beside it is read from layout, which happy-dom has none of: a spy that
+// answers as the real check does on a page without layout (yes), so a test can make a board too wide for it.
+vi.mock("../game/boardFit", async () => {
+  const actual = await vi.importActual<typeof import("../game/boardFit")>("../game/boardFit");
+  return { ...actual, boardKeepsClear: vi.fn(() => true) };
+});
+import { boardKeepsClear } from "../game/boardFit";
 import { praiseFor } from "../game/story";
 import { guideFor } from "../game/guides";
 import { celebrationState } from "./ActivityPlayer";
@@ -1292,5 +1299,166 @@ describe("ActivityPlayer — opened as after one first-try miss (the kind probe'
   it("without it the item opens fresh, with no hint", () => {
     render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
     expect(screen.queryByTestId("hint-panel")).not.toBeInTheDocument();
+  });
+
+  it("commits the miss when it is set after the board opened (the probe waits for the board to settle)", () => {
+    const { rerender } = render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    expect(screen.queryByTestId("hint-panel")).not.toBeInTheDocument();
+    rerender(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} missedWith={six} />);
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+  });
+});
+
+describe("ActivityPlayer — on a sideways phone Newton's hint docks where it covers none of the board (Wave 1b F7, E19 b)", () => {
+  function withShortScreen(): () => void {
+    const before = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      ({ matches: query === SHORT_SCREEN_QUERY, media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false }) as unknown as MediaQueryList;
+    return () => {
+      window.matchMedia = before;
+    };
+  }
+  let restore: () => void = () => {};
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", StubRenderer);
+    registerRenderer("fact_recall", StubRenderer);
+    fireEvent.pointerDown(document.body);
+    vi.mocked(speakText).mockClear();
+    vi.mocked(narrationDurationMs).mockReset().mockReturnValue(null);
+    vi.mocked(boardKeepsClear).mockReset().mockReturnValue(true);
+    restore = withShortScreen();
+  });
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    restore();
+  });
+
+  const play = (props: Partial<Parameters<typeof ActivityPlayer>[0]> = {}) =>
+    render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} {...props} />);
+  const panels = () => [...screen.getByTestId("hint-area").querySelectorAll('[role="status"]')];
+
+  it("beside a board of pieces it docks in a column the board gives up at its left, drawn small", () => {
+    play();
+    expect(screen.queryByTestId("hint-dock")).not.toBeInTheDocument(); // nothing docks before a hint
+    fireEvent.click(screen.getByText("wrong"));
+    const dock = screen.getByTestId("hint-dock");
+    expect(dock).toHaveAttribute("aria-hidden", "true"); // empty room, not content
+    expect(screen.getByTestId("board").nextElementSibling).toBe(dock); // in the board's row, last: at its left on a short screen
+    expect(screen.getByTestId("board").parentElement!.className).toMatch(/(^|\s)short:flex-row-reverse(\s|$)/);
+    expect(screen.getByTestId("guide-corner")).toHaveAttribute("data-dock", "column");
+    expect(screen.getByTestId("guide-corner")).toContainElement(screen.getByTestId("hint-area")); // the corner fills the column
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-dock", "column");
+    expect(panels().length).toBeGreaterThan(0);
+    for (const panel of panels()) expect(panel).toHaveAttribute("data-compact", "true");
+    expect(screen.getByTestId("hint-notes").className).toMatch(/overflow-y-auto/); // long words scroll in their box
+  });
+
+  it("stays docked for the rest of the item: the board does not jump back when the bubble tucks or comes back", () => {
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // Newton's bubble tucked away
+    expect(screen.queryByTestId("hint-area")).not.toBeInTheDocument();
+    expect(screen.getByTestId("hint-dock")).toBeInTheDocument(); // the room stays given
+    act(() => { vi.advanceTimersByTime(NUDGE_FIRST_MS + NUDGE_SHOW_MS); });
+    expect(screen.getByTestId("hint-dock")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("hint-guide-button")); // and back, docked
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-dock", "column");
+  });
+
+  it("beside a docked note the board needs no margin for the Map button: the column already clears it", () => {
+    play({ aside: <p data-testid="note">Newton's note</p> });
+    expect(screen.getByTestId("board").className).toMatch(/(^|\s)short:ml-32(\s|$)/); // before the hint, as before
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);
+    expect(screen.getByTestId("hint-dock")).toBeInTheDocument();
+  });
+
+  it("over a number pad it docks in the band above the pad, beside the corner, and the pad keeps its width", () => {
+    const fact = CONTENT.find((c) => c.type === "fact_recall")!;
+    play({ activity: fact });
+    fireEvent.click(screen.getByText("wrong"));
+    const area = screen.getByTestId("hint-area");
+    expect(area).toHaveAttribute("data-dock", "top");
+    expect(screen.getByTestId("guide-corner")).not.toContainElement(area); // placed against the play screen itself
+    expect(area.className).toMatch(/(^|\s)top-0(\s|$)/);
+    expect(area.className).toMatch(/max-h-\[126px\]/); // never down to the keys
+    expect(screen.queryByTestId("hint-dock")).not.toBeInTheDocument(); // no column: the pad needs the width
+    for (const panel of panels()) expect(panel).toHaveAttribute("data-compact", "true");
+  });
+
+  it("a board's sentence tier docks above its pad too", () => {
+    play({ activity: { ...item, cpa: "abstract" }, cpa: "abstract" });
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-dock", "top");
+  });
+
+  it("the demonstration docks as the hint does", () => {
+    play({ demonstrate: true });
+    act(() => { vi.advanceTimersByTime(bubbleHoldMs(screen.getByTestId("story-ask").textContent ?? "", null)); });
+    expect(screen.getByTestId("demonstration")).toBeInTheDocument();
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-dock", "column");
+    expect(screen.getByTestId("hint-dock")).toBeInTheDocument();
+  });
+
+  it("'Show me with ...' stays a button in the docked column, reached by Tab, and drops the board to concrete", () => {
+    play({ activity: { ...item, cpa: "pictorial" } });
+    fireEvent.click(screen.getByText("wrong"));
+    const drop = screen.getByTestId("drop-to-concrete");
+    expect(screen.getByTestId("hint-area")).toContainElement(drop);
+    expect(drop.tagName).toBe("BUTTON");
+    expect(drop).not.toHaveAttribute("tabindex", "-1");
+    expect(drop.closest("[inert]")).toBeNull();
+    expect(drop.className).toMatch(/min-h-\[56px\]/); // the touch floor
+    fireEvent.click(drop);
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "concrete");
+  });
+
+  it("Newton says the hint once as it docks: docking moves no panel", () => {
+    render(<ActivityPlayer activity={item} reducedMotion audioEnabled calmMode={false} onComplete={vi.fn()} />);
+    vi.mocked(speakText).mockClear();
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-dock", "column");
+    expect(vi.mocked(speakText).mock.calls.filter(([, speaker]) => speaker === "newton")).toHaveLength(1);
+  });
+
+  it("a board that cannot give up the column gets its room back once it has re-fitted, and the bubble floats as before", () => {
+    vi.mocked(boardKeepsClear).mockReturnValue(false);
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-dock")).toBeInTheDocument(); // docked first
+    expect(boardKeepsClear).not.toHaveBeenCalled(); // looked at only once the board has re-fitted
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(boardKeepsClear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("hint-dock")).not.toBeInTheDocument();
+    expect(screen.getByTestId("guide-corner")).not.toHaveAttribute("data-dock");
+    expect(screen.getByTestId("hint-area")).not.toHaveAttribute("data-dock");
+    expect(screen.getByTestId("hint-area").className).toMatch(/w-\[min\(92vw,30rem\)\]/); // the bubble as it was
+    for (const panel of panels()) expect(panel).not.toHaveAttribute("data-compact");
+    fireEvent.click(screen.getByText("wrong")); // and it does not dock again on the item
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.queryByTestId("hint-dock")).not.toBeInTheDocument();
+  });
+
+  it("a board that keeps clear keeps the column", () => {
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(boardKeepsClear).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("hint-dock")).toBeInTheDocument();
+  });
+
+  it("on a tall screen nothing docks: the bubble and its words are as before", () => {
+    restore();
+    restore = () => {};
+    play();
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.queryByTestId("hint-dock")).not.toBeInTheDocument();
+    expect(screen.getByTestId("guide-corner")).not.toHaveAttribute("data-dock");
+    expect(screen.getByTestId("hint-area").className).toMatch(/w-\[min\(92vw,30rem\)\]/);
+    expect(screen.getByTestId("hint-notes").className).toBe("contents"); // lays nothing out
+    for (const panel of panels()) expect(panel).not.toHaveAttribute("data-compact");
   });
 });

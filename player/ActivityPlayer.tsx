@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
 import { clampTier, tiersFor } from "../core/kind";
@@ -21,8 +21,8 @@ import { CALMER, guideFor, HINT_GUIDE, hostedBy, MILESTONE, regionOf } from "../
 import { PALETTE } from "../game/palette";
 import { type PieceSkin, praiseFor, storyFor } from "../game/story";
 import { useShortScreen } from "../game/viewport";
-import { BoardFitContext } from "../game/boardFit"; // the box the board must fit (no scrolling)
-import { GuideCorner } from "./GuideCorner"; // the tappable guide and its speech bubbles
+import { BoardFitContext, type BoardReach, boardKeepsClear, boardReach, slotWidth } from "../game/boardFit"; // the box the board must fit (no scrolling)
+import { GuideCorner, HINT_DOCK_WIDTH, type HintDock } from "./GuideCorner"; // the tappable guide and its speech bubbles
 import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
 import { abstractHint, answeredOnPad } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
@@ -37,6 +37,18 @@ import "../game/jungle.css";
  * 2026-11-05: shifted right, its Done went under the note).
  */
 const BOARD_BESIDE_MAP = "short:ml-32";
+
+/**
+ * How long after Newton's column docks beside a board (a sideways phone) the board is looked at again, once it
+ * has re-fitted to the room left (`boardKeepsClear`): its resize observer re-fits it a frame or two later. Short,
+ * so a board that cannot give up the column gets its room back before a child reaches for it.
+ */
+const DOCK_SETTLE_MS = 120;
+
+/** The one-screen frame around a board (`shell/Screen.tsx`), or the board itself outside one (a test). */
+function frameOf(board: HTMLElement): HTMLElement {
+  return (board.closest('[data-testid="screen"]') as HTMLElement | null) ?? board;
+}
 
 /** Silence left after a spoken praise line before the next activity swaps in. */
 const PRAISE_BREATH_MS = 400;
@@ -174,11 +186,11 @@ export interface ActivityPlayerProps {
    */
   aside?: ReactNode;
   /**
-   * Open the item as after one first-try miss with this answer (a wrong one): it is committed once, as the
-   * board opens, through the same path a press on Done takes, so Newton's correction and hint show
-   * exactly as after a real miss, and a right answer afterwards is not a first try. The board itself
-   * opens fresh. Only the kind probe's `miss` state sets it (`shell/probe/ProbeView.tsx`, a build-flag
-   * route); a session never does.
+   * Open the item as after one first-try miss with this answer (a wrong one): it is committed once, when it
+   * is first set (as the board opens, or later), through the same path a press on Done takes, so Newton's
+   * correction and hint show exactly as after a real miss, and a right answer afterwards is not a first try.
+   * The board itself opens fresh. Only the kind probe's `miss` state sets it (`shell/probe/ProbeView.tsx`, a
+   * build-flag route, once the board has settled); a session never does.
    */
   missedWith?: Answer;
 }
@@ -195,23 +207,27 @@ export function celebrationState(firstTry: boolean, mastered: boolean): Celebrat
   return firstTry ? "celebrate2" : "celebrate1";
 }
 
-/** Zen the Sloth's offer after a third miss: one slow breath together (the spec's 4 s extended support). */
-function ZenBreath({ misses, motion, reducedMotion, calm }: { misses: number; motion: boolean; reducedMotion: boolean; calm: boolean }) {
+/**
+ * Zen the Sloth's offer after a third miss: one slow breath together (the spec's 4 s extended support).
+ * `compact` draws it small, for Newton's hint area docked on a sideways phone.
+ */
+function ZenBreath({ misses, motion, reducedMotion, calm, compact = false }: { misses: number; motion: boolean; reducedMotion: boolean; calm: boolean; compact?: boolean }) {
+  const side = compact ? 44 : 76; // Zen's size beside the words
   return (
     <div
       data-testid="zen-support"
       data-animal={CALMER}
-      className={`${motion ? "slide-in " : ""}flex items-center gap-4 rounded-[24px] border-[3px] border-jg-ink bg-[#EEF9F4] px-4 py-2 text-jg-ink`}
+      className={`${motion ? "slide-in " : ""}flex items-center border-[3px] border-jg-ink bg-[#EEF9F4] text-jg-ink ${compact ? "shrink-0 gap-2 rounded-[18px] px-2.5 py-1.5" : "gap-4 rounded-[24px] px-4 py-2"}`}
     >
-      <div aria-hidden="true" className="relative shrink-0" style={{ width: 76, height: 76 }}>
-        <svg aria-hidden="true" width={76} height={76} viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
+      <div aria-hidden="true" className="relative shrink-0" style={{ width: side, height: side }}>
+        <svg aria-hidden="true" width={side} height={side} viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
           <circle className={motion ? "zen-breath" : undefined} cx={46} cy={50} r={42} fill={PALETTE.mint} />
         </svg>
         <div style={{ position: "relative" }}>
-          <Character animal={CALMER} state="support" pulse={misses} size={76} reducedMotion={reducedMotion} calm={calm} />
+          <Character animal={CALMER} state="support" pulse={misses} size={side} reducedMotion={reducedMotion} calm={calm} />
         </div>
       </div>
-      <p className="m-0 text-lg font-bold">
+      <p className={`m-0 font-bold ${compact ? "text-sm leading-tight" : "text-lg"}`}>
         Zen says: let&apos;s take a slow breath together. Breathe in… and out. Then we&apos;ll try again.
       </p>
     </div>
@@ -492,6 +508,10 @@ export function ActivityPlayer({
   // The worked demonstration of a kind the child has never played opens once the guide has asked for the
   // item (the ask's bubble time, so Newton never talks over the guide), and only before the first try.
   const [demoOpen, setDemoOpen] = useState(false);
+  // Whether Newton's hint area has docked on this item (a sideways phone; set below, once a hint or the
+  // demonstration opens there), and whether this board turned out too wide to give up a column for it.
+  const [docked, setDocked] = useState(false);
+  const [wideBoard, setWideBoard] = useState(false);
   useEffect(() => {
     if (!demonstrate) return;
     const ask = storyFor(boardActivity, levelRef.current).ask;
@@ -570,29 +590,84 @@ export function ActivityPlayer({
   }, [demoShowing]);
   const concreteProp = storyFor(activity).prop;
 
+  // On a sideways phone Newton's hint area docks where it covers none of the board (contract wave-1b.md
+  // E19 (b), `GuideCorner` `HintDock`): in a column at the board's left, which the board gives up so it fits
+  // the room to its right, or, over a number pad (which needs the whole width), in the band the pad keeps clear
+  // above its sentence. It docks when a hint or the demonstration first opens on a short screen and stays docked
+  // for the rest of the item (the player is keyed on the item), so the board shrinks once and never jumps back
+  // under the child's finger as the bubble opens and tucks. A board that cannot give up the column (checked
+  // below, once it has re-fitted) gets its room back, once, and the hint floats over the corner as before.
+  const noteUp = phase.name === "hinting" || demoHint !== null;
+  // A pad docks at once (it gives up no room). A board of pieces docks from the layout effect below, before the
+  // screen is painted, once it has noted how large the board is drawn (`slotWidth`) at its full width.
+  if (short && noteUp && !docked && padBoard) setDocked(true);
+  const dock: HintDock | null = !short || !docked ? null : padBoard ? "top" : wideBoard ? null : "column";
+  // Docked, Newton's words are drawn small. A board that gave the column back keeps the bubble exactly as it was:
+  // small words would make it shorter, and the bubble stands on the guide's buttons, so its wide panels would sit
+  // lower, over what only the narrow "Show me with ..." button covered before (measured: Done on three lines).
+  const compact = dock !== null;
+  // The board before the column: how large it was drawn, and what of it was already out of reach.
+  const slotBeforeRef = useRef<number | null>(null);
+  const reachBeforeRef = useRef<BoardReach | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!short || !noteUp || docked) return;
+    const box = boardRef.current;
+    if (box) {
+      slotBeforeRef.current = slotWidth(box);
+      reachBeforeRef.current = boardReach(box, frameOf(box));
+    }
+    setDocked(true); // once, for the rest of the item
+  }, [short, noteUp, docked]);
+  // Once the column is up the board re-fits to the room left (its own resize observer, then its pieces settle),
+  // so look once it has settled (`DOCK_SETTLE_MS`): if the column made it harder to play (a piece, key, choice
+  // or slot now under the floating "← Map" or sound button that was not before, the board cut off where it was
+  // not, or a piece now closer than a finger's width to its nearest neighbour that was not), it cannot give up
+  // the column (`boardKeepsClear`): its room comes back, once, and the hint floats over the corner as before.
+  // Looked at again when the tier changes (a different board).
+  useEffect(() => {
+    if (dock !== "column") return;
+    const id = setTimeout(() => {
+      const box = boardRef.current;
+      if (!box) return;
+      const before = slotBeforeRef.current;
+      const now = slotWidth(box);
+      const shrink = before !== null && now !== null ? now / before : 1; // how much smaller the column made it
+      if (!boardKeepsClear(box, frameOf(box), shrink, reachBeforeRef.current)) setWideBoard(true);
+    }, DOCK_SETTLE_MS);
+    return () => clearTimeout(id);
+  }, [dock, cpaLevel]);
+
+  // "Show me with ...": the drop to concrete, on a tier above it that the item can draw concretely.
+  const showMe =
+    cpaLevel !== "concrete" && tiersFor(activity).includes("concrete") ? (
+      <button
+        type="button"
+        data-testid="drop-to-concrete"
+        onClick={() => setForcedConcrete(true)}
+        className={`flex cursor-pointer items-center self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1 ${compact ? `min-h-[56px] shrink-0 gap-1.5 px-2.5 py-1 text-left text-sm leading-tight ${dock === "top" ? "max-w-[7.5rem]" : ""}` : "min-h-14 gap-2 px-4 py-2"}`}
+      >
+        <PropIcon skin={concreteProp} size={compact ? 20 : 26} />
+        Show me with {concreteNoun(activity)}
+      </button>
+    ) : null;
   // Newton's bubble after a miss: the correction and/or the hint, Zen's breath after a third miss, and the
-  // "show me with ..." offer. The panels speak as they open (so re-opening the bubble says it again).
+  // "show me with ..." offer. The panels speak as they open (so re-opening the bubble says it again). Docked,
+  // the words scroll inside their own box when they are taller than the room, and the button below them stays
+  // in view, so it is always one tap away. The words' box is always there (it lays nothing out when the bubble
+  // floats), so docking, or falling back, never remounts a panel: a remounted panel would speak again.
   const hintNode =
     phase.name === "hinting" ? (
       <>
-        {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} />}
-        {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} />}
-        {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />}
-        {cpaLevel !== "concrete" && tiersFor(activity).includes("concrete") && (
-          <button
-            type="button"
-            data-testid="drop-to-concrete"
-            onClick={() => setForcedConcrete(true)}
-            className="flex min-h-14 cursor-pointer items-center gap-2 self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint px-4 py-2 font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1"
-          >
-            <PropIcon skin={concreteProp} size={26} />
-            Show me with {concreteNoun(activity)}
-          </button>
-        )}
+        <div data-testid="hint-notes" className={compact ? `flex min-h-0 flex-col gap-1.5 overflow-y-auto ${dock === "top" ? "min-w-0 flex-1" : ""}` : "contents"}>
+          {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} compact={compact} />}
+          {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} compact={compact} />}
+          {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} compact={compact} />}
+        </div>
+        {showMe}
       </>
     ) : demoHint ? (
-      <div data-testid="demonstration" className="flex flex-col gap-2">
-        <HintPanel hint={demoHint} audioEnabled={audioEnabled} onSpeak={speak} />
+      <div data-testid="demonstration" className={`flex flex-col gap-2 ${compact ? "min-h-0 overflow-y-auto" : ""} ${dock === "top" ? "min-w-0 flex-1" : ""}`}>
+        <HintPanel hint={demoHint} audioEnabled={audioEnabled} onSpeak={speak} compact={compact} />
       </div>
     ) : null;
   // What Newton says first (the correction when there is one), for how long his bubble stays up.
@@ -641,7 +716,7 @@ export function ActivityPlayer({
             data-celebrating={celebrating ? "true" : undefined}
             inert={celebrating}
             // No frame and no glow: the pieces sit straight on the place's stage in the scene.
-            className={`relative min-h-0 min-w-0 flex-1 ${aside && !padBoard ? BOARD_BESIDE_MAP : ""} ${nudging ? "board-nudge" : ""}`}
+            className={`relative min-h-0 min-w-0 flex-1 ${aside && !padBoard && dock !== "column" ? BOARD_BESIDE_MAP : ""} ${nudging ? "board-nudge" : ""}`}
           >
             <Renderer
               activity={boardActivity}
@@ -658,6 +733,10 @@ export function ActivityPlayer({
             />
           </div>
         </BoardFitContext.Provider>
+        {/* Newton's docked column on a sideways phone: empty room the board gives up at its left (last in the
+            row, which a short screen reverses), under "← Map" and above the guide's buttons, where the guide's
+            corner draws the hint area. With it, the board starts right of the Map button without a margin. */}
+        {dock === "column" && <div data-testid="hint-dock" aria-hidden="true" className={`shrink-0 ${HINT_DOCK_WIDTH}`} />}
         </div>
 
         {/* The praise card rests over the lower board, so what the child built stays in view. */}
@@ -710,6 +789,7 @@ export function ActivityPlayer({
         calm={calmMode}
         short={short}
         tuckAskKey={askTucks}
+        dock={dock}
       />
     </section>
   );

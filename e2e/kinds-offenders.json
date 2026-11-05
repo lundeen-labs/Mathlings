@@ -31,14 +31,6 @@
       "pitch:weight-8",
       "pitch:weight-9"
     ],
-    "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -113,19 +105,7 @@
       "pitch:weight-6",
       "pitch:weight-7",
       "pitch:weight-8",
-      "pitch:weight-9",
-      "tap:weight-0",
-      "tap:weight-1",
-      "tap:weight-10",
-      "tap:weight-11",
-      "tap:weight-2",
-      "tap:weight-3",
-      "tap:weight-4",
-      "tap:weight-5",
-      "tap:weight-6",
-      "tap:weight-7",
-      "tap:weight-8",
-      "tap:weight-9"
+      "pitch:weight-9"
     ],
     "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | concrete | miss | 844x340": [
       "pitch:weight-0",
@@ -139,19 +119,7 @@
       "pitch:weight-6",
       "pitch:weight-7",
       "pitch:weight-8",
-      "pitch:weight-9",
-      "tap:weight-0",
-      "tap:weight-1",
-      "tap:weight-10",
-      "tap:weight-11",
-      "tap:weight-2",
-      "tap:weight-3",
-      "tap:weight-4",
-      "tap:weight-5",
-      "tap:weight-6",
-      "tap:weight-7",
-      "tap:weight-8",
-      "tap:weight-9"
+      "pitch:weight-9"
     ],
     "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | concrete | offer | 640x320": [
       "pitch:weight-0",
@@ -316,14 +284,6 @@
       "pitch:weight-8",
       "pitch:weight-9"
     ],
-    "balance_equation:default | balance:1+1:r | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "balance_equation:default | balance:1+1:r | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "balance_equation:default | balance:1+1:r | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -370,19 +330,7 @@
       "pitch:weight-6",
       "pitch:weight-7",
       "pitch:weight-8",
-      "pitch:weight-9",
-      "tap:weight-0",
-      "tap:weight-1",
-      "tap:weight-10",
-      "tap:weight-11",
-      "tap:weight-2",
-      "tap:weight-3",
-      "tap:weight-4",
-      "tap:weight-5",
-      "tap:weight-6",
-      "tap:weight-7",
-      "tap:weight-8",
-      "tap:weight-9"
+      "pitch:weight-9"
     ],
     "balance_equation:default | balance:1+1:r | concrete | miss | 844x340": [
       "pitch:weight-0",
@@ -396,19 +344,7 @@
       "pitch:weight-6",
       "pitch:weight-7",
       "pitch:weight-8",
-      "pitch:weight-9",
-      "tap:weight-0",
-      "tap:weight-1",
-      "tap:weight-10",
-      "tap:weight-11",
-      "tap:weight-2",
-      "tap:weight-3",
-      "tap:weight-4",
-      "tap:weight-5",
-      "tap:weight-6",
-      "tap:weight-7",
-      "tap:weight-8",
-      "tap:weight-9"
+      "pitch:weight-9"
     ],
     "balance_equation:default | balance:1+1:r | concrete | offer | 640x320": [
       "pitch:weight-0",
@@ -587,14 +523,6 @@
       "pitch:weight-8",
       "pitch:weight-9"
     ],
-    "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -669,19 +597,7 @@
       "pitch:weight-6",
       "pitch:weight-7",
       "pitch:weight-8",
-      "pitch:weight-9",
-      "tap:weight-0",
-      "tap:weight-1",
-      "tap:weight-10",
-      "tap:weight-11",
-      "tap:weight-2",
-      "tap:weight-3",
-      "tap:weight-4",
-      "tap:weight-5",
-      "tap:weight-6",
-      "tap:weight-7",
-      "tap:weight-8",
-      "tap:weight-9"
+      "pitch:weight-9"
     ],
     "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | concrete | miss | 844x340": [
       "pitch:weight-0",
@@ -695,19 +611,7 @@
       "pitch:weight-6",
       "pitch:weight-7",
       "pitch:weight-8",
-      "pitch:weight-9",
-      "tap:weight-0",
-      "tap:weight-1",
-      "tap:weight-10",
-      "tap:weight-11",
-      "tap:weight-2",
-      "tap:weight-3",
-      "tap:weight-4",
-      "tap:weight-5",
-      "tap:weight-6",
-      "tap:weight-7",
-      "tap:weight-8",
-      "tap:weight-9"
+      "pitch:weight-9"
     ],
     "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | concrete | offer | 640x320": [
       "pitch:weight-0",
@@ -911,16 +815,6 @@
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | abstract | fresh | 360x560": [
       "tap:abstract-done"
     ],
-    "base_ten_compose:bundle | base_ten_compose:bundle-20 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3",
-      "tap:abstract-key-4"
-    ],
-    "base_ten_compose:bundle | base_ten_compose:bundle-20 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2"
-    ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -1085,30 +979,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-10",
-      "tap:unit-src-11",
-      "tap:unit-src-12",
-      "tap:unit-src-13",
-      "tap:unit-src-14",
-      "tap:unit-src-15",
-      "tap:unit-src-16",
-      "tap:unit-src-17",
-      "tap:unit-src-18",
-      "tap:unit-src-19",
-      "tap:unit-src-2",
-      "tap:unit-src-20",
-      "tap:unit-src-21",
-      "tap:unit-src-22",
-      "tap:unit-src-3",
-      "tap:unit-src-4",
-      "tap:unit-src-5",
-      "tap:unit-src-6",
-      "tap:unit-src-7",
-      "tap:unit-src-8",
-      "tap:unit-src-9"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | concrete | miss | 844x340": [
       "pitch:unit-src-0",
@@ -1133,30 +1004,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-10",
-      "tap:unit-src-11",
-      "tap:unit-src-12",
-      "tap:unit-src-13",
-      "tap:unit-src-14",
-      "tap:unit-src-15",
-      "tap:unit-src-16",
-      "tap:unit-src-17",
-      "tap:unit-src-18",
-      "tap:unit-src-19",
-      "tap:unit-src-2",
-      "tap:unit-src-20",
-      "tap:unit-src-21",
-      "tap:unit-src-22",
-      "tap:unit-src-3",
-      "tap:unit-src-4",
-      "tap:unit-src-5",
-      "tap:unit-src-6",
-      "tap:unit-src-7",
-      "tap:unit-src-8",
-      "tap:unit-src-9"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | concrete | offer | 640x320": [
       "pitch:unit-src-0",
@@ -1363,25 +1211,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-12",
-      "tap:unit-src-13",
-      "tap:unit-src-14",
-      "tap:unit-src-15",
-      "tap:unit-src-16",
-      "tap:unit-src-17",
-      "tap:unit-src-18",
-      "tap:unit-src-19",
-      "tap:unit-src-2",
-      "tap:unit-src-20",
-      "tap:unit-src-3",
-      "tap:unit-src-4",
-      "tap:unit-src-5",
-      "tap:unit-src-6",
-      "tap:unit-src-7",
-      "tap:unit-src-8"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | pictorial | miss | 844x340": [
       "pitch:unit-src-0",
@@ -1406,13 +1236,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-12",
-      "tap:unit-src-13",
-      "tap:unit-src-14",
-      "tap:unit-src-2"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | pictorial | offer | 640x320": [
       "pitch:unit-src-0",
@@ -1616,18 +1440,6 @@
       "pitch:unit-src-8",
       "pitch:unit-src-9"
     ],
-    "base_ten_compose:default | base_ten:11 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3",
-      "tap:abstract-key-4",
-      "tap:abstract-key-5"
-    ],
-    "base_ten_compose:default | base_ten:11 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
     "base_ten_compose:default | base_ten:11 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -1774,26 +1586,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:rod-src-0",
-      "tap:rod-src-1",
-      "tap:rod-src-2",
-      "tap:rod-src-3",
-      "tap:rod-src-4",
-      "tap:rod-src-5",
-      "tap:rod-src-6",
-      "tap:rod-src-7",
-      "tap:rod-src-8",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-2",
-      "tap:unit-src-3",
-      "tap:unit-src-4",
-      "tap:unit-src-5",
-      "tap:unit-src-6",
-      "tap:unit-src-7",
-      "tap:unit-src-8",
-      "tap:unit-src-9"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:default | base_ten:11 | concrete | miss | 844x340": [
       "pitch:rod-src-0",
@@ -1814,26 +1607,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:rod-src-0",
-      "tap:rod-src-1",
-      "tap:rod-src-2",
-      "tap:rod-src-3",
-      "tap:rod-src-4",
-      "tap:rod-src-5",
-      "tap:rod-src-6",
-      "tap:rod-src-7",
-      "tap:rod-src-8",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-2",
-      "tap:unit-src-3",
-      "tap:unit-src-4",
-      "tap:unit-src-5",
-      "tap:unit-src-6",
-      "tap:unit-src-7",
-      "tap:unit-src-8",
-      "tap:unit-src-9"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:default | base_ten:11 | concrete | offer | 640x320": [
       "pitch:rod-src-0",
@@ -2018,17 +1792,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-2",
-      "tap:unit-src-3",
-      "tap:unit-src-4",
-      "tap:unit-src-5",
-      "tap:unit-src-6",
-      "tap:unit-src-7",
-      "tap:unit-src-8",
-      "tap:unit-src-9"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:default | base_ten:11 | pictorial | miss | 844x340": [
       "pitch:rod-src-0",
@@ -2049,19 +1813,7 @@
       "pitch:unit-src-6",
       "pitch:unit-src-7",
       "pitch:unit-src-8",
-      "pitch:unit-src-9",
-      "tap:rod-src-0",
-      "tap:rod-src-1",
-      "tap:rod-src-2",
-      "tap:rod-src-3",
-      "tap:rod-src-4",
-      "tap:rod-src-5",
-      "tap:rod-src-6",
-      "tap:rod-src-7",
-      "tap:rod-src-8",
-      "tap:unit-src-0",
-      "tap:unit-src-1",
-      "tap:unit-src-2"
+      "pitch:unit-src-9"
     ],
     "base_ten_compose:default | base_ten:11 | pictorial | offer | 640x320": [
       "pitch:rod-src-0",
@@ -2197,10 +1949,6 @@
       "fit:clipped",
       "tap:choose-b"
     ],
-    "compare_quantity:default | compare:1v0 | concrete | miss | 844x340": [
-      "tap:choose-a",
-      "tap:choose-equal"
-    ],
     "compare_quantity:default | compare:1v0 | concrete | offer | 640x320": [
       "fit:clipped",
       "tap:choose-a",
@@ -2291,44 +2039,13 @@
       "tap:fact-backspace",
       "tap:fact-done"
     ],
-    "fact_recall:default | fact:1+1 | abstract | miss | 640x320": [
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3"
-    ],
-    "fact_recall:default | fact:1+1 | abstract | miss | 844x340": [
-      "tap:pad-1"
-    ],
     "fact_recall:default | fact:1+1 | concrete | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
     ],
-    "fact_recall:default | fact:1+1 | concrete | miss | 640x320": [
-      "tap:fact-backspace",
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3",
-      "tap:pad-4",
-      "tap:pad-5"
-    ],
-    "fact_recall:default | fact:1+1 | concrete | miss | 844x340": [
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3",
-      "tap:pad-4",
-      "tap:pad-5"
-    ],
     "fact_recall:default | fact:1+1 | pictorial | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
-    ],
-    "fact_recall:default | fact:1+1 | pictorial | miss | 640x320": [
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3"
-    ],
-    "fact_recall:default | fact:1+1 | pictorial | miss | 844x340": [
-      "tap:pad-1"
     ],
     "fact_recall:default | fact:20-10 | concrete | fresh | 640x320": [
       "fit:clipped"
@@ -2337,32 +2054,9 @@
       "tap:fact-backspace",
       "tap:fact-done"
     ],
-    "fact_recall:within_5 | fact_recall:within_5-0+2 | abstract | miss | 640x320": [
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3"
-    ],
-    "fact_recall:within_5 | fact_recall:within_5-0+2 | abstract | miss | 844x340": [
-      "tap:pad-1"
-    ],
     "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
-    ],
-    "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | miss | 640x320": [
-      "tap:fact-backspace",
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3",
-      "tap:pad-4",
-      "tap:pad-5"
-    ],
-    "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | miss | 844x340": [
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3",
-      "tap:pad-4",
-      "tap:pad-5"
     ],
     "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | offer | 640x320": [
       "fit:clipped",
@@ -2378,23 +2072,6 @@
       "tap:fact-backspace",
       "tap:fact-done"
     ],
-    "fact_recall:within_5 | fact_recall:within_5-0+2 | pictorial | miss | 640x320": [
-      "tap:pad-1",
-      "tap:pad-2",
-      "tap:pad-3"
-    ],
-    "fact_recall:within_5 | fact_recall:within_5-0+2 | pictorial | miss | 844x340": [
-      "tap:pad-1"
-    ],
-    "make_ten:default | make_ten:1 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "make_ten:default | make_ten:1 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2"
-    ],
     "make_ten:default | make_ten:1 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -2403,49 +2080,14 @@
     "make_ten:default | make_ten:1 | concrete | fresh | 360x560": [
       "tap:maketen-done"
     ],
-    "make_ten:default | make_ten:1 | concrete | miss | 640x320": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
-    "make_ten:default | make_ten:1 | concrete | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
     "make_ten:default | make_ten:1 | pictorial | fresh | 360x560": [
       "tap:maketen-done"
-    ],
-    "make_ten:default | make_ten:1 | pictorial | miss | 640x320": [
-      "tap:counter-4",
-      "tap:counter-5"
     ],
     "make_ten:hidden | make_ten:hidden-10-1 | concrete | fresh | 640x320": [
       "axe:target-size"
     ],
     "make_ten:hidden | make_ten:hidden-10-1 | pictorial | fresh | 640x320": [
       "axe:target-size"
-    ],
-    "make_ten:hidden | make_ten:hidden-3-1 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "make_ten:hidden | make_ten:hidden-3-1 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2"
     ],
     "make_ten:hidden | make_ten:hidden-3-1 | abstract | offer | 640x320": [
       "fit:clipped",
@@ -2465,12 +2107,6 @@
       "tap:counter-2",
       "tap:counter-3",
       "tap:counter-4"
-    ],
-    "make_ten:hidden | make_ten:hidden-3-1 | concrete | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3"
     ],
     "make_ten:hidden | make_ten:hidden-3-1 | concrete | offer | 640x320": [
       "pitch:counter-0",
@@ -2523,12 +2159,6 @@
       "tap:counter-2",
       "tap:counter-3"
     ],
-    "make_ten:spill | make_ten:spill-4-1 | concrete | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3"
-    ],
     "make_ten:spill | make_ten:spill-4-1 | concrete | offer | 640x320": [
       "tap:counter-1",
       "tap:counter-2"
@@ -2542,16 +2172,8 @@
       "tap:counter-2"
     ],
     "make_ten:spill | make_ten:spill-4-1 | pictorial | miss | 640x320": [
-      "tap:counter-0",
       "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3"
-    ],
-    "make_ten:spill | make_ten:spill-4-1 | pictorial | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3"
+      "tap:counter-2"
     ],
     "make_ten:spill | make_ten:spill-4-1 | pictorial | offer | 640x320": [
       "tap:counter-1",
@@ -2578,14 +2200,6 @@
       "tap:counter-5",
       "tap:counter-6"
     ],
-    "number_line_jump:count_back | number_line_jump:count_back-11-10 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "number_line_jump:count_back | number_line_jump:count_back-11-10 | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "number_line_jump:count_back | number_line_jump:count_back-11-10 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -2608,14 +2222,6 @@
       "axe:target-size",
       "tap:marker"
     ],
-    "number_line_jump:count_on_from | number_line_jump:count_on_from-6-7 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "number_line_jump:count_on_from | number_line_jump:count_on_from-6-7 | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "number_line_jump:count_on_from | number_line_jump:count_on_from-6-7 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -2636,14 +2242,6 @@
     "number_line_jump:count_on_from | number_line_jump:count_on_from-6-7 | pictorial | miss | 844x340": [
       "tap:marker"
     ],
-    "number_line_jump:decades | number_line_jump:decades-10-20 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "number_line_jump:decades | number_line_jump:decades-10-20 | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "number_line_jump:decades | number_line_jump:decades-10-20 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -2652,22 +2250,8 @@
     "number_line_jump:decades | number_line_jump:decades-10-20 | concrete | miss | 640x320": [
       "tap:marker"
     ],
-    "number_line_jump:decades | number_line_jump:decades-10-20 | concrete | miss | 844x340": [
-      "tap:marker"
-    ],
     "number_line_jump:decades | number_line_jump:decades-10-20 | pictorial | miss | 640x320": [
       "tap:marker"
-    ],
-    "number_line_jump:decades | number_line_jump:decades-10-20 | pictorial | miss | 844x340": [
-      "tap:marker"
-    ],
-    "number_line_jump:default | number_line_jump:0-2 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "number_line_jump:default | number_line_jump:0-2 | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
     ],
     "number_line_jump:default | number_line_jump:0-2 | abstract | offer | 640x320": [
       "fit:clipped",
@@ -2677,23 +2261,8 @@
     "number_line_jump:default | number_line_jump:0-2 | concrete | miss | 640x320": [
       "tap:marker"
     ],
-    "number_line_jump:default | number_line_jump:0-2 | concrete | miss | 844x340": [
-      "tap:marker"
-    ],
     "number_line_jump:default | number_line_jump:0-2 | pictorial | miss | 640x320": [
       "tap:marker"
-    ],
-    "number_line_jump:default | number_line_jump:0-2 | pictorial | miss | 844x340": [
-      "tap:marker"
-    ],
-    "number_line_jump:leap | number_line_jump:leap-5-11 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "number_line_jump:leap | number_line_jump:leap-5-11 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2"
     ],
     "number_line_jump:leap | number_line_jump:leap-5-11 | abstract | offer | 640x320": [
       "fit:clipped",
@@ -2703,23 +2272,8 @@
     "number_line_jump:leap | number_line_jump:leap-5-11 | concrete | miss | 640x320": [
       "tap:marker"
     ],
-    "number_line_jump:leap | number_line_jump:leap-5-11 | concrete | miss | 844x340": [
-      "tap:marker"
-    ],
     "number_line_jump:leap | number_line_jump:leap-5-11 | pictorial | miss | 640x320": [
       "tap:marker"
-    ],
-    "number_line_jump:leap | number_line_jump:leap-5-11 | pictorial | miss | 844x340": [
-      "tap:marker"
-    ],
-    "ten_frame_build:chain | ten_frame_build:chain-6 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "ten_frame_build:chain | ten_frame_build:chain-6 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2"
     ],
     "ten_frame_build:chain | ten_frame_build:chain-6 | abstract | offer | 640x320": [
       "fit:clipped",
@@ -2741,16 +2295,6 @@
       "tap:counter-8",
       "tap:counter-9"
     ],
-    "ten_frame_build:chain | ten_frame_build:chain-6 | concrete | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
     "ten_frame_build:chain | ten_frame_build:chain-6 | pictorial | fresh | 360x560": [
       "fit:clipped"
     ],
@@ -2765,24 +2309,6 @@
       "tap:counter-7",
       "tap:counter-8",
       "tap:counter-9"
-    ],
-    "ten_frame_build:chain | ten_frame_build:chain-6 | pictorial | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
-    "ten_frame_build:default | ten_frame_build:11 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "ten_frame_build:default | ten_frame_build:11 | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
     ],
     "ten_frame_build:default | ten_frame_build:11 | abstract | offer | 640x320": [
       "fit:clipped",
@@ -2872,27 +2398,7 @@
       "pitch:counter-6",
       "pitch:counter-7",
       "pitch:counter-8",
-      "pitch:counter-9",
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-10",
-      "tap:counter-11",
-      "tap:counter-12",
-      "tap:counter-13",
-      "tap:counter-14",
-      "tap:counter-15",
-      "tap:counter-16",
-      "tap:counter-17",
-      "tap:counter-18",
-      "tap:counter-19",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8",
-      "tap:counter-9"
+      "pitch:counter-9"
     ],
     "ten_frame_build:default | ten_frame_build:11 | concrete | miss | 844x340": [
       "pitch:counter-0",
@@ -2914,27 +2420,7 @@
       "pitch:counter-6",
       "pitch:counter-7",
       "pitch:counter-8",
-      "pitch:counter-9",
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-10",
-      "tap:counter-11",
-      "tap:counter-12",
-      "tap:counter-13",
-      "tap:counter-14",
-      "tap:counter-15",
-      "tap:counter-16",
-      "tap:counter-17",
-      "tap:counter-18",
-      "tap:counter-19",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8",
-      "tap:counter-9"
+      "pitch:counter-9"
     ],
     "ten_frame_build:default | ten_frame_build:11 | concrete | offer | 640x320": [
       "pitch:counter-0",
@@ -3063,14 +2549,7 @@
       "pitch:counter-6",
       "pitch:counter-7",
       "pitch:counter-8",
-      "pitch:counter-9",
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-10",
-      "tap:counter-15",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4"
+      "pitch:counter-9"
     ],
     "ten_frame_build:default | ten_frame_build:11 | pictorial | miss | 844x340": [
       "pitch:counter-0",
@@ -3092,12 +2571,7 @@
       "pitch:counter-6",
       "pitch:counter-7",
       "pitch:counter-8",
-      "pitch:counter-9",
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4"
+      "pitch:counter-9"
     ],
     "ten_frame_build:default | ten_frame_build:11 | pictorial | offer | 640x320": [
       "pitch:counter-0",
@@ -3235,15 +2709,6 @@
       "pitch:counter-8",
       "pitch:counter-9"
     ],
-    "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | abstract | miss | 844x340": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2"
-    ],
     "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -3252,44 +2717,8 @@
     "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | concrete | fresh | 360x560": [
       "tap:tenframe-done"
     ],
-    "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | concrete | miss | 640x320": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
-    "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | concrete | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
     "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | pictorial | fresh | 360x560": [
       "tap:tenframe-done"
-    ],
-    "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | pictorial | miss | 640x320": [
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-9"
-    ],
-    "ten_frame_build:fill_to | ten_frame_build:fill_to-1-2 | pictorial | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-9"
     ],
     "ten_frame_build:fill_to | ten_frame_build:fill_to-10-11 | concrete | fresh | 640x320": [
       "axe:target-size",
@@ -3377,14 +2806,6 @@
       "tap:counter-8",
       "tap:counter-9"
     ],
-    "ten_frame_build:join | ten_frame_build:join-1-2 | abstract | miss | 640x320": [
-      "tap:abstract-key-1",
-      "tap:abstract-key-2",
-      "tap:abstract-key-3"
-    ],
-    "ten_frame_build:join | ten_frame_build:join-1-2 | abstract | miss | 844x340": [
-      "tap:abstract-key-1"
-    ],
     "ten_frame_build:join | ten_frame_build:join-1-2 | abstract | offer | 640x320": [
       "fit:clipped",
       "fit:done-off-screen",
@@ -3393,40 +2814,8 @@
     "ten_frame_build:join | ten_frame_build:join-1-2 | concrete | fresh | 360x560": [
       "tap:tenframe-done"
     ],
-    "ten_frame_build:join | ten_frame_build:join-1-2 | concrete | miss | 640x320": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
-    "ten_frame_build:join | ten_frame_build:join-1-2 | concrete | miss | 844x340": [
-      "tap:counter-4",
-      "tap:counter-5",
-      "tap:counter-6",
-      "tap:counter-7",
-      "tap:counter-8"
-    ],
     "ten_frame_build:join | ten_frame_build:join-1-2 | pictorial | fresh | 360x560": [
       "tap:tenframe-done"
-    ],
-    "ten_frame_build:join | ten_frame_build:join-1-2 | pictorial | miss | 640x320": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3",
-      "tap:counter-4",
-      "tap:counter-5"
-    ],
-    "ten_frame_build:join | ten_frame_build:join-1-2 | pictorial | miss | 844x340": [
-      "tap:counter-0",
-      "tap:counter-1",
-      "tap:counter-2",
-      "tap:counter-3"
     ],
     "ten_frame_build:scatter | ten_frame_build:scatter-2-1 | concrete | fresh | 360x560": [
       "fit:clipped",
