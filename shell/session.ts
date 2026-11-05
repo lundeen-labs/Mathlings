@@ -13,6 +13,7 @@ import {
   recordSolved,
   rungCost,
   skillLadders,
+  skillsShownBy,
   solvedFromAttempts,
 } from "../mastery/evidence";
 import {
@@ -270,31 +271,43 @@ export async function createSession(
     regionSkills && regionSkills.size > 0
       ? CONTENT.filter((c) => c.skills.some((s) => regionSkills.has(s)))
       : CONTENT;
-  // The area's skills that something here trains (the on-ramp reads only these: a skill with no items
-  // can never be practised, so it neither makes an area ready nor keeps it on the on-ramp).
-  const areaSkills = regionSkills ? [...regionSkills].filter((s) => basePool.some((c) => c.skills.includes(s))) : [];
-  // The on-ramp's warm-ups: items whose skills are all among the place's warm-up skills, from all the content.
-  const warmUp = regionId ? (junglePlace(regionId)?.warmUp ?? []) : [];
-  const warmPool = CONTENT.filter((c) => isWarmUpItem(c, warmUp)); // the same rule narration lists the hosted asks by
 
   // Each skill's ladder, easiest band first, split per kind (the rung the learner tries next, and the rung
   // a first visit demonstrates).
   const ladders = skillLadders(CONTENT);
   const ladderByKind = kindLadders(ladders, CONTENT, demonstrable);
-  // A skill is mastered only with a right answer on a kind of its own (content/kinds.ts mastersSkill).
+  // A skill is mastered only with right answers on kinds of its own (content/kinds.ts mastersSkill).
   const masters = (skill: SkillId, id: string) => {
     const item = itemById.get(id);
     return item !== undefined && mastersSkill(item, skill);
   };
-  const reaching = kindsReachingRange(ladders, CONTENT); // the kinds of each skill that can show its hardest third
+  const reaching = kindsReachingRange(ladders, CONTENT, masters); // the kinds of each skill that can show its hardest third
+  // The skills this pool can master: its own items alone show their range. A skill homed elsewhere that the
+  // pool only supports (Coconut Countdown's number order at Banana Grove and Jaguar Rocks, Under the Leaf's
+  // making ten at Hammock Hollow) counts as done here, so a finished place goes on to stretch practice over
+  // all its kinds instead of looping on a few items it can never finish (fix-verify, 2026-11-05).
+  const masterable = skillsShownBy(basePool, ladders, masters);
+  /** Whether the session has nothing left to teach of a skill: mastered, or not masterable in this pool. */
+  const doneHere = (s: SkillId, mastered: ReadonlySet<SkillId>) => mastered.has(s) || !masterable.has(s);
+
+  // The area's skills that something here trains and can master (the on-ramp reads only these: a skill with
+  // no items can never be practised, so it neither makes an area ready nor keeps it on the on-ramp).
+  const areaSkills = regionSkills ? [...regionSkills].filter((s) => masterable.has(s)) : [];
+  // The on-ramp's warm-ups: items whose skills are all among the place's warm-up skills, from all the content.
+  const warmUp = regionId ? (junglePlace(regionId)?.warmUp ?? []) : [];
+  const warmPool = CONTENT.filter((c) => isWarmUpItem(c, warmUp)); // the same rule narration lists the hosted asks by
   // The skill graph without prerequisites nothing trains: they can neither make a skill unready nor keep
   // an area on its on-ramp (a child can never practise them).
   const dag = playableGraph(SKILL_DAG, SKILLS_WITH_ITEMS);
-  const poolKinds = kindsBySkill(basePool);
+  // The kinds each skill can move to once it has left its hold: only kinds that can master it, so a skill
+  // whose own range is still to show is never rotated onto a supporting kind (bare numerals for comparing
+  // groups, a spill for a bond) that can never finish it (fix-verify, 2026-11-05).
+  const poolKinds = kindsBySkill(basePool, mastersSkill);
   const poolShares = kindSharesBySkill(basePool); // the share of each skill's items each kind holds (the rotation order)
   const recent: string[] = [];
   let sinceReview = 0;
   const servedAt = new Map<string, number>(); // item id -> the serve count when it was last served
+  const kindServedAt = new Map<KindKey, number>(); // kind -> the serve count when it was last served
   let serves = 0;
   let warmUpsInRow = 0;
   let missesInRow = 0; // first-try misses in a row, guided attempts aside
@@ -340,7 +353,7 @@ export async function createSession(
       rungCost(item, solved, ladderByKind, { floor, fresh, skills: regionSkills ?? undefined }) + // the area's own skills set the climb
       kindCost(item, kindRuns, kinds, mastered) +
       (kinds.size > 0 ? rotationCost(item, kindRuns, poolShares, kindsSeen, mastered) : 0) + // warm-ups do not rotate
-      reachCost(item, solved, ladders, reaching, mastered) +
+      reachCost(item, solved, ladders, reaching, mastered, masters) +
       readinessCost(item, mastery, dag)
     );
   }
@@ -394,13 +407,29 @@ export async function createSession(
   }
 
   /**
-   * Practice past mastery, so a finished region never dead-ends: the items of its mastered skills
-   * not yet answered right, easiest first, then the rest in turn. It never gates or unlocks anything.
+   * Practice past mastery, so a finished region never dead-ends: the items whose every skill is done here
+   * (mastered, or homed elsewhere and not masterable in this pool), those not yet answered right first.
+   * Among them the kind served longest ago leads (a kind never served first), then the item served longest
+   * ago (never served first), then pool order (easiest first), so stretch goes round every kind of the
+   * place and, once all is answered, round every item. It never gates or unlocks anything.
    */
   function pickStretch(): Activity | null {
     const mastered = masteredSet(mastery);
-    const open = basePool.filter((c) => !recent.includes(c.id) && c.skills.every((s) => mastered.has(s)));
-    return open.find((c) => !c.skills.every((s) => solved.get(s)?.has(c.id))) ?? open[0] ?? null;
+    const open = basePool.filter((c) => !recent.includes(c.id) && c.skills.every((s) => doneHere(s, mastered)));
+    const fresh = open.filter((c) => !c.skills.every((s) => solved.get(s)?.has(c.id)));
+    let best: Activity | null = null;
+    let bestKind = Infinity;
+    let bestItem = Infinity;
+    for (const c of fresh.length > 0 ? fresh : open) {
+      const kindAt = kindServedAt.get(kindKey(c)) ?? -1; // never served: before every serve
+      const itemAt = servedAt.get(c.id) ?? -1;
+      if (kindAt < bestKind || (kindAt === bestKind && itemAt < bestItem)) {
+        bestKind = kindAt;
+        bestItem = itemAt;
+        best = c;
+      }
+    }
+    return best;
   }
 
   const inPool = new Set(basePool.map((c) => c.id));
@@ -430,6 +459,7 @@ export async function createSession(
     // stretch or warm-up that lands on one with an answer of 1 is swapped for the kind's demonstration rung.
     const fresh = !kindsSeen.has(kindKey(item));
     if (fresh && !demonstrable(item)) item = demoRungFor(item) ?? item;
+    kindServedAt.set(kindKey(item), serves);
     servedAt.set(item.id, serves++);
     warmUpsInRow = from === "warm-up" ? warmUpsInRow + 1 : 0;
     const onRamp = ramp && (from === "learn" || from === "warm-up");
@@ -464,13 +494,14 @@ export async function createSession(
     const nowMs = now();
     const ramp = onRampNow();
     const mastered = masteredSet(mastery);
-    const pool = basePool.filter((c) => !recent.includes(c.id));
-    // New learning trains one of the area's own skills still to master, while one is left: an item that
-    // only adds a skill homed elsewhere (Coconut Countdown's number order, at Jaguar Rocks, once one more
-    // and one less is known) cannot hold the area, where the on-ramp's floor would serve its lowest rungs
-    // over and over.
-    const own = regionSkills ? pool.filter((c) => c.skills.some((s) => regionSkills.has(s) && !mastered.has(s))) : pool;
-    let newItem = selectNextItem(own.length > 0 ? own : pool, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
+    // New learning trains a skill this pool can still master (doneHere), and one of the area's own skills
+    // while one is left: an item that only adds a skill homed elsewhere (Coconut Countdown's number order,
+    // at Jaguar Rocks, once one more and one less is known) cannot hold the area, where the on-ramp's floor
+    // would serve its lowest rungs over and over. A skill this pool cannot master is never new learning
+    // here, so a finished area goes on to stretch.
+    const learnable = basePool.filter((c) => !recent.includes(c.id) && c.skills.some((s) => !doneHere(s, mastered)));
+    const own = regionSkills ? learnable.filter((c) => c.skills.some((s) => regionSkills.has(s) && !doneHere(s, mastered))) : learnable;
+    let newItem = selectNextItem(own.length > 0 ? own : learnable, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
     let from: ServedFrom = "learn";
     // The on-ramp: while even the area's easiest item is predicted below 50%, a warm-up of a nearer
     // prerequisite comes first, at most two in a row.

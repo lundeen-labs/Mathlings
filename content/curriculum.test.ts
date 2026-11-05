@@ -15,10 +15,11 @@ import { CPA_FALLBACK_MISSES } from "../core/constants";
 import { ALL_KINDS, clampTier, kindKey, tiersFor, type KindKey } from "../core/kind";
 import type { Activity, CpaLevel } from "../core/types";
 import { SKILL_DAG } from "../mastery/dag";
+import { MASTERY_OWN_ITEMS, skillLadders, skillsShownBy } from "../mastery/evidence";
 import { effectiveLevel } from "../player/cpa";
 import { LANDS, livePlaces } from "../story/lands";
 import { CONTENT } from "./index";
-import { ITEM_FLOOR, KIND_META, mastersSkill, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, VARIETY_PENDING } from "./kinds";
+import { ITEM_FLOOR, KIND_META, mastersSkill, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, ONE_MASTERING_KIND, VARIETY_PENDING } from "./kinds";
 
 const itemsOf = (kind: KindKey): Activity[] => CONTENT.filter((item) => kindKey(item) === kind);
 const SHIPPED = ALL_KINDS.filter((kind) => !KIND_META[kind].pending);
@@ -29,6 +30,7 @@ const kindsOver = (items: readonly Activity[]): Set<KindKey> => new Set(items.ma
 
 describe("invariant 1: variety", () => {
   const skillKinds = (skill: string) => kindsOver(CONTENT.filter((item) => item.skills.includes(skill)));
+  const masteringKinds = (skill: string) => kindsOver(CONTENT.filter((item) => mastersSkill(item, skill)));
   const placeKinds = (skills: readonly string[]) => kindsOver(CONTENT.filter((item) => item.skills.some((s) => skills.includes(s))));
   const violators = [
     ...Object.keys(SKILL_DAG).filter((skill) => skillKinds(skill).size < MIN_KINDS_PER_SKILL),
@@ -74,8 +76,20 @@ describe("invariant 1: variety", () => {
     for (const place of LIVE_PLACES) expect(placeKinds(place.skills).size, place.id).toBeGreaterThanOrEqual(MIN_KINDS_PER_PLACE);
   });
 
-  it("trains making ten with two kinds of its own, through Under the Leaf's wholes of ten (a spill finds no complement)", () => {
+  it("trains making ten with two kinds, through Under the Leaf's wholes of ten (a spill finds no complement); only Make Ten masters it", () => {
     expect([...skillKinds("fluency.make_ten")].sort()).toEqual(["make_ten:default", "make_ten:hidden"]);
+    expect([...masteringKinds("fluency.make_ten")]).toEqual(["make_ten:default"]);
+  });
+
+  it("lists exactly the skills with one mastering kind in ONE_MASTERING_KIND, each with a later wave and a reason", () => {
+    const withItems = Object.keys(SKILL_DAG).filter((skill) => CONTENT.some((item) => item.skills.includes(skill)));
+    const short = withItems.filter((skill) => VARIETY_PENDING[skill] === undefined && masteringKinds(skill).size < MIN_KINDS_PER_SKILL);
+    expect(Object.keys(ONE_MASTERING_KIND).sort()).toEqual(short.sort());
+    expect(short.sort()).toEqual(["fluency.make_ten", "number_sense.compare", "number_sense.one_more_less", "operations.number_bonds_10"]);
+    for (const [skill, entry] of Object.entries(ONE_MASTERING_KIND)) {
+      expect(["1b", "2", "3", "4", "5"], skill).toContain(entry.wave);
+      expect(entry.reason.trim().length, skill).toBeGreaterThan(10);
+    }
   });
 });
 
@@ -94,6 +108,22 @@ describe("which kinds can master a skill (wave review, 2026-11-04)", () => {
     }
     for (const item of [...of("hidden"), ...of("spill")]) expect(mastersSkill(item, "fluency.make_ten"), item.id).toBe(false);
     for (const item of of("count_on_from")) expect(mastersSkill(item, "number_sense.count_sequence"), item.id).toBe(true);
+    // Fix-verify, 2026-11-05: a spill is one guess in two, so the bond is mastered by naming the hidden part.
+    for (const item of of("spill")) expect(mastersSkill(item, "operations.number_bonds_10"), item.id).toBe(false);
+    for (const item of of("hidden")) expect(mastersSkill(item, "operations.number_bonds_10"), item.id).toBe(true);
+  });
+
+  it("lets every skill show its range on its own kinds: two of their items, one in the hardest third", () => {
+    // mastery/evidence.ts rangeShown asks MASTERY_OWN_ITEMS answers on a mastering kind, the hardest-third
+    // one among them; a skill whose hardest third held only supporting kinds could never be mastered.
+    const ladders = skillLadders(CONTENT);
+    const byId = new Map(CONTENT.map((item) => [item.id, item] as const));
+    const masters = (skill: string, id: string) => mastersSkill(byId.get(id)!, skill);
+    for (const skill of new Set(CONTENT.flatMap((item) => item.skills))) {
+      const own = CONTENT.filter((item) => mastersSkill(item, skill));
+      expect(own.length, skill).toBeGreaterThanOrEqual(MASTERY_OWN_ITEMS);
+      expect(skillsShownBy(own, ladders, masters).has(skill), skill).toBe(true);
+    }
   });
 
   it("gives every supportOnly entry a reason and a skill the kind's items really train", () => {

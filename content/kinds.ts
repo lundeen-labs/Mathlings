@@ -82,6 +82,31 @@ export const VARIETY_PENDING: Readonly<Record<string, VarietyPending>> = {
   "equality.unknown_position": { wave: "2", reason: "design gap: the catalogue gives it one kind, Mystery Stone (#44)" },
 };
 
+/**
+ * Invariant 1 counts every kind that trains a skill, supporting kinds included. These skills meet it but
+ * have one kind that can master them (`mastersSkill`): the others only support them. An exact ratchet
+ * like {@link VARIETY_PENDING} (fix-verify, 2026-11-05): the list must equal the skills with items, not
+ * already in `VARIETY_PENDING`, that have fewer than {@link MIN_KINDS_PER_SKILL} mastering kinds.
+ */
+export const ONE_MASTERING_KIND: Readonly<Record<string, VarietyPending>> = {
+  "fluency.make_ten": {
+    wave: "2",
+    reason: "Make Ten (#26) masters it; Under the Leaf's wholes of ten only support it; Make a Ten First (#37) is the second",
+  },
+  "number_sense.compare": {
+    wave: "2",
+    reason: "Bigger Bunch (#13) masters it; Number Showdown's bare numerals only support it; Line Them Up (#14, Pairs) is the second",
+  },
+  "number_sense.one_more_less": {
+    wave: "2",
+    reason: "One More Banana (#4) masters it; Coconut Countdown's count-backs of one only support it; design gap: no second kind in the catalogue",
+  },
+  "operations.number_bonds_10": {
+    wave: "2",
+    reason: "Under the Leaf (#33) masters it; Coconut Spill is one guess in two and only supports it; Bond Nest (#34, NumberBond) is the second",
+  },
+};
+
 export const KIND_META: Record<KindKey, KindMeta> = {
   ...TEN_FRAME_KIND_META,
   ...NUMBER_LINE_KIND_META,

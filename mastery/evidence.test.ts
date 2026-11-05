@@ -7,11 +7,13 @@ import {
   gatedPKnown,
   kindLadders,
   kindsReachingRange,
+  MASTERY_OWN_ITEMS,
   rangeShown,
   REACH_COST,
   reachCost,
   rungCost,
   skillLadders,
+  skillsShownBy,
   solvedFromAttempts,
 } from "./evidence";
 
@@ -51,11 +53,43 @@ describe("mastery evidence", () => {
     expect(rangeShown("number_sense.count", solved(1, 2, 3, 4), ladders)).toBe(false);
   });
 
-  it("needs a right answer on a kind that masters the skill: supporting kinds alone are never mastery", () => {
-    const range = solved(1, 3, 6, 9);
+  it("needs two right answers on a kind that masters the skill, the hardest-third one among them", () => {
+    const range = solved(1, 3, 6, 9); // the hardest third is t:6 to t:9
+    const own = (...ids: string[]) => (_s: string, id: string) => ids.includes(id);
     expect(rangeShown("number_sense.count", range, ladders, () => false)).toBe(false); // every answer from a supporting kind
-    expect(rangeShown("number_sense.count", range, ladders, (_s, id) => id === "t:3")).toBe(true); // one of its own is enough
+    // Fix-verify, 2026-11-05: one answer of its own beside three supporting ones was enough before.
+    expect(rangeShown("number_sense.count", range, ladders, own("t:3", "t:8"))).toBe(false);
+    expect(rangeShown("number_sense.count", range, ladders, own("t:9", "t:8"))).toBe(false); // the hard one alone is still one
+    expect(rangeShown("number_sense.count", range, ladders, own("t:9"))).toBe(true); // a ladder with one item of its own asks for one
+    expect(rangeShown("number_sense.count", range, ladders, own("t:1", "t:3"))).toBe(false); // the hardest third came from a supporting kind
+    expect(rangeShown("number_sense.count", range, ladders, own("t:3", "t:9"))).toBe(true);
+    expect(MASTERY_OWN_ITEMS).toBe(2);
     expect(rangeShown("number_sense.count", solved(1, 2, 3, 4), ladders, () => true)).toBe(false); // and range is still range
+  });
+
+  it("knows which skills a pool can master: a skill the pool only supports is left out", () => {
+    // Frames 1 to 3 train counting on their own; the lines train counting too, as a supporting kind.
+    const pool = [items[0], items[1], items[2], line(1, 7), line(2, 8), line(3, 9), line(4, 10)];
+    const ladder = skillLadders(pool);
+    const isFrame = (_s: string, id: string) => id.startsWith("t:");
+    expect([...skillsShownBy(pool, ladder)]).toEqual(["number_sense.count"]); // without `masters` any four reaching the top
+    expect([...skillsShownBy(pool, ladder, isFrame)]).toEqual([]); // the frames never reach the hardest third
+    expect([...kindsReachingRange(ladder, pool, isFrame).get("number_sense.count")!]).toEqual([]);
+    const isLine = (_s: string, id: string) => id.startsWith("l:");
+    expect([...skillsShownBy(pool, ladder, isLine)]).toEqual(["number_sense.count"]);
+  });
+
+  it("keeps the reach cost while the hardest third is solved only on a supporting kind", () => {
+    // Ladder t:1 t:2 t:3 l:1 l:2 l:3 l:4, hardest third l:2 to l:4; the frames and l:1, l:2 master counting.
+    const pool = [items[0], items[1], items[2], line(1, 7), line(2, 8), line(3, 9), line(4, 10)];
+    const ladder = skillLadders(pool);
+    const masters = (_s: string, id: string) => id.startsWith("t:") || id === "l:1" || id === "l:2";
+    const reaching = kindsReachingRange(ladder, pool, masters);
+    expect([...reaching.get("number_sense.count")!]).toEqual(["number_line_jump:default"]);
+    const right = (...ids: string[]) => solvedFromAttempts(ids.map((activityId) => ({ activityId, skills: ["number_sense.count"] as const, correct: true })));
+    expect(reachCost(items[2], right("t:1", "l:4"), ladder, reaching, new Set(), masters)).toBe(REACH_COST); // l:4 is a supporting kind's
+    expect(reachCost(items[2], right("t:1", "l:4"), ladder, reaching, new Set())).toBe(0); // without `masters` any answer counts
+    expect(reachCost(items[2], right("t:1", "l:2"), ladder, reaching, new Set(), masters)).toBe(0);
   });
 
   it("holds P(known) just under the threshold until the range is shown, and never un-masters", () => {

@@ -19,9 +19,13 @@ The curriculum as typed data.
   clears the flag. A kind's `concreteOnly` says why it reaches one CPA tier
   only (Bigger Bunch) and `minItems` lowers its item floor with a reason (the three legacy kinds whose counts are
   fixed by design); `supportOnly` names skills its items train but can never master alone, with the reason
-  (Coconut Countdown for number order). `mastersSkill(item, skill)`: the skill is the item's first and not
-  `supportOnly` for its kind; the session's `rangeShown` needs a right answer on such an item (wave review,
-  2026-11-04), and `curriculum.test.ts` checks every skill with items has one. Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
+  (Coconut Countdown for number order; since the fix-verify pass of 2026-11-05 also Coconut Spill for number
+  bonds, a one-in-two guess). `mastersSkill(item, skill)`: the skill is the item's first and not
+  `supportOnly` for its kind; the session's `rangeShown` needs two right answers on such items, the
+  hardest-third one among them, and `curriculum.test.ts` checks every skill with items can show its range on
+  its own kinds. `ONE_MASTERING_KIND` is an exact ratchet beside `VARIETY_PENDING`: the skills that meet
+  invariant 1 but have one kind that masters them (make ten, comparing groups, one more and one less, number
+  bonds), each with the wave of its second. Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
   `MIN_KINDS_PER_PLACE` (3), and `VARIETY_PENDING`, the skills and live places short of kinds today, each with the
   wave that fixes it and why: exactly the six skills whose second kind comes in Wave 1b or 2 (subitize,
   compare_numerals, within_5, unknown_position, join_separate_10, story_problems_10; subitize and, since the wave

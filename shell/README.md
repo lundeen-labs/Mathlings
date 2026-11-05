@@ -31,7 +31,15 @@ between the DOM app and the engine.
   items that train one of the area's own skills still to master, while one is left: an item that adds
   only a skill homed elsewhere (Coconut Countdown's number order at Jaguar Rocks, Coconut Spill's
   number bonds at Lily Pond) cannot hold the area once its own skill is known. Without that rule the
-  on-ramp's floor served Coconut Countdown's lowest rungs dozens of times at Jaguar Rocks. A learner
+  on-ramp's floor served Coconut Countdown's lowest rungs dozens of times at Jaguar Rocks. A skill this
+  pool cannot master (`mastery/evidence.ts` `skillsShownBy`: its own items alone never show its range,
+  such as number order at Jaguar Rocks or making ten at Hammock Hollow) counts as done: it is never new
+  learning here, and its items join stretch. Without that, a finished place looped on four to nine such
+  items for good (fix-verify, 2026-11-05). Stretch goes round the place's kinds (the kind served longest
+  ago first, then the item served longest ago), so every kind keeps coming back; a perfect learner plays
+  at least 50 different items in the 60 after the goal at every place (`session.test.ts`). A skill rotates
+  only among kinds that can master it (`kindsBySkill(pool, mastersSkill)`), so it is never moved onto a
+  supporting kind before its range is shown. A learner
   who misses every tenth item finishes every area within 40 items, no item served more than 3 times
   (`session.test.ts`). A perfect learner masters every skill within 6
   of its own items, demonstrations included (1.5 times the 7-kind baseline of 4, the tripwire in

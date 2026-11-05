@@ -99,11 +99,16 @@ export function kindsSeenFromAttempts(attempts: readonly Pick<Attempt, "activity
   return seen;
 }
 
-/** The kinds each skill can be practised with in a pool of items. Returns a new map; changes nothing. */
-export function kindsBySkill(pool: readonly Activity[]): Map<SkillId, Set<KindKey>> {
+/**
+ * The kinds each skill can be practised with in a pool of items; with `counts`, only the items it accepts
+ * for a skill (the session passes `mastersSkill`, so a skill rotates only among the kinds that can master
+ * it). Returns a new map; changes nothing.
+ */
+export function kindsBySkill(pool: readonly Activity[], counts?: (item: Activity, skill: SkillId) => boolean): Map<SkillId, Set<KindKey>> {
   const bySkill = new Map<SkillId, Set<KindKey>>();
   for (const item of pool) {
     for (const skill of item.skills) {
+      if (counts && !counts(item, skill)) continue;
       const kinds = bySkill.get(skill) ?? new Set<KindKey>();
       kinds.add(kindKey(item));
       bySkill.set(skill, kinds);

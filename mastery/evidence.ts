@@ -26,6 +26,17 @@ import { kindKey, type KindKey, rangeBand } from "../core/kind";
  */
 export const MASTERY_MIN_ITEMS = 4;
 
+/**
+ * Of the `MASTERY_MIN_ITEMS` right answers, how many must come from a kind that masters the skill
+ * (`content/kinds.ts` `mastersSkill`), the hardest-third one among them, when the caller says which
+ * kinds those are. One own answer beside three from a supporting kind (counting back for number order,
+ * bare numerals for comparing groups, a spill for a bond) was enough before the fix-verify pass of
+ * 2026-11-05; a supporting kind still counts towards the four, but never shows the range alone.
+ */
+export const MASTERY_OWN_ITEMS = 2;
+
+/** Which items can master a skill: `(skill, item id) => boolean` (the session passes `mastersSkill`). */
+export type Masters = (skill: SkillId, id: string) => boolean;
 
 /** Ranking weight of the ladder position and of an already-solved item against the success band. */
 const RUNG_WEIGHT = 0.3;
@@ -143,23 +154,44 @@ export function recordSolved(solved: Solved, activityId: string, skills: readonl
 
 /**
  * Whether `skill` has been answered right across its range (see the module comment): `MASTERY_MIN_ITEMS`
- * different items, one of them from the hardest third, and, when `masters` names the kinds that can
- * master the skill, at least one right answer on one of those kinds (`masters` maps an item id to whether
- * its kind masters the skill). A kind that only supports a skill (an item homed on another skill that
- * also trains this one, or a kind whose mechanic is not the skill itself) never masters it alone:
- * comparing two numerals never masters comparing two groups, and counting back never masters counting
- * forward and by tens (wave review, 2026-11-04). Inputs: the skill, the solved sets, the band-sorted
- * ladders and, optionally, `masters`.
+ * different items, one of them from the hardest third. When `masters` names the kinds that can master the
+ * skill (it maps an item id to whether its kind masters the skill), at least `MASTERY_OWN_ITEMS` of those
+ * answers are on such a kind, and the hardest-third one is too. A kind that only supports a skill (an item
+ * homed on another skill that also trains this one, or a kind whose mechanic is not the skill itself)
+ * counts towards the four but never shows the range alone: comparing two numerals never masters comparing
+ * two groups, and counting back never masters counting forward and by tens (wave review, 2026-11-04;
+ * fix-verify, 2026-11-05). Inputs: the skill, the solved sets, the band-sorted ladders and, optionally,
+ * `masters`.
  */
-export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders, masters?: (skill: SkillId, id: string) => boolean): boolean {
+export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders, masters?: Masters): boolean {
   const ladder = ladders.get(skill);
   if (!ladder || ladder.length === 0) return true;
   const done = solved.get(skill);
   if (!done) return false;
   const need = Math.min(MASTERY_MIN_ITEMS, ladder.length);
   if (done.size < need) return false;
-  if (masters && ![...done].some((id) => masters(skill, id))) return false;
-  return hardSolved(ladder, done);
+  if (!masters) return hardSolved(ladder, done);
+  const own = ownSolved(skill, done, masters);
+  const ownNeed = Math.min(MASTERY_OWN_ITEMS, ladder.filter((id) => masters(skill, id)).length);
+  return own.size > 0 && own.size >= ownNeed && hardSolved(ladder, own);
+}
+
+/** The solved items of `skill` whose kind masters it (all of them without `masters`). */
+function ownSolved(skill: SkillId, done: ReadonlySet<string>, masters?: Masters): ReadonlySet<string> {
+  return masters ? new Set([...done].filter((id) => masters(skill, id))) : done;
+}
+
+/**
+ * The skills whose range a pool's own items can show (`rangeShown` with every item of the pool solved):
+ * the skills a session scoped to that pool can master. A skill homed elsewhere that the pool only
+ * supports (Coconut Countdown's number order at Jaguar Rocks, Under the Leaf's making ten at Hammock
+ * Hollow) is not among them, so a finished place never loops on it (fix-verify, 2026-11-05). Inputs: the
+ * pool, the band-sorted ladders of all the content and `masters`. Returns a new set; changes nothing.
+ */
+export function skillsShownBy(pool: readonly Activity[], ladders: Ladders, masters?: Masters): Set<SkillId> {
+  const all: Solved = new Map();
+  for (const item of pool) recordSolved(all, item.id, item.skills);
+  return new Set([...all.keys()].filter((skill) => rangeShown(skill, all, ladders, masters)));
 }
 
 /** Where a ladder's hardest third starts: the index of its first hardest-third item. */
@@ -190,9 +222,11 @@ export const REACH_COST = 0.1;
 
 /**
  * The kinds of each skill with at least one item in the skill's hardest third, as {@link rangeShown}
- * counts it. Inputs: the band-sorted ladders and the pool they came from. Returns a new map; changes nothing.
+ * counts it: with `masters`, only items whose kind masters the skill (a supporting kind never shows the
+ * hardest third). Inputs: the band-sorted ladders, the pool they came from and, optionally, `masters`.
+ * Returns a new map; changes nothing.
  */
-export function kindsReachingRange(ladders: Ladders, pool: readonly Activity[]): Map<SkillId, Set<KindKey>> {
+export function kindsReachingRange(ladders: Ladders, pool: readonly Activity[], masters?: Masters): Map<SkillId, Set<KindKey>> {
   const kindOf = new Map(pool.map((a) => [a.id, kindKey(a)] as const));
   const out = new Map<SkillId, Set<KindKey>>();
   for (const [skill, ids] of ladders) {
@@ -200,7 +234,7 @@ export function kindsReachingRange(ladders: Ladders, pool: readonly Activity[]):
     const kinds = new Set<KindKey>();
     for (const id of ids.slice(hardFrom(ids))) {
       const kind = kindOf.get(id);
-      if (kind !== undefined) kinds.add(kind);
+      if (kind !== undefined && (masters?.(skill, id) ?? true)) kinds.add(kind);
     }
     out.set(skill, kinds);
   }
@@ -213,7 +247,9 @@ export function kindsReachingRange(ladders: Ladders, pool: readonly Activity[]):
  * solved yet and has no hardest-third item of this kind; averaged over the item's skills. So
  * when a skill rotates to another mechanic, a kind that can show the rest of the range comes first (a
  * kind of only small numbers cannot). A skill's first item is unaffected. Inputs: the item, the solved
- * sets, the ladders, {@link kindsReachingRange} and the mastered skills. Changes nothing.
+ * sets, the ladders, {@link kindsReachingRange} (built with the same `masters`), the mastered skills and,
+ * optionally, `masters` (then only a hardest-third answer on a mastering kind counts as solved). Changes
+ * nothing.
  */
 export function reachCost(
   item: Activity,
@@ -221,6 +257,7 @@ export function reachCost(
   ladders: Ladders,
   reaching: ReadonlyMap<SkillId, ReadonlySet<KindKey>>,
   mastered: ReadonlySet<SkillId>,
+  masters?: Masters,
 ): number {
   if (item.skills.length === 0) return 0;
   const kind = kindKey(item);
@@ -230,7 +267,7 @@ export function reachCost(
     const ladder = ladders.get(s);
     if (mastered.has(s) || !done || done.size === 0 || !ladder || ladder.length === 0) continue;
     if (reaching.get(s)?.has(kind) ?? true) continue; // this kind can show the hardest third
-    if (!hardSolved(ladder, done)) cost += REACH_COST;
+    if (!hardSolved(ladder, ownSolved(s, done, masters))) cost += REACH_COST;
   }
   return cost / item.skills.length;
 }

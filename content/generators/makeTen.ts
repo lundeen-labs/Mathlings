@@ -6,7 +6,15 @@ import { PRODUCIBLE_MAKE_TEN } from "../../player/diagnosers/makeTen";
 /** The make-ten family's kinds (see `TEN_FRAME_KIND_META` for the rules). */
 export const MAKE_TEN_KIND_META: Record<KindKeyOf<"make_ten">, KindMeta> = {
   "make_ten:default": { name: "Make Ten", row: 26, minItems: { count: 9, reason: "the nine complements of ten, one board each" } },
-  "make_ten:spill": { name: "Coconut Spill", row: 32 },
+  "make_ten:spill": {
+    name: "Coconut Spill",
+    row: 32,
+    // Fix-verify, 2026-11-05: a spill earned Bondi with every whole of 9 and 10 shown only by spills.
+    supportOnly: {
+      "operations.number_bonds_10":
+        "any new split of the whole is right, so a lucky answer is one in two (SPILL_GUESS); the bond's range is shown by naming the hidden part (Under the Leaf)",
+    },
+  },
   "make_ten:hidden": { name: "Under the Leaf", row: 33 },
 };
 

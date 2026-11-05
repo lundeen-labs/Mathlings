@@ -28,9 +28,13 @@ Adaptive progression.
   still show making ten's range. `kindLadders` splits that order into one ladder per kind. `rangeShown`
   reads the hardest third by position on that band-sorted ladder (its last third), so building 11 to 14 is
   not the teen range; given `masters` (the session passes `content/kinds.ts` `mastersSkill`), it also
-  needs a right answer on a kind that can master the skill, so a supporting kind (Number Showdown for
-  comparing groups, Under the Leaf for making ten, Coconut Countdown for number order) never masters it
-  alone. `rungCost` targets the skill's height (its right answers of
+  needs `MASTERY_OWN_ITEMS` (2) right answers on a kind that can master the skill, the hardest-third one
+  among them (fix-verify, 2026-11-05; one was enough before), so a supporting kind (Number Showdown for
+  comparing groups, Under the Leaf for making ten, Coconut Countdown for number order, Coconut Spill for
+  a bond) counts towards the four but never shows the range alone. `skillsShownBy(pool, ladders,
+  masters)` is the skills a pool's own items can master: the session treats any other skill as done, so
+  a finished place never loops on a skill it only supports. `kindsReachingRange` and `reachCost` take the
+  same `masters`, so only a mastering kind counts as reaching the hardest third. `rungCost` targets the skill's height (its right answers of
   any kind) on the ladder of the kind being played, so rotating to another mechanic keeps climbing (an
   item that also trains a skill homed elsewhere climbs only by the area's own skills, its `skills`
   option, which the session fills with its region's: Number Showdown's numerals at Banana Grove climb

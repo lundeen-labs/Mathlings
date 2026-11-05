@@ -742,13 +742,47 @@ describe("new learning trains the area's own skills first", () => {
     }
   });
 
-  it("once every skill of the area is known, new learning may come from the whole pool again", async () => {
-    const all: Record<SkillId, number> = {};
-    for (const sk of REGIONS.find((r) => r.id === "jaguar_rocks")!.skills) all[sk] = 0.97;
-    const served = await trace("jaguar_rocks", 6, all);
-    // Jaguar Rocks' pool still has number order (Coconut Countdown), homed at Banana Grove and not known
-    expect(served.some((x) => x.from === "learn" && x.item.skills.includes("number_sense.count_sequence"))).toBe(true);
+  it("once every skill of the area is known, new learning comes from the pool only for a skill this place can master", async () => {
+    const known = (id: string): Record<SkillId, number> => Object.fromEntries(regionSkills(id).map((sk) => [sk, 0.97]));
+    // Banana Grove can master comparing numerals (Number Showdown is homed there too), but never one more
+    // and one less: its Coconut Countdowns only support it.
+    const meadow = await trace("number_meadow", 20, known("number_meadow"));
+    expect(meadow.some((x) => x.from === "learn")).toBe(true);
+    for (const x of meadow) if (x.from === "learn") expect(x.item.skills, x.item.id).toContain("number_sense.compare_numerals");
+    while (open.length) open.pop()!.close(); // the next deleteDB waits for every connection
+    await deleteDB("mathlings");
+    // Jaguar Rocks can master neither number order nor comparing groups: nothing is new learning there.
+    const rocks = await trace("jaguar_rocks", 20, known("jaguar_rocks"));
+    expect(rocks.filter((x) => x.from === "learn").map((x) => x.item.id)).toEqual([]);
+    expect(rocks.some((x) => x.item.variant === "count_back")).toBe(true); // Coconut Countdown is still played, as stretch
   });
+});
+
+/**
+ * Fix-verify, 2026-11-05: once a place's own skills were mastered, the session fell back to the whole pool,
+ * where a skill homed elsewhere that the place only supports (number order at Jaguar Rocks, making ten at
+ * Hammock Hollow) stayed just under the bar for good: four to nine items served over and over as new
+ * learning, and stretch never started.
+ */
+describe("a finished place keeps the whole place in play", () => {
+  const POST_GOAL = 60;
+  for (const r of REGIONS) {
+    it(`${r.name}: a perfect learner, ${POST_GOAL} items past the goal, plays at least 50 different items and every kind of the place`, async () => {
+      const goal = regionSkills(r.id).filter((sk) => SKILLS_WITH_ITEMS.has(sk));
+      const s = track(await createSession(undefined, r.id, () => 1_000_000_000_000));
+      const done = () => goal.every((sk) => isMastered(s.mastery()[sk] ?? { pKnown: 0 }));
+      await play(s, 200, () => true, done);
+      expect(done(), "the goal is reached").toBe(true);
+      const after: Activity[] = [];
+      for (let i = 0; i < POST_GOAL; i += 1) {
+        after.push(s.current()!);
+        await s.submit({ correct: true });
+      }
+      expect(new Set(after.map((a) => a.id)).size).toBeGreaterThanOrEqual(50);
+      const placeKinds = new Set(CONTENT.filter((c) => c.skills.some((sk) => r.skills.includes(sk))).map((c) => kindKey(c)));
+      expect([...placeKinds].filter((k) => !after.some((a) => kindKey(a) === k)), "kinds never served after the goal").toEqual([]);
+    });
+  }
 });
 
 /**
