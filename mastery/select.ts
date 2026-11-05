@@ -62,6 +62,13 @@ export function readinessCost(item: Activity, mastery: MasteryState, dag: Readon
 }
 
 /**
+ * BKT's parameters for a prediction: one set for every item, or a set per item and skill (the session
+ * passes the kind's guess for the skill, `mastery/kinds.ts` `bktParamsFor`, so the selector predicts with
+ * the parameters the update uses; Wave 1b contract E16 (c)).
+ */
+export type PredictParams = BktParams | ((a: Activity, skill: SkillId) => BktParams);
+
+/**
  * The predicted success the selector aims into the band: the mean BKT prediction over the item's
  * skills, averaged with the item's own Elo prediction when one is given. The on-ramp reads the same
  * number to decide whether an unready area's own item is still too hard (below 0.5) to open with.
@@ -69,11 +76,13 @@ export function readinessCost(item: Activity, mastery: MasteryState, dag: Readon
 export function blendedSuccess(
   candidate: Activity,
   mastery: MasteryState,
-  params: BktParams = BKT_DEFAULTS,
+  params: PredictParams = BKT_DEFAULTS,
   eloSuccess?: (a: Activity) => number,
 ): number {
-  const preds = candidate.skills.map((s) => predictSuccess(mastery[s] ?? { pKnown: params.pInit }, params));
-  const skillMean = preds.length === 0 ? predictSuccess({ pKnown: params.pInit }, params) : preds.reduce((a, b) => a + b, 0) / preds.length;
+  const paramsFor = (s: SkillId): BktParams => (typeof params === "function" ? params(candidate, s) : params);
+  const preds = candidate.skills.map((s) => predictSuccess(mastery[s] ?? { pKnown: paramsFor(s).pInit }, paramsFor(s)));
+  const fallback = typeof params === "function" ? BKT_DEFAULTS : params; // an item with no skills (none in the content)
+  const skillMean = preds.length === 0 ? predictSuccess({ pKnown: fallback.pInit }, fallback) : preds.reduce((a, b) => a + b, 0) / preds.length;
   // Blend the skill-level BKT estimate with the item-level Elo estimate when
   // available (equal weight) — observed difficulty refines the prediction.
   const elo = eloSuccess?.(candidate);
@@ -83,7 +92,8 @@ export function blendedSuccess(
 export function selectNextItem(
   candidates: Activity[],
   mastery: MasteryState,
-  params: BktParams = BKT_DEFAULTS,
+  /** The prediction's BKT parameters: one set, or per item and skill ({@link PredictParams}). */
+  params: PredictParams = BKT_DEFAULTS,
   /**
    * Optional observed-difficulty predictor (Elo): P(success) for a specific item
    * for this learner. When supplied, it is averaged with the BKT skill estimate
