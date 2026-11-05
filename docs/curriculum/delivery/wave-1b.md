@@ -465,6 +465,129 @@ child sees changes):
   PLAYWRIGHT_BROWSERS_PATH=<shim> npm run check:kinds -- --kinds=<your kinds>`; a new kind enters the matrix the moment
   its `pending` flag goes, and none of its screens may be in the list (R-PHONE). Never `--record`.
 
+**F7** (`29c659c` to the docs commit that adds this note; the hint panels on short screens, the scratch landing and
+the package baseline; no content change, and no tall screen changes):
+- **E19 (b): Newton's panels dock on a sideways phone.** On a short screen (`SHORT_SCREEN_QUERY`), once a miss opens
+  the hint or correction (or a demonstration's note), the panels and "Show me with ..." leave the guide's corner
+  (`player/GuideCorner.tsx` `dock`): beside a board they stand in a column at the play row's right, the board giving
+  up `HINT_DOCK_WIDTH` (`clamp(8rem, 40vw, 14rem)`) through a spacer in the row (`data-testid="hint-dock"`), the
+  column starting under the sound button; over a number-sentence pad (`padBoard`) they lie in a band along the top
+  between the Map and sound buttons (at most 126 px), above the pad's keys. Docked, the panels are compact
+  (`compact`, `data-compact`: smaller padding and type) and scroll inside the column; "Show me with ..." keeps a
+  56 px target and is reached by Tab and tap. The column is measured: `ActivityPlayer` takes the board's slot width
+  and reach before docking and, `DOCK_SETTLE_MS` (120) after, asks `game/boardFit.ts` `boardKeepsClear` (no target
+  newly out of a press's reach by the phone gate's rule, no more overflow past the frame, and, drawn smaller, no
+  free piece newly under 24 px from its nearest neighbour; `slotWidth`, `boardReach`); a board that fails keeps the
+  old corner bubble exactly as before, for the rest of the item. The dock is set once per item, so the board never
+  flaps; the panel speaks once; a tall screen renders as before (the notes' wrapper is `contents` there).
+- **Measured, every Wave 1a kind's `miss` and `offer` screens at the four sideways sizes** (the official matrix has
+  640x320 and 844x340), before (`cc78aa4` with F7's probe timing, below) and after: tap failures after a miss
+  **640x320 309 → 60** (57 → 20 screens), **667x375 470 → 112** (59 → 25), **844x340 238 → 10** (53 → 5),
+  **932x400 312 → 2** (58 → 1); no screen has a failure it did not have; the offer state and every pitch number are
+  unchanged (the docked offer card is the same). Tried and dropped, by the same measurement: a 218 px column (its
+  second panel scrolled at 640x320); a column on every board (number lines, chains, scatters, spills and compare
+  boards were pushed under the sound button or packed tighter: hence the check and the fallback); a compact bubble in
+  the corner as the fallback, the footprint a reservation in the board's fit would keep (narrower is taller: it
+  covered Done and new pieces on boards anchored low).
+- **The offender list shrank:** `check:kinds` found 477 listed failures passing; they were removed from
+  `e2e/kinds-offenders.json`: **2,892 → 2,415 failures, 295 → 228 screens** (miss screens 116 → 49, 20 of them pitch
+  only); a confirming run is green against it. **Wave 1a offenders left after a miss**, with the reason: the number
+  lines (Start Here, Vine Climb by Tens, Coconut Countdown, Leap Frog, Vine Swing and Monkey Bed) at 640x320 and
+  667x375, and Start Here at 844x340 and 932x400 (a column puts the line's end under the sound button, so the corner
+  bubble stays over the marker or Done); Barrel of Monkeys and Firefly Count at 640x320 and 667x375, Firefly Count
+  at 844x340 too (the tray, the number row and the jar cannot fit beside a column); Under the Leaf and Coconut Spill
+  at 640x320 and 667x375 (the column packs the tray under 24 px or puts placed coconuts under each other); Number
+  Showdown at 640x320, 667x375 and 844x340 (Counters' cards cannot shrink: they clip at 640x320 even fresh, F6); at
+  667x375 One More Banana, Hop On the Log, Make Ten, Make It Balance and Bigger Bunch, whose trays the column packs
+  tighter; and the pitch-only screens (the legacy tray spacing, E25 W4). Newton's own button stays under a pad's
+  bottom-left key at 640x320, as before F7, and is reached by Tab.
+- **Deviations, each with its reason:**
+  1. `game/Stage.tsx` (`29c659c`, outside F7's list; R-ART freezes it for the packages, not for F): a box that
+     narrowed with the scale unchanged (a board fitted by its height, as the column takes its width) kept the left
+     offset of the old width, because React bails out of a same-scale `setScale`; the scene hung 35 px past the box.
+     The last fit's width is kept in state (`outerW`) and centres the scene. Test: "re-centred when its box changes
+     width at the same scale", red on the old code (357.3 against 307.3).
+  2. `shell/probe/ProbeView.tsx` (`58449da`): the probe drew the item before the Atkinson font had loaded and missed
+     at mount, so the board was measured 2.4 px narrower per slot and Coconut Spill's coconuts were still landing;
+     the before set of the pitch rule and the dock's checks were off. It now draws once the font is in
+     (`document.fonts.load`) and commits the miss 700 ms after (`MISS_AFTER_MS`). The before numbers above were
+     taken again with this probe on `cc78aa4`.
+  3. The band over a pad is not in E19's two routes: a pad leaves no width for a column, and the band keeps the
+     keys and Done clear (measured).
+- **The scratch landing** (§2.3 item 13): a detached worktree of `34bf449` (`node_modules` hard-linked, removed
+  afterwards); stub items through each package's own files only (generator with the pending flag cleared and the
+  `PRODUCIBLE_*` row filled, diagnoser, hints, stories, corrections, sentences, scene, all behind an environment
+  switch): Q1 24 Hop Off the Log, 28 Pond Reflection, 24 Nest Story; Q2 30 Fair Seesaw?, 30 Which Is Heavier?; Q3 48
+  Count On From the Bigger, 26 Another Way to Build; Q4 28 Jaguar Spots; `npm test` for each package and for all
+  four. Every stub passed `checkKind`, `content/wave1b.test.ts` and the item floor. **Reds outside the packages'
+  files, all F's, fixed** (`f93e3f9`, `3d3f187`):
+  1. `content/index.test.ts` refused every Wave 1b kind as pending; it refuses one only while its flag stands.
+  2. `content/kinds.test.ts` asked that no item name a range facet; Wave 1a's name none, and each Wave 1b item names
+     one for its home skill when that skill has facets.
+  3. `game/guides.test.ts` held the variant set to Wave 1a's six; a floor now, every non-default kind keeping its board.
+  4. `audio/lines.test.ts` heard every item's concrete ask; it hears ask and praise at every tier the item is drawn
+     at (a pad-only double never says its concrete ask, and `lines.ts` rightly does not list it).
+  5. to 7. `player/strategy.test.ts`, `kernel.test.ts` and `kernel.equivalence.test.ts` swept every item for "no
+     strategy" and "no right match answer"; they skip Count On From the Bigger and Jaguar Spots, whose own tests
+     hold those.
+  8. The session tests' learners and the simulation's base learners named no strategy, and a missing strategy is a
+     slow start (E14): none could master counting on, and the guide demonstrated it again every second item.
+     `shell/session.test.ts` `tryOf` and `scripts/sim/harness.ts` `traced` trace the kind's first efficient start
+     when a learner names none (a heuristic that starts slowly names its own); every other answer is unchanged.
+  9. SIM-1 asked for the impossible on counting on: its start is a one-in-two guess, so BKT needs 6 right answers
+     from the prior (`mastery/bkt.ts` `rightAnswersToMaster`), and its first item is the demonstration: 7. The
+     ratchet and `compare.ts` (`ratchetBound`) bound a skill by 6, or by that floor plus the demonstration where it
+     is higher; only counting on is (a test pins that).
+  10. Both counted every item that lists a skill; they count the skill's own items (those whose kind can master it,
+     SIM-1's words), so an item that only supports a skill is no try of it. With it a Lily Pond stub passes with or
+     without `supportOnly` on adding within 20.
+  After the fixes each package's run is red only in its own files: Q1 `content/generators/tenFrame.test.ts`; Q2
+  `content/generators/balance.test.ts`, `scenes/balanceScene.test.ts`; Q3 `content/generators/numberLine.test.ts`,
+  `baseTen.test.ts`, and, until its sentence and scene know Another Way to Build, `manipulatives/abstractSentence.test.ts`
+  and `scenes/sceneDerive.test.ts` (green once `sentences/baseTen.ts` answers and writes "34 = 20 + ?"; the scene
+  needs E15's ones zone that never regroups); Q4 `content/generators/compare.test.ts`; all four together the same
+  set. `npm run godot:data` with all four: `godot/data/*.json` byte-identical.
+- **For the package briefs** (what the landing showed; nothing for F to change):
+  1. A facet skill's top rungs should hold every facet: a perfect learner reaches the ladder's top after three
+     solves and then walks down it. A Which Is Heavier? stub with no same pair near the top took 10 of its own items
+     (SIM-1 red); with a same pair last, 5. The same holds for Nest Story's add and take, Pond Reflection's double
+     and near, Count On From the Bigger's orders and Jaguar Spots' target forms.
+  2. A judge kind (Fair Seesaw?) praises its sentence tier in its own story file: `game/stories/shared.ts`
+     `abstractPraise` throws for a judged item, by design. A judge diagnoser gives no tag for an answer that is not
+     a choice: the closure test sweeps every answer shape.
+  3. Another Way to Build needs `baseTenAnswer` and `baseTenSentence` (`manipulatives/sentences/baseTen.ts`) and
+     `solveTo` and the ones zone (`scenes/baseTenScene.ts`) for the kind, or F's sentence and scene sweeps go red.
+  4. A new tag needs its correction in the family's corrections file, then `npm run narration:lines`.
+  5. Known flake, not F7's: `game/usePhysics.test.tsx` "a pointer drag follows the hand ..." fails about one run in
+     ten (real animation frames), at `cc78aa4` too.
+- **The package baseline** (`69872ff`, `scripts/sim/baseline.json`): `npm run sim` at `3d3f187`, every mode, 30
+  seeds (40 for guess and heuristic), base goals from `baseline-f95f5cd.json`, in 59 s. **R = 12 of 40**, as at
+  f95f5cd. Against `baseline-f95f5cd.json`: SIM-1 and SIM-2 pass (worst median and p90 +0); SIM-6 without `--kinds`
+  fails on the same two cross-place 7-runs as since F1 (Number Showdown, Under the Leaf); journeys 15 of 20
+  Mathlings, rewards 50 of 64; the heuristic section is empty until the packages add learners. Packages compare
+  with `npm run sim:compare -- scripts/sim/baseline.json <run.json> --kinds=<their kinds>`.
+- **Lighthouse at the F tip** (`flock /tmp/mathlings-4173.lock npm run lhci`, three runs): performance 0.83, 0.85,
+  0.85, **median 0.85** (INT-3's gate: 0.82); accessibility, best practices and SEO 1.00 every run.
+- **`check:kinds` run time:** **9 min 9 s** with the build (the runner's own count 9 min 3 s for 744 screens, 186
+  with axe), against F6's 6 min 32 s: the probe now waits for the font and misses 700 ms after the board settles.
+- **Tests:** new `game/boardFit.test.ts` (6); `game/Stage.test.tsx` (1); `player/ActivityPlayer.test.tsx` (12: the
+  miss committed when set after the board opened, and 11 on the dock: the column, kept, clear of the Map button, the
+  band over a pad and over a sentence tier, a demonstration docking, "Show me with ..." by Tab and at 56 px, one
+  speech, the fallback with no dock and the old bubble, the column kept when clear, a tall screen unchanged);
+  `shell/probe/ProbeView.test.tsx` (2); `mastery/bkt.test.ts` (1); `scripts/sim/sim.test.ts` (2, and the metrics
+  fixture gains a supporting item); `shell/session.test.ts` (1, the bound). Changed without weakening, as listed
+  above: the seven no-new-violator tests and the session learners and ratchet. None removed or skipped.
+- **Bundle** (gzip, against the F6 tip): entry 165,727 to **165,723 B (−4)**, board chunk 56,068 to 57,422 B
+  (**+1,354**, the dock and its checks), stylesheets 9,534 to **9,645 B (+111**, the dock's classes; of 10,960) and
+  753 B (0), all scripts 255,234 to **256,603 B of 252,850 (+1,369; 3,753 B over)**: only the TOTAL line fails, as E1
+  allows until INT-3.
+- **Gates:** typecheck, vitest **2,193 tests / 161 files**, Biome, knip clean, build, budget as above; e2e
+  (`--workers=1`, visual excluded) 102 tests: 101 passed, 1 failed, the known phone seesaw ("a seesaw loaded past its
+  end stop", phone-landscape); `check:fit` **0 of 150** screens; `PROBE_PORT=4330 npm run check:kinds` green against
+  the shrunk list (744 screens, 186 with axe; 228 failing screens, every one listed); `npm run narration:lines` and
+  `npm run godot:data` leave `lines.json`, `pending.json`, `godot/data/*.json` and `scripts/regions.json`
+  byte-identical.
+
 ## 1. Running the gates in this container
 
 - **Your own checkout.** Never edit, build in or change git state in `/home/user/Mathlings` or another agent's
