@@ -50,11 +50,13 @@ const range = (from: number, to: number, step = 1): number[] => {
  * Every answer a child could commit, plus samples of the other answer kinds (a renderer cannot send them,
  * but the grader must still refuse them):
  *   count     0 to twice the item's biggest number, and at least 0 to 20
- *   position  every tick of the line as drawn: 0 to its end (`lineMax`), in steps of its interval
- *   choice    a, b and equal
+ *   position  every tick of the line as drawn: 0 to its end (`lineMax`), in steps of its interval; on
+ *             Count On From the Bigger also every landing from every tick counting started on (`from`)
+ *   choice    a, b and equal (the judge kinds' three verdicts among them)
  *   compose   tens 0..10 by ones 0..19 for a base-ten item, so a non-canonical form such as 2 tens and
- *             14 ones is in it; two samples otherwise
+ *             14 ones (Another Way to Build's) is in it; two samples otherwise
  *   partition every two-part split of the whole for a make-ten item; one sample otherwise
+ *   match     every option card of a Jaguar Spots item; one sample otherwise
  */
 export function answerSpace(activity: Activity): Answer[] {
   const biggest = Math.max(...numbersOf(activity).map((n) => Math.abs(n)));
@@ -62,7 +64,13 @@ export function answerSpace(activity: Activity): Answer[] {
   const interval = activity.type === "number_line_jump" ? (activity.interval ?? 1) : 1;
   // The end of the line the child sees (Start Here's 0..20, Vine Climb's 0..100), so a landing past the target is swept too.
   const lineEnd = activity.type === "number_line_jump" ? lineMax(activity) : Math.max(10, biggest);
-  const positions = range(0, lineEnd, interval).map((v): Answer => ({ kind: "position", value: v }));
+  const ticks = range(0, lineEnd, interval);
+  const positions = ticks.map((v): Answer => ({ kind: "position", value: v }));
+  // Where the counting started is part of a Count On answer (the strategy), so every start is swept too.
+  const started: Answer[] =
+    activity.type === "number_line_jump" && activity.variant === "count_on"
+      ? ticks.flatMap((from) => ticks.map((v): Answer => ({ kind: "position", value: v, from })))
+      : [];
   const choices: Answer[] = (["a", "b", "equal"] as const).map((v) => ({ kind: "choice", value: v }));
   const composes: Answer[] =
     activity.type === "base_ten_compose"
@@ -76,7 +84,11 @@ export function answerSpace(activity: Activity): Answer[] {
     activity.type === "make_ten"
       ? range(0, whole).flatMap((p) => range(0, whole).map((q): Answer => ({ kind: "partition", parts: [p, q] })))
       : [{ kind: "partition", parts: [1, 1] }];
-  return [...counts, ...positions, ...choices, ...composes, ...partitions];
+  const matches: Answer[] =
+    activity.type === "compare_quantity" && activity.variant === "spots"
+      ? (activity.options ?? []).map((_, option): Answer => ({ kind: "match", option }))
+      : [{ kind: "match", option: 0 }];
+  return [...counts, ...positions, ...started, ...choices, ...composes, ...partitions, ...matches];
 }
 
 /** Whether a count `v` put in the box makes the equation true: the box's slot, substituted, then both sides compared. */
@@ -88,11 +100,28 @@ function balances(activity: Extract<Activity, { type: "balance_equation" }>, v: 
   return value({ ...side, [activity.unknown]: v }) === value(other); // the operand in the box
 }
 
+/**
+ * The verdict a judge item's seesaw shows, from its two sides: "equal" when they weigh the same, else the
+ * side that goes down ("a" left, "b" right) or, asked which is lighter, the side that goes up.
+ */
+function verdict(activity: Extract<Activity, { type: "balance_equation" }>): "a" | "b" | "equal" {
+  const left = value(activity.left);
+  const right = value(activity.right);
+  if (left === right) return "equal";
+  const up = activity.variant === "heavier" && activity.ask === "lighter";
+  return (left > right) !== up ? "a" : "b";
+}
+
 /** Whether the answer is right, from the item's own arithmetic. Never calls the grader or the answer key. */
 export function isCorrectByMath(activity: Activity, answer: Answer): boolean {
   switch (activity.type) {
     case "ten_frame_build":
-      // The frame, the counters already in it included, holds the asked-for number.
+      // Pond Reflection: the bank's frogs and the pond's together, its two addends' sum.
+      if (activity.variant === "double" && activity.addends) {
+        return answer.kind === "count" && answer.value === activity.addends[0] + activity.addends[1];
+      }
+      // The frame, the counters already in it included, holds the asked-for number (Hop Off the Log's
+      // frogs left on the log, Nest Story's birds in the nest now).
       return answer.kind === "count" && answer.value === activity.target;
     case "make_ten": {
       const whole = activity.whole ?? 10;
@@ -109,15 +138,20 @@ export function isCorrectByMath(activity: Activity, answer: Answer): boolean {
       // The marker lands where the hop from the start ends.
       return answer.kind === "position" && answer.value === activity.start + (activity.step ?? activity.target - activity.start);
     case "base_ten_compose":
-      return answer.kind === "compose" && answer.tens * 10 + answer.ones === activity.value; // any mix of tens and ones that makes the value
+      if (answer.kind !== "compose" || answer.tens * 10 + answer.ones !== activity.value) return false; // the tens and ones make the value
+      return activity.variant !== "another_way" || answer.tens === activity.tens; // Another Way to Build: with exactly the tens it asks for
     case "fact_recall": {
       if (answer.kind !== "count") return false;
       const [a, op, b] = activity.fact;
       return op === "+" ? answer.value - b === a : answer.value + b === a; // the answer, put back, gives the fact
     }
     case "balance_equation":
+      // The judge kinds are answered by the verdict their seesaw shows; every other kind by the box's number.
+      if (activity.variant === "true_false" || activity.variant === "heavier") return answer.kind === "choice" && answer.value === verdict(activity);
       return answer.kind === "count" && balances(activity, answer.value);
     case "compare_quantity":
+      // Jaguar Spots: the chosen card shows as many spots as the target card.
+      if (activity.variant === "spots") return answer.kind === "match" && activity.options?.[answer.option]?.count === activity.a;
       if (answer.kind !== "choice") return false;
       return answer.value === "equal" ? activity.a === activity.b : answer.value === "a" ? activity.a > activity.b : activity.b > activity.a;
     default: {

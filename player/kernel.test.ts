@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { anotherWay, answerKey, boxKey, gradeAnswer, isAnotherWay, JUDGE_KINDS, keyAnswer, numberKey, slotValue } from "./kernel";
 import type { Activity, ActivityOf } from "../core/types";
-import { CONTENT } from "../content/index";
+import { checkId, checkKind, CONTENT } from "../content/index";
+import { activitySchema } from "../content/schema";
+import { WAVE_1B_SAMPLES } from "./wave1bSamples";
 import { kindKey } from "../core/kind";
 
 const base = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
@@ -295,6 +297,27 @@ describe("Wave 1b's eight kinds: keys, keyAnswer and grading", () => {
 
   it("a match answer is wrong for every kind but spots", () => {
     for (const item of CONTENT) expect(gradeAnswer(item, { kind: "match", option: 0 }).correct, item.id).toBe(false);
+  });
+
+  it("the shared samples (player/wave1bSamples.ts) are shaped as the content rules ask, and their key answers grade right", () => {
+    expect(new Set(WAVE_1B_SAMPLES.map((s) => kindKey(s)))).toEqual(
+      new Set([
+        "ten_frame_build:separate",
+        "ten_frame_build:double",
+        "ten_frame_build:story",
+        "number_line_jump:count_on",
+        "base_ten_compose:another_way",
+        "balance_equation:true_false",
+        "balance_equation:heavier",
+        "compare_quantity:spots",
+      ]),
+    );
+    for (const s of WAVE_1B_SAMPLES) {
+      expect(() => activitySchema.parse(s), s.id).not.toThrow();
+      expect(() => checkKind(s), s.id).not.toThrow();
+      expect(() => checkId(s), s.id).not.toThrow();
+      expect(gradeAnswer(s, keyAnswer(s)).correct, s.id).toBe(true);
+    }
   });
 
   it("keyAnswer grades correct on all eight kinds", () => {

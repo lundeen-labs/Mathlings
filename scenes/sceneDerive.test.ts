@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import { gradeAnswer, type Answer } from "../player/kernel";
+import { gradeAnswer, JUDGE_KINDS, keyAnswer, type Answer } from "../player/kernel";
+import { answerSpace } from "../player/answerSpace";
+import { HEAVIER, TRUE_FALSE } from "../player/wave1bSamples";
 import { moveEntityToSnap, type Scene } from "../interaction/scene";
 import { buildTenFrameScene, keyAndMiss as tenFrameKey, solveTo as solveTenFrame } from "./tenFrameScene";
 import { buildMakeTenScene, keyAndMiss as makeTenKey, solveTo as solveMakeTen } from "./makeTenScene";
@@ -15,7 +17,7 @@ import {
 import { buildBalanceScene, keyAndMiss as balanceKey, solveTo as solveBalance } from "./balanceScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
-import { tiersFor } from "../core/kind";
+import { kindKey, type KindKey, tiersFor } from "../core/kind";
 import type { SceneTier } from "./tier";
 
 /**
@@ -231,17 +233,62 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
     }
   }
 
+  /**
+   * The kinds whose board is never solved to a key: the judge kinds, answered only by their verdict
+   * (see the judge-kind contract below). An explicit list, held equal to the kernel's `JUDGE_KINDS`.
+   */
+  const NOT_SOLVED_ON_THE_BOARD: readonly KindKey[] = ["balance_equation:true_false", "balance_equation:heavier"];
+
+  it("skips exactly the judge kinds", () => {
+    expect(NOT_SOLVED_ON_THE_BOARD).toEqual(JUDGE_KINDS);
+  });
+
   for (const tier of ["concrete", "pictorial"] as const) {
     // Only the items that can be drawn at this tier: an unknown minuend ("? − 3 = 5") is played only
     // as the sentence (`tiersFor`), so it has no board to solve.
-    const spatial = CONTENT.filter(isSpatialActivity).filter((a) => tiersFor(a).includes(tier));
+    const spatial = CONTENT.filter(isSpatialActivity)
+      .filter((a) => tiersFor(a).includes(tier))
+      .filter((a) => !NOT_SOLVED_ON_THE_BOARD.includes(kindKey(a)));
     it(`@ ${tier}: the key grades correct and a neighbour does not, for all ${spatial.length} items`, () => {
       expect(spatial.length).toBeGreaterThan(0);
       for (const a of spatial) {
         const [key, miss] = keyAndMiss(a);
-        expect(gradeAnswer(a, play(a, tier, key)).correct, `${a.id} key ${key}`).toBe(true);
+        const solved = play(a, tier, key);
+        expect(gradeAnswer(a, solved).correct, `${a.id} key ${key}`).toBe(true);
+        expect(solved.kind, `${a.id}: the board commits the key's shape`).toBe(keyAnswer(a).kind);
         expect(gradeAnswer(a, play(a, tier, miss)).correct, `${a.id} miss ${miss}`).toBe(false);
       }
     });
   }
+});
+
+/**
+ * The judge-kind contract (contract wave-1b.md §3.1 F4 (3)): Fair Seesaw? and Which Is Heavier? are
+ * answered only by their verdict, a `choice`, so nothing a board builds is ever graded right on its own.
+ * Synthetic items now; the shipped items join through CONTENT once their package lands them. That their
+ * renderer shows no Done button is the package's own test.
+ */
+describe("the judge kinds are graded only by their verdict", () => {
+  const judges = [
+    TRUE_FALSE,
+    HEAVIER,
+    { ...HEAVIER, id: "balance_equation:heavier-same", right: 3 },
+    ...CONTENT.filter((a) => JUDGE_KINDS.includes(kindKey(a))),
+  ];
+
+  it("every non-choice answer is wrong, whatever its value", () => {
+    for (const item of judges) {
+      const others = answerSpace(item).filter((a) => a.kind !== "choice");
+      expect(others.length, item.id).toBeGreaterThan(0);
+      for (const a of others) expect(gradeAnswer(item, a).correct, `${item.id} ${JSON.stringify(a)}`).toBe(false);
+    }
+  });
+
+  it("exactly one verdict is right, and it is the key answer", () => {
+    for (const item of judges) {
+      const right = (["a", "b", "equal"] as const).filter((value) => gradeAnswer(item, { kind: "choice", value }).correct);
+      expect(right.length, item.id).toBe(1);
+      expect(keyAnswer(item), item.id).toEqual({ kind: "choice", value: right[0] });
+    }
+  });
 });

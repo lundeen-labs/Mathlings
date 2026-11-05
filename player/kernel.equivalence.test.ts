@@ -14,6 +14,7 @@ import type { Activity } from "../core/types";
 import { lineMax } from "../manipulatives/numberLineLayout";
 import { answerSpace, isCorrectByMath } from "./answerSpace";
 import { gradeAnswer, type Answer } from "./kernel";
+import { ANOTHER_WAY, COUNT_ON, DOUBLE, HEAVIER, SPOTS, TRUE_FALSE, WAVE_1B_SAMPLES } from "./wave1bSamples";
 
 const base = { id: "probe", skills: ["x"], cpa: "concrete" as const, promptAudio: "p" };
 
@@ -31,6 +32,40 @@ describe("the grader agrees with the arithmetic", () => {
   it("never leaves a dead end: every item has a right answer in its space", () => {
     const dead = CONTENT.filter((item) => !answerSpace(item).some((a) => isCorrectByMath(item, a)));
     expect(dead.map((i) => i.id)).toEqual([]);
+  });
+
+  it("for Wave 1b's eight kinds too (synthetic items until their packages ship them), with a right answer for each", () => {
+    for (const item of WAVE_1B_SAMPLES) {
+      const space = answerSpace(item);
+      const disagreements = space.filter((answer) => gradeAnswer(item, answer).correct !== isCorrectByMath(item, answer));
+      expect(disagreements.map((a) => JSON.stringify(a)), item.id).toEqual([]);
+      expect(space.some((a) => isCorrectByMath(item, a)), `${item.id} has a right answer`).toBe(true);
+    }
+  });
+
+  it("sweeps the new answer shapes: every spots card, every start of a count on, the judge verdicts", () => {
+    const matches = answerSpace(SPOTS).filter((a) => a.kind === "match");
+    expect(matches).toEqual([0, 1, 2, 3].map((option) => ({ kind: "match", option })));
+    expect(matches.filter((a) => isCorrectByMath(SPOTS, a))).toEqual([{ kind: "match", option: 2 }]); // the card with 5 spots
+    // Count On: every landing from every start on the line, and the right sum is right from any of them.
+    const started = answerSpace(COUNT_ON).filter((a) => a.kind === "position" && a.from !== undefined);
+    expect(started.length).toBe(21 * 21); // 0..20, from 0..20
+    expect(started.filter((a) => isCorrectByMath(COUNT_ON, a)).length).toBe(21);
+    // Another Way to Build: 2 tens and 14 ones is in the space and right; the usual 3 tens and 4 ones is not.
+    expect(isCorrectByMath(ANOTHER_WAY, { kind: "compose", tens: 2, ones: 14 })).toBe(true);
+    expect(isCorrectByMath(ANOTHER_WAY, { kind: "compose", tens: 3, ones: 4 })).toBe(false);
+    expect(answerSpace(ANOTHER_WAY)).toContainEqual({ kind: "compose", tens: 2, ones: 14 });
+    // The judges: "3 + 4 = 7 + 2" tips right; a basket of 3 against a sack of 1 asked "lighter" is the right one.
+    expect(isCorrectByMath(TRUE_FALSE, { kind: "choice", value: "b" })).toBe(true);
+    expect(isCorrectByMath(HEAVIER, { kind: "choice", value: "b" })).toBe(true);
+    expect(isCorrectByMath({ ...HEAVIER, ask: "heavier" }, { kind: "choice", value: "a" })).toBe(true);
+    expect(isCorrectByMath({ ...HEAVIER, right: 3 }, { kind: "choice", value: "equal" })).toBe(true);
+    // Pond Reflection: the sum of its addends.
+    expect(isCorrectByMath(DOUBLE, { kind: "count", value: 7 })).toBe(true);
+  });
+
+  it("refuses a match answer on every item but a spots card", () => {
+    for (const item of CONTENT) expect(answerSpace(item).filter((a) => a.kind === "match" && isCorrectByMath(item, a)), item.id).toEqual([]);
   });
 
   it("accepts a base-ten answer in any mix of tens and ones", () => {
