@@ -4,6 +4,8 @@ import type { Activity, ActivityOf, SpotForm, SpotOption } from "../core/types";
 import { HEAVIER_CONTAINERS, HEAVIER_OBJECTS } from "../core/objects";
 import { lineMax } from "../manipulatives/numberLineLayout";
 import { hintsFor } from "./hintLibrary";
+import { KIND_META } from "./kinds";
+import { kindKey } from "../core/kind";
 
 describe("content registry", () => {
   it("is non-empty", () => {
@@ -239,9 +241,17 @@ describe("checkKind: Wave 1b's eight kinds (contract wave-1b.md §3.1 F3)", () =
     }
   });
 
-  it("still refuses to load any of them: every Wave 1b kind is pending until its package ships it", () => {
-    expect(() => validateContent([{ ...separate, id: "ten_frame_build:separate-7-5" }])).toThrow(/ten_frame_build:separate item, but that kind is still pending/);
-    expect(() => validateContent([{ ...spots, id: "compare_quantity:spots-5" }])).toThrow(/compare_quantity:spots item, but that kind is still pending/);
+  // No-new-violator form (contract wave-1b.md §2.3 item 6): each package clears its own kinds' pending
+  // flags as they ship, so this holds while some are pending and others are not (F7's scratch landing).
+  it("refuses to load an item of a Wave 1b kind while that kind is pending, and only then", () => {
+    const named = (item: Activity, n: number) => ({ ...item, id: `${item.type}:${item.variant}-${n}` });
+    const items = [separate, storyAdd, storyTake, double, doubleTeen, countOn, countOnBiggerFirst, anotherWay, trueFalse, heavier, heavierBoxes, spots].map(named);
+    for (const item of items) {
+      const kind = kindKey(item);
+      const stillPending = new RegExp(`${kind} item, but that kind is still pending`);
+      if (KIND_META[kind].pending) expect(() => validateContent([item]), item.id).toThrow(stillPending);
+      else expect(() => validateContent([item]), item.id).not.toThrow(stillPending);
+    }
   });
 
   it("requires each kind's own fields on it and refuses them on every other kind", () => {

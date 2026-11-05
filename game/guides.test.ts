@@ -170,11 +170,13 @@ describe("the jungle guides", () => {
       expect(boardThemeFor(hostedBy(counting, "jaguar_rocks"))).toBe("basket"); // not painted yet
     });
 
-    it("keeps the board of every Wave 1a kind, which draws its own round its cells", () => {
+    it("keeps the board of every kind but the default cells, which draws its own round its cells", () => {
       // Firefly Count trains counting how many, a warm-up at Lily Pond and Tower Cliffs; Under the Leaf
-      // and Coconut Spill below ten train number bonds, a warm-up at Lily Pond.
+      // and Coconut Spill below ten train number bonds, a warm-up at Lily Pond. Wave 1b's ten-frame
+      // kinds join the list as their package ships them (F7's scratch landing), so it is a floor.
       const variants = CONTENT.filter((c) => (c.type === "ten_frame_build" || c.type === "make_ten") && c.variant !== undefined);
-      expect(new Set(variants.map((c) => c.variant))).toEqual(new Set(["chain", "scatter", "fill_to", "join", "hidden", "spill"]));
+      const shown = new Set(variants.map((c) => c.variant));
+      for (const variant of ["chain", "scatter", "fill_to", "join", "hidden", "spill"]) expect(shown, variant).toContain(variant);
       for (const item of variants) {
         for (const host of ["number_meadow", "fact_forest", "place_valley"]) {
           expect(boardThemeFor(hostedBy(item, host)), `${item.id} at ${host}`).toBe(boardThemeFor(item));

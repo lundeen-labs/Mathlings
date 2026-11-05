@@ -75,10 +75,14 @@ describe("allNarrationLines", () => {
     const heard = (text: string, speaker: string) => ids.has(narrationLineId(text, speaker));
     for (const item of CONTENT) {
       const guide = guideFor(item);
-      expect(heard(storyFor(item).ask, guide), `ask for ${item.id}`).toBe(true);
+      // At every tier the item is drawn at (`clampTier` keeps the drawn tier inside `tiersFor`): a double
+      // played only as its sentence never says its concrete ask (F7's scratch landing).
+      for (const level of tiersFor(item)) {
+        expect(heard(storyFor(item, level).ask, guide), `${level} ask for ${item.id}`).toBe(true);
+        expect(heard(praiseFor(item, true, level), guide), `${level} first-try praise for ${item.id}`).toBe(true);
+        expect(heard(praiseFor(item, false, level), guide), `${level} retry praise for ${item.id}`).toBe(true);
+      }
       expect(heard(TAP_ME_LINE, guide), `the guide's "tap me" offer for ${item.id}`).toBe(true); // spoken after quiet time
-      expect(heard(praiseFor(item, true), guide), `first-try praise for ${item.id}`).toBe(true);
-      expect(heard(praiseFor(item, false), guide), `retry praise for ${item.id}`).toBe(true);
       if (!sentenceOnly(item)) {
         for (const [rung, hint] of Object.entries(hintsFor(item))) {
           expect(heard(hint.speech, HINT_GUIDE), `${rung} hint for ${item.id}`).toBe(true);

@@ -64,8 +64,11 @@ describe("the grader agrees with the arithmetic", () => {
     expect(isCorrectByMath(DOUBLE, { kind: "count", value: 7 })).toBe(true);
   });
 
+  // Jaguar Spots' cards arrive with Q4 (F7's scratch landing): a spots card takes a match by design.
   it("refuses a match answer on every item but a spots card", () => {
-    for (const item of CONTENT) expect(answerSpace(item).filter((a) => a.kind === "match" && isCorrectByMath(item, a)), item.id).toEqual([]);
+    for (const item of CONTENT.filter((c) => kindKey(c) !== "compare_quantity:spots")) {
+      expect(answerSpace(item).filter((a) => a.kind === "match" && isCorrectByMath(item, a)), item.id).toEqual([]);
+    }
   });
 
   it("accepts a base-ten answer in any mix of tens and ones", () => {

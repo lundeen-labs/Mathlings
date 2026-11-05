@@ -295,8 +295,11 @@ describe("Wave 1b's eight kinds: keys, keyAnswer and grading", () => {
     expect(() => answerKey({ ...spots, options: [{ count: 4, form: "row", seed: 1 }] } as Activity)).toThrow(/no option card has 5 spots/);
   });
 
+  // Jaguar Spots' cards arrive with Q4 (F7's scratch landing): only their own right card grades right.
   it("a match answer is wrong for every kind but spots", () => {
-    for (const item of CONTENT) expect(gradeAnswer(item, { kind: "match", option: 0 }).correct, item.id).toBe(false);
+    for (const item of CONTENT.filter((c) => kindKey(c) !== "compare_quantity:spots")) {
+      expect(gradeAnswer(item, { kind: "match", option: 0 }).correct, item.id).toBe(false);
+    }
   });
 
   it("the shared samples (player/wave1bSamples.ts) are shaped as the content rules ask, and their key answers grade right", () => {

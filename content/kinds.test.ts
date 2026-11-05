@@ -123,8 +123,15 @@ describe("RANGE_FACETS", () => {
     expect(facet("number_sense.subitize", { ...SPOTS, targetForm: "scatter" })).toBe("scattered");
   });
 
-  it("names no facet for an item outside them, and no Wave 1a item has one", () => {
+  // No-new-violator form: Wave 1b's items arrive with their packages (F7's scratch landing), and each
+  // names its facet for its home skill when that skill has facets.
+  it("names no facet for a Wave 1a item, and a facet for every Wave 1b item of a skill that has them", () => {
     for (const item of CONTENT) {
+      if (WAVE_1B.includes(kindKey(item))) {
+        const facet = RANGE_FACETS[item.skills[0]];
+        if (facet !== undefined) expect(facet(item), `${item.id} ${item.skills[0]}`).toBeTypeOf("string");
+        continue;
+      }
       for (const skill of item.skills) expect(RANGE_FACETS[skill]?.(item), `${item.id} ${skill}`).toBeUndefined();
     }
   });

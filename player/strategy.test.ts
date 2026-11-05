@@ -21,8 +21,10 @@ describe("strategyOf", () => {
     expect(miss.strategy).toBe("count_on.from-bigger");
   });
 
+  // Over every shipped kind that names no strategy: Count On From the Bigger's items arrive with Q3 (F7's
+  // scratch landing), and its strategies are checked by the closure below.
   it("names nothing for a kind without strategies, so their grades are unchanged", () => {
-    for (const item of CONTENT) {
+    for (const item of CONTENT.filter((c) => PRODUCIBLE_STRATEGIES[kindKey(c)] === undefined)) {
       for (const answer of answerSpace(item)) expect(gradeAnswer(item, answer).strategy, item.id).toBeUndefined();
     }
   });
