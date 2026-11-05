@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react"; // the digits the child has typed so far
 import type { Activity } from "../core/types"; // the activity union
 import type { Answer, RendererProps } from "../player/kernel"; // what Done commits, and the renderer contract
+import { useAutoCommit } from "../player/autoCommit"; // the right number, typed and left alone, answers by itself
 import { PALETTE } from "../game/palette"; // the jungle colours
 import { factBlank, factNumbers } from "../core/answerKey"; // a fact's three numbers and which one is the box, defined once
 import { FingerHand, PieceArt } from "../game/art"; // the counting hand (Five-Finger Facts) and the story pieces
@@ -272,6 +273,12 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
     const value = input === "" ? -1 : parseInt(input, 10); // the typed number
     onAnswer({ kind: "count", value } satisfies Answer); // the kernel grades it against the blank's number
   }, [onAnswer, input]);
+
+  // The right number typed and left alone a moment answers by itself (player/autoCommit.ts); a wrong one waits for Done.
+  useAutoCommit(input === "" ? null : { kind: "count", value: parseInt(input, 10) }, input, input !== "", () => {
+    handleDone(); // the same commit Done makes
+    return true; // answered
+  });
 
   const opSymbol = op === "+" ? "+" : "−"; // the sign as printed
 

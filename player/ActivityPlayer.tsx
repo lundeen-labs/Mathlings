@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"; // React hooks; useMemo keeps the auto-commit check stable
 import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
-import type { Grade } from "./kernel";
+import { gradeAnswer, type Answer, type Grade } from "./kernel"; // the one grader, used for the auto-commit check
+import { AutoCommitContext } from "./autoCommit"; // lets a correct, settled board answer by itself
 import { getRenderer } from "./registry";
 import { useActivityMachine } from "./useActivityMachine";
 import { FeedbackBeat } from "./feedback/FeedbackBeat";
@@ -208,6 +209,10 @@ export function ActivityPlayer({
   const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete });
   const Renderer = getRenderer(activity.type);
   const { phase } = machine;
+  // While the player takes an attempt (waiting, or showing a hint), a board whose answer is correct answers by
+  // itself once it holds still (player/autoCommit.ts); in the celebration and after, nothing auto-commits.
+  const taking = phase.name === "awaitingAttempt" || phase.name === "hinting"; // the phases that accept a commit
+  const autoCheck = useMemo(() => (taking ? (a: Answer) => gradeAnswer(activity, a).correct : null), [taking, activity]); // the grader's verdict, or none
 
   // ---- the character director: lifecycle -> the spec's animation states ----
   const director = useCharacterDirector();
@@ -403,6 +408,7 @@ export function ActivityPlayer({
       {/* The board fills the room below the Map and sound buttons (beside them on a sideways phone). */}
       <div className="relative flex min-h-0 flex-1 flex-col pt-16 short:pt-1">
         <BoardFitContext.Provider value={boardRef}>
+        <AutoCommitContext.Provider value={autoCheck}>
           <div
             ref={boardRef}
             data-testid="board"
@@ -425,6 +431,7 @@ export function ActivityPlayer({
               hintHighlight={hint?.highlight}
             />
           </div>
+        </AutoCommitContext.Provider>
         </BoardFitContext.Provider>
 
         {/* The praise card rests over the lower board, so what the child built stays in view. */}
