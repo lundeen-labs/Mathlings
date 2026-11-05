@@ -1,5 +1,6 @@
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ChunkBoundary from "./ChunkBoundary"; // a calm card, never a blank page, when a lazy screen fails to load
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Screen } from "./Screen"; // the one-screen frame every screen but the map stands in
+import ActivityFrame from "./ActivityFrame"; // the play screen in its frame (the kind probe draws the same frame)
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import type { Grade } from "../player/kernel";
@@ -37,8 +38,7 @@ import { newtonsPick } from "../world/pick"; // the place Newton suggests, and w
 import { SoundButton } from "../audio/VolumeControl";
 import { setMasterVolume } from "../audio/volume";
 import WorldMapView from "../worldmap/WorldMapView";
-import { FriendshipMoment } from "../rewards/FriendshipMoment";
-import { JungleBackdrop, type JungleVariant, regionVariant } from "../game/environment";
+import { regionVariant } from "../game/environment";
 import { HostSpeech, jungleButton, useTapWiggle } from "../game/environment/ui";
 import { needsPlacement, seedPlacement } from "../placement/placement";
 import type { MasteryState } from "../mastery/select";
@@ -65,24 +65,6 @@ const NAME_ASKED_KEY = "nameAsked";
 /** The Jungle map's one instruction, with the child's name when there is one. */
 const MAP_GREETING = "Tap a place to play, {name}!"; // "Tap a place to play!" with no name
 
-/** The background id that is the region painting each play screen would use anyway. */
-const BACKGROUND_PREFIX = "background."; // ids look like "background.fact_forest"
-
-/**
- * The painting behind screens without a scene of their own, from the child's background pick. Inputs:
- * the chosen background id, the motion flags. Returns the jungle painting for the starting path or a
- * place, or the whole-jungle map painting.
- */
-function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: string | undefined; calm: boolean; reducedMotion: boolean }) {
-  const item = backgroundId ? rewardById(backgroundId) : undefined; // the chosen background, if it is a known one
-  if (item && item.art.source === "jungle-scene" && backgroundId === `${BACKGROUND_PREFIX}jungle_map`) {
-    // The whole jungle as one wide picture, covering the screen behind the content.
-    return <div aria-hidden="true" data-testid="chosen-backdrop" data-background={backgroundId} className="absolute inset-0" style={{ backgroundImage: `url(${rewardArtUrl(item)})`, backgroundSize: "cover", backgroundPosition: "center" }} />;
-  }
-  const region = backgroundId?.startsWith(BACKGROUND_PREFIX) ? backgroundId.slice(BACKGROUND_PREFIX.length) : ""; // "fact_forest" from "background.fact_forest"
-  return <JungleBackdrop variant={regionVariant(region)} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
-}
-
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
 const JournalView = lazy(() => import("../story/JournalView"));
 
@@ -90,8 +72,8 @@ const JournalView = lazy(() => import("../story/JournalView"));
 // so the entry a tablet parses at launch holds the map and the engine, not the boards.
 // The three screens that draw boards share one chunk (`shell/boardScreens.ts`): the activity player, the seven
 // renderers, the Stage, the scene builders and the physics (2026-11-04, when Wave 1a's thirteen kinds took the entry
-// past its budget). `shell/entry.test.ts` holds them out of the entry.
-const PlayScreen = lazy(() => import("./boardScreens").then((screens) => ({ default: screens.PlayScreen }))); // an item, and Newton's offer
+// past its budget). `shell/entry.test.ts` holds them out of the entry. The play screen is drawn in its frame by
+// `shell/ActivityFrame.tsx`, which loads it from the same chunk.
 const PlacementView = lazy(() => import("./boardScreens").then((screens) => ({ default: screens.PlacementView }))); // first launch only: Newton's silent warm-up
 const SandboxView = lazy(() => import("./boardScreens").then((screens) => ({ default: screens.SandboxView }))); // free play, opened from the map
 const NameView = lazy(() => import("../profile/NameView")); // first launch only: a grown-up types the child's name, and may record it
@@ -142,51 +124,6 @@ function lastSeenOf(masteryRows: readonly { skill: SkillId; lastSeenAt?: number 
   const seen: Partial<Record<SkillId, number>> = {};
   for (const row of masteryRows) if (row.lastSeenAt !== undefined) seen[row.skill] = row.lastSeenAt; // the time it was last practised
   return seen;
-}
-
-/**
- * Every screen but the map (which draws its own, to steer the parallax camera) stands in front of
- * the jungle backdrop, and slides in with a little bounce when it opens (Tyler's slide-in and
- * slide-and-bounce preferences; still under reduced motion and calm mode).
- */
-function Screen({
-  view,
-  variant,
-  background,
-  calm,
-  reducedMotion,
-  grownUp = false,
-  backdrop,
-  speak = false,
-  children,
-}: {
-  view: string;
-  /** This screen's own jungle scene; without one it stands in front of the child's chosen background. */
-  variant?: JungleVariant;
-  /** The child's chosen background id (My Jungle → Places), used when the screen has no scene of its own. */
-  background?: string;
-  calm: boolean;
-  reducedMotion: boolean;
-  /** A grown-up-only screen behind the parental gate: its long forms may scroll inside the frame. */
-  grownUp?: boolean;
-  /** A painting to stand in front of instead of the jungle (the World's sea, a land's biome). */
-  backdrop?: ReactNode;
-  /** Sound is on: a lazy screen that fails to load says so aloud (`ChunkBoundary`). */
-  speak?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    // Exactly one screen tall and never scrolls (Tyler, 2026-11-01: "I don't want the kids to have to scroll at all"):
-    // each view lays itself out inside this frame.
-    <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
-      {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
-      <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
-        <ChunkBoundary speak={speak}>
-          <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
-        </ChunkBoundary>
-      </div>
-    </main>
-  );
 }
 
 /**
@@ -814,49 +751,38 @@ export default function App() {
       );
     }
     return (
-      <Screen background={backgroundId} view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion} speak={speechOn}>
-        {/* The sound button floats in the top-right corner, over the scene, never in the board's way. */}
-        <div className="absolute top-0 right-0 z-30">{soundButton}</div>
-        <button
-          type="button"
-          data-testid="activity-back"
-          data-wiggle=""
-          onClick={goHome}
-          // Floats in the top-left corner over the scene, so the board gets the whole height.
-          className={`${jungleButton.secondary} absolute top-0 left-0 z-30`}
-        >
-          <span aria-hidden="true">← </span>Map
-        </button>
-        <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
-        {/* Its own boundary, so "← Map" and the sound button stand while the play screen's chunk loads the first
-            time (from the offline cache): nothing is drawn in its place, so nothing moves or spins. If the chunk
-            fails to load, a calm card offers "Try again" and "← Map" still stands. */}
-        <ChunkBoundary speak={speechOn}>
-          <Suspense fallback={null}>
-            <PlayScreen
-              key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
-              activity={activity}
-              reducedMotion={reducedMotion}
-              audioEnabled={AUDIO_FEATURE_ENABLED && settings.audio}
-              calmMode={calm}
-              skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
-              firstOfSession={served === 0}
-              masteredBy={(firstTry, demonstrated, strategy) => {
-                const pending = pendingRef.current;
-                if (pending?.id === activity.id) return firstTry && pending.mastered;
-                return sessionRef.current?.wouldMaster(firstTry, demonstrated, firstTry ? strategy : undefined) ?? false;
-              }}
-              onAnswered={handleAnswered}
-              onComplete={handleComplete}
-              demonstrate={presentation?.demonstrate ?? false} // a kind never played: the guide shows it first
-              hintStart={presentation?.hintStart} // the on-ramp starts the hints at "strategy"
-              cpa={presentation?.cpa} // the on-ramp starts concrete
-              host={presentation?.host ?? undefined} // a warm-up is drawn on this place's board
-              offer={playOffer} // Newton's offer: a row above the board, or a card beside it on a sideways phone
-            />
-          </Suspense>
-        </ChunkBoundary>
-      </Screen>
+      <ActivityFrame
+        background={backgroundId}
+        variant={variant}
+        calm={calm}
+        reducedMotion={reducedMotion}
+        speak={speechOn}
+        soundButton={soundButton}
+        onBack={goHome}
+        celebration={celebration}
+        owned={owned}
+        playKey={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item
+        play={{
+          activity,
+          reducedMotion,
+          audioEnabled: AUDIO_FEATURE_ENABLED && settings.audio,
+          calmMode: calm,
+          skillMastery: activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined,
+          firstOfSession: served === 0,
+          masteredBy: (firstTry, demonstrated, strategy) => {
+            const pending = pendingRef.current;
+            if (pending?.id === activity.id) return firstTry && pending.mastered;
+            return sessionRef.current?.wouldMaster(firstTry, demonstrated, firstTry ? strategy : undefined) ?? false;
+          },
+          onAnswered: handleAnswered,
+          onComplete: handleComplete,
+          demonstrate: presentation?.demonstrate ?? false, // a kind never played: the guide shows it first
+          hintStart: presentation?.hintStart, // the on-ramp starts the hints at "strategy"
+          cpa: presentation?.cpa, // the on-ramp starts concrete
+          host: presentation?.host ?? undefined, // a warm-up is drawn on this place's board
+          offer: playOffer, // Newton's offer: a row above the board, or a card beside it on a sideways phone
+        }}
+      />
     );
   }
 
