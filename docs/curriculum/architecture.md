@@ -496,6 +496,8 @@ The Godot build (`godot/`) stays at its current 7 activities. Matching all 91 ki
 
 **Wave 1a, 2026-11-05.** 16 kinds on the existing boards (`content/kinds.ts`), 8 new skills in `SKILL_DAG` (each with grade and standards), Hammock Hollow opened as the Jungle's fifth live place, and invariants 1, 2, 4 and 7 in `validateContent` / `validateCatalogue`. Invariant 3 is in the per-family grader tests.
 
+**Items: 23 kinds, 1,201 items** (598 before, 603 new), against the exit's "about 1,800". The 1,800 assumed 40-120 items per new kind; these 16 ship 10-90 (38 on average) because each kind's range stops where its standard does, and the engine already moves an item between the concrete, pictorial and abstract tiers, so tier copies would only repeat it. `validateCatalogue` now enforces the §4 floor: at least 24 items per kind, or a small-range floor with its reason in `SMALL_RANGE_KINDS` (Make Ten's nine partners of ten; Firefly Count's scattered sets, which K.CC.5 stops at 10). Raising the five kinds under the floor added One More Banana from 10 to 20 on two baskets, more Coconut Countdown starts, one-knot Vine Climbs ("0, 10, ?" on the pad), and the zero facts of Five-Finger Facts.
+
 | Planned in 1a | Shipped as | Why |
 |---|---|---|
 | #54 One More Bundle, #55 Stack the Tens | Coral Reef / Snowy Mountains waves | Their skills (`ten_more_less`, `subtract_tens`, `add_100`) live in lands that are not open; shipping them now would be unreachable content. |

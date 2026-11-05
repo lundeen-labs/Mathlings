@@ -58,8 +58,10 @@ function isJungleRegion(id: string): id is JungleRegionId {
 export function regionByType(activity: Activity): JungleRegionId {
   switch (activity.type) {
     case "ten_frame_build":
-      // Frogs hop on and off Zen's log in Hammock Hollow; teen crates are Tower Cliffs; the rest is Banana Grove.
+      // Frogs hop on and off Zen's log in Hammock Hollow; One More Banana (to 20 as well) and Firefly Count are
+      // Banana Grove's; the original kind's teen crates are Tower Cliffs; the rest is Banana Grove.
       if (activity.variant === "join" || activity.variant === "separate") return "hammock_hollow";
+      if (activity.variant === "fill_to" || activity.variant === "scatter") return "number_meadow"; // one more, one less; counting a scattered set
       return activity.target > 10 ? "place_valley" : "number_meadow";
     case "number_line_jump":
       // Banana Grove's counting kinds (counting on, by tens, back) go past 10 too; Leap Frog crosses ten at Lily Pond.

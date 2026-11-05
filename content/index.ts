@@ -103,6 +103,18 @@ export const SINGLE_TIER_KINDS: Readonly<Record<string, string>> = {
   "compare_quantity:numeral_vs_group": "Count and Compare is the bridge itself: one side drawn, one side written.", // the pictorial bridge
 };
 
+/** The fewest items a kind may ship with (docs/curriculum/architecture.md §4: "at least 24 per kind"). */
+export const MIN_ITEMS_PER_KIND = 24;
+
+/**
+ * Kinds whose standard allows fewer distinct problems than {@link MIN_ITEMS_PER_KIND}, each with its own floor and
+ * the reason (the doc's "except where the range is small"). Every other kind must reach the full floor.
+ */
+export const SMALL_RANGE_KINDS: Readonly<Record<string, { floor: number; reason: string }>> = {
+  "make_ten:default": { floor: 9, reason: "Make Ten asks for the partner of ten: there are nine of them, 1 + 9 to 9 + 1 (K.OA.4)." }, // the nine partners of ten
+  "ten_frame_build:scatter": { floor: 10, reason: "Firefly Count counts a scattered set, which K.CC.5 asks for only up to 10: one item per set of 1 to 10." }, // scattered sets stop at 10
+};
+
 /** Every kind (`type:variant`) present in the items, with the items of each. */
 function kindsOf(items: readonly Activity[]): Map<string, Activity[]> {
   const kinds = new Map<string, Activity[]>(); // kind key → its items
@@ -122,6 +134,7 @@ function kindsFor(items: readonly Activity[], skills: readonly SkillId[]): Set<s
  * The catalogue invariants of docs/curriculum/architecture.md §5.1 that look across items, not at one:
  *   1. Variety: every playable skill has at least 2 kinds, and every live place at least 3.
  *   2. CPA: every kind is drawn at 2 or more tiers, or is listed in {@link SINGLE_TIER_KINDS} with a reason.
+ *   Size: every kind has at least MIN_ITEMS_PER_KIND (24) items, or its floor in SMALL_RANGE_KINDS, with the reason.
  *   7. Standards: every playable skill names at least one standard code, and every item's skills are
  *      playable skills (an item can never practise a skill the graph does not know).
  * Throws on the first breach, naming the skill, place or kind, so the build fails loudly.
@@ -145,6 +158,9 @@ export function validateCatalogue(items: readonly Activity[]): void {
     const tiered = kindItems.every((i) => isSpatialActivity(i) || i.type === "fact_recall"); // drawn at three tiers
     // invariant 2, per kind: a kind not drawn at three tiers needs a reason in SINGLE_TIER_KINDS, or the build fails
     if (!tiered && SINGLE_TIER_KINDS[key] === undefined) throw new Error(`Kind ${key} is drawn at one tier and has no reason in SINGLE_TIER_KINDS`);
+    const floor = SMALL_RANGE_KINDS[key]?.floor ?? MIN_ITEMS_PER_KIND; // this kind's fewest items: 24, or its small-range floor
+    // the per-kind item floor: a kind with fewer items than its floor fails the build
+    if (kindItems.length < floor) throw new Error(`Kind ${key} has ${kindItems.length} items: it needs at least ${floor}`);
   }
 }
 

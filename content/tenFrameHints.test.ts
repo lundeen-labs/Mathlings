@@ -70,7 +70,7 @@ describe("ten-frame kind ladders", () => { // ladders for the four kinds
       const hl = hintsFor(a).narrowed.highlight; // the glow
       expect(hl?.kind, a.id).toBe("pulse-cells"); // on the frame's cells
       if (hl?.kind !== "pulse-cells") continue; // narrow for the checker
-      for (const c of hl.cells) expect(c >= 0 && c < 10, `${a.id} cell ${c}`).toBe(true); // a real cell
+      for (const c of hl.cells) expect(c >= 0 && c < a.frames * 10, `${a.id} cell ${c}`).toBe(true); // a real cell, on one frame or two
       const start = framePrefill(a); // pieces at the start
       if (a.variant === "join") expect(hl.cells).toEqual(Array.from({ length: a.target - start }, (_, i) => start + i)); // the spaces to fill
       if (a.variant === "separate") expect(hl.cells).toEqual(Array.from({ length: start - a.target }, (_, i) => a.target + i)); // the last ones in

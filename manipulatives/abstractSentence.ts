@@ -125,9 +125,13 @@ export function abstractSentence(activity: Activity): AbstractSentence {
       const tick = a.tick ?? 1; // the gap between stops
       if (tick > 1 && a.target > a.start) { // skip-count lines read as a count by tens
         // Vine Climb by Tens, written as the count by tens it is (K.CC.1): the last few stops before
-        // the landing, then the box ("30, 40, ?"; at most three numbers, never before the start).
+        // the landing, then the box ("30, 40, ?"; at most three numbers, never before the start). A one-knot
+        // climb would show a single number, which is no pattern, so it reaches back below the start for two
+        // (10 to 20 reads "0, 10, ?"), never below 0.
+        let lowest = Math.max(a.start, a.target - 3 * tick); // the first stop shown: within the climb
+        if ((a.target - lowest) / tick < 2) lowest = Math.max(0, a.target - 2 * tick); // a one-knot climb: two stops, from below the start
         const said: SentenceToken[] = []; // the numbers shown, with commas between
-        for (let n = Math.max(a.start, a.target - 3 * tick); n < a.target; n += tick) said.push(num(n), op(",")); // each stop before the landing
+        for (let n = lowest; n < a.target; n += tick) said.push(num(n), op(",")); // each stop before the landing
         if (said.length >= 4) return { tokens: [...said, UNKNOWN], maxDigits: digits }; // two numbers or more: a pattern to continue
       }
       const forward = a.target >= a.start;

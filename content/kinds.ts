@@ -42,7 +42,7 @@ function withFive(skills: SkillId[], biggest: number): SkillId[] {
 /** Firefly Count (#3): fireflies start scattered; tap or drag each into the frame, then the frame says how many. */
 export function scatterItems(): Activity[] {
   const items: Activity[] = []; // the kind's items, smallest first
-  for (let target = 3; target <= 10; target++) { // scattered sets from 3 to 10 (K.CC.5 asks up to 10)
+  for (let target = 1; target <= 10; target++) { // scattered sets from 1 to 10 (K.CC.5 asks up to 10, so the kind stops there)
     items.push(tagged({ // build one scatter item, with its misconception tags attached
       id: `ten_frame_build:scatter-${target}`, // stable id
       type: "ten_frame_build", // played on the ten-frame
@@ -85,6 +85,20 @@ export function fillToItems(): Activity[] {
       skills: ["number_sense.one_more_less"], // one less (K.CC.4c)
       cpa: "concrete", // the bananas themselves
       promptAudio: `fill_to.${start}.${start - 1}`, // narration key
+    }));
+  }
+  // Past ten, on two baskets: one more from 10 to 19, then one less from 11 to 20 (K.CC.4c with K.CC.5's numbers to 20).
+  for (const [from, to] of [...Array.from({ length: 10 }, (_, i) => [10 + i, 11 + i]), ...Array.from({ length: 10 }, (_, i) => [11 + i, 10 + i])]) {
+    items.push(tagged({ // build one two-basket fill-to item, with its misconception tags attached
+      id: `ten_frame_build:fill_to-${from}-${to}`, // stable id: from, to
+      type: "ten_frame_build", // played on two banana baskets
+      variant: "fill_to", // starts with bananas already in the baskets
+      target: to, // one more or one less
+      start: from, // bananas already there
+      frames: 2, // two baskets hold up to 20
+      skills: ["number_sense.one_more_less"], // one more and one less past ten (K.CC.4c)
+      cpa: "pictorial", // dots in two frames, as the bigger sets are drawn elsewhere
+      promptAudio: `fill_to.${from}.${to}`, // narration key
     }));
   }
   return items; // hand back the finished list of items
@@ -174,8 +188,8 @@ export function decadesItems(): Activity[] {
       promptAudio: `decades.0.${target}`, // narration key
     }));
   }
-  for (const start of [10, 20, 30, 40, 50, 60]) { // climbs that start on a knot part way up
-    for (const tens of [2, 3]) { // two or three knots more
+  for (const start of [10, 20, 30, 40, 50, 60, 70]) { // climbs that start on a knot part way up
+    for (const tens of [1, 2, 3]) { // one, two or three knots more
       const target = start + tens * 10; // the knot to reach
       if (target > 100) continue; // the vine ends at 100
       items.push(tagged({ // build one knot-to-knot decades item, with its misconception tags attached
@@ -199,7 +213,7 @@ export function decadesItems(): Activity[] {
 /** Coconut Countdown (#9): count back from 10 or more to a target as coconuts drop. */
 export function countBackItems(): Activity[] {
   const items: Activity[] = []; // starts in order, then drop sizes
-  for (const start of [10, 12, 15, 18, 20]) { // counting back from ten and from past ten
+  for (const start of [10, 11, 12, 14, 15, 16, 17, 18, 20]) { // counting back from ten and from past ten
     for (const drop of [1, 2, 3, 4]) { // one to four coconuts drop
       items.push(tagged({ // build one count-back item, with its misconception tags attached
         id: `number_line_jump:count_back-${start}-${start - drop}`, // stable id: from, to
@@ -326,6 +340,27 @@ export function withinFiveItems(): Activity[] {
         skills: ["fluency.within_5"], // fluently subtract within 5 (K.OA.5)
         cpa: "pictorial", // the fingers of a hand first
         promptAudio: `within_5.${a}.sub.${b}`, // narration key
+      }));
+    }
+  }
+  // The zero facts K.OA.5 includes: adding nothing, and taking nothing or everything away. Written facts only,
+  // as the original Quick Facts draws its zero facts: a hand of zero fingers shows nothing to count.
+  for (let n = 1; n <= 5; n++) { // each number to 5
+    const zeroFacts: [number, "+" | "-", number, string][] = [ // the four zero facts for n, with their id and narration parts
+      [n, "+", 0, `${n}+0`], // n + 0
+      [0, "+", n, `0+${n}`], // 0 + n
+      [n, "-", 0, `${n}-0`], // n − 0
+      [n, "-", n, `${n}-${n}`], // n − n
+    ];
+    for (const [a, op, b, key] of zeroFacts) { // one item per zero fact
+      items.push(tagged({ // build one zero-fact within-5 item, with its misconception tags attached
+        id: `fact_recall:within_5-${key}`, // stable id
+        type: "fact_recall", // number pad answer
+        variant: "within_5", // facts within 5
+        fact: [a, op, b], // the zero fact
+        skills: ["fluency.within_5"], // fluently add and subtract within 5 (K.OA.5)
+        cpa: "abstract", // the written fact
+        promptAudio: `within_5.${a}.${op === "+" ? "add" : "sub"}.${b}`, // narration key
       }));
     }
   }

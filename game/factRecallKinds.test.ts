@@ -49,8 +49,8 @@ function done(a: Fact): string {
 const BANNED = /\b(hurry|quick|quickly|fast|timer|seconds|smart|clever|genius)\b/i;
 
 describe("the two kinds ship and who hosts them", () => { // which kinds ship and who hosts them
-  it("both kinds have items: 20 Five-Finger Facts and 90 Missing Number", () => { // item counts per kind
-    expect(withinFive.length).toBe(20); // 10 sums and 10 differences within 5
+  it("both kinds have items: 40 Five-Finger Facts and 90 Missing Number", () => { // item counts per kind
+    expect(withinFive.length).toBe(40); // 10 sums, 10 differences and the 20 zero facts within 5
     expect(missing.length).toBe(90); // 48 sums and 42 differences, each with the box first or second
   });
 

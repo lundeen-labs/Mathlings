@@ -153,6 +153,14 @@
       ]
     },
     {
+      "id": "n1189ff94d88e69",
+      "text": "10 dots are in the ten-frame. Make it 11 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n10811d01808b7e",
       "text": "10 dots are in the ten-frame. Make it 9 dots! Add one, or take one out.",
       "speaker": "beaker",
@@ -321,6 +329,150 @@
       ]
     },
     {
+      "id": "n19944b17d8d222",
+      "text": "11 dots are in the ten-frame. Make it 10 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1fc1602b8471e8",
+      "text": "11 dots are in the ten-frame. Make it 12 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0f2546e673a0c2",
+      "text": "12 dots are in the ten-frame. Make it 11 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1e73cb4ff3543e",
+      "text": "12 dots are in the ten-frame. Make it 13 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0521f07d8d84e7",
+      "text": "13 dots are in the ten-frame. Make it 12 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n02f96e3f19fc0c",
+      "text": "13 dots are in the ten-frame. Make it 14 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n15138b6738b224",
+      "text": "14 dots are in the ten-frame. Make it 13 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19e2e07db372c0",
+      "text": "14 dots are in the ten-frame. Make it 15 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1934fd96ad679a",
+      "text": "15 dots are in the ten-frame. Make it 14 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f3905db83094f",
+      "text": "15 dots are in the ten-frame. Make it 16 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1cb2e3dc9e5b89",
+      "text": "16 dots are in the ten-frame. Make it 15 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n03858ea6d603d7",
+      "text": "16 dots are in the ten-frame. Make it 17 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19d7c5168bac08",
+      "text": "17 dots are in the ten-frame. Make it 16 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n108131b49c835b",
+      "text": "17 dots are in the ten-frame. Make it 18 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16c82560c9cdeb",
+      "text": "18 dots are in the ten-frame. Make it 17 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0994194fe15c75",
+      "text": "18 dots are in the ten-frame. Make it 19 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19825964b74c5d",
+      "text": "19 dots are in the ten-frame. Make it 18 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0c128ea1c4f308",
+      "text": "19 dots are in the ten-frame. Make it 20 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n10e2fb9c381899",
       "text": "2 are already in the spaces. 1 more come. How many is that?",
       "speaker": "newton",
@@ -446,6 +598,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n12d421afd6517d",
+      "text": "20 dots are in the ten-frame. Make it 19 dots! Add one, or take one out.",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -7641,8 +7801,40 @@
       ]
     },
     {
+      "id": "n1b25ef7b334432",
+      "text": "Hold up 1 finger on one hand. Then put up 0 more on the other hand, counting on.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n116f9a32aa6afd",
       "text": "Hold up 1 finger on one hand. Then put up 1 more on the other hand, counting on.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03173d185b847b",
+      "text": "Hold up 1 finger. Fold 0 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n162836f23698ea",
+      "text": "Hold up 1 finger. Fold 1 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19fa5e92cc0683",
+      "text": "Hold up 2 fingers on one hand. Then put up 0 more on the other hand, counting on.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -7665,8 +7857,32 @@
       ]
     },
     {
+      "id": "n0b2161532ff5c9",
+      "text": "Hold up 2 fingers. Fold 0 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n03a9ec05b61286",
       "text": "Hold up 2 fingers. Fold 1 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c2da247839e9b",
+      "text": "Hold up 2 fingers. Fold 2 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14f301b958be73",
+      "text": "Hold up 3 fingers on one hand. Then put up 0 more on the other hand, counting on.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -7689,6 +7905,14 @@
       ]
     },
     {
+      "id": "n0acaae2e628bbd",
+      "text": "Hold up 3 fingers. Fold 0 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n17bb2748bf7570",
       "text": "Hold up 3 fingers. Fold 1 down. Count the fingers that are still up.",
       "speaker": "newton",
@@ -7705,8 +7929,32 @@
       ]
     },
     {
+      "id": "n1976e25c53d298",
+      "text": "Hold up 3 fingers. Fold 3 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05e0f8ba7fc140",
+      "text": "Hold up 4 fingers on one hand. Then put up 0 more on the other hand, counting on.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n025cc702abe683",
       "text": "Hold up 4 fingers on one hand. Then put up 1 more on the other hand, counting on.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05161a713420d1",
+      "text": "Hold up 4 fingers. Fold 0 down. Count the fingers that are still up.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -7731,6 +7979,30 @@
     {
       "id": "n1485bf7ae09832",
       "text": "Hold up 4 fingers. Fold 3 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16096c6d3e2282",
+      "text": "Hold up 4 fingers. Fold 4 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n058c71244a20a4",
+      "text": "Hold up 5 fingers on one hand. Then put up 0 more on the other hand, counting on.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1aed002df2bcbb",
+      "text": "Hold up 5 fingers. Fold 0 down. Count the fingers that are still up.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -7769,6 +8041,14 @@
       ]
     },
     {
+      "id": "n0ebc4bbe0ad91a",
+      "text": "Hold up 5 fingers. Fold 5 down. Count the fingers that are still up.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n194490d98d1a6f",
       "text": "Honk! I am Gus the Goose. Right on time!",
       "speaker": "gus",
@@ -7782,6 +8062,62 @@
       "speaker": "orbit",
       "kinds": [
         "world"
+      ]
+    },
+    {
+      "id": "n19f9051051a234",
+      "text": "Hop 1 times from 10, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ab6aa95aa3ad7",
+      "text": "Hop 1 times from 20, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n003cfa89619b41",
+      "text": "Hop 1 times from 30, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e1b8cf6b5aa5a",
+      "text": "Hop 1 times from 40, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c95187a63136f",
+      "text": "Hop 1 times from 50, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n189509a2ea5bc6",
+      "text": "Hop 1 times from 60, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n167105d3606d0c",
+      "text": "Hop 1 times from 70, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
       ]
     },
     {
@@ -7883,6 +8219,14 @@
     {
       "id": "n0a51d828ff21e2",
       "text": "Hop 2 times from 7, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n025e3a9f0bf26c",
+      "text": "Hop 2 times from 70, ten each time. The glowing path shows the way.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -8001,6 +8345,14 @@
       ]
     },
     {
+      "id": "n0f3d3fc2a2a966",
+      "text": "Hop 3 times from 70, ten each time. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1a9c0443b66e82",
       "text": "Hop 3 times from 9, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
@@ -8081,6 +8433,14 @@
       ]
     },
     {
+      "id": "n0ee1b42d436245",
+      "text": "Hop back 1 times from 11, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1df2d2e282145a",
       "text": "Hop back 1 times from 12, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
@@ -8089,8 +8449,32 @@
       ]
     },
     {
+      "id": "n020a090523b569",
+      "text": "Hop back 1 times from 14, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n14b7c60ef0831d",
       "text": "Hop back 1 times from 15, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c591254d9ace9",
+      "text": "Hop back 1 times from 16, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1aac624feee736",
+      "text": "Hop back 1 times from 17, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -8121,6 +8505,14 @@
       ]
     },
     {
+      "id": "n188301ca3dfd3c",
+      "text": "Hop back 2 times from 11, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0d0bc38b8108cf",
       "text": "Hop back 2 times from 12, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
@@ -8129,8 +8521,32 @@
       ]
     },
     {
+      "id": "n1044fc5155c623",
+      "text": "Hop back 2 times from 14, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1efe2055651a87",
       "text": "Hop back 2 times from 15, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f94b681432bc3",
+      "text": "Hop back 2 times from 16, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b295d87209614",
+      "text": "Hop back 2 times from 17, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -8161,6 +8577,14 @@
       ]
     },
     {
+      "id": "n1f3dacbdc4fdde",
+      "text": "Hop back 3 times from 11, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0225579229666b",
       "text": "Hop back 3 times from 12, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
@@ -8169,8 +8593,32 @@
       ]
     },
     {
+      "id": "n1eddb82da9f263",
+      "text": "Hop back 3 times from 14, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n17754cb359b212",
       "text": "Hop back 3 times from 15, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0de3a579acca39",
+      "text": "Hop back 3 times from 16, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n13e29c4dca5f58",
+      "text": "Hop back 3 times from 17, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -8201,6 +8649,14 @@
       ]
     },
     {
+      "id": "n1265cb76eaa377",
+      "text": "Hop back 4 times from 11, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a3f0fc08cee01",
       "text": "Hop back 4 times from 12, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
@@ -8209,8 +8665,32 @@
       ]
     },
     {
+      "id": "n04c52d09f56187",
+      "text": "Hop back 4 times from 14, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a71fdd6692c7d",
       "text": "Hop back 4 times from 15, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n061229db70c6ea",
+      "text": "Hop back 4 times from 16, and say one number for each hop. The glowing path shows the way.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06b1c348c17834",
+      "text": "Hop back 4 times from 17, and say one number for each hop. The glowing path shows the way.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -17681,6 +18161,54 @@
       ]
     },
     {
+      "id": "n0fe55f550e4a51",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 0 + 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n022884b815b9ce",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 0 + 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03b4f1fd540998",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 0 + 3 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0732347cc914fc",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 0 + 4 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n089eaba1eff0f5",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 0 + 5 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07f422f16edf14",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 1 + 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n04596de6987667",
       "text": "Mmm, slowly and surely! You counted the fingers on both hands: 1 + 1 = 2!",
       "speaker": "zen",
@@ -17713,6 +18241,14 @@
       ]
     },
     {
+      "id": "n1c641b6f898c86",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 2 + 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0b4ba174f656c4",
       "text": "Mmm, slowly and surely! You counted the fingers on both hands: 2 + 1 = 3!",
       "speaker": "zen",
@@ -17737,6 +18273,14 @@
       ]
     },
     {
+      "id": "n01a90eac6e99d7",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 3 + 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n069c92c1dedc1c",
       "text": "Mmm, slowly and surely! You counted the fingers on both hands: 3 + 1 = 4!",
       "speaker": "zen",
@@ -17753,6 +18297,14 @@
       ]
     },
     {
+      "id": "n1832aeed2c514e",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 4 + 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1911f8d970324e",
       "text": "Mmm, slowly and surely! You counted the fingers on both hands: 4 + 1 = 5!",
       "speaker": "zen",
@@ -17761,8 +18313,56 @@
       ]
     },
     {
+      "id": "n0470f2c3393bbb",
+      "text": "Mmm, slowly and surely! You counted the fingers on both hands: 5 + 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n197da529ff8b9a",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 1 − 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03d29dd4d82cf3",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 1 − 1 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b3e272dacc8b5",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 2 − 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1bdfbab756183d",
       "text": "Mmm, slowly and surely! You counted the fingers still up: 2 − 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1eb015020bf802",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 2 − 2 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1925a0985184f0",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 3 − 0 = 3!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -17779,6 +18379,22 @@
     {
       "id": "n194ed5c23b19d4",
       "text": "Mmm, slowly and surely! You counted the fingers still up: 3 − 2 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a6858c53c68bb",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 3 − 3 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09c55b9e23ab92",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 4 − 0 = 4!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -17803,6 +18419,22 @@
     {
       "id": "n0b95abda384176",
       "text": "Mmm, slowly and surely! You counted the fingers still up: 4 − 3 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d1a55f0190f5a",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 4 − 4 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13dacfdade536a",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 5 − 0 = 5!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -17835,6 +18467,14 @@
     {
       "id": "n09003f83467d22",
       "text": "Mmm, slowly and surely! You counted the fingers still up: 5 − 4 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0aed5051a9a333",
+      "text": "Mmm, slowly and surely! You counted the fingers still up: 5 − 5 = 0!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -21073,6 +21713,54 @@
       ]
     },
     {
+      "id": "n013b52a1423906",
+      "text": "Mmm, slowly. One hand holds up 0 fingers. The other holds up 1. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n02dd507f8fda74",
+      "text": "Mmm, slowly. One hand holds up 0 fingers. The other holds up 2. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16ff27382375e7",
+      "text": "Mmm, slowly. One hand holds up 0 fingers. The other holds up 3. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n11db4759727215",
+      "text": "Mmm, slowly. One hand holds up 0 fingers. The other holds up 4. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0448b20cdb7143",
+      "text": "Mmm, slowly. One hand holds up 0 fingers. The other holds up 5. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1b11310d308c4f",
+      "text": "Mmm, slowly. One hand holds up 1 finger. The other holds up 0. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1534f937bba835",
       "text": "Mmm, slowly. One hand holds up 1 finger. The other holds up 1. How many fingers in all?",
       "speaker": "zen",
@@ -21105,6 +21793,14 @@
       ]
     },
     {
+      "id": "n0fe00198d8de24",
+      "text": "Mmm, slowly. One hand holds up 2 fingers. The other holds up 0. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n05117d20123305",
       "text": "Mmm, slowly. One hand holds up 2 fingers. The other holds up 1. How many fingers in all?",
       "speaker": "zen",
@@ -21129,6 +21825,14 @@
       ]
     },
     {
+      "id": "n007f41e9d41228",
+      "text": "Mmm, slowly. One hand holds up 3 fingers. The other holds up 0. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n075a2ebea65462",
       "text": "Mmm, slowly. One hand holds up 3 fingers. The other holds up 1. How many fingers in all?",
       "speaker": "zen",
@@ -21145,6 +21849,14 @@
       ]
     },
     {
+      "id": "n04dc1a79e8a9d9",
+      "text": "Mmm, slowly. One hand holds up 4 fingers. The other holds up 0. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1483283a453da5",
       "text": "Mmm, slowly. One hand holds up 4 fingers. The other holds up 1. How many fingers in all?",
       "speaker": "zen",
@@ -21153,8 +21865,56 @@
       ]
     },
     {
+      "id": "n00e0364fadc179",
+      "text": "Mmm, slowly. One hand holds up 5 fingers. The other holds up 0. How many fingers in all?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0325701e16a141",
+      "text": "Mmm, slowly. The hand holds up 1 fingers. 0 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0110e58fa0cb11",
+      "text": "Mmm, slowly. The hand holds up 1 fingers. 1 folds down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n02799810cccf96",
+      "text": "Mmm, slowly. The hand holds up 2 fingers. 0 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0b4f9644a358ca",
       "text": "Mmm, slowly. The hand holds up 2 fingers. 1 folds down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n05052078fbf4a6",
+      "text": "Mmm, slowly. The hand holds up 2 fingers. 2 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1b2c1bf21ec416",
+      "text": "Mmm, slowly. The hand holds up 3 fingers. 0 fold down. How many fingers are still up?",
       "speaker": "zen",
       "kinds": [
         "ask"
@@ -21171,6 +21931,22 @@
     {
       "id": "n1378b26aac8ee7",
       "text": "Mmm, slowly. The hand holds up 3 fingers. 2 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16a76b13771a4d",
+      "text": "Mmm, slowly. The hand holds up 3 fingers. 3 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d97ae9850f8c2",
+      "text": "Mmm, slowly. The hand holds up 4 fingers. 0 fold down. How many fingers are still up?",
       "speaker": "zen",
       "kinds": [
         "ask"
@@ -21195,6 +21971,22 @@
     {
       "id": "n0debe0943df315",
       "text": "Mmm, slowly. The hand holds up 4 fingers. 3 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n13519361d98985",
+      "text": "Mmm, slowly. The hand holds up 4 fingers. 4 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n056bd89e650743",
+      "text": "Mmm, slowly. The hand holds up 5 fingers. 0 fold down. How many fingers are still up?",
       "speaker": "zen",
       "kinds": [
         "ask"
@@ -21227,6 +22019,14 @@
     {
       "id": "n041e3fb80d62d0",
       "text": "Mmm, slowly. The hand holds up 5 fingers. 4 fold down. How many fingers are still up?",
+      "speaker": "zen",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f09a292cea149",
+      "text": "Mmm, slowly. The hand holds up 5 fingers. 5 fold down. How many fingers are still up?",
       "speaker": "zen",
       "kinds": [
         "ask"
@@ -24641,6 +25441,14 @@
       ]
     },
     {
+      "id": "n1c2c4ef3cba50b",
+      "text": "Ooh! I'm on knot 10. Swing me 1 knot on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n127beaa3f3267a",
       "text": "Ooh! I'm on knot 10. Swing me 2 knots on, ten at a time. Where do I land?",
       "speaker": "beaker",
@@ -24651,6 +25459,14 @@
     {
       "id": "n1b8a0779553b48",
       "text": "Ooh! I'm on knot 10. Swing me 3 knots on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0eda4a4d06e707",
+      "text": "Ooh! I'm on knot 20. Swing me 1 knot on, ten at a time. Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -24673,6 +25489,14 @@
       ]
     },
     {
+      "id": "n0b95f1e5aaddc9",
+      "text": "Ooh! I'm on knot 30. Swing me 1 knot on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1058bb2f70ccb5",
       "text": "Ooh! I'm on knot 30. Swing me 2 knots on, ten at a time. Where do I land?",
       "speaker": "beaker",
@@ -24683,6 +25507,14 @@
     {
       "id": "n0f3899813e1141",
       "text": "Ooh! I'm on knot 30. Swing me 3 knots on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16f6fd65407c87",
+      "text": "Ooh! I'm on knot 40. Swing me 1 knot on, ten at a time. Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -24705,6 +25537,14 @@
       ]
     },
     {
+      "id": "n1a112de7b54b7a",
+      "text": "Ooh! I'm on knot 50. Swing me 1 knot on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0a0d18bf4447fb",
       "text": "Ooh! I'm on knot 50. Swing me 2 knots on, ten at a time. Where do I land?",
       "speaker": "beaker",
@@ -24721,6 +25561,14 @@
       ]
     },
     {
+      "id": "n13f4e3846ffe82",
+      "text": "Ooh! I'm on knot 60. Swing me 1 knot on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0ae3cc9d3920ee",
       "text": "Ooh! I'm on knot 60. Swing me 2 knots on, ten at a time. Where do I land?",
       "speaker": "beaker",
@@ -24731,6 +25579,30 @@
     {
       "id": "n1e05a68b2baaa6",
       "text": "Ooh! I'm on knot 60. Swing me 3 knots on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n02db1baa8e08f9",
+      "text": "Ooh! I'm on knot 70. Swing me 1 knot on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16b79af5e3e3e1",
+      "text": "Ooh! I'm on knot 70. Swing me 2 knots on, ten at a time. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n013485399d31dc",
+      "text": "Ooh! I'm on knot 70. Swing me 3 knots on, ten at a time. Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -25137,8 +26009,160 @@
       ]
     },
     {
+      "id": "n00153b10452df2",
+      "text": "Ooh! My basket has 10 bananas. I want 11 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n01115023db30db",
       "text": "Ooh! My basket has 10 bananas. I want 9 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n047c1dda2de2b6",
+      "text": "Ooh! My basket has 11 bananas. I want 10 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n07e8cfe48e8fc8",
+      "text": "Ooh! My basket has 11 bananas. I want 12 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n05cba667cfe24c",
+      "text": "Ooh! My basket has 12 bananas. I want 11 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n03f91595012752",
+      "text": "Ooh! My basket has 12 bananas. I want 13 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n134a553bce14a5",
+      "text": "Ooh! My basket has 13 bananas. I want 12 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0edcada5386492",
+      "text": "Ooh! My basket has 13 bananas. I want 14 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1255486fce51de",
+      "text": "Ooh! My basket has 14 bananas. I want 13 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n03f6bdf1115265",
+      "text": "Ooh! My basket has 14 bananas. I want 15 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n19c1fe312ffdbc",
+      "text": "Ooh! My basket has 15 bananas. I want 14 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0f61455e040501",
+      "text": "Ooh! My basket has 15 bananas. I want 16 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0d53438e6e10c1",
+      "text": "Ooh! My basket has 16 bananas. I want 15 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n175f847217b1a0",
+      "text": "Ooh! My basket has 16 bananas. I want 17 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12b3d0b63b5bdb",
+      "text": "Ooh! My basket has 17 bananas. I want 16 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0dce80c1d77453",
+      "text": "Ooh! My basket has 17 bananas. I want 18 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n10bb2de95629a5",
+      "text": "Ooh! My basket has 18 bananas. I want 17 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n110a4e7e0be02e",
+      "text": "Ooh! My basket has 18 bananas. I want 19 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0df1d486b55635",
+      "text": "Ooh! My basket has 19 bananas. I want 18 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n00a4d5fb3653af",
+      "text": "Ooh! My basket has 19 bananas. I want 20 bananas. Add one, or take one out!",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -25155,6 +26179,14 @@
     {
       "id": "n1d14848f0b5006",
       "text": "Ooh! My basket has 2 bananas. I want 3 bananas. Add one, or take one out!",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n10dddac9171e82",
+      "text": "Ooh! My basket has 20 bananas. I want 19 bananas. Add one, or take one out!",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -25305,6 +26337,38 @@
       ]
     },
     {
+      "id": "n1e58575283f895",
+      "text": "Ooh! My palm has 11 coconuts. 1 drops down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1ce8c9372c886f",
+      "text": "Ooh! My palm has 11 coconuts. 2 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n02b2223529dc01",
+      "text": "Ooh! My palm has 11 coconuts. 3 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n18960e6c498535",
+      "text": "Ooh! My palm has 11 coconuts. 4 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0383a019963e4f",
       "text": "Ooh! My palm has 12 coconuts. 1 drops down, one at a time. Hop me back one stone for each. Where do I land?",
       "speaker": "beaker",
@@ -25337,6 +26401,38 @@
       ]
     },
     {
+      "id": "n04fe67f15e5af3",
+      "text": "Ooh! My palm has 14 coconuts. 1 drops down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n09835aa323276b",
+      "text": "Ooh! My palm has 14 coconuts. 2 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c023dfc4df9a8",
+      "text": "Ooh! My palm has 14 coconuts. 3 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0f3530afe3685e",
+      "text": "Ooh! My palm has 14 coconuts. 4 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0ae49fa64e52b5",
       "text": "Ooh! My palm has 15 coconuts. 1 drops down, one at a time. Hop me back one stone for each. Where do I land?",
       "speaker": "beaker",
@@ -25363,6 +26459,70 @@
     {
       "id": "n035859986b5688",
       "text": "Ooh! My palm has 15 coconuts. 4 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0276900d757619",
+      "text": "Ooh! My palm has 16 coconuts. 1 drops down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0e81684d3777b4",
+      "text": "Ooh! My palm has 16 coconuts. 2 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1c9da6a1cf76cb",
+      "text": "Ooh! My palm has 16 coconuts. 3 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1d1f9fedc519c9",
+      "text": "Ooh! My palm has 16 coconuts. 4 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ab1f19b889e70",
+      "text": "Ooh! My palm has 17 coconuts. 1 drops down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n04cb8240a048ca",
+      "text": "Ooh! My palm has 17 coconuts. 2 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n091c0004767c21",
+      "text": "Ooh! My palm has 17 coconuts. 3 drop down, one at a time. Hop me back one stone for each. Where do I land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0abbef79f87844",
+      "text": "Ooh! My palm has 17 coconuts. 4 drop down, one at a time. Hop me back one stone for each. Where do I land?",
       "speaker": "beaker",
       "kinds": [
         "ask"
@@ -27177,6 +28337,46 @@
       ]
     },
     {
+      "id": "n0ce400588272b8",
+      "text": "Read the number sentence again. 11 minus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n161438601ec9b3",
+      "text": "Read the number sentence again. 11 minus 2 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a3c66bdd7ed8c",
+      "text": "Read the number sentence again. 11 minus 3 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e0fcf74a3e3fa",
+      "text": "Read the number sentence again. 11 minus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n151822d7214cf6",
+      "text": "Read the number sentence again. 11 plus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1478b8ef891603",
       "text": "Read the number sentence again. 11 plus 2 equals what number?",
       "speaker": "newton",
@@ -27233,6 +28433,14 @@
       ]
     },
     {
+      "id": "n0eb72c93ddadf5",
+      "text": "Read the number sentence again. 12 plus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0899b3e12faee4",
       "text": "Read the number sentence again. 12 plus 2 equals what number?",
       "speaker": "newton",
@@ -27251,6 +28459,62 @@
     {
       "id": "n04771c54a391cd",
       "text": "Read the number sentence again. 12 plus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1a719d04a5bf7a",
+      "text": "Read the number sentence again. 13 minus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0538fab0e004df",
+      "text": "Read the number sentence again. 13 plus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bee98810e57f1",
+      "text": "Read the number sentence again. 14 minus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d0a85793025a1",
+      "text": "Read the number sentence again. 14 minus 2 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0db7b4584be954",
+      "text": "Read the number sentence again. 14 minus 3 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n057367b7c9ee02",
+      "text": "Read the number sentence again. 14 minus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n017675a9121c6b",
+      "text": "Read the number sentence again. 14 plus 1 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -27313,6 +28577,14 @@
       ]
     },
     {
+      "id": "n19d79ea0ef1416",
+      "text": "Read the number sentence again. 15 plus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n05cc13f3d09ae7",
       "text": "Read the number sentence again. 15 plus 2 equals what number?",
       "speaker": "newton",
@@ -27331,6 +28603,86 @@
     {
       "id": "n1123d6c46b0f68",
       "text": "Read the number sentence again. 15 plus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1485d90e919677",
+      "text": "Read the number sentence again. 16 minus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c247930f380c4",
+      "text": "Read the number sentence again. 16 minus 2 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f294047101867",
+      "text": "Read the number sentence again. 16 minus 3 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e878cc76dbb06",
+      "text": "Read the number sentence again. 16 minus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16af62f2312e61",
+      "text": "Read the number sentence again. 16 plus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ea671b28fd29a",
+      "text": "Read the number sentence again. 17 minus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n196ec66f6725da",
+      "text": "Read the number sentence again. 17 minus 2 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n159b077633e829",
+      "text": "Read the number sentence again. 17 minus 3 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19d2724c69aff0",
+      "text": "Read the number sentence again. 17 minus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03931b38c86fc2",
+      "text": "Read the number sentence again. 17 plus 1 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -27363,6 +28715,30 @@
     {
       "id": "n16703a2cd06c13",
       "text": "Read the number sentence again. 18 minus 4 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n133970a5434dd1",
+      "text": "Read the number sentence again. 18 plus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bc855aebc3ad0",
+      "text": "Read the number sentence again. 19 minus 1 equals what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ce80149d95906",
+      "text": "Read the number sentence again. 19 plus 1 equals what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -29147,6 +30523,14 @@
     {
       "id": "n1875525a60cec5",
       "text": "Read the number sentence again. 70, 80, 90, what number?",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e5cdb04f36f9f",
+      "text": "Read the number sentence again. 70, 80, what number?",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -32353,6 +33737,14 @@
       ]
     },
     {
+      "id": "n06bfb667a10cdd",
+      "text": "Say 11. Then say one number less for each hop.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1883676e818ae6",
       "text": "Say 12 in your head. Then say the next number for each hop.",
       "speaker": "newton",
@@ -32377,6 +33769,14 @@
       ]
     },
     {
+      "id": "n1143923387ac0c",
+      "text": "Say 14. Then say one number less for each hop.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n01f429feb9e338",
       "text": "Say 15 in your head. Then say the next number for each hop.",
       "speaker": "newton",
@@ -32387,6 +33787,22 @@
     {
       "id": "n0cbdd94919e722",
       "text": "Say 15. Then say one number less for each hop.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09afaad1883de1",
+      "text": "Say 16. Then say one number less for each hop.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17235c18ecefe3",
+      "text": "Say 17. Then say one number less for each hop.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -32467,6 +33883,14 @@
     {
       "id": "n00cf3b80a08f1a",
       "text": "Say 7 in your head. Then say the next number for each hop.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c8aa46e7fd3e7",
+      "text": "Say 70. Then say the next ten for each hop.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -32889,6 +34313,22 @@
       ]
     },
     {
+      "id": "n0a78503db34488",
+      "text": "Start at 1. Fold down one finger at a time and count back 0.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10e377e99ff849",
+      "text": "Start at 1. Fold down one finger at a time and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n06e28b90984296",
       "text": "Start at 1. Hold up one finger for each step up to 2. Then count your fingers.",
       "speaker": "newton",
@@ -32931,6 +34371,14 @@
     {
       "id": "n1a5c0898c7d48d",
       "text": "Start at 1. Hold up one finger for each step up to 7. Then count your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n072cb5b40ded44",
+      "text": "Start at 1. Put up one finger at a time, 0 in all, and count on from 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -33353,6 +34801,14 @@
       ]
     },
     {
+      "id": "n07ef7bd3deba15",
+      "text": "Start at 10. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1cf18e5d1e5dde",
       "text": "Start at 10. Hop on 2 tens. Where do you land?",
       "speaker": "beaker",
@@ -33451,6 +34907,14 @@
     {
       "id": "n1daf5023e544f2",
       "text": "Start at 11 and count back 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04e6af38d8864f",
+      "text": "Start at 11 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -33569,6 +35033,38 @@
       ]
     },
     {
+      "id": "n024e62273cc967",
+      "text": "Start at 11. Count back 1, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f973c6de2b86f",
+      "text": "Start at 11. Count back 2, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0ec126d02ae64f",
+      "text": "Start at 11. Count back 3, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n06d55ef21e27a3",
+      "text": "Start at 11. Count back 4, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0e0e2872b69c7a",
       "text": "Start at 11. Count on 2 hops. Where do you land?",
       "speaker": "beaker",
@@ -33675,6 +35171,14 @@
     {
       "id": "n1aab722a954b0b",
       "text": "Start at 12 and count back 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1482735757be08",
+      "text": "Start at 12 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -33937,6 +35441,14 @@
       ]
     },
     {
+      "id": "n1cc580657136e7",
+      "text": "Start at 13 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n14cbd9691a0e44",
       "text": "Start at 13 and take away 0, one at a time.",
       "speaker": "newton",
@@ -34113,6 +35625,14 @@
       ]
     },
     {
+      "id": "n0dfee5af846f3d",
+      "text": "Start at 14 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n040a2aa4dfa958",
       "text": "Start at 14 and count on 2.",
       "speaker": "newton",
@@ -34225,6 +35745,38 @@
       ]
     },
     {
+      "id": "n1fce417c5ff8dd",
+      "text": "Start at 14. Count back 1, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n01c9068a29e7ec",
+      "text": "Start at 14. Count back 2, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n07b438b9e3b0a0",
+      "text": "Start at 14. Count back 3, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0421e3deac7bee",
+      "text": "Start at 14. Count back 4, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0387bd829210b3",
       "text": "Start at 14. Count on 2 hops. Where do you land?",
       "speaker": "beaker",
@@ -34331,6 +35883,14 @@
     {
       "id": "n13bd5a2c44aa43",
       "text": "Start at 15 and count back 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1859e92b5edfeb",
+      "text": "Start at 15 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -34593,6 +36153,14 @@
       ]
     },
     {
+      "id": "n0367f1f61b9820",
+      "text": "Start at 16 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n10fef22784c22b",
       "text": "Start at 16 and take away 0, one at a time.",
       "speaker": "newton",
@@ -34681,6 +36249,38 @@
       ]
     },
     {
+      "id": "n088bf589cf14a2",
+      "text": "Start at 16. Count back 1, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n00e77fbb21c411",
+      "text": "Start at 16. Count back 2, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n11b71afe5ca980",
+      "text": "Start at 16. Count back 3, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1f8121da9ac3c4",
+      "text": "Start at 16. Count back 4, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n0e3c871df27094",
       "text": "Start at 17 and count back 0.",
       "speaker": "newton",
@@ -34763,6 +36363,14 @@
     {
       "id": "n1941d0efbb95d6",
       "text": "Start at 17 and count back 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c00a23d113905",
+      "text": "Start at 17 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -34857,6 +36465,38 @@
       ]
     },
     {
+      "id": "n1e8125d7bdf65a",
+      "text": "Start at 17. Count back 1, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n12531644b4f239",
+      "text": "Start at 17. Count back 2, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n187b0c2b3cd89d",
+      "text": "Start at 17. Count back 3, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n01d1b88e8e0e9e",
+      "text": "Start at 17. Count back 4, one hop at a time. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n03d230f98ab9ea",
       "text": "Start at 18 and count back 0.",
       "speaker": "newton",
@@ -34939,6 +36579,14 @@
     {
       "id": "n0e691dfe65007d",
       "text": "Start at 18 and count back 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d2d072a9a0d57",
+      "text": "Start at 18 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35147,6 +36795,14 @@
     {
       "id": "n096eec53d10495",
       "text": "Start at 19 and count back 9.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15fe1eb0fd8e81",
+      "text": "Start at 19 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35497,8 +37153,24 @@
       ]
     },
     {
+      "id": "n05dd3b224248d0",
+      "text": "Start at 2. Fold down one finger at a time and count back 0.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n119bf9cb2af383",
       "text": "Start at 2. Fold down one finger at a time and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05c36a3f28cca3",
+      "text": "Start at 2. Fold down one finger at a time and count back 2.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35547,6 +37219,14 @@
     {
       "id": "n0771d95b697b10",
       "text": "Start at 2. Hold up one finger for each step up to 8. Then count your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0427339a8d53a8",
+      "text": "Start at 2. Put up one finger at a time, 0 in all, and count on from 2.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -35857,6 +37537,14 @@
       ]
     },
     {
+      "id": "n0237411d9f4e56",
+      "text": "Start at 20. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n1d8a0bac05324c",
       "text": "Start at 20. Hop on 2 tens. Where do you land?",
       "speaker": "beaker",
@@ -36153,6 +37841,14 @@
       ]
     },
     {
+      "id": "n179bcefc4bd07d",
+      "text": "Start at 3. Fold down one finger at a time and count back 0.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n025826f3eef838",
       "text": "Start at 3. Fold down one finger at a time and count back 1.",
       "speaker": "newton",
@@ -36163,6 +37859,14 @@
     {
       "id": "n04ec8c1aca7327",
       "text": "Start at 3. Fold down one finger at a time and count back 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n060b5c52462fc6",
+      "text": "Start at 3. Fold down one finger at a time and count back 3.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36211,6 +37915,14 @@
     {
       "id": "n1ab258e4668978",
       "text": "Start at 3. Hold up one finger for each step up to 9. Then count your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cce9937da51f8",
+      "text": "Start at 3. Put up one finger at a time, 0 in all, and count on from 3.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36310,6 +38022,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n11b49f2983eabb",
+      "text": "Start at 30. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -36649,6 +38369,14 @@
       ]
     },
     {
+      "id": "n1453d9f0a8b908",
+      "text": "Start at 4. Fold down one finger at a time and count back 0.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n059323b37e9548",
       "text": "Start at 4. Fold down one finger at a time and count back 1.",
       "speaker": "newton",
@@ -36667,6 +38395,14 @@
     {
       "id": "n1c94ade3f6ed08",
       "text": "Start at 4. Fold down one finger at a time and count back 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n046ef9d7de977d",
+      "text": "Start at 4. Fold down one finger at a time and count back 4.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36739,6 +38475,14 @@
     {
       "id": "n1267b9194eae71",
       "text": "Start at 4. Hold up one finger for each step up to 9. Then count your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1829044f073b18",
+      "text": "Start at 4. Put up one finger at a time, 0 in all, and count on from 4.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -36830,6 +38574,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n1b8b436b3640ff",
+      "text": "Start at 40. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -37185,6 +38937,14 @@
       ]
     },
     {
+      "id": "n12ea5bcae74dac",
+      "text": "Start at 5. Fold down one finger at a time and count back 0.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n18c14ad553d449",
       "text": "Start at 5. Fold down one finger at a time and count back 1.",
       "speaker": "newton",
@@ -37211,6 +38971,14 @@
     {
       "id": "n1ced57ff62298a",
       "text": "Start at 5. Fold down one finger at a time and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01cad9982246de",
+      "text": "Start at 5. Fold down one finger at a time and count back 5.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -37267,6 +39035,14 @@
     {
       "id": "n01ed901fb9cd30",
       "text": "Start at 5. Hold up one finger for each step up to 9. Then count your fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c9f1e15f63cbf",
+      "text": "Start at 5. Put up one finger at a time, 0 in all, and count on from 5.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -37350,6 +39126,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n034a23947f82f4",
+      "text": "Start at 50. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -37873,6 +39657,14 @@
       ]
     },
     {
+      "id": "n0cca0dfe208dab",
+      "text": "Start at 60. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
       "id": "n101e41a0284964",
       "text": "Start at 60. Hop on 2 tens. Where do you land?",
       "speaker": "beaker",
@@ -38366,6 +40158,30 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n031d8515cd84b8",
+      "text": "Start at 70. Hop on 1 ten. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n16d8d1129135ce",
+      "text": "Start at 70. Hop on 2 tens. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n1334327c82cfe4",
+      "text": "Start at 70. Hop on 3 tens. Where do you land?",
+      "speaker": "beaker",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -42569,6 +44385,46 @@
       ]
     },
     {
+      "id": "n16121bec42a755",
+      "text": "The glowing box is the number to find. Start at 11 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fc7ef0dbb39b2",
+      "text": "The glowing box is the number to find. Start at 11 and count back 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fd1293177fa91",
+      "text": "The glowing box is the number to find. Start at 11 and count back 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1ebe3961ce0859",
+      "text": "The glowing box is the number to find. Start at 11 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09b4ea845b7f3f",
+      "text": "The glowing box is the number to find. Start at 11 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n129667e5ee883a",
       "text": "The glowing box is the number to find. Start at 11 and count on 2.",
       "speaker": "newton",
@@ -42625,6 +44481,14 @@
       ]
     },
     {
+      "id": "n1e7ee87ecccfd6",
+      "text": "The glowing box is the number to find. Start at 12 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n154cd8ea28943f",
       "text": "The glowing box is the number to find. Start at 12 and count on 2.",
       "speaker": "newton",
@@ -42643,6 +44507,62 @@
     {
       "id": "n07e017d8743a9c",
       "text": "The glowing box is the number to find. Start at 12 and count on 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0713282a57c27d",
+      "text": "The glowing box is the number to find. Start at 13 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03ed92f68bb4df",
+      "text": "The glowing box is the number to find. Start at 13 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n04a7a12033c805",
+      "text": "The glowing box is the number to find. Start at 14 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15ccbfb78cb47d",
+      "text": "The glowing box is the number to find. Start at 14 and count back 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11f1190f4a3fe3",
+      "text": "The glowing box is the number to find. Start at 14 and count back 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f29c9bcc7859c",
+      "text": "The glowing box is the number to find. Start at 14 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1389a4df8e04fb",
+      "text": "The glowing box is the number to find. Start at 14 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -42705,6 +44625,14 @@
       ]
     },
     {
+      "id": "n14c55282c5d709",
+      "text": "The glowing box is the number to find. Start at 15 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0972c7619e0d95",
       "text": "The glowing box is the number to find. Start at 15 and count on 2.",
       "speaker": "newton",
@@ -42723,6 +44651,86 @@
     {
       "id": "n190892fe964bae",
       "text": "The glowing box is the number to find. Start at 15 and count on 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11627095ef87b7",
+      "text": "The glowing box is the number to find. Start at 16 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e6bb2a021efe4",
+      "text": "The glowing box is the number to find. Start at 16 and count back 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b38039065c58f",
+      "text": "The glowing box is the number to find. Start at 16 and count back 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e23a4ce4a0dc8",
+      "text": "The glowing box is the number to find. Start at 16 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n146ada66e0e3af",
+      "text": "The glowing box is the number to find. Start at 16 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n128ffb5d1287f2",
+      "text": "The glowing box is the number to find. Start at 17 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08e608b6170f6a",
+      "text": "The glowing box is the number to find. Start at 17 and count back 2.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n07830c0f444950",
+      "text": "The glowing box is the number to find. Start at 17 and count back 3.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0f88fae9ff5b4a",
+      "text": "The glowing box is the number to find. Start at 17 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n021a02aec65128",
+      "text": "The glowing box is the number to find. Start at 17 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -42755,6 +44763,30 @@
     {
       "id": "n1e05e50250c956",
       "text": "The glowing box is the number to find. Start at 18 and count back 4.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0eb3470de4c89d",
+      "text": "The glowing box is the number to find. Start at 18 and count on 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n109ecd40688f6b",
+      "text": "The glowing box is the number to find. Start at 19 and count back 1.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0566ed1000a95f",
+      "text": "The glowing box is the number to find. Start at 19 and count on 1.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -45561,6 +47593,158 @@
       ]
     },
     {
+      "id": "n189ddf28b30fdd",
+      "text": "There are 10. My number is one more than 10. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n192bde19d2b983",
+      "text": "There are 11. My number is one less than 11. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ed22bf4b1e3f1",
+      "text": "There are 11. My number is one more than 11. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n150dace489fb3f",
+      "text": "There are 12. My number is one less than 12. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1e18def73d61e5",
+      "text": "There are 12. My number is one more than 12. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08353fffac4c84",
+      "text": "There are 13. My number is one less than 13. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n05e5a223126f40",
+      "text": "There are 13. My number is one more than 13. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n17184c9bae6033",
+      "text": "There are 14. My number is one less than 14. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a53ca438d1eed",
+      "text": "There are 14. My number is one more than 14. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bc5a2e4f2d85b",
+      "text": "There are 15. My number is one less than 15. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bbeadfafea02b",
+      "text": "There are 15. My number is one more than 15. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n133ab2f24666a0",
+      "text": "There are 16. My number is one less than 16. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11a837a51f117d",
+      "text": "There are 16. My number is one more than 16. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n166b7b3094560d",
+      "text": "There are 17. My number is one less than 17. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n156b389c62818e",
+      "text": "There are 17. My number is one more than 17. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n175f5985c86164",
+      "text": "There are 18. My number is one less than 18. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c9b59a14e8472",
+      "text": "There are 18. My number is one more than 18. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d288b068e04d5",
+      "text": "There are 19. My number is one less than 19. Take one out of the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16408018bd07d1",
+      "text": "There are 19. My number is one more than 19. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c74329ceb69ec",
       "text": "There are 2. My number is one less than 2. Take one out of the glowing space.",
       "speaker": "newton",
@@ -45571,6 +47755,14 @@
     {
       "id": "n058bebcefa5247",
       "text": "There are 2. My number is one more than 2. Add one to the glowing space.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12108ac441f656",
+      "text": "There are 20. My number is one less than 20. Take one out of the glowing space.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -46681,6 +48873,38 @@
       ]
     },
     {
+      "id": "n0b247d4175ae08",
+      "text": "Watch: 1 finger up. Fold 0 down: 0, 1. 1 finger is still up. So 1 minus 0 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00c30040b7f6e3",
+      "text": "Watch: 1 finger up. Fold 1 down: 0. 0 fingers are still up. So 1 minus 1 equals 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n020aa00600a334",
+      "text": "Watch: 1 finger, then 0 more: 2, 1. That is 1 finger. So 0 plus 1 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a28aeb4065378",
+      "text": "Watch: 1 finger, then 0 more: 2, 1. That is 1 finger. So 1 plus 0 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n06bc22130471a4",
       "text": "Watch: 1 finger, then 1 more: 2. That is 2 fingers. So 1 plus 1 equals 2. Now you try.",
       "speaker": "newton",
@@ -46801,6 +49025,14 @@
       ]
     },
     {
+      "id": "n0cd8284186cf1a",
+      "text": "Watch: 10 and one more is 11. I add one, and now there are 11. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n18f1f500592071",
       "text": "Watch: 10 bananas here and 10 bananas there. They are the same, so we tap Same. Now you try.",
       "speaker": "newton",
@@ -46833,6 +49065,14 @@
       ]
     },
     {
+      "id": "n0cdb4dde968ff1",
+      "text": "Watch: 11 and one more is 12. I add one, and now there are 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n00c814afe5fd7f",
       "text": "Watch: 11 is 1 ten and 1 one. I fill the tie ring 1 time, so 1 ten is tied. Then I leave 1 single loose. Now you try.",
       "speaker": "newton",
@@ -46843,6 +49083,14 @@
     {
       "id": "n1e0bce0d8435fb",
       "text": "Watch: 11 is 1 ten and 1 one. I place 1 long stick and 1 single. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n033756e316855e",
+      "text": "Watch: 12 and one more is 13. I add one, and now there are 13. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -46865,6 +49113,14 @@
       ]
     },
     {
+      "id": "n09f5c424212185",
+      "text": "Watch: 13 and one more is 14. I add one, and now there are 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1bff4972b3e7c9",
       "text": "Watch: 13 is 1 ten and 3 ones. I fill the tie ring 1 time, so 1 ten is tied. Then I leave 3 singles loose. Now you try.",
       "speaker": "newton",
@@ -46875,6 +49131,14 @@
     {
       "id": "n0c94c2c0048688",
       "text": "Watch: 13 is 1 ten and 3 ones. I place 1 long stick and 3 singles. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ecd6a4294e2ef",
+      "text": "Watch: 14 and one more is 15. I add one, and now there are 15. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -46897,6 +49161,14 @@
       ]
     },
     {
+      "id": "n053e38946d7a17",
+      "text": "Watch: 15 and one more is 16. I add one, and now there are 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1a9e06eae135e9",
       "text": "Watch: 15 is 1 ten and 5 ones. I fill the tie ring 1 time, so 1 ten is tied. Then I leave 5 singles loose. Now you try.",
       "speaker": "newton",
@@ -46907,6 +49179,14 @@
     {
       "id": "n185452cec63baa",
       "text": "Watch: 15 is 1 ten and 5 ones. I place 1 long stick and 5 singles. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19dbbb9ba4be12",
+      "text": "Watch: 16 and one more is 17. I add one, and now there are 17. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -46929,6 +49209,14 @@
       ]
     },
     {
+      "id": "n09bf771193c895",
+      "text": "Watch: 17 and one more is 18. I add one, and now there are 18. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n00d9c587839404",
       "text": "Watch: 17 is 1 ten and 7 ones. I fill the tie ring 1 time, so 1 ten is tied. Then I leave 7 singles loose. Now you try.",
       "speaker": "newton",
@@ -46945,6 +49233,14 @@
       ]
     },
     {
+      "id": "n0ec8199c1a63ac",
+      "text": "Watch: 18 and one more is 19. I add one, and now there are 19. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n007a56b10db98f",
       "text": "Watch: 18 is 1 ten and 8 ones. I fill the tie ring 1 time, so 1 ten is tied. Then I leave 8 singles loose. Now you try.",
       "speaker": "newton",
@@ -46955,6 +49251,14 @@
     {
       "id": "n049e3a2d12ccb4",
       "text": "Watch: 18 is 1 ten and 8 ones. I place 1 long stick and 8 singles. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n127d8236e03fa8",
+      "text": "Watch: 19 and one more is 20. I add one, and now there are 20. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -47169,8 +49473,40 @@
       ]
     },
     {
+      "id": "n18f5449542c760",
+      "text": "Watch: 2 fingers up. Fold 0 down: 1, 2. 2 fingers are still up. So 2 minus 0 equals 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1b3c88e612a173",
       "text": "Watch: 2 fingers up. Fold 1 down: 1. 1 finger is still up. So 2 minus 1 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d58ca7056f545",
+      "text": "Watch: 2 fingers up. Fold 2 down: 1, 0. 0 fingers are still up. So 2 minus 2 equals 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n071a2cda518889",
+      "text": "Watch: 2 fingers, then 0 more: 3, 2. That is 2 fingers. So 0 plus 2 equals 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cc757afba688b",
+      "text": "Watch: 2 fingers, then 0 more: 3, 2. That is 2 fingers. So 2 plus 0 equals 2. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -47545,6 +49881,14 @@
       ]
     },
     {
+      "id": "n17481e275e2526",
+      "text": "Watch: 3 fingers up. Fold 0 down: 2, 3. 3 fingers are still up. So 3 minus 0 equals 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n197f36f81ff50c",
       "text": "Watch: 3 fingers up. Fold 1 down: 2. 2 fingers are still up. So 3 minus 1 equals 2. Now you try.",
       "speaker": "newton",
@@ -47555,6 +49899,30 @@
     {
       "id": "n01af3f9798969b",
       "text": "Watch: 3 fingers up. Fold 2 down: 2, 1. 1 finger is still up. So 3 minus 2 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0178a9067ef7c9",
+      "text": "Watch: 3 fingers up. Fold 3 down: 2, 1, 0. 0 fingers are still up. So 3 minus 3 equals 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0837a4d90fe888",
+      "text": "Watch: 3 fingers, then 0 more: 4, 3. That is 3 fingers. So 0 plus 3 equals 3. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12233801d8126b",
+      "text": "Watch: 3 fingers, then 0 more: 4, 3. That is 3 fingers. So 3 plus 0 equals 3. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -47937,6 +50305,14 @@
       ]
     },
     {
+      "id": "n055f7eb838ea17",
+      "text": "Watch: 4 fingers up. Fold 0 down: 3, 4. 4 fingers are still up. So 4 minus 0 equals 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n19a58b2c0a2000",
       "text": "Watch: 4 fingers up. Fold 1 down: 3. 3 fingers are still up. So 4 minus 1 equals 3. Now you try.",
       "speaker": "newton",
@@ -47955,6 +50331,30 @@
     {
       "id": "n1e4ff2e06c9fd1",
       "text": "Watch: 4 fingers up. Fold 3 down: 3, 2, 1. 1 finger is still up. So 4 minus 3 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19a0aae6326650",
+      "text": "Watch: 4 fingers up. Fold 4 down: 3, 2, 1, 0. 0 fingers are still up. So 4 minus 4 equals 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n125f126a0c2a4d",
+      "text": "Watch: 4 fingers, then 0 more: 5, 4. That is 4 fingers. So 0 plus 4 equals 4. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c44db8f848492",
+      "text": "Watch: 4 fingers, then 0 more: 5, 4. That is 4 fingers. So 4 plus 0 equals 4. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -48233,6 +50633,14 @@
       ]
     },
     {
+      "id": "n0071f9ad25b6d1",
+      "text": "Watch: 5 fingers up. Fold 0 down: 4, 5. 5 fingers are still up. So 5 minus 0 equals 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1ac4a90b73da9a",
       "text": "Watch: 5 fingers up. Fold 1 down: 4. 4 fingers are still up. So 5 minus 1 equals 4. Now you try.",
       "speaker": "newton",
@@ -48259,6 +50667,30 @@
     {
       "id": "n15286e6973fdb8",
       "text": "Watch: 5 fingers up. Fold 4 down: 4, 3, 2, 1. 1 finger is still up. So 5 minus 4 equals 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0bb0842005305a",
+      "text": "Watch: 5 fingers up. Fold 5 down: 4, 3, 2, 1, 0. 0 fingers are still up. So 5 minus 5 equals 0. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12b7791760d95b",
+      "text": "Watch: 5 fingers, then 0 more: 6, 5. That is 5 fingers. So 0 plus 5 equals 5. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n02a57d0f25b25f",
+      "text": "Watch: 5 fingers, then 0 more: 6, 5. That is 5 fingers. So 5 plus 0 equals 5. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -49649,6 +52081,22 @@
       ]
     },
     {
+      "id": "n0a1f0abc6b15bb",
+      "text": "Watch: I move them in one at a time and count 1, 2. There are 2. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1c8361f442eec2",
+      "text": "Watch: I move them in one at a time and count 1. There are 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n11497a1614afd1",
       "text": "Watch: I put one in each space and count one, two, all the way to 1. Now you try.",
       "speaker": "newton",
@@ -50753,6 +53201,46 @@
       ]
     },
     {
+      "id": "n14f0cef796cd39",
+      "text": "Watch: I start on 10 and count on by tens: 20. I land on 20. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b59750577cfba",
+      "text": "Watch: I start on 11 and count back 1: 10. I land on 10. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c22b449d83192",
+      "text": "Watch: I start on 11 and count back 2: 10, 9. I land on 9. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n008466b4c4e2f0",
+      "text": "Watch: I start on 11 and count back 3: 10, 9, 8. I land on 8. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e986ff89cbcc7",
+      "text": "Watch: I start on 11 and count back 4: 10, 9, 8, 7. I land on 7. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n01451fe953c15e",
       "text": "Watch: I start on 11 and count on 2: 12, 13. I land on 13. Now you try.",
       "speaker": "newton",
@@ -50827,6 +53315,38 @@
     {
       "id": "n09459b41edf186",
       "text": "Watch: I start on 12 and count on 4: 13, 14, 15, 16. I land on 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0290d63964ecb5",
+      "text": "Watch: I start on 14 and count back 1: 13. I land on 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fd84d8c3ab2d9",
+      "text": "Watch: I start on 14 and count back 2: 13, 12. I land on 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0d7a458efdfc79",
+      "text": "Watch: I start on 14 and count back 3: 13, 12, 11. I land on 11. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a10365525482e",
+      "text": "Watch: I start on 14 and count back 4: 13, 12, 11, 10. I land on 10. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -50913,6 +53433,70 @@
       ]
     },
     {
+      "id": "n02c28cfadee415",
+      "text": "Watch: I start on 16 and count back 1: 15. I land on 15. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1d7014e86d0992",
+      "text": "Watch: I start on 16 and count back 2: 15, 14. I land on 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n155d610ad15617",
+      "text": "Watch: I start on 16 and count back 3: 15, 14, 13. I land on 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n11e77ec149b7f1",
+      "text": "Watch: I start on 16 and count back 4: 15, 14, 13, 12. I land on 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08e1898c72d393",
+      "text": "Watch: I start on 17 and count back 1: 16. I land on 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1159a2b656705f",
+      "text": "Watch: I start on 17 and count back 2: 16, 15. I land on 15. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16df4c5162bfd3",
+      "text": "Watch: I start on 17 and count back 3: 16, 15, 14. I land on 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n181a7f462e1540",
+      "text": "Watch: I start on 17 and count back 4: 16, 15, 14, 13. I land on 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n147d087202f5ee",
       "text": "Watch: I start on 18 and count back 1: 17. I land on 17. Now you try.",
       "speaker": "newton",
@@ -50993,6 +53577,14 @@
       ]
     },
     {
+      "id": "n1c406fc1f8ef90",
+      "text": "Watch: I start on 20 and count on by tens: 30. I land on 30. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1888f8b4832b98",
       "text": "Watch: I start on 30 and count on by tens: 40, 50, 60. I land on 60. Now you try.",
       "speaker": "newton",
@@ -51003,6 +53595,14 @@
     {
       "id": "n17057d24827ea0",
       "text": "Watch: I start on 30 and count on by tens: 40, 50. I land on 50. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0fc890c987f4f3",
+      "text": "Watch: I start on 30 and count on by tens: 40. I land on 40. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -51049,6 +53649,14 @@
       ]
     },
     {
+      "id": "n1ecf8b51b6ee1d",
+      "text": "Watch: I start on 40 and count on by tens: 50. I land on 50. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1e4593dc8d1ed4",
       "text": "Watch: I start on 50 and count on by tens: 60, 70, 80. I land on 80. Now you try.",
       "speaker": "newton",
@@ -51059,6 +53667,14 @@
     {
       "id": "n11cd33d8ed88a9",
       "text": "Watch: I start on 50 and count on by tens: 60, 70. I land on 70. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1deb8af1e97612",
+      "text": "Watch: I start on 50 and count on by tens: 60. I land on 60. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -51105,6 +53721,14 @@
       ]
     },
     {
+      "id": "n10848fd3e97065",
+      "text": "Watch: I start on 60 and count on by tens: 70. I land on 70. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0f306ef1cf8896",
       "text": "Watch: I start on 7 and count on 2: 8, 9. I land on 9. Now you try.",
       "speaker": "newton",
@@ -51123,6 +53747,30 @@
     {
       "id": "n09b67d323bfa3e",
       "text": "Watch: I start on 7 and count on 4: 8, 9, 10, 11. I land on 11. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1339e6532162e5",
+      "text": "Watch: I start on 70 and count on by tens: 80, 90, 100. I land on 100. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n057e3148e33e55",
+      "text": "Watch: I start on 70 and count on by tens: 80, 90. I land on 90. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f4e3f1cdc197d",
+      "text": "Watch: I start on 70 and count on by tens: 80. I land on 80. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -51689,6 +54337,46 @@
       ]
     },
     {
+      "id": "n0352f3fcc4d2f5",
+      "text": "Watch: Start at 11 and count back 1. The box is 10. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n16a88bd14914f7",
+      "text": "Watch: Start at 11 and count back 2. The box is 9. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15fc1b851b5fd9",
+      "text": "Watch: Start at 11 and count back 3. The box is 8. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0de709cc6e3e2d",
+      "text": "Watch: Start at 11 and count back 4. The box is 7. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0795901ef4bd06",
+      "text": "Watch: Start at 11 and count on 1. The box is 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0d041845913e47",
       "text": "Watch: Start at 11 and count on 2. The box is 13. Now you try.",
       "speaker": "newton",
@@ -51745,6 +54433,14 @@
       ]
     },
     {
+      "id": "n0102c20226918f",
+      "text": "Watch: Start at 12 and count on 1. The box is 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c9f4641d52a9e",
       "text": "Watch: Start at 12 and count on 2. The box is 14. Now you try.",
       "speaker": "newton",
@@ -51763,6 +54459,62 @@
     {
       "id": "n1ee514f7eb743e",
       "text": "Watch: Start at 12 and count on 4. The box is 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1bdff62f6e68e9",
+      "text": "Watch: Start at 13 and count back 1. The box is 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n137edbc1f320fa",
+      "text": "Watch: Start at 13 and count on 1. The box is 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n12c6dab85ad2e8",
+      "text": "Watch: Start at 14 and count back 1. The box is 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n092cc9d03d1b6d",
+      "text": "Watch: Start at 14 and count back 2. The box is 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n03ad979443353c",
+      "text": "Watch: Start at 14 and count back 3. The box is 11. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0c04e0e90eba3e",
+      "text": "Watch: Start at 14 and count back 4. The box is 10. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n08976a55f2ed2d",
+      "text": "Watch: Start at 14 and count on 1. The box is 15. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -51825,6 +54577,14 @@
       ]
     },
     {
+      "id": "n1ac8fb5057e519",
+      "text": "Watch: Start at 15 and count on 1. The box is 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n09f2f9d948b76a",
       "text": "Watch: Start at 15 and count on 2. The box is 17. Now you try.",
       "speaker": "newton",
@@ -51843,6 +54603,86 @@
     {
       "id": "n1f1ca1921c86a4",
       "text": "Watch: Start at 15 and count on 4. The box is 19. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n192a0a90657b7d",
+      "text": "Watch: Start at 16 and count back 1. The box is 15. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01647241aa63a1",
+      "text": "Watch: Start at 16 and count back 2. The box is 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n14307ea798566c",
+      "text": "Watch: Start at 16 and count back 3. The box is 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1fe4c4c6d01331",
+      "text": "Watch: Start at 16 and count back 4. The box is 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n109f94416e97c3",
+      "text": "Watch: Start at 16 and count on 1. The box is 17. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18c29149c43870",
+      "text": "Watch: Start at 17 and count back 1. The box is 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1af34220038821",
+      "text": "Watch: Start at 17 and count back 2. The box is 15. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n18967495fd3bf1",
+      "text": "Watch: Start at 17 and count back 3. The box is 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1845ebf0b87c8f",
+      "text": "Watch: Start at 17 and count back 4. The box is 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0cc00d558625eb",
+      "text": "Watch: Start at 17 and count on 1. The box is 18. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -51875,6 +54715,30 @@
     {
       "id": "n16ae669e25d129",
       "text": "Watch: Start at 18 and count back 4. The box is 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n06712e00e826fd",
+      "text": "Watch: Start at 18 and count on 1. The box is 19. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1cc19ec3cf38f2",
+      "text": "Watch: Start at 19 and count back 1. The box is 18. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09469082b85332",
+      "text": "Watch: Start at 19 and count on 1. The box is 20. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -54065,8 +56929,88 @@
       ]
     },
     {
+      "id": "n08406a3566cbf5",
+      "text": "Watch: one less than 11 is 10. I take one out, and now there are 10. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n01f45bbc02de5f",
+      "text": "Watch: one less than 12 is 11. I take one out, and now there are 11. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n133d9deeff1569",
+      "text": "Watch: one less than 13 is 12. I take one out, and now there are 12. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0e93dcd0dc4986",
+      "text": "Watch: one less than 14 is 13. I take one out, and now there are 13. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0ba9a0b2eab075",
+      "text": "Watch: one less than 15 is 14. I take one out, and now there are 14. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1aea1cb01efc20",
+      "text": "Watch: one less than 16 is 15. I take one out, and now there are 15. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a77207acaf837",
+      "text": "Watch: one less than 17 is 16. I take one out, and now there are 16. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n10994a91670e28",
+      "text": "Watch: one less than 18 is 17. I take one out, and now there are 17. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19d25d0f0eb3a7",
+      "text": "Watch: one less than 19 is 18. I take one out, and now there are 18. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c8bfd21948652",
       "text": "Watch: one less than 2 is 1. I take one out, and now there are 1. Now you try.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0a33e28052e728",
+      "text": "Watch: one less than 20 is 19. I take one out, and now there are 19. Now you try.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -57865,6 +60809,14 @@
       ]
     },
     {
+      "id": "n01fe5a59af1513",
+      "text": "We start on 11. Counting back means we hop back.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n19285e79292c23",
       "text": "We start on 12, not on 1. Hop forward to count on.",
       "speaker": "newton",
@@ -57889,6 +60841,14 @@
       ]
     },
     {
+      "id": "n1e2dcda352420e",
+      "text": "We start on 14. Counting back means we hop back.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0594491488f395",
       "text": "We start on 15, not on 1. Hop forward to count on.",
       "speaker": "newton",
@@ -57899,6 +60859,22 @@
     {
       "id": "n01ba2572c8ae0e",
       "text": "We start on 15. Counting back means we hop back.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n09d98a0de2454a",
+      "text": "We start on 16. Counting back means we hop back.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n0b36c04abc5b4b",
+      "text": "We start on 17. Counting back means we hop back.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -57985,6 +60961,14 @@
       ]
     },
     {
+      "id": "n0fa2e2f801e80f",
+      "text": "We start on 70. Each hop on this line is 10 more.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n146bc2c4cdf2f8",
       "text": "We start on 9, not on 1. Hop forward to count on.",
       "speaker": "newton",
@@ -58049,8 +61033,24 @@
       ]
     },
     {
+      "id": "n0022ee8d0a1a50",
+      "text": "What is 0 plus 1? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1dc6df9ccc2309",
       "text": "What is 0 plus 2? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n19ff24befad323",
+      "text": "What is 0 plus 2? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -58065,6 +61065,14 @@
       ]
     },
     {
+      "id": "n1811ccf8996572",
+      "text": "What is 0 plus 3? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n04754cc912dc70",
       "text": "What is 0 plus 4? Think it through — you've got this.",
       "speaker": "newton",
@@ -58073,8 +61081,24 @@
       ]
     },
     {
+      "id": "n08a4ded2dfa227",
+      "text": "What is 0 plus 4? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0a976de0433896",
       "text": "What is 0 plus 5? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n085fd2226983b3",
+      "text": "What is 0 plus 5? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -58121,6 +61145,14 @@
       ]
     },
     {
+      "id": "n1d3f72b3176b8e",
+      "text": "What is 1 minus 0? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1193440a2a8288",
       "text": "What is 1 minus 1? Think it through — you've got this.",
       "speaker": "newton",
@@ -58129,8 +61161,24 @@
       ]
     },
     {
+      "id": "n11a1df522a39c3",
+      "text": "What is 1 minus 1? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0f83a6352b9c52",
       "text": "What is 1 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n173e4531ad24c5",
+      "text": "What is 1 plus 0? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -59225,6 +62273,14 @@
       ]
     },
     {
+      "id": "n0abf8d9cf0044f",
+      "text": "What is 2 minus 0? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1bc104d6bc2b1c",
       "text": "What is 2 minus 1? Think it through — you've got this.",
       "speaker": "newton",
@@ -59249,8 +62305,24 @@
       ]
     },
     {
+      "id": "n104f038fc6a7ce",
+      "text": "What is 2 minus 2? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n011acd82219b99",
       "text": "What is 2 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n15a1a6e8d7fdd5",
+      "text": "What is 2 plus 0? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -59457,6 +62529,14 @@
       ]
     },
     {
+      "id": "n0e686a1a69217e",
+      "text": "What is 3 minus 0? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0c0d7f4675ee6d",
       "text": "What is 3 minus 1? Think it through — you've got this.",
       "speaker": "newton",
@@ -59497,8 +62577,24 @@
       ]
     },
     {
+      "id": "n1fbac14604248c",
+      "text": "What is 3 minus 3? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1b4863aafb34f3",
       "text": "What is 3 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1b459fdce80b01",
+      "text": "What is 3 plus 0? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -59609,6 +62705,14 @@
       ]
     },
     {
+      "id": "n08086b39bd2153",
+      "text": "What is 4 minus 0? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n1a6ac31a2b8ccf",
       "text": "What is 4 minus 1? Think it through — you've got this.",
       "speaker": "newton",
@@ -59665,8 +62769,24 @@
       ]
     },
     {
+      "id": "n1119c78a5fc874",
+      "text": "What is 4 minus 4? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n04eb9b3f5f9781",
       "text": "What is 4 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n1f1eebb5fd03e4",
+      "text": "What is 4 plus 0? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -59769,6 +62889,14 @@
       ]
     },
     {
+      "id": "n099939934b6e39",
+      "text": "What is 5 minus 0? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n01e0c58dde5a2f",
       "text": "What is 5 minus 1? Think it through — you've got this.",
       "speaker": "newton",
@@ -59841,8 +62969,24 @@
       ]
     },
     {
+      "id": "n1149fe2e74e855",
+      "text": "What is 5 minus 5? We can use our fingers.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
       "id": "n0f598f5c2e4d8b",
       "text": "What is 5 plus 0? Think it through — you've got this.",
+      "speaker": "newton",
+      "kinds": [
+        "hint"
+      ]
+    },
+    {
+      "id": "n00baf4f0310726",
+      "text": "What is 5 plus 0? We can use our fingers.",
       "speaker": "newton",
       "kinds": [
         "hint"
@@ -60881,6 +64025,86 @@
       ]
     },
     {
+      "id": "n13ff84f35a3223",
+      "text": "Wow! You added one banana. 10 and one more is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0531eedecbd586",
+      "text": "Wow! You added one banana. 11 and one more is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b6ec9356cd593",
+      "text": "Wow! You added one banana. 12 and one more is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1129976cb2c141",
+      "text": "Wow! You added one banana. 13 and one more is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fcb866b78d093",
+      "text": "Wow! You added one banana. 14 and one more is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bf28bb252ce80",
+      "text": "Wow! You added one banana. 15 and one more is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ac755f4e6e318",
+      "text": "Wow! You added one banana. 16 and one more is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07f997148ee94e",
+      "text": "Wow! You added one banana. 17 and one more is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b4f6214cb12a0",
+      "text": "Wow! You added one banana. 18 and one more is 19!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n056ce87541ad6f",
+      "text": "Wow! You added one banana. 19 and one more is 20!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0f559fb1fc8a31",
       "text": "Wow! You added one banana. 2 and one more is 3!",
       "speaker": "beaker",
@@ -60947,6 +64171,86 @@
     {
       "id": "n13cfb05bf7a67f",
       "text": "Wow! You added one dot. 1 and one more is 2!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05c338edd9f45f",
+      "text": "Wow! You added one dot. 10 and one more is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fb11299becfb6",
+      "text": "Wow! You added one dot. 11 and one more is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1baa11999ceee7",
+      "text": "Wow! You added one dot. 12 and one more is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0245f52d17f592",
+      "text": "Wow! You added one dot. 13 and one more is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f4863fb1a1ddd",
+      "text": "Wow! You added one dot. 14 and one more is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n180e1688e892a3",
+      "text": "Wow! You added one dot. 15 and one more is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fe3f9d447025e",
+      "text": "Wow! You added one dot. 16 and one more is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04f5142654a92f",
+      "text": "Wow! You added one dot. 17 and one more is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04aadea01c99e2",
+      "text": "Wow! You added one dot. 18 and one more is 19!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04f2f96354b7d0",
+      "text": "Wow! You added one dot. 19 and one more is 20!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -61353,6 +64657,70 @@
       ]
     },
     {
+      "id": "n0a11582cb115ee",
+      "text": "Wow! You counted back from 11: 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1065426ab239c4",
+      "text": "Wow! You counted back from 11: 10, 9!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1502956c60532c",
+      "text": "Wow! You counted back from 11: 10, 9, 8!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12acc7e93a89e3",
+      "text": "Wow! You counted back from 11: 10, 9, 8, 7!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d481acdd734ba",
+      "text": "Wow! You counted back from 11: 10, 9, 8, 7. 7 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fdc2996d7d9cc",
+      "text": "Wow! You counted back from 11: 10, 9, 8. 8 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d3b2cb52bf49d",
+      "text": "Wow! You counted back from 11: 10, 9. 9 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1663864096fec0",
+      "text": "Wow! You counted back from 11: 10. 10 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n144c47cb7ea176",
       "text": "Wow! You counted back from 12: 11!",
       "speaker": "beaker",
@@ -61417,6 +64785,70 @@
       ]
     },
     {
+      "id": "n0d6ac15708178f",
+      "text": "Wow! You counted back from 14: 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08e371c120188b",
+      "text": "Wow! You counted back from 14: 13, 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n070dfbf53a9649",
+      "text": "Wow! You counted back from 14: 13, 12, 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n052df323fa867d",
+      "text": "Wow! You counted back from 14: 13, 12, 11, 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07a8c8e785bed3",
+      "text": "Wow! You counted back from 14: 13, 12, 11, 10. 10 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b27bd29222135",
+      "text": "Wow! You counted back from 14: 13, 12, 11. 11 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13bc9f39d5186d",
+      "text": "Wow! You counted back from 14: 13, 12. 12 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ba155e03682ae",
+      "text": "Wow! You counted back from 14: 13. 13 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1369551d9d2e70",
       "text": "Wow! You counted back from 15: 14!",
       "speaker": "beaker",
@@ -61475,6 +64907,134 @@
     {
       "id": "n03ff226f804a28",
       "text": "Wow! You counted back from 15: 14. 14 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n181598bdcac39b",
+      "text": "Wow! You counted back from 16: 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03222248adb643",
+      "text": "Wow! You counted back from 16: 15, 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08e8a42e3ce8a1",
+      "text": "Wow! You counted back from 16: 15, 14, 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09dbb3068333ae",
+      "text": "Wow! You counted back from 16: 15, 14, 13, 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f8351fbb985d8",
+      "text": "Wow! You counted back from 16: 15, 14, 13, 12. 12 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n096c089794d46f",
+      "text": "Wow! You counted back from 16: 15, 14, 13. 13 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n130188771fc134",
+      "text": "Wow! You counted back from 16: 15, 14. 14 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00a9807e5b364e",
+      "text": "Wow! You counted back from 16: 15. 15 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ba1a4dd0fb372",
+      "text": "Wow! You counted back from 17: 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a1742ffeac94d",
+      "text": "Wow! You counted back from 17: 16, 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n175cbd002c7ada",
+      "text": "Wow! You counted back from 17: 16, 15, 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n111b63d658a383",
+      "text": "Wow! You counted back from 17: 16, 15, 14, 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13844fcf0154a3",
+      "text": "Wow! You counted back from 17: 16, 15, 14, 13. 13 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08dca6935ec960",
+      "text": "Wow! You counted back from 17: 16, 15, 14. 14 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n053a400e7dd5ca",
+      "text": "Wow! You counted back from 17: 16, 15. 15 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n06b4e2db1f3523",
+      "text": "Wow! You counted back from 17: 16. 16 coconuts are still up!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -61681,6 +65241,14 @@
       ]
     },
     {
+      "id": "n0d6ee6f2ca29cb",
+      "text": "Wow! You counted on by tens from 10: 20!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0b3e90c7fdb2dd",
       "text": "Wow! You counted on by tens from 10: 20, 30!",
       "speaker": "beaker",
@@ -61691,6 +65259,14 @@
     {
       "id": "n17c32867e672c0",
       "text": "Wow! You counted on by tens from 10: 20, 30, 40!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d123cc3fb697e",
+      "text": "Wow! You counted on by tens from 20: 30!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -61713,6 +65289,14 @@
       ]
     },
     {
+      "id": "n02ef282d549dac",
+      "text": "Wow! You counted on by tens from 30: 40!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n17c5e818481d85",
       "text": "Wow! You counted on by tens from 30: 40, 50!",
       "speaker": "beaker",
@@ -61723,6 +65307,14 @@
     {
       "id": "n0217c992d65b6f",
       "text": "Wow! You counted on by tens from 30: 40, 50, 60!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ffcf40e8029fa",
+      "text": "Wow! You counted on by tens from 40: 50!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -61745,6 +65337,14 @@
       ]
     },
     {
+      "id": "n1357bc0d7abf5b",
+      "text": "Wow! You counted on by tens from 50: 60!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1a86b64680e841",
       "text": "Wow! You counted on by tens from 50: 60, 70!",
       "speaker": "beaker",
@@ -61761,6 +65361,14 @@
       ]
     },
     {
+      "id": "n13c69c23025526",
+      "text": "Wow! You counted on by tens from 60: 70!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n18df5fee69fe3c",
       "text": "Wow! You counted on by tens from 60: 70, 80!",
       "speaker": "beaker",
@@ -61771,6 +65379,30 @@
     {
       "id": "n0ff815a9f58326",
       "text": "Wow! You counted on by tens from 60: 70, 80, 90!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1093bcf517ae52",
+      "text": "Wow! You counted on by tens from 70: 80!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00400b20a6ee76",
+      "text": "Wow! You counted on by tens from 70: 80, 90!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12881673ff3deb",
+      "text": "Wow! You counted on by tens from 70: 80, 90, 100!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -62489,6 +66121,14 @@
       ]
     },
     {
+      "id": "n1583b816005e1f",
+      "text": "Wow! You found the missing number: 10 + 1 = 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n061e2fab28b1f5",
       "text": "Wow! You found the missing number: 10 − 1 = 9!",
       "speaker": "beaker",
@@ -62537,6 +66177,14 @@
       ]
     },
     {
+      "id": "n1a4afad87c526f",
+      "text": "Wow! You found the missing number: 11 + 1 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1a7f1cc6e3299d",
       "text": "Wow! You found the missing number: 11 + 2 = 13!",
       "speaker": "beaker",
@@ -62555,6 +66203,46 @@
     {
       "id": "n0b85fb66cbb684",
       "text": "Wow! You found the missing number: 11 + 4 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f5336200c4b55",
+      "text": "Wow! You found the missing number: 11 − 1 = 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15ead60d3ba734",
+      "text": "Wow! You found the missing number: 11 − 2 = 9!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10a7540761448a",
+      "text": "Wow! You found the missing number: 11 − 3 = 8!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b92045e84679f",
+      "text": "Wow! You found the missing number: 11 − 4 = 7!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12c05d22923a4d",
+      "text": "Wow! You found the missing number: 12 + 1 = 13!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -62617,6 +66305,30 @@
       ]
     },
     {
+      "id": "n1a38c253659d2e",
+      "text": "Wow! You found the missing number: 13 + 1 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n020d9842cfe070",
+      "text": "Wow! You found the missing number: 13 − 1 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1313e9a6e3750c",
+      "text": "Wow! You found the missing number: 14 + 1 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n142421a4d485e8",
       "text": "Wow! You found the missing number: 14 + 2 = 16!",
       "speaker": "beaker",
@@ -62635,6 +66347,46 @@
     {
       "id": "n15b76d55ad2f06",
       "text": "Wow! You found the missing number: 14 + 4 = 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f6d5d16d41924",
+      "text": "Wow! You found the missing number: 14 − 1 = 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n19e3a402d4e32a",
+      "text": "Wow! You found the missing number: 14 − 2 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0810caa7be901d",
+      "text": "Wow! You found the missing number: 14 − 3 = 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n105df4e5589ef4",
+      "text": "Wow! You found the missing number: 14 − 4 = 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15e9794a07eb57",
+      "text": "Wow! You found the missing number: 15 + 1 = 16!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -62697,6 +66449,94 @@
       ]
     },
     {
+      "id": "n11b0cc0e5abbf8",
+      "text": "Wow! You found the missing number: 16 + 1 = 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0719baaaf2dd79",
+      "text": "Wow! You found the missing number: 16 − 1 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e2aaa114935b9",
+      "text": "Wow! You found the missing number: 16 − 2 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n052f793e3e2950",
+      "text": "Wow! You found the missing number: 16 − 3 = 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05ed144e46a48d",
+      "text": "Wow! You found the missing number: 16 − 4 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11d12b4a03b947",
+      "text": "Wow! You found the missing number: 17 + 1 = 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ae8989546ee25",
+      "text": "Wow! You found the missing number: 17 − 1 = 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fa33dd2fe5857",
+      "text": "Wow! You found the missing number: 17 − 2 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a3143b598720a",
+      "text": "Wow! You found the missing number: 17 − 3 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bda5571f90e18",
+      "text": "Wow! You found the missing number: 17 − 4 = 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1371db3ae523ea",
+      "text": "Wow! You found the missing number: 18 + 1 = 19!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1ce69e152aa680",
       "text": "Wow! You found the missing number: 18 − 1 = 17!",
       "speaker": "beaker",
@@ -62723,6 +66563,22 @@
     {
       "id": "n0e2233a6f90a49",
       "text": "Wow! You found the missing number: 18 − 4 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1aa27e714679eb",
+      "text": "Wow! You found the missing number: 19 + 1 = 20!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01708b248309ae",
+      "text": "Wow! You found the missing number: 19 − 1 = 18!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -63179,6 +67035,14 @@
     {
       "id": "n1c37fa28e65f22",
       "text": "Wow! You found the missing number: 7 − 4 = 3!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bdb550caf68b1",
+      "text": "Wow! You found the missing number: 70, 80, 90!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -63769,8 +67633,24 @@
       ]
     },
     {
+      "id": "n1965b75f3fa084",
+      "text": "Wow! You moved each dot into the ten-frame and counted 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n02516483811635",
       "text": "Wow! You moved each dot into the ten-frame and counted 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a8cc1c3ae7363",
+      "text": "Wow! You moved each dot into the ten-frame and counted 2!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -63833,8 +67713,24 @@
       ]
     },
     {
+      "id": "n10bf32a6453043",
+      "text": "Wow! You put each firefly in the jar and counted 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n05afe9e09317d8",
       "text": "Wow! You put each firefly in the jar and counted 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d3d3ae016c4d2",
+      "text": "Wow! You put each firefly in the jar and counted 2!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -64225,8 +68121,88 @@
       ]
     },
     {
+      "id": "n1854a2a7d5aa65",
+      "text": "Wow! You took one banana out. One less than 11 is 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0dd7d93a0453dc",
+      "text": "Wow! You took one banana out. One less than 12 is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n082be624d01a36",
+      "text": "Wow! You took one banana out. One less than 13 is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n136bff1c36a638",
+      "text": "Wow! You took one banana out. One less than 14 is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a3576f11314e0",
+      "text": "Wow! You took one banana out. One less than 15 is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ed5ac1c6e315e",
+      "text": "Wow! You took one banana out. One less than 16 is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n16d3923fc09eed",
+      "text": "Wow! You took one banana out. One less than 17 is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10807c9799e8f1",
+      "text": "Wow! You took one banana out. One less than 18 is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1e9084577ae3e3",
+      "text": "Wow! You took one banana out. One less than 19 is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0c4c456874fb64",
       "text": "Wow! You took one banana out. One less than 2 is 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e51da0747f322",
+      "text": "Wow! You took one banana out. One less than 20 is 19!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -64297,8 +68273,88 @@
       ]
     },
     {
+      "id": "n1c5639e7ff9bf5",
+      "text": "Wow! You took one dot out. One less than 11 is 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10450c0194f4c8",
+      "text": "Wow! You took one dot out. One less than 12 is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1dc1f92be0591c",
+      "text": "Wow! You took one dot out. One less than 13 is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e8b786422cd27",
+      "text": "Wow! You took one dot out. One less than 14 is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13028e2bb59234",
+      "text": "Wow! You took one dot out. One less than 15 is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0343e93e5c86a8",
+      "text": "Wow! You took one dot out. One less than 16 is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n096e14865078c7",
+      "text": "Wow! You took one dot out. One less than 17 is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13a0e1c691a883",
+      "text": "Wow! You took one dot out. One less than 18 is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n015077dae7f2e4",
+      "text": "Wow! You took one dot out. One less than 19 is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n04ff6cf072ffeb",
       "text": "Wow! You took one dot out. One less than 2 is 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n176c7aa2cdcf6b",
+      "text": "Wow! You took one dot out. One less than 20 is 19!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -69801,6 +73857,86 @@
       ]
     },
     {
+      "id": "n1923b7f7e5dd5e",
+      "text": "You kept trying! You added one banana. 10 and one more is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n125e002fb35369",
+      "text": "You kept trying! You added one banana. 11 and one more is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n124651407e1f3c",
+      "text": "You kept trying! You added one banana. 12 and one more is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b5ee3be0d5157",
+      "text": "You kept trying! You added one banana. 13 and one more is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09118410f3fdb6",
+      "text": "You kept trying! You added one banana. 14 and one more is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01b3a6a031fc3f",
+      "text": "You kept trying! You added one banana. 15 and one more is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1792f61dcf239d",
+      "text": "You kept trying! You added one banana. 16 and one more is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08fcc3b1d8858a",
+      "text": "You kept trying! You added one banana. 17 and one more is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n130b39f2aab804",
+      "text": "You kept trying! You added one banana. 18 and one more is 19!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n123d3159feb605",
+      "text": "You kept trying! You added one banana. 19 and one more is 20!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0e41010f1d558e",
       "text": "You kept trying! You added one banana. 2 and one more is 3!",
       "speaker": "beaker",
@@ -69867,6 +74003,86 @@
     {
       "id": "n089c7502170582",
       "text": "You kept trying! You added one dot. 1 and one more is 2!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0dee9340107067",
+      "text": "You kept trying! You added one dot. 10 and one more is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a32c9899e2456",
+      "text": "You kept trying! You added one dot. 11 and one more is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1f16ca60b54a36",
+      "text": "You kept trying! You added one dot. 12 and one more is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a12b79cabbb0e",
+      "text": "You kept trying! You added one dot. 13 and one more is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08ffa6712dc014",
+      "text": "You kept trying! You added one dot. 14 and one more is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01d098301d86e1",
+      "text": "You kept trying! You added one dot. 15 and one more is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n178ab865d7e5a2",
+      "text": "You kept trying! You added one dot. 16 and one more is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1503a36f72fbdd",
+      "text": "You kept trying! You added one dot. 17 and one more is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0f8cbf97d4c679",
+      "text": "You kept trying! You added one dot. 18 and one more is 19!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1be79eacc0e3cc",
+      "text": "You kept trying! You added one dot. 19 and one more is 20!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -70273,6 +74489,70 @@
       ]
     },
     {
+      "id": "n025abbbfa3e081",
+      "text": "You kept trying! You counted back from 11: 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1aedf2d234eed6",
+      "text": "You kept trying! You counted back from 11: 10, 9!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n074ca1833a26e2",
+      "text": "You kept trying! You counted back from 11: 10, 9, 8!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01ee92df6e7ca4",
+      "text": "You kept trying! You counted back from 11: 10, 9, 8, 7!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n125f0b38235c18",
+      "text": "You kept trying! You counted back from 11: 10, 9, 8, 7. 7 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01a935421b0704",
+      "text": "You kept trying! You counted back from 11: 10, 9, 8. 8 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1fef21e120c4dc",
+      "text": "You kept trying! You counted back from 11: 10, 9. 9 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b3b2e184fbc98",
+      "text": "You kept trying! You counted back from 11: 10. 10 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n108ad1c74e9b85",
       "text": "You kept trying! You counted back from 12: 11!",
       "speaker": "beaker",
@@ -70337,6 +74617,70 @@
       ]
     },
     {
+      "id": "n182a7a85dd398a",
+      "text": "You kept trying! You counted back from 14: 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n01a4a5a50aaf3f",
+      "text": "You kept trying! You counted back from 14: 13, 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0e39d7ca2c1b3c",
+      "text": "You kept trying! You counted back from 14: 13, 12, 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1dc2c4237b7cee",
+      "text": "You kept trying! You counted back from 14: 13, 12, 11, 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n00dcdf425c0c6e",
+      "text": "You kept trying! You counted back from 14: 13, 12, 11, 10. 10 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02c18d548c4b83",
+      "text": "You kept trying! You counted back from 14: 13, 12, 11. 11 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n17c75ef3bb910a",
+      "text": "You kept trying! You counted back from 14: 13, 12. 12 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1135cb732315ad",
+      "text": "You kept trying! You counted back from 14: 13. 13 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1d53928fe77f02",
       "text": "You kept trying! You counted back from 15: 14!",
       "speaker": "beaker",
@@ -70395,6 +74739,134 @@
     {
       "id": "n1afca84d034c61",
       "text": "You kept trying! You counted back from 15: 14. 14 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c9b4d97caa247",
+      "text": "You kept trying! You counted back from 16: 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n09f944cf6c93a2",
+      "text": "You kept trying! You counted back from 16: 15, 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c278ed642de84",
+      "text": "You kept trying! You counted back from 16: 15, 14, 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d54b490bccbe3",
+      "text": "You kept trying! You counted back from 16: 15, 14, 13, 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n04b8f8f3fbeb6b",
+      "text": "You kept trying! You counted back from 16: 15, 14, 13, 12. 12 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n085e32060beb62",
+      "text": "You kept trying! You counted back from 16: 15, 14, 13. 13 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0c74ce250c1afb",
+      "text": "You kept trying! You counted back from 16: 15, 14. 14 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0bf2d5f791a634",
+      "text": "You kept trying! You counted back from 16: 15. 15 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ffb073c45af0e",
+      "text": "You kept trying! You counted back from 17: 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0923700b646f24",
+      "text": "You kept trying! You counted back from 17: 16, 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a20d4fe57a29d",
+      "text": "You kept trying! You counted back from 17: 16, 15, 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n018ff21728e859",
+      "text": "You kept trying! You counted back from 17: 16, 15, 14, 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c6b47a8f1b2ca",
+      "text": "You kept trying! You counted back from 17: 16, 15, 14, 13. 13 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n12f688ffa47de3",
+      "text": "You kept trying! You counted back from 17: 16, 15, 14. 14 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11843a777a8a34",
+      "text": "You kept trying! You counted back from 17: 16, 15. 15 coconuts are still up!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a3bbe8665271e",
+      "text": "You kept trying! You counted back from 17: 16. 16 coconuts are still up!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -70601,6 +75073,14 @@
       ]
     },
     {
+      "id": "n1955f2a5dbcda2",
+      "text": "You kept trying! You counted on by tens from 10: 20!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0e77625b5f59e7",
       "text": "You kept trying! You counted on by tens from 10: 20, 30!",
       "speaker": "beaker",
@@ -70611,6 +75091,14 @@
     {
       "id": "n16730ca7a0650b",
       "text": "You kept trying! You counted on by tens from 10: 20, 30, 40!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n15dfe0fd1a10a9",
+      "text": "You kept trying! You counted on by tens from 20: 30!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -70633,6 +75121,14 @@
       ]
     },
     {
+      "id": "n1f4642c5717452",
+      "text": "You kept trying! You counted on by tens from 30: 40!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1fb9f29cad3ef2",
       "text": "You kept trying! You counted on by tens from 30: 40, 50!",
       "speaker": "beaker",
@@ -70643,6 +75139,14 @@
     {
       "id": "n1b3aba8a187207",
       "text": "You kept trying! You counted on by tens from 30: 40, 50, 60!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n08a284714cce5d",
+      "text": "You kept trying! You counted on by tens from 40: 50!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -70665,6 +75169,14 @@
       ]
     },
     {
+      "id": "n026805642571b3",
+      "text": "You kept trying! You counted on by tens from 50: 60!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n06828ee7a39214",
       "text": "You kept trying! You counted on by tens from 50: 60, 70!",
       "speaker": "beaker",
@@ -70681,6 +75193,14 @@
       ]
     },
     {
+      "id": "n0a774e90111914",
+      "text": "You kept trying! You counted on by tens from 60: 70!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1364c78dc0296f",
       "text": "You kept trying! You counted on by tens from 60: 70, 80!",
       "speaker": "beaker",
@@ -70691,6 +75211,30 @@
     {
       "id": "n18553c23320e1e",
       "text": "You kept trying! You counted on by tens from 60: 70, 80, 90!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n009308967373ce",
+      "text": "You kept trying! You counted on by tens from 70: 80!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0452656bceee63",
+      "text": "You kept trying! You counted on by tens from 70: 80, 90!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1552f808e39737",
+      "text": "You kept trying! You counted on by tens from 70: 80, 90, 100!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -71081,6 +75625,54 @@
       ]
     },
     {
+      "id": "n0d7666f43b1c27",
+      "text": "You kept trying! You counted the fingers on both hands: 0 + 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0473dcd105556c",
+      "text": "You kept trying! You counted the fingers on both hands: 0 + 2 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1db1a59d7c75ef",
+      "text": "You kept trying! You counted the fingers on both hands: 0 + 3 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1780789e8c60a7",
+      "text": "You kept trying! You counted the fingers on both hands: 0 + 4 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0332d7a1ab7492",
+      "text": "You kept trying! You counted the fingers on both hands: 0 + 5 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n02628d6d20ae33",
+      "text": "You kept trying! You counted the fingers on both hands: 1 + 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0dc74745c6b640",
       "text": "You kept trying! You counted the fingers on both hands: 1 + 1 = 2!",
       "speaker": "zen",
@@ -71113,6 +75705,14 @@
       ]
     },
     {
+      "id": "n0bd8de9d9582b2",
+      "text": "You kept trying! You counted the fingers on both hands: 2 + 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0404f1bf5702ae",
       "text": "You kept trying! You counted the fingers on both hands: 2 + 1 = 3!",
       "speaker": "zen",
@@ -71137,6 +75737,14 @@
       ]
     },
     {
+      "id": "n0180923622b461",
+      "text": "You kept trying! You counted the fingers on both hands: 3 + 0 = 3!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0e3125062f436b",
       "text": "You kept trying! You counted the fingers on both hands: 3 + 1 = 4!",
       "speaker": "zen",
@@ -71153,6 +75761,14 @@
       ]
     },
     {
+      "id": "n12f28abfeffad7",
+      "text": "You kept trying! You counted the fingers on both hands: 4 + 0 = 4!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n14ae8fddeaf29b",
       "text": "You kept trying! You counted the fingers on both hands: 4 + 1 = 5!",
       "speaker": "zen",
@@ -71161,8 +75777,56 @@
       ]
     },
     {
+      "id": "n0bd83bcb86bd5b",
+      "text": "You kept trying! You counted the fingers on both hands: 5 + 0 = 5!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fb3217b255e71",
+      "text": "You kept trying! You counted the fingers still up: 1 − 0 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fc8ff058003e0",
+      "text": "You kept trying! You counted the fingers still up: 1 − 1 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1895b811932c57",
+      "text": "You kept trying! You counted the fingers still up: 2 − 0 = 2!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n063c90d8d5ca8c",
       "text": "You kept trying! You counted the fingers still up: 2 − 1 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1b8fd3126ce6f9",
+      "text": "You kept trying! You counted the fingers still up: 2 − 2 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ab8d12730b7f1",
+      "text": "You kept trying! You counted the fingers still up: 3 − 0 = 3!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -71179,6 +75843,22 @@
     {
       "id": "n17b54b5092d954",
       "text": "You kept trying! You counted the fingers still up: 3 − 2 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a84672937e266",
+      "text": "You kept trying! You counted the fingers still up: 3 − 3 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0b077d46692bc9",
+      "text": "You kept trying! You counted the fingers still up: 4 − 0 = 4!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -71203,6 +75883,22 @@
     {
       "id": "n0df8f98e2b94ad",
       "text": "You kept trying! You counted the fingers still up: 4 − 3 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n085c7f08694f59",
+      "text": "You kept trying! You counted the fingers still up: 4 − 4 = 0!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1256ad7486def8",
+      "text": "You kept trying! You counted the fingers still up: 5 − 0 = 5!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -71235,6 +75931,14 @@
     {
       "id": "n121e4868346f0e",
       "text": "You kept trying! You counted the fingers still up: 5 − 4 = 1!",
+      "speaker": "zen",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0add63ac3e7dee",
+      "text": "You kept trying! You counted the fingers still up: 5 − 5 = 0!",
       "speaker": "zen",
       "kinds": [
         "praise"
@@ -72097,6 +76801,14 @@
       ]
     },
     {
+      "id": "n1a0f7990b40293",
+      "text": "You kept trying! You found the missing number: 10 + 1 = 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n170b2835146060",
       "text": "You kept trying! You found the missing number: 10 + 10 + 1 = 21!",
       "speaker": "atlas",
@@ -72497,6 +77209,14 @@
       ]
     },
     {
+      "id": "n10b72d90b53184",
+      "text": "You kept trying! You found the missing number: 11 + 1 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1fe19b4226f1ba",
       "text": "You kept trying! You found the missing number: 11 + 2 = 13!",
       "speaker": "beaker",
@@ -72515,6 +77235,46 @@
     {
       "id": "n0efb95b7e5d853",
       "text": "You kept trying! You found the missing number: 11 + 4 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d1d7ae8099bba",
+      "text": "You kept trying! You found the missing number: 11 − 1 = 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0a7b0d7fd48a35",
+      "text": "You kept trying! You found the missing number: 11 − 2 = 9!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03174240b9eb8a",
+      "text": "You kept trying! You found the missing number: 11 − 3 = 8!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n138beb932f18e3",
+      "text": "You kept trying! You found the missing number: 11 − 4 = 7!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1696ab9d9e027b",
+      "text": "You kept trying! You found the missing number: 12 + 1 = 13!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -72577,6 +77337,30 @@
       ]
     },
     {
+      "id": "n10e479a38d4633",
+      "text": "You kept trying! You found the missing number: 13 + 1 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0ad6575f67e6a2",
+      "text": "You kept trying! You found the missing number: 13 − 1 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1494ca7289a25c",
+      "text": "You kept trying! You found the missing number: 14 + 1 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0124b053605910",
       "text": "You kept trying! You found the missing number: 14 + 2 = 16!",
       "speaker": "beaker",
@@ -72595,6 +77379,46 @@
     {
       "id": "n1b96621bc0b023",
       "text": "You kept trying! You found the missing number: 14 + 4 = 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0559504af37034",
+      "text": "You kept trying! You found the missing number: 14 − 1 = 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07878a42c4d9b0",
+      "text": "You kept trying! You found the missing number: 14 − 2 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1d792b2270529e",
+      "text": "You kept trying! You found the missing number: 14 − 3 = 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1c2fd24572b89e",
+      "text": "You kept trying! You found the missing number: 14 − 4 = 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d2d11304a3924",
+      "text": "You kept trying! You found the missing number: 15 + 1 = 16!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -72657,6 +77481,94 @@
       ]
     },
     {
+      "id": "n002c190c4c4644",
+      "text": "You kept trying! You found the missing number: 16 + 1 = 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n099de19c5b6ee0",
+      "text": "You kept trying! You found the missing number: 16 − 1 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0956c2b32e1efc",
+      "text": "You kept trying! You found the missing number: 16 − 2 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0badfe8dfa0f4b",
+      "text": "You kept trying! You found the missing number: 16 − 3 = 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n07329e1fc3997b",
+      "text": "You kept trying! You found the missing number: 16 − 4 = 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n023e1c1b01c42e",
+      "text": "You kept trying! You found the missing number: 17 + 1 = 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0528361c391697",
+      "text": "You kept trying! You found the missing number: 17 − 1 = 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n16cafbb9d02ea0",
+      "text": "You kept trying! You found the missing number: 17 − 2 = 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0dd24d9d5d00b2",
+      "text": "You kept trying! You found the missing number: 17 − 3 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n18bb3ce5ce0bf4",
+      "text": "You kept trying! You found the missing number: 17 − 4 = 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n127b6470532cc5",
+      "text": "You kept trying! You found the missing number: 18 + 1 = 19!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0d1dacdc440d29",
       "text": "You kept trying! You found the missing number: 18 − 1 = 17!",
       "speaker": "beaker",
@@ -72683,6 +77595,22 @@
     {
       "id": "n0d92098862e2a2",
       "text": "You kept trying! You found the missing number: 18 − 4 = 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n11810e7549c562",
+      "text": "You kept trying! You found the missing number: 19 + 1 = 20!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ce6e95fdec7dc",
+      "text": "You kept trying! You found the missing number: 19 − 1 = 18!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -74857,6 +79785,14 @@
       ]
     },
     {
+      "id": "n1f6208cfedd8c3",
+      "text": "You kept trying! You found the missing number: 70, 80, 90!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n006e6591a3eb53",
       "text": "You kept trying! You found the missing number: 70, 80, 90, 100!",
       "speaker": "beaker",
@@ -76545,8 +81481,24 @@
       ]
     },
     {
+      "id": "n0f5aa91e68c937",
+      "text": "You kept trying! You moved each dot into the ten-frame and counted 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1699776fcdc178",
       "text": "You kept trying! You moved each dot into the ten-frame and counted 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1701e6a167460e",
+      "text": "You kept trying! You moved each dot into the ten-frame and counted 2!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -77169,8 +82121,24 @@
       ]
     },
     {
+      "id": "n0c4a3ea4dcd31e",
+      "text": "You kept trying! You put each firefly in the jar and counted 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n0539b58c723b42",
       "text": "You kept trying! You put each firefly in the jar and counted 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n058ab76b5472e9",
+      "text": "You kept trying! You put each firefly in the jar and counted 2!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -78353,8 +83321,88 @@
       ]
     },
     {
+      "id": "n12d02a204e1a55",
+      "text": "You kept trying! You took one banana out. One less than 11 is 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10235384e14f2c",
+      "text": "You kept trying! You took one banana out. One less than 12 is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10083df4f31314",
+      "text": "You kept trying! You took one banana out. One less than 13 is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n058fddd6c7c59e",
+      "text": "You kept trying! You took one banana out. One less than 14 is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1547d403e22e5d",
+      "text": "You kept trying! You took one banana out. One less than 15 is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n03dfd059a618ec",
+      "text": "You kept trying! You took one banana out. One less than 16 is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0d116fa9edb7b6",
+      "text": "You kept trying! You took one banana out. One less than 17 is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1bc22df627261e",
+      "text": "You kept trying! You took one banana out. One less than 18 is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n13294e35cf3ae4",
+      "text": "You kept trying! You took one banana out. One less than 19 is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n1a98bf267d459e",
       "text": "You kept trying! You took one banana out. One less than 2 is 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n10a8f38671c1e9",
+      "text": "You kept trying! You took one banana out. One less than 20 is 19!",
       "speaker": "beaker",
       "kinds": [
         "praise"
@@ -78425,8 +83473,88 @@
       ]
     },
     {
+      "id": "n1bc1d939d1ec8f",
+      "text": "You kept trying! You took one dot out. One less than 11 is 10!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0fe9157f3c080c",
+      "text": "You kept trying! You took one dot out. One less than 12 is 11!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1225779aeb2550",
+      "text": "You kept trying! You took one dot out. One less than 13 is 12!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n14550e8725f5e7",
+      "text": "You kept trying! You took one dot out. One less than 14 is 13!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n139dee378f6144",
+      "text": "You kept trying! You took one dot out. One less than 15 is 14!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1ea63ae9c6753a",
+      "text": "You kept trying! You took one dot out. One less than 16 is 15!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n1a5bf964ddccd7",
+      "text": "You kept trying! You took one dot out. One less than 17 is 16!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n141450701a74a5",
+      "text": "You kept trying! You took one dot out. One less than 18 is 17!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n0635a75b2d2175",
+      "text": "You kept trying! You took one dot out. One less than 19 is 18!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
       "id": "n01191f5b9d4f6d",
       "text": "You kept trying! You took one dot out. One less than 2 is 1!",
+      "speaker": "beaker",
+      "kinds": [
+        "praise"
+      ]
+    },
+    {
+      "id": "n05e9c712975553",
+      "text": "You kept trying! You took one dot out. One less than 20 is 19!",
       "speaker": "beaker",
       "kinds": [
         "praise"
