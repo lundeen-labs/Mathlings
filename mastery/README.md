@@ -19,7 +19,10 @@ Adaptive progression.
   the engine acts on: a skill is ready when its own P(known) reaches `READY_THRESHOLD`, or its
   prerequisites do (`isReady`); `playableGraph` drops prerequisites nothing trains (since Wave 1a every
   prerequisite has items; subitize has none yet but is nobody's prerequisite), so a skill a child can
-  never practise never holds another back.
+  never practise never holds another back. The selector's `params` are one `BktParams`; the session passes
+  none, so it predicts with `BKT_DEFAULTS` while BKT updates with `kinds.ts` `bktParamsFor`. Predicting with
+  the kind's guess (Wave 1b's S1) was measured and reverted: it made Coconut Spill's one-in-two guess the
+  easiest-looking item for a struggling child (`docs/curriculum/delivery/wave-1b.md` §0, "F as built").
 - `evidence.ts` — the range behind a mastery claim (`rangeShown`, `gatedPKnown`) and the ladders the
   learner climbs. `skillLadders` sorts each skill's items by range band (`core/kind.ts` `rangeBand`) and,
   within a band, interleaves the kinds by how far along their own run of the band each item is, each kind
@@ -52,8 +55,15 @@ Adaptive progression.
   leans to another kind (`KIND_STAY_COST`), trying a kind never played first and, among those, the one
   holding most of the skill's items (`rotationCost`: `ROTATE_SEEN_COST` 0.05, `ROTATE_SHARE_COST` 0.02,
   shares from `kindSharesBySkill`); the runs and the kinds seen are rebuilt from the attempt log
-  (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). `bktParamsFor(kind)`: a three-way compare guesses
-  one in three, Coconut Spill one in two (`SPILL_GUESS`: any new split is right), every other kind 0.1. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
+  (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). Only a kind that can master a skill moves its run or
+  counts a success on it: `recordKind(runs, item, firstTry, masters)` and `kindRunsFromAttempts(attempts,
+  itemById, masters)` take a required `MastersItem` (`(item, skill) => boolean`, item first, unlike
+  `evidence.ts` `Masters`; the session passes `content/kinds.ts` `mastersSkill`), so a supporting kind never
+  holds a skill off its own kinds (Wave 1b F1: at f95f5cd Coconut Spill took number bonds' run and a 60%
+  learner at Hammock Hollow was served it up to 44 times in a row). BKT's guess is a table: `KIND_GUESS`
+  (a row per kind: a three-way compare one in three, Coconut Spill one in two, `SPILL_GUESS`, since any new
+  split is right, every other kind 0.1) with per-skill overrides in `SKILL_GUESS` (empty until a kind's
+  guess differs by skill), read through `bktParamsFor(kind, skill?)`. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
   (`fact:2+3`), so Five-Finger Facts share the schedule of the same fact to 20.
 - `calibration.ts` — online Elo (item difficulty, learner ability), replayed from the attempt log;
   guided attempts (the guide demonstrated the answer first) are skipped.

@@ -39,7 +39,14 @@ between the DOM app and the engine.
   ago first, then the item served longest ago), so every kind keeps coming back; a perfect learner plays
   at least 50 different items in the 60 after the goal at every place (`session.test.ts`). A skill rotates
   only among kinds that can master it (`kindsBySkill(pool, mastersSkill)`), so it is never moved onto a
-  supporting kind before its range is shown. A learner
+  supporting kind before its range is shown, and only such a kind ever holds a skill's kind run
+  (`recordKind` and `kindRunsFromAttempts` take `mastersSkill`; Wave 1b F1): before that a supporting kind
+  took the run, so the kind that could master the skill paid the hold, and a 60% learner at Hammock Hollow
+  played Coconut Spill up to 44 times in a row (`session.test.ts` holds it at 6). BKT updates each skill
+  with its kind's guess (`bktParamsFor(kind, skill)`); the selector, the warm-up rule and the logged
+  prediction still use `BKT_DEFAULTS` (predicting with the kind's guess was measured and reverted: it made
+  the Spill the easiest-looking item for a struggling child; `docs/curriculum/delivery/wave-1b.md` §0,
+  "F as built"). The learner simulation that measures all this is `scripts/sim/` (`npm run sim`). A learner
   who misses every tenth item finishes every area within 40 items, no item served more than 3 times
   (`session.test.ts`). A perfect learner masters every skill within 6
   of its own items, demonstrations included (1.5 times the 7-kind baseline of 4, the tripwire in

@@ -64,8 +64,59 @@ Each can be overridden later without rework beyond the files named.
 | E24 | **Range facets** | A skill whose evidence comes from one kind needs, besides 1a's range gate (4 distinct first-try solves, 2 on its own kinds, one in the hardest third), **one own first-try solve in each facet present among its own items**: `story_problems_10` add / take; `doubles_near` double / near; `count_on` bigger-first / smaller-first (efficient starts only); `attributes` heavier / lighter / same; `subitize` scattered / structured target. Defined as `RANGE_FACETS: Partial<Record<SkillId, (a: Activity) => string \| undefined>>` in `content/kinds.ts`, applied by `mastery/evidence.ts` `rangeShown(..., facetOf?)` (F4). Why: without it an always-adds or always-takes child masters story problems, a first-written or second-written start masters counting on, and a lower-side-always child masters heavier and lighter (pedagogy critic, `story_sim.py`, `count_on_sim*.py`); a real learner pays 0-2 items. No 1a skill gets a facet (their goals are unchanged). |
 | E25 | **Later, with reasons, and limits Tyler should see** | **Owner-visible limits:** #38's coin-flip start rate and `direct` credit (E14); #43 if stretch-only (E8); subitize capped at 2-8 (E10; 9-10 and the node's K reading are his call); a choice kind's guesser above R (E22); story problems has one kind (E20); pre-catalogue saves lose more stamps (E17); a supporting kind still moves P(known) (§6; 1b avoids exercising it, but #38's `supportOnly` fallback would). **Later:** the locked pictorial dot (O6; 1b adds no locked pieces on dots), Coconut Countdown's line end (O2), Vine Climb's abstract tier (O3), Coconut Spill's tap target (O5), the warm-up's attempt log (O7), host boards for Jaguar Rocks and Hammock Hollow (W3, art), legacy tray spacing and the free-play seesaw red (W4; new boards must meet 24 px), the pad nudge's lower case (W6), the Five-Finger review slot (W7, Wave 2), the supporting-kind weight (Wave 5 evidence), the corner-aware pad and the propped wobble (fix-verify). **Folded in:** the tilted-pan drop catch (W5, F5), the selector's model (S1, F1), the covered controls on phones (E19, F5 + F7), `NumberChoice` numerals (E18), story problems' kind and Fable (#50), join's take-away (#31). |
 
-**F as built:** _(F1-F7 write their deviations, the S1 decision with numbers, R, the F-tip Lighthouse median, the
-check:kinds run time and the budget table here.)_
+**F as built:** _(F2-F7 add their deviations here; F7 the F-tip Lighthouse median, the check:kinds run time and the
+budget table.)_
+
+**F1** (`8e3f19a` to `e6de0a5`; engine evidence fixes and the learner simulation; no content change):
+- **E16 (a), as specified.** `recordKind` / `kindRunsFromAttempts` take a required `MastersItem`; the session passes
+  `mastersSkill` at both sites. The new session test (a 60% learner at Hammock Hollow, seeds 1-5, 200 items) failed
+  on the unfixed engine with runs of 27, 6, 33, 44 and 4 Coconut Spills in a row and passes now. In the simulation's
+  30-seed 60% runs the longest such run of each kind fell: Coconut Spill 43 to 5, Number Showdown 15 to 7, Under the
+  Leaf 12 to 7, Coconut Countdown 8 to 5 (runs over 6: 57 to 2).
+- **E16 (b), as specified.** `KIND_GUESS`, `SKILL_GUESS = {}` and `bktParamsFor(kind, skill?)`; a test checks every
+  `ALL_KINDS` row, for the kind and for every skill, against the old if-chain.
+- **E16 (c), S1: reverted** (`b9f5f66`, reverted by `e6de0a5`). Against `scripts/sim/baseline-f95f5cd.json`, every
+  place, 30 seeds: SIM-1 passes but **SIM-2 fails** at Hammock Hollow (base-goal items, median: cold 75% 20 to 22,
+  cold 90% 16 to 18, prior 75% 20 to 22.5; p90 cold 75% 27 to 29) and Lily Pond (cold 75% 13 to 14.5), and **SIM-6
+  fails again**: predicting with the spill's one-in-two guess makes Coconut Spill the item nearest the band for a
+  struggling child, so it is served 33 times in a row (44 runs over 6), and the new session test fails (13, 19, 3,
+  52, 9). Journeys own 48-50 of 58 rewards (50 without S1). Without S1 the tip passes SIM-1 and SIM-2 at every place
+  with no cell above +0 at the median or p90 (Hammock Hollow's p90 improves, 27 to 26 cold and 33 to 31 prior, 75%).
+  The selector keeps predicting with `BKT_DEFAULTS` (architecture §6's open gap stays open, with these numbers); a
+  per-kind prediction needs a guard against seeking a kind for its guess first (an INT or Wave 2 engine decision).
+- **R = 12 of 40**: the uniform guesser masters `number_sense.compare` at Banana Grove within 100 items in 12 of 40
+  seeds, in-place (counting, number order and counting how many at 0.97; Number Showdown stays in the pool, it is not
+  a mastering kind of comparing). The same guesser masters `compare_numerals` at Jaguar Rocks in-place in 12 of 40;
+  cold, it masters comparing at Banana Grove and `compare_numerals` at Jaguar Rocks in 2 of 40 each (the scout's
+  numbers).
+- **The baseline** (`scripts/sim/baseline-f95f5cd.json`: every mode, 30 seeds, 40 for the guesser, accuracies 0.6,
+  0.75, 0.9 and 1, cold, prior and in-place) is `npm run sim` with `SIM_ROOT` on a detached f95f5cd worktree. It
+  reproduces the engine scout's `baseline-head30.json` exactly, not within noise: 1,092 of 1,092 cold and prior runs
+  seed for seed, 48 of 48 summaries, and its guess, Newton-follower, saves and journey read-outs. The whole
+  simulation takes about a minute here.
+- **Harness deviations and additions** (`scripts/sim/README.md`):
+  1. Vitest 4 has no `poolOptions.forks.maxForks`: `vitest.sim.config.ts` sets `pool: "forks"` and `maxWorkers: 2`.
+  2. Two settings beyond the brief's: `SIM_STARTS` (places mode; default cold, prior, in-place) and `SIM_BASE` (the
+     baseline whose `goals` are the base goal; default `baseline.json`, else `baseline-f95f5cd.json`). A file records
+     the goals it counted against, and `compare.ts` fails SIM-2 on a run counted against another base's goals.
+  3. In-place places runs play at 75% once per skill of the place's goal and stop when that skill is mastered;
+     guess mode runs in-place only for skills a choice kind carries in the place. Guess and heuristic runs are always
+     100 items (`SIM_N` is the places runs').
+  4. The capture run (SIM-6) is recorded per kind, and `--kinds` scopes SIM-6 to the package's kinds. Without
+     `--kinds`, SIM-6 fails at the F1 tip on the two 7-runs above (Number Showdown at Banana Grove, Under the Leaf at
+     Lily Pond, one seed each): kinds that master their own home skill in another place while they support this
+     area's, the cross-place case E16 (d) leaves to INT. So `npm run sim:compare` without `--kinds` exits 1 at the
+     F1 tip, on SIM-6 alone.
+  5. SIM-4 also fails when a kind has no gated named learner (the positive control alone proves nothing). The
+     guesser's "masters" is a mastery at any point in the run (a Mathling is earned at the first); the scout's
+     end-of-run count is kept beside it as `masteredAtEnd`.
+  6. A learner's `strategy` is recorded but not yet passed to `submit` (F4 wires it). Facets come from
+     `content/kinds.ts` `RANGE_FACETS` and the honest-guess exemption from the keys of `mastery/evidence.ts`
+     `STRATEGY_EVIDENCE`, both read only if present (F4 adds them).
+  7. SIM-8 prints SKIP (it is a test, Q3's and INT-2's); SIM-9 prints REPORT for missing Mathlings unless `--int`.
+- **Bundle** (gzip, `npm run budget`, base `14b30d7` built from an archive): entry 164,976 to 165,152 B (+176),
+  board chunk 53,737 B (0), stylesheets 9,534 and 753 B (0), all scripts 252,165 to 252,346 B of 252,850 (+181,
+  504 B left): the budget is still met.
 
 ## 1. Running the gates in this container
 
