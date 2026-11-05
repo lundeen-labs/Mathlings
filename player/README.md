@@ -128,6 +128,10 @@ The activity-playing engine that sits between the app shell and the manipulative
   and tall screens are unchanged.
   Newton's hint and correction panels are spoken through one stable callback, so a line is said once
   when its panel opens, not again on each re-render.
+  `missedWith` (Wave 1b F6) opens the item as after one first-try miss with that (wrong) answer: it is committed
+  once, as the board opens, through the same `machine.commit` a press on Done takes, so the correction and the
+  first hint rung show exactly as after a real miss and a right answer afterwards is not a first try; the board
+  opens fresh. Only the kind probe's `miss` state sets it (`shell/probe/`); a session never does.
 
 ## Public interface
 

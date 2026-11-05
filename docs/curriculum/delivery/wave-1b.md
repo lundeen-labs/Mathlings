@@ -376,6 +376,95 @@ but for the numeral speech, the phone's ask bubble and the tilted-pan catch):
   silently after the verdict, re-rendering themselves; its sentence tier is not the pad (`answeredOnPad`), so its
   balance family praises and hints its own judge card. Q3 sets `Scene.demoTo` to the bigger addend's tick.
 
+**F6** (`adbdc58` to `e139753`; the kind probe, `check:kinds` and `e2e:kinds`; no content change, and no screen a
+child sees changes):
+- **The probe build, as specified.** `vite.config.ts` defines `__PROBE__` from `MATHLINGS_PROBE === "1"` and, in that
+  build, writes `dist-probe/` (so a probe build never replaces the `dist/` another check serves; `vite preview` with
+  the variable serves it); tests exclude `dist-probe/**`; `src/vite-env.d.ts` declares the flag; `src/main.tsx`
+  renders the lazy `shell/probe/ProbeView.tsx` only inside `if (__PROBE__ && new URLSearchParams(location.search)
+  .has("probe"))`. The shipped `dist/` has no probe chunk and no probe code (grep for the route's markers finds
+  nothing; the index chunk holds no `has("probe")`); the only new name in it is the player's `missedWith` prop.
+  Guard tests in `shell/entry.test.ts`, with the TypeScript parser: `src/main.tsx` alone imports `shell/probe/*`, with
+  `import()`, inside that branch (`__PROBE__` first, so the shipped build folds the test to `false`); the entry graph
+  holds no probe module; only `src/main.tsx` reads `__PROBE__` (and `vite.config.ts` defines it), so nothing
+  `audio/lines.ts` reaches does. `.gitignore`, `knip.json` and Biome ignore `dist-probe`.
+- **The probe.** `?probe=<id>&tier=<concrete|pictorial|abstract>&state=<fresh|miss|offer>` draws the item in the
+  app's own frame and play screen with a fresh profile's settings (no calm mode, the device's motion request, the
+  sound on at the default volume, silent while `AUDIO_FEATURE_ENABLED` is off); the tier is the session's `cpa`
+  override, and the screen's `data-cpa-level` says which tier is shown. `fresh` is a session's first item (the
+  guide's ask up, no demonstration); `miss` opens it as after one first-try miss (`ActivityPlayer` `missedWith`);
+  `offer` docks a stub of Newton's offer. `?probe` alone (or an unknown id) is an index of every kind and tier with
+  links. `window.__probeKinds` lists, for every shipped kind and tier its kind is drawn at, the session's
+  demonstration rung (`kindLadders(…, demonstrable)` on the kind's home skill; the nearest demonstrable rung drawn at
+  that tier when the session's is not) and up to two more items drawn at the tier, the ladder's middle and its last;
+  `window.__probe` holds what is open and its answer key (for the specs). At this tip: **62 kind-tiers of 22 kinds**.
+- **Deviations, each with its reason:**
+  1. The frame moved out of `shell/App.tsx` unchanged into `shell/Screen.tsx` (`Screen`, the chosen backdrop) and
+     `shell/ActivityFrame.tsx` (the Map and sound buttons, the friendship banner, the lazy play screen), and the
+     `<html>` calm and motion flags into `shell/documentFlags.ts` (`useDocumentFlags`), which the probe calls too, so
+     a board is measured under the flags a child's screen has. `App.test.tsx` and every shell test are unchanged and
+     green. The new imports sit last in `App.tsx`'s list: first, the same bytes cost 585 B gzip of entry (measured).
+  2. `missedWith` commits the wrong answer through `machine.commit`, once, after the machine's own mount effect, so
+     no file of F4's (`useActivityMachine`, `lifecycle`) changed. The answer (`shell/probe/probeKinds.ts`
+     `missAnswer`) is the first wrong answer of the board's own answer kind in `answerSpace` whose misconception has
+     a correction, else the first wrong one, so Newton's largest bubble opens; the board opens fresh (one miss keeps
+     the tier).
+  3. The offer stub is one the session can make: of the places `sessionLines()` names, the one with the longest name
+     other than the item's own (Hammock Hollow today; Banana Grove for Hammock Hollow's items), so its card is as tall
+     as any the child can meet.
+  4. A free tray piece whose centre lands on another free piece of the same sort ("nut 3" on "nut 4") counts as
+     answering the tap: trays pack pieces closer than their 56 px hit boxes and every free nut is as good as the next,
+     and the pitch check measures the spacing. A placed piece, a key or a choice must answer itself.
+  5. The ProbeView index is styled inline: Tailwind reads every source file, so a class used only there was added
+     to the shipped stylesheet (+17 B, measured, removed); the stylesheet is byte-identical to the base.
+  6. `npm run e2e:kinds` is `scripts/mobile/kinds-e2e.mjs`, which checks PROBE_PORT and then starts Playwright with
+     `playwright.kinds.config.ts`: knip loads a Playwright config named in a script's `--config`, and a config that
+     throws without the port broke knip. The config is still in `knip.json` `entry`.
+- **`npm run check:kinds`** (`scripts/mobile/kinds-check.mjs`, `e2e/kinds-probe.mjs`): stops at once without
+  PROBE_PORT or when the port already answers, builds `dist-probe/`, serves it, and runs E23's matrix as written: each
+  kind-tier's demonstration rung at the six sizes fresh, `miss` and `offer` at 640x320 and 844x340, the two more
+  ladder items at 640x320 fresh, axe once per item and tier at 640x320 (`wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa`,
+  serious or critical). Checks: scroll, clip (over 2 px), an off-screen Done; every board button, choice label and the
+  offer's buttons answering a tap at its centre (`elementFromPoint`, with deviation 4); free pieces 24 CSS px apart
+  on the five phone sizes; the tier shown. Motion is reduced and service workers blocked; a screen that differs from
+  the list is measured once more on a fresh load. `--kinds=a,b` filters, `--workers` (default 2), `--record` rewrites
+  the kinds run's entries (F6 recorded Wave 1a's; afterwards the list may only shrink).
+- **The ratchet** (`e2e/kinds-offenders.json`): **295 of the 744 screens fail today, 2,892 failures**: 1,954 pitch
+  (trays packed under 24 px: the base-ten, balance and ten-frame trays at 640x320 and 360x560, E25's legacy tray
+  spacing), 837 tap (547 of them after a miss, Newton's panels over the board, which F7 docks; 236 fresh: the ask
+  bubble over pieces on the two tall sizes, placed pieces and the marker under their neighbours, the choices of a
+  clipped compare board; 54 with the offer docked), 54 fit and 47 axe, all `target-size` (the overlapping tray
+  pieces). Every one of the 22 kinds has at least one listed screen. Findings no gate had: **every board's
+  number-sentence pad with Newton's offer docked at 640x320 cuts off its last row and Done** (16 kind-tiers;
+  `check:fit`'s sentence row has no offer), and **Bigger Bunch and Number Showdown clip at 640x320 even fresh**, their
+  choices out of reach (Barrel of Monkeys, Firefly Count and Bigger Bunch clip upright at 360x560 too, and Quick
+  Facts' 20 − 10 drawn concrete at 640x320). These are
+  listed, not fixed (F6 adds gates only): F7's or INT's to take.
+- **Run time:** the full matrix on all 22 kinds (744 screens, 186 with axe, 2 workers) took **6 min 32 s** here, the
+  build included; the recording run, which measured every failing screen twice, 9 min 14 s. Nothing was trimmed. At 30
+  kinds (INT-3) about 9 minutes is expected.
+- **`npm run e2e:kinds`**: `playwright.kinds.config.ts` (testDir `e2e/kinds`, the main config's three projects and
+  `use`, a web server building and serving `dist-probe/` on PROBE_PORT); `/kinds\//` (`KIND_SPECS`) is in every
+  project's `testIgnore` in `playwright.config.ts`, so the main suite lists no kind spec. `e2e/kinds/probe.ts` exports
+  `openProbe(page, id, tier, state)` (returns the answer key), `probeKinds`, `tuckAsk` and `press`;
+  `e2e/kinds/smoke.spec.ts` plays Hop On the Log, Start Here, Under the Leaf, Bamboo Bundler, Swap Sides, Number
+  Showdown and Five-Finger Facts from their demonstration rungs to the celebration, one after a miss and one with
+  the offer docked: **27 of 27** on desktop, iPad and phone in 35 s.
+- **Tests:** new `shell/probe/probeKinds.test.ts` (9), `shell/probe/ProbeView.test.tsx` (5), the guard block in
+  `shell/entry.test.ts` (5), and `ActivityPlayer` opened as after one miss (3: the bubble identical to a real miss's,
+  the miss counted once, no hint without it). None replaced or skipped.
+- **Bundle** (gzip, against the F5 tip built from an archive): entry 166,172 to **165,727 B (−445)**, board chunk
+  55,989 to 56,068 B (+79, the `missedWith` seam), stylesheets 9,534 and 753 B (byte-identical), all scripts 255,606
+  to **255,234 B of 252,850 (−372; 2,384 B over)**: only the TOTAL line fails, as E1 allows until INT-3.
+- **Gates:** typecheck, vitest **2,168 tests / 160 files**, Biome, knip clean, build, budget as above; e2e
+  (`--workers=1`, visual excluded) 102 tests, no kind spec among them: 101 passed, 1 failed, the known phone seesaw
+  ("a seesaw loaded past its end stop", phone-landscape); `check:kinds` and `e2e:kinds` as above;
+  `npm run narration:lines` and `npm run godot:data` leave the tree clean. `check:fit` was not run: F6 changes no
+  screen (the frame moved without a change, and `App.test.tsx` holds it).
+- **For the packages:** add `e2e/kinds/<package>.spec.ts` on `openProbe`; run `PROBE_PORT=<port> env
+  PLAYWRIGHT_BROWSERS_PATH=<shim> npm run check:kinds -- --kinds=<your kinds>`; a new kind enters the matrix the moment
+  its `pending` flag goes, and none of its screens may be in the list (R-PHONE). Never `--record`.
+
 ## 1. Running the gates in this container
 
 - **Your own checkout.** Never edit, build in or change git state in `/home/user/Mathlings` or another agent's

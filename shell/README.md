@@ -149,6 +149,24 @@ between the DOM app and the engine.
   `offerWait` true from the map's first render until the hello has been said (it plays only with a name
   and sound on), so the offer never starts first and neither line cuts the other off.
   `src/App.tsx` re-exports this as the app entry.
+- **`Screen.tsx`, `ActivityFrame.tsx`, `documentFlags.ts`** — the frame every screen but the map stands in
+  (`Screen`: one screen tall, never scrolling, in front of its painting or the child's chosen background), the
+  play screen in that frame (`ActivityFrame`: "← Map" top-left, the sound button top-right, the friendship
+  banner, the lazy `PlayScreen` in its own boundary) and the `<html>` calm and motion flags
+  (`useDocumentFlags`). Moved out of `App.tsx` unchanged (Wave 1b F6) so the kind probe draws a board in exactly
+  the frame a child sees; their imports sit last in `App.tsx`'s list, where they cost no entry bytes.
+- **`probe/`** — the **kind probe** (Wave 1b F6, contract `docs/curriculum/delivery/wave-1b.md` E23), only in the
+  `MATHLINGS_PROBE=1` build: `src/main.tsx` renders `ProbeView` instead of the app inside
+  `if (__PROBE__ && …has("probe"))`, and the shipped build drops the branch and its chunk (`entry.test.ts` holds
+  that only `src/main.tsx` imports `probe/`, with `import()` in that branch, and that only it reads the flag).
+  `?probe=<id>&tier=<cpa>&state=<fresh|miss|offer>` opens any item in `ActivityFrame` and `PlayScreen` with a fresh
+  profile's settings: `fresh` as a session's first item, `miss` as after one first-try miss (the player's
+  `missedWith`, `probeKinds.ts` `missAnswer`: a wrong answer from `player/answerSpace.ts` that brings Newton's
+  correction where one exists), `offer` with a stub of Newton's offer docked (`offerStub`: the offer the session
+  can make with the longest place name). `?probe` alone lists every kind and tier. `window.__probeKinds`
+  (`probeKinds()`) is every shipped kind at every tier it is drawn at, with its demonstration rung and two more
+  items along its ladder; `window.__probe` is what is open and its answer key. `npm run check:kinds` and
+  `npm run e2e:kinds` read them (`e2e/kinds-probe.mjs`, `e2e/kinds/`). It opens no database and saves nothing.
 
 ## Public interface
 
@@ -158,6 +176,10 @@ between the DOM app and the engine.
 `offerPlaceFor`, `offerLine`, `OFFER_SPEAKER`, `junglePlace`, `isWarmUpItem`, `hostedAskLines`. `<App>` (default export).
 `PlayScreen.tsx`: `<PlayScreen>` (default export; the player's props plus `offer: PlayOffer | null`), `PlayOffer`,
 `PlayScreenProps`. `boardScreens.ts`: `PlayScreen`, `PlacementView`, `SandboxView`, read only through `React.lazy`.
+`Screen.tsx`: `Screen`. `ActivityFrame.tsx`: `<ActivityFrame>` (default export), `ActivityFrameProps`.
+`documentFlags.ts`: `useDocumentFlags(calm, reducedMotion, playMotion)`. `probe/` (probe build only):
+`<ProbeView>` (default export), and in `probeKinds.ts` `probeKinds`, `missAnswer`, `offerStub`, `readProbeQuery`,
+`PROBE_STATES` and the `ProbeKind`, `ProbeQuery`, `ProbeState` types.
 
 ## Depends on
 
