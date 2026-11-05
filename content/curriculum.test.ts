@@ -8,7 +8,9 @@
  *   3 grading     player/kernel.equivalence.test.ts
  *   7 standards   every item's skills are engine skills (the codes themselves: mastery/dag.test.ts)
  *   8 item floor  every shipped kind has ITEM_FLOOR items, or a lower floor with its reason
- * Pending kinds (declared, not built: no items) are skipped by every invariant.
+ * Pending kinds (declared, not built: no items) are skipped by every invariant; while Wave 1b's packages
+ * land, only Wave 1b's eight may be pending (no-new-violator form; INT-2 makes it "none pending" again).
+ * Wave 1b's cross-item content rules (shares and orders over a kind's items) are in `content/wave1b.test.ts`.
  */
 
 import { describe, it, expect } from "vitest";
@@ -22,7 +24,7 @@ import { effectiveLevel } from "../player/cpa";
 import { REGIONS } from "../rewards/catalog"; // each skill's home place
 import { LANDS, livePlaces } from "../story/lands";
 import { CONTENT } from "./index";
-import { ITEM_FLOOR, KIND_META, mastersSkill, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, ONE_MASTERING_KIND, VARIETY_PENDING } from "./kinds";
+import { ITEM_FLOOR, KIND_META, mastersSkill, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, ONE_MASTERING_KIND, PRODUCIBLE_TAGS, VARIETY_PENDING } from "./kinds";
 
 const itemsOf = (kind: KindKey): Activity[] => CONTENT.filter((item) => kindKey(item) === kind);
 const SHIPPED = ALL_KINDS.filter((kind) => !KIND_META[kind].pending);
@@ -168,10 +170,35 @@ describe("which kinds can master a skill (wave review, 2026-11-04)", () => {
   });
 });
 
-describe("no pending kinds", () => {
-  it("ships every kind Wave 1a declared: none is still pending", () => {
-    expect(ALL_KINDS.filter((kind) => KIND_META[kind].pending)).toEqual([]);
-    expect(SHIPPED).toEqual(ALL_KINDS);
+describe("pending kinds (no-new-violator form while Wave 1b's packages land)", () => {
+  /**
+   * Wave 1b's eight kinds, declared by F3 (contract wave-1b.md E2). Each package clears its own kinds'
+   * pending flags as they ship, so this is a ratchet, not an exact list (§2.3 item 6): INT-2 restores
+   * "no kind is pending" here once all eight have shipped.
+   */
+  const WAVE_1B: readonly KindKey[] = [
+    "ten_frame_build:separate",
+    "ten_frame_build:double",
+    "ten_frame_build:story",
+    "number_line_jump:count_on",
+    "base_ten_compose:another_way",
+    "balance_equation:true_false",
+    "balance_equation:heavier",
+    "compare_quantity:spots",
+  ];
+
+  it("leaves pending only Wave 1b kinds, each with no items and no producible tags", () => {
+    for (const kind of ALL_KINDS.filter((k) => KIND_META[k].pending)) {
+      expect(WAVE_1B, kind).toContain(kind);
+      expect(itemsOf(kind), kind).toHaveLength(0);
+      expect(PRODUCIBLE_TAGS[kind], kind).toEqual([]);
+    }
+  });
+
+  it("ships every kind that is not pending: each has items, Wave 1a's 22 among them", () => {
+    for (const kind of SHIPPED) expect(itemsOf(kind).length, kind).toBeGreaterThan(0);
+    expect(ALL_KINDS.filter((kind) => !WAVE_1B.includes(kind)).every((kind) => SHIPPED.includes(kind))).toBe(true);
+    expect(ALL_KINDS).toHaveLength(30);
   });
 });
 

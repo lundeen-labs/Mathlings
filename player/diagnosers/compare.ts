@@ -13,6 +13,8 @@ import type { Answer } from "../kernel";
 export const PRODUCIBLE_COMPARE: Record<KindKeyOf<"compare_quantity">, readonly string[]> = {
   "compare_quantity:default": ["compare.chose-fewer", "compare.false-equal", "compare.missed-equal"],
   "compare_quantity:numerals": ["compare.chose-smaller-number", "compare.false-equal-numbers", "compare.missed-equal"],
+  // Wave 1b's pending kind emits nothing until its package fills the row with its first items.
+  "compare_quantity:spots": [],
 };
 
 /** Compare family: a wrong choice between the two bunches, or the two numbers on Number Showdown. */

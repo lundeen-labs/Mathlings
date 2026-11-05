@@ -30,15 +30,27 @@ const balance = (extra: Partial<ActivityOf<"balance_equation">>): Activity => ({
   ...extra,
 });
 
+/** Wave 1b's eight kinds (contract wave-1b.md E2), declared by F3 and built by the family packages. */
+const WAVE_1B: readonly KindKey[] = [
+  "ten_frame_build:separate",
+  "ten_frame_build:double",
+  "ten_frame_build:story",
+  "number_line_jump:count_on",
+  "base_ten_compose:another_way",
+  "balance_equation:true_false",
+  "balance_equation:heavier",
+  "compare_quantity:spots",
+];
+
 describe("VARIANTS", () => {
-  it("declares every Wave 1a variant word, per type, in catalogue order", () => {
+  it("declares every variant word through Wave 1b, per type: Wave 1a's in catalogue order, then Wave 1b's appended", () => {
     expect(VARIANTS).toEqual({
-      ten_frame_build: ["chain", "scatter", "fill_to", "join"],
-      number_line_jump: ["leap", "count_on_from", "decades", "count_back"],
+      ten_frame_build: ["chain", "scatter", "fill_to", "join", "separate", "double", "story"],
+      number_line_jump: ["leap", "count_on_from", "decades", "count_back", "count_on"],
       make_ten: ["spill", "hidden"],
-      base_ten_compose: ["bundle"],
-      balance_equation: ["turnaround", "any_slot"],
-      compare_quantity: ["numerals"],
+      base_ten_compose: ["bundle", "another_way"],
+      balance_equation: ["turnaround", "any_slot", "true_false", "heavier"],
+      compare_quantity: ["numerals", "spots"],
       fact_recall: ["within_5"],
     });
   });
@@ -73,17 +85,31 @@ describe("kindKey", () => {
 });
 
 describe("ALL_KINDS", () => {
-  it("lists each type's default kind then its variants, 22 kinds, once each", () => {
-    expect(ALL_KINDS).toHaveLength(22);
-    expect(new Set(ALL_KINDS).size).toBe(22);
-    expect(ALL_KINDS.slice(0, 5)).toEqual([
+  it("lists each type's default kind then its variants, 30 kinds, once each", () => {
+    expect(ALL_KINDS).toHaveLength(30);
+    expect(new Set(ALL_KINDS).size).toBe(30);
+    expect(ALL_KINDS.slice(0, 8)).toEqual([
       "ten_frame_build:default",
       "ten_frame_build:chain",
       "ten_frame_build:scatter",
       "ten_frame_build:fill_to",
       "ten_frame_build:join",
+      "ten_frame_build:separate",
+      "ten_frame_build:double",
+      "ten_frame_build:story",
     ]);
     expect([...ALL_KINDS].sort()).toEqual(Object.keys(KIND_TIERS).sort());
+    for (const kind of WAVE_1B) expect(ALL_KINDS, kind).toContain(kind);
+  });
+
+  it("keeps the 22 kinds before Wave 1b, and puts each type's Wave 1b kinds after its earlier ones", () => {
+    expect(ALL_KINDS.filter((kind) => !WAVE_1B.includes(kind))).toHaveLength(22);
+    for (const kind of WAVE_1B) {
+      const type = kind.split(":")[0];
+      const sameType = ALL_KINDS.filter((k) => k.startsWith(`${type}:`));
+      const earlier = sameType.filter((k) => !WAVE_1B.includes(k));
+      expect(sameType.indexOf(kind), kind).toBeGreaterThan(sameType.indexOf(earlier[earlier.length - 1]));
+    }
   });
 });
 
@@ -112,6 +138,22 @@ describe("rangeBand", () => {
     expect(rangeBand({ ...base, id: "f", type: "fact_recall", fact: [9, "+", 8] })).toBe(20); // the sum
     expect(rangeBand(balance({}))).toBe(10); // each side's value is 8
     expect(rangeBand({ ...base, id: "n", type: "number_line_jump", start: -3, target: 2 })).toBe(5); // size, not sign
+  });
+
+  it("puts every Which Is Heavier? item in the first band: its masses are never a number the child sees", () => {
+    const heavier = balance({ variant: "heavier", left: 4, right: 1, objects: ["stone", "leaf"], ask: "heavier" });
+    expect(rangeBand(heavier)).toBe(5);
+    // Its masses would put nothing past 5 anyway; the rule is that they are not read at all.
+    expect(rangeBand(balance({ variant: "heavier", left: 4, right: 4, objects: ["box", "sack"], ask: "lighter" }))).toBe(5);
+    // Fair Seesaw? is banded by its sentence's numbers, as every other balance item is.
+    expect(rangeBand(balance({ variant: "true_false", left: { left: 3, op: "+", right: 4 }, right: { left: 7, op: "+", right: 2 } }))).toBe(10);
+  });
+
+  it("bands Jaguar Spots by its target card and its biggest option card", () => {
+    const spots = (a: number, b: number): Activity => ({ ...base, id: "s", type: "compare_quantity", variant: "spots", a, b });
+    expect(rangeBand(spots(4, 5))).toBe(5);
+    expect(rangeBand(spots(4, 6))).toBe(10); // a six-spot option card is past the first band
+    expect(rangeBand(spots(8, 10))).toBe(10);
   });
 
   it("refuses an item past the largest band", () => {
@@ -160,6 +202,32 @@ describe("tiersFor", () => {
     expect(tiersFor({ ...base, id: "s", type: "make_ten", variant: "spill", whole: 7, addend: 3 })).toEqual(["concrete", "pictorial"]);
   });
 
+  it("draws all three tiers for four Wave 1b kinds and stops the other four at pictorial", () => {
+    expect(KIND_TIERS["ten_frame_build:separate"]).toEqual(ORDER);
+    expect(KIND_TIERS["ten_frame_build:double"]).toEqual(ORDER);
+    expect(KIND_TIERS["base_ten_compose:another_way"]).toEqual(ORDER);
+    expect(KIND_TIERS["balance_equation:true_false"]).toEqual(ORDER);
+    // A story's sentence names its operation; the pad cannot show a start; a weight has no number; a
+    // numeral target is cardinality, not a quick look (core/kind.ts KIND_TIERS).
+    for (const kind of ["ten_frame_build:story", "number_line_jump:count_on", "balance_equation:heavier", "compare_quantity:spots"] as const) {
+      expect(KIND_TIERS[kind], kind).toEqual(["concrete", "pictorial"]);
+    }
+  });
+
+  it("plays Pond Reflection on the board only for a double to ten written smaller first, and on the pad otherwise", () => {
+    const double = (a: number, b: number): Activity => tf(a + b, { variant: "double", addends: [a, b] });
+    expect(tiersFor(double(3, 3))).toEqual(ORDER); // a double to ten
+    expect(tiersFor(double(3, 4))).toEqual(ORDER); // a near double, the smaller first: the board's picture
+    expect(tiersFor(double(5, 5))).toEqual(ORDER); // ten fills the one frame
+    expect(tiersFor(double(4, 3))).toEqual(["abstract"]); // the bigger first is the same picture as 3 + 4
+    expect(tiersFor(double(5, 6))).toEqual(["abstract"]); // past ten: one frame cannot hold it
+    expect(tiersFor(double(6, 6))).toEqual(["abstract"]);
+    expect(tiersFor(double(10, 10))).toEqual(["abstract"]);
+    expect(clampTier(double(4, 3), "concrete")).toBe("abstract"); // "show me with frogs" cannot draw it
+    // The rule reads only Pond Reflection: a teen ten-frame of another kind keeps its tiers.
+    expect(tiersFor(tf(14))).toEqual(ORDER);
+  });
+
   it("plays an unknown minuend only as the sentence, and any other unknown operand at every tier", () => {
     const minuend = balance({ variant: "any_slot", left: { left: 8, op: "-", right: 3 }, right: 5, missing: "left", unknown: "left" });
     expect(tiersFor(minuend)).toEqual(["abstract"]);
@@ -177,6 +245,8 @@ describe("clampTier", () => {
   it("moves a level the item lacks to the nearest tier it has", () => {
     const scatter = tf(7, { variant: "scatter", scatterSeed: 2 });
     expect(clampTier(scatter, "abstract")).toBe("pictorial");
+    const story = tf(5, { variant: "story", prefill: 3 });
+    expect(clampTier(story, "abstract")).toBe("pictorial"); // the nest, never the sentence
     const compare: Activity = { ...base, id: "c", type: "compare_quantity", a: 3, b: 5 };
     expect(clampTier(compare, "pictorial")).toBe("concrete");
     expect(clampTier(compare, "abstract")).toBe("concrete");

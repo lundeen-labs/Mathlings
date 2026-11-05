@@ -7,6 +7,8 @@ import { PRODUCIBLE_BASE_TEN } from "../../player/diagnosers/baseTen";
 export const BASE_TEN_KIND_META: Record<KindKeyOf<"base_ten_compose">, KindMeta> = {
   "base_ten_compose:default": { name: "Tower of Tens", row: 51 },
   "base_ten_compose:bundle": { name: "Bamboo Bundler", row: 52 },
+  // Wave 1b (contract wave-1b.md E2): declared by the foundation, built by the family package.
+  "base_ten_compose:another_way": { name: "Another Way to Build", row: 53, pending: true },
 };
 
 export function baseTenItems(): Activity[] {

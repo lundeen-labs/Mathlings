@@ -19,6 +19,8 @@ const BUNDLE_TAGS = ["baseten.bundle-tens-ones-swapped", "baseten.bundle-miscoun
 export const PRODUCIBLE_BASE_TEN: Record<KindKeyOf<"base_ten_compose">, readonly string[]> = {
   "base_ten_compose:default": PLACE_TAGS,
   "base_ten_compose:bundle": BUNDLE_TAGS,
+  // Wave 1b's pending kind emits nothing until its package fills the row with its first items.
+  "base_ten_compose:another_way": [],
 };
 
 /** Base-ten family: a wrong tens-and-ones composition, named in its kind's own words. */

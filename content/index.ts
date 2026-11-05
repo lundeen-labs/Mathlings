@@ -1,4 +1,6 @@
-import type { Activity, HintStep, SkillId } from "../core/types";
+import type { Activity, ActivityOf, Expr, HintStep, SkillId } from "../core/types";
+import { HEAVIER_CONTAINERS, HEAVIER_MASS_MAX, HEAVIER_MASS_MIN, HEAVIER_OBJECTS } from "../core/objects";
+import { lineMax } from "../manipulatives/numberLineLayout"; // the drawn line's end (imports only core types: no cycle)
 import { slotValue } from "../player/kernel";
 import { activitySchema } from "./schema";
 import {
@@ -70,6 +72,138 @@ function onlyOn(item: Activity, field: string, has: boolean, kinds: readonly (st
 }
 
 /**
+ * Nest Story's nest (contract `wave-1b.md` E12): five spaces when the story starts and ends within 5,
+ * else ten. The nest never starts full, and an add-to story's result is always below its spaces, so
+ * "fill the nest" is never the answer; the branch holds the spaces left (`nestSpaces − prefill` birds).
+ */
+export function nestSpaces(item: ActivityOf<"ten_frame_build">): 5 | 10 {
+  return (item.prefill ?? 0) <= 4 && item.target <= 4 ? 5 : 10;
+}
+
+/** Hop Off the Log (#31): 2 to 10 frogs on the log, some hop off, at least one is left. */
+function checkSeparate(item: ActivityOf<"ten_frame_build">): void {
+  const frogs = item.prefill ?? 0;
+  if (!(frogs >= 2 && frogs <= 10 && item.target >= 1 && item.target < frogs && item.frames === 1)) {
+    throw new Error(`${item.id}: Hop Off the Log needs 2 to 10 frogs on one log and 1 or more left (1 <= target < prefill <= 10)`);
+  }
+}
+
+/**
+ * Nest Story (#50): an add-to or take-from story within 10, the result unknown, on a nest that never fills.
+ * The nest never starts full by its bounds alone (1 to 9 birds; the five-space nest only for a start of
+ * 4 or fewer), so the one nest rule left to check is an add-to story's result.
+ */
+function checkNestStory(item: ActivityOf<"ten_frame_build">): void {
+  const start = item.prefill ?? 0;
+  if (!(start >= 1 && start <= 9 && item.target >= 1 && item.target <= 10 && start !== item.target && item.frames === 1)) {
+    throw new Error(`${item.id}: Nest Story starts with 1 to 9 birds and ends with 1 to 10 others, in one nest`);
+  }
+  const spaces = nestSpaces(item);
+  if (item.target > start && item.target >= spaces) {
+    throw new Error(`${item.id}: an add-to Nest Story ends below its nest's ${spaces} spaces, so "fill the nest" is never the answer`);
+  }
+}
+
+/** Pond Reflection (#36): a double or a near double, `target` the sum, one frame up to ten and two past it. */
+function checkDouble(item: ActivityOf<"ten_frame_build">): void {
+  const [first, second] = item.addends ?? [0, 0];
+  if (!(first >= 1 && second >= 1 && Math.abs(first - second) <= 1)) {
+    throw new Error(`${item.id}: Pond Reflection's addends are a double or a near double (each 1 or more, at most one apart)`);
+  }
+  if (first + second !== item.target) throw new Error(`${item.id}: Pond Reflection's target is its addends' sum (${first + second})`);
+  if (item.frames !== (item.target > 10 ? 2 : 1)) throw new Error(`${item.id}: a double of ${item.target} has ${item.target > 10 ? 2 : 1} frame(s)`);
+}
+
+/**
+ * Count On From the Bigger (#38): "start + step" as written, the smaller addend 1 to 3 and the bigger 4
+ * to 17, on a line of ones that runs to 20, so the sum (19 at most) is never the line's last tick.
+ */
+function checkCountOn(item: ActivityOf<"number_line_jump">): void {
+  const step = item.step;
+  if (step === undefined || step !== item.target - item.start) {
+    throw new Error(`${item.id}: Count On From the Bigger's step is its second addend, target - start`);
+  }
+  const smaller = Math.min(item.start, step);
+  const bigger = Math.max(item.start, step);
+  if (!(smaller >= 1 && smaller <= 3 && bigger >= 4 && bigger <= 17 && item.target <= 19)) {
+    throw new Error(`${item.id}: Count On From the Bigger adds 1 to 3 and 4 to 17, to a sum of 19 at most`);
+  }
+  if (lineMax(item) !== 20) throw new Error(`${item.id}: Count On From the Bigger's line runs 0 to 20 (lineMax), so the sum is never its last tick`);
+}
+
+/** Another Way to Build (#53): 20 to 99 with exactly one ten broken into ones, from a tray that holds the usual build too. */
+function checkAnotherWay(item: ActivityOf<"base_ten_compose">): void {
+  const usualTens = Math.floor(item.value / 10);
+  if (!(item.value >= 20 && item.value <= 99)) throw new Error(`${item.id}: Another Way to Build makes 20 to 99`);
+  const tens = item.tens;
+  if (tens !== usualTens - 1) throw new Error(`${item.id}: Another Way to Build breaks exactly one ten (tens ${usualTens - 1})`);
+  const ones = item.value - 10 * tens;
+  if (item.supply === undefined || item.supply.rods < usualTens || item.supply.units < ones) {
+    throw new Error(`${item.id}: Another Way to Build's tray holds ${usualTens} tens (the usual build) and ${ones} ones`);
+  }
+}
+
+/** Every number a side of a balance shows: a number, or an expression's two operands and its value. */
+function sideNumbers(side: Expr): number[] {
+  if (typeof side === "number") return [side];
+  return [side.left, side.right, side.op === "+" ? side.left + side.right : side.left - side.right];
+}
+
+/** Fair Seesaw? (#43): a written sentence to judge, both sides shown, every number in it 0 to 10. */
+function checkTrueFalse(item: ActivityOf<"balance_equation">): void {
+  if (item.missing !== "right" || item.unknown !== undefined) throw new Error(`${item.id}: Fair Seesaw? shows both sides: missing "right", no unknown`);
+  if (![...sideNumbers(item.left), ...sideNumbers(item.right)].every((n) => n >= 0 && n <= 10)) {
+    throw new Error(`${item.id}: every number on Fair Seesaw? is 0 to 10`);
+  }
+}
+
+/** Which Is Heavier? (#67): two named objects or two closed containers, each a whole mass 1 to 4 (`core/objects.ts`). */
+function checkHeavier(item: ActivityOf<"balance_equation">): void {
+  if (item.missing !== "right" || item.unknown !== undefined) throw new Error(`${item.id}: Which Is Heavier? has missing "right" and no unknown`);
+  const masses = [item.left, item.right];
+  if (!masses.every((m) => typeof m === "number" && Number.isInteger(m) && m >= HEAVIER_MASS_MIN && m <= HEAVIER_MASS_MAX)) {
+    throw new Error(`${item.id}: Which Is Heavier?'s left and right are whole masses ${HEAVIER_MASS_MIN} to ${HEAVIER_MASS_MAX}`);
+  }
+  const [leftThing, rightThing] = item.objects ?? ["", ""];
+  const named = (thing: string) => Object.hasOwn(HEAVIER_OBJECTS, thing);
+  const container = (thing: string) => HEAVIER_CONTAINERS.includes(thing);
+  for (const thing of [leftThing, rightThing]) {
+    if (!named(thing) && !container(thing)) throw new Error(`${item.id}: "${thing}" is neither a named object nor a container (core/objects.ts)`);
+  }
+  if (named(leftThing) !== named(rightThing)) throw new Error(`${item.id}: Which Is Heavier? compares two named objects or two containers, never one of each`);
+  for (const [thing, mass] of [[leftThing, item.left], [rightThing, item.right]] as const) {
+    if (named(thing) && HEAVIER_OBJECTS[thing] !== mass) throw new Error(`${item.id}: a ${thing} always weighs ${HEAVIER_OBJECTS[thing]}`);
+  }
+}
+
+/**
+ * Jaguar Spots (#6, contract `wave-1b.md` E10): Sage's card shows 2 to 8 spots; four option cards, exactly
+ * one with as many, every other within two (two at least within one), and one of them in the target's
+ * own form (the same-look bait). A right card in the target's form shows another arrangement, so a dice
+ * target (one arrangement) never has a dice right card; a die face shows 6 or fewer. `b` is the biggest
+ * option's count, so the item's range band holds every card.
+ */
+function checkSpots(item: ActivityOf<"compare_quantity">): void {
+  const options = item.options ?? [];
+  if (!(item.a >= 2 && item.a <= 8)) throw new Error(`${item.id}: Jaguar Spots' card shows 2 to 8 spots`);
+  if (options.length !== 4) throw new Error(`${item.id}: Jaguar Spots has exactly 4 option cards`);
+  const right = options.filter((o) => o.count === item.a);
+  if (right.length !== 1) throw new Error(`${item.id}: exactly one option card has ${item.a} spots`);
+  if (!options.every((o) => o.count >= 1 && Math.abs(o.count - item.a) <= 2)) throw new Error(`${item.id}: every option card is within two of ${item.a}, and shows 1 or more`);
+  if (options.filter((o) => Math.abs(o.count - item.a) === 1).length < 2) throw new Error(`${item.id}: at least two option cards are one away from ${item.a}`);
+  if (!options.some((o) => o.count !== item.a && o.form === item.targetForm)) throw new Error(`${item.id}: one wrong card is in the target's form (${item.targetForm})`);
+  const [answer] = right;
+  if (answer.form === item.targetForm && (answer.form === "dice" || answer.seed === item.scatterSeed)) {
+    throw new Error(`${item.id}: a right card in the target's form shows another arrangement (another seed, never a die face)`);
+  }
+  if ((item.targetForm === "dice" && item.a > 6) || options.some((o) => o.form === "dice" && o.count > 6)) {
+    throw new Error(`${item.id}: a die face shows 6 or fewer`);
+  }
+  const biggest = Math.max(...options.map((o) => o.count));
+  if (item.b !== biggest) throw new Error(`${item.id}: Jaguar Spots' b is its biggest option card's count (${biggest})`);
+}
+
+/**
  * The payload rules of each kind, which a zod discriminated-union member cannot express (a `.refine`
  * makes it a ZodEffects, which zod v3 rejects there). A kind's own fields are required on it and refused
  * on every other kind, so a stray field is a typo, never a silent no-op. Throws on the first broken rule.
@@ -81,8 +215,9 @@ export function checkKind(item: Activity): void {
       if ((item.variant === "chain") !== (item.layout === "chain")) {
         throw new Error(`${item.id}: layout "chain" and variant "chain" must be set together`);
       }
-      onlyOn(item, "prefill", item.prefill !== undefined, ["fill_to", "join"]);
+      onlyOn(item, "prefill", item.prefill !== undefined, ["fill_to", "join", "separate", "story"]);
       onlyOn(item, "scatterSeed", item.scatterSeed !== undefined, ["scatter"]);
+      onlyOn(item, "addends", item.addends !== undefined, ["double"]);
       if (Math.max(item.target, item.prefill ?? 0) > item.frames * 10) throw new Error(`${item.id}: ${item.frames} frame(s) cannot hold ${Math.max(item.target, item.prefill ?? 0)}`);
       if (item.variant === "fill_to" && Math.abs(item.target - (item.prefill ?? 0)) !== 1) {
         throw new Error(`${item.id}: One More Banana's target is one more or one less than its prefill`);
@@ -93,6 +228,9 @@ export function checkKind(item: Activity): void {
       if (item.variant === "scatter" && !(item.target >= 1 && item.target <= 10 && item.frames === 1)) {
         throw new Error(`${item.id}: Firefly Count counts 1 to 10 into one frame`);
       }
+      if (item.variant === "separate") checkSeparate(item);
+      if (item.variant === "story") checkNestStory(item);
+      if (item.variant === "double") checkDouble(item);
       return;
     case "make_ten": {
       const whole = item.whole ?? 10;
@@ -108,6 +246,10 @@ export function checkKind(item: Activity): void {
       if (item.unknown !== undefined && item.variant !== "turnaround" && item.variant !== "any_slot") {
         throw new Error(`${item.id}: "unknown" is read only by turnaround and any_slot items`);
       }
+      onlyOn(item, "objects", item.objects !== undefined, ["heavier"]);
+      onlyOn(item, "ask", item.ask !== undefined, ["heavier"]);
+      if (item.variant === "true_false") checkTrueFalse(item);
+      if (item.variant === "heavier") checkHeavier(item);
       if (item.variant === "turnaround") {
         const { left, right } = item;
         const swapped =
@@ -139,13 +281,16 @@ export function checkKind(item: Activity): void {
         throw new Error(`${item.id}: a ${item.variant} line counts forward`);
       }
       if (item.variant === "count_back" && item.target >= item.start) throw new Error(`${item.id}: a count_back line counts back`);
+      if (item.variant === "count_on") checkCountOn(item);
       return;
     }
     case "base_ten_compose":
-      onlyOn(item, "supply", item.supply !== undefined, ["bundle"]);
-      if (item.supply && (item.supply.rods !== 0 || item.supply.units < item.value)) {
+      onlyOn(item, "supply", item.supply !== undefined, ["bundle", "another_way"]);
+      onlyOn(item, "tens", item.tens !== undefined, ["another_way"]);
+      if (item.variant === "bundle" && item.supply && (item.supply.rods !== 0 || item.supply.units < item.value)) {
         throw new Error(`${item.id}: Bamboo Bundler's tray holds only loose ones, at least ${item.value} of them`);
       }
+      if (item.variant === "another_way") checkAnotherWay(item);
       return;
     case "fact_recall":
       if (item.variant === "within_5") {
@@ -155,6 +300,10 @@ export function checkKind(item: Activity): void {
       }
       return;
     case "compare_quantity":
+      onlyOn(item, "targetForm", item.targetForm !== undefined, ["spots"]);
+      onlyOn(item, "scatterSeed", item.scatterSeed !== undefined, ["spots"]);
+      onlyOn(item, "options", item.options !== undefined, ["spots"]);
+      if (item.variant === "spots") checkSpots(item);
       return;
     default: {
       const _exhaustive: never = item;
@@ -179,6 +328,18 @@ export function checkId(item: Activity): void {
   }
 }
 
+/**
+ * A balance item's two sides balance: the unknown slot is encoded in the content as its intended value,
+ * so both sides evaluate. Fair Seesaw? asks whether its sides balance and Which Is Heavier? weighs two
+ * things, so either may not (contract `wave-1b.md` §3.1 F3). Throws on an unbalanced item of any other kind.
+ */
+export function checkSidesBalance(item: Activity): void {
+  if (item.type !== "balance_equation" || item.variant === "true_false" || item.variant === "heavier") return;
+  const lhs = slotValue(item, "left");
+  const rhs = slotValue(item, "right");
+  if (lhs !== rhs) throw new Error(`Unbalanced balance_equation ${item.id}: left=${lhs} != right=${rhs}`);
+}
+
 export function validateContent(items: Activity[]): void {
   const ids = new Set<string>();
   for (const item of items) {
@@ -192,16 +353,7 @@ export function validateContent(items: Activity[]): void {
     checkId(item);
     if (ids.has(item.id)) throw new Error(`Duplicate activity id: ${item.id}`);
     ids.add(item.id);
-    if (item.type === "balance_equation") {
-      // The unknown slot is encoded in the content as its intended value, so both sides evaluate.
-      const lhs = slotValue(item, "left");
-      const rhs = slotValue(item, "right");
-      if (lhs !== rhs) {
-        throw new Error(
-          `Unbalanced balance_equation ${item.id}: left=${lhs} != right=${rhs}`,
-        );
-      }
-    }
+    checkSidesBalance(item);
 
     // ---- Misconception closure (spec §18) ----
     const declared = item.misconceptionTags ?? [];

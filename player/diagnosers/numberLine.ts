@@ -36,6 +36,8 @@ export const PRODUCIBLE_NUMBER_LINE: Record<KindKeyOf<"number_line_jump">, reado
   // Coconut Countdown starts at the line's end (max(10, start, target) is the start), so no landing can
   // hop forward: only staying put and one number off remain.
   "number_line_jump:count_back": ["numberline.didnt-move", "numberline.off-by-one"],
+  // Wave 1b's pending kind emits nothing until its package fills the row with its first items.
+  "number_line_jump:count_on": [],
 };
 
 /**

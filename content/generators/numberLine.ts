@@ -17,6 +17,8 @@ export const NUMBER_LINE_KIND_META: Record<KindKeyOf<"number_line_jump">, KindMe
     row: 9,
     supportOnly: { "number_sense.count_sequence": "counting back is not counting forward from a number or by tens (K.CC.1, K.CC.2)" },
   },
+  // Wave 1b (contract wave-1b.md E2): declared by the foundation, built by the family package.
+  "number_line_jump:count_on": { name: "Count On From the Bigger", row: 38, pending: true },
 };
 
 const HOP_TAGS = PRODUCIBLE_NUMBER_LINE["number_line_jump:default"];

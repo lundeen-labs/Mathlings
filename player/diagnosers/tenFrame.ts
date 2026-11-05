@@ -14,6 +14,10 @@ export const PRODUCIBLE_TEN_FRAME: Record<KindKeyOf<"ten_frame_build">, readonly
   "ten_frame_build:scatter": ["count.double-counted", "count.skipped"],
   "ten_frame_build:fill_to": ["onemore.no-change", "onemore.wrong-direction", "tenframe.off-by-one"],
   "ten_frame_build:join": ["join.repeated-start", "tenframe.off-by-one"],
+  // Wave 1b's pending kinds emit nothing until their package fills the row with their first items.
+  "ten_frame_build:separate": [],
+  "ten_frame_build:double": [],
+  "ten_frame_build:story": [],
 };
 
 /**
@@ -56,6 +60,11 @@ export function diagnoseTenFrame(activity: ActivityOf<"ten_frame_build">, answer
     case undefined:
       if (Math.abs(value - target) === 1) return "tenframe.off-by-one";
       if (value === target + 10 || value === target - 10) return "tenframe.frame-confusion";
+      return undefined;
+    case "separate":
+    case "double":
+    case "story":
+      // Wave 1b's pending kinds have no items and emit no tag (their PRODUCIBLE_TEN_FRAME rows are empty).
       return undefined;
     default: {
       const _exhaustive: never = activity.variant;

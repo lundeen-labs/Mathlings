@@ -14,6 +14,10 @@ export const TEN_FRAME_KIND_META: Record<KindKeyOf<"ten_frame_build">, KindMeta>
   "ten_frame_build:scatter": { name: "Firefly Count", row: 3 },
   "ten_frame_build:fill_to": { name: "One More Banana", row: 4 },
   "ten_frame_build:join": { name: "Hop On the Log", row: 30 },
+  // Wave 1b (contract wave-1b.md E2): declared by the foundation, built by the family package.
+  "ten_frame_build:separate": { name: "Hop Off the Log", row: 31, pending: true },
+  "ten_frame_build:double": { name: "Pond Reflection", row: 36, pending: true },
+  "ten_frame_build:story": { name: "Nest Story", row: 50, pending: true },
 };
 
 export function tenFrameBuildItems(): Activity[] {

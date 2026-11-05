@@ -8,6 +8,9 @@ export const BALANCE_KIND_META: Record<KindKeyOf<"balance_equation">, KindMeta> 
   "balance_equation:default": { name: "Make It Balance", row: 41 },
   "balance_equation:turnaround": { name: "Swap Sides", row: 42 },
   "balance_equation:any_slot": { name: "Mystery Stone", row: 44 },
+  // Wave 1b (contract wave-1b.md E2): declared by the foundation, built by the family package.
+  "balance_equation:true_false": { name: "Fair Seesaw?", row: 43, pending: true },
+  "balance_equation:heavier": { name: "Which Is Heavier?", row: 67, pending: true },
 };
 
 const BALANCE_TAGS = PRODUCIBLE_BALANCE["balance_equation:default"];

@@ -20,6 +20,9 @@ const exprSchema = z.union([
 
 const side = z.enum(["left", "right"]);
 
+/** How a Jaguar Spots card shows its spots (`SpotForm` in `core/types.ts`). */
+const spotForm = z.enum(["dice", "frame", "fingers", "row", "scatter"]);
+
 // Every member is strict, so an unknown key (a misspelling, or a timer field) stops the content from
 // loading. The optional payload fields mirror `core/types.ts`; the rules that relate two fields (an
 // addend below its whole, a chain layout with the chain variant) cannot live in a discriminated union
@@ -34,6 +37,7 @@ export const activitySchema = z.discriminatedUnion("type", [
     layout: z.literal("chain").optional(),
     prefill: z.number().int().min(0).max(20).optional(),
     scatterSeed: z.number().int().min(0).optional(),
+    addends: z.tuple([z.number().int(), z.number().int()]).optional(),
   }).strict(),
   z.object({
     ...base,
@@ -57,6 +61,7 @@ export const activitySchema = z.discriminatedUnion("type", [
     variant: z.enum(VARIANTS.base_ten_compose).optional(),
     value: z.number().int().min(0).max(100),
     supply: z.object({ rods: z.number().int().min(0).max(10), units: z.number().int().min(0).max(99) }).strict().optional(),
+    tens: z.number().int().min(0).max(10).optional(),
   }).strict(),
   z.object({
     ...base,
@@ -66,6 +71,8 @@ export const activitySchema = z.discriminatedUnion("type", [
     right: exprSchema,
     missing: side,
     unknown: side.optional(),
+    objects: z.tuple([z.string().min(1), z.string().min(1)]).optional(),
+    ask: z.enum(["heavier", "lighter"]).optional(),
   }).strict(),
   z.object({
     ...base,
@@ -73,6 +80,9 @@ export const activitySchema = z.discriminatedUnion("type", [
     variant: z.enum(VARIANTS.compare_quantity).optional(),
     a: z.number().int(),
     b: z.number().int(),
+    targetForm: spotForm.optional(),
+    scatterSeed: z.number().int().min(0).optional(),
+    options: z.array(z.object({ count: z.number().int(), form: spotForm, seed: z.number().int().min(0) }).strict()).optional(),
   }).strict(),
   z.object({
     ...base,
@@ -84,9 +94,12 @@ export const activitySchema = z.discriminatedUnion("type", [
 
 export type ActivityParsed = z.infer<typeof activitySchema>;
 
-// Compile-time guarantee that the schema and the hand-written type agree.
+// Compile-time guarantee that the schema and the hand-written type agree, in both directions: every
+// parsed item is an Activity, and every Activity field has a schema entry of the same type.
 const _typeCheck: Activity = {} as ActivityParsed;
+const _typeCheckBack: ActivityParsed = {} as Activity;
 void _typeCheck;
+void _typeCheckBack;
 
 export function parseActivity(input: unknown): ActivityParsed {
   return activitySchema.parse(input);

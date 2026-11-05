@@ -16,6 +16,9 @@ export const PRODUCIBLE_BALANCE: Record<KindKeyOf<"balance_equation">, readonly 
   "balance_equation:default": ["equality.off-by-one"],
   "balance_equation:turnaround": ["properties.turnaround-unknown", "equality.total-in-box", "equality.off-by-one"],
   "balance_equation:any_slot": ["equality.wrong-operation", "equality.total-in-box", "equality.off-by-one"],
+  // Wave 1b's pending kinds emit nothing until their package fills the row with their first items.
+  "balance_equation:true_false": [],
+  "balance_equation:heavier": [],
 };
 
 /** Balance family: a wrong count for the missing side, or for the unknown operand of it. */

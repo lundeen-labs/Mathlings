@@ -22,6 +22,11 @@ export function tenFrameStory(activity: TenFrame, level: CpaLevel): Story {
     case "chain":
     case undefined:
       return basketStory(activity, level);
+    case "separate":
+    case "double":
+    case "story":
+      // Wave 1b's pending kinds have no items (validateContent refuses one): their stories ship with them.
+      throw new Error(`${activity.id}: ten_frame_build:${activity.variant} is still pending, so it has no story`);
     default: {
       const _exhaustive: never = activity.variant;
       return _exhaustive;
@@ -133,6 +138,11 @@ export function tenFramePraise(activity: TenFrame, lead: string, level: CpaLevel
       if (n > 10) return `${lead}You filled the crates with ${n} nuts, one at a time!`;
       if (activity.layout === "chain") return `${lead}You hooked ${n} ${plural(n, "monkey", "monkeys")}, one at a time!`;
       return `${lead}You put in ${n} ${plural(n, "banana", "bananas")}, one at a time!`;
+    case "separate":
+    case "double":
+    case "story":
+      // Wave 1b's pending kinds have no items (validateContent refuses one): their praise ships with them.
+      throw new Error(`${activity.id}: ten_frame_build:${activity.variant} is still pending, so it has no praise`);
     default: {
       const _exhaustive: never = activity.variant;
       return _exhaustive;

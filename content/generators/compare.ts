@@ -11,6 +11,8 @@ export const COMPARE_KIND_META: Record<KindKeyOf<"compare_quantity">, KindMeta> 
     concreteOnly: "Counters draws the bunches of bananas with their numerals and has no pictorial or abstract form",
   },
   "compare_quantity:numerals": { name: "Number Showdown", row: 15 },
+  // Wave 1b (contract wave-1b.md E2): declared by the foundation, built by the family package.
+  "compare_quantity:spots": { name: "Jaguar Spots", row: 6, pending: true },
 };
 
 export function compareQuantityItems(): Activity[] {

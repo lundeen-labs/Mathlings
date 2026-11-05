@@ -62,21 +62,30 @@ function isJungleRegion(id: string): id is JungleRegionId {
  * home skill (the first in its `skills`, contract §3): One More Banana and Number Showdown at Jaguar
  * Rocks; Hop On the Log, Coconut Spill, Under the Leaf and Five-Finger Facts at Hammock Hollow; the
  * three counting lines on Beaker's vines up to 20; Bamboo Bundler on the cliffs; the two balance
- * kinds on the river.
+ * kinds on the river. Wave 1b's eight the same way (contract `wave-1b.md` E3, E4), each rule before the
+ * size rules so a kind keeps its place at every size: Hop Off the Log and Nest Story at Hammock Hollow
+ * (adding to and taking from, story problems); Pond Reflection and Count On From the Bigger at Lily Pond
+ * (doubles, counting on); Jaguar Spots at Jaguar Rocks (quick looks); Another Way to Build on the cliffs;
+ * Fair Seesaw? and Which Is Heavier? on the river.
  */
 export function regionByType(activity: Activity): JungleRegionId {
   switch (activity.type) {
     case "ten_frame_build":
       if (activity.variant === "fill_to") return "jaguar_rocks"; // one more and one less, at any size
       if (activity.variant === "join") return "hammock_hollow"; // frogs hop on the log
+      if (activity.variant === "separate" || activity.variant === "story") return "hammock_hollow"; // frogs hop off; the nest
+      if (activity.variant === "double") return "fact_forest"; // Pond Reflection, its doubles past ten too
       if (activity.variant === "scatter") return "number_meadow"; // Firefly Count: how many, to 10
       return activity.target > 10 ? "place_valley" : "number_meadow";
     case "number_line_jump":
+      // Counting on from the bigger: Rhythm's pond, whatever the sum.
+      if (activity.variant === "count_on") return "fact_forest";
       // Counting on, by tens and back: Banana Grove's vines, whatever the size.
       if (activity.variant === "count_on_from" || activity.variant === "decades" || activity.variant === "count_back") return "number_meadow";
       // Leap Frog crosses ten at Lily Pond; the grove's vine and bed stay within 10.
       return activity.target > 10 ? "fact_forest" : "number_meadow";
     case "compare_quantity":
+      if (activity.variant === "spots") return "jaguar_rocks"; // Sage's spot cards: quick looks
       return activity.variant === "numerals" ? "jaguar_rocks" : "number_meadow";
     case "make_ten":
       return activity.variant === "spill" || activity.variant === "hidden" ? "hammock_hollow" : "fact_forest"; // number bonds of any whole
@@ -120,6 +129,8 @@ export type NumberLineTheme = "pond" | "vines" | "bed";
 
 export function numberLineTheme(activity: Activity): NumberLineTheme {
   if (activity.type !== "number_line_jump") return "pond";
+  // Count On From the Bigger: Rhythm hops the lily pads from the bigger number, past ten as well.
+  if (activity.variant === "count_on") return "pond";
   // Start Here and Vine Climb by Tens swing along Beaker's vines, past ten as well.
   if (activity.variant === "count_on_from" || activity.variant === "decades") return "vines";
   // Coconut Countdown: the bed holds ten monkeys, so a count back from past ten swings back along the vines.

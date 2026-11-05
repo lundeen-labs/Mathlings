@@ -51,6 +51,41 @@ describe("the jungle guides", () => {
     expect(guideFor(WAVE_1A[2][0])).toBe("zen"); // Hop On the Log at Hammock Hollow
   });
 
+  // One item of each Wave 1b kind, its home skill first (contract wave-1b.md E2, E6, E11-E14): the type
+  // rule must agree with the skill tags before a family ships its first item, at every size the kind has.
+  const WAVE_1B: [Activity, string][] = [
+    [{ ...base, type: "ten_frame_build", variant: "separate", prefill: 7, target: 5, frames: 1, skills: ["operations.join_separate_10"] }, "hammock_hollow"],
+    [{ ...base, type: "ten_frame_build", variant: "story", prefill: 3, target: 5, frames: 1, skills: ["operations.story_problems_10"] }, "hammock_hollow"],
+    [{ ...base, type: "ten_frame_build", variant: "double", addends: [3, 4], target: 7, frames: 1, skills: ["fluency.doubles_near"] }, "fact_forest"],
+    [{ ...base, type: "ten_frame_build", variant: "double", addends: [7, 8], target: 15, frames: 2, skills: ["fluency.doubles_near"] }, "fact_forest"], // past ten: not Atlas's crates
+    [{ ...base, type: "number_line_jump", variant: "count_on", start: 2, target: 9, step: 7, skills: ["fluency.count_on", "fluency.add_within_20"] }, "fact_forest"], // a sum within ten: not Beaker's vines
+    [{ ...base, type: "number_line_jump", variant: "count_on", start: 13, target: 15, step: 2, skills: ["fluency.count_on", "fluency.add_within_20"] }, "fact_forest"],
+    [{ ...base, type: "base_ten_compose", variant: "another_way", value: 34, tens: 2, supply: { rods: 3, units: 14 }, skills: ["place_value.two_digit"] }, "place_valley"],
+    [{ ...base, type: "balance_equation", variant: "true_false", left: { left: 3, op: "+", right: 4 }, right: { left: 7, op: "+", right: 2 }, missing: "right", skills: ["equality.relation"] }, "balance_bay"],
+    [{ ...base, type: "balance_equation", variant: "heavier", left: 3, right: 1, objects: ["coconut", "leaf"], ask: "heavier", missing: "right", skills: ["measurement.attributes"] }, "balance_bay"],
+    [{ ...base, type: "compare_quantity", variant: "spots", a: 5, b: 7, targetForm: "dice", scatterSeed: 1, options: [{ count: 4, form: "dice", seed: 2 }, { count: 5, form: "frame", seed: 3 }, { count: 6, form: "fingers", seed: 4 }, { count: 7, form: "row", seed: 5 }], skills: ["number_sense.subitize"] }, "jaguar_rocks"],
+  ];
+
+  it.each(WAVE_1B)("places a Wave 1b item by its kind where its home skill lives (%#)", (activity, region) => {
+    expect(regionByType(activity)).toBe(region);
+    expect(regionOf(activity)).toBe(region);
+  });
+
+  it("places all eight Wave 1b kinds, so a family's first item already reads in its host's voice", () => {
+    expect(new Set(WAVE_1B.map(([a]) => `${a.type}:${a.variant}`)).size).toBe(8);
+    expect(guideFor(WAVE_1B[0][0])).toBe("zen"); // Hop Off the Log at Hammock Hollow
+    expect(guideFor(WAVE_1B[4][0])).toBe("rhythm"); // Count On From the Bigger at Lily Pond
+    expect(guideFor(WAVE_1B[9][0])).toBe("sage"); // Jaguar Spots at Jaguar Rocks
+    expect(guideFor(WAVE_1B[8][0])).toBe("pixel"); // Which Is Heavier? on the river
+  });
+
+  it("hops Count On From the Bigger along Rhythm's pond, within ten and past it", () => {
+    expect(numberLineTheme(WAVE_1B[4][0])).toBe("pond");
+    expect(numberLineTheme(WAVE_1B[5][0])).toBe("pond");
+    // With no skill tag the type rule alone must say the pond too (the theme is never Beaker's vines).
+    expect(numberLineTheme({ ...WAVE_1B[4][0], skills: [] })).toBe("pond");
+  });
+
   it("swings the counting lines along Beaker's vines, and counts back on the bed only up to ten", () => {
     const line = (a: Record<string, unknown>) => numberLineTheme({ ...base, type: "number_line_jump", skills: ["number_sense.count_sequence"], ...a } as unknown as Activity);
     expect(line({ variant: "count_on_from", start: 12, target: 15, step: 3 })).toBe("vines"); // past ten, still the vines (not the pond)

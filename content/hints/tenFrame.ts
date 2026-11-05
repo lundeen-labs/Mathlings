@@ -19,6 +19,11 @@ export function tenFrameHints(activity: TenFrame): Record<HintStep, ResolvedHint
     case "chain":
     case undefined:
       return tenFrameBuild(activity.target);
+    case "separate":
+    case "double":
+    case "story":
+      // Wave 1b's pending kinds have no items (validateContent refuses one): their ladders ship with them.
+      throw new Error(`${activity.id}: ten_frame_build:${activity.variant} is still pending, so it has no hints`);
     default: {
       const _exhaustive: never = activity.variant;
       return _exhaustive;

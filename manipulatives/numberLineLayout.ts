@@ -22,16 +22,17 @@ export interface NumberLineSpec {
  * ten (start 15, target 12), so a line sized by the target alone would leave the start, where the guide
  * stands, off the end; its last tick is the start it was given, never the answer.
  *
- * The two counting-on lines run to their whole band instead: Start Here to 20, Vine Climb by Tens to
- * 100. Sized to the target, the target would be the last tick on almost every item, so a child could
- * hop to the end, and the board's name ("knots numbered 0 to 50") would say the answer before the ask.
+ * The counting-on lines run to their whole band instead: Start Here and Count On From the Bigger to 20
+ * (whose sums stop at 19, `content/index.ts` `checkKind`), Vine Climb by Tens to 100. Sized to the
+ * target, the target would be the last tick on almost every item, so a child could hop to the end, and
+ * the board's name ("knots numbered 0 to 50") would say the answer before the ask.
  *
  * `player/answerSpace.ts` sweeps every tick of this same line, so the grader's oracle covers a landing
  * anywhere the child can put the marker, past the target included.
  */
 export function lineMax(activity: ActivityOf<"number_line_jump">): number {
   const fits = Math.max(10, activity.start, activity.target);
-  if (activity.variant === "count_on_from") return Math.max(20, fits);
+  if (activity.variant === "count_on_from" || activity.variant === "count_on") return Math.max(20, fits);
   if (activity.variant === "decades") return Math.max(100, fits);
   return fits;
 }

@@ -174,17 +174,52 @@ describe("a supporting kind never takes over a skill's run (Wave 1b contract E16
 });
 
 describe("BKT guess and slip per kind", () => {
-  /** The if-chain `bktParamsFor` was before the table (f95f5cd): the table must give the same for every kind. */
+  /** Wave 1b's eight kinds (contract wave-1b.md E2): their rows are new in F3, not the old rule's. */
+  const WAVE_1B: readonly KindKey[] = [
+    "ten_frame_build:separate",
+    "ten_frame_build:double",
+    "ten_frame_build:story",
+    "number_line_jump:count_on",
+    "base_ten_compose:another_way",
+    "balance_equation:true_false",
+    "balance_equation:heavier",
+    "compare_quantity:spots",
+  ];
+
+  /** The if-chain `bktParamsFor` was before the table (f95f5cd): the table must give the same for every kind it knew. */
   const before = (kind: KindKey): number =>
     kind === "compare_quantity:default" || kind === "compare_quantity:numerals" ? 1 / 3 : kind === "make_ten:spill" ? SPILL_GUESS : 0.1;
 
-  it("the table gives every kind the guess the old rule gave it, for the kind and for every skill", () => {
+  it("the table gives every kind before Wave 1b the guess the old rule gave it, for the kind and for every skill", () => {
     expect(Object.keys(KIND_GUESS).sort(), "one row per kind, and only kinds").toEqual([...ALL_KINDS].sort());
-    for (const kind of ALL_KINDS) {
+    const earlier = ALL_KINDS.filter((kind) => !WAVE_1B.includes(kind));
+    expect(earlier).toHaveLength(22);
+    for (const kind of earlier) {
       expect(bktParamsFor(kind), kind).toEqual({ ...BKT_DEFAULTS, pGuess: before(kind) });
       for (const skill of Object.keys(SKILL_DAG)) expect(bktParamsFor(kind, skill), `${kind} for ${skill}`).toEqual({ ...BKT_DEFAULTS, pGuess: before(kind) });
     }
-    expect(SKILL_GUESS, "no kind has a per-skill guess yet").toEqual({});
+  });
+
+  it("names each Wave 1b kind's honest guess: three-way judgements and narrowed spot cards one in three, every other one in ten", () => {
+    // Fair Seesaw? (balances, left down, right down) and Which Is Heavier? (left, right, same) are three-way
+    // choices; Jaguar Spots' four cards narrow to the three near the target (contract wave-1b.md E8, E9, E10).
+    for (const kind of ["balance_equation:true_false", "balance_equation:heavier", "compare_quantity:spots"] as const) {
+      expect(bktParamsFor(kind).pGuess, kind).toBeCloseTo(1 / 3);
+    }
+    // A numeral from ten, a number typed, a board built or a landing on the line.
+    for (const kind of ["ten_frame_build:separate", "ten_frame_build:double", "ten_frame_build:story", "number_line_jump:count_on", "base_ten_compose:another_way"] as const) {
+      expect(bktParamsFor(kind).pGuess, kind).toBe(0.1);
+    }
+    for (const kind of WAVE_1B) expect(bktParamsFor(kind).pSlip, kind).toBe(BKT_DEFAULTS.pSlip);
+  });
+
+  it("gives Count On From the Bigger a two-way start for counting on and a landing on the line for adding within 20 (E14)", () => {
+    expect(SKILL_GUESS).toEqual({ "number_line_jump:count_on": { "fluency.count_on": 0.5 } }); // the only per-skill guess
+    expect(bktParamsFor("number_line_jump:count_on", "fluency.count_on").pGuess).toBe(0.5);
+    expect(bktParamsFor("number_line_jump:count_on", "fluency.add_within_20").pGuess).toBe(0.1);
+    expect(bktParamsFor("number_line_jump:count_on").pGuess, "no skill: the kind's guess").toBe(0.1);
+    // The override is the count_on kind's alone: another kind asked for counting on keeps its own guess.
+    expect(bktParamsFor("number_line_jump:count_on_from", "fluency.count_on").pGuess).toBe(KIND_GUESS["number_line_jump:count_on_from"]);
   });
 
   it("a per-skill guess wins over the kind's for that skill only", () => {
@@ -203,7 +238,8 @@ describe("BKT guess and slip per kind", () => {
     expect(bktParamsFor("compare_quantity:numerals").pGuess).toBeCloseTo(1 / 3);
     expect(bktParamsFor("make_ten:spill").pGuess).toBe(0.5);
     expect(bktParamsFor("make_ten:spill").pSlip).toBe(BKT_DEFAULTS.pSlip);
-    for (const kind of ALL_KINDS.filter((k) => !k.startsWith("compare_quantity:") && k !== "make_ten:spill")) {
+    const choices = new Set<KindKey>(["compare_quantity:default", "compare_quantity:numerals", "compare_quantity:spots", "balance_equation:true_false", "balance_equation:heavier", "make_ten:spill"]);
+    for (const kind of ALL_KINDS.filter((k) => !choices.has(k))) {
       expect(bktParamsFor(kind).pGuess, kind).toBe(0.1);
       expect(bktParamsFor(kind).pSlip, kind).toBe(BKT_DEFAULTS.pSlip);
     }

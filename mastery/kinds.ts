@@ -226,11 +226,30 @@ const BUILT_GUESS = 0.1;
 const THREE_WAY_GUESS = 1 / 3;
 
 /**
+ * Jaguar Spots' guess: four cards, but a child who has not got the quick look narrows them to the cards
+ * near the target's spots, so the honest guess is one in three, not one in four (contract `wave-1b.md` E10).
+ */
+const NARROWED_FOUR_GUESS = 1 / 3;
+
+/**
+ * Count On From the Bigger's guess for counting on (contract `wave-1b.md` E14): the start is a choice of
+ * two lily pads, so a child who picks one at random starts on the bigger one half the time. Its sum is a
+ * position on the line, the kind's {@link BUILT_GUESS}, for adding within 20.
+ */
+const START_CHOICE_GUESS = 0.5;
+
+/**
  * BKT's guess for each kind: the chance that a child who does not know the skill still answers right.
  * Comparing two quantities or two numerals is a choice among three answers, so one in three. Coconut
  * Spill takes any new split: nearly any one coconut moved to the other shell is right, so a right answer
  * says little ({@link SPILL_GUESS}; wave review, 2026-11-04). Every other kind is built on a board or
  * typed on a number pad. A row per kind, so a new kind cannot ship without naming its honest guess.
+ *
+ * Wave 1b (contract `wave-1b.md` §3.1 F3): Fair Seesaw? and Which Is Heavier? are three-way choices too
+ * (it balances, or the left or the right side; the left thing, the right thing, or the same: E8, E9), and
+ * Jaguar Spots is four cards narrowed to three ({@link NARROWED_FOUR_GUESS}, E10). Hop Off the Log, Pond
+ * Reflection and Nest Story are a numeral picked from ten or a number typed, Another Way to Build a board
+ * built, and Count On From the Bigger a landing on the line ({@link SKILL_GUESS} gives its start).
  */
 export const KIND_GUESS: Record<KindKey, number> = {
   "ten_frame_build:default": BUILT_GUESS,
@@ -238,31 +257,43 @@ export const KIND_GUESS: Record<KindKey, number> = {
   "ten_frame_build:scatter": BUILT_GUESS,
   "ten_frame_build:fill_to": BUILT_GUESS,
   "ten_frame_build:join": BUILT_GUESS,
+  "ten_frame_build:separate": BUILT_GUESS,
+  "ten_frame_build:double": BUILT_GUESS,
+  "ten_frame_build:story": BUILT_GUESS,
   "number_line_jump:default": BUILT_GUESS,
   "number_line_jump:leap": BUILT_GUESS,
   "number_line_jump:count_on_from": BUILT_GUESS,
   "number_line_jump:decades": BUILT_GUESS,
   "number_line_jump:count_back": BUILT_GUESS,
+  "number_line_jump:count_on": BUILT_GUESS,
   "make_ten:default": BUILT_GUESS,
   "make_ten:spill": SPILL_GUESS,
   "make_ten:hidden": BUILT_GUESS,
   "base_ten_compose:default": BUILT_GUESS,
   "base_ten_compose:bundle": BUILT_GUESS,
+  "base_ten_compose:another_way": BUILT_GUESS,
   "balance_equation:default": BUILT_GUESS,
   "balance_equation:turnaround": BUILT_GUESS,
   "balance_equation:any_slot": BUILT_GUESS,
+  "balance_equation:true_false": THREE_WAY_GUESS,
+  "balance_equation:heavier": THREE_WAY_GUESS,
   "compare_quantity:default": THREE_WAY_GUESS,
   "compare_quantity:numerals": THREE_WAY_GUESS,
+  "compare_quantity:spots": NARROWED_FOUR_GUESS,
   "fact_recall:default": BUILT_GUESS,
   "fact_recall:within_5": BUILT_GUESS,
 };
 
 /**
  * Per-skill overrides of {@link KIND_GUESS}, for a kind whose guess differs by the skill it is evidence
- * for (Wave 1b's Count On From the Bigger: a two-way start choice for counting on, a position on the line
- * for adding within 20). Empty until such a kind ships.
+ * for: Count On From the Bigger is a two-way start choice for counting on ({@link START_CHOICE_GUESS}) and
+ * a position on the line for adding within 20 (the kind's own guess). A guess of one in two would make a
+ * kind only support its skill (contract `wave-1b.md` E22), but counting on's evidence is the start itself,
+ * with its own rule (`mastery/evidence.ts` `STRATEGY_EVIDENCE`, from Wave 1b's F4).
  */
-export const SKILL_GUESS: Partial<Record<KindKey, Partial<Record<SkillId, number>>>> = {};
+export const SKILL_GUESS: Partial<Record<KindKey, Partial<Record<SkillId, number>>>> = {
+  "number_line_jump:count_on": { "fluency.count_on": START_CHOICE_GUESS },
+};
 
 /**
  * BKT's guess and slip for an item's kind, and for one of its skills when the kind's guess differs by
