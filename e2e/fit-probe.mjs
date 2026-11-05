@@ -170,10 +170,17 @@ async function padBlocked(page) {
 async function tuckBubble(page) {
   const bubble = page.getByTestId("guide-bubble");
   if (!(await bubble.isVisible())) return;
-  // On a sideways phone the ask lets presses through to the board (Wave 1b F5, E19 a), so a tap on it would land
-  // on a piece: the guide's button hides it instead, as a child would without moving anything.
+  // On a sideways phone the ask lets presses through to the board, and the first press on the board tucks it
+  // (Wave 1b F5, E19 a). A tap on the bubble would land on the piece or key under it, and the guide's button
+  // may sit under a pad's keys (z-35 over z-30), so the probe presses the board's own ground, under no piece or
+  // key: what a child's first tap does, without moving anything. It must tuck the ask, or the row is not run.
   const through = await bubble.evaluate((el) => getComputedStyle(el).pointerEvents === "none");
-  await (through ? page.getByTestId("guide-button") : bubble).click();
+  if (through) {
+    await page.getByTestId("board").dispatchEvent("pointerdown", { pointerId: 1, pointerType: "touch", isPrimary: true });
+    await bubble.waitFor({ state: "hidden", timeout: 3000 });
+  } else {
+    await bubble.click();
+  }
   await page.waitForTimeout(300);
 }
 
