@@ -255,7 +255,7 @@ export async function createSession(
   const solved = solvedFromAttempts(attempts);
   // Each skill's current kind and its first-try successes, and every kind already played.
   const itemById = new Map(CONTENT.map((c) => [c.id, c] as const));
-  const kindRuns = kindRunsFromAttempts(attempts, itemById);
+  const kindRuns = kindRunsFromAttempts(attempts, itemById, mastersSkill); // only a kind that can master a skill holds its run
   const kindsSeen = kindsSeenFromAttempts(attempts, itemById);
 
   const collectionRows = await database.getAll("collection");
@@ -606,8 +606,9 @@ export async function createSession(
         elo = updateElo(elo, answered.id, grade.correct);
         if (grade.correct) recordSolved(solved, answered.id, answered.skills);
       }
-      // The kind is current now (a guided try counts no success), and it has been seen.
-      recordKind(kindRuns, answered, grade.correct && !guided);
+      // The kind is current now for every skill it can master (a guided try counts no success; a skill it
+      // only supports keeps its run), and it has been seen.
+      recordKind(kindRuns, answered, grade.correct && !guided, mastersSkill);
       kindsSeen.add(kindKey(answered));
       recent.push(answered.id);
       if (recent.length > RECENT_WINDOW) recent.shift();

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
 import { createSession, demonstrable, leastRecentlyServed, MAX_WARM_UPS_IN_ROW, OFFER_AFTER_MISSES, type Session } from "./session";
 import { CONTENT, SKILLS_WITH_ITEMS } from "../content/index";
+import { mastersSkill } from "../content/kinds"; // which kinds can master a skill
 import { REGIONS } from "../rewards/catalog";
 import { getAllAttempts, getAllFacts, getOwnedRewards, openMathlingsDB, putAttempt, putMastery } from "../persistence/db"; // read saved rewards back
 import { storyFor } from "../game/story"; // the ask the child sees and hears
@@ -876,9 +877,10 @@ describe("simulated learners in every region", () => {
             demos += 1;
             for (const sk of item!.skills) expect(s.mastery()[sk]?.pKnown, `${sk} after a demonstration`).toBe(before[sk]);
           }
-          // Mirror the session's own bookkeeping.
+          // Mirror the session's own bookkeeping: only a kind that can master a skill moves its run.
           seen.add(kind);
           for (const sk of item!.skills) {
+            if (!mastersSkill(item!, sk)) continue;
             const run = runs.get(sk);
             const success = right && !p.demonstrate;
             if (run && run.kind === kind) run.successes += success ? 1 : 0;
@@ -892,6 +894,46 @@ describe("simulated learners in every region", () => {
       }, 60_000);
     }
   }
+
+  // A kind that only supports a skill must never take it over (Wave 1b contract E16 (a), SIM-6). At f95f5cd a
+  // supporting kind moved the skill's kind run onto itself, so the kind that can master the skill paid the hold
+  // and the supporting one was served on: a 60% learner at Hammock Hollow played Coconut Spill 30 times in a
+  // row as new learning, and number bonds were mastered on a spill. Five seeds, 200 items each.
+  it("a 60% learner at Hammock Hollow is never served more than 6 learn items in a row of a kind that cannot master the skill it was served for", async () => {
+    const region = REGIONS.find((r) => r.id === "hammock_hollow")!;
+    const longest: number[] = [];
+    for (const seedValue of [1, 2, 3, 4, 5]) {
+      await deleteDB("mathlings");
+      let clock = 1_000_000_000_000;
+      const s = await createSession(undefined, region.id, () => clock);
+      const right = seeded(seedValue);
+      let run = 0;
+      let runKind: KindKey | null = null;
+      let worst = 0;
+      for (let i = 0; i < 200; i += 1) {
+        const item = s.current()!;
+        const p = s.presentation()!;
+        const known = (sk: SkillId) => isMastered(s.mastery()[sk] ?? { pKnown: 0 });
+        // The skills it was served for: the area's own skills still to master, else any skill still to master.
+        const own = item.skills.filter((sk) => region.skills.includes(sk) && !known(sk));
+        const servedFor = own.length > 0 ? own : item.skills.filter((sk) => !known(sk));
+        const supportingOnly = servedFor.length > 0 && servedFor.every((sk) => !mastersSkill(item, sk));
+        if (p.servedFrom === "learn" && supportingOnly) {
+          run = runKind === kindKey(item) ? run + 1 : 1;
+          runKind = kindKey(item);
+        } else {
+          run = 0;
+          runKind = null;
+        }
+        worst = Math.max(worst, run);
+        await s.submit({ correct: p.demonstrate ? true : right() < 0.6 });
+        clock += 1000;
+      }
+      s.close();
+      longest.push(worst);
+    }
+    expect(Math.max(...longest), `longest supporting-kind learn runs per seed: ${longest.join(", ")}`).toBeLessThanOrEqual(6);
+  }, 120_000);
 
   // An item that trains the area's skill and one homed elsewhere (Coconut Countdown: number order beside
   // one more and one less) must not hold the area once the area's skill is known: on the on-ramp's floor

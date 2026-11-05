@@ -52,15 +52,26 @@ export interface KindRun {
 export type KindRuns = Map<SkillId, KindRun>;
 
 /**
- * Record one answered item in the runs: each of its skills moves to the item's kind (starting at 0
- * successes, or 1 when it was a first-try success), or, on the same kind, adds a first-try success.
- * A miss keeps the kind (the CPA fallback and the hints handle struggle). A guided attempt (the guide
- * demonstrated first) is passed as `firstTry: false`: the kind becomes current, with no success.
- * Inputs: the runs (changed in place), the item and whether it was a first-try success.
+ * Whether a right answer on `item` can master `skill` (the session passes `content/kinds.ts`
+ * `mastersSkill`). Item first, unlike `mastery/evidence.ts` `Masters`, which takes a skill and an id.
  */
-export function recordKind(runs: KindRuns, item: Activity, firstTry: boolean): void {
+export type MastersItem = (item: Activity, skill: SkillId) => boolean;
+
+/**
+ * Record one answered item in the runs: each skill the item's kind can master (`masters`) moves to the
+ * item's kind (starting at 0 successes, or 1 when it was a first-try success), or, on the same kind, adds
+ * a first-try success. A skill the item only supports keeps its run where it is: a supporting kind never
+ * becomes a skill's current kind, so the kind that can master the skill is never held off by one that
+ * cannot (Wave 1b contract E16 (a): at f95f5cd a 60% learner at Hammock Hollow was served Coconut Spill 30
+ * times in a row as new learning, and number bonds were mastered on a spill). A miss keeps the kind (the
+ * CPA fallback and the hints handle struggle). A guided attempt (the guide demonstrated first) is passed
+ * as `firstTry: false`: the kind becomes current, with no success. Inputs: the runs (changed in place),
+ * the item, whether it was a first-try success, and which skills the item's kind can master.
+ */
+export function recordKind(runs: KindRuns, item: Activity, firstTry: boolean, masters: MastersItem): void {
   const kind = kindKey(item);
   for (const skill of item.skills) {
+    if (!masters(item, skill)) continue; // a supporting kind never takes over a skill's run
     const run = runs.get(skill);
     if (run && run.kind === kind) {
       if (firstTry) run.successes += 1;
@@ -74,14 +85,16 @@ export function recordKind(runs: KindRuns, item: Activity, firstTry: boolean): v
 type LoggedAttempt = Pick<Attempt, "activityId" | "correct" | "ts" | "guided">;
 
 /**
- * Rebuild the runs by replaying the attempt log in time order. Attempts on items that no longer exist
- * are skipped. Inputs: the log and a lookup from item id to item. Returns new runs; changes nothing.
+ * Rebuild the runs by replaying the attempt log in time order, with the same rule as {@link recordKind}
+ * (only a kind that can master a skill moves its run), so a reload rebuilds the runs the live session
+ * had. Attempts on items that no longer exist are skipped. Inputs: the log, a lookup from item id to
+ * item, and which skills an item's kind can master. Returns new runs; changes nothing.
  */
-export function kindRunsFromAttempts(attempts: readonly LoggedAttempt[], itemById: ReadonlyMap<string, Activity>): KindRuns {
+export function kindRunsFromAttempts(attempts: readonly LoggedAttempt[], itemById: ReadonlyMap<string, Activity>, masters: MastersItem): KindRuns {
   const runs: KindRuns = new Map();
   for (const a of [...attempts].sort((x, y) => x.ts - y.ts)) {
     const item = itemById.get(a.activityId);
-    if (item) recordKind(runs, item, a.correct && !a.guided);
+    if (item) recordKind(runs, item, a.correct && !a.guided, masters);
   }
   return runs;
 }

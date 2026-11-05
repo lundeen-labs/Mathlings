@@ -17,6 +17,7 @@ import {
   kindsBySkill,
   kindSharesBySkill,
   kindsSeenFromAttempts,
+  type MastersItem,
   recordKind,
   ROTATE_SEEN_COST,
   ROTATE_SHARE_COST,
@@ -29,17 +30,21 @@ const hop = (n: number): Activity => ({ ...base, id: `nl:${n}`, type: "number_li
 const pool = [frame(1), frame(2), frame(3), hop(1), hop(2)];
 const inPool = kindsBySkill(pool);
 const byId = new Map(pool.map((a) => [a.id, a] as const));
+/** Every kind can master every skill of its items (the rule for the single-skill items above). */
+const every: MastersItem = () => true;
+/** The home rule (`content/kinds.ts` `mastersSkill` without `supportOnly`): only an item's first skill. */
+const homeOnly: MastersItem = (item, skill) => item.skills[0] === skill;
 
 describe("kind rotation within a skill", () => {
   it("holds a skill on its current kind until two first-try successes, then leans toward another kind", () => {
     const runs: KindRuns = new Map();
-    recordKind(runs, frame(1), false); // a guided demonstration: the kind is current, no success
+    recordKind(runs, frame(1), false, every); // a guided demonstration: the kind is current, no success
     expect(runs.get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 0 });
     expect(kindCost(hop(1), runs, inPool)).toBe(KIND_HOLD_COST); // another kind is held off
     expect(kindCost(frame(2), runs, inPool)).toBe(0);
-    recordKind(runs, frame(2), true);
+    recordKind(runs, frame(2), true, every);
     expect(kindCost(hop(1), runs, inPool)).toBe(KIND_HOLD_COST); // one success is not enough
-    recordKind(runs, frame(3), true);
+    recordKind(runs, frame(3), true, every);
     expect(runs.get("number_sense.count")?.successes).toBe(KIND_HOLD_SUCCESSES);
     expect(kindCost(hop(1), runs, inPool)).toBe(0); // now another kind is free
     expect(kindCost(frame(1), runs, inPool)).toBe(KIND_STAY_COST); // and staying costs a little
@@ -47,13 +52,13 @@ describe("kind rotation within a skill", () => {
 
   it("a miss keeps the kind and adds no success", () => {
     const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 1 }]]);
-    recordKind(runs, frame(2), false);
+    recordKind(runs, frame(2), false, every);
     expect(runs.get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
   });
 
   it("moving to another kind starts its run (one success when that first try was right)", () => {
     const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 2 }]]);
-    recordKind(runs, hop(1), true);
+    recordKind(runs, hop(1), true, every);
     expect(runs.get("number_sense.count")).toEqual({ kind: "number_line_jump:default", successes: 1 });
   });
 
@@ -110,10 +115,57 @@ describe("kind rotation within a skill", () => {
       { activityId: "tf:2", correct: true, ts: 20 },
       { activityId: "gone:1", correct: true, ts: 40 }, // an item no longer in the content
     ];
-    expect(kindRunsFromAttempts(log, byId).get("number_sense.count")).toEqual({ kind: "number_line_jump:default", successes: 1 });
+    expect(kindRunsFromAttempts(log, byId, every).get("number_sense.count")).toEqual({ kind: "number_line_jump:default", successes: 1 });
     expect([...kindsSeenFromAttempts(log, byId)].sort()).toEqual(["number_line_jump:default", "ten_frame_build:default"]);
     // Replaying only the first two shows the guided try counted no success.
-    expect(kindRunsFromAttempts(log.slice(1, 3), byId).get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
+    expect(kindRunsFromAttempts(log.slice(1, 3), byId, every).get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
+  });
+});
+
+describe("a supporting kind never takes over a skill's run (Wave 1b contract E16 (a))", () => {
+  // A spill-like item: its home is another skill, and it also trains counting, which it cannot master.
+  const spill = (n: number): Activity => ({ ...base, id: `sp:${n}`, type: "make_ten", variant: "spill", addend: n, skills: ["number_sense.cardinality", "number_sense.count"] });
+  const supportsCount: MastersItem = (item, skill) => homeOnly(item, skill);
+
+  it("moves only the skills the item's kind can master, and counts a success only for them", () => {
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 1 }]]);
+    recordKind(runs, spill(3), true, supportsCount);
+    expect(runs.get("number_sense.count"), "counting stays on its own kind, its success count unchanged").toEqual({ kind: "ten_frame_build:default", successes: 1 });
+    expect(runs.get("number_sense.cardinality"), "the home skill moves to the spill").toEqual({ kind: "make_ten:spill", successes: 1 });
+    recordKind(runs, spill(4), true, supportsCount);
+    expect(runs.get("number_sense.count")?.successes).toBe(1);
+    expect(runs.get("number_sense.cardinality")?.successes).toBe(2);
+  });
+
+  it("a skill only ever played on a supporting kind has no run, so it holds nothing", () => {
+    const runs: KindRuns = new Map();
+    recordKind(runs, spill(3), false, supportsCount);
+    expect(runs.has("number_sense.count")).toBe(false);
+    // So the kind that can master counting pays no hold for it.
+    expect(kindCost(frame(2), runs, kindsBySkill([...pool, spill(3)], supportsCount))).toBe(0);
+  });
+
+  it("while a skill is held on its own kind, the supporting kind still pays the hold, and keeps paying it", () => {
+    const runs: KindRuns = new Map([["number_sense.count", { kind: "ten_frame_build:default" as KindKey, successes: 0 }]]);
+    const kinds = kindsBySkill([...pool, spill(3)], supportsCount);
+    expect(kindCost(spill(3), runs, kinds)).toBe(KIND_HOLD_COST);
+    recordKind(runs, spill(3), true, supportsCount); // a spill served anyway (nothing else to play) leaves the hold in place
+    expect(kindCost(spill(4), runs, kinds), "the next spill is still held off").toBe(KIND_HOLD_COST);
+    expect(kindCost(frame(2), runs, kinds), "and the ten-frame never is").toBe(0);
+  });
+
+  it("the log replay applies the same rule as the live record", () => {
+    const items = [...pool, spill(3), spill(4)];
+    const ids = new Map(items.map((a) => [a.id, a] as const));
+    const log = [
+      { activityId: "tf:1", correct: true, ts: 10 },
+      { activityId: "sp:3", correct: true, ts: 20 },
+      { activityId: "sp:4", correct: true, ts: 30 },
+    ];
+    const live: KindRuns = new Map();
+    for (const a of log) recordKind(live, ids.get(a.activityId)!, a.correct, supportsCount);
+    expect(kindRunsFromAttempts(log, ids, supportsCount)).toEqual(live);
+    expect(live.get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
   });
 });
 
