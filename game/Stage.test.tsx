@@ -10,10 +10,13 @@ import { AXIS_Y, canvasSize as numberLineCanvas, tickX } from "../manipulatives/
 import BalanceScale from "../manipulatives/BalanceScale";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
-import { beginDrag, dragTo, type SceneEvent } from "../interaction/scene";
+import type React from "react";
+import { beginDrag, createScene, dragTo, type Entity, type SceneEvent } from "../interaction/scene";
+import { useInteraction } from "../interaction/useInteraction";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
 import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
-import { demoMove, highlightedSnapIds, sceneBounds } from "./Stage";
+import Stage, { demoMove, highlightedSnapIds, sceneBounds } from "./Stage";
+import { PieceArt } from "./art";
 import { PALETTE } from "./palette";
 
 const tf: Activity = {
@@ -490,5 +493,54 @@ describe("Stage — the region's board", () => {
     const first = screen.getAllByTestId("entity-node")[0];
     expect(first).toHaveAccessibleName("banana 1");
     expect(first).toHaveAccessibleDescription("banana 1, free");
+  });
+});
+
+/** A board whose scene skins its own pieces (`Entity.data.skin`) and asks for the reflected and plain looks. */
+function OwnSkins({ demonstrating = false }: { demonstrating?: boolean }) {
+  const bal: Activity = { id: "bal", type: "balance_equation", left: 3, right: 3, missing: "right", skills: [], cpa: "concrete", promptAudio: "a" };
+  const interaction = useInteraction(
+    () =>
+      createScene({
+        entities: new Map<string, Entity>([
+          ["w1", { id: "w1", kind: "weight", pos: { x: 60, y: 60 }, shape: { type: "circle", r: 20 }, draggable: true, occupies: null, a11yLabel: "weight 1", tabIndexOrder: 0, data: { skin: "mango" } }],
+          ["w2", { id: "w2", kind: "weight", pos: { x: 140, y: 60 }, shape: { type: "rect", w: 50, h: 36 }, draggable: true, occupies: null, a11yLabel: "weight 2", tabIndexOrder: 1, data: { skin: "basket", plain: 1 } }],
+          ["f1", { id: "f1", kind: "counter", pos: { x: 220, y: 60 }, shape: { type: "circle", r: 20 }, draggable: false, occupies: null, a11yLabel: "counter 1", tabIndexOrder: 2, data: { reflected: 1 } }],
+          ["w3", { id: "w3", kind: "weight", pos: { x: 300, y: 60 }, shape: { type: "circle", r: 20 }, draggable: true, occupies: null, a11yLabel: "weight 3", tabIndexOrder: 3 }],
+        ]),
+        snaps: [{ id: "pan", pos: { x: 160, y: 180 }, radius: 40, capacity: 4, occupants: [], accepts: ["weight"], a11yLabel: "the pan" }],
+        allowPan: false,
+        deriveAnswer: () => ({ kind: "count", value: 0 }),
+      }),
+    vi.fn(),
+    { reducedMotion: true },
+  );
+  return <Stage interaction={interaction} activity={bal} reducedMotion label="own skins" demonstrating={demonstrating} />;
+}
+
+describe("Stage — a piece its scene skins itself, and the reflected and plain looks", () => {
+  const art = (el: React.ReactElement) => render(el).container.innerHTML;
+
+  it("draws and names each piece with its own skin; a piece without one keeps its kind's skin", () => {
+    render(<OwnSkins />);
+    const node = (id: string) => screen.getAllByTestId("entity-node").find((n) => n.getAttribute("data-entity-id") === id)!;
+    expect(node("w1")).toHaveAccessibleName("mango 1");
+    expect(node("w2")).toHaveAccessibleName("basket 2");
+    expect(node("w3")).toHaveAccessibleName("stone 3"); // the balance kind's own skin
+    const mango = node("w1").querySelector("[data-piece-art]")!.innerHTML;
+    const stone = node("w3").querySelector("[data-piece-art]")!.innerHTML;
+    expect(mango).toBe(art(<PieceArt skin="mango" w={40} h={40} />));
+    expect(stone).toBe(art(<PieceArt skin="stone" w={40} h={40} />));
+    expect(node("w2").querySelector('[data-look="plain"]')).not.toBeNull(); // a plain box, the basket's own size
+    expect(node("w1").querySelector("[data-look]")).toBeNull();
+    const fixed = screen.getAllByTestId("fixed-piece");
+    expect(fixed).toHaveLength(1);
+    expect(fixed[0].querySelector('[data-look="reflected"]')).not.toBeNull(); // the frog in the water
+  });
+
+  it("the guide's demonstration carries the piece in its own skin", () => {
+    render(<OwnSkins demonstrating />);
+    const ghost = screen.getByTestId("demo-ghost");
+    expect(ghost.innerHTML).toContain(art(<PieceArt skin="mango" w={40} h={40} />));
   });
 });

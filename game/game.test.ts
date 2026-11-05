@@ -10,8 +10,9 @@ import {
   CONFETTI,
   BIG_CELEBRATION,
 } from "./particles";
-import { pieceLabel, praiseFor, skinFor, storyFor } from "./story";
+import { pieceLabel, praiseFor, skinFor, skinOf, storyFor } from "./story";
 import { PALETTE } from "./palette";
+import { DOUBLE, HEAVIER, SEPARATE, STORY } from "../player/wave1bSamples";
 
 const base = { id: "x", skills: [], cpa: "concrete" as const, promptAudio: "a" };
 
@@ -159,6 +160,42 @@ describe("story framing + process praise", () => {
     expect(skinFor({ ...bal, variant: "turnaround" as const }, "weight")).toBe("stone");
     expect(skinFor({ ...bal, variant: "any_slot" as const }, "weight")).toBe("stone");
     expect(skinFor({ ...nl, variant: "count_on_from" as const }, "marker")).toBe("beaker");
+  });
+
+  it("skins Wave 1b's ten-frame counters by kind before the size rule: frogs, frogs, birds; dots when drawn", () => {
+    expect(skinFor(SEPARATE, "counter")).toBe("froglet"); // Hop Off the Log
+    expect(skinFor(DOUBLE, "counter")).toBe("froglet"); // Pond Reflection
+    expect(skinFor(STORY, "counter")).toBe("bird"); // Nest Story
+    // a double past ten (drawn on two frames) stays frogs, not the teen nuts
+    expect(skinFor({ ...DOUBLE, addends: [7, 7], target: 14, frames: 2 }, "counter")).toBe("froglet");
+    for (const item of [SEPARATE, DOUBLE, STORY]) expect(skinFor(item, "counter", "pictorial")).toBe("dot");
+    expect(pieceLabel("counter 3", "counter", "bird")).toBe("bird 3");
+  });
+
+  it("a scene can name a piece's skin itself (Which Is Heavier?'s two things); otherwise the kind's skin", () => {
+    const weight = { kind: "weight" as const };
+    expect(skinOf(HEAVIER, weight)).toBe("stone");
+    expect(skinOf(HEAVIER, weight, "pictorial")).toBe("dot");
+    expect(skinOf(HEAVIER, { ...weight, data: { skin: "mango" } })).toBe("mango");
+    expect(skinOf(HEAVIER, { ...weight, data: { skin: "sack" } }, "pictorial")).toBe("sack"); // the scene builds each tier itself
+    expect(skinOf(HEAVIER, { ...weight, data: { skin: "pebble" } })).toBe("stone"); // not a skin: ignored
+    expect(skinOf(HEAVIER, { ...weight, data: { skin: 3 } })).toBe("stone");
+    expect(skinOf(tf, { kind: "counter", data: { locked: 1 } })).toBe(skinFor(tf, "counter")); // other data changes nothing
+    // every new skin has its own screen-reader noun, swapped in for the generic one
+    const nouns: Record<string, string> = {
+      feather: "feather",
+      leaf: "leaf",
+      mango: "mango",
+      pineapple: "pineapple",
+      basket: "basket",
+      sack: "sack",
+      box: "box",
+      coconut: "coconut",
+    };
+    for (const [skin, noun] of Object.entries(nouns)) {
+      expect(pieceLabel("weight 1", "weight", skinOf(HEAVIER, { ...weight, data: { skin } })), skin).toBe(`${noun} 1`);
+    }
+    expect(pieceLabel("the left basket", "weight", "basket")).toBe("the left basket"); // a label a scene words itself is kept
   });
 
   it("names Bamboo Bundler's sticks, and a ten joined from them, in its own words", () => {

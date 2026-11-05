@@ -667,6 +667,43 @@ describe("ActivityPlayer — 'Show me with ...' names the concrete tier's things
     expect(seen.get("fact_recall:within_5")).toBe("fingers"); // Five-Finger Facts' hands
     expect(seen.get("number_line_jump:count_on_from")).toBe("Beaker"); // Beaker on the vines, as Rhythm on the pads
   });
+
+  it("names every Wave 1a kind's things exactly as before the pieces fallback (Wave 1b F5)", () => {
+    // Every noun each Wave 1a kind's concrete-tier items got at the F4 tip (c072a68). Wave 1b's kinds get
+    // their rows at INT-2, once they have items.
+    const WAVE_1A_NOUNS: Record<string, string[]> = {
+      "balance_equation:any_slot": ["stones"],
+      "balance_equation:default": ["stones"],
+      "balance_equation:turnaround": ["stones"],
+      "base_ten_compose:bundle": ["bamboo sticks"],
+      "base_ten_compose:default": ["bamboo and nuts"],
+      "compare_quantity:default": ["bananas"],
+      "compare_quantity:numerals": ["bananas"],
+      "fact_recall:default": ["coconuts"],
+      "fact_recall:within_5": ["fingers"],
+      "make_ten:default": ["coconuts"],
+      "make_ten:hidden": ["bananas"],
+      "make_ten:spill": ["coconuts"],
+      "number_line_jump:count_back": ["Beaker"],
+      "number_line_jump:count_on_from": ["Beaker"],
+      "number_line_jump:decades": ["Beaker"],
+      "number_line_jump:default": ["Beaker", "monkeys"],
+      "number_line_jump:leap": ["Rhythm"],
+      "ten_frame_build:chain": ["monkeys"],
+      "ten_frame_build:default": ["bananas", "nuts"],
+      "ten_frame_build:fill_to": ["bananas"],
+      "ten_frame_build:join": ["frogs"],
+      "ten_frame_build:scatter": ["fireflies"],
+    };
+    const seen: Record<string, string[]> = {};
+    for (const item of CONTENT.filter((c) => tiersFor(c).includes("concrete") && Object.hasOwn(WAVE_1A_NOUNS, kindKey(c)))) {
+      const nouns = (seen[kindKey(item)] ??= []);
+      const noun = concreteNoun(item);
+      if (!nouns.includes(noun)) nouns.push(noun);
+    }
+    for (const nouns of Object.values(seen)) nouns.sort();
+    expect(seen).toEqual(WAVE_1A_NOUNS);
+  });
 });
 
 describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {

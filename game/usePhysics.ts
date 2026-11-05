@@ -113,6 +113,8 @@ export interface GhostPiece {
   kind: Entity["kind"];
   shape: Entity["shape"];
   locked: boolean;
+  /** The piece's own data as it left (its skin and look, `game/story.ts` `skinOf`). */
+  data?: Entity["data"];
 }
 
 /** Extra lift scale and shadow at full lift. */
@@ -409,7 +411,7 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
   const sync = useCallback(() => {
     const present = scene.entities;
     for (const e of present.values()) {
-      st.known.set(e.id, { id: e.id, kind: e.kind, shape: e.shape, locked: Boolean(e.data?.locked) });
+      st.known.set(e.id, { id: e.id, kind: e.kind, shape: e.shape, locked: Boolean(e.data?.locked), data: e.data });
     }
     const removed = [...world.bodies.values()].filter((b) => !b.ghost && !present.has(b.id));
     const added = [...present.values()].filter((e) => !world.bodies.has(e.id));

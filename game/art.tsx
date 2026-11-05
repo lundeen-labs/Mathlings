@@ -12,10 +12,19 @@
  *   firefly  Firefly Count: the scattered fireflies a child counts (`game/pieces/Firefly.tsx`)
  *   froglet  Hop On the Log: the little frogs on and onto the log (`game/pieces/Froglet.tsx`)
  *   cane     Bamboo Bundler: the loose bamboo sticks that tie into a ten (`game/pieces/Cane.tsx`)
+ *   bird     Nest Story: the birds in Zen's nest and on the branch (`game/pieces/Bird.tsx`)
+ *   feather, leaf, mango, pineapple, basket, sack, box
+ *            Which Is Heavier?: the things put on Pixel's seesaw (`game/pieces/JungleObjects.tsx`)
  *
  * Each skin is a distinct SHAPE as well as a colour, so nothing is told apart by hue alone. A locked
  * pre-fill (a piece already given, which the child cannot move) keeps its shape with a pale fill and
- * a dashed outline: banana, coconut, nut, stone, firefly, froglet, cane, and the pictorial dot.
+ * a dashed outline: banana, coconut, nut, stone, firefly, froglet, cane, bird, the jungle objects, and
+ * the pictorial dot.
+ *
+ * Two looks a scene can ask of any piece (`Entity.data`, contract wave-1b.md §3.1 F5): `reflected`
+ * (Pond Reflection's frogs in the water: flipped upside down, see-through, under a ripple line) and
+ * `plain` (Which Is Heavier?'s pictorial tier: a plain box with no detail, so nothing but the seesaw
+ * tells the two things apart). Both are still drawings, so reduced motion needs nothing.
  *
  * The pictorial tier draws the same pieces as simple marks in ink line: a dot for a banana,
  * coconut or stone (a locked pre-fill is a white dot with a dashed ring), a stick with ten notches
@@ -29,9 +38,11 @@ import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
+import { Bird } from "./pieces/Bird";
 import { Cane } from "./pieces/Cane";
 import { Firefly } from "./pieces/Firefly";
 import { Froglet } from "./pieces/Froglet";
+import { JungleObject } from "./pieces/JungleObjects";
 
 /**
  * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
@@ -240,18 +251,27 @@ export function LittleMonkey({ locked = false }: { locked?: boolean }) {
   );
 }
 
+/** A reflected piece's opacity: the water shows it, fainter than the piece itself. */
+const REFLECTED_OPACITY = 0.55;
+
 export function PieceArt({
   skin,
   w,
   h,
   locked = false,
   caption,
+  reflected = false,
+  plain = false,
 }: {
   skin: PieceSkin;
   w: number;
   h: number;
   locked?: boolean;
   caption?: string;
+  /** Drawn as its reflection in water: upside down, see-through, under a ripple line. */
+  reflected?: boolean;
+  /** Drawn as a plain box with no detail, whatever its skin (only its size shows). */
+  plain?: boolean;
 }) {
   const r = Math.min(w, h) / 2;
   const square = (children: ReactNode) => (
@@ -293,6 +313,18 @@ export function PieceArt({
       break;
     case "cane":
       art = square(<Cane locked={locked} />);
+      break;
+    case "bird":
+      art = square(<Bird locked={locked} />);
+      break;
+    case "feather":
+    case "leaf":
+    case "mango":
+    case "pineapple":
+    case "basket":
+    case "sack":
+    case "box":
+      art = square(<JungleObject skin={skin} locked={locked} />);
       break;
     case "bamboo":
       art = pixels(<Bamboo w={w} h={h} />);
@@ -349,6 +381,40 @@ export function PieceArt({
       const _exhaustive: never = skin;
       art = _exhaustive;
     }
+  }
+  if (plain) {
+    // A box the piece's size, in ink line on white, with nothing inside it.
+    art = pixels(
+      <rect
+        data-look="plain"
+        x={1.5}
+        y={1.5}
+        width={Math.max(0, w - 3)}
+        height={Math.max(0, h - 3)}
+        rx={Math.min(6, r / 2)}
+        fill="#FFFFFF"
+        stroke={INK}
+        strokeWidth={2.5}
+        strokeDasharray={locked ? "4 3" : undefined}
+      />,
+    );
+  }
+  if (reflected) {
+    // Upside down and see-through, with a ripple line over its top edge where the water starts.
+    art = (
+      <span data-look="reflected" style={{ position: "relative", display: "block", width: w, height: h }}>
+        <span style={{ display: "block", transform: "scaleY(-1)", opacity: REFLECTED_OPACITY }}>{art}</span>
+        <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <path
+            d={`M 0 ${(h * 0.12).toFixed(2)} q ${(w / 8).toFixed(2)} -4 ${(w / 4).toFixed(2)} 0 t ${(w / 4).toFixed(2)} 0 t ${(w / 4).toFixed(2)} 0 t ${(w / 4).toFixed(2)} 0`}
+            fill="none"
+            stroke={PALETTE.teal}
+            strokeWidth={2.5}
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+    );
   }
   if (caption === undefined) return <>{art}</>;
   return (

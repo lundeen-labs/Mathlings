@@ -51,7 +51,7 @@ import { resolveSnap } from "../interaction/snap";
 import type { PointerSample, PointerType } from "../interaction/pointer";
 import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBackend";
 import { burst, createEmitter, drawParticles, stepEmitter, BIG_CELEBRATION, CELEBRATION, LAND_PUFF } from "./particles";
-import { pieceLabel, skinFor } from "./story";
+import { pieceLabel, skinFor, skinOf } from "./story";
 import { PieceArt, SnapArt } from "./art";
 import { boardThemeFor } from "./guides";
 import { PALETTE } from "./palette";
@@ -269,9 +269,8 @@ export default function Stage({
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
   const theme = boardThemeFor(activity);
-  /** A piece's name in its story's words ("banana 3", "Rhythm the frog"). */
-  const nameOf = (e: Entity) =>
-    pieceLabel(e.a11yLabel, e.kind, skinFor(activity, e.kind, tier), skinFor(activity, "unit", tier));
+  /** A piece's name in its story's words ("banana 3", "Rhythm the frog"); a piece its scene skins itself keeps that skin's name. */
+  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinOf(activity, e, tier), skinFor(activity, "unit", tier));
   const nameRef = useRef(nameOf);
   nameRef.current = nameOf;
   const [demoDismissed, setDemoDismissed] = useState(false);
@@ -587,7 +586,7 @@ export default function Stage({
     const { w, h } = extent(entity);
     const dx = to.x - from.x;
     const dy = to.y - from.y;
-    const art = <PieceArt skin={skinFor(activity, entity.kind, tier)} w={w} h={h} />;
+    const art = <PieceArt skin={skinOf(activity, entity, tier)} w={w} h={h} plain={Boolean(entity.data?.plain)} />;
     return (
       <div aria-hidden="true" data-testid="demo-ghost" data-motion={motion ? "on" : "off"} style={{ pointerEvents: "none" }}>
         {!motion && (
@@ -635,12 +634,20 @@ export default function Stage({
     const { w, h } = extent(entity);
     const box = { w: Math.max(w, hitMin), h: Math.max(h, hitMin) };
     const lifted = pressedId === entity.id || heldId === entity.id;
-    const skin = skinFor(activity, entity.kind, tier);
+    const skin = skinOf(activity, entity, tier);
     const caption = pieceCaption?.(entity);
     const pose = physics.pose(entity.id);
     const art = (
       <span data-piece-art="" className="piece-art" style={{ width: w, height: h, transform: pose ? artTransform(pose) : "none" }}>
-        <PieceArt skin={skin} w={w} h={h} locked={Boolean(entity.data?.locked)} caption={caption} />
+        <PieceArt
+          skin={skin}
+          w={w}
+          h={h}
+          locked={Boolean(entity.data?.locked)}
+          caption={caption}
+          reflected={Boolean(entity.data?.reflected)}
+          plain={Boolean(entity.data?.plain)}
+        />
       </span>
     );
     const z = lifted ? 30 : entity.occupies !== null ? 10 : 20;
@@ -748,7 +755,7 @@ export default function Stage({
         }}
       >
         <span data-piece-art="" className="piece-art" style={{ width: w, height: h, transform: artTransform(pose) }}>
-          <PieceArt skin={skinFor(activity, g.kind, tier)} w={w} h={h} locked={g.locked} />
+          <PieceArt skin={skinOf(activity, g, tier)} w={w} h={h} locked={g.locked} reflected={Boolean(g.data?.reflected)} plain={Boolean(g.data?.plain)} />
         </span>
       </span>
     );

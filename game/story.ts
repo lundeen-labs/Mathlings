@@ -32,6 +32,7 @@
  */
 
 import type { Activity, CpaLevel } from "../core/types";
+import type { Entity } from "../interaction/scene";
 import type { SceneTier } from "../scenes/tier";
 import { type JungleRegionId, numberLineTheme, regionByType } from "./guides";
 import { tenFramePraise, tenFrameStory } from "./stories/tenFrame";
@@ -48,6 +49,12 @@ import { factPraise, factStory } from "./stories/fact";
  * Count and Hop On the Log, the cane is Bamboo Bundler's loose stick); `dot`, `stick`, `square` and
  * `pin` are the pictorial marks that stand for them (a banana, coconut, stone, firefly or frog is a
  * dot, a bamboo ten is a stick, a nut or cane one is a small square, Rhythm is a plain marker pin).
+ *
+ * Wave 1b's pieces (contract wave-1b.md §3.1 F5): the bird is Nest Story's counter; the feather, leaf,
+ * mango and pineapple are Which Is Heavier?'s named objects (with the coconut, nut, stone and banana,
+ * which already exist), and the basket, sack and box its closed containers. A scene names an object
+ * piece's skin itself (`Entity.data.skin`, read by {@link skinOf}), because one board holds two
+ * different things.
  */
 export type PieceSkin =
   | "banana"
@@ -61,6 +68,14 @@ export type PieceSkin =
   | "firefly"
   | "froglet"
   | "cane"
+  | "bird"
+  | "feather"
+  | "leaf"
+  | "mango"
+  | "pineapple"
+  | "basket"
+  | "sack"
+  | "box"
   | "dot"
   | "stick"
   | "square"
@@ -123,15 +138,17 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
 /**
  * The concrete counter skin, from the catalogue's skin column (`docs/curriculum/architecture.md` §4):
  * bananas in Banana Grove, nuts in the teen crates, coconuts on the raft (Make Ten and Coconut Spill),
- * fireflies to count in Firefly Count, little frogs on the log in Hop On the Log, and bananas for One
- * More Banana and Under the Leaf, whatever their size. A kind's rule comes before the size rule, so a
- * One More Banana basket past ten stays bananas.
+ * fireflies to count in Firefly Count, little frogs on the log in Hop On the Log, Hop Off the Log and
+ * Pond Reflection, birds in Nest Story, and bananas for One More Banana and Under the Leaf, whatever
+ * their size. A kind's rule comes before the size rule, so a One More Banana basket past ten stays
+ * bananas.
  */
 function counterSkin(activity: Activity): PieceSkin {
   if (activity.type === "make_ten") return activity.variant === "hidden" ? "banana" : "coconut";
   if (activity.type !== "ten_frame_build") return "banana";
   if (activity.variant === "scatter") return "firefly";
-  if (activity.variant === "join") return "froglet";
+  if (activity.variant === "join" || activity.variant === "separate" || activity.variant === "double") return "froglet";
+  if (activity.variant === "story") return "bird";
   if (activity.variant === "fill_to") return "banana";
   if (activity.target > 10) return "nut";
   if (activity.layout === "chain") return "monkey";
@@ -163,6 +180,18 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
   return "plain";
 }
 
+/**
+ * The skin one piece wears: the skin its scene names for it (`entity.data.skin`, for a board whose
+ * pieces of one kind are different things, as Which Is Heavier?'s two objects are), else the kind's
+ * skin for the activity ({@link skinFor}). A name that is not a skin is ignored. The scene builds each
+ * tier itself, so it names the skin it wants at that tier. Inputs: the activity, the piece (or a piece
+ * still drawn on its way out) and the tier. Changes nothing.
+ */
+export function skinOf(activity: Activity, entity: Pick<Entity, "kind" | "data">, tier: SceneTier = "concrete"): PieceSkin {
+  const named = entity.data?.skin;
+  return typeof named === "string" && Object.hasOwn(SKIN_NOUN, named) ? (named as PieceSkin) : skinFor(activity, entity.kind, tier);
+}
+
 /** What each skin is called when a screen reader names a piece. */
 const SKIN_NOUN: Record<PieceSkin, string> = {
   banana: "banana",
@@ -176,6 +205,14 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   firefly: "firefly",
   froglet: "little frog",
   cane: "bamboo stick",
+  bird: "bird",
+  feather: "feather",
+  leaf: "leaf",
+  mango: "mango",
+  pineapple: "pineapple",
+  basket: "basket",
+  sack: "sack",
+  box: "box",
   dot: "dot",
   stick: "stick of ten",
   square: "square",

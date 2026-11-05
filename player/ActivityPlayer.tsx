@@ -83,17 +83,19 @@ const CONCRETE_NOUN: Partial<Record<PieceSkin, string>> = {
   firefly: "fireflies",
   froglet: "frogs",
   cane: "bamboo sticks",
+  bird: "birds",
 };
 
 /**
  * What "Show me with ..." names: the things the concrete tier draws, read from the item's concrete
- * story. Its prop names them (bananas, Beaker, bamboo sticks); a story whose prop is a plain mark names
- * them by its pieces instead (Five-Finger Facts' hands: "fingers"). "real things" only when neither
- * does. Input: the activity. Changes nothing.
+ * story. Its prop names them (bananas, Beaker, bamboo sticks, birds); a story whose prop has no noun here
+ * names them by its pieces instead (Five-Finger Facts' hands: "fingers"; a Wave 1b story's own pieces,
+ * such as Jaguar Spots' spots or Which Is Heavier?'s things). "real things" only when neither does. Input:
+ * the activity. Changes nothing.
  */
 export function concreteNoun(activity: Activity): string {
   const story = storyFor(activity, "concrete"); // the tier the button switches to
-  return CONCRETE_NOUN[story.prop] ?? (story.pieces === "fingers" ? "fingers" : "real things");
+  return CONCRETE_NOUN[story.prop] ?? (story.pieces === "fingers" ? "fingers" : story.pieces || "real things");
 }
 
 type Celebration = "celebrate1" | "celebrate2" | "celebrate3";
