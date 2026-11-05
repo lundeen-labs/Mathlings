@@ -4,7 +4,7 @@ import { diagnose } from "../diagnose";
 import { kindKey } from "../../core/kind";
 import type { ActivityOf } from "../../core/types";
 import { CONTENT } from "../../content/index";
-import { answerKey, type Answer } from "../kernel";
+import { boxKey, type Answer } from "../kernel";
 
 const base = { skills: ["s"], cpa: "concrete" as const, promptAudio: "a" };
 
@@ -80,7 +80,7 @@ describe("diagnose", () => {
     const items = CONTENT.filter((a): a is ActivityOf<"balance_equation"> => kindKey(a) === "balance_equation:default");
     expect(items.length).toBeGreaterThan(0);
     for (const item of items) {
-      const key = answerKey(item);
+      const key = boxKey(item);
       for (let value = 0; value <= 20; value++) {
         if (value === key) continue; // the right answer is never diagnosed
         const tag = diagnoseBalance(item, { kind: "count", value });

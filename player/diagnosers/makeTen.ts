@@ -1,6 +1,6 @@
 import type { ActivityOf } from "../../core/types";
 import type { KindKeyOf } from "../../core/kind";
-import { answerKey, type Answer } from "../kernel";
+import { numberKey, type Answer } from "../kernel";
 
 /**
  * Every tag `diagnoseMakeTen` can emit, per kind (see `PRODUCIBLE_TEN_FRAME` for the rules). Make Ten
@@ -25,7 +25,7 @@ export function diagnoseMakeTen(activity: ActivityOf<"make_ten">, answer: Answer
   if (activity.variant === "hidden") return diagnoseHidden(activity, answer.value);
   const { value } = answer;
   const addend = activity.addend;
-  const complement = answerKey(activity);
+  const complement = numberKey(activity);
   // Order: the two conceptual reversals first, then the count slip.
   if (value === 10) return "maketen.filled-to-ten-total";
   if (value === addend) return "maketen.repeated-addend";
@@ -40,7 +40,7 @@ export function diagnoseMakeTen(activity: ActivityOf<"make_ten">, answer: Answer
  */
 function diagnoseHidden(activity: ActivityOf<"make_ten">, value: number): string | undefined {
   const whole = activity.whole ?? 10;
-  const hidden = answerKey(activity);
+  const hidden = numberKey(activity);
   if (value === whole) return "bond.part-as-whole";
   if (value === activity.addend) return "bond.repeated-part";
   if (Math.abs(value - hidden) === 1) return "bond.off-by-one";

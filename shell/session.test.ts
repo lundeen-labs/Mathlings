@@ -596,6 +596,19 @@ describe("demonstrations make a real example", () => {
       }
     }
   });
+
+  it("a match is demonstrable by its target card's count, not the matching card's place; a judge's verdict always is", () => {
+    const base = { skills: ["number_sense.subitize"], cpa: "concrete" as const, promptAudio: "p" };
+    const options = [{ count: 3, form: "row" as const, seed: 1 }, { count: 4, form: "frame" as const, seed: 2 }, { count: 2, form: "dice" as const, seed: 3 }];
+    const spots = (a: number, first: number): Activity => ({
+      ...base, id: `compare_quantity:spots-${a}`, type: "compare_quantity", variant: "spots", a, b: 4, targetForm: "scatter", scatterSeed: 7,
+      options: [{ count: first, form: "fingers", seed: 4 }, ...options],
+    });
+    expect(demonstrable(spots(5, 5))).toBe(true); // the key is card 0, yet five spots make a real example
+    expect(demonstrable(spots(1, 1))).toBe(false); // one spot is "one, two, all the way to 1" again
+    const judge: Activity = { ...base, skills: ["equality.relation"], id: "balance_equation:true_false-1", type: "balance_equation", variant: "true_false", left: 1, right: 1, missing: "right" };
+    expect(demonstrable(judge)).toBe(true);
+  });
 });
 
 describe("kinds: the first item of a new kind is demonstrated, and a skill holds its kind for two successes", () => {

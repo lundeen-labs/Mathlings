@@ -1,5 +1,5 @@
 import type { ActivityOf, CpaLevel } from "../../core/types";
-import { answerKey } from "../../player/kernel";
+import { numberKey } from "../../player/kernel";
 import type { Story } from "../story";
 import { abstractPraise, abstractStory, onBoard, plural } from "./shared"; // onBoard: a warm-up on another place's cells names that board
 
@@ -72,6 +72,6 @@ export function makeTenPraise(activity: MakeTen, lead: string, level: CpaLevel):
   const whole = activity.whole ?? 10;
   // The praise cannot see which split the child made, so it names the step: a new way to make the whole.
   if (activity.variant === "spill") return `${lead}You found a new way to make ${whole}!`;
-  if (activity.variant === "hidden") return `${lead}${activity.addend} and ${answerKey(activity)} make ${whole}!`;
-  return `${lead}${activity.addend} and ${answerKey(activity)} make 10!`;
+  if (activity.variant === "hidden") return `${lead}${activity.addend} and ${numberKey(activity)} make ${whole}!`;
+  return `${lead}${activity.addend} and ${numberKey(activity)} make 10!`;
 }

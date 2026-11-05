@@ -45,7 +45,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import { anotherWay, answerKey, type Answer } from "../player/kernel";
+import { anotherWay, numberKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, GAP, PAD, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
@@ -395,7 +395,7 @@ export function solveTo(scene: Scene, activity: ActivityOf<"make_ten">, value: n
  * one correct split; its miss is the shown split (`addend` on the left), which is never a new way.
  */
 export function keyAndMiss(activity: ActivityOf<"make_ten">): [number, number] {
-  const key = answerKey(activity);
+  const key = numberKey(activity);
   if (activity.variant === "spill") return [key, activity.addend];
   return [key, key - 1];
 }

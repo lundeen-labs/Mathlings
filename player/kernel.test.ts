@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { anotherWay, answerKey, gradeAnswer, isAnotherWay, slotValue, type Answer } from "./kernel";
+import { anotherWay, answerKey, boxKey, gradeAnswer, isAnotherWay, JUDGE_KINDS, keyAnswer, numberKey, slotValue } from "./kernel";
 import type { Activity, ActivityOf } from "../core/types";
 import { CONTENT } from "../content/index";
 import { kindKey } from "../core/kind";
@@ -177,20 +177,129 @@ describe("answerKey", () => {
     expect(answerKey({ ...base, id: "u", type: "balance_equation", left: { left: 8, op: "-", right: 3 }, right: 5, missing: "left", unknown: "left" })).toBe(8);
   });
 
-  it("is exactly what the grader accepts on every CONTENT item", () => {
+  it("is exactly what the grader accepts on every CONTENT item (keyAnswer)", () => {
     for (const item of CONTENT) {
+      expect(gradeAnswer(item, keyAnswer(item)).correct, `${item.id} key ${String(answerKey(item))}`).toBe(true);
+    }
+  });
+
+  it("keyAnswer builds the shape each type's board commits", () => {
+    expect(keyAnswer({ ...base, id: "t", type: "ten_frame_build", target: 7, frames: 1 })).toEqual({ kind: "count", value: 7 });
+    expect(keyAnswer({ ...base, id: "s", type: "make_ten", variant: "spill", whole: 7, addend: 3 })).toEqual({ kind: "partition", parts: [2, 5] });
+    expect(keyAnswer({ ...base, id: "n", type: "number_line_jump", start: 8, target: 5, step: -3 })).toEqual({ kind: "position", value: 5 });
+    expect(keyAnswer({ ...base, id: "b", type: "base_ten_compose", value: 34 })).toEqual({ kind: "compose", tens: 3, ones: 4 });
+    expect(keyAnswer({ ...base, id: "c", type: "compare_quantity", a: 2, b: 9 })).toEqual({ kind: "choice", value: "b" });
+    expect(keyAnswer({ ...base, id: "f", type: "fact_recall", fact: [12, "-", 9] })).toEqual({ kind: "count", value: 3 });
+  });
+
+  it("numberKey is the key of a number kind, and refuses a choice key", () => {
+    expect(numberKey({ ...base, id: "m", type: "make_ten", addend: 6 })).toBe(4);
+    expect(() => numberKey({ ...base, id: "c", type: "compare_quantity", a: 2, b: 9 })).toThrow(/c: the answer key is the choice "b"/);
+  });
+
+  it("boxKey is a balance sentence's box: the missing side, or its unknown operand", () => {
+    expect(boxKey({ ...base, id: "l", type: "balance_equation", left: 7, right: { left: 3, op: "+", right: 4 }, missing: "left" })).toBe(7);
+    expect(boxKey({ ...base, id: "u", type: "balance_equation", left: { left: 8, op: "-", right: 3 }, right: 5, missing: "left", unknown: "left" })).toBe(8);
+  });
+});
+
+/**
+ * Synthetic items of Wave 1b's eight kinds (contract wave-1b.md §3.1 F4): their keys, the right Answer
+ * built from each key, and the grader's branches, before any package ships items.
+ */
+describe("Wave 1b's eight kinds: keys, keyAnswer and grading", () => {
+  const separate: Activity = { ...base, id: "ten_frame_build:separate-7-2", type: "ten_frame_build", variant: "separate", prefill: 7, target: 5, frames: 1 };
+  const story: Activity = { ...base, id: "ten_frame_build:story-3-5", type: "ten_frame_build", variant: "story", prefill: 3, target: 5, frames: 1 };
+  const double: Activity = { ...base, id: "ten_frame_build:double-3-4", type: "ten_frame_build", variant: "double", addends: [3, 4], target: 7, frames: 1 };
+  const countOn: ActivityOf<"number_line_jump"> = { ...base, id: "number_line_jump:count_on-2-7", type: "number_line_jump", variant: "count_on", start: 2, step: 7, target: 9 };
+  const anotherWay34: Activity = {
+    ...base, id: "base_ten_compose:another_way-34", type: "base_ten_compose", variant: "another_way", value: 34, tens: 2, supply: { rods: 3, units: 14 },
+  };
+  const judge = (left: ActivityOf<"balance_equation">["left"], right: ActivityOf<"balance_equation">["right"]): Activity => ({
+    ...base, id: "balance_equation:true_false-x", type: "balance_equation", variant: "true_false", left, right, missing: "right",
+  });
+  const heavier = (left: number, right: number, ask: "heavier" | "lighter"): Activity => ({
+    ...base, id: `balance_equation:heavier-${left}-${right}-${ask}`, type: "balance_equation", variant: "heavier", left, right, missing: "right",
+    objects: ["basket", "sack"], ask,
+  });
+  const spots: Activity = {
+    ...base, id: "compare_quantity:spots-5", type: "compare_quantity", variant: "spots", a: 5, b: 6, targetForm: "dice", scatterSeed: 1,
+    options: [{ count: 4, form: "row", seed: 1 }, { count: 6, form: "frame", seed: 2 }, { count: 5, form: "fingers", seed: 3 }, { count: 3, form: "dice", seed: 4 }],
+  };
+
+  it("separate, story and double are keyed and graded by their target", () => {
+    for (const [item, key] of [[separate, 5], [story, 5], [double, 7]] as const) {
+      expect(answerKey(item), item.id).toBe(key);
+      expect(keyAnswer(item), item.id).toEqual({ kind: "count", value: key });
+      expect(gradeAnswer(item, { kind: "count", value: key }).correct, item.id).toBe(true);
+      expect(gradeAnswer(item, { kind: "count", value: key + 1 }).correct, item.id).toBe(false);
+    }
+  });
+
+  it("count_on is keyed by its sum, the key answer starts on the bigger addend, and the grader ignores where counting started", () => {
+    expect(answerKey(countOn)).toBe(9);
+    expect(keyAnswer(countOn)).toEqual({ kind: "position", value: 9, from: 7 });
+    expect(keyAnswer({ ...countOn, start: 7, step: 2 })).toEqual({ kind: "position", value: 9, from: 7 }); // written bigger first
+    for (const from of [undefined, 0, 2, 7, 9, 4]) {
+      expect(gradeAnswer(countOn, { kind: "position", value: 9, from }).correct, String(from)).toBe(true);
+      expect(gradeAnswer(countOn, { kind: "position", value: 8, from }).correct, String(from)).toBe(false);
+    }
+  });
+
+  it("another_way is keyed by the ones that go with the tens it asks for, and graded on those tens exactly", () => {
+    expect(answerKey(anotherWay34)).toBe(14);
+    expect(numberKey(anotherWay34)).toBe(14);
+    expect(keyAnswer(anotherWay34)).toEqual({ kind: "compose", tens: 2, ones: 14 });
+    expect(gradeAnswer(anotherWay34, { kind: "compose", tens: 2, ones: 14 }).correct).toBe(true);
+    expect(gradeAnswer(anotherWay34, { kind: "compose", tens: 3, ones: 4 }).correct).toBe(false); // the usual build
+    expect(gradeAnswer(anotherWay34, { kind: "compose", tens: 1, ones: 24 }).correct).toBe(false); // the value, but not with 2 tens
+    expect(gradeAnswer(anotherWay34, { kind: "compose", tens: 2, ones: 4 }).correct).toBe(false); // the broken ten's ones forgotten
+    expect(() => answerKey({ ...anotherWay34, tens: undefined } as Activity)).toThrow(/needs the tens it asks for/);
+  });
+
+  it("true_false is keyed by the verdict: it balances, or the side with more goes down", () => {
+    expect(answerKey(judge({ left: 3, op: "+", right: 4 }, { left: 5, op: "+", right: 2 }))).toBe("equal");
+    expect(answerKey(judge({ left: 3, op: "+", right: 4 }, { left: 7, op: "+", right: 2 }))).toBe("b"); // 7 < 9: the right side goes down
+    expect(answerKey(judge(8, { left: 2, op: "+", right: 3 }))).toBe("a");
+    expect(keyAnswer(judge(8, 5))).toEqual({ kind: "choice", value: "a" });
+  });
+
+  it("heavier is keyed by the heavier side, the lighter one for a lighter ask, or equal for the same mass", () => {
+    expect(answerKey(heavier(3, 1, "heavier"))).toBe("a");
+    expect(answerKey(heavier(3, 1, "lighter"))).toBe("b");
+    expect(answerKey(heavier(1, 4, "heavier"))).toBe("b");
+    expect(answerKey(heavier(1, 4, "lighter"))).toBe("a");
+    expect(answerKey(heavier(2, 2, "heavier"))).toBe("equal");
+    expect(answerKey(heavier(2, 2, "lighter"))).toBe("equal");
+    expect(keyAnswer(heavier(1, 4, "lighter"))).toEqual({ kind: "choice", value: "a" });
+  });
+
+  it("the judge kinds are graded only by their verdict", () => {
+    expect(JUDGE_KINDS).toEqual(["balance_equation:true_false", "balance_equation:heavier"]);
+    for (const item of [judge(8, 5), heavier(3, 1, "lighter")]) {
       const key = answerKey(item);
-      const answer: Answer =
-        item.type === "compare_quantity"
-          ? { kind: "choice", value: answerKey(item) }
-          : item.type === "number_line_jump"
-            ? { kind: "position", value: answerKey(item) }
-            : item.type === "base_ten_compose"
-              ? { kind: "compose", tens: Math.floor(answerKey(item) / 10), ones: answerKey(item) % 10 }
-              : item.type === "make_ten" && item.variant === "spill"
-                ? { kind: "partition", parts: [answerKey(item), (item.whole ?? 10) - answerKey(item)] } // the left shell, then the rest
-                : { kind: "count", value: answerKey(item) };
-      expect(gradeAnswer(item, answer).correct, `${item.id} key ${String(key)}`).toBe(true);
+      for (const value of ["a", "b", "equal"] as const) expect(gradeAnswer(item, { kind: "choice", value }).correct, `${item.id} ${value}`).toBe(value === key);
+      expect(gradeAnswer(item, { kind: "count", value: boxKey(item as ActivityOf<"balance_equation">) }).correct, item.id).toBe(false);
+      expect(() => numberKey(item)).toThrow(/is the choice/);
+    }
+  });
+
+  it("spots is keyed by the index of the card with as many spots as the target, and graded only as a match", () => {
+    expect(answerKey(spots)).toBe(2);
+    expect(keyAnswer(spots)).toEqual({ kind: "match", option: 2 });
+    for (let option = 0; option < 4; option++) expect(gradeAnswer(spots, { kind: "match", option }).correct, String(option)).toBe(option === 2);
+    expect(gradeAnswer(spots, { kind: "choice", value: "a" }).correct).toBe(false);
+    expect(gradeAnswer(spots, { kind: "count", value: 5 }).correct).toBe(false);
+    expect(() => answerKey({ ...spots, options: [{ count: 4, form: "row", seed: 1 }] } as Activity)).toThrow(/no option card has 5 spots/);
+  });
+
+  it("a match answer is wrong for every kind but spots", () => {
+    for (const item of CONTENT) expect(gradeAnswer(item, { kind: "match", option: 0 }).correct, item.id).toBe(false);
+  });
+
+  it("keyAnswer grades correct on all eight kinds", () => {
+    for (const item of [separate, story, double, countOn, anotherWay34, judge(8, 5), heavier(2, 2, "lighter"), spots]) {
+      expect(gradeAnswer(item, keyAnswer(item)).correct, item.id).toBe(true);
     }
   });
 });

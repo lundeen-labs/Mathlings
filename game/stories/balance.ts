@@ -1,5 +1,5 @@
 import type { ActivityOf, CpaLevel, Expr } from "../../core/types";
-import { answerKey, slotValue } from "../../player/kernel";
+import { boxKey, slotValue } from "../../player/kernel";
 import { tiersFor } from "../../core/kind";
 import type { Story } from "../story";
 import { abstractPraise, abstractStory } from "./shared";
@@ -62,7 +62,7 @@ export function balancePraise(activity: Balance, lead: string, level: CpaLevel):
   const side = activity[activity.missing];
   if (activity.unknown === undefined || typeof side === "number") return `${lead}Both sides are ${slotValue(activity, shown)}. The seesaw is level!`;
   // Name both sides with the box filled: the turnaround, or the finished number sentence.
-  const filled = sideText(side, { unknown: activity.unknown, value: answerKey(activity) });
+  const filled = sideText(side, { unknown: activity.unknown, value: boxKey(activity) });
   const other = sideText(activity[shown]);
   if (activity.variant === "turnaround") return `${lead}${other} and ${filled} are both ${slotValue(activity, shown)}. The seesaw balances!`;
   const [first, second] = activity.missing === "left" ? [filled, other] : [other, filled];

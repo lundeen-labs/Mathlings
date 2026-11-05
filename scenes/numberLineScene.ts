@@ -30,7 +30,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import { answerKey, type Answer } from "../player/kernel";
+import { numberKey, type Answer } from "../player/kernel";
 import {
   type Scene,
   type Entity,
@@ -145,7 +145,7 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"number_line_jump">,
  * (one `interval` back), or the one after it when the key is the first tick.
  */
 export function keyAndMiss(activity: ActivityOf<"number_line_jump">): [number, number] {
-  const key = answerKey(activity);
+  const key = numberKey(activity);
   const interval = activity.interval ?? 1;
   return [key, key === 0 ? interval : key - interval];
 }

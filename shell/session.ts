@@ -34,7 +34,7 @@ import { retrievability, isDueForReview } from "../mastery/retention";
 import { initFact, reviewFact, factRetrievability, type FactState } from "../mastery/facts";
 import { fromAttempts, updateElo, expectedSuccess, type EloModel } from "../mastery/calibration";
 import type { HintStart } from "../player/lifecycle";
-import { answerKey } from "../player/kernel"; // what a right answer is (a demonstration needs one of 2 or more)
+import { answerKey, keyAnswer } from "../player/kernel"; // what a right answer is (a demonstration needs one of 2 or more)
 import {
   openMathlingsDB,
   putMastery,
@@ -81,12 +81,16 @@ export const OFFER_AFTER_MISSES = 3;
 
 /**
  * Whether an item makes a real worked example for the guide's demonstration of its kind: a choice
- * (which side has more), or a number answer of at least 2, so Newton never counts "one, two, all the
- * way to 1" over a single banana. A kind's demonstration is its easiest such item (`KindLadder.demo`).
+ * (which side has more, or a judge kind's verdict), a match whose target card shows at least 2 (the key
+ * is the card's place in the row, not a number to count to), or a number answer of at least 2, so
+ * Newton never counts "one, two, all the way to 1" over a single banana. A kind's demonstration is its
+ * easiest such item (`KindLadder.demo`).
  */
 export function demonstrable(item: Activity): boolean {
   const key = answerKey(item);
-  return typeof key !== "number" || key >= 2;
+  if (typeof key !== "number") return true;
+  if (keyAnswer(item).kind === "match") return item.type === "compare_quantity" && item.a >= 2;
+  return key >= 2;
 }
 
 /** No kinds per skill: a warm-up's cost with no lean toward another kind (warm-ups stay on familiar kinds). */

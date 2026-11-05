@@ -8,7 +8,7 @@ import { CORRECTIONS } from "../misconceptions";
 import { hintsFor } from "../hintLibrary";
 import { diagnoseBalance, PRODUCIBLE_BALANCE } from "../../player/diagnosers/balance";
 import { diagnose } from "../../player/diagnose";
-import { answerKey, slotValue, type Answer } from "../../player/kernel";
+import { boxKey, slotValue, type Answer } from "../../player/kernel";
 import { praiseFor, storyFor } from "../../game/story";
 import { WEIGH_ON_DONE } from "../../game/stories/balance";
 import { kindKey, rangeBand, tiersFor } from "../../core/kind";
@@ -80,7 +80,7 @@ describe("Swap Sides and Mystery Stone items", () => {
   });
 
   it("play Mystery Stone's first facts on the seesaw: sentence-only shapes from a total of 6, after that total's board shapes", () => {
-    const total = (a: Balance) => Math.max(slotValue(a, "left"), answerKey(a), ...[a.left, a.right].flatMap((e) => (typeof e === "number" ? [e] : [e.left, e.right])));
+    const total = (a: Balance) => Math.max(slotValue(a, "left"), boxKey(a), ...[a.left, a.right].flatMap((e) => (typeof e === "number" ? [e] : [e.left, e.right])));
     const sentenceOnly = (a: Balance) => !tiersFor(a).includes("concrete");
     for (const a of anySlot) if (sentenceOnly(a)) expect(total(a), a.id).toBeGreaterThanOrEqual(6);
     for (let i = 1; i < anySlot.length; i++) {
@@ -178,7 +178,7 @@ describe("the operand kinds' copy", () => {
   it("does not say the box's number before the worked rung, unless the board already shows it", () => {
     let checked = 0;
     for (const a of variants) {
-      const key = answerKey(a);
+      const key = boxKey(a);
       // Swap Sides always shows the box's number on the other side, so its early rungs never name it at
       // all; Mystery Stone's may only when the number is printed anyway ("4 + ? = 8").
       const printed = a.variant === "any_slot" && sentenceText(abstractSentence(a)).split(" ").includes(String(key));

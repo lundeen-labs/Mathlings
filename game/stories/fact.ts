@@ -1,5 +1,5 @@
 import type { ActivityOf, CpaLevel } from "../../core/types";
-import { answerKey } from "../../player/kernel";
+import { numberKey } from "../../player/kernel";
 import type { Story } from "../story";
 
 type Fact = ActivityOf<"fact_recall">;
@@ -32,11 +32,11 @@ export function factStory(activity: Fact, level: CpaLevel): Story {
 export function factPraise(activity: Fact, lead: string, level: CpaLevel): string {
   const [a, op, b] = activity.fact;
   if (activity.variant === "within_5" && level === "concrete") {
-    const result = answerKey(activity);
+    const result = numberKey(activity);
     const fingers = `${result} ${result === 1 ? "finger" : "fingers"}`;
     return op === "+"
       ? `${lead}${a} and ${b} more make ${fingers} up. ${a} + ${b} = ${result}!`
       : `${lead}${result === 0 ? "No fingers are" : `${fingers} ${result === 1 ? "is" : "are"}`} still up. ${a} - ${b} = ${result}!`;
   }
-  return `${lead}${a} ${op} ${b} = ${answerKey(activity)}!`;
+  return `${lead}${a} ${op} ${b} = ${numberKey(activity)}!`;
 }

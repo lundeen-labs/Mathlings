@@ -36,7 +36,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import { answerKey, type Answer } from "../player/kernel";
+import { numberKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, createScene, moveEntityToSnap, tapEntity } from "../interaction/scene";
 import { CELL, CELLS_PER_FRAME, cellLayout, canvasSize } from "../manipulatives/layout";
 import { markSize, sceneTier, type SceneTier } from "./tier";
@@ -433,7 +433,7 @@ export function solveTo(scene: Scene, _activity: ActivityOf<"ten_frame_build">, 
  * Banana, which tries the other way (one less for one more, and back), the miss that kind names.
  */
 export function keyAndMiss(activity: ActivityOf<"ten_frame_build">): [number, number] {
-  const key = answerKey(activity);
+  const key = numberKey(activity);
   if (activity.variant === "fill_to") return [key, 2 * (activity.prefill ?? 0) - key];
   return [key, key - 1];
 }

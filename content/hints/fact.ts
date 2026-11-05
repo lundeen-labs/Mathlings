@@ -1,12 +1,12 @@
 import type { ActivityOf, HintStep, Op } from "../../core/types";
-import { answerKey } from "../../player/kernel";
+import { numberKey } from "../../player/kernel";
 import { counted, rung, type ResolvedHint } from "./shared";
 
 /** The fact-recall family's four-rung ladder. */
 export function factHints(activity: ActivityOf<"fact_recall">): Record<HintStep, ResolvedHint> {
   const [a, op, b] = activity.fact;
-  if (activity.variant === "within_5") return fiveFingerFact(a, op, b, answerKey(activity));
-  return factRecall(a, op, b, answerKey(activity));
+  if (activity.variant === "within_5") return fiveFingerFact(a, op, b, numberKey(activity));
+  return factRecall(a, op, b, numberKey(activity));
 }
 
 /** "1 finger", "4 fingers". */

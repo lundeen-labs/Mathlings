@@ -1,6 +1,6 @@
 import type { ActivityOf, Expr } from "../../core/types";
 import type { KindKeyOf } from "../../core/kind";
-import { answerKey, slotValue, type Answer } from "../kernel";
+import { boxKey, slotValue, type Answer } from "../kernel";
 
 type Balance = ActivityOf<"balance_equation">;
 
@@ -27,7 +27,7 @@ export function diagnoseBalance(activity: Balance, answer: Answer): string | und
   if (activity.variant === "turnaround") return diagnoseTurnaround(activity, answer.value);
   if (activity.variant === "any_slot") return diagnoseAnySlot(activity, answer.value);
   // A default item's expression sum is its key (see PRODUCIBLE_BALANCE), so its only wrong reading is the count slip.
-  if (Math.abs(answer.value - answerKey(activity)) === 1) return "equality.off-by-one";
+  if (Math.abs(answer.value - boxKey(activity)) === 1) return "equality.off-by-one";
   return undefined;
 }
 
@@ -46,7 +46,7 @@ function diagnoseTurnaround(activity: Balance, value: number): string | undefine
   if (typeof side === "number" || activity.unknown === undefined) return undefined; // validateContent refuses both
   if (value === knownOperand(side, activity.unknown)) return "properties.turnaround-unknown";
   if (value === slotValue(activity, activity.missing)) return "equality.total-in-box";
-  if (Math.abs(value - answerKey(activity)) === 1) return "equality.off-by-one";
+  if (Math.abs(value - boxKey(activity)) === 1) return "equality.off-by-one";
   return undefined;
 }
 
@@ -70,6 +70,6 @@ function diagnoseAnySlot(activity: Balance, value: number): string | undefined {
         : Math.abs(other - known); // "? − 3 = 5": the box was 5 and 3 more
   if (value === wrongOperation) return "equality.wrong-operation";
   if (value === other) return "equality.total-in-box";
-  if (Math.abs(value - answerKey(activity)) === 1) return "equality.off-by-one";
+  if (Math.abs(value - boxKey(activity)) === 1) return "equality.off-by-one";
   return undefined;
 }

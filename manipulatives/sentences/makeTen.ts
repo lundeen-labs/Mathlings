@@ -1,5 +1,5 @@
 import type { ActivityOf } from "../../core/types";
-import { answerKey, type Answer } from "../../player/kernel";
+import { numberKey, type Answer } from "../../player/kernel";
 import { num, op, UNKNOWN, type AbstractSentence } from "./shared";
 
 type MakeTen = ActivityOf<"make_ten">;
@@ -14,7 +14,7 @@ type MakeTen = ActivityOf<"make_ten">;
 export function makeTenSentence(a: MakeTen): AbstractSentence {
   const whole = a.whole ?? 10;
   if (a.variant === "hidden") return { tokens: [num(whole), op("="), num(a.addend), op("+"), UNKNOWN], maxDigits: 2 };
-  if (a.variant === "spill") return { tokens: [num(whole), op("="), UNKNOWN, op("+"), num(whole - answerKey(a))], maxDigits: 2 };
+  if (a.variant === "spill") return { tokens: [num(whole), op("="), UNKNOWN, op("+"), num(whole - numberKey(a))], maxDigits: 2 };
   return { tokens: [num(a.addend), op("+"), UNKNOWN, op("="), num(10)], maxDigits: 2 };
 }
 

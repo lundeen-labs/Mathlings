@@ -1,5 +1,5 @@
 import type { ActivityOf, Expr, HintStep } from "../../core/types";
-import { answerKey, slotValue } from "../../player/kernel";
+import { boxKey, slotValue } from "../../player/kernel";
 import { rung, type ResolvedHint } from "./shared";
 
 type Balance = ActivityOf<"balance_equation">;
@@ -42,7 +42,7 @@ function balanceEquation(activity: Balance): Record<HintStep, ResolvedHint> {
   const { missing } = activity;
   const knownSide = missing === "left" ? "right" : "left";
   const knownVal = slotValue(activity, knownSide);
-  const answer = answerKey(activity);
+  const answer = boxKey(activity);
   const knownText = exprText(activity[knownSide]);
   return {
     nudge: nudge(),
@@ -85,7 +85,7 @@ function balanceEquation(activity: Balance): Record<HintStep, ResolvedHint> {
 function swapSides(activity: Balance, side: Exclude<Expr, number>, unknown: "left" | "right"): Record<HintStep, ResolvedHint> {
   const known = exprText(activity[activity.missing === "left" ? "right" : "left"]);
   const beside = unknown === "left" ? side.right : side.left;
-  const key = answerKey(activity);
+  const key = boxKey(activity);
   const filled = filledText(side, unknown, key);
   return {
     nudge: nudgeEven(),
@@ -122,7 +122,7 @@ function swapSides(activity: Balance, side: Exclude<Expr, number>, unknown: "lef
  */
 function mysteryStone(activity: Balance, side: Exclude<Expr, number>, unknown: "left" | "right"): Record<HintStep, ResolvedHint> {
   const total = slotValue(activity, activity.missing === "left" ? "right" : "left");
-  const key = answerKey(activity);
+  const key = boxKey(activity);
   const filled = filledText(side, unknown, key);
   const glow = { highlight: { kind: "pulse-snap" as const, snapId: `balance-${activity.missing}` } };
   if (side.op === "+") {

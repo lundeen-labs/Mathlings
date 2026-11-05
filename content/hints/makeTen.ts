@@ -1,14 +1,14 @@
 import type { ActivityOf, HintStep } from "../../core/types";
-import { anotherWay, answerKey } from "../../player/kernel";
+import { anotherWay, numberKey } from "../../player/kernel";
 import { isAre, range, rung, type ResolvedHint } from "./shared";
 
 type MakeTen = ActivityOf<"make_ten">;
 
 /** The make-ten family's four-rung ladder: Make Ten, Under the Leaf or Coconut Spill. */
 export function makeTenHints(activity: MakeTen): Record<HintStep, ResolvedHint> {
-  if (activity.variant === "hidden") return underTheLeaf(activity.whole ?? 10, activity.addend, answerKey(activity));
+  if (activity.variant === "hidden") return underTheLeaf(activity.whole ?? 10, activity.addend, numberKey(activity));
   if (activity.variant === "spill") return coconutSpill(activity);
-  return makeTen(activity.addend, answerKey(activity));
+  return makeTen(activity.addend, numberKey(activity));
 }
 
 function makeTen(addend: number, complement: number): Record<HintStep, ResolvedHint> {

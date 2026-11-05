@@ -36,7 +36,7 @@
  */
 
 import type { Activity, ActivityOf, CpaLevel } from "../core/types";
-import { answerKey, type Answer } from "../player/kernel";
+import { boxKey, type Answer } from "../player/kernel";
 import { type Scene, type Entity, type SnapTarget, arrangeOccupants, createScene, moveEntityToSnap, tapEntity } from "../interaction/scene";
 import {
   asBalance,
@@ -330,7 +330,7 @@ export function solveTo(scene: Scene, activity: ActivityOf<"balance_equation">, 
 
 /** The answer key, and a neighbouring value the same board can hold. */
 export function keyAndMiss(activity: ActivityOf<"balance_equation">): [number, number] {
-  const key = answerKey(activity);
+  const key = boxKey(activity);
   // A take-away pan holds only its first number's stones, so the miss is one fewer taken off.
   if (asBalance(activity).mode === "take") return [key, key - 1];
   return [key, key + 1];

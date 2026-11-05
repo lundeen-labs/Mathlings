@@ -1,5 +1,5 @@
 import type { Activity, Expr } from "../core/types";
-import { answerKey, slotValue } from "../player/kernel";
+import { boxKey, slotValue } from "../player/kernel";
 
 /** Human-readable label for an `Expr`: a number renders bare, an expr as `a op b`. */
 function labelExpr(e: Expr): string {
@@ -29,7 +29,10 @@ export interface BalanceSpec {
   shownValue: number;
   /** Display label for the known pan (e.g. "3 + 4" or "7"). */
   shownLabel: string;
-  /** The number that goes in the box (`answerKey`): the whole missing side, or the unknown operand. */
+  /**
+   * The number that goes in the box (`boxKey`): the whole missing side, or the unknown operand. A judge
+   * kind has no box (its answer is a verdict, `answerKey`): there it is the right side's value.
+   */
   key: number;
   /** The missing side as the child reads it: "?" for a whole side, "5 + ?" or "8 − ?" for an operand. */
   missingLabel: string;
@@ -64,7 +67,7 @@ export function asBalance(activity: Activity): BalanceSpec {
     shownSide,
     shownValue: slotValue(activity, shownSide),
     shownLabel: labelExpr(shownExpr),
-    key: answerKey(activity),
+    key: boxKey(activity),
     ...missingSide(activity),
   };
 }

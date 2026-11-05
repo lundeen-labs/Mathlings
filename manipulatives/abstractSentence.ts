@@ -1,5 +1,5 @@
 import type { Activity } from "../core/types";
-import { answerKey, type Answer } from "../player/kernel";
+import { numberKey, type Answer } from "../player/kernel";
 import type { ResolvedHint } from "../content/hintLibrary";
 import type { AbstractSentence, SentenceToken } from "./sentences/shared";
 import { tenFrameAnswer, tenFrameSentence } from "./sentences/tenFrame";
@@ -105,9 +105,12 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
   }
 }
 
-/** The number that belongs in the box — the answer key `gradeAnswer` checks, as an entry. */
+/**
+ * The number that belongs in the box — the answer key `gradeAnswer` checks, as an entry (`numberKey`,
+ * which throws for a judge kind: its verdict is never typed on the pad).
+ */
 export function correctEntry(activity: Activity): number {
-  return answerKey(asSpatial(activity));
+  return numberKey(asSpatial(activity));
 }
 
 function sentenceWith(sentence: AbstractSentence, box: string): string {

@@ -8,7 +8,7 @@ import { CORRECTIONS } from "../misconceptions";
 import { hintsFor } from "../hintLibrary";
 import { diagnoseMakeTen, PRODUCIBLE_MAKE_TEN } from "../../player/diagnosers/makeTen";
 import { diagnose } from "../../player/diagnose";
-import { anotherWay, answerKey, gradeAnswer, type Answer } from "../../player/kernel";
+import { anotherWay, numberKey, gradeAnswer, type Answer } from "../../player/kernel";
 import { praiseFor, storyFor } from "../../game/story";
 import { kindKey, tiersFor, rangeBand } from "../../core/kind";
 import { BANNED_CHILD_WORDS } from "../../story/terms";
@@ -58,7 +58,7 @@ describe("Under the Leaf and Coconut Spill items", () => {
   });
 
   it("order each kind easiest first: by whole, then (Under the Leaf) by the size of the hidden part", () => {
-    const key = (a: MakeTen) => [a.whole ?? 10, a.variant === "hidden" ? answerKey(a) : a.addend];
+    const key = (a: MakeTen) => [a.whole ?? 10, a.variant === "hidden" ? numberKey(a) : a.addend];
     for (const list of [hidden, spill]) {
       for (let i = 1; i < list.length; i++) {
         const [w0, p0] = key(list[i - 1]);
@@ -155,12 +155,12 @@ describe("the number-bond kinds' copy", () => {
       const h = hintsFor(a);
       for (const step of ["nudge", "strategy", "narrowed"] as const) {
         const said = `${h[step].speech} ${h[step].caption}`;
-        if (a.variant === "hidden") expect(said, `${a.id} ${step}`).not.toMatch(saysNumber(answerKey(a)));
+        if (a.variant === "hidden") expect(said, `${a.id} ${step}`).not.toMatch(saysNumber(numberKey(a)));
         // A spill's early rungs name no part at all, only the whole.
         else expect(said.replaceAll(new RegExp(String.raw`\b${a.whole}\b`, "g"), ""), `${a.id} ${step}`).not.toMatch(/\d/);
       }
       expect(h.worked.workedExample?.steps.at(-1)).toBe("Now you try.");
-      const [p, q] = a.variant === "spill" ? anotherWay(a) : [a.addend, answerKey(a)];
+      const [p, q] = a.variant === "spill" ? anotherWay(a) : [a.addend, numberKey(a)];
       expect(h.worked.caption, a.id).toBe(`${p} and ${q} make ${a.whole}${a.variant === "spill" ? " too" : ""}. Now you try!`);
     }
   });

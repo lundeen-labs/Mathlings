@@ -7,7 +7,7 @@ import { hintsFor } from "../hintLibrary";
 import { tiersFor } from "../../core/kind";
 import type { Activity, ActivityOf } from "../../core/types";
 import { PRODUCIBLE_FACT } from "../../player/diagnosers/fact";
-import { answerKey, gradeAnswer } from "../../player/kernel";
+import { numberKey, gradeAnswer } from "../../player/kernel";
 import { praiseFor, storyFor } from "../../game/story";
 import { effectiveLevel } from "../../player/cpa";
 import { guideFor, regionOf } from "../../game/guides";
@@ -49,7 +49,7 @@ describe("Five-Finger Facts (#28)", () => {
       expect(() => checkId(a)).not.toThrow();
       expect(a.id).toBe(`fact_recall:within_5-${factText(a)}`);
       const [x, , y] = a.fact;
-      for (const n of [x, y, answerKey(a)]) {
+      for (const n of [x, y, numberKey(a)]) {
         expect(n, a.id).toBeGreaterThanOrEqual(0);
         expect(n, a.id).toBeLessThanOrEqual(5);
       }
@@ -144,7 +144,7 @@ describe("Five-Finger Facts' words", () => {
   it("hints on the child's own fingers, and says the result only on the worked rung", () => {
     for (const a of fives) {
       const h = hintsFor(a);
-      const result = answerKey(a) as number;
+      const result = numberKey(a);
       const [x, , y] = (a as ActivityOf<"fact_recall">).fact;
       for (const step of ["nudge", "strategy", "narrowed"] as const) {
         const said = `${h[step].speech} ${h[step].caption}`;
