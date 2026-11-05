@@ -7,6 +7,15 @@ This folder provides child-friendly speech narration and dynamic audio synthesis
 - **Web Audio API Synth**: Synthesizes success and retry chime sound effects dynamically using oscillator nodes. No external assets required.
 - **Howler.js compatibility**: Ready to extend with Howler audio sprites.
 
+## How long a line takes to hear
+- `narration.ts` `spokenDurationMs(text, speaker)`: the clip's length when the sprite has one; else, when an
+  on-device English voice will speak it (`deviceVoiceSpeaks`), the estimate `estimatedSpeechMs` (words x
+  `DEVICE_VOICE_MS_PER_WORD` / `NARRATION_RATE`) plus `SPRITE_WAIT_MS` (1.2 s) while the sprite is still loading,
+  since `speakText` waits that long before the fallback; else null, and the caller keeps its reading time or
+  its normal beat (fix-verify, 2026-11-05: praise was cut by the next item during the first download, and a
+  device with no voice held every pending line's celebration 5 to 11 s in silence). The praise beat, the
+  prompt highlight, the ask before Newton speaks and the bubbles all read it.
+
 ## Rendered narration and the pending ledger
 - `lines.ts` (`allNarrationLines`) lists every line the app can say; each line's id hashes its speaker and text
   (`lineId.ts`). Lines with a clip in `public/audio/narration.json` play from the Howler sprite (`sprite.ts`); the rest
@@ -16,7 +25,8 @@ This folder provides child-friendly speech narration and dynamic audio synthesis
   - `worldmap/mapLines.ts` `mapLines` (kind `map`): Newton's offer for each place he can suggest, and each
     station's tap line, in Newton's voice.
   - `shell/sessionLines.ts` `sessionLines` (kind `session`): Newton's offer of an easier place during a session,
-    one line per place it can name.
+    one line per place it can name; and `shell/chunkLine.ts` `CHUNK_FAILED_LINE` (kind `session`), what Newton
+    says when a lazy screen did not load (`shell/ChunkBoundary.tsx`).
   - `shell/sessionLines.ts` `hostedAskLines(items)` (kind `hosted`): a warm-up's ask where it is drawn on another
     place's board and names that board ("Put 6 bananas in the crate!"), at each tier its kind is played at, in the
     item's own guide's voice. Its own ask stays listed with the item; the hosted copy is new copy, so it is kept

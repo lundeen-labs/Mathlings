@@ -38,6 +38,7 @@ import { worldLines } from "../world/state"; // every line the World map, land p
 import { nameLinePieces } from "../profile/nameLines"; // the pieces of the lines that carry the child's name
 import { mapLines } from "../worldmap/mapLines"; // the Jungle map's own lines
 import { hostedAskLines, sessionLines } from "../shell/sessionLines"; // the learning session's own lines, and warm-ups' asks on a host's board
+import { CHUNK_FAILED_LINE, CHUNK_FAILED_SPEAKER } from "../shell/chunkLine"; // the "did not load" card's spoken words
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
 // "world": a line the World's screens speak; "name": a piece of a line around the child's name;
@@ -103,6 +104,7 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
   for (const piece of nameLinePieces()) add(piece.text, piece.speaker, "name"); // the words around the child's name, and each line without it
   for (const line of mapLines()) add(line.text, line.speaker, "map"); // the Jungle map's own lines
   for (const line of sessionLines()) add(line.text, line.speaker, "session"); // the learning session's own lines
+  add(CHUNK_FAILED_LINE, CHUNK_FAILED_SPEAKER, "session"); // the play screen's card when its part did not load
   for (const line of hostedAskLines(items)) add(line.text, line.speaker, "hosted"); // warm-ups' asks on another place's board
 
   return [...byId.values()].sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : a.speaker < b.speaker ? -1 : a.speaker > b.speaker ? 1 : 0));

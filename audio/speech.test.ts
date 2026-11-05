@@ -20,7 +20,7 @@ vi.mock("./sprite", () => ({
   spritePositionMs: () => 0,
 }));
 
-import { narrationDurationMs, speakPrompt, speakText, stopSpeaking } from "./narration";
+import { estimatedSpeechMs, narrationDurationMs, speakPrompt, speakText, spokenDurationMs, stopSpeaking } from "./narration";
 import { narrationLineId } from "./lineId";
 import { storyFor } from "../game/story";
 
@@ -278,5 +278,51 @@ describe("narrationDurationMs", () => {
     expect(narrationDurationMs("You hopped me to 6!")).toBe(2100);
     expect(sprite.duration).toHaveBeenCalledWith(narrationLineId("You hopped me to 6!"));
     expect(narrationDurationMs("Not in the sprite.")).toBeNull();
+  });
+});
+
+/**
+ * Fix-verify, 2026-11-05: a pending line's estimated length was waited for even with no voice to say it
+ * (silent 5-11 s holds), and while the sprite downloaded the device voice started 1.2 s late, so the
+ * estimate cut the praise's end.
+ */
+describe("spokenDurationMs", () => {
+  const PRAISE = "You took your time! 2 + 1 = 3!";
+  beforeEach(() => {
+    sprite.status = "ready";
+    sprite.duration.mockReset().mockReturnValue(null);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(window, "speechSynthesis");
+  });
+
+  it("is the clip's length when the sprite has one", () => {
+    sprite.duration.mockReturnValue(2100);
+    expect(spokenDurationMs(PRAISE)).toBe(2100);
+  });
+
+  it("is null with no speech engine, or no on-device English voice: nothing will be heard", () => {
+    Reflect.deleteProperty(window, "speechSynthesis");
+    expect(spokenDurationMs(PRAISE)).toBeNull();
+    installSpeech([REMOTE_VOICE]);
+    expect(spokenDurationMs(PRAISE)).toBeNull();
+    installSpeech([{ name: "Microsoft Hedda", lang: "de-DE", localService: true }]);
+    expect(spokenDurationMs(PRAISE)).toBeNull();
+  });
+
+  it("is the device voice's estimate when an on-device voice will say a pending line", () => {
+    installSpeech([LOCAL_VOICE]);
+    expect(spokenDurationMs(PRAISE)).toBe(estimatedSpeechMs(PRAISE));
+  });
+
+  it("adds the wait for the sprite while it is still loading, when the line starts that much later", () => {
+    installSpeech([LOCAL_VOICE]);
+    for (const status of ["loading", "idle"] as const) {
+      sprite.status = status;
+      expect(spokenDurationMs(PRAISE), status).toBe(estimatedSpeechMs(PRAISE) + 1200);
+    }
+    sprite.status = "failed";
+    expect(spokenDurationMs(PRAISE)).toBe(estimatedSpeechMs(PRAISE)); // no wait: it falls back at once
   });
 });

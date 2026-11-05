@@ -157,6 +157,7 @@ function Screen({
   reducedMotion,
   grownUp = false,
   backdrop,
+  speak = false,
   children,
 }: {
   view: string;
@@ -170,6 +171,8 @@ function Screen({
   grownUp?: boolean;
   /** A painting to stand in front of instead of the jungle (the World's sea, a land's biome). */
   backdrop?: ReactNode;
+  /** Sound is on: a lazy screen that fails to load says so aloud (`ChunkBoundary`). */
+  speak?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -178,7 +181,7 @@ function Screen({
     <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
       {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
       <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
-        <ChunkBoundary>
+        <ChunkBoundary speak={speak}>
           <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
         </ChunkBoundary>
       </div>
@@ -677,7 +680,7 @@ export default function App() {
 
   if (view === "placement") {
     return (
-      <Screen background={backgroundId} view="placement" calm={calm} reducedMotion={reducedMotion}>
+      <Screen background={backgroundId} view="placement" calm={calm} reducedMotion={reducedMotion} speak={speechOn}>
         <PlacementView reducedMotion={reducedMotion} calmMode={calm} onFinish={finishPlacement} onSkip={skipPlacement} />
       </Screen>
     );
@@ -686,7 +689,7 @@ export default function App() {
   if (view === "sandbox") {
     // Free play gets no db and no session: nothing it does can be saved.
     return (
-      <Screen view="sandbox" variant="grove" calm={calm} reducedMotion={reducedMotion}>
+      <Screen view="sandbox" variant="grove" calm={calm} reducedMotion={reducedMotion} speak={speechOn}>
         <SandboxView reducedMotion={reducedMotion} calmMode={calm} onExit={goHome} />
       </Screen>
     );
@@ -807,7 +810,7 @@ export default function App() {
       );
     }
     return (
-      <Screen background={backgroundId} view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion}>
+      <Screen background={backgroundId} view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion} speak={speechOn}>
         {/* The sound button floats in the top-right corner, over the scene, never in the board's way. */}
         <div className="absolute top-0 right-0 z-30">{soundButton}</div>
         <button
@@ -824,7 +827,7 @@ export default function App() {
         {/* Its own boundary, so "← Map" and the sound button stand while the play screen's chunk loads the first
             time (from the offline cache): nothing is drawn in its place, so nothing moves or spins. If the chunk
             fails to load, a calm card offers "Try again" and "← Map" still stands. */}
-        <ChunkBoundary>
+        <ChunkBoundary speak={speechOn}>
           <Suspense fallback={null}>
             <PlayScreen
               key={`${sessionSerial}:${activity.id}`} // a fresh player per item, and per session for the same item

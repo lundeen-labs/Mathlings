@@ -25,13 +25,13 @@ vi.mock("../audio/narration", async () => {
     speakText: vi.fn(),
     narrationDurationMs,
     // the clip's length, else the on-device voice's estimate, as the real one does (through the mock above)
-    spokenDurationMs: vi.fn((text: string, speaker?: string) => narrationDurationMs(text, speaker) ?? actual.estimatedSpeechMs(text)),
+    spokenDurationMs: vi.fn((text: string, speaker?: string): number | null => narrationDurationMs(text, speaker) ?? actual.estimatedSpeechMs(text)),
     stopSpeaking: vi.fn(),
     playSuccessChime: vi.fn(),
     playRetryChime: vi.fn(),
   };
 });
-import { estimatedSpeechMs, narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
+import { estimatedSpeechMs, narrationDurationMs, speakPrompt, speakText, spokenDurationMs } from "../audio/narration";
 import { praiseFor } from "../game/story";
 import { guideFor } from "../game/guides";
 import { celebrationState } from "./ActivityPlayer";
@@ -375,6 +375,22 @@ describe("ActivityPlayer", () => {
         vi.advanceTimersByTime(1);
       });
       expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the normal beat when no voice will say the praise (no clip, no on-device voice)", () => {
+      // Fix-verify, 2026-11-05: an estimated hold with nothing heard kept every celebration up 5-11 s.
+      const impl = vi.mocked(spokenDurationMs).getMockImplementation()!;
+      vi.mocked(spokenDurationMs).mockImplementation(() => null);
+      try {
+        const onComplete = renderAudioPlayer();
+        fireEvent.click(screen.getByText("right"));
+        act(() => {
+          vi.advanceTimersByTime(FIRST_TRY_BEAT);
+        });
+        expect(onComplete).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.mocked(spokenDurationMs).mockImplementation(impl);
+      }
     });
 
     it("says nothing with audio off", () => {

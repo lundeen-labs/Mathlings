@@ -120,6 +120,16 @@ const SPRITE_WAIT_MS = 1200;
 /** How long the fallback waits for Chrome to publish its (asynchronously loaded) voices. */
 const VOICES_WAIT_MS = 500;
 
+// Chrome publishes its voices only after something asks for them: ask once now, so `deviceVoiceSpeaks` sees
+// them by the time the first line's length is wanted.
+if (typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis) {
+  try {
+    window.speechSynthesis.getVoices();
+  } catch {
+    // no speech engine: nothing to warm
+  }
+}
+
 /** Bumped by every speak/stop so a line that was waiting on a load never speaks late. */
 let speechGeneration = 0;
 
@@ -251,12 +261,43 @@ export function estimatedSpeechMs(text: string): number {
 }
 
 /**
- * How long a line takes to hear: its clip's length when the sprite has one, else the on-device voice's
- * estimate ({@link estimatedSpeechMs}). Anything that waits for speech (the praise beat, the guide's ask
- * before Newton speaks) waits this long, so a pending line is never cut off.
+ * Whether a line the sprite lacks will really be heard: the device has a speech engine and, among the
+ * voices it has published, an on-device English one ({@link pickVoice}). With none, `speakText` stays
+ * silent, so nothing should wait for the line (fix-verify, 2026-11-05: a device with no voice held every
+ * Wave 1a celebration 5 to 11 s for words nobody heard).
  */
-export function spokenDurationMs(text: string, speaker = "narrator"): number {
-  return narrationDurationMs(text, speaker) ?? estimatedSpeechMs(text);
+export function deviceVoiceSpeaks(): boolean {
+  if (!speechSynthesisAvailable()) return false;
+  try {
+    return pickVoice(window.speechSynthesis.getVoices().filter((voice) => voice.localService)) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * How long `speakText` may wait before a line starts: while the sprite is loading (or about to), a line
+ * waits up to SPRITE_WAIT_MS for it before the fallback, so whatever waits for the line's end waits that
+ * much longer (fix-verify, 2026-11-05: praise started 1.2 s late during the first session's download and
+ * the next item cut its end).
+ */
+function speechStartDelayMs(): number {
+  const status = spriteStatus();
+  return status === "idle" || status === "loading" ? SPRITE_WAIT_MS : 0;
+}
+
+/**
+ * How long a line takes to hear: its clip's length when the sprite has one, else, when the on-device voice
+ * will speak it ({@link deviceVoiceSpeaks}), its estimate ({@link estimatedSpeechMs}) plus any wait for the
+ * sprite before it starts; null when nothing will be heard (no clip and no on-device voice). Anything that
+ * waits for speech (the praise beat, the guide's ask before Newton speaks) waits this long, so a pending
+ * line is never cut off, and falls back to its reading time when it is null.
+ */
+export function spokenDurationMs(text: string, speaker = "narrator"): number | null {
+  const clip = narrationDurationMs(text, speaker);
+  if (clip !== null) return clip;
+  if (!deviceVoiceSpeaks()) return null;
+  return estimatedSpeechMs(text) + speechStartDelayMs();
 }
 
 /** Speaks the activity prompt out loud in its guide's voice: the same words shown on screen. */

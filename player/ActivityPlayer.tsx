@@ -276,7 +276,7 @@ export function ActivityPlayer({
     (firstTry: boolean) => {
       if (!audioEnabled) return 0;
       const sayMs = spokenDurationMs(praiseFor(activity, firstTry, levelRef.current), guide);
-      return Math.min(sayMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS);
+      return sayMs === null ? 0 : Math.min(sayMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS); // nothing heard: the normal beat
     },
     [activity, audioEnabled, guide],
   );
@@ -428,7 +428,7 @@ export function ActivityPlayer({
     if (audioEnabled) {
       speakPrompt(boardActivity, levelRef.current, guide);
       setSpeaking(true);
-      const sayMs = spokenDurationMs(storyFor(boardActivity, levelRef.current).ask, guide); // the prompt's length at the current speed (estimated for the device voice)
+      const sayMs = spokenDurationMs(storyFor(boardActivity, levelRef.current).ask, guide) ?? 0; // the prompt's length at the current speed (estimated for the device voice; 0 when nothing will be heard)
       const timer = setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the line
       return () => {
         clearTimeout(timer);
@@ -442,7 +442,7 @@ export function ActivityPlayer({
     if (!audioEnabled) return; // sound off: the bubble alone carries it
     speakPrompt(boardActivity, levelRef.current, guide);
     setSpeaking(true);
-    const sayMs = spokenDurationMs(storyFor(boardActivity, levelRef.current).ask, guide); // its length (estimated for the device voice)
+    const sayMs = spokenDurationMs(storyFor(boardActivity, levelRef.current).ask, guide) ?? 0; // its length (estimated for the device voice; 0 when nothing will be heard)
     setTimeout(() => setSpeaking(false), sayMs); // the highlight lasts as long as the guide talks
   }, [boardActivity, audioEnabled, guide]);
   // The guide's offer to explain again, said in its voice.
