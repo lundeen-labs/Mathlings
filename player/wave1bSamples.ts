@@ -114,5 +114,18 @@ export const SPOTS: ActivityOf<"compare_quantity"> = {
   ],
 };
 
+/** A Count On From the Bigger item, "start + step", as content writes it (the first addend as written first). */
+export function countOnItem(start: number, step: number): ActivityOf<"number_line_jump"> {
+  return { ...COUNT_ON, id: `number_line_jump:count_on-${start}-${step}`, start, step, target: start + step };
+}
+
+/**
+ * Twelve count on items, easiest first, the two orders interleaved (smaller first, then bigger first, at
+ * each sum): six within 10 and six past it, so both facets reach the hardest third of the ladder.
+ */
+export const COUNT_ON_LADDER: readonly ActivityOf<"number_line_jump">[] = (
+  [[1, 4], [2, 5], [3, 6], [2, 9], [3, 12], [1, 17]] as const
+).flatMap(([small, big]) => [countOnItem(small, big), countOnItem(big, small)]);
+
 /** All eight, in `VARIANTS` order by type. */
 export const WAVE_1B_SAMPLES: readonly Activity[] = [SEPARATE, DOUBLE, STORY, COUNT_ON, ANOTHER_WAY, TRUE_FALSE, HEAVIER, SPOTS];

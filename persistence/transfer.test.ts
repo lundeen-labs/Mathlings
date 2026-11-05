@@ -60,6 +60,37 @@ describe("persistence/transfer", () => {
     db2.close();
   });
 
+  it("keeps an attempt's strategy through a backup (zod would strip an unknown key), and adds it to no other row", async () => {
+    const db1 = await openMathlingsDB();
+    await putAttempt(db1, { activityId: "number_line_jump:count_on-2-7", skills: ["fluency.count_on", "fluency.add_within_20"], correct: true, predicted: 0.5, ts: 111, strategy: "count_on.started-smaller" });
+    await putAttempt(db1, { activityId: "make_ten:4", skills: ["fluency.make_ten"], correct: true, predicted: 0.6, ts: 222 });
+    const snap = await exportSnapshot(db1);
+    db1.close();
+
+    await deleteDB("mathlings");
+    const db2 = await openMathlingsDB();
+    await importSnapshot(db2, snap);
+    const byId = new Map((await getAllAttempts(db2)).map((a) => [a.activityId, a]));
+    expect(byId.get("number_line_jump:count_on-2-7")?.strategy).toBe("count_on.started-smaller");
+    expect(byId.get("make_ten:4")).not.toHaveProperty("strategy");
+    db2.close();
+  });
+
+  it("rejects a backup whose attempt carries a strategy that is not a tag, before writing anything", async () => {
+    const db = await openMathlingsDB();
+    await putMastery(db, "fluency.make_ten", { pKnown: 0.6 }, 5000);
+    const bad = {
+      version: 2,
+      mastery: [],
+      facts: [],
+      collection: [],
+      attempts: [{ activityId: "make_ten:3", skills: ["fluency.make_ten"], correct: true, predicted: 0.5, ts: 1, strategy: 7 }],
+    };
+    await expect(importSnapshot(db, bad)).rejects.toThrow();
+    expect(await getMastery(db, "fluency.make_ten")).toMatchObject({ pKnown: 0.6 }); // nothing was replaced
+    db.close();
+  });
+
   it("rejects a backup whose attempt carries a guided mark other than true, before writing anything", async () => {
     const db = await openMathlingsDB();
     await putMastery(db, "fluency.make_ten", { pKnown: 0.6 }, 5000);

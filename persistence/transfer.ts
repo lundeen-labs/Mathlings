@@ -68,6 +68,7 @@ const attemptSchema = z.object({
   predicted: z.number(), // predicted success before answering
   ts: z.number(), // epoch ms answered
   guided: z.literal(true).optional(), // the guide showed this item first: evidence skips the row
+  strategy: z.string().optional(), // how the first try was answered (a strategy tag), read by the evidence rule
 });
 
 const collectionRowSchema = z.object({

@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { ALL_KINDS, kindKey, type KindKey } from "../core/kind";
 import type { Activity } from "../core/types";
-import { KIND_META, PRODUCIBLE_TAGS, producibleTags } from "./kinds";
+import { facetLookup, KIND_META, PRODUCIBLE_TAGS, producibleTags, RANGE_FACETS } from "./kinds";
 import { CONTENT, validateContent } from "./index";
+import { countOnItem, DOUBLE, HEAVIER, SPOTS, STORY } from "../player/wave1bSamples";
 
 /** The 8 Wave 1b kinds (contract wave-1b.md E2), declared in F3 and built by the family packages. */
 const WAVE_1B: readonly string[] = [
@@ -92,5 +93,48 @@ describe("producibleTags", () => {
       expect(producibleTags(item)).toBe(PRODUCIBLE_TAGS[kindKey(item)]);
       expect(item.misconceptionTags, item.id).toEqual(producibleTags(item));
     }
+  });
+});
+
+/** Contract wave-1b.md E24: the five skills with facets, and each facet as the contract names it. */
+describe("RANGE_FACETS", () => {
+  it("covers exactly the five skills whose evidence comes from one kind, and no Wave 1a skill", () => {
+    expect(Object.keys(RANGE_FACETS).sort()).toEqual([
+      "fluency.count_on",
+      "fluency.doubles_near",
+      "measurement.attributes",
+      "number_sense.subitize",
+      "operations.story_problems_10",
+    ]);
+  });
+
+  it("names each item's facet: add or take, double or near, the written order, the ask or the same mass, the target's form", () => {
+    const facet = (skill: string, a: Activity) => RANGE_FACETS[skill]?.(a);
+    expect(facet("operations.story_problems_10", STORY)).toBe("add"); // 3 in the nest, 5 now
+    expect(facet("operations.story_problems_10", { ...STORY, prefill: 6, target: 2 })).toBe("take");
+    expect(facet("fluency.doubles_near", DOUBLE)).toBe("near");
+    expect(facet("fluency.doubles_near", { ...DOUBLE, addends: [4, 4], target: 8 })).toBe("double");
+    expect(facet("fluency.count_on", countOnItem(2, 7))).toBe("smaller-first");
+    expect(facet("fluency.count_on", countOnItem(7, 2))).toBe("bigger-first");
+    expect(facet("measurement.attributes", HEAVIER)).toBe("lighter");
+    expect(facet("measurement.attributes", { ...HEAVIER, ask: "heavier" })).toBe("heavier");
+    expect(facet("measurement.attributes", { ...HEAVIER, right: 3 })).toBe("same"); // the same mass, whatever the ask
+    expect(facet("number_sense.subitize", SPOTS)).toBe("structured"); // a die face
+    expect(facet("number_sense.subitize", { ...SPOTS, targetForm: "scatter" })).toBe("scattered");
+  });
+
+  it("names no facet for an item outside them, and no Wave 1a item has one", () => {
+    for (const item of CONTENT) {
+      for (const skill of item.skills) expect(RANGE_FACETS[skill]?.(item), `${item.id} ${skill}`).toBeUndefined();
+    }
+  });
+
+  it("facetLookup reads an item's facet by skill and id over the items it is given", () => {
+    const lookup = facetLookup([STORY, DOUBLE, ...CONTENT]);
+    expect(lookup("operations.story_problems_10", STORY.id)).toBe("add");
+    expect(lookup("fluency.doubles_near", DOUBLE.id)).toBe("near");
+    expect(lookup("fluency.doubles_near", STORY.id)).toBeUndefined(); // not that skill's item
+    expect(lookup("number_sense.count", CONTENT[0].id)).toBeUndefined(); // a skill without facets
+    expect(lookup("fluency.count_on", "no-such-item")).toBeUndefined();
   });
 });

@@ -47,7 +47,8 @@ of the goal and stops when that skill is mastered). A demonstration is answered 
 
 A heuristic learner is `{ kinds, answer: (item, tier, rnd) => { correct, strategy? }, report? }` in its family's
 file under `learners/` (`tier`: the tier the player draws the item at; `report: true`: reported against R, not
-gated). The strategy is recorded; step F4 passes it to the session.
+gated). The strategy is recorded and passed to `submit` (since F4), so the session judges a count on's start as the
+player would report it (`mastery/evidence.ts` `countsAs`); a demonstrated item is answered right with no strategy.
 
 ## The metrics (per run, gathered per cell of place, start and accuracy)
 

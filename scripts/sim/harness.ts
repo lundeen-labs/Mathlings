@@ -70,7 +70,7 @@ export const R_SPEC = { region: "number_meadow", skill: "number_sense.compare", 
 
 // ---- Learners ----------------------------------------------------------------------------------
 
-/** What a learner does on one item. `strategy` is recorded; step F4 passes it to the session. */
+/** What a learner does on one item. `strategy` is recorded and passed to the session's `submit`. */
 export interface SimAnswer {
   correct: boolean;
   strategy?: string;
@@ -111,7 +111,7 @@ function stringSeed(text: string): number {
 
 // ---- The engine, from SIM_ROOT ---------------------------------------------------------------
 
-/** Facet functions per skill (contract E24, `content/kinds.ts` `RANGE_FACETS` once step F4 adds it). */
+/** Facet functions per skill (contract E24, `content/kinds.ts` `RANGE_FACETS`, read only if present). */
 type FacetFns = Partial<Record<SkillId, (a: Activity) => string | undefined>>;
 
 /** The engine modules the harness drives, imported from one checkout. */
@@ -344,8 +344,9 @@ export async function play(engine: Engine, regionId: string, options: PlayOption
       }
       const tier = presentedTier(engine, item, p, s.mastery());
       const knownBefore = item.skills.filter(known);
-      const answer = p.demonstrate ? { correct: true } : options.policy(item, tier, options.rnd);
-      await s.submit({ correct: answer.correct });
+      const answer: SimAnswer = p.demonstrate ? { correct: true } : options.policy(item, tier, options.rnd);
+      // The learner's strategy reaches the session as the player's first try would (an older SIM_ROOT ignores it).
+      await s.submit(answer.strategy === undefined ? { correct: answer.correct } : { correct: answer.correct, strategy: answer.strategy });
       const mastered: SkillId[] = [];
       for (const sk of Object.keys(s.mastery())) {
         if (masteredAt[sk] === undefined && known(sk)) {

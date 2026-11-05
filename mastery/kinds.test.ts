@@ -6,6 +6,7 @@ import { CONTENT } from "../content/index";
 import { REACH_COST } from "./evidence";
 import { NOT_READY_COST } from "./select";
 import { SKILL_DAG } from "./dag";
+import { COUNT_ON_LADDER } from "../player/wave1bSamples";
 import {
   bktParamsFor,
   factKey,
@@ -170,6 +171,34 @@ describe("a supporting kind never takes over a skill's run (Wave 1b contract E16
     for (const a of log) recordKind(live, ids.get(a.activityId)!, a.correct, supportsCount);
     expect(kindRunsFromAttempts(log, ids, supportsCount)).toEqual(live);
     expect(live.get("number_sense.count")).toEqual({ kind: "ten_frame_build:default", successes: 1 });
+  });
+});
+
+/** Contract wave-1b.md E14, F4: a run's success is evidence (`countsAs`), live and from the log alike. */
+describe("a strategy kind's run counts only efficient starts as successes", () => {
+  const ids = new Map(COUNT_ON_LADDER.map((a) => [a.id, a] as const));
+  const [a, b, c, d] = COUNT_ON_LADDER;
+  const log = [
+    { activityId: a.id, correct: true, ts: 10, strategy: "count_on.from-bigger" },
+    { activityId: b.id, correct: true, ts: 20, strategy: "count_on.started-smaller" },
+    { activityId: c.id, correct: true, ts: 30 }, // no start traced: inefficient
+    { activityId: d.id, correct: true, ts: 40, strategy: "count_on.direct" },
+  ];
+
+  it("an inefficient right start is no success for counting on (its only mastering skill here)", () => {
+    const runs: KindRuns = new Map();
+    recordKind(runs, a, true, every, "count_on.started-smaller");
+    expect(runs.get("fluency.count_on")).toEqual({ kind: "number_line_jump:count_on", successes: 0 });
+    expect(runs.get("fluency.add_within_20")).toEqual({ kind: "number_line_jump:count_on", successes: 1 }); // an ordinary success for adding
+    recordKind(runs, b, true, every, "count_on.from-bigger");
+    expect(runs.get("fluency.count_on")?.successes).toBe(1);
+  });
+
+  it("the log replay applies the same rule as the live record, with each attempt's strategy", () => {
+    const live: KindRuns = new Map();
+    for (const x of log) recordKind(live, ids.get(x.activityId)!, x.correct, homeOnly, x.strategy);
+    expect(kindRunsFromAttempts(log, ids, homeOnly)).toEqual(live);
+    expect(live.get("fluency.count_on")).toEqual({ kind: "number_line_jump:count_on", successes: 2 }); // from-bigger and direct
   });
 });
 

@@ -140,6 +140,13 @@ export interface Attempt {
    * (BKT, Elo difficulty, solved sets) must skip the row; it still counts as the kind having been seen.
    */
   guided?: true;
+  /**
+   * How the first try was answered, as a strategy tag (`player/strategy.ts`: Count On From the Bigger's
+   * `count_on.from-bigger` and so on), so a reload judges the evidence as the live session did
+   * (`mastery/evidence.ts` `countsAs`). A tag naming a choice the child made on the board, never a
+   * recording: still no PII. Absent for every kind that names no strategy.
+   */
+  strategy?: string;
 }
 
 /**

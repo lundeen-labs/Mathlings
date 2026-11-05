@@ -2,10 +2,12 @@ import type { IDBPDatabase } from "idb";
 import type { Activity, CpaLevel, SkillId } from "../core/types";
 import { kindKey, type KindKey } from "../core/kind";
 import { CONTENT, SKILLS_WITH_ITEMS } from "../content/index";
-import { mastersSkill } from "../content/kinds"; // which kinds can master a skill
+import { facetLookup, mastersSkill } from "../content/kinds"; // which kinds can master a skill, and the range facets
 import { initBkt, isMastered, updateBkt } from "../mastery/bkt";
 import {
+  countsAs,
   gatedPKnown,
+  inefficientRight,
   kindLadders,
   kindsReachingRange,
   rangeShown,
@@ -15,6 +17,7 @@ import {
   skillLadders,
   skillsShownBy,
   solvedFromAttempts,
+  STRATEGY_EVIDENCE,
 } from "../mastery/evidence";
 import {
   bktParamsFor,
@@ -91,6 +94,19 @@ export function demonstrable(item: Activity): boolean {
   if (typeof key !== "number") return true;
   if (keyAnswer(item).kind === "match") return item.type === "compare_quantity" && item.a >= 2;
   return key >= 2;
+}
+
+/**
+ * Count one answered item towards its kind's re-demonstration ({@link REDEMO_AFTER_INEFFICIENT}): on a
+ * kind with a strategy rule, a right first try answered the slow way adds one, and anything else (an
+ * efficient start, a miss, a demonstrated try) starts the count again. The same rule live and when the
+ * count is rebuilt from the log. Inputs: the counts (changed in place), the item, whether it was right on
+ * the first try, whether it was guided, and its strategy.
+ */
+function countStart(counts: Map<KindKey, number>, item: Activity, correct: boolean, guided: boolean, strategy?: string): void {
+  const kind = kindKey(item);
+  if (STRATEGY_EVIDENCE[kind] === undefined) return;
+  counts.set(kind, !guided && inefficientRight(item, correct, strategy) ? (counts.get(kind) ?? 0) + 1 : 0);
 }
 
 /** No kinds per skill: a warm-up's cost with no lean toward another kind (warm-ups stay on familiar kinds). */
@@ -171,7 +187,21 @@ export interface Answered {
    * asked to demonstrate; omitted, that item counts as guided.
    */
   guided?: boolean;
+  /**
+   * The first try's strategy tag (`Grade.strategy`: where a count on started), when its kind names one.
+   * It decides, with `correct`, what the answer is evidence for (`mastery/evidence.ts` `countsAs`), and it
+   * is logged on the attempt so a reload decides the same.
+   */
+  strategy?: string;
 }
+
+/**
+ * Right first tries in a row, answered the slow way on a kind with a strategy rule (`STRATEGY_EVIDENCE`:
+ * a count on started on the smaller addend, from 0 or elsewhere), after which the next item of that kind
+ * opens with the guide's demonstration again, logged guided (contract wave-1b.md E16 (g), E14). Anything
+ * else on the kind (an efficient start, a miss, a demonstration) starts the count again.
+ */
+export const REDEMO_AFTER_INEFFICIENT = 2;
 
 export interface Session {
   /** The activity the learner should see now; null only when the session's pool holds no items. */
@@ -193,9 +223,10 @@ export interface Session {
   mastery(): Readonly<MasteryState>;
   /**
    * Whether answering the current activity right on the first try would master one of its skills.
-   * `guided` as in {@link Session.submit}: a guided try never masters anything.
+   * `guided` as in {@link Session.submit}: a guided try never masters anything. `strategy` as in
+   * {@link Answered}: an inefficient start never masters counting on.
    */
-  wouldMaster(correct: boolean, guided?: boolean): boolean;
+  wouldMaster(correct: boolean, guided?: boolean, strategy?: string): boolean;
   /**
    * The child turned down the current item's offer ("Keep playing"): the next offer waits for twice as
    * many misses. Answering the item an offer came with turns it down as well; either way it counts once.
@@ -255,12 +286,19 @@ export async function createSession(
   // on each submit so selection uses observed item difficulty within a session.
   const attempts = await getAllAttempts(database);
   let elo: EloModel = fromAttempts(attempts);
-  // Which items of each skill were answered right on the first try (the range behind mastery).
-  const solved = solvedFromAttempts(attempts);
-  // Each skill's current kind and its first-try successes, and every kind already played.
   const itemById = new Map(CONTENT.map((c) => [c.id, c] as const));
+  // Which items of each skill were answered right on the first try (the range behind mastery), each judged
+  // with its logged strategy as the live session judged it (an inefficient start solves no count on).
+  const solved = solvedFromAttempts(attempts, itemById);
+  // Each skill's current kind and its first-try successes, and every kind already played.
   const kindRuns = kindRunsFromAttempts(attempts, itemById, mastersSkill); // only a kind that can master a skill holds its run
   const kindsSeen = kindsSeenFromAttempts(attempts, itemById);
+  // Right first tries in a row answered the slow way, per strategy kind (the re-demonstration's count).
+  const inefficientInRow = new Map<KindKey, number>();
+  for (const a of [...attempts].sort((x, y) => x.ts - y.ts)) {
+    const item = itemById.get(a.activityId);
+    if (item) countStart(inefficientInRow, item, a.correct, a.guided === true, a.strategy);
+  }
 
   const collectionRows = await database.getAll("collection");
   const owned = new Set<string>(collectionRows.map((c) => c.id));
@@ -290,7 +328,8 @@ export async function createSession(
   // pool only supports (Coconut Countdown's number order at Banana Grove and Jaguar Rocks, Under the Leaf's
   // making ten at Hammock Hollow) counts as done here, so a finished place goes on to stretch practice over
   // all its kinds instead of looping on a few items it can never finish (fix-verify, 2026-11-05).
-  const masterable = skillsShownBy(basePool, ladders, masters);
+  const facetOf = facetLookup(CONTENT); // a skill with facets needs one own solve in each (contract wave-1b.md E24)
+  const masterable = skillsShownBy(basePool, ladders, masters, facetOf);
   /** Whether the session has nothing left to teach of a skill: mastered, or not masterable in this pool. */
   const doneHere = (s: SkillId, mastered: ReadonlySet<SkillId>) => mastered.has(s) || !masterable.has(s);
 
@@ -321,18 +360,27 @@ export async function createSession(
 
   const eloFor = (a: Activity) => expectedSuccess(elo, a.id);
 
-  /** BKT's update for one skill, held under the threshold until its range is shown. */
-  function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
+  /**
+   * BKT's update for one skill, held under the threshold until its range is shown. `evidence` is the
+   * answer as evidence for this skill (`countsAs`): right, and for a strategy skill answered efficiently.
+   */
+  function nextState(skill: SkillId, item: Activity, evidence: boolean, solvedNow: typeof solved) {
     const before = mastery[skill] ?? initBkt();
-    const after = updateBkt(before, correct, bktParamsFor(kindKey(item), skill)); // the kind's guess for this skill
-    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders, masters)) };
+    const after = updateBkt(before, evidence, bktParamsFor(kindKey(item), skill)); // the kind's guess for this skill
+    return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders, masters, facetOf)) };
   }
 
-  /** The solved sets as they would be after `item` is answered (right or not). */
-  function solvedAfter(item: Activity, correct: boolean): typeof solved {
-    if (!correct) return solved;
+  /** The skills of `item` a first-try answer is evidence for (`countsAs`, with its strategy). */
+  function evidenceFor(item: Activity, correct: boolean, strategy?: string): SkillId[] {
+    return item.skills.filter((s) => countsAs(item, s, correct, strategy));
+  }
+
+  /** The solved sets as they would be after `item` is answered (right or not, with its strategy). */
+  function solvedAfter(item: Activity, correct: boolean, strategy?: string): typeof solved {
+    const skills = evidenceFor(item, correct, strategy);
+    if (skills.length === 0) return solved;
     const copy: typeof solved = new Map([...solved].map(([k, v]) => [k, new Set(v)]));
-    recordSolved(copy, item.id, item.skills);
+    recordSolved(copy, item.id, skills);
     return copy;
   }
 
@@ -463,6 +511,11 @@ export async function createSession(
     // stretch or warm-up that lands on one with an answer of 1 is swapped for the kind's demonstration rung.
     const fresh = !kindsSeen.has(kindKey(item));
     if (fresh && !demonstrable(item)) item = demoRungFor(item) ?? item;
+    // A strategy kind answered right the slow way twice in a row shows its demonstration again, on its
+    // demonstration rung (E16 g): the guide counts on from the bigger number once more.
+    const kind = kindKey(item);
+    const redemo = !fresh && (inefficientInRow.get(kind) ?? 0) >= REDEMO_AFTER_INEFFICIENT;
+    if (redemo) item = demoRungFor(item) ?? item;
     kindServedAt.set(kindKey(item), serves);
     servedAt.set(item.id, serves++);
     warmUpsInRow = from === "warm-up" ? warmUpsInRow + 1 : 0;
@@ -472,10 +525,11 @@ export async function createSession(
       onRamp,
       warmUp: from === "warm-up",
       hintStart: onRamp ? "strategy" : "nudge",
-      demonstrate: fresh && demonstrable(item), // never "one, two, all the way to 1"; with no rung to swap to, it is played plainly
+      demonstrate: (fresh || redemo) && demonstrable(item), // never "one, two, all the way to 1"; with no rung to swap to, it is played plainly
       offer: null,
       host: from === "warm-up" && regionId ? regionId : null,
     };
+    if (redemo && presentation.demonstrate) inefficientInRow.set(kind, 0); // shown again: the count starts over
     if (onRamp) presentation.cpa = "concrete";
     // An offer is made once, with the next item after the third miss that is not a demonstration (Newton
     // says one thing at a time: a demonstration's worked example would talk over the offer).
@@ -559,11 +613,13 @@ export async function createSession(
     owned: () => owned,
     close: () => database.close(),
     declineOffer: turnDownOffer,
-    wouldMaster(correct, guided) {
+    wouldMaster(correct, guided, strategy) {
       if (!served || !correct || isGuided(guided)) return false; // a demonstrated item is no evidence
       const item = served.item;
-      const after = solvedAfter(item, true);
-      return item.skills.some((s) => !isMastered(mastery[s] ?? initBkt()) && isMastered(nextState(s, item, true, after)));
+      const after = solvedAfter(item, true, strategy);
+      return item.skills.some(
+        (s) => !isMastered(mastery[s] ?? initBkt()) && isMastered(nextState(s, item, countsAs(item, s, true, strategy), after)),
+      );
     },
     async submit(grade) {
       if (!served) return [];
@@ -577,9 +633,11 @@ export async function createSession(
       const predicted = preds.reduce((a, b) => a + b, 0) / preds.length;
 
       if (!guided) {
-        const solvedNow = solvedAfter(answered, grade.correct);
+        // Each skill learns from the answer as evidence for it (countsAs): a right sum counted on from the
+        // smaller addend is a miss for counting on and a success for adding within 20.
+        const solvedNow = solvedAfter(answered, grade.correct, grade.strategy);
         for (const skill of answered.skills) {
-          const next = nextState(skill, answered, grade.correct, solvedNow);
+          const next = nextState(skill, answered, countsAs(answered, skill, grade.correct, grade.strategy), solvedNow);
           mastery[skill] = next;
           lastSeen[skill] = nowMs;
           await putMastery(database, skill, next, nowMs);
@@ -603,16 +661,19 @@ export async function createSession(
         predicted,
         ts: nowMs,
         ...(guided ? { guided: true as const } : {}),
+        ...(grade.strategy !== undefined ? { strategy: grade.strategy } : {}),
       });
 
       if (!guided) {
-        // Advance the online Elo model with this outcome (Birdbrain-style).
+        // Advance the online Elo model with this outcome (Birdbrain-style). Elo, the misses in a row, the
+        // hints, Newton's offer and the fact schedule stay on correctness; only the evidence reads the strategy.
         elo = updateElo(elo, answered.id, grade.correct);
-        if (grade.correct) recordSolved(solved, answered.id, answered.skills);
+        recordSolved(solved, answered.id, evidenceFor(answered, grade.correct, grade.strategy));
       }
-      // The kind is current now for every skill it can master (a guided try counts no success; a skill it
-      // only supports keeps its run), and it has been seen.
-      recordKind(kindRuns, answered, grade.correct && !guided, mastersSkill);
+      // The kind is current now for every skill it can master (a guided try counts no success, nor does an
+      // inefficient start for counting on; a skill it only supports keeps its run), and it has been seen.
+      recordKind(kindRuns, answered, grade.correct && !guided, mastersSkill, grade.strategy);
+      countStart(inefficientInRow, answered, grade.correct, guided, grade.strategy);
       kindsSeen.add(kindKey(answered));
       recent.push(answered.id);
       if (recent.length > RECENT_WINDOW) recent.shift();

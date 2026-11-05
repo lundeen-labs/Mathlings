@@ -3,6 +3,7 @@ import { CONTENT } from "../content/index";
 import { PRODUCIBLE_STRATEGIES, PRODUCIBLE_TAGS } from "../content/kinds";
 import { CORRECTIONS } from "../content/misconceptions";
 import { kindKey, type KindKey } from "../core/kind";
+import { STRATEGY_EVIDENCE } from "../mastery/evidence";
 import { answerSpace } from "./answerSpace";
 import { gradeAnswer } from "./kernel";
 import { strategyOf } from "./strategy";
@@ -59,6 +60,12 @@ describe("strategy closure", () => {
         expect(misconceptions.has(s), `${kind} ${s}`).toBe(false);
         expect(CORRECTIONS[s], `${kind} ${s}`).toBeUndefined();
       }
+    }
+  });
+
+  it("every efficient strategy of the evidence rule is one its kind declares", () => {
+    for (const [kind, rule] of Object.entries(STRATEGY_EVIDENCE) as [KindKey, { efficient: readonly string[] }][]) {
+      for (const s of rule.efficient) expect(PRODUCIBLE_STRATEGIES[kind] ?? [], `${kind} ${s}`).toContain(s);
     }
   });
 

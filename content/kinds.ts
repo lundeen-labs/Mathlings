@@ -22,6 +22,7 @@ import { PRODUCIBLE_BASE_TEN } from "../player/diagnosers/baseTen";
 import { PRODUCIBLE_BALANCE } from "../player/diagnosers/balance";
 import { PRODUCIBLE_COMPARE } from "../player/diagnosers/compare";
 import { PRODUCIBLE_FACT } from "../player/diagnosers/fact";
+import { answerKey } from "../player/kernel"; // Which Is Heavier?'s "same" facet is its key's "equal"
 
 /** What the content knows about a kind. */
 export interface KindMeta {
@@ -149,6 +150,46 @@ export const PRODUCIBLE_TAGS: Record<KindKey, readonly string[]> = {
 export const PRODUCIBLE_STRATEGIES: Partial<Record<KindKey, readonly string[]>> = {
   ...PRODUCIBLE_STRATEGIES_NUMBER_LINE,
 };
+
+/**
+ * Range facets (contract wave-1b.md E24): for a skill whose evidence comes from one kind, how its items
+ * divide, so that mastery needs one own first-try solve in each facet present among its own items
+ * (`mastery/evidence.ts` `rangeShown`), besides the four-item range. Each function names an item's facet,
+ * or undefined for an item outside the facets (another kind's). No Wave 1a skill has facets.
+ *   story_problems_10  "add" (more birds fly in) or "take" (some fly away)
+ *   doubles_near       "double" (n + n) or "near" (n + n+1, either order)
+ *   count_on           "bigger-first" or "smaller-first", as the sum is written (only efficient starts
+ *                      solve counting on, `STRATEGY_EVIDENCE`)
+ *   attributes         "heavier", "lighter" or "same" (two of the same mass, whatever the ask)
+ *   subitize           "scattered" or "structured", the target card's form
+ */
+export const RANGE_FACETS: Partial<Record<SkillId, (a: Activity) => string | undefined>> = {
+  "operations.story_problems_10": (a) =>
+    a.type === "ten_frame_build" && a.prefill !== undefined ? (a.target > a.prefill ? "add" : "take") : undefined,
+  "fluency.doubles_near": (a) =>
+    a.type === "ten_frame_build" && a.addends !== undefined ? (a.addends[0] === a.addends[1] ? "double" : "near") : undefined,
+  "fluency.count_on": (a) =>
+    a.type === "number_line_jump" && a.step !== undefined ? (a.start > a.step ? "bigger-first" : "smaller-first") : undefined,
+  "measurement.attributes": (a) =>
+    a.type === "balance_equation" && a.ask !== undefined ? (answerKey(a) === "equal" ? "same" : a.ask) : undefined,
+  "number_sense.subitize": (a) =>
+    a.type === "compare_quantity" && a.targetForm !== undefined ? (a.targetForm === "scatter" ? "scattered" : "structured") : undefined,
+};
+
+/**
+ * The facet lookup `rangeShown` reads (`mastery/evidence.ts` `FacetOf`: skill and item id to facet), over
+ * the given items (the session passes all of CONTENT). Built here from {@link RANGE_FACETS} rather than
+ * from CONTENT directly: `content/index.ts` imports this module and validates with its tables as it loads,
+ * so this module cannot import CONTENT back.
+ */
+export function facetLookup(items: readonly Activity[]): (skill: SkillId, id: string) => string | undefined {
+  const byId = new Map(items.map((a) => [a.id, a] as const));
+  return (skill, id) => {
+    const facet = RANGE_FACETS[skill];
+    const item = byId.get(id);
+    return facet === undefined || item === undefined ? undefined : facet(item);
+  };
+}
 
 /** Every tag the diagnosers can emit for this item's kind. */
 export function producibleTags(activity: Activity): readonly string[] {

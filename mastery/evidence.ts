@@ -38,6 +38,48 @@ export const MASTERY_OWN_ITEMS = 2;
 /** Which items can master a skill: `(skill, item id) => boolean` (the session passes `mastersSkill`). */
 export type Masters = (skill: SkillId, id: string) => boolean;
 
+/**
+ * A skill whose evidence is a strategy, not only a right answer: on a kind listed here, a right answer is
+ * evidence for `skill` only when its strategy (`Attempt.strategy`, `player/strategy.ts`) is one of
+ * `efficient`. Count On From the Bigger (contract wave-1b.md E14): a right sum counted from the smaller
+ * addend, from 0 or from anywhere else is a miss for counting on (BKT, the solved sets, the kind's run),
+ * and ordinary evidence for its other skill, adding within 20. Without the rule a child who picks a start
+ * card at random masters counting on (the pedagogy critic's model: 40 of 40 seeds, median 8 items).
+ * `direct`, the sum placed straight away, is credited too: the kind cannot tell counting on in the head
+ * from counting all on fingers (an owner-visible limit, E25). The one place the rule lives, shared by the
+ * live session (`submit`, `wouldMaster`) and every rebuild from the log (`solvedFromAttempts`,
+ * `kindRunsFromAttempts`), so a reload judges each attempt as the live session did.
+ */
+export const STRATEGY_EVIDENCE: Readonly<Partial<Record<KindKey, { skill: SkillId; efficient: readonly string[] }>>> = {
+  "number_line_jump:count_on": { skill: "fluency.count_on", efficient: ["count_on.from-bigger", "count_on.direct"] },
+};
+
+/**
+ * Whether an answer on `item` is evidence that `skill` is known: right, and for a skill with a strategy
+ * rule on the item's kind ({@link STRATEGY_EVIDENCE}), answered with an efficient strategy too. A missing
+ * strategy counts as inefficient. Every other skill and kind: just `correct`. Inputs: the item, the skill,
+ * whether the answer was right (on the first try) and its strategy.
+ */
+export function countsAs(item: Activity, skill: SkillId, correct: boolean, strategy?: string): boolean {
+  if (!correct) return false;
+  const rule = STRATEGY_EVIDENCE[kindKey(item)];
+  if (rule === undefined || rule.skill !== skill) return true;
+  return strategy !== undefined && rule.efficient.includes(strategy);
+}
+
+/** Whether a right answer with this strategy is an inefficient one on a kind with a strategy rule (the re-demonstration counts these). */
+export function inefficientRight(item: Activity, correct: boolean, strategy?: string): boolean {
+  const rule = STRATEGY_EVIDENCE[kindKey(item)];
+  return rule !== undefined && correct && !countsAs(item, rule.skill, correct, strategy);
+}
+
+/**
+ * The facet of an item for a skill (`content/kinds.ts` `RANGE_FACETS`: a story that adds or takes, a
+ * double or a near double, ...), or undefined when the skill has no facets or the item has none.
+ * `(skill, item id) => facet` (the session builds it from the content).
+ */
+export type FacetOf = (skill: SkillId, id: string) => string | undefined;
+
 /** Ranking weight of the ladder position and of an already-solved item against the success band. */
 const RUNG_WEIGHT = 0.3;
 const SOLVED_PENALTY = 0.15;
@@ -134,13 +176,21 @@ export type Solved = Map<SkillId, Set<string>>;
 
 /**
  * The solved sets from the attempt log. A guided attempt (the guide demonstrated the answer first) is
- * not evidence, so it is skipped.
+ * not evidence, so it is skipped. With `itemById` each right answer is judged per skill by
+ * {@link countsAs} with the attempt's strategy, as the live session judged it: an inefficient start on
+ * Count On From the Bigger solves adding within 20, never counting on. An attempt whose item is not in
+ * the map (no map, or an item since removed) counts for all its skills, as before strategies existed.
  */
 export function solvedFromAttempts(
-  attempts: readonly { activityId: string; skills: readonly SkillId[]; correct: boolean; guided?: true }[],
+  attempts: readonly { activityId: string; skills: readonly SkillId[]; correct: boolean; guided?: true; strategy?: string }[],
+  itemById?: ReadonlyMap<string, Activity>,
 ): Solved {
   const solved: Solved = new Map();
-  for (const a of attempts) if (a.correct && !a.guided) recordSolved(solved, a.activityId, a.skills);
+  for (const a of attempts) {
+    if (!a.correct || a.guided) continue;
+    const item = itemById?.get(a.activityId);
+    recordSolved(solved, a.activityId, item ? a.skills.filter((s) => countsAs(item, s, true, a.strategy)) : a.skills);
+  }
   return solved;
 }
 
@@ -160,20 +210,43 @@ export function recordSolved(solved: Solved, activityId: string, skills: readonl
  * homed on another skill that also trains this one, or a kind whose mechanic is not the skill itself)
  * counts towards the four but never shows the range alone: comparing two numerals never masters comparing
  * two groups, and counting back never masters counting forward and by tens (wave review, 2026-11-04;
- * fix-verify, 2026-11-05). Inputs: the skill, the solved sets, the band-sorted ladders and, optionally,
- * `masters`.
+ * fix-verify, 2026-11-05). With `facetOf` (contract wave-1b.md E24), a skill whose own items fall into
+ * facets (a story that adds or takes, a double or a near double, a count on written bigger or smaller
+ * first, a heavier, lighter or same ask, a scattered or structured target) also needs one own solved item
+ * in each facet present among its own ladder items: without it a child who always adds, or always starts
+ * on the second number, masters the skill on half of it. Inputs: the skill, the solved sets, the
+ * band-sorted ladders and, optionally, `masters` and `facetOf`.
  */
-export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders, masters?: Masters): boolean {
+export function rangeShown(skill: SkillId, solved: Solved, ladders: Ladders, masters?: Masters, facetOf?: FacetOf): boolean {
   const ladder = ladders.get(skill);
   if (!ladder || ladder.length === 0) return true;
   const done = solved.get(skill);
   if (!done) return false;
   const need = Math.min(MASTERY_MIN_ITEMS, ladder.length);
   if (done.size < need) return false;
-  if (!masters) return hardSolved(ladder, done);
+  if (!masters) return hardSolved(ladder, done) && facetsSolved(skill, ladder, done, facetOf);
   const own = ownSolved(skill, done, masters);
-  const ownNeed = Math.min(MASTERY_OWN_ITEMS, ladder.filter((id) => masters(skill, id)).length);
-  return own.size > 0 && own.size >= ownNeed && hardSolved(ladder, own);
+  const ownLadder = ladder.filter((id) => masters(skill, id));
+  const ownNeed = Math.min(MASTERY_OWN_ITEMS, ownLadder.length);
+  return own.size > 0 && own.size >= ownNeed && hardSolved(ladder, own) && facetsSolved(skill, ownLadder, own, facetOf);
+}
+
+/**
+ * Whether every facet present among a skill's own ladder items has a solved item (E24); true without
+ * `facetOf`, and for a skill whose items have no facet. Inputs: the skill, its own ladder, its own solved
+ * items and the facet lookup.
+ */
+function facetsSolved(skill: SkillId, ownLadder: readonly string[], ownDone: ReadonlySet<string>, facetOf?: FacetOf): boolean {
+  if (!facetOf) return true;
+  const solvedFacets = new Set<string>();
+  for (const id of ownDone) {
+    const facet = facetOf(skill, id);
+    if (facet !== undefined) solvedFacets.add(facet);
+  }
+  return ownLadder.every((id) => {
+    const facet = facetOf(skill, id);
+    return facet === undefined || solvedFacets.has(facet);
+  });
 }
 
 /** The solved items of `skill` whose kind masters it (all of them without `masters`). */
@@ -185,13 +258,14 @@ function ownSolved(skill: SkillId, done: ReadonlySet<string>, masters?: Masters)
  * The skills whose range a pool's own items can show (`rangeShown` with every item of the pool solved):
  * the skills a session scoped to that pool can master. A skill homed elsewhere that the pool only
  * supports (Coconut Countdown's number order at Jaguar Rocks, Under the Leaf's making ten at Hammock
- * Hollow) is not among them, so a finished place never loops on it (fix-verify, 2026-11-05). Inputs: the
- * pool, the band-sorted ladders of all the content and `masters`. Returns a new set; changes nothing.
+ * Hollow) is not among them, so a finished place never loops on it (fix-verify, 2026-11-05); nor is a skill
+ * one of whose facets (`facetOf`) the pool's own items lack. Inputs: the pool, the band-sorted ladders of
+ * all the content, `masters` and `facetOf`. Returns a new set; changes nothing.
  */
-export function skillsShownBy(pool: readonly Activity[], ladders: Ladders, masters?: Masters): Set<SkillId> {
+export function skillsShownBy(pool: readonly Activity[], ladders: Ladders, masters?: Masters, facetOf?: FacetOf): Set<SkillId> {
   const all: Solved = new Map();
   for (const item of pool) recordSolved(all, item.id, item.skills);
-  return new Set([...all.keys()].filter((skill) => rangeShown(skill, all, ladders, masters)));
+  return new Set([...all.keys()].filter((skill) => rangeShown(skill, all, ladders, masters, facetOf)));
 }
 
 /** Where a ladder's hardest third starts: the index of its first hardest-third item. */

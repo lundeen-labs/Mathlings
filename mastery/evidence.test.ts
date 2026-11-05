@@ -3,8 +3,12 @@ import type { Activity } from "../core/types";
 import { MASTERY_THRESHOLD } from "../core/constants";
 import { kindKey, rangeBand } from "../core/kind";
 import { CONTENT } from "../content/index";
+import { facetLookup } from "../content/kinds";
+import { COUNT_ON_LADDER, countOnItem } from "../player/wave1bSamples";
 import {
+  countsAs,
   gatedPKnown,
+  inefficientRight,
   kindLadders,
   kindsReachingRange,
   MASTERY_OWN_ITEMS,
@@ -15,6 +19,7 @@ import {
   skillLadders,
   skillsShownBy,
   solvedFromAttempts,
+  STRATEGY_EVIDENCE,
 } from "./evidence";
 
 const items = Array.from({ length: 9 }, (_, i) => ({
@@ -262,5 +267,90 @@ describe("mastery evidence", () => {
       { activityId: "t:2", skills: ["number_sense.count"], correct: true },
     ]);
     expect([...(s.get("number_sense.count") ?? [])]).toEqual(["t:2"]);
+  });
+});
+
+/** Contract wave-1b.md E14, E16 (f): the strategy rule, in one place. */
+describe("strategy evidence (Count On From the Bigger)", () => {
+  const COUNT = "fluency.count_on";
+  const ADD = "fluency.add_within_20";
+  const item = countOnItem(2, 7);
+
+  it("names counting on's rule: only from the bigger addend, or straight onto the sum", () => {
+    expect(STRATEGY_EVIDENCE).toEqual({ "number_line_jump:count_on": { skill: COUNT, efficient: ["count_on.from-bigger", "count_on.direct"] } });
+  });
+
+  it("an inefficient right answer is a miss for counting on and a success for adding within 20", () => {
+    for (const s of ["count_on.from-bigger", "count_on.direct"]) {
+      expect(countsAs(item, COUNT, true, s), s).toBe(true);
+      expect(countsAs(item, ADD, true, s), s).toBe(true);
+    }
+    for (const s of ["count_on.started-smaller", "count_on.counted-all", "count_on.other-start", undefined]) {
+      expect(countsAs(item, COUNT, true, s), String(s)).toBe(false); // a missing strategy is inefficient
+      expect(countsAs(item, ADD, true, s), String(s)).toBe(true);
+      expect(inefficientRight(item, true, s), String(s)).toBe(true);
+    }
+    expect(countsAs(item, COUNT, false, "count_on.from-bigger")).toBe(false); // a wrong sum is a miss either way
+    expect(countsAs(item, ADD, false, "count_on.from-bigger")).toBe(false);
+    expect(inefficientRight(item, false, "count_on.started-smaller")).toBe(false); // only a right answer counts the slow way
+    expect(inefficientRight(item, true, "count_on.from-bigger")).toBe(false);
+  });
+
+  it("every other kind is judged by correctness alone, whatever strategy it carries", () => {
+    for (const a of CONTENT.slice(0, 50)) {
+      for (const s of a.skills) {
+        expect(countsAs(a, s, true, "count_on.started-smaller"), a.id).toBe(true);
+        expect(countsAs(a, s, false), a.id).toBe(false);
+      }
+      expect(inefficientRight(a, true), a.id).toBe(false);
+    }
+  });
+
+  it("solvedFromAttempts judges each logged attempt by its strategy when it knows the items", () => {
+    const itemById = new Map(COUNT_ON_LADDER.map((a) => [a.id, a] as const));
+    const [a, b, c] = COUNT_ON_LADDER;
+    const log = [
+      { activityId: a.id, skills: a.skills, correct: true, strategy: "count_on.from-bigger" },
+      { activityId: b.id, skills: b.skills, correct: true, strategy: "count_on.started-smaller" },
+      { activityId: c.id, skills: c.skills, correct: true }, // no strategy traced: inefficient
+    ];
+    const judged = solvedFromAttempts(log, itemById);
+    expect([...(judged.get(COUNT) ?? [])]).toEqual([a.id]);
+    expect([...(judged.get(ADD) ?? [])]).toEqual([a.id, b.id, c.id]);
+    // Without the items (or for an item no longer in the content) every right answer counts, as before strategies.
+    expect([...(solvedFromAttempts(log).get(COUNT) ?? [])]).toEqual([a.id, b.id, c.id]);
+  });
+});
+
+/** Contract wave-1b.md E24: a skill with facets needs one own solve in each. */
+describe("range facets", () => {
+  const COUNT = "fluency.count_on";
+  const ladder = skillLadders(COUNT_ON_LADDER);
+  const facetOf = facetLookup(COUNT_ON_LADDER);
+  const solve = (...ids: string[]) => solvedFromAttempts(ids.map((activityId) => ({ activityId, skills: [COUNT], correct: true })));
+  const smallerFirst = COUNT_ON_LADDER.filter((a) => a.start < (a.step ?? 0)).map((a) => a.id);
+  const biggerFirst = COUNT_ON_LADDER.filter((a) => a.start > (a.step ?? 0)).map((a) => a.id);
+
+  it("holds mastery back until every facet among the skill's own items is solved once", () => {
+    const one = solve(...smallerFirst); // six right, the hardest third among them, but all written smaller first
+    expect(rangeShown(COUNT, one, ladder)).toBe(true); // the four-item range alone is shown
+    expect(rangeShown(COUNT, one, ladder, () => true, facetOf)).toBe(false);
+    expect(rangeShown(COUNT, solve(...smallerFirst, biggerFirst[0]), ladder, () => true, facetOf)).toBe(true);
+    expect(rangeShown(COUNT, solve(...smallerFirst, biggerFirst[0]), ladder, undefined, facetOf)).toBe(true);
+    expect(rangeShown(COUNT, solve(...smallerFirst), ladder, undefined, facetOf)).toBe(false);
+  });
+
+  it("counts only the skill's own items towards a facet, and asks only for the facets they have", () => {
+    const ownSmaller = (_: string, id: string) => smallerFirst.includes(id); // as if the bigger-first items only supported it
+    expect(rangeShown(COUNT, solve(...smallerFirst), ladder, ownSmaller, facetOf)).toBe(true);
+    // A skill without facets is unchanged by the lookup.
+    expect(rangeShown("number_sense.count", solved(1, 3, 6, 9), ladders, () => true, facetOf)).toBe(true);
+  });
+
+  it("skillsShownBy passes the facets through: a pool holding one facet cannot show the skill", () => {
+    const half = COUNT_ON_LADDER.filter((a) => smallerFirst.includes(a.id));
+    expect(skillsShownBy(half, ladder, () => true).has(COUNT)).toBe(true);
+    expect(skillsShownBy(half, ladder, () => true, facetOf).has(COUNT)).toBe(false);
+    expect(skillsShownBy(COUNT_ON_LADDER, ladder, () => true, facetOf).has(COUNT)).toBe(true);
   });
 });
