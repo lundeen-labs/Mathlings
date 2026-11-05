@@ -559,14 +559,19 @@ describe("Newton's offer after three first-try misses in a row", () => {
   });
 
   it("names a warm-up skill's home only once that skill has items: quick looks at Hammock Hollow (Wave 1b E7)", () => {
-    const offerTexts = (playable?: ReadonlySet<SkillId>) => sessionLines(playable).map((l) => l.text);
+    // Both playable sets are written from today's, with quick looks left out and put in, so Jaguar Spots landing on
+    // a package branch changes neither.
+    const offerTexts = (playable: ReadonlySet<SkillId>) => sessionLines(playable).map((l) => l.text);
     const jaguar = "Want to try Jaguar Rocks for a bit?";
-    expect(offerTexts()).not.toContain(jaguar); // no quick-looks items yet: nothing to warm up with there
-    const withSpots = new Set<SkillId>([...SKILLS_WITH_ITEMS, "number_sense.subitize"]); // once Jaguar Spots ships
+    const noSpots = new Set<SkillId>([...SKILLS_WITH_ITEMS].filter((sk) => sk !== "number_sense.subitize")); // before Jaguar Spots ships
+    const withSpots = new Set<SkillId>([...noSpots, "number_sense.subitize"]); // once it ships
+    expect(offerTexts(noSpots)).not.toContain(jaguar); // no quick-looks items: nothing to warm up with there
     expect(offerTexts(withSpots)).toContain(jaguar);
-    // A child who knows all of Banana Grove: Hammock Hollow offers Banana Grove now, and Jaguar Rocks once quick looks play.
+    expect(SKILLS_WITH_ITEMS.has("number_sense.subitize") ? withSpots : noSpots).toEqual(SKILLS_WITH_ITEMS); // today's set is one of the two
+    // A child who knows all of Banana Grove: Hammock Hollow offers Banana Grove while quick looks has no items, and
+    // Jaguar Rocks once they play.
     const grove = Object.fromEntries(REGIONS[0].skills.map((sk) => [sk, { pKnown: 0.97 }]));
-    expect(offerPlaceFor("hammock_hollow", grove)).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    expect(offerPlaceFor("hammock_hollow", grove, noSpots)).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
     expect(offerPlaceFor("hammock_hollow", grove, withSpots)).toEqual({ placeId: "jaguar_rocks", placeName: "Jaguar Rocks" });
   });
 });

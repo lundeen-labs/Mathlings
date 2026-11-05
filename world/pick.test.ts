@@ -15,6 +15,12 @@ const fresh: PickClock = { lastSeenAt: {}, now: NOW };
 const mastered = { pKnown: MASTERY_THRESHOLD };
 /** Every skill of every place mastered, practised just now (nothing due). */
 const allMastered: MasteryState = Object.fromEntries(REGIONS.flatMap((r) => r.skills).map((s) => [s, mastered]));
+/** The 15 skills with items at f95f5cd (Wave 1a as reviewed), written out. */
+const F95_PLAYABLE: readonly SkillId[] = [
+  "number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20",
+  "place_value.teen", "place_value.two_digit", "equality.relation", "number_sense.count_sequence", "number_sense.one_more_less",
+  "number_sense.compare_numerals", "operations.join_separate_10", "operations.number_bonds_10", "fluency.within_5", "equality.unknown_position",
+];
 const seenNow = (mastery: MasteryState): PickClock => ({ lastSeenAt: Object.fromEntries(Object.keys(mastery).map((s) => [s, NOW])), now: NOW });
 
 describe("newtonsPick", () => {
@@ -53,8 +59,9 @@ describe("newtonsPick", () => {
   it("reads readiness without prerequisites nothing trains, as the session does (Wave 1b's count_on and subitize)", () => {
     const pond = REGIONS.filter((r) => r.id === "fact_forest");
     const tenKnown: MasteryState = { "fluency.make_ten": mastered };
-    // Counting on has no items yet: adding within 20 waits only on make ten, which is known.
-    const before = new Set<SkillId>([...SKILLS_WITH_ITEMS].filter((s) => s !== "fluency.count_on" && s !== "number_sense.subitize"));
+    // Counting on has no items yet: adding within 20 waits only on make ten, which is known. The playable set is
+    // the 15 skills with items at f95f5cd, written out, so a package's items never change what this test reads.
+    const before = new Set<SkillId>(F95_PLAYABLE);
     expect(placeScores(tenKnown, fresh, [], { regions: pond, playable: before })[0]).toMatchObject({ fringe: 1, fringeSkill: "fluency.add_within_20" });
     // Once counting on has items, adding within 20 waits on it too, and counting on is named once it is ready.
     const after = new Set<SkillId>([...before, "fluency.count_on"]);

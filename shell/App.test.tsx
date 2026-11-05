@@ -540,7 +540,10 @@ describe("App shell: Newton's pick", () => {
 
   it("the pick changes after playing a place: the place just played loses its variety part", async () => {
     const user = userEvent.setup();
-    await seedReturning(["number_sense.count", "number_sense.cardinality"]); // four places have a skill ready; Banana Grove wins the tie
+    // Four places have a skill ready; Banana Grove wins the tie. Wave 1b's doubles and heavier and lighter are
+    // known too, so a package that lands either kind's items alone (doubles is a ready root while counting on
+    // has none) leaves the tie as it is (contract wave-1b.md §2.3 item 3).
+    await seedReturning(["number_sense.count", "number_sense.cardinality", "fluency.doubles_near", "measurement.attributes"]);
     render(<App />);
     expect(await screen.findByTestId("world-map")).toHaveAttribute("data-suggested", "number_meadow");
     await visit(user, "number_meadow");
