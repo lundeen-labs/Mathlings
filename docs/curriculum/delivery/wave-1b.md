@@ -296,6 +296,86 @@ change, and no session plays differently):
   the hop tags `diagnoseNumberLine` gives a count on landing today and the base-ten tags for Another Way to Build,
   maps its scene's moves to `countOnFrom`, and reads `_strategy` in `numberLinePraise` for E14's praise.
 
+**F5** (`f22033e` to `af22066`; board and player seams; no content change, and no Wave 1a board plays differently
+but for the numeral speech, the phone's ask bubble and the tilted-pan catch):
+- **As specified:** `PieceSkin` += `bird`, `feather`, `leaf`, `mango`, `pineapple`, `basket`, `sack`, `box`, each with a
+  `SKIN_NOUN` and a `PieceArt` case; placeholder drawings `game/pieces/Bird.tsx` (Q1's after the fork) and
+  `game/pieces/JungleObjects.tsx` (`JungleObject`, Q2's); `counterSkin` gives separate and double little frogs and
+  story birds, before the teen-nut rule; `skinOf(activity, entity, tier)` at the Stage's four sites; the `reflected`
+  and `plain` looks; `concreteNoun`'s pieces fallback and `bird` → "birds"; `Body.mass`, `addBody(..., mass)`,
+  `leverLoads` summing it and `usePhysics` reading `data.mass ?? 1` at init and on sync; W5's drop catch;
+  `Scene.demoTo`; `moveEntityToSnap(..., { silent })`; `answeredOnPad` at the player, `audio/lines.ts`,
+  `abstractPraise` and the tier loops; E19 (a); `audio/numerals.ts` `speakNumeral` and `numeralLines`,
+  `NumberChoice` `onChoose(n, via)` and Firefly Count's pointer speech.
+- **Deviations, each with its reason:**
+  1. `concreteNoun` as written changes its value on the 8 Mystery Stone items played only as the sentence
+     ("numbers", the abstract story's pieces, where it said "real things"). The button needs a concrete tier and
+     they have none, so nothing on screen changes; a new test pins every Wave 1a kind's nouns as they were, and
+     `player/concreteNoun.test.ts` (the story mocked) covers the bird and the pieces fallback.
+  2. The drop test reads a new `Scene.snapOffset(snap)`: the press's `hitOffset` is per piece, and an empty pan has
+     no piece to ask. The Stage sets it from `PhysicsBinding.snapOffsetOf` (a pan's `panOffset` at the beam's angle
+     now, zero elsewhere), and the drag's magnet lean (`usePhysics` `magnetised`) reads it too, so the lean and the
+     catch agree. A drop on the drawn pan of a tipped beam, which the level rule missed, is now caught as well.
+  3. `demoTo` carries the first free piece the named slot accepts, not only an axis marker: Rhythm waiting on a
+     bank off the line (E14) is no axis piece.
+  4. A piece drawn on its way out (`GhostPiece`) keeps its scene `data`, so `skinOf` reads its skin at the fourth
+     site. `skinOf` ignores a `data.skin` that is not a skin (falls back to `skinFor`).
+  5. `abstractPraise` throws, naming the item, for a judge card (it has no box to fill); before F5 it threw too,
+     from `numberKey`, with a less direct message.
+  6. E19 (a): a board press tucks only the ask (`GuideCorner` `tuckAskKey`), not Newton's hint (F7 docks it) or
+     the nudge (it already lets presses through); keys tuck nothing (nothing covers a keyboard).
+  7. `speakNumeral` is gated on `AUDIO_FEATURE_ENABLED` and a master volume above 0, which the shell sets to 0 on
+     the grown-up's mute: the renderer has no `audioEnabled` prop, and this is the same switch every line obeys.
+     The numerals are said as words ("One." to "Ten."); any other number says nothing, since no line is listed.
+  8. `onChoose`'s `via` is `"pointer"` exactly when the tile pressed is the one that changed; anything else (the
+     arrows, Space, an assistive click with no press first) is `"key"`.
+  9. The every-shipped-seesaw test renders one board per tier, way of weighing and load difference (all the rest
+     angle depends on), with a 30 s timeout: one board per pair of loads took 5.3 s in the parallel run.
+  10. `e2e/fit-probe.mjs` (outside F5's list, F2's and INT-2's): its first `check:fit` run stopped at the Tower
+      Cliffs offer row, where it tucked the ask by clicking the bubble; on a sideways phone the click now goes
+      through to the banana under it. The second stopped at the Quick Facts offer row, where the guide's button,
+      pressed instead, sits under the pad's keys (z-35 over z-30, the fix-verify layers). `tuckBubble` now does
+      what a child's first tap does when the bubble takes no presses: a press on the board's own ground, under no
+      piece or key, tucks the ask and moves nothing; it throws if the bubble stays. The Tower Cliffs offer row
+      uses it as well (`643d4d4`, `af22066`).
+- **Tests replaced:** none. **New:** `player/concreteNoun.test.ts`, `audio/numerals.test.ts`; added cases in
+  `game/game.test.ts`, `game/art.test.tsx`, `game/Stage.test.tsx`, `game/usePhysics.test.tsx`,
+  `game/physics/physics.test.ts`, `interaction/scene.test.ts`, `interaction/snap.test.ts`,
+  `manipulatives/abstractSentence.test.ts`, `scenes/sceneDerive.test.ts` (the abstract tier joins the CONTENT-wide
+  loop), `audio/lines.test.ts`, `manipulatives/NumberChoice.test.tsx`, `manipulatives/TenFrame.test.tsx` and
+  `player/ActivityPlayer.test.tsx`. The W5 test on the real 6 − ? = 1 board fails without the fix.
+- **Byte-identical, by the F0.3 method** (a dump of the F4 tip `c072a68` and of each F5 commit, 1,066 CONTENT items
+  and 54 hand-built ones): every skin, piece name, demonstration move, drop resolution at each snap, keyboard move
+  and its events, every renderer's board DOM at each tier (demonstrating), every seesaw's angle and pan offsets,
+  and the guide's corner on a tall screen, identical but for the 8 nouns of deviation 1. CONTENT,
+  `godot/data/*.json` and `scripts/regions.json` unchanged; `lines.json` 8,764 to 8,794 (+30, every one a numeral,
+  none removed), `pending.json` 4,143 to 4,173: beaker +10 (816 to 826), rhythm +10 (2 to 12), zen +10 (875 to 885).
+- **Bundle** (gzip, against the F4 tip): entry 165,983 to 166,172 B (+189), board chunk 53,794 to 55,989 B
+  (+2,195: the placeholder drawings are most of it), stylesheets 9,534 and 753 B (0), all scripts 253,212 to
+  **255,606 B of 252,850 (+2,394; 2,756 B over)**: only the TOTAL line fails, as E1 allows until INT-3.
+- **Gates:** typecheck, vitest **2,146 tests / 158 files**, Biome, knip clean, build, budget as above; e2e
+  (`--workers=1`, visual excluded) 102 tests: 101 passed, 1 failed, the known phone seesaw ("a seesaw loaded past its
+  end stop", phone-landscape); `check:fit` **0 of 150** screens (scroll, clip past its 2 px, a hidden Done or a
+  covered tap centre); `npm run godot:data` leaves `godot/data/*.json` byte-identical.
+  In one full parallel run the App suite's "Keep playing by keyboard keeps focus on the play screen" lost a race
+  beside the then 5.3 s seesaw test; it passes alone (3 of 3) and in the next full run after the trim (deviation 9).
+- **Live** (`npm run build` and `vite preview` of the F4 tip on 4341 and of F5 on 4330, the same script on both):
+  each station's first item at 1280 x 800 (ask, every piece's name and place, every slot, the stage's DOM)
+  identical; a Swap Sides seesaw identical (5° on its blocks before Done, still 5° with a stone put on, 0° and
+  "balanced" after Done); Firefly Count identical but for the numeral (a tap on 6 says "Six." through the
+  on-device voice, two arrow presses to 8 say nothing; the F4 tip says nothing either way). At 844 x 390 the only
+  change is the ask: the bubble lets presses through, so the 5 pieces it covered at Lily Pond, Tower Cliffs,
+  Jaguar Rocks, Hammock Hollow and Banana Grove answer a tap at their centre (5 of each board's 11 pieces and buttons
+  were blocked before), and
+  one tap on the board places its piece and tucks the ask. Screenshots in the scratch folder `waves/foundation-5/shots`
+  (`{base,head}-{desktop,phone}-<place>[-tapped].png`, `-swap-{before,after}.png`, `-firefly[-chosen].png`).
+- **For the packages:** Q1 owns `Bird.tsx`, `NumberChoice.tsx` and `TenFrame.tsx`, and gets frogs and birds from
+  `counterSkin` and the reflection from `data.reflected`; it wires `onChoose` to `speakNumeral` for its kinds
+  (pointer only), and its pickers stay 1-10 (the listed lines). Q2 owns `JungleObjects.tsx`; its scenes name each
+  thing's skin and mass in `data` (`skin`, `mass`; `plain` at the pictorial tier) and move Fair Seesaw?'s stones on
+  silently after the verdict, re-rendering themselves; its sentence tier is not the pad (`answeredOnPad`), so its
+  balance family praises and hints its own judge card. Q3 sets `Scene.demoTo` to the bigger addend's tick.
+
 ## 1. Running the gates in this container
 
 - **Your own checkout.** Never edit, build in or change git state in `/home/user/Mathlings` or another agent's

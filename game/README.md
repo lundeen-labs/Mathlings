@@ -12,9 +12,18 @@ holding a coconut is the answer, so a screen reader hears it every time focus re
 On the Stage a slot carries `data-snap-id`, and a hint ring glowing round it carries `data-ring-for`
 (the slot's id), so `[data-snap-id]` always reads slots, never a ring, while a hint or Newton's
 demonstration glows. A stone on a tilted seesaw pan is hit-tested where it is drawn (the Stage sets
-`scene.hitOffset` from the physics' `offsetOf`), and the guide's demonstration (`demoMove`) carries a
-piece the way the item asks: into a slot, one tick along, or, where the scene says `demoTakesOut`, the
-last placed piece home.
+`scene.hitOffset` from the physics' `offsetOf`), and a drop is caught where the tilted pan is drawn
+(`scene.snapOffset` from `snapOffsetOf`, read by `resolveSnap` and the drag's lean; Wave 1b F5, W5), so a
+stone lifted a little way off a low pan goes home. The guide's demonstration (`demoMove`) carries a
+piece the way the item asks: to the slot the scene names (`demoTo`: Count On From the Bigger's bigger
+addend), into a slot, one tick along, or, where the scene says `demoTakesOut`, the last placed piece home.
+A renderer's own moves use `moveEntityToSnap(..., { silent: true })`: the Stage draws the piece moving
+there on its next render, but its live region and every scene listener hear nothing.
+
+On a seesaw each body weighs its `mass` in stones (`physics/world.ts` `Body.mass`, default 1; `leverLoads`
+sums it), read from the scene's `data.mass` at the start and on every sync (`usePhysics.ts`): Which Is
+Heavier?'s things weigh what their scene says, and every stone of Make It Balance, Swap Sides, Mystery
+Stone and free play still weighs one (a test renders one board per kind, tier and pair of starting loads).
 
 ## Who hosts an activity (`guides.ts`)
 
@@ -57,7 +66,12 @@ edits it: `firefly` (Firefly Count's scatter counters), `froglet` (Hop On the Lo
 bananas for One More Banana (`fill_to`, at any size) and Under the Leaf (`make_ten:hidden`), coconuts
 for Coconut Spill, and `cane` for Bamboo Bundler's loose ones (`base_ten_compose:bundle`), which
 `pieceLabel` names "bamboo stick" and, joined into a ten, "(ten bamboo sticks joined)". The number
-line and balance kinds keep their type's marker and stones.
+line and balance kinds keep their type's marker and stones. Wave 1b (F5): little frogs for Hop Off the
+Log and Pond Reflection and birds for Nest Story, before the teen-nut size rule; the skins `bird`,
+`feather`, `leaf`, `mango`, `pineapple`, `basket`, `sack` and `box`, each with its screen-reader noun. A
+scene whose pieces of one kind are different things (Which Is Heavier?'s two) names each piece's skin in
+`Entity.data.skin`, which `skinOf(activity, entity, tier)` reads before `skinFor`; the Stage reads
+`skinOf` for every piece it draws or names, and a name that is not a skin is ignored.
 
 The story tests in `game.test.ts` run across every family through `storyFor` and `praiseFor`.
 
@@ -70,7 +84,12 @@ little monkey is drawn faded). `pieces/Firefly.tsx` (Firefly Count's fireflies) 
 (Hop On the Log's little frogs) are finished drawings, each with its pictorial and locked forms;
 `pieces/Cane.tsx` (Bamboo Bundler's loose bamboo stick) is still the F0.4 placeholder, a thin jointed
 stick that reads small on a phone (a wider, tied-bundle drawing is open; see architecture.md §6).
-`art.test.tsx` checks every new skin draws and that locked pieces are dashed.
+Wave 1b's placeholders (F5): `pieces/Bird.tsx` (Nest Story's birds; the TenFrame package's afterwards)
+and `pieces/JungleObjects.tsx` (`JungleObject`: Which Is Heavier?'s feather, leaf, mango, pineapple and
+its closed basket, sack and box; the Balance package's). Two still looks a scene asks of any piece in
+`Entity.data`: `reflected` (upside down, see-through, under a ripple line: Pond Reflection's frogs in the
+water) and `plain` (an empty box the piece's size: Which Is Heavier?'s pictorial tier). `art.test.tsx`
+checks every new skin draws, that locked pieces are dashed and the two looks.
 
 `decor/` holds the boards a Wave 1a family draws under its own slots and pieces, in scene coordinates
 and aria-hidden (the pieces' own names tell what is where): `decor/tenFrame.tsx` draws Firefly Count's

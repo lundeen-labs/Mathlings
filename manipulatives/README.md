@@ -58,6 +58,10 @@ Newton's corner bubbles). On a sideways phone the row is too wide to start right
 Newton in the bottom-left corner, so the numerals go to the right edge and Done sits to their left at
 the top of the row, above the guide's head; the DOM keeps the numerals first, so Tab order is still
 choose, then Done (the legend is then read only by a screen reader; the guide's ask already says it).
+`onChoose(n, via)` (Wave 1b F5, E18) hears every choice and how it was made: `"pointer"` when the tile
+pressed is the one that changed, `"key"` otherwise (the arrows and Space, which a screen reader already
+reads, and an assistive click with no press). Firefly Count says a numeral picked by pointer in Beaker's
+voice (`audio/numerals.ts` `speakNumeral`); an arrow key never speaks. Q1 owns both files afterwards.
 The tiles' resting lip is a class, not an inline style, so the keyboard focus ring (a white outline in
 a thick ink ring) shows. The fireflies are named by letter ("firefly A"), never by number, and the jar's
 spaces are all "a space in the jar" ("a space in the ten-frame" for dots), so neither a name nor the
@@ -289,7 +293,10 @@ one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSent
 `answerFromEntry` switch on type and call the family's builder in `sentences/<family>.ts` (`tenFrame`,
 `makeTen`, `numberLine`, `baseTen`, `balance`: each exports `<family>Sentence` and `<family>Answer`);
 `correctEntry`, the number in the box, is the kernel's answer key (`numberKey`, which refuses a judge kind's
-verdict: it is never typed on the pad). The text helpers (`filledSentence`,
+verdict: it is never typed on the pad). `answeredOnPad(activity)` (Wave 1b F5) says whether an item's
+abstract tier is this pad at all: every spatial item but Fair Seesaw? (`balance_equation:true_false`),
+whose sentence tier is the written sentence and its three verdict buttons. The player's pad hints, the pad's
+spoken hint lines, `abstractPraise` and the CONTENT-wide tier tests all ask it. The text helpers (`filledSentence`,
 `sentenceText`, `spokenSentence`) and `abstractHint` stay in `abstractSentence.ts`; the token model
 (`SentenceToken`, `AbstractSentence`, `num`, `op`, `UNKNOWN`) is in `sentences/shared.ts` and the two
 types are re-exported from `abstractSentence.ts`. Each family's sentence-shape tests sit beside it.

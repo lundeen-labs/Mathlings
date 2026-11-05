@@ -33,6 +33,11 @@ This folder provides child-friendly speech narration and dynamic audio synthesis
     place's board and names that board ("Put 6 bananas in the crate!"), at each tier its kind is played at, in the
     item's own guide's voice. Its own ask stays listed with the item; the hosted copy is new copy, so it is kept
     out of the frozen legacy-copy check.
+  - `audio/numerals.ts` `numeralLines` (kind `numeral`, Wave 1b F5): "One." to "Ten." in the voice of every guide
+    who hosts a `NumberChoice` kind (Firefly Count's Beaker; Hop Off the Log's and Nest Story's Zen; Pond
+    Reflection's Rhythm, read from `regionByType` until those kinds have items). `speakNumeral(n, speaker)` says
+    one through `speakText` when a tile is picked by pointer, silent when sound is off (the feature switch or the
+    mute, which sets the master volume to 0) and for any other number; nothing waits on it.
 - New copy cannot be rendered outside Tyler's machine, so `npm run narration:lines` lists every unrendered line in
   `scripts/narration/pending.json`. `lines.test.ts` checks that the ledger is complete and not stale, that the sprite
   holds no orphan clips, and that the 597 legacy items' copy and speakers are unchanged. Procedure:

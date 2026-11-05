@@ -79,16 +79,21 @@ The activity-playing engine that sits between the app shell and the manipulative
   scatter count never reaches the pad, an unknown minuend is always the sentence), and "Show me with
   ..." appears only when the item has a concrete tier to switch to (`tiersFor`). It names what that tier
   draws (`concreteNoun`, from the item's concrete story: "bananas", "Beaker", "bamboo sticks", and
-  "fingers" for Five-Finger Facts' hands); a test holds every kind with a concrete tier off "real things".
+  "fingers" for Five-Finger Facts' hands; since Wave 1b F5 "birds" for a bird prop, and else the story's own
+  `pieces` before "real things", for kinds whose prop names nothing); a test holds every kind with a concrete
+  tier off "real things", and another pins every Wave 1a kind's nouns as they were. The pad is the abstract
+  tier only where `manipulatives/abstractSentence.ts` `answeredOnPad` says so: a judge card's sentence tier
+  (Fair Seesaw?) gets the board's hint and correction words, not the pad's.
   The session's presentation arrives as four props:
   - `demonstrate`: the first item of a kind the child has never played. Once the guide's ask has been
     heard (its bubble time), Newton's bubble shows the item's worked hint as one spoken line and its
     caption (re-said about the sentence on the pad; the numbered steps, text a pre-reader cannot read,
     stay with the worked rung after four misses) and the guide plays its demonstration, before any try
     and counting no miss. The Stage's ghost shows the move the item asks for (`game/Stage.tsx`
-    `demoMove`): a free piece into its first open slot, the marker one tick along, or, where the scene
-    says the item takes pieces out (`Scene.demoTakesOut`: a one-less basket, a take-away pan), the last
-    placed piece carried home.
+    `demoMove`): a free piece into its first open slot, the marker one tick along (or to the slot the scene
+    names, `Scene.demoTo`: Count On From the Bigger's bigger addend), or, where the scene says the item
+    takes pieces out (`Scene.demoTakesOut`: a one-less basket, a take-away pan), the last placed piece
+    carried home.
     While it shows, the board glows where Newton means (the narrowed rung's highlight: the spaces to
     fill, the ticks to hop, the pan or the mat) until the first try, since the worked rung marks nothing.
     A press on the board, or a key that acts on it, before it opens means the child is already trying:
@@ -116,7 +121,11 @@ The activity-playing engine that sits between the app shell and the manipulative
   note never covers a piece, a slot or Done; beside a docked note the board also starts right of the
   floating "← Map" button (`short:ml-32`), since a narrower board is centred further left and would
   otherwise slide under it. The guide's own ask bubble can still pass over pieces for its reading time
-  (a tap on it tucks it).
+  (a tap on it tucks it). On a sideways phone (Wave 1b F5, E19 (a)) the ask and the "tap me" nudge let
+  presses through (`GuideCorner` `short`: they hold no buttons), and the first press on the board tucks
+  the ask (`tuckAskKey`), so one press reaches the piece under it and clears the ask; the guide's button
+  still toggles it, the screen reader's copy stays, Newton's hint area keeps its own rule (F7 docks it),
+  and tall screens are unchanged.
   Newton's hint and correction panels are spoken through one stable callback, so a line is said once
   when its panel opens, not again on each re-render.
 
