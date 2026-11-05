@@ -24,8 +24,12 @@ const VIEWPORTS = [ // visible CSS pixel areas (browser bars already subtracted)
   { name: "iphone-landscape", width: 844, height: 340 }, // iPhone 14 landscape in Safari
   { name: "phone-landscape-large", width: 932, height: 400 }, // large phone landscape
 ];
-// Every live Jungle place, in map order: scripts/regions.json, written from rewards/catalog.ts REGIONS by `npm run godot:data`.
-const REGIONS = JSON.parse(readFileSync(new URL("../scripts/regions.json", import.meta.url), "utf8")).regions.map((r) => r.id);
+// Every live Jungle place, in map order, with its skills: scripts/regions.json, written from rewards/catalog.ts
+// REGIONS by `npm run godot:data`.
+const REGION_DATA = JSON.parse(readFileSync(new URL("../scripts/regions.json", import.meta.url), "utf8")).regions;
+const REGIONS = REGION_DATA.map((r) => r.id);
+/** Every skill of every live place (a returning child is seeded with all of them, the Wave 1b skills included). */
+const REGION_SKILLS = REGION_DATA.flatMap((r) => r.skills);
 
 /** Overflow in pixels of the page and whether the Done button (if any) sits fully inside the viewport. */
 async function measure(page) {
@@ -224,17 +228,41 @@ const SENTENCE_SEED = [
   ["balance_equation:any_slot-1+1=2-lr", "equality.unknown_position"], ["balance_equation:any_slot-1+2=3-ll", "equality.unknown_position"], ["balance_equation:any_slot-3-1=2-lr", "equality.unknown_position"],
 ];
 
-/** Make this profile a returning child whose skills are all in progress (0.8), with Seesaw River's first items played. */
+/**
+ * Make this profile a returning child whose skills are all in progress (0.8), with Seesaw River's first items
+ * played. Every skill of every live place is seeded (scripts/regions.json), so a skill a later wave adds is in
+ * progress too, not left at the prior where the session would serve it first. A seed never lowers a skill
+ * already known (heavier and lighter stays known from `seedHeavierKnown`).
+ */
 async function seedSentenceTier(page) {
-  await page.evaluate(async (seed) => {
+  await page.evaluate(async ({ seed, skills }) => {
     const db = await new Promise((res, rej) => { const r = indexedDB.open("mathlings"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
     const put = (store, val) => new Promise((res, rej) => { const tx = db.transaction(store, "readwrite"); tx.objectStore(store).put(val); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-    const skills = ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20", "place_value.teen", "place_value.two_digit", "equality.relation", "number_sense.count_sequence", "number_sense.one_more_less", "number_sense.compare_numerals", "operations.join_separate_10", "operations.number_bonds_10", "fluency.within_5", "equality.unknown_position"];
-    for (const skill of skills) await put("mastery", { skill, pKnown: 0.8, lastSeenAt: Date.now() - 3_600_000 });
+    const get = (store, key) => new Promise((res, rej) => { const req = db.transaction(store, "readonly").objectStore(store).get(key); req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); });
+    for (const skill of skills) {
+      const known = await get("mastery", skill); // the row an earlier seed or play wrote, if any
+      if (!known || known.pKnown < 0.8) await put("mastery", { skill, pKnown: 0.8, lastSeenAt: Date.now() - 3_600_000 });
+    }
     let ts = Date.now() - 86_400_000;
     for (const [activityId, skill] of seed) await put("attempts", { activityId, skills: [skill], correct: true, predicted: 0.8, ts: (ts += 1000) });
     db.close();
-  }, SENTENCE_SEED);
+  }, { seed: SENTENCE_SEED, skills: REGION_SKILLS });
+}
+
+/**
+ * Seesaw River's ready root, heavier and lighter (Wave 1b), known on this profile (0.97, with its Mathling Hefty
+ * already met, so no friendship banner opens): once Which Is Heavier? has items, a fresh Seesaw River serves it
+ * first and leaves its on-ramp, and the Quick Facts warm-ups the offer row is measured on would never come
+ * (contract docs/curriculum/delivery/wave-1b.md §2.3 item 4). While it has no items this changes nothing.
+ */
+async function seedHeavierKnown(page) {
+  await page.evaluate(async () => {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open("mathlings"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const put = (store, val) => new Promise((res, rej) => { const tx = db.transaction(store, "readwrite"); tx.objectStore(store).put(val); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    await put("mastery", { skill: "measurement.attributes", pKnown: 0.97, lastSeenAt: Date.now() - 3_600_000 });
+    await put("collection", { id: "hefty", unlockedAt: Date.now() - 3_600_000 });
+    db.close();
+  });
 }
 
 /** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
@@ -303,7 +331,10 @@ for (const vp of VIEWPORTS) {
   rows.push({ vp: vp.name, screen: "place_valley + Newton's offer", ...(await measure(page)), blocked: (await offerBlocked(page)).join(" ") || "-" });
   await openMap(page); // back to the map
   // Newton's offer docked beside a number pad (Quick Facts at Seesaw River): every key, Back and Done answer a
-  // tap, never the note's empty column or the guide's corner (fix-verify, 2026-11-05).
+  // tap, never the note's empty column or the guide's corner (fix-verify, 2026-11-05). Heavier and lighter is
+  // known first, so Seesaw River stays on its on-ramp once Which Is Heavier? ships (Wave 1b).
+  await seedHeavierKnown(page);
+  await openMap(page); // reload, so the session reads the seed
   await reachFactOffer(page);
   await tuckBubble(page);
   rows.push({ vp: vp.name, screen: "balance_bay Quick Facts + Newton's offer", ...(await measure(page)), blocked: (await padBlocked(page)).join(" ") || "-" });

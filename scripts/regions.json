@@ -3,32 +3,64 @@
     {
       "id": "number_meadow",
       "name": "Banana Grove",
-      "guide": "beaker"
+      "guide": "beaker",
+      "skills": [
+        "number_sense.count",
+        "number_sense.count_sequence",
+        "number_sense.cardinality",
+        "number_sense.compare"
+      ]
     },
     {
       "id": "fact_forest",
       "name": "Lily Pond",
-      "guide": "rhythm"
+      "guide": "rhythm",
+      "skills": [
+        "fluency.make_ten",
+        "fluency.count_on",
+        "fluency.doubles_near",
+        "fluency.add_within_20"
+      ]
     },
     {
       "id": "place_valley",
       "name": "Tower Cliffs",
-      "guide": "atlas"
+      "guide": "atlas",
+      "skills": [
+        "place_value.teen",
+        "place_value.two_digit"
+      ]
     },
     {
       "id": "balance_bay",
       "name": "Seesaw River",
-      "guide": "pixel"
+      "guide": "pixel",
+      "skills": [
+        "equality.relation",
+        "equality.unknown_position",
+        "measurement.attributes"
+      ]
     },
     {
       "id": "jaguar_rocks",
       "name": "Jaguar Rocks",
-      "guide": "sage"
+      "guide": "sage",
+      "skills": [
+        "number_sense.subitize",
+        "number_sense.one_more_less",
+        "number_sense.compare_numerals"
+      ]
     },
     {
       "id": "hammock_hollow",
       "name": "Hammock Hollow",
-      "guide": "zen"
+      "guide": "zen",
+      "skills": [
+        "operations.join_separate_10",
+        "operations.number_bonds_10",
+        "operations.story_problems_10",
+        "fluency.within_5"
+      ]
     }
   ]
 }
