@@ -36,7 +36,7 @@ export function sceneRoomInBox(box: HTMLElement, scene: HTMLElement): number | n
  */
 const BOARD_TARGETS = 'button, [role="button"], [role="radio"], input, [data-testid^="snap-"]';
 
-/** The least room between two free pieces' centres a child's finger needs (CSS px; WCAG 2.2 target spacing). */
+/** The least room between two pieces' centres a child's finger needs (CSS px; WCAG 2.2 target spacing). */
 const PIECE_PITCH_PX = 24;
 
 /**
@@ -51,20 +51,21 @@ export function slotWidth(box: HTMLElement): number | null {
 }
 
 /**
- * Whether drawing the board `shrink` times as large (under 1: smaller) left a free piece closer than
- * {@link PIECE_PITCH_PX} to its nearest free neighbour that was not before (its nearest distance now under it,
- * that distance divided by `shrink` at least it): the phone gate's pitch rule, by piece (`e2e/kinds-probe.mjs`).
- * A piece is free when the board's mirror reads it so ("..., free": `game/Stage.tsx`); pieces with no size (not
- * laid out) are skipped.
+ * Whether drawing the board `shrink` times as large (under 1: smaller) left a piece closer than
+ * {@link PIECE_PITCH_PX} to its nearest neighbour that was not before (its nearest distance now under it, that
+ * distance divided by `shrink` at least it): the phone gate's pitch rule, by piece (`e2e/kinds-probe.mjs`), over
+ * every piece, free or placed. The gate measures free pieces only (a tray packs them, and any free nut is as good
+ * as the next); the column holds placed ones to it too, so a frame of placed coconuts it packs under a finger's
+ * width keeps its room (review of F7: Coconut Spill's placed coconuts at 640 x 320, a new axe `target-size`
+ * failure). Pieces with no size (not laid out) are skipped.
  */
 function packedTighter(box: HTMLElement, shrink: number): boolean {
-  const free = [...box.querySelectorAll<HTMLElement>('[data-testid="entity-node"]')]
-    .filter(isFreePiece)
+  const pieces = [...box.querySelectorAll<HTMLElement>('[data-testid="entity-node"]')]
     .map((el) => el.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
-  return free.some((p, i) => {
-    const nearest = Math.min(...free.filter((_, j) => j !== i).map((q) => Math.hypot(p.x - q.x, p.y - q.y)));
+  return pieces.some((p, i) => {
+    const nearest = Math.min(...pieces.filter((_, j) => j !== i).map((q) => Math.hypot(p.x - q.x, p.y - q.y)));
     return nearest < PIECE_PITCH_PX && nearest / shrink >= PIECE_PITCH_PX;
   });
 }
@@ -125,8 +126,8 @@ export function boardReach(box: HTMLElement, frame: HTMLElement = box): BoardRea
  * Whether the board in `box` is no harder to play than it was (`before`, its {@link boardReach} before it gave up
  * room; omitted, a board that reached everything and fitted): nothing is out of reach that was not (`covered`),
  * `frame` overflows no more than it did (and never by more than 2 px when it fitted), and, when the board is now
- * drawn `shrink` times as large (1 by default: unchanged), no free piece came closer than a finger's width to
- * its nearest neighbour that was not. The play screen asks it after giving up a column beside the board on a
+ * drawn `shrink` times as large (1 by default: unchanged), no piece, free or placed, came closer than a finger's
+ * width to its nearest neighbour that was not. The play screen asks it after giving up a column beside the board on a
  * sideways phone (`player/ActivityPlayer.tsx`, contract wave-1b.md E19 (b)): a board that fails gets its room
  * back. Reads layout only; changes nothing.
  */

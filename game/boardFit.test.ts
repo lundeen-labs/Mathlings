@@ -133,6 +133,26 @@ describe("boardFit: whether a board can give up room beside it (Wave 1b F7, E19 
     expect(boardKeepsClear(box, box, 1)).toBe(true); // not drawn smaller: nothing to compare
   });
 
+  it("boardKeepsClear holds placed pieces to a finger's width too: a frame of coconuts packed tighter keeps its room", () => {
+    // Coconut Spill at 640 x 320 (review of F7): the column drew its frame smaller, and two coconuts placed in it
+    // came under 24 px of each other, though no free piece did.
+    const box = document.createElement("div");
+    document.body.append(box);
+    const left = piece("coconut-1", "coconut 1", "placed");
+    const right = piece("coconut-2", "coconut 2", "placed");
+    const tray = piece("coconut-3", "coconut 3", "free");
+    box.append(left, right, tray);
+    place(left, rect(0, 0, 40, 40));
+    place(right, rect(20, 0, 40, 40)); // placed centres 20 px apart now
+    place(tray, rect(200, 0, 40, 40)); // the free one far from both
+    hits((x) => (x === 20 ? left : x === 220 ? tray : right)); // every press lands on the piece it was meant for
+    sizes(box, [300, 100], [300, 100]);
+    expect(boardKeepsClear(box, box, 0.8)).toBe(false); // 20 / 0.8 = 25: a finger apart before the column
+    expect(boardKeepsClear(box, box, 0.9)).toBe(true); // 20 / 0.9 = 22.2: as close before
+    place(right, rect(30, 0, 40, 40)); // 30 px apart: still a finger's width
+    expect(boardKeepsClear(box, box, 0.8)).toBe(true);
+  });
+
   it("a page without layout (no sizes, no hit testing) reaches everything and fits", () => {
     const box = document.createElement("div");
     box.append(piece("nut-1", "nut 1", "free"), document.createElement("button"));

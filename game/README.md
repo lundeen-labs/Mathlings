@@ -29,7 +29,9 @@ docking Newton's column on a sideways phone): `slotWidth` (how large it is drawn
 physics never moves), `boardReach` (what of it a press at its centre does not reach, by the phone gate's rule: a
 piece, key or choice must take the press itself, a free piece may hand it to another free piece of its sort, a
 slot to anything of the board's own; and how far the frame overflows) and `boardKeepsClear` (nothing newly out of
-reach, no further overflow, and, drawn smaller, no free piece newly under 24 px from its nearest neighbour).
+reach, no further overflow, and, drawn smaller, no piece, free or placed, newly under 24 px from its nearest
+neighbour: the phone gate measures free pieces only, but a frame of placed coconuts packed that close fails axe
+`target-size`, so the column holds placed ones to it too).
 
 On a seesaw each body weighs its `mass` in stones (`physics/world.ts` `Body.mass`, default 1; `leverLoads`
 sums it), read from the scene's `data.mass` at the start and on every sync (`usePhysics.ts`): Which Is
