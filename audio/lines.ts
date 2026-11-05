@@ -25,8 +25,9 @@
  */
 
 import type { Activity } from "../core/types";
-import { tiersFor } from "../core/kind";
+import { kindKey, tiersFor } from "../core/kind";
 import { CONTENT } from "../content/index";
+import { PRODUCIBLE_STRATEGIES } from "../content/kinds"; // the strategies a kind's praise can name
 import { hintsFor } from "../content/hintLibrary";
 import { CORRECTIONS } from "../content/misconceptions";
 import { guideFor, HINT_GUIDE } from "../game/guides";
@@ -83,10 +84,14 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
     add(TAP_ME_LINE, guide, "nudge"); // the guide offers to explain again after quiet time
     // The ask as it is shown at every tier the item can be played at (tapping the guide says it again).
     const tiers = tiersFor(item);
+    const strategies = PRODUCIBLE_STRATEGIES[kindKey(item)] ?? []; // the praise can name how the answer was reached
     for (const level of tiers) {
       const ask = storyFor(item, level).ask;
       add(ask, guide, "ask");
-      for (const firstTry of [true, false]) add(praiseFor(item, firstTry, level), guide, "praise");
+      for (const firstTry of [true, false]) {
+        add(praiseFor(item, firstTry, level), guide, "praise");
+        for (const strategy of strategies) add(praiseFor(item, firstTry, level, strategy), guide, "praise");
+      }
     }
     const hints = hintsFor(item);
     const onPad = isSpatialActivity(item) && tiers.includes("abstract"); // only a spatial item is answered on the pad

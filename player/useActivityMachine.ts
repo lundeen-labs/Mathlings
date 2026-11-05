@@ -39,17 +39,18 @@ export function useActivityMachine(args: {
   calmMode: boolean;
   /**
    * Extra time the celebration beat must last so spoken praise is heard in full
-   * (milliseconds, given whether the win was first-try). The beat holds for the
-   * longer of this and its normal duration; omitted means the normal duration.
+   * (milliseconds, given the celebrated grade, whose strategy the praise may name, and whether the
+   * win was first-try). The beat holds for the longer of this and its normal duration; omitted means
+   * the normal duration.
    */
-  beatHoldMs?: (firstTry: boolean) => number;
+  beatHoldMs?: (grade: Grade, firstTry: boolean) => number;
   /**
-   * How long the celebration beat lasts (milliseconds, given whether the win was first-try): the
-   * guide's celebration state length (1.5 s after a hint, 2.5 s on a first try, 3.5 s for a
-   * mastered skill). Omitted, the beat uses CELEBRATE_MS (CELEBRATE_MS_CALM under reduced motion
-   * or calm mode).
+   * How long the celebration beat lasts (milliseconds, given the celebrated grade and whether the win
+   * was first-try): the guide's celebration state length (1.5 s after a hint, 2.5 s on a first try,
+   * 3.5 s for a mastered skill, which may turn on the grade's strategy). Omitted, the beat uses
+   * CELEBRATE_MS (CELEBRATE_MS_CALM under reduced motion or calm mode).
    */
-  beatMs?: (firstTry: boolean) => number;
+  beatMs?: (grade: Grade, firstTry: boolean) => number;
   /** Called once as the celebration opens, so the answer is saved even if the child leaves mid-beat. */
   onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
@@ -94,12 +95,12 @@ export function useActivityMachine(args: {
     // On the keyboard the beat waits for "Keep going" (no time limit on reading the praise).
     if (lastInputWasKeyboard()) return;
     const baseMs =
-      beatLengthRef.current?.(phase.firstTry) ?? (reducedMotion || calmMode ? CELEBRATE_MS_CALM : CELEBRATE_MS);
-    const beatMs = Math.max(baseMs, beatHoldRef.current?.(phase.firstTry) ?? 0);
+      beatLengthRef.current?.(phase.grade, phase.firstTry) ?? (reducedMotion || calmMode ? CELEBRATE_MS_CALM : CELEBRATE_MS);
+    const beatMs = Math.max(baseMs, beatHoldRef.current?.(phase.grade, phase.firstTry) ?? 0);
     const id = setTimeout(() => dispatch({ type: "BEAT_DONE" }), beatMs);
     return () => clearTimeout(id);
-    // `phase.firstTry` is fixed for the lifetime of a `celebrating` phase, so the
-    // effect needs no dependency on it.
+    // `phase.grade` and `phase.firstTry` are fixed for the lifetime of a `celebrating` phase, so the
+    // effect needs no dependency on them.
   }, [phase.name, reducedMotion, calmMode]);
 
   // The ONE place onComplete is called: on entering `advancing`. Keyed on the

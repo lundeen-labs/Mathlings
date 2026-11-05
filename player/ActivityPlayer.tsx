@@ -116,12 +116,13 @@ export interface ActivityPlayerProps {
    */
   firstOfSession?: boolean;
   /**
-   * Whether a correct answer now would master a skill (given whether it was a first try, and whether
-   * the worked demonstration was shown before it: a guided try masters nothing). A mastered skill
+   * Whether a correct answer now would master a skill (given whether it was a first try, whether
+   * the worked demonstration was shown before it: a guided try masters nothing, and the first try's
+   * strategy: a count on started on the smaller addend masters no counting on). A mastered skill
    * gets the big celebration: confetti and Journey the Butterfly. Read-only: the mastery model itself
    * is updated by the session after the beat, exactly as before.
    */
-  masteredBy?: (firstTry: boolean, demonstrated: boolean) => boolean;
+  masteredBy?: (firstTry: boolean, demonstrated: boolean, strategy?: string) => boolean;
   /**
    * Called once the child answers correctly, with the winning grade and whether
    * it was a first-try success. `firstTry` is the real mastery signal: a correct
@@ -262,8 +263,11 @@ export function ActivityPlayer({
   // Mastery is predicted from the model as it stands before this answer.
   const masteredByRef = useRef(masteredBy);
   masteredByRef.current = masteredBy;
+  // The celebrated grade's strategy reaches the mastery prediction only for a first try (the evidence is
+  // the first try's; a win after a miss masters nothing).
   const celebrationFor = useCallback(
-    (firstTry: boolean) => celebrationState(firstTry, firstTry && (masteredByRef.current?.(true, demoShownRef.current) ?? false)),
+    (grade: Grade, firstTry: boolean) =>
+      celebrationState(firstTry, firstTry && (masteredByRef.current?.(true, demoShownRef.current, grade.strategy) ?? false)),
     [],
   );
 
@@ -271,11 +275,12 @@ export function ActivityPlayer({
   const levelRef = useRef<CpaLevel>(activity.cpa);
   // Spoken praise is heard in full: the celebration beat stays up for the praise
   // clip's length (plus a breath) when the sprite knows it, or for the on-device
-  // voice's estimated length while the line waits for its render, capped.
+  // voice's estimated length while the line waits for its render, capped. The praise may name the
+  // celebrated grade's strategy (a count on started on the smaller addend hears the faster start).
   const beatHoldMs = useCallback(
-    (firstTry: boolean) => {
+    (grade: Grade, firstTry: boolean) => {
       if (!audioEnabled) return 0;
-      const sayMs = spokenDurationMs(praiseFor(activity, firstTry, levelRef.current), guide);
+      const sayMs = spokenDurationMs(praiseFor(activity, firstTry, levelRef.current, grade.strategy), guide);
       return sayMs === null ? 0 : Math.min(sayMs + PRAISE_BREATH_MS, PRAISE_HOLD_CAP_MS); // nothing heard: the normal beat
     },
     [activity, audioEnabled, guide],
@@ -283,7 +288,7 @@ export function ActivityPlayer({
   // The beat lasts the guide's celebration; with motion off there is no animation to wait for, so
   // it is the short calm beat.
   const beatMs = useCallback(
-    (firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(firstTry)] : CELEBRATE_MS_CALM),
+    (grade: Grade, firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(grade, firstTry)] : CELEBRATE_MS_CALM),
     [celebrationFor, motion],
   );
   const machine = useActivityMachine({
@@ -334,13 +339,15 @@ export function ActivityPlayer({
 
   const [won, setWon] = useState<Celebration | null>(null);
   const celebratingFirstTry = phase.name === "celebrating" ? phase.firstTry : null;
+  // The celebrated grade: fixed for the lifetime of a celebrating phase (the reducer keeps one object).
+  const celebratingGrade = phase.name === "celebrating" ? phase.grade : null;
   useEffect(() => {
-    if (celebratingFirstTry === null) return;
-    const level = celebrationFor(celebratingFirstTry);
+    if (celebratingFirstTry === null || celebratingGrade === null) return;
+    const level = celebrationFor(celebratingGrade, celebratingFirstTry);
     setWon(level);
     if (level === "celebrate3") signal({ type: "mastered" });
     else signal({ type: "correct", firstTry: celebratingFirstTry, afterHint: !celebratingFirstTry });
-  }, [celebratingFirstTry, celebrationFor, signal]);
+  }, [celebratingFirstTry, celebratingGrade, celebrationFor, signal]);
 
   const [quietKey, setQuietKey] = useState(0); // bumps on every touch: the guide's quiet clock restarts
   const touch = useCallback(() => {
@@ -420,8 +427,10 @@ export function ActivityPlayer({
 
   // Say the process praise as the celebration beat opens (the text is on screen too).
   useEffect(() => {
-    if (audioEnabled && celebratingFirstTry !== null) void speakText(praiseFor(activity, celebratingFirstTry, levelRef.current), guide);
-  }, [activity, audioEnabled, celebratingFirstTry, guide]);
+    if (audioEnabled && celebratingFirstTry !== null && celebratingGrade !== null) {
+      void speakText(praiseFor(activity, celebratingFirstTry, levelRef.current, celebratingGrade.strategy), guide);
+    }
+  }, [activity, audioEnabled, celebratingFirstTry, celebratingGrade, guide]);
 
   // Narrate prompt on mount/load.
   useEffect(() => {
@@ -632,7 +641,7 @@ export function ActivityPlayer({
               <FeedbackBeat
                 grade={phase.grade}
                 firstTry={phase.firstTry}
-                praise={praiseFor(activity, phase.firstTry, cpaLevel)}
+                praise={praiseFor(activity, phase.firstTry, cpaLevel, phase.grade.strategy)}
                 reducedMotion={reducedMotion}
                 calmMode={calmMode}
                 onContinue={machine.skipBeat}

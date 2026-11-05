@@ -779,7 +779,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     const masteredBy = vi.fn(() => true);
     play({ masteredBy, onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("right"));
-    expect(masteredBy).toHaveBeenCalledWith(true, false); // no demonstration opened before this try
+    expect(masteredBy).toHaveBeenCalledWith(true, false, undefined); // no demonstration opened before this try; a ten-frame names no strategy
     expect(guideState()).toBe("celebrate3");
     expect(screen.getByTestId("journey")).toHaveAttribute("data-animal", "journey");
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "true");
@@ -892,7 +892,7 @@ describe("ActivityPlayer — how the session presents an item", () => {
     expect(screen.getByTestId("demonstration")).toBeInTheDocument();
     fireEvent.click(screen.getByText("right"));
     expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, true);
-    expect(masteredBy).toHaveBeenCalledWith(true, true); // the session answers false for a guided try
+    expect(masteredBy).toHaveBeenCalledWith(true, true, undefined); // the session answers false for a guided try
   });
 
   it("an answer before the demonstration opened is reported as not demonstrated", () => {
@@ -911,7 +911,7 @@ describe("ActivityPlayer — how the session presents an item", () => {
     expect(screen.queryByTestId("demonstration")).not.toBeInTheDocument(); // it never lands over the attempt
     fireEvent.click(screen.getByText("right"));
     expect(onAnswered).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true, false); // not guided
-    expect(masteredBy).toHaveBeenCalledWith(true, false);
+    expect(masteredBy).toHaveBeenCalledWith(true, false, undefined);
   });
 
   it("a key that acts on the board before the demonstration opens skips it too; Tab does not", () => {

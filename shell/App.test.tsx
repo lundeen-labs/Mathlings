@@ -12,6 +12,7 @@ import { SANDBOX_BOARDS } from "../sandbox/boards";
 import { CONTENT } from "../content/index";
 import { REGIONS } from "../rewards/catalog";
 import type { Presentation, Session } from "./session";
+import { COUNT_ON } from "../player/wave1bSamples";
 
 // The session App opens, passed through untouched unless a test wraps it (to give an item Newton's offer).
 const sessionHook = vi.hoisted(() => ({ wrap: null as null | ((s: Session, regionId?: string) => Session) }));
@@ -437,6 +438,40 @@ describe("App shell", () => {
     expect(after).not.toBe(before); // a new player, not the old one carried over on the same item id
     expect(screen.getAllByRole("region", { name: "activity", hidden: true })).toHaveLength(1);
     expect((await snapshot()).attempts).toHaveLength(0); // nothing was answered, nothing recorded
+  });
+
+  it("passes the first try's strategy to the session's mastery check and its record (contract wave-1b.md §2.3 item 11)", async () => {
+    // Lily Pond serves a Count On From the Bigger item (synthetic until its package ships them), played plainly.
+    const seen: { wouldMaster: unknown[][]; submit: unknown[] } = { wouldMaster: [], submit: [] };
+    sessionHook.wrap = (s, regionId) => {
+      if (regionId !== "fact_forest") return s;
+      return {
+        ...s,
+        current: () => COUNT_ON,
+        presentation: () => ({ ...s.presentation()!, demonstrate: false, onRamp: false, warmUp: false, host: null, offer: null, hintStart: "nudge", cpa: "concrete" }),
+        wouldMaster: (...args: Parameters<Session["wouldMaster"]>) => {
+          seen.wouldMaster.push(args);
+          return false;
+        },
+        submit: async (answered) => {
+          seen.submit.push(answered);
+          return [];
+        },
+      };
+    };
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("region-fact_forest"));
+    await screen.findByTestId("board");
+    // Rhythm stands on the first addend, 2: hop him to the sum, 9, and press Done. No start card was chosen
+    // and he never left 2 for a start of his own, so the start is "other" (the board as built today).
+    piece("marker").focus();
+    await user.keyboard(`{Enter}${"{ArrowRight}".repeat(7)}{Enter}`);
+    await user.click(screen.getByTestId("numberline-done"));
+    await waitFor(() => expect(seen.submit).toHaveLength(1));
+    expect(seen.submit[0]).toEqual({ correct: true, guided: false, strategy: "count_on.other-start" });
+    expect(seen.wouldMaster).toContainEqual([true, false, "count_on.other-start"]);
   });
 
   it("travels the World: Jungle -> globe -> World map -> Coral Reef -> east arrow -> Jungle map", async () => {

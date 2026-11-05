@@ -124,7 +124,12 @@ export function numberLineStory(activity: NumberLine, level: CpaLevel): Story {
   }
 }
 
-export function numberLinePraise(activity: NumberLine, lead: string, level: CpaLevel): string {
+/**
+ * The number line's praise. `_strategy` is the celebrated answer's strategy (`player/strategy.ts`), the
+ * hook Count On From the Bigger's copy reads (its package writes it, contract wave-1b.md E14); no kind
+ * with items names a strategy yet, so the praise does not depend on it.
+ */
+export function numberLinePraise(activity: NumberLine, lead: string, level: CpaLevel, _strategy?: string): string {
   if (level === "abstract") return abstractPraise(activity, lead);
   const counting = countingPraise(activity, lead, level);
   if (counting !== undefined) return counting;

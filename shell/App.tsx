@@ -434,7 +434,7 @@ export default function App() {
     [startRegion, storySeen],
   );
 
-  const handleAnswered = useCallback((_grade: Grade, firstTry: boolean, demonstrated: boolean) => {
+  const handleAnswered = useCallback((grade: Grade, firstTry: boolean, demonstrated: boolean) => {
     const s = sessionRef.current;
     const item = s?.current();
     if (!s || !item || pendingRef.current?.id === item.id) return;
@@ -442,8 +442,12 @@ export default function App() {
     // so the mastery signal is whether they got it on the first try. A miss-then-
     // correct is a slip → BKT sees correct:false and the skill stays in rotation.
     // A try the worked demonstration opened before is guided: no evidence either way.
-    const mastered = s.wouldMaster(firstTry, demonstrated);
-    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry, guided: demonstrated }) };
+    // On a first try the celebrated grade is the first try's, so its strategy is how the
+    // first try was answered (a count on's start); after a miss there is no first-try strategy.
+    const strategy = firstTry ? grade.strategy : undefined;
+    const mastered = s.wouldMaster(firstTry, demonstrated, strategy);
+    const answered = strategy === undefined ? { correct: firstTry, guided: demonstrated } : { correct: firstTry, guided: demonstrated, strategy };
+    pendingRef.current = { id: item.id, mastered, earned: s.submit(answered) };
   }, []);
 
   const handleComplete = useCallback(async (grade: Grade, firstTry: boolean, demonstrated: boolean) => {
@@ -837,10 +841,10 @@ export default function App() {
               calmMode={calm}
               skillMastery={activity.skills.length ? mastery[activity.skills[0]]?.pKnown : undefined}
               firstOfSession={served === 0}
-              masteredBy={(firstTry, demonstrated) => {
+              masteredBy={(firstTry, demonstrated, strategy) => {
                 const pending = pendingRef.current;
                 if (pending?.id === activity.id) return firstTry && pending.mastered;
-                return sessionRef.current?.wouldMaster(firstTry, demonstrated) ?? false;
+                return sessionRef.current?.wouldMaster(firstTry, demonstrated, firstTry ? strategy : undefined) ?? false;
               }}
               onAnswered={handleAnswered}
               onComplete={handleComplete}

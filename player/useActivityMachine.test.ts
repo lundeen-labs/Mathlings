@@ -13,6 +13,7 @@ vi.mock("../audio/narration", () => ({
 
 import { playSuccessChime, playRetryChime } from "../audio/narration";
 import { useActivityMachine } from "./useActivityMachine";
+import { COUNT_ON } from "./wave1bSamples";
 
 const successMock = vi.mocked(playSuccessChime);
 const retryMock = vi.mocked(playRetryChime);
@@ -35,18 +36,21 @@ function setup(opts?: {
   audioEnabled?: boolean;
   reducedMotion?: boolean;
   calmMode?: boolean;
-  beatHoldMs?: (firstTry: boolean) => number;
+  beatHoldMs?: (grade: Grade, firstTry: boolean) => number;
+  beatMs?: (grade: Grade, firstTry: boolean) => number;
   onComplete?: (grade: Grade, firstTry: boolean) => void;
   hintStart?: "nudge" | "strategy";
+  activity?: Activity;
 }) {
   const onComplete = opts?.onComplete ?? vi.fn();
   const hook = renderHook(() =>
     useActivityMachine({
-      activity,
+      activity: opts?.activity ?? activity,
       audioEnabled: opts?.audioEnabled ?? true,
       reducedMotion: opts?.reducedMotion ?? false,
       calmMode: opts?.calmMode ?? false,
       beatHoldMs: opts?.beatHoldMs,
+      beatMs: opts?.beatMs,
       onComplete,
       hintStart: opts?.hintStart,
     }),
@@ -224,11 +228,11 @@ describe("useActivityMachine", () => {
   });
 
   it("a longer spoken-praise hold extends the beat past CELEBRATE_MS, then advances once", () => {
-    const beatHoldMs = vi.fn((firstTry: boolean) => (firstTry ? 3000 : 0));
+    const beatHoldMs = vi.fn((_grade: Grade, firstTry: boolean) => (firstTry ? 3000 : 0));
     const { result, onComplete } = setup({ beatHoldMs });
 
     act(() => result.current.commit(correct));
-    expect(beatHoldMs).toHaveBeenCalledWith(true);
+    expect(beatHoldMs).toHaveBeenCalledWith({ correct: true }, true);
 
     act(() => {
       vi.advanceTimersByTime(2999);
@@ -260,7 +264,22 @@ describe("useActivityMachine", () => {
     act(() => result.current.commit(wrong));
     act(() => result.current.commit(correct));
 
-    expect(beatHoldMs).toHaveBeenCalledWith(false);
+    expect(beatHoldMs).toHaveBeenCalledWith({ correct: true }, false);
+  });
+
+  it("the beat's length and hold are asked with the celebrated grade, its strategy included", () => {
+    const beatMs = vi.fn(() => 1000);
+    const beatHoldMs = vi.fn(() => 0);
+    const { result } = setup({ activity: COUNT_ON, beatMs, beatHoldMs });
+
+    act(() => result.current.commit({ kind: "position", value: 9, from: 2 })); // right, from the smaller addend
+    const celebrated = { correct: true, strategy: "count_on.started-smaller" };
+    expect(beatMs).toHaveBeenCalledWith(celebrated, true);
+    expect(beatHoldMs).toHaveBeenCalledWith(celebrated, true);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(result.current.phase.name).toBe("advancing");
   });
 
   it("tap-to-continue still cuts a held beat short", () => {

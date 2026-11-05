@@ -213,9 +213,12 @@ export function pieceLabel(label: string, kind: string, skin: PieceSkin, ones: P
  * Process praise for a correct answer. A first try opens with the guide's cheer, which names the
  * work ("Steady work!"); `firstTry === false` leads with the persistence ("You kept trying!"),
  * because the effort is what gets named. At the abstract tier the praise names the step and shows
- * the finished sentence; at the pictorial tier it names the marks the child drew with.
+ * the finished sentence; at the pictorial tier it names the marks the child drew with. `strategy` is
+ * the celebrated grade's (`Grade.strategy`), passed to the families whose kinds name one (the number
+ * line: Count On From the Bigger's praise for a slow start names the faster one, contract E14);
+ * `audio/lines.ts` lists the praise for every strategy a kind can produce.
  */
-export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel = "concrete"): string {
+export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel = "concrete", strategy?: string): string {
   const lead = praiseLead(activity, firstTry);
   switch (activity.type) {
     case "ten_frame_build":
@@ -223,7 +226,7 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
     case "make_ten":
       return makeTenPraise(activity, lead, level);
     case "number_line_jump":
-      return numberLinePraise(activity, lead, level);
+      return numberLinePraise(activity, lead, level, strategy);
     case "base_ten_compose":
       return baseTenPraise(activity, lead, level);
     case "balance_equation":

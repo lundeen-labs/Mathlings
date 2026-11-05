@@ -13,7 +13,9 @@ import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
 import frozen from "../content/__fixtures__/ids-617a3f8.json"; // the 597 items whose copy is rendered
 import { allNarrationLines } from "./lines";
-import { tiersFor } from "../core/kind";
+import { kindKey, tiersFor } from "../core/kind";
+import { PRODUCIBLE_STRATEGIES } from "../content/kinds";
+import { COUNT_ON } from "../player/wave1bSamples";
 import { isSpatialActivity } from "../manipulatives/abstractSentence";
 import type { Activity } from "../core/types";
 
@@ -139,6 +141,28 @@ describe("allNarrationLines", () => {
     expect(byId.get(narrationLineId(hintsFor(first).nudge.speech, HINT_GUIDE))?.kinds).toContain("hint");
     const [correction] = Object.values(CORRECTIONS);
     expect(byId.get(narrationLineId(correction.speech, HINT_GUIDE))?.kinds).toContain("correction");
+  });
+
+  it("lists the praise for every strategy a kind can name, at every tier, first try and after a miss", () => {
+    const check = (items: readonly Activity[], set: readonly { id: string }[]) => {
+      const ids = new Set(set.map((line) => line.id));
+      let named = 0;
+      for (const item of items) {
+        for (const strategy of PRODUCIBLE_STRATEGIES[kindKey(item)] ?? []) {
+          for (const level of tiersFor(item)) {
+            for (const firstTry of [true, false]) {
+              named += 1;
+              const praise = praiseFor(item, firstTry, level, strategy);
+              expect(ids.has(narrationLineId(praise, guideFor(item))), `${item.id} ${level} ${strategy}: "${praise}"`).toBe(true);
+            }
+          }
+        }
+      }
+      return named;
+    };
+    check(CONTENT, lines); // binding once a kind with strategies has items
+    // Count On From the Bigger has none yet: its synthetic item's five starts, two tiers, two outcomes.
+    expect(check([COUNT_ON], allNarrationLines([COUNT_ON]))).toBe(5 * 2 * 2);
   });
 
   it("accepts an explicit item list", () => {
