@@ -19,8 +19,8 @@ import { missAnswer, offerStub, type ProbeKind, type ProbeQuery, probeKinds, rea
  * build has (`src/main.tsx`), which opens any item at any tier in the play screen a child sees, in one of
  * three states:
  *   `?probe=<id>&tier=<cpa>&state=fresh`  the item just opened (the guide's ask up), as a session's first item
- *   `…&state=miss`                        as after one first-try miss (`ActivityPlayer` `missedWith`): Newton's
- *                                         correction and hint up
+ *   `…&state=miss`                        as after one first-try miss (`ActivityPlayer` `missedWith`), committed
+ *                                         once the board has drawn and settled: Newton's correction and hint up
  *   `…&state=offer`                       with Newton's offer docked (a stub naming the longest place name)
  * `?probe` alone lists the kinds. Either way `window.__probeKinds` holds, for every shipped kind and tier,
  * the demonstration rung and two more items along its ladder (`probeKinds`), and `window.__probe` what is
@@ -32,6 +32,9 @@ import { missAnswer, offerStub, type ProbeKind, type ProbeQuery, probeKinds, rea
  * (silent while `AUDIO_FEATURE_ENABLED` is off). The tier is the session's override (`cpa`), clamped to what
  * the item can draw; the screen's `data-cpa-level` says which tier is on screen.
  */
+
+/** How long after the board is drawn the `miss` state's wrong answer is committed (the board has settled). */
+const MISS_AFTER_MS = 700;
 
 /** What the probe has open, for the measurement scripts. */
 interface ProbeOpen extends ProbeQuery {
@@ -74,7 +77,37 @@ export default function ProbeView() {
   const [offerOpen, setOfferOpen] = useState(query.state === "offer");
   const missedWith = useMemo(() => (activity && query.state === "miss" ? missAnswer(activity) : undefined), [activity, query.state]);
 
+  // The item is drawn once the app's font is in (both faces of Atkinson Hyperlegible, `src/index.css`), as on
+  // a child's screen, where it loaded long before any item: drawn before, the board fits itself to the
+  // fallback font's text and re-fits when the font swaps in, so a state that acts as the board opens (the miss,
+  // with Newton's hint docking on a sideways phone, Wave 1b F7) would see a board a child never sees.
+  const [fontsIn, setFontsIn] = useState(() => typeof document === "undefined" || typeof document.fonts?.load !== "function");
+  useEffect(() => {
+    if (fontsIn) return;
+    let live = true;
+    const face = (weight: number) => document.fonts.load(`${weight} 1em "Atkinson Hyperlegible"`);
+    void Promise.all([face(400), face(700)])
+      .catch(() => undefined) // a face that fails to load: draw with the fallback, as the app would
+      .then(() => {
+        if (live) setFontsIn(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [fontsIn]);
+
+  // The miss comes once the board has drawn and settled (pieces dropping into place, a seesaw finding its
+  // tilt), as a child's press on Done would: committed as the board opened, it met a board still settling, and
+  // the hint's docking measured that (Wave 1b F7).
+  const [missDue, setMissDue] = useState(false);
+  useEffect(() => {
+    if (!fontsIn || missedWith === undefined) return;
+    const id = setTimeout(() => setMissDue(true), MISS_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [fontsIn, missedWith]);
+
   if (!activity) return <ProbeIndex kinds={kinds} unknown={query.id} />;
+  if (!fontsIn) return null;
 
   const offer: PlayOffer | null = offerOpen ? { offer: offerStub(activity), onGo: () => setOfferOpen(false), onStay: () => setOfferOpen(false) } : null;
   const soundButton = AUDIO_FEATURE_ENABLED ? <SoundButton on={sound.on} volume={sound.volume} onChange={setSound} /> : null;
@@ -100,7 +133,7 @@ export default function ProbeView() {
         onComplete: () => setSerial((n) => n + 1),
         cpa: query.tier,
         offer,
-        missedWith: serial === 0 ? missedWith : undefined,
+        missedWith: serial === 0 && missDue ? missedWith : undefined,
       }}
     />
   );

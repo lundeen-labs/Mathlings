@@ -71,6 +71,35 @@ describe("ProbeView: the kind probe's route", () => {
     expect(screen.queryByTestId("session-offer")).not.toBeInTheDocument();
   });
 
+  it("the miss comes once the board has drawn and settled, not as it opens (Wave 1b F7)", async () => {
+    openAt(`probe=${encodeURIComponent(tenFrame.demo)}&tier=pictorial&state=miss`);
+    await screen.findByRole("region", { name: "activity" }, { timeout: 5000 });
+    expect(screen.queryByTestId("hint-panel")).not.toBeInTheDocument(); // the board first, as a child sees it
+    expect(await screen.findByTestId("hint-panel", {}, { timeout: 5000 })).toHaveAttribute("data-hint-step", "nudge");
+  });
+
+  it("draws the item only once the app's font is in (Wave 1b F7)", async () => {
+    let fontsIn: () => void = () => {};
+    const loads: string[] = [];
+    const arrived = new Promise<void>((resolve) => {
+      fontsIn = resolve;
+    });
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { load: (font: string) => (loads.push(font), arrived.then(() => [])) },
+    });
+    try {
+      openAt(`probe=${encodeURIComponent(tenFrame.demo)}&tier=pictorial&state=fresh`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(screen.queryByRole("region", { name: "activity" })).not.toBeInTheDocument(); // waiting for the font
+      expect(loads.sort()).toEqual(['400 1em "Atkinson Hyperlegible"', '700 1em "Atkinson Hyperlegible"']);
+      fontsIn();
+      expect(await screen.findByRole("region", { name: "activity" }, { timeout: 5000 })).toHaveAttribute("data-cpa-level", "pictorial");
+    } finally {
+      Reflect.deleteProperty(document, "fonts");
+    }
+  });
+
   it("names an id that is no item, over the index", async () => {
     openAt("probe=no-such-item");
     expect(await screen.findByTestId("probe-unknown")).toHaveTextContent("no-such-item");
