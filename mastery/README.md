@@ -64,8 +64,10 @@ Adaptive progression.
   holds a skill off its own kinds (Wave 1b F1: at f95f5cd Coconut Spill took number bonds' run and a 60%
   learner at Hammock Hollow was served it up to 44 times in a row). BKT's guess is a table: `KIND_GUESS`
   (a row per kind: a three-way compare one in three, Coconut Spill one in two, `SPILL_GUESS`, since any new
-  split is right, every other kind 0.1) with per-skill overrides in `SKILL_GUESS` (empty until a kind's
-  guess differs by skill), read through `bktParamsFor(kind, skill?)`. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
+  split is right; since Wave 1b's F3 Fair Seesaw? and Which Is Heavier?, three-way judgements, and Jaguar Spots,
+  four cards narrowed to three, one in three too; every other kind 0.1) with per-skill overrides in
+  `SKILL_GUESS` (one so far: Count On From the Bigger is one in two for `fluency.count_on`, a choice of two
+  starts, and its kind's 0.1 for adding within 20), read through `bktParamsFor(kind, skill?)`. `factKey(item)`: a fact's spaced-review slot is keyed by the fact
   (`fact:2+3`), so Five-Finger Facts share the schedule of the same fact to 20.
 - `calibration.ts` — online Elo (item difficulty, learner ability), replayed from the attempt log;
   guided attempts (the guide demonstrated the answer first) are skipped.

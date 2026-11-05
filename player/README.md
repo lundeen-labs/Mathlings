@@ -20,7 +20,9 @@ The activity-playing engine that sits between the app shell and the manipulative
   **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`, `compare`, `numberLine`, `baseTen`, `fact`,
   `balance`), with that family's diagnosis table in `diagnosers/<family>.test.ts`. Each family module
   also exports `PRODUCIBLE_<FAMILY>`, every tag it can emit per kind (`Record<KindKeyOf<T>, …>`; a
-  pending kind lists none); `content/kinds.ts` gathers them into `PRODUCIBLE_TAGS` and `producibleTags`.
+  pending kind lists none, as Wave 1b's eight do until their packages ship them, and the ten-frame
+  diagnoser emits nothing for its three); `content/kinds.ts` gathers them into `PRODUCIBLE_TAGS` and
+  `producibleTags`.
 - **`answerSpace.ts`** — the grader's property-test oracle (curriculum invariant 3, "accept every correct
   form"): `answerSpace(item)`, every answer a child could commit (and samples of the other answer kinds),
   and `isCorrectByMath(item, answer)`, which substitutes the answer into the item's arithmetic and never

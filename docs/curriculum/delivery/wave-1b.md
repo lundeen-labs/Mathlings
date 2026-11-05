@@ -180,6 +180,54 @@ content change, and no session plays differently):
   limit 6). That last one is a Q3 and F7 item: the ratchet counts every item that touches the skill, and E14's
   count_on items do (Q3's `supportOnly` fallback, or F7's landing, decides it with real items).
 
+**F3** (`4f9ecd9`, one commit by R-BISECT; the eight kinds' words, tiers, payloads, content rules and pending
+stubs; no content change):
+- **As specified:** `VARIANTS` (30 kinds, Wave 1b's appended per type, so the 22 earlier keys keep their order);
+  `KIND_TIERS` with each pictorial-only reason; `tiersFor` puts a double past ten or written bigger first on the pad
+  only; `numbersIn` reads no number for heavier (`rangeBand` now starts from `Math.max(0, …)`, so an item asking for
+  none is band 5) and keeps spots' `a`, `b`; the payload fields in `core/types.ts` and `content/schema.ts`, with the
+  schema/type check now in both directions; every `checkKind` rule of §3.1 F3; the ten-frame `prefill` and the
+  compare `scatterSeed` placed with `onlyOn`; the loose-ones tray rule scoped to `bundle`; `nestSpaces(item)`
+  exported; the cross-item rules in `content/wave1b.test.ts`; a `pending` `KIND_META` row and an empty `PRODUCIBLE_*`
+  row per kind; `KIND_GUESS` (spots, true_false, heavier 1/3; the other five 0.1) and `SKILL_GUESS`
+  (`number_line_jump:count_on` → `fluency.count_on` 0.5); `regionByType` and `numberLineTheme` (count_on → pond).
+- **`core/objects.ts`** (the brief left the masses open): `HEAVIER_OBJECTS` feather 1, leaf 1, nut 1, banana 2,
+  mango 2, pineapple 3, coconut 3, stone 4 (lightest first, ties only between things near in real weight, so the
+  seesaw never contradicts what a child knows); `HEAVIER_CONTAINERS` basket, sack, box.
+- **Deviations, each with its reason:**
+  1. `lineMax` (`manipulatives/numberLineLayout.ts`, Q3's after the fork) runs count_on to 20 as it does Start
+     Here. Without it no count_on item could pass the "`lineMax` 20" rule (the line was sized to the sum). No item
+     exists, so nothing plays differently.
+  2. count_on's `step` is required (the generic rule only checked a `step` that was present).
+  3. Which Is Heavier? compares two named objects or two containers, never one of each (E9 names only those two
+     shapes; the cross-item "containers ≥ 50%" and "hardest third all containers" need an item to be one or the
+     other).
+  4. "prefill < nestSpaces" is implied by the bounds (1 to 9 birds; the five-space nest only for a start of 4 or
+     fewer), so it is a property test over every story within 10 rather than a check that can never fire; the same
+     test pins that an add-to's branch never holds exactly the change.
+  5. The balanced-sides check is `checkSidesBalance(item)`, exported and called by `validateContent`, so the judge
+     kinds' exemption is tested directly (the pending check stops `validateContent` first).
+  6. The ten-frame family's exhaustive `variant` switches (`content/hints/tenFrame.ts`, `game/stories/tenFrame.ts`
+     story and praise, `player/diagnosers/tenFrame.ts`) needed branches for separate, double and story: the copy
+     functions throw "still pending", the diagnoser emits no tag. Q1 replaces them with its kinds.
+- **Tests replaced** (the contract's 2.3 item 6 and the new rows): `content/curriculum.test.ts` "ships every kind
+  Wave 1a declared: none is still pending" became two no-new-violator tests (only Wave 1b kinds pending, each with
+  no items and no tags; every other kind has items); `content/kinds.test.ts` swaps `WAVE_1A` for `WAVE_1B`;
+  `mastery/kinds.test.ts`'s old-rule equality now covers the 22 earlier kinds, and its `SKILL_GUESS` is `{}`
+  assertion is replaced by the count_on row's test; `core/kind.test.ts` pins the 1b words and 30 kinds.
+- **Unchanged:** CONTENT (1,066 items, JSON byte-identical), `scripts/narration/lines.json` and `pending.json`,
+  `godot/data/*.json`, `scripts/regions.json`; the session tests and the simulation smoke. `npm run sim` against
+  `baseline-f95f5cd.json`: SIM-1 and SIM-2 pass with no cell above +0; SIM-6 without `--kinds` fails on the same
+  two cross-place 7-runs as at F1 and F2 (E16 d); journeys 15 of 20 Mathlings, rewards 50 of 64.
+- **Gates:** typecheck, vitest **2,045 tests / 153 files**, Biome, knip clean, build, budget met (Bundle below);
+  e2e (`--workers=1`, visual excluded) 102 tests: 101 passed, 1 failed, the known phone seesaw ("a seesaw loaded
+  past its end stop", phone-landscape).
+- **Bundle** (gzip, against the F2 tip): entry 162,539 to **164,754 B (+2,215)**, board chunk 53,738 to 53,736 B
+  (−2), stylesheets 9,534 and 753 B (0), all scripts 249,737 to 251,924 B of 252,850 (+2,187, **926 B left**): the
+  budget is still met. The entry's growth is mostly `content/index.ts`'s eight kinds' rules and their messages
+  (minified alone: +5.2 KB raw, about +1.7 KB gzip); the tables, schema fields and objects are the rest. A trim, if
+  INT-3 wants one, is shorter rule messages; validation at import is unchanged.
+
 ## 1. Running the gates in this container
 
 - **Your own checkout.** Never edit, build in or change git state in `/home/user/Mathlings` or another agent's

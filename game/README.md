@@ -25,7 +25,11 @@ test holds the two equal for every item. Every Wave 1a kind is already placed by
 family's first item reads in its host's voice: One More Banana and Number Showdown at Jaguar Rocks;
 Hop On the Log, Coconut Spill, Under the Leaf and Five-Finger Facts at Hammock Hollow; Start Here,
 Vine Climb by Tens and Coconut Countdown on Banana Grove's vines (`numberLineTheme`: the bed only for a
-count back from ten or less). `FIRST_TRY_CHEER` has a cheer for each region. The painted scene a region
+count back from ten or less). Wave 1b's eight are placed the same way (F3), each rule before the size
+rules so a kind keeps its place at every size: Hop Off the Log and Nest Story at Hammock Hollow; Pond
+Reflection (its doubles past ten too) and Count On From the Bigger at Lily Pond, the latter on Rhythm's
+pond (`numberLineTheme`); Jaguar Spots at Jaguar Rocks; Another Way to Build, Fair Seesaw? and Which Is
+Heavier? already resolve by type. `FIRST_TRY_CHEER` has a cheer for each region. The painted scene a region
 plays in is `environment/JungleBackdrop.tsx` `regionVariant` (the jungle path for a place whose
 painting is not drawn yet). A warm-up from another place (`hostedBy`) is drawn on the host's cells
 (basket, raft or crates) only when it is a default ten-frame of up to ten or a default make-ten frame;

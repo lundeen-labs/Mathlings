@@ -91,9 +91,11 @@ Renders `number_line_jump` (`{ start; target; step?; interval? }`) on the shared
 adapter over `scenes/numberLineScene.ts`. A horizontal line from 0 to `lineMax(activity)` with a tick
 every `interval` (default 1; 10 on Vine Climb by Tens, whose ticks are the knots 0, 10, 20, …, one
 `TICK_GAP` apart). `lineMax` is `max(10, start, target)` (so a count back from past ten keeps its start
-on the line), except on the two counting-on kinds, which run to their band whatever the target: Start
-Here to 20, Vine Climb by Tens to 100. Sized to the target, their answer would be the last tick on 62 of
-68 items, and the board's name ("knots numbered 0 to 50") would say it before the ask. The pad's
+on the line), except on the counting-on kinds, which run to their band whatever the target: Start
+Here to 20, Vine Climb by Tens to 100, and (Wave 1b's F3, ahead of its items) Count On From the Bigger to
+20, whose sums stop at 19 (`content/index.ts` `checkKind` holds both). Sized to the target, their answer
+would be the last tick on 62 of 68 items, and the board's name ("knots numbered 0 to 50") would say it
+before the ask. The pad's
 `maxDigits` is the digits of `lineMax`. The marker starts
 on `start` and the child drags it (or picks it up and hops it with the arrow keys, one tick per hop)
 to a tick, then presses **Done** to commit `{ kind: "position", value: <marker tick> }`. `gradeAnswer`
