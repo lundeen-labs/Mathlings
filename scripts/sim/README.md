@@ -58,8 +58,9 @@ gated). The strategy is recorded; step F4 passes it to the session.
 - **per kind**: non-demonstration learn and warm-up tries up to the goal, the index of the first one,
   demonstrations, and those followed by a try of the kind within 2 items (SIM-3, SIM-5; re-demonstrations are
   demonstrations after the first).
-- **capture**: the longest run of learn items in a row of one kind that cannot master the skill it was served for
-  (SIM-6).
+- **capture**: per kind, the longest run of learn items in a row of that kind while it can master none of the
+  skills it was served for (the area's own skills still to master, else any still to master); SIM-6 reads every
+  kind, or only `--kinds`.
 - **facets**: whether every facet among a skill's own items was solved first try on an own item before mastery
   (`content/kinds.ts` `RANGE_FACETS`, from step F4).
 

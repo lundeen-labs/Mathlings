@@ -9,8 +9,8 @@ import {
   cellKey,
   isolatedContent,
   loadEngine,
-  longestNonMasteringRun,
   makeCell,
+  nonMasteringRuns,
   parseSeeds,
   type PlaceCell,
   readConfig,
@@ -112,9 +112,9 @@ describe("the metrics of one run", () => {
     expect(m.goalItems).toBe(6);
     expect(m.baseGoalItems, "items touching s.one until it was mastered").toBe(3);
     expect(m.skillTries).toEqual({ "s.one": 3, "s.two": 2 });
-    expect(m.kinds["k:a"]).toEqual({ learn: 2, first: 1, demos: 1, followed: 1 });
-    expect(m.kinds["k:b"]).toEqual({ learn: 1, first: 5, demos: 1, followed: 0 });
-    expect(m.kinds["k:w"], "a warm-up is a try").toEqual({ learn: 1, first: 4, demos: 0, followed: 0 });
+    expect(m.kinds["k:a"]).toEqual({ learn: 2, first: 1, demos: 1, followed: 1, capture: 0 });
+    expect(m.kinds["k:b"]).toEqual({ learn: 1, first: 5, demos: 1, followed: 0, capture: 0 });
+    expect(m.kinds["k:w"], "a warm-up is a try").toEqual({ learn: 1, first: 4, demos: 0, followed: 0, capture: 0 });
     expect(m.served).toBe(7);
   });
 
@@ -127,13 +127,18 @@ describe("the metrics of one run", () => {
 
   it("the capture run counts learn items in a row of a kind that cannot master the skill it was served for", () => {
     const spill = (over: Partial<TraceEntry> = {}) => entry({ kind: "k:spill", skills: ["s.bond"], mastersFor: [], ...over });
-    const run = longestNonMasteringRun([spill(), spill(), spill({ from: "review" }), spill(), spill(), spill(), entry({}), spill()], ["s.bond", "s.one"]);
-    expect(run).toEqual({ length: 3, kind: "k:spill" });
+    const other = (over: Partial<TraceEntry> = {}) => entry({ kind: "k:other", skills: ["s.bond"], mastersFor: [], ...over });
+    const runs = nonMasteringRuns([spill(), spill(), spill({ from: "review" }), spill(), spill(), spill(), other(), other(), entry({}), spill()], ["s.bond", "s.one"]);
+    expect(runs.longest).toEqual({ length: 3, kind: "k:spill" });
+    expect(runs.byKind, "per kind, a run of another kind ends it").toEqual({ "k:spill": 3, "k:other": 2 });
     // An item that can master an open skill of the area is never part of it, nor one whose open skill it masters.
     const both = entry({ kind: "k:both", skills: ["s.one", "s.bond"], mastersFor: ["s.one"] });
-    expect(longestNonMasteringRun([both, both, both], ["s.one", "s.bond"]).length).toBe(0);
+    expect(nonMasteringRuns([both, both, both], ["s.one", "s.bond"]).longest.length).toBe(0);
     const homeKnown = entry({ kind: "k:both", skills: ["s.one", "s.bond"], mastersFor: ["s.one"], knownBefore: ["s.one"] });
-    expect(longestNonMasteringRun([homeKnown, homeKnown], ["s.one", "s.bond"]).length, "served for the bond it only supports").toBe(2);
+    expect(nonMasteringRuns([homeKnown, homeKnown], ["s.one", "s.bond"]).longest.length, "served for the bond it only supports").toBe(2);
+    // The metrics carry each kind's run.
+    const trace: Trace = { entries: [spill(), spill()], masteredAt: {}, goalAt: null, knownAtEnd: [], empty: false };
+    expect(runMetrics(trace, { goal: ["s.bond"], baseGoal: ["s.bond"], regionSkills: ["s.bond"], facets: {} }).kinds["k:spill"].capture).toBe(2);
   });
 
   it("a facet skill counts whether every facet was solved first try on its own items before mastery", () => {
@@ -193,7 +198,7 @@ describe("compare.ts on tiny fixtures", () => {
         goalItems: v,
         baseGoalItems: v,
         skillTries: { "s.a": v === null ? null : Math.min(v, 5) },
-        kinds: { "k:a": { learn: 5, first: 1, demos: 1, followed: 1 } },
+        kinds: { "k:a": { learn: 5, first: 1, demos: 1, followed: 1, capture: 2 }, "k:b": { learn: 0, first: null, demos: 0, followed: 0, capture: 3 } },
         nonMasteringRun: { length: 2, kind: "k:b" },
         facets: {},
         empty: false,
@@ -246,8 +251,11 @@ describe("compare.ts on tiny fixtures", () => {
   it("fails SIM-1 when a perfect learner needs more than 6 items, and SIM-6 on a capture of 7", () => {
     const slow = baseCells().map((c) => (c.acc === 1 ? { ...c, skillTries: { "s.a": [7] } } : c));
     expect(status(evaluate(file(baseCells()), file(slow), none), "SIM-1")).toBe("FAIL");
-    const captured = baseCells().map((c) => (c.acc === 0.6 ? { ...c, nonMasteringRun: [2, 7, 3] } : c));
+    const captured = baseCells().map((c) => (c.acc === 0.6 ? { ...c, kinds: { ...c.kinds, "k:b": { ...c.kinds["k:b"], capture: [2, 7, 3] } } } : c));
     expect(status(evaluate(file(baseCells()), file(captured), none), "SIM-6")).toBe("FAIL");
+    // A package is gated on its own kinds' runs: k:a's are short, so k:b's capture is not its failure.
+    expect(status(evaluate(file(baseCells()), file(captured), { kinds: ["k:a"], int: false }), "SIM-6")).toBe("PASS");
+    expect(status(evaluate(file(baseCells()), file(captured), { kinds: ["k:b"], int: false }), "SIM-6")).toBe("FAIL");
   });
 
   it("gates a kind's heuristics and its control with --kinds, and reports the guesser against R", () => {

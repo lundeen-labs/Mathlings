@@ -390,6 +390,8 @@ export interface KindStats {
   /** Demonstrations, and those followed by a try of the kind within 2 items. */
   demos: number;
   followed: number;
+  /** The longest run of learn items in a row of this kind while it could master none of the skills it was served for (SIM-6). */
+  capture: number;
 }
 
 export interface RunMetrics {
@@ -424,9 +426,13 @@ export function servedFor(entry: TraceEntry, regionSkills: readonly SkillId[]): 
   return own.length > 0 ? own : open;
 }
 
-/** The longest run of learn items in a row of one kind that cannot master any skill it was served for (contract SIM-6). */
-export function longestNonMasteringRun(entries: readonly TraceEntry[], regionSkills: readonly SkillId[]): { length: number; kind: string | null } {
-  let best = { length: 0, kind: null as string | null };
+/**
+ * Runs of learn items in a row of one kind that cannot master any skill it was served for (contract SIM-6):
+ * the longest per kind, and the longest of all. Any other item ends a run.
+ */
+export function nonMasteringRuns(entries: readonly TraceEntry[], regionSkills: readonly SkillId[]): { byKind: Record<string, number>; longest: { length: number; kind: string | null } } {
+  const byKind: Record<string, number> = {};
+  let longest = { length: 0, kind: null as string | null };
   let run = 0;
   let runKind: string | null = null;
   for (const e of entries) {
@@ -435,13 +441,14 @@ export function longestNonMasteringRun(entries: readonly TraceEntry[], regionSki
     if (supportingOnly) {
       run = runKind === e.kind ? run + 1 : 1;
       runKind = e.kind;
-      if (run > best.length) best = { length: run, kind: e.kind };
+      byKind[e.kind] = Math.max(byKind[e.kind] ?? 0, run);
+      if (run > longest.length) longest = { length: run, kind: e.kind };
     } else {
       run = 0;
       runKind = null;
     }
   }
-  return best;
+  return { byKind, longest };
 }
 
 export interface MetricsContext {
@@ -462,9 +469,10 @@ export function runMetrics(trace: Trace, ctx: MetricsContext): RunMetrics {
     const at = trace.masteredAt[s];
     skillTries[s] = at === undefined ? null : entries.slice(0, at + 1).filter((e) => e.skills.includes(s)).length;
   }
+  const runs = nonMasteringRuns(entries, ctx.regionSkills);
   const kinds: Record<string, KindStats> = {};
   entries.forEach((e, i) => {
-    const k = (kinds[e.kind] ??= { learn: 0, first: null, demos: 0, followed: 0 });
+    const k = (kinds[e.kind] ??= { learn: 0, first: null, demos: 0, followed: 0, capture: runs.byKind[e.kind] ?? 0 });
     const tried = !e.demo && (e.from === "learn" || e.from === "warm-up");
     if (tried && i <= upTo) k.learn += 1;
     if (tried && k.first === null) k.first = i;
@@ -494,7 +502,7 @@ export function runMetrics(trace: Trace, ctx: MetricsContext): RunMetrics {
     baseGoalItems: itemsUntilAll(trace, ctx.baseGoal),
     skillTries,
     kinds,
-    nonMasteringRun: longestNonMasteringRun(entries, ctx.regionSkills),
+    nonMasteringRun: runs.longest,
     facets,
     empty: trace.empty,
     served: entries.length,
@@ -537,7 +545,7 @@ export interface PlaceCell {
   goalItems: (number | null)[];
   baseGoalItems: (number | null)[];
   skillTries: Record<SkillId, (number | null)[]>;
-  kinds: Record<string, { learn: number[]; first: (number | null)[]; demos: number[]; followed: number[] }>;
+  kinds: Record<string, { learn: number[]; first: (number | null)[]; demos: number[]; followed: number[]; capture: number[] }>;
   nonMasteringRun: number[];
   nonMasteringKind: (string | null)[];
   facets: Record<SkillId, (boolean | null)[]>;
@@ -571,6 +579,7 @@ export function makeCell(head: Omit<PlaceCell, "seeds" | "goalItems" | "baseGoal
           first: runs.map((r) => r.metrics.kinds[k]?.first ?? null),
           demos: runs.map((r) => r.metrics.kinds[k]?.demos ?? 0),
           followed: runs.map((r) => r.metrics.kinds[k]?.followed ?? 0),
+          capture: runs.map((r) => r.metrics.kinds[k]?.capture ?? 0),
         },
       ]),
     ),

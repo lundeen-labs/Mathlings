@@ -6,9 +6,10 @@
  *   npm run sim:compare -- <base.json> <run.json> [--kinds=<kind,kind>] [--int] [--verbose]
  *
  * Without `--kinds` it gates what holds for every place (SIM-1, SIM-2 over every place both files have,
- * SIM-6, SIM-7) and reports the per-kind criteria for every kind. With `--kinds` (a package's kinds) SIM-2
- * covers each kind's home place and every place its items enter, and SIM-3, SIM-4 and SIM-5 gate those
- * kinds. `--int` makes SIM-9 a gate (every Mathling earnable). Exits 1 when anything fails.
+ * SIM-6 over every kind, SIM-7) and reports the per-kind criteria for every kind. With `--kinds` (a
+ * package's kinds) SIM-2 covers each kind's home place and every place its items enter, SIM-6 reads those
+ * kinds' runs, and SIM-3, SIM-4 and SIM-5 gate them. `--int` makes SIM-9 a gate (every Mathling earnable).
+ * Exits 1 when anything fails.
  *
  * Pure apart from the command line: `evaluate` takes two parsed files, so the unit suite tests it on tiny
  * fixtures (`sim.test.ts`). Run with `tsx`: `tsconfig.json` has no `allowJs`, so this stays TypeScript.
@@ -328,18 +329,30 @@ function sim5(run: SimFile, options: CompareOptions): Verdict {
   return verdict("SIM-5", failed ? "FAIL" : "PASS", `demonstrations followed, ${kinds.length} kinds`, details);
 }
 
-function sim6(run: SimFile): Verdict {
+/** SIM-6 over every kind, or over `--kinds` only (a package is gated on its own kinds' runs). */
+function sim6(run: SimFile, options: CompareOptions): Verdict {
   const cells = Object.entries(cellsOf(run)).filter(([, c]) => c.acc === CAPTURE_ACC);
   if (cells.length === 0) return verdict("SIM-6", "SKIP", `no ${CAPTURE_ACC * 100}% rows`);
-  const runs = cells.flatMap(([key, c]) => c.nonMasteringRun.map((length, i) => ({ key, length, kind: c.nonMasteringKind[i], seed: c.seeds[i] })));
+  const scoped = (kind: string) => options.kinds.length === 0 || options.kinds.includes(kind);
+  const runs = cells.flatMap(([key, c]) =>
+    Object.entries(c.kinds)
+      .filter(([kind]) => scoped(kind))
+      .flatMap(([kind, k]) => k.capture.map((length, i) => ({ key, kind, length, seed: c.seeds[i] }))),
+  );
   runs.sort((a, b) => b.length - a.length);
-  const worst = runs[0];
+  const worst = runs[0] ?? { key: "-", kind: "-", length: 0, seed: 0 };
   const bad = runs.filter((r) => r.length > CAPTURE_MAX);
-  const details = runs.slice(0, 5).map((r) => `${r.key} seed ${r.seed}: ${r.length} in a row of ${r.kind ?? "-"}`);
+  const perKind = new Map<string, number>();
+  for (const r of bad) perKind.set(r.kind, (perKind.get(r.kind) ?? 0) + 1);
+  const details = [
+    ...[...perKind].map(([kind, n]) => `${kind}: ${n} runs over ${CAPTURE_MAX}`),
+    ...runs.slice(0, 5).filter((r) => r.length > 0).map((r) => `${r.key} seed ${r.seed}: ${r.length} in a row of ${r.kind}`),
+  ];
+  const scope = options.kinds.length > 0 ? `${options.kinds.length} kinds` : "every kind";
   return verdict(
     "SIM-6",
     bad.length > 0 ? "FAIL" : "PASS",
-    `${cells.length} rows: longest learn run of a kind that cannot master the skill it was served for ${worst.length} (${worst.kind ?? "-"}, ${worst.key}); limit ${CAPTURE_MAX}${bad.length > 0 ? `; ${bad.length} runs over` : ""}`,
+    `${cells.length} rows, ${scope}: longest learn run of a kind that cannot master the skill it was served for ${worst.length} (${worst.kind}, ${worst.key}); limit ${CAPTURE_MAX}${bad.length > 0 ? `; ${bad.length} runs over` : ""}`,
     details,
   );
 }
@@ -388,7 +401,7 @@ export function evaluate(base: SimFile, run: SimFile, options: CompareOptions): 
     sim3(run, options),
     sim4(base, run, options),
     sim5(run, options),
-    sim6(run),
+    sim6(run, options),
     sim7(run),
     verdict("SIM-8", "SKIP", "a test, not a run: Q3 replays a recorded session's attempt log; INT-2 adds the session-level test"),
     sim9(run, options),
