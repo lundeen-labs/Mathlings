@@ -129,19 +129,6 @@ describe("item selection", () => {
     expect(blendedSuccess(two, mastery)).toBeCloseTo((predictSuccess({ pKnown: 0.9 }) + bkt) / 2, 12);
   });
 
-  it("predicts with parameters per item and skill when given a function, and as before with one set", () => {
-    const two = item("two", "", ["number_sense.count", "number_sense.cardinality"]);
-    const guessFor = (_a: Activity, skill: SkillId) => ({ ...BKT_DEFAULTS, pGuess: skill === "number_sense.count" ? 0.5 : 0.1 });
-    const expected = (predictSuccess({ pKnown: BKT_DEFAULTS.pInit }, guessFor(two, "number_sense.count")) + predictSuccess({ pKnown: BKT_DEFAULTS.pInit }, guessFor(two, "number_sense.cardinality"))) / 2;
-    expect(blendedSuccess(two, {}, guessFor)).toBeCloseTo(expected, 12);
-    const same = { ...BKT_DEFAULTS, pGuess: 0.1 };
-    expect(blendedSuccess(two, {}, () => same)).toBeCloseTo(blendedSuccess(two, {}, same), 12);
-    // The selector reads the same prediction: a guessable item looks easier to a learner who knows nothing.
-    const easy = item("easy", "number_sense.count");
-    const hard = item("hard", "number_sense.cardinality");
-    expect(selectNextItem([hard, easy], {}, guessFor)?.id).toBe("easy");
-  });
-
   it("returns null when every candidate's skills are already mastered", () => {
     const candidates = [
       item("a", "number_sense.count"),

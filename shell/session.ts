@@ -316,8 +316,6 @@ export async function createSession(
   let offerOpen = false; // the current item's offer has not been turned down yet
 
   const eloFor = (a: Activity) => expectedSuccess(elo, a.id);
-  /** The selector predicts with the parameters BKT updates with: the item's kind's guess for each skill. */
-  const kindParams = (a: Activity, skill: SkillId) => bktParamsFor(kindKey(a), skill);
 
   /** BKT's update for one skill, held under the threshold until its range is shown. */
   function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
@@ -503,15 +501,15 @@ export async function createSession(
     // here, so a finished area goes on to stretch.
     const learnable = basePool.filter((c) => !recent.includes(c.id) && c.skills.some((s) => !doneHere(s, mastered)));
     const own = regionSkills ? learnable.filter((c) => c.skills.some((s) => regionSkills.has(s) && !doneHere(s, mastered))) : learnable;
-    let newItem = selectNextItem(own.length > 0 ? own : learnable, mastery, kindParams, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
+    let newItem = selectNextItem(own.length > 0 ? own : learnable, mastery, undefined, eloFor, (a) => learnCost(a, ramp, poolKinds, mastered));
     let from: ServedFrom = "learn";
     // The on-ramp: while even the area's easiest item is predicted below 50%, a warm-up of a nearer
     // prerequisite comes first, at most two in a row.
-    if (ramp && newItem && warmUpsInRow < MAX_WARM_UPS_IN_ROW && blendedSuccess(newItem, mastery, kindParams, eloFor) < WARM_UP_BELOW) {
+    if (ramp && newItem && warmUpsInRow < MAX_WARM_UPS_IN_ROW && blendedSuccess(newItem, mastery, undefined, eloFor) < WARM_UP_BELOW) {
       const warm = selectNextItem(
         warmPool.filter((c) => !recent.includes(c.id)),
         mastery,
-        kindParams,
+        undefined,
         eloFor,
         (a) => warmCost(a, mastered),
       );
@@ -569,9 +567,9 @@ export async function createSession(
       const guided = isGuided(grade.guided); // Newton showed the answer before the first try
       const nowMs = now();
 
-      // Predicted success at serve time (mean over the item's skills, with the kind's guess) — logged so
+      // Predicted success at serve time (mean over the item's skills) — logged so
       // the calibration pass can compare prediction vs. outcome.
-      const preds = answered.skills.map((s) => predictSuccess(mastery[s] ?? initBkt(), kindParams(answered, s)));
+      const preds = answered.skills.map((s) => predictSuccess(mastery[s] ?? initBkt()));
       const predicted = preds.reduce((a, b) => a + b, 0) / preds.length;
 
       if (!guided) {
