@@ -16,11 +16,11 @@ import { allNarrationLines } from "./lines";
 import { kindKey, tiersFor } from "../core/kind";
 import { PRODUCIBLE_STRATEGIES } from "../content/kinds";
 import { COUNT_ON } from "../player/wave1bSamples";
-import { isSpatialActivity } from "../manipulatives/abstractSentence";
+import { answeredOnPad } from "../manipulatives/abstractSentence";
 import type { Activity } from "../core/types";
 
-/** A spatial item played only as its number sentence: it never shows a board. */
-const sentenceOnly = (item: Activity) => isSpatialActivity(item) && tiersFor(item).every((t) => t === "abstract");
+/** A spatial item played only as its number sentence on the pad: it never shows a board. */
+const sentenceOnly = (item: Activity) => answeredOnPad(item) && tiersFor(item).every((t) => t === "abstract");
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
 // Vitest runs from the repo root (the single shared config lives there).

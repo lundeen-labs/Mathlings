@@ -55,6 +55,18 @@ export function isSpatialActivity(activity: Activity): activity is SpatialActivi
   return SPATIAL_TYPES.has(activity.type);
 }
 
+/**
+ * Whether the item's abstract tier is answered on the number pad (`AbstractPad`): every spatial item
+ * but a judge card whose abstract tier is the written sentence with its three verdict buttons (Fair
+ * Seesaw?, `balance_equation:true_false`, contract wave-1b.md E8). Which Is Heavier? has no abstract
+ * tier at all (`KIND_TIERS`). Every place that takes "abstract and spatial" to mean "the pad" asks
+ * this: the player's pad hints and board width, the pad's spoken hint lines, the abstract praise.
+ * Deliberately not a type guard: a judge card is spatial even though it is not answered on the pad.
+ */
+export function answeredOnPad(activity: Activity): boolean {
+  return isSpatialActivity(activity) && !(activity.type === "balance_equation" && activity.variant === "true_false");
+}
+
 /** Narrow to the five spatial activities (the only ones with an abstract sentence here). */
 export function asSpatial(activity: Activity): SpatialActivity {
   if (!isSpatialActivity(activity)) {

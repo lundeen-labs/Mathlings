@@ -3,6 +3,7 @@ import { boardThemeFor } from "../guides";
 import type { Story } from "../story";
 import {
   abstractSentence,
+  answeredOnPad,
   correctEntry,
   filledSentence,
   type SpatialActivity,
@@ -18,8 +19,13 @@ export function abstractStory(): Story {
   return { ask: "Can you help me? What number goes in the box?", icon: "🔢", prop: "plain", pieces: "numbers" };
 }
 
-/** The praise at the abstract tier: it names the step and shows the finished sentence. */
+/**
+ * The praise at the abstract tier: it names the step and shows the finished sentence. Only for an item
+ * answered on the pad (`answeredOnPad`): a judge card (Fair Seesaw?) has no box to fill, so its family
+ * praises its own sentence tier, and asking here for one throws, naming the item.
+ */
 export function abstractPraise(activity: SpatialActivity, lead: string): string {
+  if (!answeredOnPad(activity)) throw new Error(`${activity.id}: judged, not answered on the pad, so it has no abstract praise of the pad's`);
   const sentence = filledSentence(abstractSentence(activity), correctEntry(activity));
   return `${lead}You found the missing number: ${sentence}!`;
 }

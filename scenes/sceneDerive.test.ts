@@ -15,7 +15,7 @@ import {
   ONES_ZONE,
 } from "./baseTenScene";
 import { buildBalanceScene, keyAndMiss as balanceKey, solveTo as solveBalance } from "./balanceScene";
-import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
+import { answerFromEntry, answeredOnPad, correctEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
 import { kindKey, type KindKey, tiersFor } from "../core/kind";
 import type { SceneTier } from "./tier";
@@ -260,6 +260,20 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
       }
     });
   }
+
+  // The sentence tier: every item answered on the pad (`answeredOnPad`: not a judge card's verdict
+  // buttons), the key typed in the box.
+  const padded = CONTENT.filter(answeredOnPad).filter((a) => tiersFor(a).includes("abstract"));
+  it(`@ abstract: the key typed on the pad grades correct in the board's shape and a neighbour does not, for all ${padded.length} items`, () => {
+    expect(padded.length).toBeGreaterThan(0);
+    for (const a of padded) {
+      const key = correctEntry(a);
+      const typed = answerFromEntry(a, key);
+      expect(gradeAnswer(a, typed).correct, `${a.id} key ${key}`).toBe(true);
+      expect(typed.kind, `${a.id}: the pad commits the key's shape`).toBe(keyAnswer(a).kind);
+      expect(gradeAnswer(a, answerFromEntry(a, key + 1)).correct, `${a.id} miss ${key + 1}`).toBe(false);
+    }
+  });
 });
 
 /**

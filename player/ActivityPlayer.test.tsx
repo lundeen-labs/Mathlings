@@ -37,6 +37,10 @@ import { guideFor } from "../game/guides";
 import { celebrationState } from "./ActivityPlayer";
 import { bubbleHoldMs, TAP_ME_LINE } from "./guideTalk";
 import { NUDGE_FIRST_MS, NUDGE_SHOW_MS } from "../core/constants";
+import { selectHint } from "./hints";
+import { abstractHint } from "../manipulatives/abstractSentence";
+import { TRUE_FALSE } from "./wave1bSamples";
+import { SHORT_SCREEN_QUERY } from "../game/viewport";
 
 const item: Activity = {
   id: "t1", type: "ten_frame_build", target: 7, frames: 1,
@@ -653,6 +657,20 @@ describe("ActivityPlayer — the tier stays within what the item's kind can draw
     expect(screen.queryByTestId("drop-to-concrete")).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "abstract");
   });
+
+  it("a judge card's sentence tier is not the pad: a miss there gets the board's hint and correction, never the pad's", () => {
+    // Fair Seesaw? at its abstract tier is the written sentence and three verdict buttons (answeredOnPad).
+    render(<ActivityPlayer activity={TRUE_FALSE} cpa="abstract" reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    expect(screen.getByRole("region", { name: "activity" })).toHaveAttribute("data-cpa-level", "abstract");
+    fireEvent.click(screen.getByText("wrong")); // the stub's count answer: a miss
+    expect(screen.getByTestId("hint-panel")).toHaveTextContent(selectHint(TRUE_FALSE, "nudge").caption);
+    // and a pad item's sentence tier is still the pad: its rung is re-said about the sentence
+    cleanup();
+    const pad: Activity = { id: "bp", type: "balance_equation", left: 7, right: { left: 3, op: "+", right: 4 }, missing: "left", skills: ["equality.relation"], cpa: "abstract", promptAudio: "a" };
+    render(<ActivityPlayer activity={pad} cpa="abstract" reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    fireEvent.click(screen.getByText("wrong"));
+    expect(screen.getByTestId("hint-panel")).toHaveTextContent(abstractHint(pad, selectHint(pad, "nudge")).caption);
+  });
 });
 
 describe("ActivityPlayer — 'Show me with ...' names the concrete tier's things", () => {
@@ -1028,6 +1046,80 @@ describe("ActivityPlayer — how the session presents an item", () => {
     const line = CONTENT.find((c) => c.type === "number_line_jump" && tiersFor(c).includes("abstract"))!;
     play({ activity: line, cpa: "abstract", aside: <p data-testid="note">Newton's note</p> });
     expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);
+  });
+
+  describe("on a sideways phone the ask lets presses through and tucks on the first press on the board (E19 a)", () => {
+    function withShortScreen(): () => void {
+      const before = window.matchMedia;
+      window.matchMedia = (query: string) =>
+        ({ matches: query === SHORT_SCREEN_QUERY, media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false }) as unknown as MediaQueryList;
+      return () => {
+        window.matchMedia = before;
+      };
+    }
+    /** A board whose button counts the presses that reach it. */
+    const reached = vi.fn();
+    function PressBoard({ onAnswer }: RendererProps) {
+      return (
+        <>
+          <button type="button" data-testid="piece" onPointerDown={reached} onClick={() => onAnswer({ kind: "count", value: 4 })}>piece</button>
+          <button type="button" onClick={() => onAnswer({ kind: "count", value: 7 })}>right</button>
+        </>
+      );
+    }
+    beforeEach(() => {
+      reached.mockClear();
+      clearRenderers();
+      registerRenderer("ten_frame_build", PressBoard);
+    });
+
+    it("the ask and the nudge take no presses; one press on a piece reaches it and tucks the ask; the guide still toggles it", () => {
+      const restore = withShortScreen();
+      try {
+        render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+        const ask = screen.getByTestId("guide-bubble");
+        expect(ask.className).toMatch(/(^|\s)pointer-events-none(\s|$)/);
+        expect(ask.className).not.toMatch(/pointer-events-auto/);
+        fireEvent.pointerDown(screen.getByTestId("piece")); // the press lands on the piece under the bubble
+        expect(reached).toHaveBeenCalledTimes(1); // the piece took it
+        expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument(); // and the ask tucked away with it
+        expect(screen.getByTestId("story-ask")).toHaveTextContent("Put 7 bananas in my basket!"); // the screen reader's copy stays
+        fireEvent.click(screen.getByTestId("guide-button")); // the guide shows it again
+        expect(screen.getByTestId("guide-bubble")).toBeInTheDocument();
+        fireEvent.click(screen.getByTestId("guide-button")); // and hides it
+        expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
+        // quiet for a while: the "tap me" nudge lets presses through too
+        act(() => { vi.advanceTimersByTime(NUDGE_FIRST_MS); });
+        expect(screen.getByTestId("guide-nudge").className).toMatch(/(^|\s)pointer-events-none(\s|$)/);
+        fireEvent.pointerDown(screen.getByTestId("piece"));
+        expect(reached).toHaveBeenCalledTimes(2);
+      } finally {
+        restore();
+      }
+    });
+
+    it("a press beside the board (the guide's corner) does not tuck the ask; Newton's hint area keeps its own presses", () => {
+      const restore = withShortScreen();
+      try {
+        render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+        fireEvent.pointerDown(screen.getByTestId("guide-corner"));
+        expect(screen.getByTestId("guide-bubble")).toBeInTheDocument();
+        fireEvent.click(screen.getByTestId("piece")); // a miss: Newton's hint opens
+        expect(screen.getByTestId("hint-area").className).toMatch(/\*:pointer-events-auto/); // its panels still take presses
+        fireEvent.pointerDown(screen.getByTestId("piece")); // a press on the board leaves Newton's hint up
+        expect(screen.getByTestId("hint-area")).toBeInTheDocument();
+      } finally {
+        restore();
+      }
+    });
+
+    it("on a tall screen the ask takes presses and a press on the board leaves it up, as before", () => {
+      render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+      expect(screen.getByTestId("guide-bubble").className).toMatch(/(^|\s)pointer-events-auto(\s|$)/);
+      fireEvent.pointerDown(screen.getByTestId("piece"));
+      expect(reached).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("guide-bubble")).toBeInTheDocument();
+    });
   });
 
   it("stacks the guide's corner in layers: bubbles over a pad's keys (z-35), the guide's buttons under them", () => {

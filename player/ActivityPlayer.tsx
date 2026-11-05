@@ -24,7 +24,7 @@ import { useShortScreen } from "../game/viewport";
 import { BoardFitContext } from "../game/boardFit"; // the box the board must fit (no scrolling)
 import { GuideCorner } from "./GuideCorner"; // the tappable guide and its speech bubbles
 import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
-import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
+import { abstractHint, answeredOnPad } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
 
 /**
@@ -384,13 +384,18 @@ export function ActivityPlayer({
     if (bubble && target.closest("button")) return;
     if (demoUpRef.current || bubble) setTucking(true);
   }, []);
+  // On a sideways phone the ask bubble covers the board's controls and lets presses through to them
+  // (GuideCorner `short`), so the first press on the board, which reaches the piece under it, also tucks
+  // the ask away: one press, not two (contract wave-1b.md E19 (a)). Tall screens are unchanged.
+  const [askTucks, setAskTucks] = useState(0);
   const onPress = useCallback(
     (ev: { target: EventTarget | null }) => {
       touch();
       if (demonstrate) skipDemo(ev.target);
       tuckDemo(ev.target);
+      if (short && ev.target instanceof Element && ev.target.closest('[data-testid="board"]')) setAskTucks((n) => n + 1);
     },
-    [demonstrate, skipDemo, touch, tuckDemo],
+    [demonstrate, short, skipDemo, touch, tuckDemo],
   );
   const onKey = useCallback(
     (ev: { target: EventTarget | null; key: string }) => {
@@ -506,7 +511,7 @@ export function ActivityPlayer({
   // On the abstract pad there is no board, so the rung is re-said about the sentence
   // and the board-specific correction ("recount your hops") is held back; the
   // grade and its misconception tag are unchanged, only the words on screen differ.
-  const onPad = cpaLevel === "abstract" && isSpatialActivity(activity);
+  const onPad = cpaLevel === "abstract" && answeredOnPad(activity); // a judge card's sentence tier is not the pad
   const padBoard = onPad || activity.type === "fact_recall"; // a number pad, not a board of pieces
   const rung = phase.name === "hinting" ? selectHint(activity, phase.step) : null;
   const hint = rung !== null && onPad ? abstractHint(activity, rung) : rung;
@@ -684,6 +689,8 @@ export function ActivityPlayer({
         motion={motion}
         reducedMotion={reducedMotion}
         calm={calmMode}
+        short={short}
+        tuckAskKey={askTucks}
       />
     </section>
   );

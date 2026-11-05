@@ -33,7 +33,7 @@ import { CORRECTIONS } from "../content/misconceptions";
 import { guideFor, HINT_GUIDE } from "../game/guides";
 import { TAP_ME_LINE } from "../player/guideTalk"; // the guide's offer to explain again
 import { praiseFor, storyFor } from "../game/story";
-import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
+import { abstractHint, answeredOnPad } from "../manipulatives/abstractSentence";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // every line the World map, land pages and signposts speak
 import { nameLinePieces } from "../profile/nameLines"; // the pieces of the lines that carry the child's name
@@ -94,9 +94,9 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
       }
     }
     const hints = hintsFor(item);
-    const onPad = isSpatialActivity(item) && tiers.includes("abstract"); // only a spatial item is answered on the pad
+    const onPad = answeredOnPad(item) && tiers.includes("abstract"); // only a spatial item is answered on the pad, and a judge card never is
     // A spatial item played only as its sentence ("? − 1 = 5") never shows a board, so its board rungs are never said.
-    const onBoard = !isSpatialActivity(item) || tiers.some((t) => t !== "abstract");
+    const onBoard = !answeredOnPad(item) || tiers.some((t) => t !== "abstract");
     for (const rung of HINT_RUNGS) {
       if (onBoard) add(hints[rung].speech, HINT_GUIDE, "hint");
       // On the abstract pad the rung is re-said about the sentence.

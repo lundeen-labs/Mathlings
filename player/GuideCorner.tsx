@@ -9,6 +9,9 @@
  *   again!" in a small bubble (and says it), then again after more quiet time.
  * - After a miss, Newton steps in beside the guide with the hint in his bubble; tapping Newton shows and
  *   says it again, tapping again hides it.
+ * - On a sideways phone (`short`) the ask and the nudge bubbles let presses through to the board under
+ *   them (they hold no buttons), and the first press on the board tucks the ask away (`tuckAskKey`); the
+ *   guide's button still toggles it (contract wave-1b.md E19 (a)). Tall screens keep the rules above.
  *
  * Bubbles float over the scene (absolute), so opening one never moves the board or pushes Done off screen.
  * The task's words stay readable to a screen reader in ActivityPlayer's hidden copy of the ask; the hint
@@ -54,16 +57,28 @@ export interface GuideCornerProps {
   motion: boolean;
   reducedMotion: boolean;
   calm: boolean;
+  /**
+   * A sideways phone (`game/viewport.ts` `useShortScreen`): the ask and the nudge bubbles let presses
+   * through to what is under them (they hold no buttons), since there the bubble covers the board's
+   * controls (contract wave-1b.md E19). Newton's hint area keeps its own rule. Default false.
+   */
+  short?: boolean;
+  /** Changes whenever the child presses the board on a short screen: the ask bubble tucks away (if it is up). */
+  tuckAskKey?: number;
 }
 
 /** One speech bubble above the corner, with its tail pointing down at the speaker. */
-function Bubble({ children, testId, motion, hidden, live }: { children: ReactNode; testId: string; motion: boolean; hidden?: boolean; live?: boolean }) {
+function Bubble({ children, testId, motion, hidden, live, passThrough = false }: {
+  children: ReactNode; testId: string; motion: boolean; hidden?: boolean; live?: boolean;
+  /** Let presses through to whatever the bubble covers (on a short screen; the bubble holds no button). */
+  passThrough?: boolean;
+}) {
   return (
     <div
       data-testid={testId}
       aria-hidden={hidden ? "true" : undefined} // the task's words are read from the hidden copy instead
       role={live ? "status" : undefined} // the nudge is announced when it appears
-      className={`${motion ? "bubble-pop " : ""}pointer-events-auto relative mb-2 w-[min(86vw,26rem)] rounded-[24px] border-[3px] border-jg-ink bg-white px-4 py-2 text-lg font-black leading-snug text-jg-ink sm:text-xl`}
+      className={`${motion ? "bubble-pop " : ""}${passThrough ? "pointer-events-none" : "pointer-events-auto"} relative mb-2 w-[min(86vw,26rem)] rounded-[24px] border-[3px] border-jg-ink bg-white px-4 py-2 text-lg font-black leading-snug text-jg-ink sm:text-xl`}
       style={{ boxShadow: `0 5px 0 ${PALETTE.lavender}` }}
     >
       {/* the tail, pointing down at the speaker in the corner */}
@@ -97,7 +112,7 @@ function TalkButton({ animal, state, pulse, size, label, expanded, onClick, test
 /** The guide (and Newton after a miss) in the bottom-left corner, with the bubble rules described above. */
 export function GuideCorner(props: GuideCornerProps) {
   const { guide, state, pulse, ask, askSpokenMs, onSayAsk, onHush, onSayNudge, hintGuide, hint, hintKey, hintText, hintSpokenMs,
-    quietKey, awaiting, celebrating, size, motion, reducedMotion, calm } = props;
+    quietKey, awaiting, celebrating, size, motion, reducedMotion, calm, short = false, tuckAskKey = 0 } = props;
   const [open, setOpen] = useState<"task" | "hint" | "nudge" | null>("task"); // which bubble is up (a new task opens with its ask)
   const [opened, setOpened] = useState(0); // bumps on every (re)open, restarting that bubble's own timer
   const [nudges, setNudges] = useState(0); // nudges shown since the child last touched anything
@@ -128,6 +143,15 @@ export function GuideCorner(props: GuideCornerProps) {
   useEffect(() => {
     if (celebrating) setOpen(null);
   }, [celebrating]);
+
+  // A press on the board (a sideways phone): the ask tucks away, so nothing it covered stays covered. The
+  // press itself still reaches the piece; the guide's button shows the ask again.
+  const lastTuck = useRef(tuckAskKey); // the press already handled
+  useEffect(() => {
+    if (tuckAskKey === lastTuck.current) return;
+    lastTuck.current = tuckAskKey;
+    setOpen((now) => (now === "task" ? null : now)); // only the ask: Newton's hint and the nudge keep their own rules
+  }, [tuckAskKey]);
 
   // Any touch means the child is working: the quiet clock restarts from the first nudge.
   useEffect(() => setNudges(0), [quietKey]);
@@ -175,7 +199,7 @@ export function GuideCorner(props: GuideCornerProps) {
     <div data-testid="guide-corner" className="pointer-events-none absolute bottom-0 left-0 flex flex-col items-start">
       <div data-testid="guide-bubbles" className="relative z-[38] flex flex-col items-start">
       {open === "task" && (
-        <Bubble testId="guide-bubble" motion={motion} hidden>
+        <Bubble testId="guide-bubble" motion={motion} hidden passThrough={short}>
           {ask}
         </Bubble>
       )}
@@ -187,7 +211,7 @@ export function GuideCorner(props: GuideCornerProps) {
         </div>
       )}
       {nudging && (
-        <Bubble testId="guide-nudge" motion={motion} live>
+        <Bubble testId="guide-nudge" motion={motion} live passThrough={short}>
           {TAP_ME_LINE}
         </Bubble>
       )}

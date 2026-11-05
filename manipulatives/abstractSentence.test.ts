@@ -2,11 +2,12 @@ import { describe, it, expect } from "vitest";
 import type { Activity } from "../core/types";
 import { gradeAnswer } from "../player/kernel";
 import { CONTENT } from "../content";
-import { tiersFor } from "../core/kind";
+import { kindKey, tiersFor } from "../core/kind";
 import { selectHint } from "../player/hints";
 import {
   abstractHint,
   abstractSentence,
+  answeredOnPad,
   answerFromEntry,
   correctEntry,
   filledSentence,
@@ -18,6 +19,7 @@ import {
 } from "./abstractSentence";
 import { UNKNOWN, num, op } from "./sentences/shared";
 import { base } from "./sentences/testHelpers";
+import { ANOTHER_WAY, COUNT_ON, DOUBLE, HEAVIER, SEPARATE, SPOTS, STORY, TRUE_FALSE } from "../player/wave1bSamples";
 
 const tf = (target: number): Activity => ({
   ...base,
@@ -52,6 +54,17 @@ describe("abstractSentence", () => {
     expect(isSpatialActivity(cq)).toBe(false);
     expect(() => abstractSentence(fr)).toThrow();
     expect(() => answerFromEntry(cq, 1)).toThrow();
+  });
+
+  it("answeredOnPad: every spatial item's sentence tier is the pad, but a judge card's is its verdict buttons", () => {
+    expect(answeredOnPad(TRUE_FALSE)).toBe(false); // Fair Seesaw?: the sentence on the beam and three buttons
+    expect(isSpatialActivity(TRUE_FALSE)).toBe(true); // still a spatial board
+    expect(answeredOnPad(HEAVIER)).toBe(true); // no abstract tier at all (KIND_TIERS), so the pad never comes up
+    for (const item of [SEPARATE, STORY, DOUBLE, COUNT_ON, ANOTHER_WAY]) expect(answeredOnPad(item), item.id).toBe(true);
+    expect(answeredOnPad(SPOTS)).toBe(false); // a card choice, never a pad of this kind
+    expect(answeredOnPad({ ...base, id: "fr", type: "fact_recall", fact: [2, "+", 3] })).toBe(false); // its own pad, not a sentence of a board
+    // every other shipped item as before (Fair Seesaw?'s, once Q2 ships them, are the one exception)
+    for (const item of CONTENT.filter((c) => kindKey(c) !== "balance_equation:true_false")) expect(answeredOnPad(item), item.id).toBe(isSpatialActivity(item));
   });
 });
 
@@ -126,11 +139,11 @@ function side(tokens: SentenceToken[], box: number): number {
 }
 
 /**
- * The spatial CONTENT items that can be played on the pad. A kind that stops at pictorial (a scatter
- * count, a spill) never reaches the abstract tier (`tiersFor`, clamped by the player), so it has no
- * sentence to check.
+ * The CONTENT items that can be played on the pad (`answeredOnPad`). A kind that stops at pictorial (a
+ * scatter count, a spill) never reaches the abstract tier (`tiersFor`, clamped by the player), so it has
+ * no sentence to check, and a judge card's sentence tier is its verdict buttons, not the pad.
  */
-const onPad = CONTENT.filter(isSpatialActivity).filter((a) => tiersFor(a).includes("abstract"));
+const onPad = CONTENT.filter(answeredOnPad).filter((a) => tiersFor(a).includes("abstract"));
 
 describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
   const spatial = onPad;
