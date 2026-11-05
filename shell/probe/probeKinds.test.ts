@@ -10,7 +10,7 @@ import { gradeAnswer, keyAnswer } from "../../player/kernel";
 import { REGIONS } from "../../rewards/catalog";
 import { regionOf } from "../../game/guides";
 import { demonstrable } from "../session";
-import { offerLine } from "../sessionLines";
+import { offerLine, sessionLines } from "../sessionLines";
 import { missAnswer, offerStub, probeKinds, readProbeQuery } from "./probeKinds";
 
 const byId = new Map(CONTENT.map((a) => [a.id, a] as const));
@@ -89,17 +89,18 @@ describe("missAnswer: the wrong answer the miss state opens with", () => {
 });
 
 describe("offerStub: Newton's offer docked by the offer state", () => {
-  it("names the live place with the longest name other than the item's own, in Newton's own words", () => {
-    const longest = Math.max(...REGIONS.map((r) => r.name.length));
+  it("is an offer the session can make, naming the longest such place other than the item's own", () => {
+    const said = sessionLines().map((l) => l.text);
+    const offered = REGIONS.filter((r) => said.includes(offerLine(r.name)));
+    expect(offered.length).toBeGreaterThan(1); // so every item has one to stub
     for (const a of CONTENT.filter((_, i) => i % 50 === 0)) {
       const offer = offerStub(a);
       expect(offer.placeId, a.id).not.toBe(regionOf(a));
-      expect(REGIONS.map((r) => r.id)).toContain(offer.placeId);
+      expect(said, a.id).toContain(offer.line); // a line the session says, in the narration ledger
       expect(offer.line).toBe(offerLine(offer.placeName));
       expect(offer.speaker).toBe("newton");
-      const others = REGIONS.filter((r) => r.id !== regionOf(a)).map((r) => r.name.length);
-      expect(offer.placeName.length).toBe(Math.max(...others));
-      expect(offer.placeName.length).toBeLessThanOrEqual(longest);
+      const others = offered.filter((r) => r.id !== regionOf(a)).map((r) => r.name.length);
+      expect(offer.placeName.length, a.id).toBe(Math.max(...others));
     }
   });
 });

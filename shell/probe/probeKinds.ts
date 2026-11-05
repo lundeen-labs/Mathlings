@@ -9,7 +9,7 @@ import { type Answer, gradeAnswer, keyAnswer } from "../../player/kernel";
 import { REGIONS } from "../../rewards/catalog";
 import { regionOf } from "../../game/guides";
 import { demonstrable, type SessionOffer } from "../session";
-import { OFFER_SPEAKER, offerLine } from "../sessionLines";
+import { OFFER_SPEAKER, offerLine, sessionLines } from "../sessionLines";
 
 /**
  * What the kind probe opens (contract wave-1b.md E23, F6), worked out from the content alone: which items
@@ -87,13 +87,15 @@ export function missAnswer(activity: Activity): Answer {
 }
 
 /**
- * The stub of Newton's offer the probe's `offer` state docks: his real line ("Want to try … for a bit?"),
- * naming the live place with the longest name other than the item's own, so the card is as wide and as
- * tall as any offer the session can make. Input: the item. Changes nothing.
+ * The stub of Newton's offer the probe's `offer` state docks: one of the offers the session can really
+ * make (`sessionLines`, "Want to try … for a bit?"), the one naming the place with the longest name other
+ * than the item's own, so the card is as tall as any offer the child can meet. Input: the item. Changes
+ * nothing.
  */
 export function offerStub(activity: Activity): SessionOffer {
   const home = regionOf(activity);
-  const others = REGIONS.filter((r) => r.id !== home);
+  const said = new Set(sessionLines().map((line) => line.text)); // every offer line the session can say
+  const others = REGIONS.filter((r) => r.id !== home && said.has(offerLine(r.name)));
   const place = others.reduce((longest, r) => (r.name.length > longest.name.length ? r : longest), others[0]);
   return { placeId: place.id, placeName: place.name, line: offerLine(place.name), speaker: OFFER_SPEAKER };
 }
