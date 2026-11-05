@@ -2,7 +2,8 @@
  * The curriculum invariants that need the skill graph or the places (`docs/curriculum/architecture.md`
  * §5.1; contract `docs/curriculum/delivery/wave-0-1a.md` §3 F0.6). The per-item rules run in
  * `validateContent` at import; these need data `content/` cannot import without a cycle.
- *   1 variety     every skill has at least 2 kinds, every live place at least 3 (exact ratchet: VARIETY_PENDING)
+ *   1 variety     every skill has at least 2 kinds, every live place at least 3 (ratchet: VARIETY_PENDING, in
+ *                 no-new-violator mode while Wave 1b's packages land; exact again at INT-2)
  *   2 tiers       every kind is played at 2 CPA tiers or more that the child can reach, or says why not
  *   3 grading     player/kernel.equivalence.test.ts
  *   7 standards   every item's skills are engine skills (the codes themselves: mastery/dag.test.ts)
@@ -16,7 +17,9 @@ import { ALL_KINDS, clampTier, kindKey, tiersFor, type KindKey } from "../core/k
 import type { Activity, CpaLevel } from "../core/types";
 import { SKILL_DAG } from "../mastery/dag";
 import { MASTERY_OWN_ITEMS, skillLadders, skillsShownBy } from "../mastery/evidence";
+import { regionOf } from "../game/guides"; // where an item is played: its first skill's home
 import { effectiveLevel } from "../player/cpa";
+import { REGIONS } from "../rewards/catalog"; // each skill's home place
 import { LANDS, livePlaces } from "../story/lands";
 import { CONTENT } from "./index";
 import { ITEM_FLOOR, KIND_META, mastersSkill, MIN_KINDS_PER_PLACE, MIN_KINDS_PER_SKILL, ONE_MASTERING_KIND, VARIETY_PENDING } from "./kinds";
@@ -37,11 +40,22 @@ describe("invariant 1: variety", () => {
     ...LIVE_PLACES.filter((place) => placeKinds(place.skills).size < MIN_KINDS_PER_PLACE).map((place) => place.id),
   ];
 
-  it("lists exactly the skills and live places short of kinds in VARIETY_PENDING: no new violator, no stale entry", () => {
+  /**
+   * No-new-violator mode for Wave 1b's package phase (contract wave-1b.md §2.3 item 5): a package may not
+   * edit this file or content/kinds.ts, and Hop Off the Log gives adding to and taking from its second kind
+   * on its own branch, so that one entry may go stale there. INT-2 makes the ratchet exact again, at:
+   *   VARIETY_PENDING    = subitize, compare_numerals, within_5, unknown_position, count_on, doubles_near,
+   *                        attributes, story_problems_10 (join_separate_10 cleared by Hop Off the Log)
+   *   ONE_MASTERING_KIND = make_ten, compare, one_more_less, number_bonds_10 (unchanged)
+   */
+  const PREDICTED_TO_CLEAR: readonly string[] = ["operations.join_separate_10"];
+
+  it("lists every skill and live place short of kinds in VARIETY_PENDING: no new violator, and no stale entry but the predicted one", () => {
     const unlisted = violators.filter((id) => VARIETY_PENDING[id] === undefined);
     expect(unlisted, "a violator VARIETY_PENDING does not list").toEqual([]);
     const fixed = Object.keys(VARIETY_PENDING).filter((id) => !violators.includes(id));
-    expect(fixed, "an entry that now meets the rule: delete it").toEqual([]);
+    expect(fixed.filter((id) => !PREDICTED_TO_CLEAR.includes(id)), "an entry that now meets the rule and was not predicted to: tell INT").toEqual([]);
+    for (const id of PREDICTED_TO_CLEAR) expect(VARIETY_PENDING[id], id).toBeDefined(); // a prediction names a listed entry
   });
 
   it("leaves only the nine skills whose second kind comes later (F2 of Wave 1b), and no place", () => {
@@ -94,6 +108,20 @@ describe("invariant 1: variety", () => {
       expect(["1b", "2", "3", "4", "5"], skill).toContain(entry.wave);
       expect(entry.reason.trim().length, skill).toBeGreaterThan(10);
     }
+  });
+});
+
+describe("kinds that carry a skill homed in another live place (Wave 1b E16 d)", () => {
+  it("are exactly the three of f95f5cd: no Wave 1b kind adds one", () => {
+    // An item is played at its region (its first skill's home, game/guides.ts regionOf); a second skill homed
+    // in another live place puts the item into that place's pool too, where it trains a skill its kind may not
+    // master. The engine scout's E1 rule (new learning only from mastering kinds) is INT's tool if a place is
+    // pulled off its goal; until then the list is exact, so a new cross-place tag is a decision, not an accident.
+    const home = (skill: string) => REGIONS.find((r) => r.skills.includes(skill))?.id;
+    const crossPlace = new Set(
+      CONTENT.filter((item) => item.skills.some((s) => home(s) !== undefined && home(s) !== regionOf(item))).map((item) => kindKey(item)),
+    );
+    expect([...crossPlace].sort()).toEqual(["compare_quantity:numerals", "make_ten:hidden", "number_line_jump:count_back"]);
   });
 });
 

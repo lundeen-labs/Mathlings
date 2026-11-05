@@ -67,7 +67,9 @@ export interface VarietyPending {
  * fall short today, keyed by skill id or place id, each with the wave that fixes it. An exact ratchet
  * since Wave 1a's integration (contract `docs/curriculum/delivery/wave-0-1a.md` §2.3 item 12): the list
  * must equal the real violators in CONTENT, so a kind that fixes an entry deletes it in the same change,
- * and a new violator fails the test. Every live place has 3 kinds or more, so only skills are listed: the
+ * and a new violator fails the test. While Wave 1b's packages land, the test runs in no-new-violator mode
+ * (one predicted entry, adding to and taking from, may go stale on Hop Off the Log's branch; INT-2 makes it
+ * exact again, `content/curriculum.test.ts`). Every live place has 3 kinds or more, so only skills are listed: the
  * six whose second kind comes in a later wave (Wave 1b, or a catalogue gap for Wave 2 to design), and the
  * three skills Wave 1b adds (counting on, doubles, heavier and lighter), each with one kind in 1b. Each
  * reason describes the skill once Wave 1b's kinds have landed (contract `docs/curriculum/delivery/wave-1b.md`
