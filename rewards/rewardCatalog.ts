@@ -6,7 +6,7 @@
  * What is here and why:
  * - Stickers: one per Jungle skill, one per Jungle place ("thank-you" from its guide), one for
  *   helping the whole Jungle, and four milestones for skills mastered in total (1, 3, 5, 7).
- * - Characters: the 17 Mathlings from `catalog.ts`, read from `MATHLINGS` (same ids, so saves that
+ * - Characters: the 20 Mathlings from `catalog.ts`, read from `MATHLINGS` (same ids, so saves that
  *   copied the old `collection` into `rewardsOwned` keep them), each earned by mastering its skill.
  * - Backgrounds: the jungle path (always yours, the starting scenery), one per painted Jungle place
  *   earned by helping it (a place opened before its painting has none yet), and the whole jungle map
@@ -145,9 +145,9 @@ const SKILL_STICKER_SEQUENCE: readonly SpriteSequence[] = ["celebrate1", "celebr
  */
 export const SKILL_STICKER_ORDER: Readonly<Record<string, readonly string[]>> = {
   number_meadow: ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "number_sense.count_sequence"], // count_sequence joined in Wave 1a
-  fact_forest: ["fluency.make_ten", "fluency.add_within_20"],
+  fact_forest: ["fluency.make_ten", "fluency.add_within_20", "fluency.count_on", "fluency.doubles_near"], // count_on and doubles_near joined in Wave 1b
   place_valley: ["place_value.teen", "place_value.two_digit"],
-  balance_bay: ["equality.relation", "equality.unknown_position"], // unknown_position joined in Wave 1a
+  balance_bay: ["equality.relation", "equality.unknown_position", "measurement.attributes"], // unknown_position joined in Wave 1a, attributes in Wave 1b
   jaguar_rocks: ["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"], // opened in Wave 1a
   hammock_hollow: ["operations.join_separate_10", "operations.number_bonds_10", "operations.story_problems_10", "fluency.within_5"], // opened in Wave 1a
 };
@@ -221,7 +221,7 @@ const MILESTONE_STICKERS: RewardItem[] = STICKER_MILESTONES.map((count, i) =>
 );
 
 /** Every sticker: skills, places, the Jungle, milestones. */
-export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 17 + 6 + 1 + 4 = 28
+export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 20 + 6 + 1 + 4 = 31
 
 /**
  * The Mathlings pictured by their place's guide since before Wave 1a: a child who picked one as a buddy
@@ -232,7 +232,7 @@ export const GUIDE_PICTURED_MATHLINGS: ReadonlySet<string> = new Set(["tally", "
 /** The picture of a Mathling whose creature is not drawn yet: a card with its name only, no file. */
 export const NAME_CARD: ArtRef = { source: "name-card", file: "" };
 
-/** The 17 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
+/** The 20 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
 export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
   item({
     id: m.id, // the Mathling's own id ("tally"), as stored by the old `collection` store
@@ -300,12 +300,12 @@ export const THEMES: readonly RewardItem[] = [
 ];
 
 /** The whole catalogue, in tab order: stickers, characters, backgrounds, themes. */
-export const REWARD_CATALOGUE: readonly RewardItem[] = [...STICKERS, ...CHARACTERS, ...BACKGROUNDS, ...THEMES]; // 28 + 17 + 6 + 7 = 58
+export const REWARD_CATALOGUE: readonly RewardItem[] = [...STICKERS, ...CHARACTERS, ...BACKGROUNDS, ...THEMES]; // 31 + 20 + 6 + 7 = 64
 
 /**
  * Looks up one catalogue item. Input: an item id. Returns the item, or undefined for an unknown id.
  * Changes nothing.
  */
 export function rewardById(id: string): RewardItem | undefined {
-  return REWARD_CATALOGUE.find((r) => r.id === id); // linear scan over 38 items
+  return REWARD_CATALOGUE.find((r) => r.id === id); // linear scan over 64 items
 }

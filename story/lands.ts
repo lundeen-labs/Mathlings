@@ -165,8 +165,9 @@ export const LANDS: readonly Land[] = [
       jungle("fact_forest", {
         subject: "math", // the topic card's subject: the Jungle's
         topic: "Adding to 20", // the topic card over the guide: MATH · Adding to 20
-        // How many, two parts of ten, counting on from a number and adding on, before making ten
-        // (counting on becomes a prerequisite here when fluency.count_on ships in Wave 1b).
+        // How many and two parts of ten before making ten; counting from any number and adding on
+        // before counting on from the bigger number (fluency.count_on, Wave 1b), which doubles and
+        // adding within 20 build on.
         warmUp: ["number_sense.cardinality", "operations.number_bonds_10", "number_sense.count_sequence", "operations.join_separate_10"],
         guide: guide({
           name: "Rhythm the Frog",
@@ -243,7 +244,9 @@ export const LANDS: readonly Land[] = [
       jungle("hammock_hollow", {
         subject: "math", // the topic card's subject: the Jungle's
         topic: "Adding & Taking Away", // the topic card: MATH · Adding & Taking Away
-        warmUp: ["number_sense.cardinality"], // counting how many before adding to and taking from
+        // Counting how many before adding to and taking from; quick looks before facts to 5, which
+        // reads subitize's readiness (Wave 1b E7), so a child who never visited Jaguar Rocks warms up here.
+        warmUp: ["number_sense.cardinality", "number_sense.subitize"],
         guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
         need: "Coconuts drop in and roll out. How many does Zen have now?", // what the place needs
         thanks: "You put the parts together, slowly and carefully!", // said when the area is helped; interim until Hop Off the Log (1b) takes some away, then "You counted what came in and what rolled out!"

@@ -44,7 +44,8 @@ describe("invariant 1: variety", () => {
     expect(fixed, "an entry that now meets the rule: delete it").toEqual([]);
   });
 
-  it("leaves only the six skills whose second kind comes after Wave 1a, and no place", () => {
+  it("leaves only the nine skills whose second kind comes later (F2 of Wave 1b), and no place", () => {
+    // Wave 1a's six, and the three skills Wave 1b adds to the graph (contract wave-1b.md §3.1 F2).
     expect(Object.keys(VARIETY_PENDING).sort()).toEqual(
       [
         "equality.unknown_position",
@@ -53,9 +54,12 @@ describe("invariant 1: variety", () => {
         "number_sense.subitize",
         "operations.join_separate_10",
         "operations.story_problems_10",
+        "fluency.count_on",
+        "fluency.doubles_near",
+        "measurement.attributes",
       ].sort(),
     );
-    for (const entry of Object.values(VARIETY_PENDING)) expect(["1b", "2"]).toContain(entry.wave); // each one waits on a later wave
+    for (const entry of Object.values(VARIETY_PENDING)) expect(["1b", "2", "3"]).toContain(entry.wave); // each one waits on a later wave
   });
 
   it("gives every pending entry a wave and a reason, and names a real skill or live place", () => {
@@ -68,7 +72,7 @@ describe("invariant 1: variety", () => {
   });
 
   it("holds the skills and places that already meet it (they never fall back)", () => {
-    // Every skill but the six still waiting, and every live place: Wave 1a gave each a second or third kind.
+    // Every skill but the nine still waiting, and every live place: Wave 1a gave each a second or third kind.
     for (const skill of Object.keys(SKILL_DAG).filter((s) => VARIETY_PENDING[s] === undefined)) {
       expect(skillKinds(skill).size, skill).toBeGreaterThanOrEqual(MIN_KINDS_PER_SKILL);
     }

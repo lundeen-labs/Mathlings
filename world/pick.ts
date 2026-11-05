@@ -8,6 +8,9 @@
  *                  Only a skill with at least one item to play counts (content/index.ts `SKILLS_WITH_ITEMS`,
  *                  the same rule as story/progress.ts `placeGoal`), so a skill with nothing to play (Quick
  *                  looks before its kinds ship) never pulls Newton to a place where nothing teaches it.
+ *                  Readiness reads the same graph as the session (mastery/select.ts `playableGraph`): a
+ *                  prerequisite with nothing to play (counting on before its kind ships) never holds
+ *                  a skill (adding within 20) off the fringe.
  *   0.3 x review   how far its most forgotten mastered skill has slipped, once that skill is due for review
  *                  (mastery/retention.ts): 1 minus the share of its learned P(known) still retrievable.
  *   0.2 x variety  1 when the place is not one of the last two the child played.
@@ -24,7 +27,7 @@ import { isMastered } from "../mastery/bkt";
 import { SKILL_DAG } from "../mastery/dag"; // each skill's topic, for the reason sentence
 import { isReady } from "../mastery/readiness";
 import { isDueForReview, retrievability } from "../mastery/retention";
-import type { MasteryState } from "../mastery/select";
+import { type MasteryState, playableGraph } from "../mastery/select"; // playableGraph: the graph without prerequisites nothing trains
 import { REGIONS, type Region } from "../rewards/catalog";
 
 /** How much each part counts toward a place's sum (architecture §3.3). They add up to 1. */
@@ -114,11 +117,12 @@ function slipped(mastery: MasteryState, skill: SkillId, clock: PickClock): numbe
 export function placeScores(mastery: MasteryState, clock: PickClock, recentAreas: readonly string[], options: PickOptions = {}): PlaceScore[] {
   const regions = options.regions ?? REGIONS; // the places, in order
   const playable = options.playable ?? SKILLS_WITH_ITEMS; // the skills with items
+  const dag = playableGraph(SKILL_DAG, playable); // a prerequisite nothing trains yet never holds a skill back, as in the session
   const recent = new Set(recentAreas.slice(0, VARIETY_WINDOW)); // the last two places played
   return regions
     .filter((r) => hasSomethingToPlay(r, playable)) // a place with nothing to play is never suggested
     .map((r) => {
-      const fringeSkill = r.skills.find((s) => playable.has(s) && isReady(s, mastery) && !(mastery[s] && isMastered(mastery[s]))); // ready, not mastered, has items
+      const fringeSkill = r.skills.find((s) => playable.has(s) && isReady(s, mastery, dag) && !(mastery[s] && isMastered(mastery[s]))); // ready, not mastered, has items
       let review = 0; // the most slipped skill's share
       let reviewSkill: SkillId | undefined;
       for (const s of r.skills) {

@@ -50,9 +50,11 @@ export const REGIONS: Region[] = [
     guide: "beaker",
     skills: ["number_sense.count", "number_sense.count_sequence", "number_sense.cardinality", "number_sense.compare"],
   },
-  { id: "fact_forest", name: "Lily Pond", guide: "rhythm", skills: ["fluency.make_ten", "fluency.add_within_20"] },
+  // Lily Pond in teaching order (Wave 1b E4): make ten stays first, so Palette's heart is unchanged.
+  { id: "fact_forest", name: "Lily Pond", guide: "rhythm", skills: ["fluency.make_ten", "fluency.count_on", "fluency.doubles_near", "fluency.add_within_20"] },
   { id: "place_valley", name: "Tower Cliffs", guide: "atlas", skills: ["place_value.teen", "place_value.two_digit"] },
-  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation", "equality.unknown_position"] },
+  // Heavier and lighter is appended (Wave 1b E4): Palette's heart reads a place's first skill, and Equa's must stay.
+  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation", "equality.unknown_position", "measurement.attributes"] },
   {
     id: "jaguar_rocks",
     name: "Jaguar Rocks",
@@ -92,6 +94,10 @@ export const MATHLINGS: Mathling[] = [
   { id: "bondi", name: "Bondi", skill: "operations.number_bonds_10", concept: "Two parts, one whole", region: "hammock_hollow", gateway: false },
   { id: "fivey", name: "Fivey", skill: "fluency.within_5", concept: "Facts to 5", region: "hammock_hollow", gateway: false },
   { id: "riddle", name: "Riddle", skill: "equality.unknown_position", concept: "Missing numbers", region: "balance_bay", gateway: false },
+  // Wave 1b (contract E5): the same rule, appended; name-only cards until they are drawn.
+  { id: "onny", name: "Onny", skill: "fluency.count_on", concept: "Counting on", region: "fact_forest", gateway: false },
+  { id: "twinny", name: "Twinny", skill: "fluency.doubles_near", concept: "Doubles", region: "fact_forest", gateway: false },
+  { id: "hefty", name: "Hefty", skill: "measurement.attributes", concept: "Heavier & lighter", region: "balance_bay", gateway: false },
 ];
 
 /** Look up the Mathling bound to a skill, if any. */

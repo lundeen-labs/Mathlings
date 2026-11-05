@@ -233,6 +233,14 @@ describe("session loop", () => {
 const LADDERS = kindLadders(skillLadders(CONTENT), CONTENT);
 const regionSkills = (id: string) => REGIONS.find((r) => r.id === id)!.skills;
 
+/**
+ * Wave 1b's two skills that become ready roots at Lily Pond and Seesaw River while their prerequisites have
+ * no items (contract wave-1b.md §2.3 item 3): doubles (its count_on prerequisite dropped by `playableGraph`
+ * until count_on items land) and heavier and lighter (a root). The on-ramp and offer tests below seed them
+ * known, so a package that lands either kind's items alone leaves those tests about what they test.
+ */
+const WAVE_1B_ROOTS_KNOWN: Record<SkillId, number> = { "fluency.doubles_near": 0.97, "measurement.attributes": 0.97 };
+
 /** Seed P(known) for some skills before the session opens (as a placement or earlier play would). */
 async function seed(pKnown: Record<SkillId, number>): Promise<void> {
   const db = await openMathlingsDB();
@@ -277,6 +285,9 @@ describe("the on-ramp of an area whose skills are not ready", () => {
 
   it("Lily Pond and Seesaw River warm up with their own warm-up skills, drawn on their own boards", async () => {
     for (const region of ["fact_forest", "balance_bay"]) {
+      // Wave 1b's ready roots known (contract §2.3 item 3): once doubles or heavier-and-lighter items land, a
+      // ready skill of the area would take the place off its on-ramp, which is what this test is about.
+      await seed(WAVE_1B_ROOTS_KNOWN);
       const s = track(await createSession(undefined, region));
       const warmUp = junglePlace(region)!.warmUp;
       let seen = 0;
@@ -306,21 +317,23 @@ describe("the on-ramp of an area whose skills are not ready", () => {
     // make ten waits on counting how many and on number bonds, which Under the Leaf and Coconut Spill
     // train at Hammock Hollow: with counting how many known but number bonds not, Lily Pond is on its
     // on-ramp. (A prerequisite nothing trains is ignored: mastery/select.test.ts, playableGraph.)
-    await seed({ "number_sense.count": 0.97, "number_sense.cardinality": 0.97 });
+    // Every session also knows Wave 1b's doubles and heavier and lighter (contract §2.3 item 3), so a
+    // doubles item, once it lands, is never the ready skill that ends the on-ramp before count_on does.
+    await seed({ ...WAVE_1B_ROOTS_KNOWN, "number_sense.count": 0.97, "number_sense.cardinality": 0.97 });
     const r = track(await createSession(undefined, "fact_forest"));
     expect(r.presentation()).toMatchObject({ onRamp: true, hintStart: "strategy" });
     r.close();
     await deleteDB("mathlings");
     // With number bonds known as well, Lily Pond is ready (and plays at the tier the mastery nudge picks,
     // not the floor).
-    await seed({ "number_sense.count": 0.97, "number_sense.cardinality": 0.97, "operations.number_bonds_10": 0.97 });
+    await seed({ ...WAVE_1B_ROOTS_KNOWN, "number_sense.count": 0.97, "number_sense.cardinality": 0.97, "operations.number_bonds_10": 0.97 });
     const s = track(await createSession(undefined, "fact_forest"));
     expect(s.presentation()).toMatchObject({ onRamp: false, warmUp: false, hintStart: "nudge" });
     expect(s.presentation()?.cpa).toBeUndefined();
     s.close();
     await deleteDB("mathlings");
     // Its own P(known): make ten at 0.75 is shown, whatever its prerequisites read.
-    await seed({ "fluency.make_ten": 0.75 });
+    await seed({ ...WAVE_1B_ROOTS_KNOWN, "fluency.make_ten": 0.75 });
     const t = track(await createSession(undefined, "fact_forest"));
     expect(t.presentation()).toMatchObject({ onRamp: false, warmUp: false });
   });
@@ -391,7 +404,8 @@ describe("the on-ramp of an area whose skills are not ready", () => {
     // The facts to 20 known a little, two of the smallest facts answered right, and a child who keeps
     // missing (so the area stays on its on-ramp): the warm-ups go on from there (sums to 5), not up to the
     // facts the skill's height would reach, and never to Leap Frog.
-    await seed({ "fluency.add_within_20": 0.3 });
+    // Heavier and lighter known (contract §2.3 item 3): once its items land it is a ready root here.
+    await seed({ "fluency.add_within_20": 0.3, "measurement.attributes": 0.97 });
     const db = await openMathlingsDB();
     for (const [n, id] of ["fact:1+1", "fact:1+2"].entries()) {
       await putAttempt(db, { activityId: id, skills: ["fluency.add_within_20"], correct: true, predicted: 0.5, ts: 1000 + n });
@@ -498,12 +512,14 @@ describe("Newton's offer after three first-try misses in a row", () => {
 
   it("offers a place where the child has something ready to learn, down the chain of warm-up places", () => {
     // A fresh learner: Seesaw River's warm-up home is Lily Pond, which is not ready either, so the offer
-    // walks on to Banana Grove (counting is a root skill, always ready).
-    expect(offerPlaceFor("balance_bay", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
-    expect(offerPlaceFor("fact_forest", {})).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    // walks on to Banana Grove (counting is a root skill, always ready). Every map here also knows Wave 1b's
+    // doubles and heavier and lighter (contract §2.3 item 3), so Lily Pond is never ready on doubles alone.
+    const roots = Object.fromEntries(Object.entries(WAVE_1B_ROOTS_KNOWN).map(([sk, p]) => [sk, { pKnown: p }]));
+    expect(offerPlaceFor("balance_bay", roots)).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    expect(offerPlaceFor("fact_forest", roots)).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
     // Counting how many known: Lily Pond's make ten still waits on number bonds, so the offer walks on to
     // Hammock Hollow (Lily Pond's warm-up home for number bonds), where adding and taking away is ready.
-    const known = { "number_sense.count": { pKnown: 0.97 }, "number_sense.cardinality": { pKnown: 0.97 } };
+    const known = { ...roots, "number_sense.count": { pKnown: 0.97 }, "number_sense.cardinality": { pKnown: 0.97 } };
     expect(offerPlaceFor("balance_bay", known)).toEqual({ placeId: "hammock_hollow", placeName: "Hammock Hollow" });
     // Number bonds known too: Lily Pond's make ten is ready, so Seesaw River offers Lily Pond.
     const bonds = { ...known, "operations.number_bonds_10": { pKnown: 0.97 } };
@@ -514,7 +530,7 @@ describe("Newton's offer after three first-try misses in a row", () => {
     expect(offerPlaceFor("number_meadow", {})).toBeNull(); // the root area has no warm-up place
     // Whatever the mastery, the place named is one whose line is listed for narration.
     const listed = new Set(sessionLines().map((l) => l.text));
-    const states: Record<SkillId, { pKnown: number }>[] = [{}, known, bonds, { "number_sense.count": { pKnown: 0.97 } }];
+    const states: Record<SkillId, { pKnown: number }>[] = [{}, roots, known, bonds, { ...roots, "number_sense.count": { pKnown: 0.97 } }];
     for (const region of REGIONS) {
       for (const m of states) {
         const place = offerPlaceFor(region.id, m);
@@ -540,6 +556,18 @@ describe("Newton's offer after three first-try misses in a row", () => {
     }
     expect(lines.map((l) => l.text)).toEqual(expect.arrayContaining(["Want to try Banana Grove for a bit?", "Want to try Lily Pond for a bit?"]));
     expect(sessionLines(new Set())).toEqual([]); // nothing to play: nothing to offer
+  });
+
+  it("names a warm-up skill's home only once that skill has items: quick looks at Hammock Hollow (Wave 1b E7)", () => {
+    const offerTexts = (playable?: ReadonlySet<SkillId>) => sessionLines(playable).map((l) => l.text);
+    const jaguar = "Want to try Jaguar Rocks for a bit?";
+    expect(offerTexts()).not.toContain(jaguar); // no quick-looks items yet: nothing to warm up with there
+    const withSpots = new Set<SkillId>([...SKILLS_WITH_ITEMS, "number_sense.subitize"]); // once Jaguar Spots ships
+    expect(offerTexts(withSpots)).toContain(jaguar);
+    // A child who knows all of Banana Grove: Hammock Hollow offers Banana Grove now, and Jaguar Rocks once quick looks play.
+    const grove = Object.fromEntries(REGIONS[0].skills.map((sk) => [sk, { pKnown: 0.97 }]));
+    expect(offerPlaceFor("hammock_hollow", grove)).toEqual({ placeId: "number_meadow", placeName: "Banana Grove" });
+    expect(offerPlaceFor("hammock_hollow", grove, withSpots)).toEqual({ placeId: "jaguar_rocks", placeName: "Jaguar Rocks" });
   });
 });
 

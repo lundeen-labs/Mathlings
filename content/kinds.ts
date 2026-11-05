@@ -68,18 +68,25 @@ export interface VarietyPending {
  * since Wave 1a's integration (contract `docs/curriculum/delivery/wave-0-1a.md` §2.3 item 12): the list
  * must equal the real violators in CONTENT, so a kind that fixes an entry deletes it in the same change,
  * and a new violator fails the test. Every live place has 3 kinds or more, so only skills are listed: the
- * six whose second kind comes in a later wave (Wave 1b, or a catalogue gap for Wave 2 to design).
+ * six whose second kind comes in a later wave (Wave 1b, or a catalogue gap for Wave 2 to design), and the
+ * three skills Wave 1b adds (counting on, doubles, heavier and lighter), each with one kind in 1b. Each
+ * reason describes the skill once Wave 1b's kinds have landed (contract `docs/curriculum/delivery/wave-1b.md`
+ * §3.1 F2).
  */
 export const VARIETY_PENDING: Readonly<Record<string, VarietyPending>> = {
-  "number_sense.subitize": { wave: "2", reason: "no kind yet: Jaguar Spots (#6) ships in Wave 1b and Peek Basket (#5) after it" },
+  "number_sense.subitize": { wave: "2", reason: "one kind, Jaguar Spots (#6); Peek Basket (#5) in Wave 2" },
   "operations.join_separate_10": { wave: "1b", reason: "Hop On the Log (#30) in 1a, Hop Off the Log (#31) in 1b" },
   "operations.story_problems_10": {
-    wave: "1b",
-    reason: "no kind yet: Hop On the Log (#30) grades no answer to its story until it asks \"how many now?\"; Nest Story (#50) in 1b",
+    wave: "2",
+    reason: "one kind, Nest Story (#50); Hop On the Log's \"how many now?\" (#30) or #45 is the second",
   },
   "number_sense.compare_numerals": { wave: "2", reason: "design gap: the catalogue gives it one kind, Number Showdown (#15)" },
   "fluency.within_5": { wave: "2", reason: "design gap: the catalogue gives it one kind, Five-Finger Facts (#28)" },
   "equality.unknown_position": { wave: "2", reason: "design gap: the catalogue gives it one kind, Mystery Stone (#44)" },
+  // Wave 1b's three new skills (contract wave-1b.md E3): each gets one kind in 1b.
+  "fluency.count_on": { wave: "2", reason: "design gap: one kind, Count On From the Bigger (#38)" },
+  "fluency.doubles_near": { wave: "2", reason: "design gap: one kind, Pond Reflection (#36); a fact_recall:doubles kind is the cheap second" },
+  "measurement.attributes": { wave: "3", reason: "one kind, Which Is Heavier? (#67); the Wave 3 measurement families add the second" },
 };
 
 /**

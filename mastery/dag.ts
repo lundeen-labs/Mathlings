@@ -21,16 +21,16 @@ export interface SkillNode {
 
 /**
  * The skills the engine teaches, each homed in one live Jungle place (`rewards/catalog.ts` REGIONS).
- * The first eight shipped before the curriculum roadmap; the nine after them open with Wave 1a
- * (`docs/curriculum/delivery/wave-0-1a.md` §3 F0.5).
+ * The first eight shipped before the curriculum roadmap; the nine after them opened with Wave 1a
+ * (`docs/curriculum/delivery/wave-0-1a.md` §3 F0.5); the last three join with Wave 1b
+ * (`docs/curriculum/delivery/wave-1b.md` E3).
  *
- * Interim edges, until the prerequisite each one stands in for ships (the doc's edge in brackets):
- *   compare_numerals <- compare           [+ numerals_20, not charted yet]
- *   within_5         <- number_bonds_10   [+ subitize, once its Quick Looks kinds ship in Wave 1b]
+ * Edges that differ from the doc's graph (the doc's edge in brackets):
+ *   compare_numerals <- compare           [+ numerals_20, not charted yet: interim until it is]
  *   unknown_position <- relation          [+ subtraction.missing_addend, a Coral Reef skill: it can never be a
  *                                          Jungle prerequisite while unknown_position is homed in the Jungle]
- *   add_within_20    <- make_ten          [+ fluency.count_on, which moves to Wave 1b with its only kind, #38]
- * subitize is a root with no kind yet: it waits for Peek Basket and Jaguar Spots.
+ * A prerequisite with no items yet (count_on, subitize, doubles_near and attributes until their Wave 1b kinds
+ * land) changes no session: `mastery/select.ts` `playableGraph` drops it.
  */
 export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "number_sense.count": {
@@ -73,7 +73,7 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "fluency.add_within_20": {
     id: "fluency.add_within_20",
     label: "Add within 20",
-    prerequisites: ["fluency.make_ten"],
+    prerequisites: ["fluency.make_ten", "fluency.count_on"],
     gateway: true,
     domain: "OA",
     grade: "1",
@@ -177,7 +177,7 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "fluency.within_5": {
     id: "fluency.within_5",
     label: "Add and subtract within 5",
-    prerequisites: ["operations.number_bonds_10"],
+    prerequisites: ["operations.number_bonds_10", "number_sense.subitize"],
     domain: "OA",
     grade: "K",
     standards: ["K.OA.5"],
@@ -191,6 +191,35 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
     grade: "1",
     standards: ["1.OA.8"],
     topic: "Missing numbers",
+  },
+
+  // Wave 1b (contract E3): Lily Pond and Seesaw River.
+  "fluency.count_on": {
+    id: "fluency.count_on",
+    label: "Count on from the bigger number",
+    prerequisites: ["number_sense.count_sequence", "operations.join_separate_10"],
+    domain: "OA",
+    grade: "1",
+    standards: ["1.OA.5"],
+    topic: "Counting on",
+  },
+  "fluency.doubles_near": {
+    id: "fluency.doubles_near",
+    label: "Doubles and near doubles",
+    prerequisites: ["fluency.count_on"],
+    domain: "OA",
+    grade: "1",
+    standards: ["1.OA.6"],
+    topic: "Doubles",
+  },
+  "measurement.attributes": {
+    id: "measurement.attributes",
+    label: "Heavier and lighter",
+    prerequisites: [],
+    domain: "MD",
+    grade: "PK",
+    standards: ["P-MATH 9", "K.MD.1", "K.MD.2"],
+    topic: "Heavier & lighter",
   },
 };
 

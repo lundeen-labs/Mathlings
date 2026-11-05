@@ -86,7 +86,7 @@ describe("the saga's lands", () => {
         }
       }
     }
-    // The contract's lists (docs/curriculum/delivery/wave-0-1a.md §3 F0.5).
+    // The contracts' lists (docs/curriculum/delivery/wave-0-1a.md §3 F0.5; Hammock Hollow's quick looks, wave-1b.md E7).
     const warmUp = Object.fromEntries(livePlaces(LANDS[0]).map((p) => [p.id, p.warmUp]));
     expect(warmUp).toEqual({
       number_meadow: [],
@@ -94,7 +94,7 @@ describe("the saga's lands", () => {
       place_valley: ["number_sense.cardinality"],
       balance_bay: ["fluency.add_within_20"],
       jaguar_rocks: ["number_sense.cardinality"],
-      hammock_hollow: ["number_sense.cardinality"],
+      hammock_hollow: ["number_sense.cardinality", "number_sense.subitize"],
     });
   });
 
@@ -208,8 +208,20 @@ describe("the saga's lands", () => {
 const EVERY_SKILL: ReadonlySet<string> = new Set(Object.keys(SKILL_DAG));
 /** The 8 skills that had items before Wave 1a: what a save from then mastered. */
 const FIRST_EIGHT = ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20", "place_value.teen", "place_value.two_digit", "equality.relation"];
-/** Wave 1a as integrated: every skill has items except Quick looks, whose kinds ship in Wave 1b. */
-const WAVE_1A: ReadonlySet<string> = new Set(Object.keys(SKILL_DAG).filter((s) => s !== "number_sense.subitize"));
+/**
+ * Wave 1a as integrated: every f95f5cd skill but Quick looks, written out so the set keeps its meaning as
+ * Wave 1b adds skills (15 had items at f95f5cd; story problems had none, and counts as playable here).
+ */
+const WAVE_1A: ReadonlySet<string> = new Set([
+  "number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20",
+  "place_value.teen", "place_value.two_digit", "equality.relation", "number_sense.count_sequence", "number_sense.one_more_less",
+  "number_sense.compare_numerals", "operations.join_separate_10", "operations.story_problems_10", "operations.number_bonds_10",
+  "fluency.within_5", "equality.unknown_position",
+]);
+/** What a save that finished the Jungle in Wave 1a mastered: the 15 skills with items at f95f5cd. */
+const WAVE_1A_MASTERED = [...WAVE_1A].filter((s) => s !== "operations.story_problems_10");
+/** After Wave 1b every skill has items: Wave 1a's, Quick looks and the three new skills (contract E3). */
+const WAVE_1B: ReadonlySet<string> = new Set([...WAVE_1A, "number_sense.subitize", "fluency.count_on", "fluency.doubles_near", "measurement.attributes"]);
 
 describe("story progress", () => {
   const all = (ids: string[]) => Object.fromEntries(ids.map((s) => [s, 0.99]));
@@ -245,12 +257,47 @@ describe("story progress", () => {
   });
 
   it("lets a fresh save help Jaguar Rocks and the whole Jungle while Quick looks has no items", () => {
-    const pKnown = all(Object.keys(SKILL_DAG).filter((s) => s !== "number_sense.subitize")); // everything Wave 1a plays
+    const pKnown = all([...WAVE_1A]); // everything Wave 1a plays
     const state = storyState({ pKnown, playable: WAVE_1A });
     expect(state.places.jaguar_rocks).toBe("helped"); // one more, one less and comparing numbers are enough
     expect(state.helpedLands).toEqual(["jungle"]); // the Jungle can be finished
     expect(dueBeats({ pKnown, playable: WAVE_1A }).some((b) => b.key === "land_helped:jungle")).toBe(true); // with its farewell
     expect(storyState({ pKnown, playable: EVERY_SKILL }).places.jaguar_rocks).toBe("open"); // once Quick looks plays, it asks for that too
+  });
+
+  it("names only skills the graph knows in the frozen wave sets: 16 for Wave 1a, 20 for Wave 1b", () => {
+    for (const s of WAVE_1B) expect(SKILL_DAG[s], s).toBeDefined();
+    expect(WAVE_1A.size).toBe(16);
+    expect(WAVE_1B.size).toBe(20);
+  });
+
+  it("once Wave 1b's items ship, Jaguar Rocks asks for quick looks (contract E21, E17)", () => {
+    const jaguar = livePlaces(LANDS[0]).find((p) => p.id === "jaguar_rocks");
+    if (!jaguar) throw new Error("Jaguar Rocks is not a live place");
+    expect(placeGoal(jaguar, WAVE_1B)).toEqual(["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"]);
+    // A save that knows every other skill: Jaguar Rocks is still open, and the story sends the child there.
+    const pKnown = all([...WAVE_1B].filter((s) => s !== "number_sense.subitize"));
+    const state = storyState({ pKnown, playable: WAVE_1B });
+    expect(state.places.jaguar_rocks).toBe("open");
+    expect(state.helpedLands).toEqual([]);
+    expect(dueBeats({ pKnown, playable: WAVE_1B })[0].ask?.placeId).toBe("jaguar_rocks");
+  });
+
+  it("keeps a save's stamps, the Jungle and its souvenir when Wave 1b grows four goals after it finished the Jungle in 1a", () => {
+    const pKnown = all(WAVE_1A_MASTERED); // every Wave 1a skill with items mastered
+    expect(storyState({ pKnown, playable: new Set(WAVE_1A_MASTERED) }).helpedLands).toEqual(["jungle"]); // the Jungle finished at f95f5cd
+    // By mastery alone, the four places whose goals grow in 1b now ask for more (E17).
+    const bare = storyState({ pKnown, playable: WAVE_1B });
+    expect(bare.stamps).toEqual(["number_meadow", "place_valley"]);
+    expect(bare.helpedLands).toEqual([]);
+    // The save owns every thank-you sticker and the Jungle's land sticker and background: nothing is taken back.
+    const placesKept = new Set(REGIONS.map((r) => r.id));
+    const kept = storyState({ pKnown, playable: WAVE_1B, placesKept, landsKept: new Set(["jungle"]) });
+    expect(kept.stamps).toEqual(["number_meadow", "fact_forest", "place_valley", "balance_bay", "jaguar_rocks", "hammock_hollow"]);
+    expect(kept.helpedLands).toEqual(["jungle"]);
+    expect(kept.souvenirs).toEqual(["Newton's compass"]);
+    const heard = new Set(["prologue", ...REGIONS.map((r) => `place_helped:${r.id}`), "land_helped:jungle"]);
+    expect(nextBeat({ pKnown, playable: WAVE_1B, placesKept, landsKept: new Set(["jungle"]) }, heard)).toBeNull(); // no thank-you twice
   });
 
   it("asks of each place today exactly its skills that some item trains", () => {

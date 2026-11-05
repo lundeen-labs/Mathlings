@@ -43,12 +43,12 @@ describe("rewards/rewardCatalog", () => {
     expect(new Set(ids).size).toBe(ids.length); // no id appears twice
   });
 
-  it("has the planned counts per kind (a sticker per skill and place, the 17 Mathlings)", () => {
-    expect(STICKERS.length).toBe(28); // 17 skills + 6 places + 1 land + 4 milestones
-    expect(CHARACTERS.length).toBe(17); // the 17 Mathlings
+  it("has the planned counts per kind (a sticker per skill and place, the 20 Mathlings)", () => {
+    expect(STICKERS.length).toBe(31); // 20 skills + 6 places + 1 land + 4 milestones
+    expect(CHARACTERS.length).toBe(20); // the 20 Mathlings
     expect(BACKGROUNDS.length).toBe(6); // jungle path + 4 painted places + whole map
     expect(THEMES.length).toBe(7); // default, calm, high contrast + 4 decorative
-    expect(REWARD_CATALOGUE.length).toBe(58); // the sum
+    expect(REWARD_CATALOGUE.length).toBe(64); // the sum
     for (const r of REWARD_CATALOGUE) expect(REWARD_KINDS).toContain(r.kind); // only the four kinds
   });
 
@@ -80,10 +80,12 @@ describe("rewards/rewardCatalog", () => {
     expect(Object.keys(SKILL_STICKER_ORDER)).toEqual(REGIONS.map((r) => r.id)); // one list per Jungle place
     for (const r of REGIONS) expect([...SKILL_STICKER_ORDER[r.id]].sort(), r.id).toEqual([...r.skills].sort()); // the same skills
     expect(SKILL_STICKER_ORDER.number_meadow.at(-1)).toBe("number_sense.count_sequence"); // joined Banana Grove in Wave 1a
-    expect(SKILL_STICKER_ORDER.balance_bay.at(-1)).toBe("equality.unknown_position"); // joined Seesaw River in Wave 1a
+    // Wave 1b appends (contract E4): a sticker a child already owns keeps its place and picture.
+    expect(SKILL_STICKER_ORDER.fact_forest).toEqual(["fluency.make_ten", "fluency.add_within_20", "fluency.count_on", "fluency.doubles_near"]);
+    expect(SKILL_STICKER_ORDER.balance_bay).toEqual(["equality.relation", "equality.unknown_position", "measurement.attributes"]); // unknown_position joined in Wave 1a
   });
 
-  it("reuses the 17 Mathlings as characters with the same ids, names and skills", () => {
+  it("reuses the 20 Mathlings as characters with the same ids, names and skills", () => {
     expect(CHARACTERS.map((c) => c.id)).toEqual(MATHLINGS.map((m) => m.id)); // same ids, same order: old saves keep working
     for (const m of MATHLINGS) {
       const c = rewardById(m.id); // the character item for this Mathling
@@ -167,8 +169,8 @@ describe("rewards/rewardCatalog", () => {
     };
     expect([...GUIDE_PICTURED_MATHLINGS].sort()).toEqual(Object.keys(before).sort());
     for (const [id, file] of Object.entries(before)) expect(rewardById(id)?.art, id).toEqual({ source: "character-sprite", file });
-    // The nine Wave 1a Mathlings (contract D6): their name only, never another animal's picture.
-    const named = ["nexty", "oneup", "biggie", "peeka", "hopsy", "fable", "bondi", "fivey", "riddle"];
+    // The nine Wave 1a Mathlings (contract D6) and the three of Wave 1b (E5): their name only, never another animal's picture.
+    const named = ["nexty", "oneup", "biggie", "peeka", "hopsy", "fable", "bondi", "fivey", "riddle", "onny", "twinny", "hefty"];
     expect(CHARACTERS.filter((c) => c.art.source === "name-card").map((c) => c.id)).toEqual(named);
     for (const id of named) expect(rewardById(id)?.art, id).toEqual(NAME_CARD);
     expect(NAME_CARD).toEqual({ source: "name-card", file: "" }); // no file to load

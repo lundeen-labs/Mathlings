@@ -32,9 +32,9 @@ export interface Friend {
 export const FRIENDS: readonly Friend[] = [
   { animal: "newton", mathlingIds: ["tally", "sumo", "rodney", "equa"], grows: "Newton grows closer at each of the four big checkpoints." },
   { animal: "beaker", mathlingIds: ["tally", "nexty", "howmany", "moreless"], grows: "Beaker grows closer with each Banana Grove skill." },
-  { animal: "rhythm", mathlingIds: ["tenny", "sumo"], grows: "Rhythm grows closer with each Lily Pond skill." },
+  { animal: "rhythm", mathlingIds: ["tenny", "sumo", "onny", "twinny"], grows: "Rhythm grows closer with each Lily Pond skill." },
   { animal: "atlas", mathlingIds: ["teenie", "rodney"], grows: "Atlas grows closer with each Tower Cliffs skill." },
-  { animal: "pixel", mathlingIds: ["equa", "riddle"], grows: "Pixel grows closer with each Seesaw River skill." },
+  { animal: "pixel", mathlingIds: ["equa", "riddle", "hefty"], grows: "Pixel grows closer with each Seesaw River skill." },
   { animal: "echo", mathlingIds: ["howmany", "moreless", "equa"], grows: "Echo grows closer with each maths word you learn: how many, more and less, equals." },
   { animal: "palette", mathlingIds: ["tally", "tenny", "teenie", "equa", "peeka", "hopsy"], grows: "Palette grows closer with the first skill of each place." },
   { animal: "sage", mathlingIds: ["peeka", "oneup", "biggie"], grows: "Sage grows closer with each Jaguar Rocks skill." },
@@ -71,6 +71,9 @@ export const PRACTICE: Record<string, string> = {
   bondi: "two parts that make a whole",
   fivey: "facts to 5",
   riddle: "finding missing numbers",
+  onny: "counting on from the bigger number",
+  twinny: "doubles and near doubles",
+  hefty: "heavier and lighter",
 };
 
 /** The concepts (from the Mathling catalog) that grow a friendship, in catalog order. */

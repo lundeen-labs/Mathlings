@@ -26,6 +26,13 @@ describe("CollectionView (Jungle Friends)", () => {
     expect(screen.getByTestId("friend-rhythm")).toHaveTextContent("Master making ten to meet Rhythm.");
   });
 
+  it("grows Rhythm and Pixel with the Wave 1b skills: four Lily Pond hearts, three Seesaw River hearts", () => {
+    render(<CollectionView owned={new Set(["onny", "hefty"])} onBack={vi.fn()} />);
+    expect(screen.getByTestId("friend-rhythm")).toHaveTextContent("1 of 4 friendship hearts"); // counting on
+    expect(screen.getByTestId("friend-pixel")).toHaveTextContent("1 of 3 friendship hearts"); // heavier and lighter
+    expect(screen.getByTestId("friend-palette")).toHaveTextContent("Not met yet"); // neither is a place's first skill
+  });
+
   it("counts the friends met", () => {
     render(<CollectionView owned={new Set(["tally"])} onBack={vi.fn()} />);
     // tally grows Newton, Beaker, Palette and Journey.

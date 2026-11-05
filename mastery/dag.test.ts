@@ -52,18 +52,21 @@ describe("skill DAG", () => {
 
   it("rejects what is not a standard", () => {
     for (const bad of ["K.CC", "3.OA.1", "K.cc.4", "P-MATH", "K.CC.4e", "1.NBT.2 "]) expect(bad).not.toMatch(STANDARD);
-    for (const good of ["K.CC.4b", "1.OA.6", "2.MD.8", "P-MATH 2"]) expect(good).toMatch(STANDARD);
+    for (const good of ["K.CC.4b", "1.OA.6", "2.MD.8", "P-MATH 2", "P-MATH 9", "K.MD.2"]) expect(good).toMatch(STANDARD);
+    expect(SKILL_DAG["measurement.attributes"].standards).toContain("P-MATH 9"); // the first PreK measurement code
   });
 
-  it("holds the Wave 1a skills with exactly the interim edges of the contract (no count_on yet)", () => {
-    // docs/curriculum/delivery/wave-0-1a.md §3 F0.5.
+  it("holds the Wave 1b skills with the doc's edges, keeping only the two that must differ", () => {
+    // docs/curriculum/delivery/wave-1b.md E3: count_on, doubles_near and attributes join; add_within_20 <- count_on
+    // and within_5 <- subitize are restored. compare_numerals <- compare stays interim (numerals_20 is not charted)
+    // and unknown_position <- relation stays (its other prerequisite is a Coral Reef skill).
     const edges = Object.fromEntries(Object.values(SKILL_DAG).map((n) => [n.id, n.prerequisites]));
     expect(edges).toEqual({
       "number_sense.count": [],
       "number_sense.cardinality": ["number_sense.count"],
       "number_sense.compare": ["number_sense.cardinality"],
       "fluency.make_ten": ["number_sense.cardinality", "operations.number_bonds_10"],
-      "fluency.add_within_20": ["fluency.make_ten"],
+      "fluency.add_within_20": ["fluency.make_ten", "fluency.count_on"],
       "place_value.teen": ["number_sense.cardinality"],
       "place_value.two_digit": ["place_value.teen"],
       "equality.relation": ["fluency.add_within_20"],
@@ -74,10 +77,21 @@ describe("skill DAG", () => {
       "operations.join_separate_10": ["number_sense.cardinality"],
       "operations.story_problems_10": ["operations.join_separate_10"],
       "operations.number_bonds_10": ["operations.join_separate_10"],
-      "fluency.within_5": ["operations.number_bonds_10"],
+      "fluency.within_5": ["operations.number_bonds_10", "number_sense.subitize"],
       "equality.unknown_position": ["equality.relation"],
+      "fluency.count_on": ["number_sense.count_sequence", "operations.join_separate_10"],
+      "fluency.doubles_near": ["fluency.count_on"],
+      "measurement.attributes": [],
     });
-    expect(SKILL_DAG["fluency.count_on"]).toBeUndefined(); // moves to Wave 1b with its only kind (#38)
+    // The three new skills, as the contract names them.
+    expect(["fluency.count_on", "fluency.doubles_near", "measurement.attributes"].map((id) => {
+      const { label, domain, grade, standards, topic } = SKILL_DAG[id];
+      return { id, label, domain, grade, standards, topic };
+    })).toEqual([
+      { id: "fluency.count_on", label: "Count on from the bigger number", domain: "OA", grade: "1", standards: ["1.OA.5"], topic: "Counting on" },
+      { id: "fluency.doubles_near", label: "Doubles and near doubles", domain: "OA", grade: "1", standards: ["1.OA.6"], topic: "Doubles" },
+      { id: "measurement.attributes", label: "Heavier and lighter", domain: "MD", grade: "PK", standards: ["P-MATH 9", "K.MD.1", "K.MD.2"], topic: "Heavier & lighter" },
+    ]);
     // The gateways are unchanged: the four checkpoints placement probes.
     expect(Object.values(SKILL_DAG).filter((n) => n.gateway).map((n) => n.id)).toEqual([
       "number_sense.count",

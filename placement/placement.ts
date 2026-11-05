@@ -146,7 +146,9 @@ export function prerequisiteClosure(skill: SkillId): SkillId[] {
  * The seeds a set of passed gates implies: every prerequisite skill of a passed
  * gate gets {@link PLACEMENT_SEED_PKNOWN}. Gates themselves are not seeded (one
  * item is not evidence enough for the gate skill), and a root gate (counting) has
- * no prerequisites, so passing it alone seeds nothing.
+ * no prerequisites, so passing it alone seeds nothing. Since Wave 1b adding within
+ * 20 also sits on counting on, so passing it seeds counting on and counting from
+ * any number too (prerequisite closure, `docs/curriculum/delivery/wave-1b.md` E7).
  */
 export function placementSeeds(passedGates: SkillId[]): MasteryState {
   const out: MasteryState = {};

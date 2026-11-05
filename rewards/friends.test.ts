@@ -54,6 +54,10 @@ describe("Jungle Friends", () => {
     expect([...(palette?.mathlingIds ?? [])].sort()).toEqual([...firsts].sort());
     expect(FRIENDS.find((f) => f.animal === "sage")?.mathlingIds).toEqual(["peeka", "oneup", "biggie"]); // Jaguar Rocks
     expect(FRIENDS.find((f) => f.animal === "zen")?.mathlingIds).toEqual(["hopsy", "bondi", "fable", "fivey"]); // Hammock Hollow
+    // Wave 1b (contract E4, E5): Lily Pond and Seesaw River gain skills after their first, so Palette's hearts stay put.
+    expect(FRIENDS.find((f) => f.animal === "rhythm")?.mathlingIds).toEqual(["tenny", "sumo", "onny", "twinny"]);
+    expect(FRIENDS.find((f) => f.animal === "pixel")?.mathlingIds).toEqual(["equa", "riddle", "hefty"]);
+    expect(FRIENDS.find((f) => f.animal === "palette")?.mathlingIds).toEqual(["tally", "tenny", "teenie", "equa", "peeka", "hopsy"]);
   });
 
   it("a mastered skill's moment belongs to its station guide, praising the practice", () => {

@@ -210,11 +210,14 @@ describe("App shell", () => {
     await screen.findByTestId("world-map");
 
     const snap = await snapshot();
-    // Adding within 20 sits on make ten, which sits on cardinality and on Hammock Hollow's number bonds.
+    // Adding within 20 sits on make ten, which sits on cardinality and on Hammock Hollow's number bonds, and on
+    // counting on (Wave 1b E7), which sits on counting from any number and on adding to and taking from.
     expect(snap.mastery).toEqual([
+      { skill: "fluency.count_on", pKnown: 0.6 },
       { skill: "fluency.make_ten", pKnown: 0.6 },
       { skill: "number_sense.cardinality", pKnown: 0.6 },
       { skill: "number_sense.count", pKnown: 0.6 },
+      { skill: "number_sense.count_sequence", pKnown: 0.6 },
       { skill: "operations.join_separate_10", pKnown: 0.6 },
       { skill: "operations.number_bonds_10", pKnown: 0.6 },
     ]);

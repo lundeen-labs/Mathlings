@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { SKILLS_WITH_ITEMS } from "../content/index";
 import { BKT_DEFAULTS, MASTERY_THRESHOLD } from "../core/constants";
 import type { SkillId } from "../core/types";
+import { SKILL_DAG } from "../mastery/dag";
 import { RETENTION_HALF_LIFE_MS } from "../mastery/retention";
 import type { MasteryState } from "../mastery/select";
 import { REGIONS } from "../rewards/catalog";
@@ -33,7 +34,8 @@ describe("newtonsPick", () => {
   });
 
   it("counts a skill on the fringe only when it is ready, not mastered and has an item to play", () => {
-    const playable = new Set<SkillId>(["number_sense.one_more_less", "number_sense.compare_numerals"]); // Jaguar Rocks without Quick looks
+    // Jaguar Rocks without Quick looks; how many in all has items too, so it stays a prerequisite that counts.
+    const playable = new Set<SkillId>(["number_sense.one_more_less", "number_sense.compare_numerals", "number_sense.cardinality", "number_sense.compare"]);
     const regions = REGIONS.filter((r) => r.id === "jaguar_rocks");
     // Quick looks is a root (always ready) but has nothing to play, and one more / one less waits on how many in all.
     expect(placeScores({}, fresh, [], { regions, playable })[0]).toMatchObject({ fringe: 0, fringeSkill: undefined });
@@ -46,6 +48,25 @@ describe("newtonsPick", () => {
     // A mastered skill is never on the fringe.
     const done = { ...ready, "number_sense.one_more_less": mastered, "number_sense.compare": { pKnown: 0.1 } };
     expect(placeScores(done, fresh, [], { regions, playable })[0]).toMatchObject({ fringe: 0 });
+  });
+
+  it("reads readiness without prerequisites nothing trains, as the session does (Wave 1b's count_on and subitize)", () => {
+    const pond = REGIONS.filter((r) => r.id === "fact_forest");
+    const tenKnown: MasteryState = { "fluency.make_ten": mastered };
+    // Counting on has no items yet: adding within 20 waits only on make ten, which is known.
+    const before = new Set<SkillId>([...SKILLS_WITH_ITEMS].filter((s) => s !== "fluency.count_on" && s !== "number_sense.subitize"));
+    expect(placeScores(tenKnown, fresh, [], { regions: pond, playable: before })[0]).toMatchObject({ fringe: 1, fringeSkill: "fluency.add_within_20" });
+    // Once counting on has items, adding within 20 waits on it too, and counting on is named once it is ready.
+    const after = new Set<SkillId>([...before, "fluency.count_on"]);
+    expect(placeScores(tenKnown, fresh, [], { regions: pond, playable: after })[0]).toMatchObject({ fringe: 0 });
+    const onReady = { ...tenKnown, "number_sense.count_sequence": mastered, "operations.join_separate_10": mastered };
+    expect(placeScores(onReady, fresh, [], { regions: pond, playable: after })[0]).toMatchObject({ fringe: 1, fringeSkill: "fluency.count_on" });
+    // Facts to 5 at Hammock Hollow, with number bonds known: quick looks holds it back only once it has items.
+    const hollow = REGIONS.filter((r) => r.id === "hammock_hollow");
+    const bonds: MasteryState = { "operations.join_separate_10": mastered, "operations.number_bonds_10": mastered };
+    expect(placeScores(bonds, fresh, [], { regions: hollow, playable: before })[0]).toMatchObject({ fringe: 1, fringeSkill: "fluency.within_5" });
+    const withSpots = new Set<SkillId>([...before, "number_sense.subitize"]);
+    expect(placeScores(bonds, fresh, [], { regions: hollow, playable: withSpots })[0]).toMatchObject({ fringe: 0 });
   });
 
   it("moves the fringe on as skills are mastered: counting done, the next ready skill with items is named", () => {
@@ -157,6 +178,17 @@ describe("pickReason", () => {
       expect(reason, reason).not.toContain("&"); // written out as "and"
       expect(reason, reason).not.toMatch(/ is due for review/); // "it is time to review", which agrees with a plural topic
     }
+  });
+
+  it("keeps every skill's reason within 14 words, the Wave 1b topics included", () => {
+    // Every skill of the graph is some place's skill, so the check above covers every one of them.
+    expect(new Set(REGIONS.flatMap((r) => r.skills))).toEqual(new Set(Object.keys(SKILL_DAG)));
+    const ready = (name: string, skill: SkillId) => pickReason(name, { regionId: "", fringe: 1, review: 0, variety: 0, sum: 0.5, fringeSkill: skill }, 2);
+    expect(ready("Lily Pond", "fluency.count_on")).toBe("Newton suggests Lily Pond because your child is ready for counting on.");
+    expect(ready("Lily Pond", "fluency.doubles_near")).toBe("Newton suggests Lily Pond because your child is ready for doubles.");
+    const heavier = ready("Seesaw River", "measurement.attributes");
+    expect(heavier).toBe("Newton suggests Seesaw River because your child is ready for heavier and lighter.");
+    expect(heavier.split(/\s+/).length).toBe(13);
   });
 
   it("reads right for a plural topic and one written with '&': the review form agrees with any topic", () => {

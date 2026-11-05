@@ -34,6 +34,7 @@ describe("rewards/catalog", () => {
     expect(MATHLINGS.map((m) => m.id)).toEqual([
       "tally", "howmany", "moreless", "tenny", "sumo", "teenie", "rodney", "equa", // the first eight
       "nexty", "oneup", "biggie", "peeka", "hopsy", "fable", "bondi", "fivey", "riddle", // Wave 1a
+      "onny", "twinny", "hefty", // Wave 1b
     ]);
   });
 
@@ -44,12 +45,12 @@ describe("rewards/catalog", () => {
     }
   });
 
-  it("lists the six live Jungle places in map order, with their guides and skills (contract F0.5)", () => {
+  it("lists the six live Jungle places in map order, with their guides and skills (Wave 1b contract E4)", () => {
     expect(REGIONS.map((r) => [r.id, r.guide, r.skills])).toEqual([
       ["number_meadow", "beaker", ["number_sense.count", "number_sense.count_sequence", "number_sense.cardinality", "number_sense.compare"]],
-      ["fact_forest", "rhythm", ["fluency.make_ten", "fluency.add_within_20"]],
+      ["fact_forest", "rhythm", ["fluency.make_ten", "fluency.count_on", "fluency.doubles_near", "fluency.add_within_20"]],
       ["place_valley", "atlas", ["place_value.teen", "place_value.two_digit"]],
-      ["balance_bay", "pixel", ["equality.relation", "equality.unknown_position"]],
+      ["balance_bay", "pixel", ["equality.relation", "equality.unknown_position", "measurement.attributes"]],
       ["jaguar_rocks", "sage", ["number_sense.subitize", "number_sense.one_more_less", "number_sense.compare_numerals"]],
       ["hammock_hollow", "zen", ["operations.join_separate_10", "operations.number_bonds_10", "operations.story_problems_10", "fluency.within_5"]],
     ]);

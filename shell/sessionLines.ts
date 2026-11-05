@@ -42,11 +42,14 @@ export function junglePlace(regionId: string): Place | undefined {
   return junglePlaces().find((p) => p.id === regionId);
 }
 
-/** The region that homes a skill, when that region has something to play. */
+/**
+ * The region that homes a warm-up skill, when the skill itself has items (a skill with nothing to play
+ * warms nobody up, so its home is no warm-up place: quick looks at Hammock Hollow until Jaguar Spots
+ * ships, Wave 1b E7). Undefined otherwise.
+ */
 function playableHome(skill: SkillId, playable: ReadonlySet<SkillId>): string | undefined {
-  const home = REGIONS.find((r) => r.skills.includes(skill));
-  if (!home || !home.skills.some((s) => playable.has(s))) return undefined;
-  return home.id;
+  if (!playable.has(skill)) return undefined; // nothing teaches it yet
+  return REGIONS.find((r) => r.skills.includes(skill))?.id;
 }
 
 /**

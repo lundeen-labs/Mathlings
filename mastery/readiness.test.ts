@@ -46,7 +46,7 @@ describe("readiness", () => {
 
   it("reads the engine's graph by default: a fresh learner is ready only for the roots", () => {
     const ready = Object.keys(SKILL_DAG).filter((s) => isReady(s, {}));
-    expect(ready.sort()).toEqual(["number_sense.count", "number_sense.subitize"]);
+    expect(ready.sort()).toEqual(["measurement.attributes", "number_sense.count", "number_sense.subitize"]);
     // Two prerequisites at the placement seed (0.6 each) are not enough: 0.36.
     expect(readiness("fluency.make_ten", { "number_sense.cardinality": { pKnown: 0.6 }, "operations.number_bonds_10": { pKnown: 0.6 } })).toBeCloseTo(0.36, 10);
   });

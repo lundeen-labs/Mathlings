@@ -142,14 +142,17 @@ describe("seeding", () => {
 
   it("prerequisiteClosure walks the whole DAG below a skill", () => {
     expect(prerequisiteClosure("number_sense.count")).toEqual([]);
-    // In SKILL_DAG declaration order; make ten also needs number bonds, which build on adding to and taking from.
+    // In SKILL_DAG declaration order; make ten also needs number bonds, which build on adding to and taking from,
+    // and adding within 20 also needs counting on (Wave 1b), which builds on counting from any number.
     expect(prerequisiteClosure("equality.relation")).toEqual([
       "number_sense.count",
       "number_sense.cardinality",
       "fluency.make_ten",
       "fluency.add_within_20",
+      "number_sense.count_sequence",
       "operations.join_separate_10",
       "operations.number_bonds_10",
+      "fluency.count_on",
     ]);
   });
 
@@ -158,13 +161,16 @@ describe("seeding", () => {
     expect(placementSeeds([])).toEqual({});
     // counting is a root: passing it alone seeds nothing
     expect(placementSeeds(["number_sense.count"])).toEqual({});
-    // Adding within 20 sits on make ten, which sits on cardinality and on the number bonds of Hammock Hollow.
+    // Adding within 20 sits on make ten, which sits on cardinality and on the number bonds of Hammock Hollow,
+    // and on counting on (Wave 1b E7), which sits on counting from any number and on adding to and taking from.
     const underAdding = {
       "number_sense.count": s,
       "number_sense.cardinality": s,
       "fluency.make_ten": s,
+      "number_sense.count_sequence": s,
       "operations.join_separate_10": s,
       "operations.number_bonds_10": s,
+      "fluency.count_on": s,
     };
     expect(placementSeeds(["number_sense.count", "fluency.add_within_20"])).toEqual(underAdding);
     expect(placementSeeds(["number_sense.count", "fluency.add_within_20", "place_value.two_digit"])).toEqual({
@@ -176,8 +182,8 @@ describe("seeding", () => {
       "fluency.add_within_20": s,
       "place_value.teen": s,
     });
-    // No gate sits on the new Banana Grove, Jaguar Rocks or Seesaw River skills, so the warm-up never seeds them.
-    for (const unseeded of ["number_sense.count_sequence", "number_sense.one_more_less", "number_sense.compare_numerals", "number_sense.subitize", "equality.unknown_position"]) {
+    // No gate sits on Jaguar Rocks', Seesaw River's or the doubles' skills, so the warm-up never seeds them.
+    for (const unseeded of ["number_sense.one_more_less", "number_sense.compare_numerals", "number_sense.subitize", "equality.unknown_position", "fluency.doubles_near", "measurement.attributes"]) {
       expect(placementSeeds([...PLACEMENT_GATES]), unseeded).not.toHaveProperty(unseeded);
     }
   });
@@ -189,14 +195,18 @@ describe("seeding", () => {
     expect(written).toEqual({
       "number_sense.cardinality": { pKnown: 0.6 },
       "fluency.make_ten": { pKnown: 0.6 },
+      "number_sense.count_sequence": { pKnown: 0.6 },
       "operations.join_separate_10": { pKnown: 0.6 },
       "operations.number_bonds_10": { pKnown: 0.6 },
+      "fluency.count_on": { pKnown: 0.6 },
     });
     const snap = await exportSnapshot(db);
     expect(snap.mastery).toEqual([
+      { skill: "fluency.count_on", pKnown: 0.6 },
       { skill: "fluency.make_ten", pKnown: 0.6 },
       { skill: "number_sense.cardinality", pKnown: 0.6 },
       { skill: "number_sense.count", pKnown: 0.9 },
+      { skill: "number_sense.count_sequence", pKnown: 0.6 },
       { skill: "operations.join_separate_10", pKnown: 0.6 },
       { skill: "operations.number_bonds_10", pKnown: 0.6 },
     ]);
