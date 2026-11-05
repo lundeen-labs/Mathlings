@@ -5,6 +5,13 @@ import { defineConfig } from "@playwright/test";
 const PORT = 4173;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
+/**
+ * The kind specs (`e2e/kinds/`) play items through the kind probe, which only the MATHLINGS_PROBE=1 build has:
+ * `npm run e2e:kinds` runs them (`playwright.kinds.config.ts`), and this suite, on the shipped build, never
+ * does. In every project: a project's own `testIgnore` replaces a top-level one.
+ */
+export const KIND_SPECS = /kinds\//;
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -37,11 +44,13 @@ export default defineConfig({
   projects: [
     {
       name: "desktop-chromium",
+      testIgnore: [KIND_SPECS],
       use: { browserName: "chromium", viewport: { width: 1280, height: 800 } },
     },
     {
       // An iPad held sideways (1180 x 820 CSS px), driven with touch on Chromium.
       name: "ipad-landscape",
+      testIgnore: [KIND_SPECS],
       use: {
         browserName: "chromium",
         viewport: { width: 1180, height: 820 },
@@ -53,7 +62,7 @@ export default defineConfig({
       // The mobile companion's smallest device: an iPhone SE held sideways (667 x 375 CSS px), touch.
       // Pixel baselines for this size do not exist yet, so the visual spec is left out here.
       name: "phone-landscape",
-      testIgnore: /visual\.spec\.ts/,
+      testIgnore: [/visual\.spec\.ts/, KIND_SPECS],
       use: {
         browserName: "chromium",
         viewport: { width: 667, height: 375 },

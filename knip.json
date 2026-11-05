@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "src/main.tsx",
+    "playwright.kinds.config.ts",
     "e2e/**/*.ts",
     "e2e/**/*.mjs",
     "scripts/**/*.{ts,mjs}",

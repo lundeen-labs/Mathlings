@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
     "e2e:update": "playwright test --update-snapshots",
+    "e2e:kinds": "node scripts/mobile/kinds-e2e.mjs",
     "lint": "biome lint .",
     "knip": "knip",
     "budget": "node scripts/check-bundle-budget.mjs",

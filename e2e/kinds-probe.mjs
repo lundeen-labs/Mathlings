@@ -27,9 +27,15 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test"; // headless browser
 import AxeBuilder from "@axe-core/playwright";
 
+/** Stop with a message, not a stack trace, on a mistake in how the run was asked for. */
+function usageError(message) {
+  console.error(message);
+  process.exit(2);
+}
+
 const args = process.argv.slice(2);
 const BASE = args.find((a) => !a.startsWith("--"));
-if (!BASE) throw new Error("usage: node e2e/kinds-probe.mjs <baseURL> [--kinds=a,b] [--workers=n] [--record]");
+if (!BASE) usageError("usage: node e2e/kinds-probe.mjs <baseURL> [--kinds=a,b] [--workers=n] [--record]");
 const flag = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const ONLY = flag("kinds")?.split(",").map((k) => k.trim()).filter(Boolean) ?? null; // the kinds to run, or all
 const WORKERS = Math.max(1, Number(flag("workers") ?? 2)); // pages measuring at once
@@ -151,10 +157,10 @@ const index = await (await contextFor(browser, "1180x820")).newPage();
 await index.goto(`${BASE}/?probe`);
 await index.getByTestId("probe-index").waitFor({ timeout: 20_000 });
 const kinds = await index.evaluate(() => window.__probeKinds);
-if (!Array.isArray(kinds) || kinds.length === 0) throw new Error(`${BASE} is not a kind probe build (window.__probeKinds is empty): run npm run check:kinds`);
+if (!Array.isArray(kinds) || kinds.length === 0) usageError(`${BASE} is not a kind probe build (window.__probeKinds is empty): run npm run check:kinds`);
 await index.context().close();
 const unknown = (ONLY ?? []).filter((k) => !kinds.some((x) => x.kind === k));
-if (unknown.length) throw new Error(`no shipped kind is called ${unknown.join(", ")} (kinds: ${[...new Set(kinds.map((k) => k.kind))].join(", ")})`);
+if (unknown.length) usageError(`no shipped kind is called ${unknown.join(", ")} (kinds: ${[...new Set(kinds.map((k) => k.kind))].join(", ")})`);
 const chosen = kinds.filter((k) => ONLY === null || ONLY.includes(k.kind));
 
 /** Every screen of the matrix, grouped by size so each worker keeps one context per size. */
