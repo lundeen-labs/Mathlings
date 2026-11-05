@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import FactRecall from "./FactRecall";
+import { BoardFitContext } from "../game/boardFit";
 import { SHORT_SCREEN_QUERY } from "../game/viewport";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
@@ -192,8 +193,39 @@ describe("FactRecall on a short screen (a phone held sideways)", () => {
       // the keys keep the 56 px press target
       expect(screen.getByTestId("pad-0").style.width).toBe("56px");
       expect(screen.getByTestId("pad-0").style.height).toBe("56px");
+      // Fix-verify, 2026-11-05: Back is the backspace glyph (its name says what it does), so Back and Done fit
+      // beside the keys next to a docked note, two key rows tall, clear of the guide's corner
+      expect(screen.getByTestId("fact-backspace")).toHaveTextContent("⌫");
+      expect(screen.getByTestId("fact-backspace")).toHaveAccessibleName("Delete last digit");
+      // over the guide's buttons (z-30), under its bubbles (z-38), so a key the frog overlaps still takes the tap
+      expect(screen.getByTestId("fact-keys").className).toMatch(/(^|\s)z-\[35\](\s|$)/);
     } finally {
       restore();
+    }
+  });
+
+  it("in a fit box lower than the tall layout needs (an upright phone with Newton's note above), small sizes in the same column order", () => {
+    // Fix-verify, 2026-11-05: at 360 x 560 with the note in a row above the board, Back and Done sat below the screen.
+    const box = document.createElement("div");
+    Object.defineProperty(box, "clientHeight", { configurable: true, value: 300 });
+    Object.defineProperty(box, "clientWidth", { configurable: true, value: 330 });
+    document.body.appendChild(box);
+    try {
+      render(
+        <BoardFitContext.Provider value={{ current: box }}>
+          <FactRecall activity={five} reducedMotion onAnswer={() => {}} />
+        </BoardFitContext.Provider>,
+      );
+      const fact = screen.getByTestId("fact-recall");
+      expect(fact).toHaveAttribute("data-small", "true");
+      expect(fact).not.toHaveAttribute("data-short"); // not a sideways phone: the column order stays
+      expect(screen.getByTestId("fact-top").style.flexDirection).toBe("column");
+      expect(screen.getByTestId("hand-a").getAttribute("height")).toBe("72"); // the hands at their small size
+      expect(screen.getByTestId("pad-0").style.width).toBe("56px");
+      expect(fact.style.gap).toBe("8px");
+      expect(fact.style.paddingTop).toBe("0px"); // the board already starts below the Map button
+    } finally {
+      box.remove();
     }
   });
 

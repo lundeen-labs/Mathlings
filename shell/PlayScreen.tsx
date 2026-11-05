@@ -83,8 +83,15 @@ function OfferBubble({
     play.querySelector<HTMLElement>('[data-testid="story-ask"]')?.focus({ preventScroll: true });
     onStay();
   };
-  // A narrow card: one line per button. Important (!) so they win over the jungle button's own padding and size.
-  const fit = docked ? "w-full whitespace-nowrap px-1! text-base!" : "";
+  // A narrow card: each button's picture above its words, so the words keep one line inside the button
+  // (beside them, the picture pushed "Keep playing" past the button's edge: fix-verify, 2026-11-05).
+  // Important (!) so they win over the jungle button's own padding, gap, size and line height.
+  // On a phone held upright (below `sm`) the row's buttons do the same, side by side, so the row stays one
+  // card tall and the board keeps room for a number pad's keys and Done (fix-verify, 2026-11-05: at 360 x 560
+  // the buttons stacked and Quick Facts' Back and Done went below the screen).
+  const fit = docked
+    ? "w-full flex-col gap-0! whitespace-nowrap px-1! py-0! text-base! leading-tight!"
+    : "max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:gap-0! max-sm:whitespace-nowrap max-sm:px-1! max-sm:py-0! max-sm:text-base! max-sm:leading-tight!";
   // Each answer carries a picture as well as its words, for a child who cannot read them yet: an arrow down
   // the path for going, and this board's own picture for staying.
   const here = storyFor(host ? hostedBy(activity, host) : activity, clampTier(activity, cpa ?? activity.cpa)).icon;
@@ -109,23 +116,26 @@ function OfferBubble({
     // tight so the card, a three-line question over two full-size buttons, fits under the sound button on the
     // shortest phone held sideways (640x320, `e2e/fit-probe.mjs`); the buttons keep their size.
     return (
-      <div data-testid="session-offer" data-place={offer.placeId} className="w-full">
-        <div className="jg-pop rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-1 text-jg-ink">
+      // Only the card takes taps: the column it docks in is pointer-events none, so the empty room below
+      // the card never swallows a tap meant for the board (fix-verify, 2026-11-05).
+      <div data-testid="session-offer" data-place={offer.placeId} className="h-fit w-full self-start">
+        <div data-testid="session-offer-card" className="jg-pop pointer-events-auto rounded-[20px] border-[3px] border-jg-ink bg-white px-1.5 py-1 text-jg-ink">
           <output className="block text-sm font-bold leading-tight">{offer.line}</output>
           <div className="mt-1.5 flex flex-col gap-2">{buttons}</div>
         </div>
       </div>
     );
   }
-  // One slim row (Newton, his line and the two buttons), so the board gives up as little height as it can.
+  // One slim row (Newton, his line and the two buttons), so the board gives up as little height as it can; on a
+  // phone held upright Newton steps out (his voice says the line) and the buttons share one row.
   return (
     <div data-testid="session-offer" data-place={offer.placeId} data-animal="newton" className="flex w-full max-w-3xl items-center gap-2">
-      <div aria-hidden="true" className="shrink-0" style={{ width: 48, height: 48 }}>
+      <div aria-hidden="true" className="shrink-0 max-sm:hidden" style={{ width: 48, height: 48 }}>
         <Character animal="newton" state="welcome" size={48} reducedMotion={reducedMotion} calm={calm} />
       </div>
       <div className="jg-pop flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 rounded-[24px] border-[3px] border-jg-ink bg-white px-4 py-1 text-jg-ink">
         <output className="block text-lg font-bold leading-snug">{offer.line}</output>
-        <div className="flex flex-wrap gap-2">{buttons}</div>
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-nowrap">{buttons}</div>
       </div>
     </div>
   );

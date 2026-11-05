@@ -3,6 +3,7 @@ import type { Activity } from "../core/types";
 import type { Answer, RendererProps } from "../player/kernel";
 import { PALETTE } from "../game/palette";
 import { useShortScreen } from "../game/viewport";
+import { useFitBoxSize } from "../game/boardFit";
 
 const INK = PALETTE.ink;
 /**
@@ -31,6 +32,10 @@ const SHORT_TOP_PX = 60;
  * 60 px keys fit a 360 px screen (a 12 px gap made the row 348 px wide, 8 px past the board's edge).
  */
 const PAD_GAP_TALL = "clamp(4px, 2vw, 12px)";
+/** The tall layout's height in CSS px (measured at 1180 x 820): coconuts or dots, Five-Finger hands, the bare fact. */
+const FACT_TALL_PICTURE_PX = 420;
+const FACT_TALL_HANDS_PX = 500;
+const FACT_TALL_BARE_PX = 340;
 
 export interface FactRecallProps extends RendererProps {
   testHarness?: boolean;
@@ -220,30 +225,40 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
    * screen and free to tap (the keys keep their 56 px). Elsewhere each part sits below the last.
    */
   const short = useShortScreen();
+  /**
+   * A fit box lower than the tall layout needs (a phone held upright, above all with Newton's note in a row
+   * over the board) gets the small sizes, in the same column order: smaller picture and equation, 56 px
+   * keys and tight gaps (fix-verify, 2026-11-05: at 360 x 560 with the note, Back and Done sat 154 px below
+   * the screen). The heights are the tall layout's, measured at 1180 x 820.
+   */
+  const fit = useFitBoxSize();
+  const tallNeeds = onHands ? FACT_TALL_HANDS_PX : level === "abstract" ? FACT_TALL_BARE_PX : FACT_TALL_PICTURE_PX;
+  const small = short || (fit !== null && fit.height < tallNeeds);
 
   return (
     <div
       data-testid="fact-recall"
       data-short={short || undefined}
-      style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: short ? 8 : 28, paddingTop: short ? SHORT_TOP_PX : 0 }}
+      data-small={small || undefined}
+      style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: small ? 8 : 28, paddingTop: short ? SHORT_TOP_PX : 0 }}
     >
       <div
         data-testid="fact-top"
-        style={{ display: "flex", flexDirection: short ? "row" : "column", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: short ? 16 : 28 }}
+        style={{ display: "flex", flexDirection: short ? "row" : "column", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: short ? 16 : small ? 8 : 28 }}
       >
-        {onHands ? <FactHands a={a} op={op} b={b} short={short} /> : level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} short={short} />}
+        {onHands ? <FactHands a={a} op={op} b={b} short={small} /> : level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} short={small} />}
 
         {/* Equation display */}
         <div
           data-testid="equation"
           style={{
             ...PLATE,
-            fontSize: short ? 36 : 48,
+            fontSize: small ? 36 : 48,
             fontWeight: 900,
             color: INK,
             textAlign: "center",
-            letterSpacing: short ? 2 : 4,
-            padding: short ? "0 10px" : "2px 14px",
+            letterSpacing: small ? 2 : 4,
+            padding: small ? "0 10px" : "2px 14px",
           }}
         >
           {a} {opSymbol} {b} ={" "}
@@ -251,8 +266,8 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             data-testid="answer-display"
             style={{
               display: "inline-block",
-              minWidth: short ? 56 : 72,
-              padding: short ? "2px 10px" : "4px 12px",
+              minWidth: small ? 56 : 72,
+              padding: small ? "2px 10px" : "4px 12px",
               borderRadius: 12,
               border: `4px ${input ? "solid" : "dashed"} ${INK}`,
               background: input ? PALETTE.lemon : "#FFFFFF",
@@ -263,7 +278,9 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
         </div>
       </div>
 
-      <div data-testid="fact-keys" style={{ display: "flex", flexDirection: short ? "row" : "column", alignItems: "center", gap: short ? 12 : 28 }}>
+      {/* Over the guide's buttons (z-30), under its bubbles (z-38): on a sideways phone the frog or Newton may
+          overlap the bottom-left key, which must still take the tap (player/GuideCorner.tsx; fix-verify, 2026-11-05). */}
+      <div data-testid="fact-keys" className="relative z-[35]" style={{ display: "flex", flexDirection: short ? "row" : "column", alignItems: "center", gap: short ? 8 : small ? 8 : 28 }}>
       {/* Number pad */}
       <fieldset
         aria-label="Number pad"
@@ -274,7 +291,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
           minWidth: 0,
           display: "grid",
           gridTemplateColumns: "repeat(5, 1fr)",
-          gap: short ? 8 : PAD_GAP_TALL,
+          gap: small ? 8 : PAD_GAP_TALL,
           maxWidth: 360,
         }}
       >
@@ -287,8 +304,8 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             onClick={() => handleDigit(digit)}
             className="jg-key shadow-[0_4px_0_var(--color-jg-ink)]" // the lip as a class, so the house focus ring's shadow wins
             style={{
-              width: short ? KEY_SHORT_PX : 60,
-              height: short ? KEY_SHORT_PX : 60,
+              width: small ? KEY_SHORT_PX : 60,
+              height: small ? KEY_SHORT_PX : 60,
               fontSize: 28,
               fontWeight: 800,
               borderRadius: 16,
@@ -309,7 +326,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
       {/* Action buttons */}
       <div
         data-testid="fact-actions"
-        style={{ display: "flex", flexDirection: short ? "column" : "row", alignItems: short ? "stretch" : undefined, gap: short ? 8 : 16, flexWrap: "wrap", justifyContent: "center" }}
+        style={{ display: "flex", flexDirection: short ? "column" : "row", alignItems: short ? "stretch" : undefined, gap: small ? 8 : 16, flexWrap: "wrap", justifyContent: "center" }}
       >
         <button
           type="button"
@@ -318,10 +335,10 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
           onClick={handleBackspace}
           className="jg-key shadow-[0_4px_0_var(--color-jg-ink)]" // the lip, and the house focus ring
           style={{
-            minWidth: 80,
+            minWidth: short ? 56 : 80,
             minHeight: 56,
-            padding: short ? "8px 20px" : "12px 20px",
-            fontSize: 22,
+            padding: short ? "8px 12px" : small ? "8px 20px" : "12px 20px",
+            fontSize: short ? 26 : 22,
             fontWeight: 800,
             borderRadius: 16,
             border: `3px solid ${INK}`,
@@ -330,7 +347,9 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             cursor: "pointer",
           }}
         >
-          ← Back
+          {/* On a short screen the backspace glyph alone, as the sentence pad's, so Back and Done fit beside the
+              keys next to a docked note (fix-verify, 2026-11-05); the accessible name says what it does. */}
+          {short ? <span aria-hidden="true">⌫</span> : "← Back"}
         </button>
         <button
           type="button"
@@ -339,9 +358,9 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
           onClick={handleDone}
           className="jg-key shadow-[0_4px_0_var(--color-jg-ink)]" // the lip, and the house focus ring
           style={{
-            minWidth: 100,
+            minWidth: short ? 88 : 100,
             minHeight: 56,
-            padding: short ? "8px 28px" : "12px 28px",
+            padding: short ? "8px 14px" : small ? "8px 28px" : "12px 28px",
             fontSize: 22,
             fontWeight: 800,
             borderRadius: 16,

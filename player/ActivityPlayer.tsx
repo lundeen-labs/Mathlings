@@ -31,7 +31,10 @@ import "../game/jungle.css";
  * On a sideways phone with a note docked beside the board, the board starts this far in from the left
  * (8rem, 144 px at the app's 18 px root size), clear of the "← Map" button that floats over the play
  * screen's top-left corner (7.5rem, 135 px wide, `shell/App.tsx`); in rem, so it keeps clear when the
- * text is scaled. Without the note the full-width board is centred well clear of it.
+ * text is scaled. Without the note the full-width board is centred well clear of it. A number pad (the
+ * facts, or a board's sentence tier) keeps the room instead: it starts below the button (its own top
+ * padding on a short screen), and needs the width for its keys and Done beside the note (fix-verify,
+ * 2026-11-05: shifted right, its Done went under the note).
  */
 const BOARD_BESIDE_MAP = "short:ml-32";
 
@@ -493,6 +496,7 @@ export function ActivityPlayer({
   // and the board-specific correction ("recount your hops") is held back; the
   // grade and its misconception tag are unchanged, only the words on screen differ.
   const onPad = cpaLevel === "abstract" && isSpatialActivity(activity);
+  const padBoard = onPad || activity.type === "fact_recall"; // a number pad, not a board of pieces
   const rung = phase.name === "hinting" ? selectHint(activity, phase.step) : null;
   const hint = rung !== null && onPad ? abstractHint(activity, rung) : rung;
   // Newton names a misconception once: the same mistake again gets the next hint rung on its own
@@ -591,7 +595,7 @@ export function ActivityPlayer({
             top-left corner (`BOARD_BESIDE_MAP`): a tap on the top-left space never leaves the activity. */}
         <div className="flex min-h-0 flex-1 flex-col short:flex-row-reverse">
         {aside && (
-          <div data-testid="board-aside" className="relative z-40 flex shrink-0 justify-center pb-2 short:w-36 short:justify-end short:pt-14 short:pb-0 short:pl-1">
+          <div data-testid="board-aside" className="relative z-40 flex shrink-0 justify-center pb-2 short:pointer-events-none short:w-36 short:items-start short:justify-end short:pt-14 short:pb-0 short:pl-1">
             {aside}
           </div>
         )}
@@ -602,7 +606,7 @@ export function ActivityPlayer({
             data-celebrating={celebrating ? "true" : undefined}
             inert={celebrating}
             // No frame and no glow: the pieces sit straight on the place's stage in the scene.
-            className={`relative min-h-0 min-w-0 flex-1 ${aside ? BOARD_BESIDE_MAP : ""} ${nudging ? "board-nudge" : ""}`}
+            className={`relative min-h-0 min-w-0 flex-1 ${aside && !padBoard ? BOARD_BESIDE_MAP : ""} ${nudging ? "board-nudge" : ""}`}
           >
             <Renderer
               activity={boardActivity}

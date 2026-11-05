@@ -103,12 +103,17 @@ between the DOM app and the engine.
   session serial plus the item id, so a new session always mounts a fresh player, even on the item that
   was on screen. When the item carries an offer, `PlayScreen`'s `OfferBubble` shows Newton's offer as the player's
   `aside`, in the flow, so the board fits the room left and the offer never covers it: a slim row above
-  the board on a tablet, laptop or upright phone; on a sideways phone a narrow card (its buttons one
-  line each) in a column at the board's right, with the board starting right of the floating "← Map"
-  button, so a tap on the top-left space never leaves the activity. The card's padding and line height
-  are tight so it fits under the sound button at 640x320; `e2e/fit-probe.mjs` reaches the offer at Tower
-  Cliffs on every phone size and checks that the screen fits, its buttons and every cell answer a tap,
-  and no cell's centre lands outside the board or on "← Map". (The guide's ask bubble can still
+  the board on a tablet, laptop or upright phone (on an upright phone, below `sm`, Newton's picture steps
+  out and the two buttons share one row, each picture above its words, so the row stays one card tall);
+  on a sideways phone a narrow card (each button's picture above its one-line words) in a column at the
+  board's right, with a board of pieces starting right of the floating "← Map" button, so a tap on the
+  top-left space never leaves the activity. A number pad (Quick Facts, a board's sentence tier) keeps that
+  room instead and starts below the button. The column is `pointer-events: none` and only the card takes
+  taps, so its empty lower part never swallows a tap meant for the board (fix-verify, 2026-11-05: it took
+  Done's). The card's padding and line height are tight so it fits under the sound button at 640x320;
+  `e2e/fit-probe.mjs` reaches the offer at Tower Cliffs and beside Seesaw River's Quick Facts on every
+  phone size and checks that the screen fits, its buttons, every cell and every key answer a tap, and no
+  cell's centre lands outside the board or on "← Map". (The guide's ask bubble can still
   cover pieces at an item's start, for its reading time or until tapped; that is `GuideCorner`'s.)
   "Keep playing" closes it, tells the session (`declineOffer`) and moves focus to the item's question; the next item clears it anyway;
   "Let's go!" stops the old session taking answers, waits for an answer it is still saving, carries its

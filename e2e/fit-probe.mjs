@@ -5,7 +5,10 @@
 // centre, and every shown label chip's subject pill must be uncovered), the first activity of every place
 // (or its empty-state screen while the place has no activities yet), the same activity after a
 // wrong answer (hint panel open), Tower Cliffs with Newton's offer docked beside the board (its buttons and
-// every cell must answer a tap), the World map, two land pages (Coral Reef, Word Waterfall), free play, the
+// every cell must answer a tap), Seesaw River with the offer docked beside a Quick Facts warm-up (every key,
+// Back and Done must answer a tap), Seesaw River's number-sentence tier (a returning child with the sides
+// in progress: every key of the sentence pad and Done must answer a tap), the World map, two land pages
+// (Coral Reef, Word Waterfall), free play, the
 // collection and the grown-up gate, and prints how many
 // pixels the page overflows vertically and horizontally and whether the Done button is fully visible.
 // Exit code 1 when anything overflows, so it can gate a change.
@@ -149,6 +152,91 @@ async function offerBlocked(page) {
   });
 }
 
+/** Every button on the board (a pad's keys, Back, Clear, Done) and the offer's that a tap at its centre would miss. */
+async function padBlocked(page) {
+  return page.evaluate(() => {
+    const centreHit = (el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); };
+    const keys = [...document.querySelectorAll('[data-testid="board"] button')].filter((el) => !el.disabled);
+    const offer = ["offer-go", "offer-stay"].map((id) => document.querySelector(`[data-testid="${id}"]`)).filter((el) => el !== null);
+    return [...keys, ...offer].filter((el) => { const hit = centreHit(el); return !hit || !el.contains(hit); }).map((el) => el.getAttribute("data-testid") ?? el.textContent?.trim());
+  });
+}
+
+/** Tuck the guide's ask bubble with one tap, as a child would, if it is up (it may cover keys while it is read). */
+async function tuckBubble(page) {
+  const bubble = page.getByTestId("guide-bubble");
+  if (await bubble.isVisible()) { await bubble.click(); await page.waitForTimeout(300); }
+}
+
+/** After a celebration beat: press its Continue once it arms, and wait for the next item. */
+async function nextItem(page) {
+  await page.locator('[data-feedback="celebrating"]').waitFor();
+  const go = page.getByTestId("beat-continue");
+  await go.waitFor({ timeout: 8000 }).then(() => page.waitForTimeout(900)).then(() => go.press("Enter"), () => undefined);
+  await page.locator('[data-feedback="celebrating"]').waitFor({ state: "detached", timeout: 15000 });
+}
+
+/**
+ * Play Seesaw River until Newton's offer docks beside a Quick Facts warm-up (the place's warm-ups are facts to
+ * 20; the offer comes after three first-try misses in a row while the area is not ready): each fact is first
+ * answered one off and then right, and the seesaw in between gets one stone, then stones until it reads
+ * balanced. Throws if another board comes, so the row is never measured on the wrong screen.
+ */
+async function reachFactOffer(page) {
+  await page.getByTestId("region-balance_bay").press("Enter");
+  for (let item = 0; item < 10; item += 1) {
+    await page.getByTestId("board").waitFor();
+    await page.waitForTimeout(900); // the item settles
+    if (await page.getByTestId("session-offer").count()) {
+      if (!(await page.getByTestId("fact-recall").count())) throw new Error("Newton's offer at Seesaw River came with a board that is not Quick Facts");
+      return;
+    }
+    if (await page.getByTestId("fact-recall").count()) {
+      const eq = (await page.getByTestId("equation").innerText()).replace(/\s+/g, " ");
+      const m = /(\d+) ([+−-]) (\d+)/.exec(eq);
+      if (!m) throw new Error(`Seesaw River item ${item}: no fact in "${eq}"`);
+      const answer = m[2] === "+" ? Number(m[1]) + Number(m[3]) : Number(m[1]) - Number(m[3]);
+      const type = async (n) => { for (const d of String(n)) await page.getByTestId(`pad-${d}`).press("Enter"); await page.getByTestId("fact-done").press("Enter"); };
+      await type(answer === 9 ? 8 : answer + 1); // a first-try miss
+      await page.waitForTimeout(700);
+      for (let i = 0; i < 3; i += 1) await page.getByTestId("fact-backspace").press("Enter");
+      await type(answer);
+    } else if (await page.getByTestId("balance").count()) {
+      await placeOne(page); // one stone: a first-try miss (no item of the place balances on one)
+      await page.getByTestId("balance-done").press("Enter");
+      await page.waitForTimeout(700);
+      for (let i = 0; i < 20 && !/balanced/.test(await page.getByTestId("balance-state").innerText()); i += 1) await placeOne(page);
+      await page.getByTestId("balance-done").press("Enter");
+    } else throw new Error(`Seesaw River item ${item} is neither Quick Facts nor a seesaw`);
+    await nextItem(page);
+  }
+  throw new Error("Newton's offer never came at Seesaw River");
+}
+
+/**
+ * The first nine items Seesaw River's three kinds serve (ids are permanent, contract D6), answered right a day
+ * ago: with the sides in progress (P(known) 0.8) the session climbs those ladders to their drawn items, which a
+ * child this far along plays as the number sentence on the pad.
+ */
+const SENTENCE_SEED = [
+  ["balance:1+1:r", "equality.relation"], ["balance:1+1:l", "equality.relation"], ["balance:1+2:r", "equality.relation"],
+  ["balance_equation:turnaround-1+2-rr", "equality.relation"], ["balance_equation:turnaround-2+1-rl", "equality.relation"], ["balance_equation:turnaround-1+3-ll", "equality.relation"],
+  ["balance_equation:any_slot-1+1=2-lr", "equality.unknown_position"], ["balance_equation:any_slot-1+2=3-ll", "equality.unknown_position"], ["balance_equation:any_slot-3-1=2-lr", "equality.unknown_position"],
+];
+
+/** Make this profile a returning child whose skills are all in progress (0.8), with Seesaw River's first items played. */
+async function seedSentenceTier(page) {
+  await page.evaluate(async (seed) => {
+    const db = await new Promise((res, rej) => { const r = indexedDB.open("mathlings"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const put = (store, val) => new Promise((res, rej) => { const tx = db.transaction(store, "readwrite"); tx.objectStore(store).put(val); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    const skills = ["number_sense.count", "number_sense.cardinality", "number_sense.compare", "fluency.make_ten", "fluency.add_within_20", "place_value.teen", "place_value.two_digit", "equality.relation", "number_sense.count_sequence", "number_sense.one_more_less", "number_sense.compare_numerals", "operations.join_separate_10", "operations.number_bonds_10", "fluency.within_5", "equality.unknown_position"];
+    for (const skill of skills) await put("mastery", { skill, pKnown: 0.8, lastSeenAt: Date.now() - 3_600_000 });
+    let ts = Date.now() - 86_400_000;
+    for (const [activityId, skill] of seed) await put("attempts", { activityId, skills: [skill], correct: true, predicted: 0.8, ts: (ts += 1000) });
+    db.close();
+  }, SENTENCE_SEED);
+}
+
 /** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
 async function openMap(page, rows, vp) {
   await page.goto(BASE); // the app's home
@@ -213,6 +301,24 @@ for (const vp of VIEWPORTS) {
   const bubble = page.getByTestId("guide-bubble"); // the guide's ask may cover cells while it is read:
   if (await bubble.isVisible()) { await bubble.click(); await page.waitForTimeout(300); } // one tap on it tucks it, as a child would
   rows.push({ vp: vp.name, screen: "place_valley + Newton's offer", ...(await measure(page)), blocked: (await offerBlocked(page)).join(" ") || "-" });
+  await openMap(page); // back to the map
+  // Newton's offer docked beside a number pad (Quick Facts at Seesaw River): every key, Back and Done answer a
+  // tap, never the note's empty column or the guide's corner (fix-verify, 2026-11-05).
+  await reachFactOffer(page);
+  await tuckBubble(page);
+  rows.push({ vp: vp.name, screen: "balance_bay Quick Facts + Newton's offer", ...(await measure(page)), blocked: (await padBlocked(page)).join(" ") || "-" });
+  await openMap(page); // back to the map
+  // The number-sentence tier (a returning child): the sentence pad's 0, Clear, backspace and Done stay on screen
+  // and answer a tap on every phone (fix-verify, 2026-11-05: they sat below a sideways phone's screen).
+  await seedSentenceTier(page);
+  await openMap(page);
+  await page.getByTestId("region-balance_bay").press("Enter");
+  await page.getByTestId("board").waitFor();
+  await page.waitForTimeout(1200);
+  if (!(await page.getByTestId("abstract-pad").count())) throw new Error("Seesaw River did not open on the number-sentence pad for the seeded child");
+  await tuckBubble(page);
+  await page.getByTestId("abstract-key-1").press("Enter"); // a digit, so Done is live and checked too
+  rows.push({ vp: vp.name, screen: "balance_bay number sentence", ...(await measure(page)), blocked: (await padBlocked(page)).join(" ") || "-" });
   await openMap(page); // back to the map
   for (const [testid, label] of [["sandbox", "free play"], ["collection", "jungle friends"], ["journal", "my journal"], ["parent", "grown-ups"]]) { // other screens
     const opener = page.getByRole("button", { name: new RegExp(label, "i") }).first();

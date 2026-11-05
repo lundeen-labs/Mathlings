@@ -167,7 +167,13 @@ export function GuideCorner(props: GuideCornerProps) {
 
   const nudging = open === "nudge"; // the guide is offering help
   return (
-    <div data-testid="guide-corner" className="pointer-events-none absolute bottom-0 left-0 z-30 flex flex-col items-start">
+    // Three layers, not one (fix-verify, 2026-11-05): the bubbles and hint panels (z-38) over everything on the
+    // board, a number pad's keys (z-35) over the guide's buttons (z-30), and Newton's note (z-40) over the bubbles.
+    // On a sideways phone a pad fills the board's width, and a key whose corner the frog or Newton overlaps must
+    // still take the tap; the buttons stay tappable wherever no key covers them. The corner itself sets no z, so
+    // its layers stack among the board's.
+    <div data-testid="guide-corner" className="pointer-events-none absolute bottom-0 left-0 flex flex-col items-start">
+      <div data-testid="guide-bubbles" className="relative z-[38] flex flex-col items-start">
       {open === "task" && (
         <Bubble testId="guide-bubble" motion={motion} hidden>
           {ask}
@@ -185,7 +191,8 @@ export function GuideCorner(props: GuideCornerProps) {
           {TAP_ME_LINE}
         </Bubble>
       )}
-      <div className="flex items-end gap-1">
+      </div>
+      <div data-testid="guide-buttons" className="relative z-30 flex items-end gap-1">
         <TalkButton
           animal={guide}
           state={nudging ? "attention" : state}

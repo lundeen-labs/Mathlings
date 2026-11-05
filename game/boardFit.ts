@@ -7,7 +7,7 @@
  * of guessing the room from the window size. Screens that do not provide a box keep the old window-based
  * estimate.
  */
-import { createContext, type RefObject, useContext } from "react";
+import { createContext, type RefObject, useContext, useEffect, useState } from "react";
 
 /** The fit box's element, or null when the board is not inside one. */
 export const BoardFitContext = createContext<RefObject<HTMLElement | null> | null>(null);
@@ -28,4 +28,28 @@ export function sceneRoomInBox(box: HTMLElement, scene: HTMLElement): number | n
   if (!content || box.clientHeight === 0) return null; // not laid out yet
   const others = content.offsetHeight - scene.offsetHeight; // tray labels, the Done row, margins
   return Math.max(0, box.clientHeight - others); // what is left for the scene itself
+}
+
+/**
+ * The fit box's size in CSS px, kept up to date as it resizes (rotation, Newton's note docking beside the
+ * board); null outside a fit box, or before it is laid out. A number pad (`manipulatives/AbstractPad.tsx`,
+ * `FactRecall.tsx`) picks the layout that fits it from this, not from the window (fix-verify, 2026-11-05).
+ */
+export function useFitBoxSize(): { width: number; height: number } | null {
+  const box = useBoardFitBox();
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    const el = box?.current;
+    if (!el) return;
+    const read = () => {
+      const next = el.clientHeight > 0 && el.clientWidth > 0 ? { width: el.clientWidth, height: el.clientHeight } : null;
+      setSize((prev) => (prev !== null && next !== null && prev.width === next.width && prev.height === next.height ? prev : next));
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [box]);
+  return size;
 }

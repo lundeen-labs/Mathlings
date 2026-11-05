@@ -959,6 +959,34 @@ describe("ActivityPlayer — how the session presents an item", () => {
     expect(screen.getByTestId("board-aside").parentElement!.className).toMatch(/(^|\s)short:flex-row-reverse(\s|$)/);
   });
 
+  it("beside a docked note, a number pad keeps the board's width; the note's column takes taps only on its card", () => {
+    // Fix-verify, 2026-11-05: shifted right of the Map button, Quick Facts' Back and Done went under the note
+    // (and its column's empty lower part swallowed taps on Done). A pad starts below the button instead.
+    registerRenderer("fact_recall", StubRenderer);
+    registerRenderer("number_line_jump", StubRenderer);
+    const fact = CONTENT.find((c) => c.type === "fact_recall")!;
+    play({ activity: fact, aside: <p data-testid="note">Newton's note</p> });
+    expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);
+    const aside = screen.getByTestId("board-aside");
+    expect(aside.className).toMatch(/(^|\s)short:pointer-events-none(\s|$)/);
+    expect(aside.className).toMatch(/(^|\s)short:items-start(\s|$)/); // the note is as tall as its card, not the column
+    cleanup();
+    // a board's sentence tier is a pad too
+    const line = CONTENT.find((c) => c.type === "number_line_jump" && tiersFor(c).includes("abstract"))!;
+    play({ activity: line, cpa: "abstract", aside: <p data-testid="note">Newton's note</p> });
+    expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);
+  });
+
+  it("stacks the guide's corner in layers: bubbles over a pad's keys (z-35), the guide's buttons under them", () => {
+    // Fix-verify, 2026-11-05: on a 640 x 320 phone the frog (and after a miss Newton) overlapped a pad's
+    // bottom-left key, which then could not be pressed; lifting the whole pad hid the hint panel's words.
+    play();
+    expect(screen.getByTestId("guide-corner").className).not.toMatch(/(^|\s)z-/);
+    expect(screen.getByTestId("guide-bubbles").className).toMatch(/(^|\s)z-\[38\](\s|$)/);
+    expect(screen.getByTestId("guide-buttons").className).toMatch(/(^|\s)z-30(\s|$)/);
+    expect(screen.getByTestId("guide-buttons")).toContainElement(screen.getByTestId("guide-button"));
+  });
+
   it("with no note, the board keeps the whole width (no Map margin)", () => {
     play();
     expect(screen.getByTestId("board").className).not.toMatch(/short:ml-/);

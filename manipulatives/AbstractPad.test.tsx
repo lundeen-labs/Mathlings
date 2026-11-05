@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import AbstractPad from "./AbstractPad";
+import AbstractPad, { PAD_TALL_PX, PAD_WIDE_PX } from "./AbstractPad";
 import TenFrame from "./TenFrame";
 import MakeTen from "./MakeTen";
 import NumberLine from "./NumberLine";
@@ -9,6 +9,8 @@ import BaseTenBlocks from "./BaseTenBlocks";
 import BalanceScale from "./BalanceScale";
 import type { Activity } from "../core/types";
 import { gradeAnswer, type Answer, type RendererProps } from "../player/kernel";
+import { SHORT_SCREEN_QUERY } from "../game/viewport";
+import { BoardFitContext } from "../game/boardFit";
 
 const base = { skills: ["s"], promptAudio: "a", cpa: "abstract" as const };
 
@@ -170,4 +172,85 @@ describe("every spatial renderer routes the abstract tier to the AbstractPad", (
       expect(gradeAnswer(activity, answer).correct).toBe(true);
     });
   }
+});
+
+/**
+ * Fix-verify, 2026-11-05: on a sideways phone the tall pad (sentence, four rows of keys, Done) ran 173 px past
+ * the screen's bottom, so 0, Clear, backspace and Done could not be reached. A short screen, or a fit box lower
+ * than PAD_TALL_PX, gets the compact layout: two rows of five digits, with Clear, backspace and Done beside them.
+ */
+describe("AbstractPad — the compact layout", () => {
+  function withShortScreen(short: boolean): () => void {
+    const before = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      ({ matches: short && query === SHORT_SCREEN_QUERY, media: query, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false }) as unknown as MediaQueryList;
+    return () => {
+      window.matchMedia = before;
+    };
+  }
+  const digitsIn = (el: HTMLElement) => [...el.querySelectorAll("[data-testid^=abstract-key-]")].map((k) => k.textContent);
+
+  it("on a short screen: two rows of five 56 px keys, Clear, backspace and Done beside them, below the Map button", () => {
+    const restore = withShortScreen(true);
+    try {
+      render(<AbstractPad activity={makeTen} reducedMotion onAnswer={vi.fn()} />);
+      const pad = screen.getByTestId("abstract-pad");
+      expect(pad).toHaveAttribute("data-compact", "wide"); // no fit box measured: the sideways phone's layout
+      expect(pad.style.paddingTop).toBe("60px");
+      const grid = screen.getByRole("group", { name: "Number pad" });
+      expect(grid.style.gridTemplateColumns).toBe("repeat(5, 56px)");
+      expect(digitsIn(grid)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
+      for (let d = 0; d <= 9; d++) expect(screen.getByTestId(`abstract-key-${d}`).style.width).toBe("56px");
+      const actions = screen.getByTestId("abstract-actions");
+      for (const id of ["abstract-clear", "abstract-back", "abstract-done"]) expect(actions).toContainElement(screen.getByTestId(id));
+      // over the guide's buttons (z-30), under its bubbles (z-38)
+      expect(screen.getByTestId("abstract-keys").className).toMatch(/(^|\s)z-\[35\](\s|$)/);
+    } finally {
+      restore();
+    }
+  });
+
+  /** Render the pad inside a fit box of this size (the board's box on the play screen). */
+  function inBox(width: number, height: number) {
+    const box = document.createElement("div");
+    Object.defineProperty(box, "clientHeight", { configurable: true, value: height });
+    Object.defineProperty(box, "clientWidth", { configurable: true, value: width });
+    document.body.appendChild(box);
+    render(
+      <BoardFitContext.Provider value={{ current: box }}>
+        <AbstractPad activity={makeTen} reducedMotion onAnswer={vi.fn()} />
+      </BoardFitContext.Provider>,
+    );
+    return () => box.remove();
+  }
+
+  it("in a fit box lower than the tall pad needs (a 1024 x 600 tablet), compact too, with no room kept for the Map button", () => {
+    const remove = inBox(1000, PAD_TALL_PX - 40);
+    expect(screen.getByTestId("abstract-pad")).toHaveAttribute("data-compact", "wide");
+    expect(screen.getByTestId("abstract-pad").style.paddingTop).toBe("0px");
+    remove();
+  });
+
+  it("in a low, narrow fit box (a phone held upright): four keys to a row, Clear and backspace after 9 and 0, Done below", () => {
+    const remove = inBox(PAD_WIDE_PX - 110, 400);
+    expect(screen.getByTestId("abstract-pad")).toHaveAttribute("data-compact", "narrow");
+    const grid = screen.getByRole("group", { name: "Number pad" });
+    expect(grid.style.gridTemplateColumns).toBe("repeat(4, 56px)");
+    expect([...grid.querySelectorAll("button")].map((k) => k.getAttribute("data-testid"))).toEqual([
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => `abstract-key-${d}`),
+      "abstract-clear",
+      "abstract-back",
+    ]);
+    expect(screen.getByTestId("abstract-actions")).toContainElement(screen.getByTestId("abstract-done"));
+    expect(screen.getByTestId("abstract-actions").style.width).toBe("248px"); // as wide as the four keys
+    remove();
+  });
+
+  it("keeps the tall pad (three columns of 64 px keys, Done below) where there is room", () => {
+    render(<AbstractPad activity={makeTen} reducedMotion onAnswer={vi.fn()} />);
+    expect(screen.getByTestId("abstract-pad")).not.toHaveAttribute("data-compact");
+    expect(screen.getByRole("group", { name: "Number pad" }).style.gridTemplateColumns).toBe("repeat(3, 64px)");
+    expect(screen.queryByTestId("abstract-actions")).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Number pad" })).toContainElement(screen.getByTestId("abstract-clear"));
+  });
 });

@@ -265,8 +265,14 @@ coconuts to count (concrete), dots (pictorial), or the bare equation (abstract).
 (`useShortScreen`, a phone held sideways, 320 to 335 px of board) the fact starts 60 px down, below the
 floating Map and sound buttons, the picture or hands stand beside the equation at about half size, and
 Back and Done stand beside the keys, so every key, Back and Done stay on screen and free to tap; the
-keys keep their 56 px. Elsewhere the keys are 60 px and the gap between them narrows with the screen
-(`clamp(4px, 2vw, 12px)`), so a row of five fits a phone held upright (360 px).
+keys keep their 56 px; Back is the backspace glyph there (its name, "Delete last digit", unchanged), so Back
+and Done fit beside the keys next to Newton's docked note. Elsewhere the keys are 60 px and the gap between them narrows with the screen
+(`clamp(4px, 2vw, 12px)`), so a row of five fits a phone held upright (360 px). A fit box lower than the tall
+layout needs (`useFitBoxSize`, `game/boardFit.ts`: 420 px with coconuts or dots, 500 with hands, 340 bare,
+measured at 1180 x 820) gets the small sizes in the same column order (`data-small`): a phone held upright with
+Newton's note in a row above the board (fix-verify, 2026-11-05). The keys and Done stand over the guide's
+buttons (z-35 against z-30) and under its bubbles (z-38), so a key the frog or Newton overlaps on the
+smallest sideways phone still takes the tap (`player/GuideCorner.tsx`).
 
 **Five-Finger Facts** (`variant: "within_5"`, every number 0 to 5) draws its concrete tier on hands:
 a sum is two hands with each number's fingers up (index finger first, thumb fifth); a take-away is
@@ -284,6 +290,15 @@ one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSent
 `sentenceText`, `spokenSentence`) and `abstractHint` stay in `abstractSentence.ts`; the token model
 (`SentenceToken`, `AbstractSentence`, `num`, `op`, `UNKNOWN`) is in `sentences/shared.ts` and the two
 types are re-exported from `abstractSentence.ts`. Each family's sentence-shape tests sit beside it.
+
+Its layout follows the fit box (`useFitBoxSize`; fix-verify, 2026-11-05: on a sideways phone the tall pad's
+0, Clear, backspace and Done sat below the screen). Tall (`data-compact` absent): the sentence at 56 px, three
+columns of 64 px keys with Clear, 0 and backspace in the last row, Done below. On a short screen, or a box
+lower than `PAD_TALL_PX` (520), a compact layout with a 36 px sentence and 56 px keys: `wide` where the box is
+`PAD_WIDE_PX` (450) or wider (two rows of five digits, Clear, backspace and Done in a column beside them, as
+Quick Facts), `narrow` otherwise (four keys to a row, Clear and backspace after 9 and 0, Done below, 248 x 329
+px). On a short screen the pad starts 60 px down, below the floating Map and sound buttons. The keys stand
+over the guide's buttons and under its bubbles, as Quick Facts' do.
 
 `abstractHint` re-says the hint ladder about the sentence (`sentenceHint` does it for a sentence and
 its key). The strategy, narrowed and worked rungs say a counting strategy: the family builder's own
