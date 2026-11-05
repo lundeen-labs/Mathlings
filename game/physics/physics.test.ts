@@ -350,6 +350,29 @@ describe("lever: the seesaw tilts from real torque, wobbles and settles", () => 
     const pose = poseOf(world, world.bodies.get("s")!);
     expect([pose.x, pose.y]).toEqual([430, 190]);
   });
+
+  it("a held beam rests propped at the tilt of its starting loads and stays there whatever lands, until let go", () => {
+    // Fix-verify, 2026-11-05: a held beam used to rest level, which drew 2 stones against 1 as balanced.
+    for (const instant of [false, true]) {
+      const world = createWorld({ bounds: BOARD, instant });
+      const lever = createLever({ id: "l", pivot: { x: 300, y: 150 }, arm: 130, left: { snapId: "L", fixed: 2 }, right: { snapId: "R", fixed: 0 }, held: true });
+      addLever(world, lever);
+      const start = leverEquilibrium(2, 0);
+      expect(start).toBeLessThan(0); // 2 against 0: the heavier left end down, never level
+      expect(lever.angle).toBe(start);
+      addBody(world, "s", { x: 430, y: 350 }, HALF);
+      drop(world, "s", { x: 430, y: 190 }, { carrier: "R" });
+      for (let i = 0; i < STEP_HZ * 8 && !worldAsleep(world); i++) stepWorld(world);
+      finishAll(world);
+      expect(leverLoads(world, lever), `instant ${instant}`).toEqual({ left: 2, right: 1 }); // the stone has landed
+      expect(lever.angle, `instant ${instant}`).toBe(start); // still propped where it was
+      expect(worldAsleep(world)).toBe(true);
+      lever.held = false;
+      lever.asleep = false;
+      finishAll(world);
+      expect(lever.angle).toBe(leverEquilibrium(2, 1)); // let go: it weighs 2 against 1
+    }
+  });
 });
 
 describe("base-ten bundle: ten ones gather into a ten, which then jumps to its zone", () => {

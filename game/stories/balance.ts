@@ -20,11 +20,16 @@ function sideText(e: Expr, box?: { unknown: "left" | "right"; value: number }): 
  */
 const sentenceOnly = (activity: Balance) => tiersFor(activity).every((tier) => tier === "abstract");
 
+/** The end of every Swap Sides and Mystery Stone ask: the seesaw weighs only on Done (`BalanceScale`). */
+export const WEIGH_ON_DONE = "Then press Done to see if it balances!";
+
 /**
  * Pixel's seesaw of river stones; dots on the empty side when drawn. Swap Sides and Mystery Stone
  * start with stones on the missing pan already: the known part of a sum (add more), or the first
- * number of a take-away (take some off). Their new copy says the seesaw "balances", since "level" is
- * one of the banned child words (`story/terms.ts`); the legacy kind's copy is frozen as it was.
+ * number of a take-away (take some off). Their seesaw rests on blocks until Done, so their asks never
+ * say to add stones "until it balances": the child puts on what they think, then presses Done to see
+ * (fix-verify, 2026-11-05). Their copy says "balances", since "level" is one of the banned child words
+ * (`story/terms.ts`); the legacy kind's copy is frozen as it was.
  */
 export function balanceStory(activity: Balance, level: CpaLevel): Story {
   if (level === "abstract" || sentenceOnly(activity)) return abstractStory();
@@ -35,19 +40,19 @@ export function balanceStory(activity: Balance, level: CpaLevel): Story {
     const ask = !operand
       ? "Make both sides even! Put dots on the empty side."
       : activity.variant === "turnaround"
-        ? "Make the drawing balance! Both sides use the same numbers. Add dots."
+        ? `Both sides use the same numbers. Add the dots you think are missing. ${WEIGH_ON_DONE}`
         : take
-          ? "Take dots off the pan until the drawing balances."
-          : "Make the drawing balance! Add dots to the side with the box.";
+          ? `Take off the dots you think are too many. ${WEIGH_ON_DONE}`
+          : `Add the dots you think go with the box. ${WEIGH_ON_DONE}`;
     return { ask, icon: "⚖️", prop: "dot", pieces: "dots" };
   }
   const ask = !operand
     ? "A puzzle for us! Put stones on the empty side until the seesaw is level."
     : activity.variant === "turnaround"
-      ? "A puzzle for us! Both sides use the same numbers. Add stones until the seesaw balances."
+      ? `A puzzle for us! Both sides use the same numbers. Add the stones you think are missing. ${WEIGH_ON_DONE}`
       : take
-        ? "A puzzle for us! Take stones off the full pan until the seesaw balances."
-        : "A puzzle for us! Some stones are missing from a pan. Add them until the seesaw balances.";
+        ? `A puzzle for us! Take off the stones you think are too many. ${WEIGH_ON_DONE}`
+        : `A puzzle for us! Some stones are missing from a pan. Put on the ones you think are missing. ${WEIGH_ON_DONE}`;
   return { ask, icon: "⚖️", prop: "stone", pieces: "stones" };
 }
 

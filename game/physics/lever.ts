@@ -54,15 +54,18 @@ export interface Lever {
   speed: number;
   asleep: boolean;
   /**
-   * The beam is held level: the stones on its pans are not weighed until it is let go (a board that
-   * asks the child to decide before the seesaw shows the answer). Absent or false: it weighs as usual.
+   * The beam is propped where it is: it stays at its angle and the stones on its pans are not weighed
+   * until it is let go (a board that asks the child to decide before the seesaw shows the answer). A
+   * beam held from the start rests at the tilt of its starting loads, never level unless they are equal
+   * (fix-verify, 2026-11-05: a held beam drawn level read as "balanced" with 4 stones against 7).
+   * Absent or false: it weighs as usual.
    */
   held?: boolean;
 }
 
 export function createLever(init: Omit<Lever, "angle" | "speed" | "asleep">, left = 0, right = 0): Lever {
   const lever: Lever = { ...init, angle: 0, speed: 0, asleep: true };
-  lever.angle = init.held ? 0 : leverEquilibrium(left + init.left.fixed, right + init.right.fixed);
+  lever.angle = leverEquilibrium(left + init.left.fixed, right + init.right.fixed);
   return lever;
 }
 

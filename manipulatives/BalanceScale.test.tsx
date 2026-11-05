@@ -206,16 +206,30 @@ describe("BalanceScale with the box on an operand", () => {
     expect(screen.getByTestId("balance-missing-label")).toHaveTextContent("5 + ?");
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute(
       "aria-label",
-      "Log seesaw: 3 + 5 on the left side, 5 + ? on the right side, whose pan holds 5 river stones, and more river stones to put on it",
+      "Log seesaw: 3 + 5 on the left side, 5 + ? on the right side, whose pan holds 5 river stones, and more river stones to put on it. The seesaw rests on blocks until you press Done",
     );
     expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 5 of 20");
     expect(screen.queryByTestId("take-basket")).not.toBeInTheDocument(); // only a take-away pan has one
     // the given stones are pictures on the pan, not stones to move
     expect(screen.getAllByTestId("fixed-piece")).toHaveLength(5);
-    // the child decides: no read-out, and the beam held level, until Done
+    // the child decides: no read-out until Done, and the beam propped on blocks at the tilt of its
+    // starting stones (8 against 5), never level while the sides differ (fix-verify, 2026-11-05)
     expect(screen.getByTestId("balance-state")).toHaveTextContent("");
     expect(screen.getByTestId("balance-state")).toHaveAttribute("data-shown", "false");
-    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "0");
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "-15");
+    expect(screen.getByTestId("balance-block-left")).toBeInTheDocument();
+    expect(screen.getByTestId("balance-block-right")).toBeInTheDocument();
+  });
+
+  it("keeps the beam on its blocks as stones go on, and lets it go on Done", async () => {
+    const user = userEvent.setup();
+    render(<BalanceScale activity={SWAP} reducedMotion onAnswer={vi.fn()} testHarness />);
+    await place(user, 3); // 8 against 8 now, but nothing weighs yet
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "-15");
+    expect(screen.getByTestId("balance-blocks")).toBeInTheDocument();
+    await user.click(screen.getByTestId("balance-done"));
+    expect(screen.queryByTestId("balance-blocks")).not.toBeInTheDocument();
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "0"); // weighed: the sides are equal
   });
 
   it("balances at the box's number and commits only the stones added", async () => {
@@ -243,12 +257,36 @@ describe("BalanceScale with the box on an operand", () => {
     await user.keyboard("{Enter}{ArrowUp}{Enter}"); // a second stone on the pan
     expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 7 of 20"); // the five given and two added
     expect(screen.getByTestId("balance-state")).toHaveTextContent("");
-    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "0");
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "-10"); // propped where the last Done left it
+    expect(screen.getByTestId("balance-blocks")).toBeInTheDocument();
+    // Taking that stone off again brings the pan back to the count Done weighed: still held, nothing said
+    // (fix-verify, 2026-11-05: it used to show and announce the old verdict without a Done).
+    const back = weightNodes().find((n) => n.textContent?.includes("placed"))!;
+    back.focus();
+    await user.keyboard("{Enter}{Enter}");
+    expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 6 of 20");
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("");
+    expect(screen.getByTestId("balance-state")).toHaveAttribute("data-shown", "false");
   });
 
-  it("shows the seesaw weighing while the guide demonstrates", () => {
+  it("keeps the beam on its blocks while the guide demonstrates: its ghost moves no stone", async () => {
+    const user = userEvent.setup();
     render(<BalanceScale activity={SWAP} reducedMotion onAnswer={vi.fn()} demonstrating testHarness />);
-    expect(screen.getByTestId("balance-state")).toHaveTextContent("needs more");
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("");
+    await place(user, 3); // a child who plays during the demonstration sees no live verdict
+    expect(screen.getByTestId("balance-state")).toHaveTextContent("");
+    expect(screen.getByTestId("balance-beam")).toHaveAttribute("data-angle", "-15");
+  });
+
+  it("keeps the read-out as wide as its widest words, so Done stays put", () => {
+    render(<BalanceScale activity={SWAP} reducedMotion onAnswer={vi.fn()} testHarness />);
+    const sizer = screen.getByTestId("balance-state-sizer");
+    expect(sizer).toHaveTextContent("needs more");
+    expect(sizer).toHaveAttribute("aria-hidden", "true");
+    expect(sizer.className).toContain("invisible");
+    // the read-out shares the sizer's grid cell and is not shrunk to its own words
+    expect(screen.getByTestId("balance-state").className).not.toContain("w-fit");
+    expect(screen.getByTestId("balance-state").parentElement).toBe(sizer.parentElement);
   });
 
   it("takes stones off a take-away pan, reading too many until it balances", async () => {
@@ -277,7 +315,7 @@ describe("BalanceScale with the box on an operand", () => {
     const drawn = render(<BalanceScale activity={one("pictorial")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);
     expect(screen.getByTestId("dom-mirror")).toHaveAttribute(
       "aria-label",
-      "Balance drawing: 2 on the left side, ? + 1 on the right side, whose pan holds 1 dot, and more dots to put on it",
+      "Balance drawing: 2 on the left side, ? + 1 on the right side, whose pan holds 1 dot, and more dots to put on it. The seesaw rests on blocks until you press Done",
     );
     drawn.unmount();
     const stones = render(<BalanceScale activity={one("concrete")} reducedMotion={false} onAnswer={vi.fn()} testHarness />);

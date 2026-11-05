@@ -221,7 +221,16 @@ filled (`mode`) and what is on it at the start (`start`):
   (`tiersFor`), and building its scene throws.
 
 The read-out compares everything on the pan with the known side, so it reads "balanced" exactly at the
-box's number. The missing side is written over its pan (`data-testid="balance-missing-label"`, and
+box's number. These two kinds ask the child to decide, so the seesaw weighs only on Done (wave review,
+2026-11-04): until then the beam rests on two blocks (`balance-blocks`, a wooden block or a line-drawn one
+under each pan), propped at the tilt of its starting stones, never level while the sides differ; Pixel
+stays two colours and the read-out stays empty, as wide as its widest words (`balance-state-sizer`) so
+Done never moves. Done takes the blocks away and the beam weighs. Any move after a Done props it where it
+is again (the scene version Done weighed, not the count, so putting the pan back to that count says
+nothing), and the physics props it the instant a piece moves (`StageLever.holdOnMove`), so with motion off
+the beam never settles at a verdict first. The guide's demonstration keeps it propped: its ghost moves
+no stone. The asks say to put on what the child thinks, then "press Done to see if it balances"
+(fix-verify, 2026-11-05). The missing side is written over its pan (`data-testid="balance-missing-label"`, and
 `balance-missing` for screen readers): the label hangs with the pan just above its drop zone
 (`MISSING_LABEL_Y`), so the zone, a white box when drawn, never covers it as the pan rises, and the
 renderer raises the fitted board's top by the pan's rise at the end stop. The whole-side boards keep

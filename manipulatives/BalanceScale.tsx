@@ -9,12 +9,14 @@
  * "balanced / needs more / too many" read-out says the same thing in words. Plays on
  * the shared {@link Stage}.
  *
- * Swap Sides and Mystery Stone ask the child to decide: the beam is held level, Pixel stays
- * two colours and the read-out stays hidden until Done (or while the guide demonstrates),
- * then the seesaw weighs the pans and shows whether they balance. A stone moved after that
- * holds it level again until the next Done. Otherwise the beam and the read-out would say
- * "needs more" and "balanced" stone by stone, and no first try could miss (wave review,
- * 2026-11-04); Make It Balance keeps its live seesaw.
+ * Swap Sides and Mystery Stone ask the child to decide: the beam rests on two wooden blocks,
+ * propped at the tilt of its starting stones, Pixel stays two colours and the read-out stays
+ * empty until Done; then the blocks come away and the seesaw weighs the pans and shows whether
+ * they balance. Any move after that props it where it is until the next Done. Otherwise the
+ * beam and the read-out would say "needs more" and "balanced" stone by stone, and no first try
+ * could miss (wave review, 2026-11-04). The held beam is never drawn level with unequal pans,
+ * and stays held while the guide demonstrates (whose ghost moves no stone), so its live
+ * weighing never shows (fix-verify, 2026-11-05). Make It Balance keeps its live seesaw.
  *
  * CPA tiers (from `cpaLevel`, else the authored `activity.cpa`):
  *   concrete  — a wooden seesaw with grey stones;
@@ -59,6 +61,8 @@ import { PALETTE } from "../game/palette";
 const INK = PALETTE.ink;
 /** The missing-side label's font size (scene px). */
 const MISSING_LABEL_SIZE = 22;
+/** Half the width of a block a waiting beam's pan rests on (scene px). */
+const BLOCK_HALF_W = 16;
 
 type BalanceState = "balanced" | "needs more" | "too many";
 
@@ -130,10 +134,12 @@ function BalanceBoard({
   const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
   const placed = pan ? pan.occupants.length : 0;
   const state = balanceState(placed, spec.shownValue);
-  // Swap Sides and Mystery Stone weigh only on Done: the stones on the pan when Done was last pressed.
+  // Swap Sides and Mystery Stone weigh only on Done: the board as it was when Done was last pressed
+  // (its scene version), so any move after a Done props the beam again, even one that puts the pan back
+  // to the count Done weighed. Not while the guide demonstrates: its ghost moves no stone.
   const decides = activity.variant === "turnaround" || activity.variant === "any_slot";
-  const [checked, setChecked] = useState<number | null>(null);
-  const shown = !decides || demonstrating === true || celebrating === true || checked === placed;
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
+  const shown = !decides || celebrating === true || checkedAt === interaction.version;
 
   // The known side's weight is drawn (not pieces); the missing side's weight is the stones on its pan.
   const lever: StageLever = useMemo(
@@ -143,8 +149,9 @@ function BalanceBoard({
       left: spec.missing === "left" ? { snapId: PAN_SNAP_ID, fixed: 0 } : { snapId: null, fixed: spec.shownValue },
       right: spec.missing === "right" ? { snapId: PAN_SNAP_ID, fixed: 0 } : { snapId: null, fixed: spec.shownValue },
       held: !shown,
+      holdOnMove: decides, // a move props it before this board re-renders, so no move is ever weighed live
     }),
-    [spec, shown],
+    [spec, shown, decides],
   );
 
   const knownX = spec.shownSide === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF;
@@ -192,9 +199,33 @@ function BalanceBoard({
     );
   };
 
+  /**
+   * While the beam waits for Done, a block stands under each pan, from the floor up to the pan where it
+   * hangs now: the seesaw is propped, not balanced, so a beam that rests still never reads as "the same".
+   */
+  const blocks = (view: LeverView | null) =>
+    shown ? null : (
+      <g data-testid="balance-blocks">
+        {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) => {
+          const side = x < PIVOT_X ? "left" : "right";
+          const o = view === null ? { x: 0, y: 0 } : side === "left" ? view.left : view.right;
+          const top = panY + PAN_H + o.y;
+          const h = Math.max(0, FLOOR_Y - top);
+          const bx = x + o.x - BLOCK_HALF_W;
+          return (
+            <g key={side} data-testid={`balance-block-${side}`}>
+              <rect x={bx} y={top} width={BLOCK_HALF_W * 2} height={h} rx={3} fill={pictorial ? "#ffffff" : PALETTE.bark} stroke={INK} strokeWidth={2.5} />
+              {h > 16 && <line x1={bx} y1={top + h / 2} x2={bx + BLOCK_HALF_W * 2} y2={top + h / 2} stroke={pictorial ? INK : "#9A6B44"} strokeWidth={2} />}
+            </g>
+          );
+        })}
+      </g>
+    );
+
   const decor = (view: LeverView | null) => pictorial ? (
     <g>
       <line x1={0} y1={FLOOR_Y} x2={SCENE_W} y2={FLOOR_Y} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+      {blocks(view)}
       <path
         d={`M ${PIVOT_X - FULCRUM_HALF_W} ${FLOOR_Y} L ${PIVOT_X} ${PIVOT_Y} L ${PIVOT_X + FULCRUM_HALF_W} ${FLOOR_Y} Z`}
         fill="#ffffff"
@@ -261,6 +292,7 @@ function BalanceBoard({
     <g>
       <RiverBed width={SCENE_W} floorY={FLOOR_Y} />
       <Boulder cx={PIVOT_X} top={PIVOT_Y} bottom={FLOOR_Y + 4} halfWidth={FULCRUM_HALF_W + 6} />
+      {blocks(view)}
       {beam(
         view,
         <>
@@ -318,6 +350,8 @@ function BalanceBoard({
           : `whose pan holds ${startStones}, and more ${stones} to put on it`
       }`;
 
+  const fullLabel = shown ? label : `${label}. The seesaw rests on blocks until you press Done`;
+
   return (
     <>
       <p data-testid="balance-known" className="sr-only">
@@ -339,35 +373,43 @@ function BalanceBoard({
         tier={tier}
         hintHighlight={hintHighlight}
         snapAliases={snapAliases}
-        label={label}
+        label={fullLabel}
         decor={decor}
         lever={lever}
         decorBounds={bounds}
       />
       {/* The read-out sits beside the Done button, so the whole seesaw fits a tablet screen. While a
-          Swap Sides or Mystery Stone board waits for Done, the read-out keeps its place, empty. */}
+          Swap Sides or Mystery Stone board waits for Done, the read-out keeps its place, empty, and as wide
+          as its widest words, so Done never moves when the read-out fills or empties. */}
       <div className="flex flex-wrap items-end justify-center gap-x-6">
-        <p
-          data-testid="balance-state"
-          data-shown={shown}
-          aria-live="polite"
-          className={`m-0 mb-3 flex min-h-[2.75rem] w-fit items-center justify-center gap-2 rounded-full px-5 py-1 text-xl font-black text-jg-ink ${
-            shown ? "border-[3px] border-jg-ink bg-white" : ""
-          }`}
-        >
-          {shown && (
-            <>
-              <span aria-hidden="true">{STATE_ICON[state]}</span>
-              {state}
-            </>
+        <div className="mb-3 grid">
+          {decides && (
+            <span aria-hidden="true" data-testid="balance-state-sizer" className="invisible col-start-1 row-start-1 flex min-h-[2.75rem] items-center gap-2 border-[3px] px-5 py-1 text-xl font-black">
+              <span>{STATE_ICON["needs more"]}</span>needs more
+            </span>
           )}
-        </p>
+          <p
+            data-testid="balance-state"
+            data-shown={shown}
+            aria-live="polite"
+            className={`col-start-1 row-start-1 m-0 flex min-h-[2.75rem] items-center justify-center gap-2 rounded-full px-5 py-1 text-xl font-black text-jg-ink ${
+              decides ? "" : "w-fit"
+            } ${shown ? "border-[3px] border-jg-ink bg-white" : ""}`}
+          >
+            {shown && (
+              <>
+                <span aria-hidden="true">{STATE_ICON[state]}</span>
+                {state}
+              </>
+            )}
+          </p>
+        </div>
         <DoneButton
           testId="balance-done"
           onClick={
             interaction.touched || !onUntouchedDone
               ? () => {
-                  setChecked(placed);
+                  setCheckedAt(interaction.version);
                   interaction.commit();
                 }
               : onUntouchedDone

@@ -1185,8 +1185,8 @@
       ]
     },
     {
-      "id": "n0082acd73fbd6a",
-      "text": "A puzzle for us! Both sides use the same numbers. Add stones until the seesaw balances.",
+      "id": "n1fb5de3bea4f55",
+      "text": "A puzzle for us! Both sides use the same numbers. Add the stones you think are missing. Then press Done to see if it balances!",
       "speaker": "pixel",
       "kinds": [
         "ask"
@@ -1201,16 +1201,24 @@
       ]
     },
     {
-      "id": "n0734551712714b",
-      "text": "A puzzle for us! Some stones are missing from a pan. Add them until the seesaw balances.",
+      "id": "n0872da5f639b7b",
+      "text": "A puzzle for us! Some stones are missing from a pan. Put on the ones you think are missing. Then press Done to see if it balances!",
       "speaker": "pixel",
       "kinds": [
         "ask"
       ]
     },
     {
-      "id": "n0f6ef67a75e96f",
-      "text": "A puzzle for us! Take stones off the full pan until the seesaw balances.",
+      "id": "n157affa2488d33",
+      "text": "A puzzle for us! Take off the stones you think are too many. Then press Done to see if it balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "ask"
+      ]
+    },
+    {
+      "id": "n0aee2eb579ab31",
+      "text": "Add the dots you think go with the box. Then press Done to see if it balances!",
       "speaker": "pixel",
       "kinds": [
         "ask"
@@ -1278,6 +1286,14 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n1e69ff73f804dd",
+      "text": "Both sides use the same numbers. Add the dots you think are missing. Then press Done to see if it balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "ask"
       ]
     },
     {
@@ -12758,22 +12774,6 @@
       "speaker": "newton",
       "kinds": [
         "hint"
-      ]
-    },
-    {
-      "id": "n16e7993fbd5a30",
-      "text": "Make the drawing balance! Add dots to the side with the box.",
-      "speaker": "pixel",
-      "kinds": [
-        "ask"
-      ]
-    },
-    {
-      "id": "n079e0eece322dc",
-      "text": "Make the drawing balance! Both sides use the same numbers. Add dots.",
-      "speaker": "pixel",
-      "kinds": [
-        "ask"
       ]
     },
     {
@@ -30921,19 +30921,19 @@
       ]
     },
     {
-      "id": "n1436770cdc1f71",
-      "text": "Take dots off the pan until the drawing balances.",
-      "speaker": "pixel",
-      "kinds": [
-        "ask"
-      ]
-    },
-    {
       "id": "n02057a116adfd8",
       "text": "Take off one at a time. Stop when both sides match.",
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n052bde17cad195",
+      "text": "Take off the dots you think are too many. Then press Done to see if it balances!",
+      "speaker": "pixel",
+      "kinds": [
+        "ask"
       ]
     },
     {

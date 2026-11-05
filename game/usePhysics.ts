@@ -86,8 +86,15 @@ export interface StageLever {
   arm: number;
   left: LeverSide;
   right: LeverSide;
-  /** Hold the beam level and weigh nothing until this turns false (see `Lever.held`). */
+  /** Prop the beam where it is and weigh nothing until this turns false (see `Lever.held`). */
   held?: boolean;
+  /**
+   * Prop the beam the moment any piece moves, before the board's next render turns `held` on: a board
+   * that weighs only on Done (BalanceScale's Swap Sides and Mystery Stone). Without it a stone moved after
+   * a Done would land, and with motion off the beam would settle at the new verdict, before the hold
+   * arrived (fix-verify, 2026-11-05).
+   */
+  holdOnMove?: boolean;
 }
 
 /** What the decor needs to draw the seesaw where the physics has it. */
@@ -315,8 +322,9 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     [],
   );
 
-  // The beam held level, or let go to weigh what is on its pans (BalanceScale's Done on Swap Sides and
-  // Mystery Stone): the beam swings to its new rest, or jumps there without motion.
+  // The beam propped where it is, or let go to weigh what is on its pans (BalanceScale's Done on Swap Sides
+  // and Mystery Stone): the beam swings to its new rest, or jumps there without motion.
+  // Read on every render (no deps): `holdOnMove` may have propped the beam since the last one.
   const held = opts.lever?.held ?? false;
   useLayoutEffect(() => {
     const l = st.lever;
@@ -326,7 +334,7 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     if (world.instant) finishAll(world);
     write();
     kick();
-  }, [held, st, world, write, kick]);
+  });
 
   // Motion switched off mid-flight: everything jumps to its end.
   useLayoutEffect(() => {
@@ -378,6 +386,7 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
       onSceneEvent(scene, (ev: SceneEvent) => {
         const e = scene.entities.get(ev.entityId);
         if (e === undefined || !world.bodies.has(ev.entityId)) return;
+        if (st.lever !== null && optsRef.current.lever?.holdOnMove === true) st.lever.held = true; // propped before it can weigh the move
         if (ev.type === "pickup") {
           picked.current = true;
           command(() => follow(world, e.id, e.pos));
@@ -507,7 +516,8 @@ function leverView(world: World, l: Lever): LeverView {
   const { left, right } = leverLoads(world, l);
   return {
     angle: (l.angle * 180) / Math.PI,
-    restAngle: Math.round((leverEquilibrium(left, right) * 180) / Math.PI),
+    // a held beam rests where it is propped
+    restAngle: Math.round(((l.held ? l.angle : leverEquilibrium(left, right)) * 180) / Math.PI),
     left: panOffset(l, "left"),
     right: panOffset(l, "right"),
   };

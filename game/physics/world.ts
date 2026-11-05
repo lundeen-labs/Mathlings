@@ -652,9 +652,8 @@ function sleep(b: Body): void {
   b.asleep = true;
 }
 
-/** The stones resting on each side of a lever (none on either side while it is held level). */
+/** The stones resting on each side of a lever (a held lever is not weighed: see {@link stepWorld}). */
 export function leverLoads(world: World, lever: Lever): { left: number; right: number } {
-  if (lever.held) return { left: 0, right: 0 };
   let left = lever.left.fixed;
   let right = lever.right.fixed;
   for (const b of world.bodies.values()) {
@@ -682,6 +681,12 @@ export function stepWorld(world: World): void {
     if (settled(b)) sleep(b);
   }
   for (const lever of world.levers) {
+    if (lever.held) {
+      // propped where it is: it neither weighs nor moves until it is let go
+      lever.speed = 0;
+      lever.asleep = true;
+      continue;
+    }
     const { left, right } = leverLoads(world, lever);
     stepLever(lever, left, right);
   }
@@ -691,6 +696,7 @@ export function stepWorld(world: World): void {
 export function worldAsleep(world: World): boolean {
   for (const b of world.bodies.values()) if (!b.asleep) return false;
   for (const l of world.levers) {
+    if (l.held) continue; // propped: still, whatever is on its pans
     if (!l.asleep) return false;
     const { left, right } = leverLoads(world, l);
     if (l.angle !== leverEquilibrium(left, right)) return false;
@@ -733,6 +739,7 @@ export function finishAll(world: World): void {
     finishBody(world, b);
   }
   for (const l of world.levers) {
+    if (l.held) continue; // propped where it is
     const { left, right } = leverLoads(world, l);
     settleLever(l, left, right);
   }

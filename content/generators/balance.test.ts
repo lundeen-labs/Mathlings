@@ -10,6 +10,7 @@ import { diagnoseBalance, PRODUCIBLE_BALANCE } from "../../player/diagnosers/bal
 import { diagnose } from "../../player/diagnose";
 import { answerKey, slotValue, type Answer } from "../../player/kernel";
 import { praiseFor, storyFor } from "../../game/story";
+import { WEIGH_ON_DONE } from "../../game/stories/balance";
 import { kindKey, rangeBand, tiersFor } from "../../core/kind";
 import { abstractSentence, sentenceText } from "../../manipulatives/abstractSentence";
 import { BANNED_CHILD_WORDS } from "../../story/terms";
@@ -141,17 +142,26 @@ describe("the operand kinds' copy", () => {
   it("asks and praises in Pixel's words, naming both sides with the box filled", () => {
     const swap = turnaround.find((a) => a.id === "balance_equation:turnaround-3+5-rr"); // 3 + 5 = 5 + ?
     if (!swap) throw new Error("balance_equation:turnaround-3+5-rr is gone");
-    expect(storyFor(swap).ask).toBe("A puzzle for us! Both sides use the same numbers. Add stones until the seesaw balances.");
+    expect(storyFor(swap).ask).toBe("A puzzle for us! Both sides use the same numbers. Add the stones you think are missing. Then press Done to see if it balances!");
     expect(praiseFor(swap, true)).toBe("Nice thinking! 3 + 5 and 5 + 3 are both 8. The seesaw balances!");
     const take = anySlot.find((a) => /^\d+ − \? = \d+$/.test(sentenceText(abstractSentence(a))));
     if (!take || typeof take.left === "number") throw new Error("no a − ? = c item");
-    expect(storyFor(take).ask).toBe("A puzzle for us! Take stones off the full pan until the seesaw balances.");
-    expect(storyFor(take, "pictorial").ask).toBe("Take dots off the pan until the drawing balances.");
+    expect(storyFor(take).ask).toBe("A puzzle for us! Take off the stones you think are too many. Then press Done to see if it balances!");
+    expect(storyFor(take, "pictorial").ask).toBe("Take off the dots you think are too many. Then press Done to see if it balances!");
     expect(praiseFor(take, true)).toBe(`Nice thinking! ${take.left.left} − ${take.left.right} = ${take.right}. The seesaw balances!`);
     const add = anySlot.find((a) => /^\d+ = \? \+ \d+$/.test(sentenceText(abstractSentence(a)))); // c = ? + b
     if (!add || typeof add.right === "number") throw new Error("no c = ? + b item");
-    expect(storyFor(add).ask).toBe("A puzzle for us! Some stones are missing from a pan. Add them until the seesaw balances.");
+    expect(storyFor(add).ask).toBe("A puzzle for us! Some stones are missing from a pan. Put on the ones you think are missing. Then press Done to see if it balances!");
     expect(praiseFor(add, false)).toBe(`You kept trying! ${add.left} = ${add.right.left} + ${add.right.right}. The seesaw balances!`);
+    // Fix-verify, 2026-11-05: the seesaw of these two kinds rests on blocks until Done, so no ask on a
+    // board says to add or take stones "until it balances": the child puts on what they think, then presses Done.
+    for (const item of [...turnaround, ...anySlot]) {
+      for (const tier of tiersFor(item).filter((t) => t !== "abstract")) {
+        const ask = storyFor(item, tier).ask;
+        expect(ask, `${item.id} ${tier}`).not.toMatch(/until the (seesaw|drawing) balances|make the drawing balance/i);
+        expect(ask, `${item.id} ${tier}`).toContain(WEIGH_ON_DONE);
+      }
+    }
     const minuend = anySlot.find((a) => a.cpa === "abstract");
     if (!minuend) throw new Error("no sentence-only item");
     // played only as the sentence, so its copy is the sentence's at every level
