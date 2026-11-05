@@ -1,11 +1,16 @@
 import { describe, it, expect, vi } from "vitest";
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import NumberChoice from "./NumberChoice";
 
 /** NumberChoice with its value held, as TenFrame holds it. */
-function Held({ max = 10 as 10 | 20, onChange = vi.fn(), disabled = false }) {
+function Held({
+  max = 10 as 10 | 20,
+  onChange = vi.fn(),
+  disabled = false,
+  onChoose,
+}: { max?: 10 | 20; onChange?: (n: number) => void; disabled?: boolean; onChoose?: (n: number, via: "pointer" | "key") => void }) {
   const [value, setValue] = useState<number | null>(null);
   return (
     <NumberChoice
@@ -17,6 +22,7 @@ function Held({ max = 10 as 10 | 20, onChange = vi.fn(), disabled = false }) {
         setValue(n);
         onChange(n);
       }}
+      onChoose={onChoose}
     />
   );
 }
@@ -85,9 +91,42 @@ describe("NumberChoice", () => {
   it("takes no choice while disabled", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Held onChange={onChange} disabled />);
+    const onChoose = vi.fn();
+    render(<Held onChange={onChange} onChoose={onChoose} disabled />);
     for (const r of screen.getAllByRole("radio")) expect(r).toBeDisabled();
     await user.click(screen.getByText("4"));
     expect(onChange).not.toHaveBeenCalled();
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it("says how each choice was made: the tile pressed is a pointer choice; arrows, Space and an assistive click are key choices", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onChoose = vi.fn();
+    render(<Held onChange={onChange} onChoose={onChoose} />);
+    await user.click(screen.getByText("7")); // a tap on the tile
+    expect(onChoose).toHaveBeenLastCalledWith(7, "pointer");
+    await user.keyboard("{ArrowRight}"); // the radio group's arrows move the choice
+    expect(onChoose).toHaveBeenLastCalledWith(8, "key");
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(onChoose).toHaveBeenLastCalledWith(6, "key");
+    screen.getByRole("radio", { name: "3" }).focus();
+    await user.keyboard(" "); // Space on a focused numeral
+    expect(onChoose).toHaveBeenLastCalledWith(3, "key");
+    fireEvent.click(screen.getByRole("radio", { name: "9" })); // a click with no press first (a screen reader's)
+    expect(onChoose).toHaveBeenLastCalledWith(9, "key");
+    await user.click(screen.getByText("2")); // a tap again
+    expect(onChoose).toHaveBeenLastCalledWith(2, "pointer");
+    expect(onChange.mock.calls.map(([n]) => n)).toEqual(onChoose.mock.calls.map(([n]) => n)); // every choice is still a change
+  });
+
+  it("a press on one tile that ends as another's change (a keyboard move in between) is not a pointer choice", async () => {
+    const user = userEvent.setup();
+    const onChoose = vi.fn();
+    render(<Held onChoose={onChoose} />);
+    fireEvent.pointerDown(screen.getByTestId("number-choice-5")); // pressed, but not released on it
+    screen.getByRole("radio", { name: "4" }).focus();
+    await user.keyboard(" ");
+    expect(onChoose).toHaveBeenLastCalledWith(4, "key");
   });
 });

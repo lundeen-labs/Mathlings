@@ -9,9 +9,13 @@
  * the input's focus ring and its chosen state; the chosen tile changes colour AND shows a check mark and
  * a thicker border, so colour is never the only cue. Choosing never commits: the Done button below it
  * does, so arrowing through the numerals is never an answer.
+ *
+ * `onChoose` hears every choice and how it was made (contract wave-1b.md E18): `"pointer"` when the
+ * tile itself was pressed, `"key"` for anything else (the arrow keys and Space, which a screen reader
+ * already reads, and an assistive tool's click). A renderer says the numeral aloud on pointer only.
  */
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { PALETTE } from "../game/palette";
 
 const INK = PALETTE.ink;
@@ -35,10 +39,21 @@ export interface NumberChoiceProps {
   legend: string;
   /** No choosing while the board celebrates. */
   disabled?: boolean;
+  /** Every new choice and how it was made: the tile pressed (`"pointer"`) or anything else (`"key"`). */
+  onChoose?: (n: number, via: "pointer" | "key") => void;
 }
 
-export default function NumberChoice({ max, value, onChange, legend, disabled = false }: NumberChoiceProps) {
+export default function NumberChoice({ max, value, onChange, legend, disabled = false, onChoose }: NumberChoiceProps) {
   const name = useId();
+  // The tile a pointer is pressing: its change was made by pointer. Any key clears it first, so an arrow
+  // or Space change is a key change, and a change with no press before it (an assistive click) is too.
+  const pressed = useRef<number | null>(null);
+  const choose = (n: number) => {
+    const via = pressed.current === n ? "pointer" : "key";
+    pressed.current = null;
+    onChange(n);
+    onChoose?.(n, via);
+  };
   return (
     <fieldset data-testid="number-choice" className="m-0 flex min-w-0 flex-col items-center gap-2 border-0 p-0" disabled={disabled}>
       {/* On a sideways phone the guide's ask already says it; the legend stays for screen readers. */}
@@ -61,13 +76,19 @@ export default function NumberChoice({ max, value, onChange, legend, disabled = 
                 background: chosen ? PALETTE.golden : "#FFF8E7",
                 transform: chosen ? "translateY(3px)" : undefined,
               }}
+              onPointerDown={() => {
+                pressed.current = n;
+              }}
             >
               <input
                 type="radio"
                 name={name}
                 value={n}
                 checked={chosen}
-                onChange={() => onChange(n)}
+                onChange={() => choose(n)}
+                onKeyDown={() => {
+                  pressed.current = null;
+                }}
                 className="sr-only"
               />
               {n}

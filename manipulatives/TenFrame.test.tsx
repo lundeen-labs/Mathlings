@@ -8,6 +8,10 @@ import { CONTENT } from "../content";
 import { kindKey } from "../core/kind";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
 import { tapEntity } from "../interaction/scene";
+import { speakNumeral } from "../audio/numerals";
+
+// A numeral picked on Firefly Count's picker is said aloud; the tests hear the call, not the voice.
+vi.mock("../audio/numerals", () => ({ speakNumeral: vi.fn() }));
 
 function makeActivity(target: number, frames: 1 | 2): Activity {
   return {
@@ -202,6 +206,20 @@ describe("Firefly Count (scatter): an ungraded organiser, then the numeral", () 
     render(<TenFrame activity={scatter} reducedMotion onAnswer={vi.fn()} celebrating />);
     for (const radio of screen.getAllByRole("radio")) expect(radio).toBeDisabled();
     expect(screen.getByTestId("tenframe-done")).toBeDisabled();
+  });
+
+  it("Beaker says a numeral picked by pointer; an arrow key never speaks (a screen reader reads the choice)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(speakNumeral).mockClear();
+    render(<TenFrame activity={scatter} reducedMotion onAnswer={vi.fn()} />);
+    await user.click(screen.getByTestId("number-choice-6")); // a tap on the 6 tile
+    expect(speakNumeral).toHaveBeenCalledTimes(1);
+    expect(speakNumeral).toHaveBeenCalledWith(6, "beaker"); // Firefly Count's guide
+    await user.keyboard("{ArrowRight}{ArrowRight}"); // the radio group's arrows move the choice to 8
+    expect(screen.getByRole("radio", { name: "8" })).toBeChecked();
+    expect(speakNumeral).toHaveBeenCalledTimes(1); // and say nothing
+    await user.click(screen.getByTestId("number-choice-3"));
+    expect(speakNumeral).toHaveBeenLastCalledWith(3, "beaker");
   });
 });
 

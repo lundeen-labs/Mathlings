@@ -3377,6 +3377,30 @@
       ]
     },
     {
+      "id": "n10cbba4ff6bbfb",
+      "text": "Eight.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n1735d2d21e1f13",
+      "text": "Eight.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n083e254ac0a6c7",
+      "text": "Eight.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
       "id": "n1ac1592ce13b20",
       "text": "Every row makes ten! You found the missing part each time. A Lily Pond stamp goes in your journal!",
       "speaker": "rhythm",
@@ -3446,6 +3470,54 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n02c63373cf30bb",
+      "text": "Five.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n00081a88e27004",
+      "text": "Five.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n1181b7afca1d28",
+      "text": "Five.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n00289e10b982ca",
+      "text": "Four.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n071af7019575bd",
+      "text": "Four.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n06cf03bc5e467e",
+      "text": "Four.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
       ]
     },
     {
@@ -14553,11 +14625,59 @@
       ]
     },
     {
+      "id": "n016f4692879828",
+      "text": "Nine.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n1d3c4db7f3da08",
+      "text": "Nine.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0a1e5f98264a6d",
+      "text": "Nine.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
       "id": "n1660ea02fed9d2",
       "text": "No need to start at 1. Say the number you are on. Count on from there.",
       "speaker": "newton",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n1fe2f929fba0e5",
+      "text": "One.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0c9203b9c548b0",
+      "text": "One.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n1241af3202d33f",
+      "text": "One.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
       ]
     },
     {
@@ -21854,6 +21974,54 @@
       "speaker": "newton",
       "kinds": [
         "hint"
+      ]
+    },
+    {
+      "id": "n1c0abe7c05e4d3",
+      "text": "Seven.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0a7dee010cda17",
+      "text": "Seven.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n08e0c1890917be",
+      "text": "Seven.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0324afa534466e",
+      "text": "Six.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n01780b9dab258c",
+      "text": "Six.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0e205bc777868e",
+      "text": "Six.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
       ]
     },
     {
@@ -31009,6 +31177,30 @@
       ]
     },
     {
+      "id": "n030f7e3e5a7423",
+      "text": "Ten.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0159dbc2c56bc5",
+      "text": "Ten.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n083e1176f7540c",
+      "text": "Ten.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
       "id": "n0f82b5ff69cb75",
       "text": "Tens are the long sticks. Ones are the singles. Put in the long sticks first, then the singles.",
       "speaker": "newton",
@@ -34697,11 +34889,59 @@
       ]
     },
     {
+      "id": "n086832bab2d651",
+      "text": "Three.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0393e2f3d1e2cf",
+      "text": "Three.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n17602577d16e26",
+      "text": "Three.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
       "id": "n1380dcf1bf95f9",
       "text": "Too many! The two parts together make all of them, not more.",
       "speaker": "newton",
       "kinds": [
         "correction"
+      ]
+    },
+    {
+      "id": "n1e79e290a0a991",
+      "text": "Two.",
+      "speaker": "beaker",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n15f94ebf70e599",
+      "text": "Two.",
+      "speaker": "rhythm",
+      "kinds": [
+        "numeral"
+      ]
+    },
+    {
+      "id": "n0f56e8289f10bd",
+      "text": "Two.",
+      "speaker": "zen",
+      "kinds": [
+        "numeral"
       ]
     },
     {

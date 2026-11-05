@@ -18,6 +18,8 @@
  *   hosted   `hostedAskLines(items)` (shell/sessionLines.ts): a warm-up's ask where it names the host's board
  *            ("Put 6 bananas on the raft!"), in the item's guide's voice. Its own kind, not "ask": it is new
  *            copy for a legacy item, so the frozen-copy guard (lines.test.ts) does not hold it to the manifest.
+ *   numeral  `numeralLines()` (audio/numerals.ts): the numerals 1-10 a `NumberChoice` says when a tile is
+ *            picked by pointer, in the voice of every guide who hosts a numeral-choice kind
  * Items come from `CONTENT`, the finite pool `shell/session.ts` serves, so the
  * set is closed: a content change without a re-render fails `lines.test.ts`.
  * An item's ask and praise are listed at every tier its kind can be played at
@@ -41,11 +43,12 @@ import { mapLines } from "../worldmap/mapLines"; // the Jungle map's own lines
 import { hostedAskLines, sessionLines } from "../shell/sessionLines"; // the learning session's own lines, and warm-ups' asks on a host's board
 import { CHUNK_FAILED_LINE, CHUNK_FAILED_SPEAKER } from "../shell/chunkLine"; // the "did not load" card's spoken words
 import { narrationLineId, normalizeNarrationText } from "./lineId";
+import { numeralLines } from "./numerals"; // the numerals a NumberChoice says when a tile is picked
 
 // "world": a line the World's screens speak; "name": a piece of a line around the child's name;
 // "map": a line of the Jungle map's own; "session": a line of the learning session's own; "hosted": a
-// warm-up's ask naming the board of the place that hosts it.
-type NarrationLineKind = "ask" | "nudge" | "praise" | "hint" | "correction" | "story" | "world" | "name" | "map" | "session" | "hosted";
+// warm-up's ask naming the board of the place that hosts it; "numeral": a numeral said as it is picked.
+type NarrationLineKind = "ask" | "nudge" | "praise" | "hint" | "correction" | "story" | "world" | "name" | "map" | "session" | "hosted" | "numeral";
 
 interface NarrationLine {
   /** Stable id: a short hash of the speaker and the normalised text (see `narrationLineId`). */
@@ -111,6 +114,7 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
   for (const line of sessionLines()) add(line.text, line.speaker, "session"); // the learning session's own lines
   add(CHUNK_FAILED_LINE, CHUNK_FAILED_SPEAKER, "session"); // the play screen's card when its part did not load
   for (const line of hostedAskLines(items)) add(line.text, line.speaker, "hosted"); // warm-ups' asks on another place's board
+  for (const line of numeralLines()) add(line.text, line.speaker, "numeral"); // a picked numeral, said by the guide who asked
 
   return [...byId.values()].sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : a.speaker < b.speaker ? -1 : a.speaker > b.speaker ? 1 : 0));
 }

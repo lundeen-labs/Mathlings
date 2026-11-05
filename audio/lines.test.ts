@@ -13,6 +13,7 @@ import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
 import frozen from "../content/__fixtures__/ids-617a3f8.json"; // the 597 items whose copy is rendered
 import { allNarrationLines } from "./lines";
+import { numeralLines } from "./numerals";
 import { kindKey, tiersFor } from "../core/kind";
 import { PRODUCIBLE_STRATEGIES } from "../content/kinds";
 import { COUNT_ON } from "../player/wave1bSamples";
@@ -109,6 +110,17 @@ describe("allNarrationLines", () => {
     expect(byId.get(narrationLineId("Newton is still painting this land!", "echo"))?.kinds).toContain("world"); // Echo on Word Waterfall's page
     expect(byId.get(narrationLineId("This way to Coral Reef, for math!", "newton"))?.speaker).toBe("newton"); // Shelly is not drawn yet, so Newton speaks for her land
     expect(lines.filter((line) => line.kinds.includes("world"))).toHaveLength(47); // 52 World lines, 47 different (a host says the same words at two arrows of one land)
+  });
+
+  it("lists the numerals a picked NumberChoice tile says, 1 to 10 in each numeral-choice guide's voice, tagged numeral", () => {
+    const byId = new Map(lines.map((line) => [line.id, line]));
+    for (const { text, speaker } of numeralLines()) {
+      expect(byId.get(narrationLineId(text, speaker))?.kinds, `${speaker}: ${text}`).toContain("numeral");
+    }
+    const numerals = lines.filter((line) => line.kinds.includes("numeral"));
+    expect(numerals.map((l) => `${l.speaker}:${l.text}`).sort()).toEqual(numeralLines().map((l) => `${l.speaker}:${l.text}`).sort());
+    expect(numerals).toHaveLength(30); // Beaker, Rhythm and Zen; no line of these words is said otherwise
+    expect(new Set(numerals.map((l) => l.speaker))).toEqual(new Set(["beaker", "rhythm", "zen"]));
   });
 
   it("is deterministic, so a re-run writes an identical file", () => {

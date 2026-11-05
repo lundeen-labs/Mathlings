@@ -10,7 +10,8 @@
  * The Wave 1a kinds on the same board:
  *   Firefly Count (scatter)    fireflies wait in a dusk meadow beside a jar; each tap sends one
  *                              into the jar's ten-frame, where it glows (a counting aid, not graded).
- *                              The child then picks the numeral on {@link NumberChoice}, and Done
+ *                              The child then picks the numeral on {@link NumberChoice} (Beaker says
+ *                              it when it is picked by pointer, `audio/numerals.ts`), and Done
  *                              commits that numeral.
  *   One More Banana (fill_to)  Sage's basket starts with bananas the child may take out; Done
  *                              commits the whole basket.
@@ -45,6 +46,8 @@ import AbstractPad from "./AbstractPad";
 import NumberChoice from "./NumberChoice";
 import { BasketFrame, CrateFrame, MonkeyBranch } from "../game/boards";
 import { DuskMeadow, FireflyGlows, FireflyJar, FrogLog, FrogPond, PlainScatterBox } from "../game/decor/tenFrame";
+import { guideFor } from "../game/guides";
+import { speakNumeral } from "../audio/numerals";
 
 const INK = PALETTE.ink;
 
@@ -280,6 +283,11 @@ function TenFrameBoard({
             max={10}
             value={chosen}
             onChange={setChosen}
+            // A numeral picked by pointer is said in the guide's voice; an arrow key never speaks (a
+            // screen reader already reads the choice it moves to).
+            onChoose={(n, via) => {
+              if (via === "pointer") speakNumeral(n, guideFor(activity));
+            }}
             legend={tier === "pictorial" ? "How many dots?" : "How many fireflies?"}
             disabled={celebrating}
           />
