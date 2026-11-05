@@ -1,6 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Screen } from "./Screen"; // the one-screen frame every screen but the map stands in
-import ActivityFrame from "./ActivityFrame"; // the play screen in its frame (the kind probe draws the same frame)
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import type { Grade } from "../player/kernel";
@@ -56,6 +54,11 @@ import { HOME_LAND } from "../world/graph"; // the Jungle, where the child start
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
 import { landIsBuilt } from "../world/state"; // whether a land has anything to play yet
 import { TripFade } from "../world/Trip"; // the fade between lands
+// Last, so the frame's code sits in the entry chunk where it sat while it lived in this file (its first place
+// in the import list cost 585 B gzip of entry for the same bytes, measured 2026-11-05).
+import { Screen } from "./Screen"; // the one-screen frame every screen but the map stands in
+import ActivityFrame from "./ActivityFrame"; // the play screen in its frame (the kind probe draws the same frame)
+import { useDocumentFlags } from "./documentFlags"; // calm and motion flags on <html>, for the a11y CSS
 
 type View = "name" | "name-edit" | "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page; "name": first launch; "name-edit": from the grown-ups' hub
 
@@ -243,20 +246,11 @@ export default function App() {
 
   const reducedMotion = (osReducedMotion && !settings.playMotion) || settings.reducedMotion;
 
-  // Calm mode → data attribute consumed by the a11y CSS (html[data-calm="true"]).
-  useEffect(() => {
-    document.documentElement.setAttribute("data-calm", settings.calmMode ? "true" : "false");
-  }, [settings.calmMode]);
-
-  // Reduced motion (OS request OR the in-app toggle) → data attribute the a11y CSS
-  // reads to stop ALL animation, including the world-map island float. Without this
-  // the in-app toggle was ignored at the map level (only the OS media query fired).
-  useEffect(() => {
-    document.documentElement.setAttribute("data-reduce-motion", reducedMotion ? "true" : "false");
-    // A grown-up chose to play animations although the device asks for less motion: the CSS and the
-    // characters stop reading the system request (game/characters/motionGate.ts).
-    document.documentElement.setAttribute("data-motion", reducedMotion ? "reduce" : settings.playMotion ? "full" : "auto");
-  }, [reducedMotion, settings.playMotion]);
+  // Calm mode and reduced motion (OS request OR the in-app toggle) → the data attributes the a11y CSS reads
+  // (html[data-calm], html[data-reduce-motion] stops ALL animation, the world-map island float included;
+  // without it the in-app toggle was ignored at the map level), and html[data-motion] for a grown-up who
+  // chose to play animations although the device asks for less (game/characters/motionGate.ts).
+  useDocumentFlags(settings.calmMode, reducedMotion, settings.playMotion);
 
   const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
   // Skills whose Mathling is collected count as helped for good, even after a review slip.

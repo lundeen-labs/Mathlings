@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
@@ -10,8 +10,23 @@ import "./index.css";
 if (isNativeApp()) void import("./nativeShell").then((shell) => shell.startNativeShell());
 else registerSW({ immediate: true });
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById("root")!);
+if (__PROBE__ && new URLSearchParams(location.search).has("probe")) {
+  // The kind probe (contract wave-1b.md E23): any item, at any tier, fresh, after a miss or with Newton's
+  // offer, in the play screen a child sees. Only the MATHLINGS_PROBE=1 build has it; in the shipped build
+  // `__PROBE__` is false, and this branch and its chunk are dropped (`shell/entry.test.ts`).
+  const ProbeView = lazy(() => import("../shell/probe/ProbeView"));
+  root.render(
+    <StrictMode>
+      <Suspense fallback={null}>
+        <ProbeView />
+      </Suspense>
+    </StrictMode>,
+  );
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}

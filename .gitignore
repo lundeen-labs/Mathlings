@@ -5,6 +5,8 @@ node_modules/
 
 # Build output
 dist/
+# The kind probe build (npm run check:kinds, npm run e2e:kinds; MATHLINGS_PROBE=1)
+dist-probe/
 build/
 .vite/
 *.tsbuildinfo

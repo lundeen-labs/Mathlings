@@ -68,7 +68,17 @@ function dropSilentAudio(): Plugin {
   };
 }
 
+/**
+ * The kind probe build (`npm run check:kinds`, `npm run e2e:kinds`; contract wave-1b.md E23, F6): with
+ * MATHLINGS_PROBE=1 the build compiles the `?probe` route (`shell/probe/ProbeView.tsx`) and writes to its own
+ * folder, so it never replaces the shipped `dist/` another check may be serving. Without it `__PROBE__` is the
+ * constant false and Rollup drops the route and its chunk from the shipped build (`shell/entry.test.ts`).
+ */
+const PROBE_BUILD = process.env.MATHLINGS_PROBE === "1";
+
 export default defineConfig({
+  define: { __PROBE__: JSON.stringify(PROBE_BUILD) },
+  build: { outDir: PROBE_BUILD ? "dist-probe" : "dist" },
   plugins: [
     contentSecurityPolicy(),
     dropSilentAudio(),
@@ -115,6 +125,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["node_modules/**", "dist/**", "e2e/**"],
+    exclude: ["node_modules/**", "dist/**", "dist-probe/**", "e2e/**"],
   },
 });
