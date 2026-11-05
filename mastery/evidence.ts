@@ -18,15 +18,26 @@ const SOLVED_PENALTY = 0.15;
 /** Each skill's items in authored order, easiest first. */
 export type Ladders = ReadonlyMap<SkillId, readonly string[]>;
 
+/**
+ * Each skill's ladder: the items that name it as their FIRST (main) skill, in authored order. A skill no
+ * item names first (story problems ride on Hop On and Off the Log) climbs every item that practises it.
+ * Why first-skill only: since curriculum wave 1a an item can also practise a second skill (Number Showdown
+ * is compare numerals and compare; Under the Leaf with a whole of 10 is make ten and number bonds). Such an
+ * item sits at the end of the second skill's authored order, and with locks on it is held back until the
+ * second skill is mastered, so counting it as that skill's hardest rung made the skill impossible to master.
+ * Input: the item pool. Returns skill → item ids. Changes nothing.
+ */
 export function skillLadders(pool: readonly Activity[]): Map<SkillId, string[]> {
-  const ladders = new Map<SkillId, string[]>();
-  for (const a of pool) {
-    for (const s of a.skills) {
-      const list = ladders.get(s) ?? [];
-      list.push(a.id);
-      ladders.set(s, list);
-    }
+  const main = new Map<SkillId, string[]>(); // items whose first skill is this one
+  const any = new Map<SkillId, string[]>(); // every item that practises this skill
+  for (const a of pool) { // each item, in authored order
+    a.skills.forEach((s, i) => { // each skill it practises
+      any.set(s, [...(any.get(s) ?? []), a.id]); // practised here
+      if (i === 0) main.set(s, [...(main.get(s) ?? []), a.id]); // and it is the item's main skill
+    });
   }
+  const ladders = new Map<SkillId, string[]>(); // the result
+  for (const [s, list] of any) ladders.set(s, main.get(s) ?? list); // the main-skill items, else every item
   return ladders;
 }
 

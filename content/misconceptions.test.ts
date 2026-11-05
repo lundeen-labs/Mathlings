@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { CORRECTIONS, correctionFor } from "./misconceptions";
-import { PRODUCIBLE_TAGS } from "../player/diagnose";
+import { producibleTags } from "../player/diagnose"; // every tag the diagnoser can emit for one item
+import { CONTENT } from "./index"; // every item the session serves
 
-const allTags = [...new Set(Object.values(PRODUCIBLE_TAGS).flat())];
+// Every tag the diagnoser can emit for any shipped item: the types' base tags plus the ones the kinds' fields open.
+const allTags = [...new Set(CONTENT.flatMap((item) => producibleTags(item)))];
 
 describe("CORRECTIONS", () => {
   it("has a non-empty entry for every producible tag (closure invariant)", () => {

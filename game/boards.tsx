@@ -7,7 +7,7 @@
  */
 
 import { PALETTE } from "./palette";
-import { LittleMonkey } from "./art";
+import { CoconutArt, LittleMonkey } from "./art"; // CoconutArt: the coconuts on Coconut Countdown's palm
 
 const INK = PALETTE.ink;
 /** Wicker and wood tones between the palette's peach and bark. */
@@ -213,6 +213,104 @@ export function MonkeyBed({ cx, y, onBed, fell, still }: { cx: number; y: number
   );
 }
 
+/**
+ * Start Here and Coconut Countdown: a jungle stream Beaker crosses on stepping stones. A band of
+ * water along the number line with two ripple lines, and a grassy bank on each side of it. Inputs:
+ * the line's first and last stop x (the water reaches a little past both), the axis y and the
+ * board's width. Decorative.
+ */
+export function StoneStream({ x0, x1, y, width }: { x0: number; x1: number; y: number; width: number }) {
+  const top = y - 12; // the far bank's edge, just behind the stones
+  const bottom = y + 22; // the near bank's edge, just under the stones
+  return ( // draw the river with its stepping stones
+    // the group holding the whole stepping-stone board
+    <g data-board="stones">
+      <rect x={Math.min(0, x0 - 20)} y={top} width={Math.max(width, x1 + 20) - Math.min(0, x0 - 20)} height={bottom - top} rx={14} fill={PALETTE.sky} opacity={0.65} /* the water */ />
+      <path d={`M ${x0} ${y + 14} q 14 -5 28 0 t 28 0 M ${x1 - 80} ${y + 14} q 14 -5 28 0 t 28 0`} stroke="#FFFFFF" strokeWidth={2.5} fill="none" strokeLinecap="round" /* ripples */ />
+      <path d={`M ${Math.min(0, x0 - 20)} ${top} H ${Math.max(width, x1 + 20)}`} stroke={PALETTE.canopy} strokeWidth={4} strokeLinecap="round" /* the far bank's grass edge */ />
+      <path d={`M ${Math.min(0, x0 - 20)} ${bottom} H ${Math.max(width, x1 + 20)}`} stroke={PALETTE.canopy} strokeWidth={4} strokeLinecap="round" /* the near bank's grass edge */ />
+      {[x0 - 6, (x0 + x1) / 2, x1 + 6].map((gx) => ( // one grass tuft at each end and in the middle
+        <path key={gx} d={`M ${gx - 8} ${top} l 3 -9 l 3 7 l 3 -10 l 3 9 l 3 -7`} fill="none" stroke={PALETTE.canopy} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" /* a grass tuft */ />
+      ))}
+    </g>
+  );
+}
+
+/** How many coconuts hang in one row of the palm's bunch. */
+const PALM_ROW = 5;
+/** The scene px between two coconuts in the bunch. */
+const NUT_PITCH = 24;
+
+/**
+ * Coconut Countdown's palm, growing on the far bank behind the middle stepping stones: a ringed trunk, a
+ * crown of six fronds, a bunch holding as many coconuts as the marker's number (five to a row), and
+ * the coconuts that dropped lying at the trunk's foot, so hopping back is seen as coconuts falling.
+ * Inputs: the trunk's x, the axis y (the trunk stands just behind the stream), how many coconuts
+ * are still up, how many dropped, and `still` (reduced motion or calm mode: the fronds hold still).
+ * Decorative; the board's label says the same numbers in words.
+ */
+export function CoconutPalm({ cx, y, up, fell, still }: { cx: number; y: number; up: number; fell: number; still: boolean }) {
+  const crown = y - 196; // where the fronds meet at the top of the trunk
+  const foot = y - 16; // the trunk's foot, on the far bank
+  return ( // draw the palm with its coconuts
+    // the group holding the palm, tagged with the up and fell counts
+    <g data-board="palm" data-up={up} data-fell={fell}>
+      {/* the trunk, curving a little, with its rings */}
+      <path d={`M ${cx - 9} ${foot} C ${cx - 14} ${foot - 60}, ${cx + 6} ${crown + 70}, ${cx - 4} ${crown}`} stroke={INK} strokeWidth={22} fill="none" strokeLinecap="round" />
+      {/* the trunk's lighter bark colour over its outline */}
+      <path d={`M ${cx - 9} ${foot} C ${cx - 14} ${foot - 60}, ${cx + 6} ${crown + 70}, ${cx - 4} ${crown}`} stroke="#C9A15B" strokeWidth={16} fill="none" strokeLinecap="round" />
+      {Array.from({ length: 6 }, (_, i) => { // six trunk rings
+        const ry = foot - 22 - i * 26; // one ring every 26 px up the trunk
+        return <path key={i} d={`M ${cx - 13} ${ry} q 6 4 14 0`} stroke={PALETTE.bark} strokeWidth={2.5} fill="none" strokeLinecap="round" />; // one short curved ring line on the trunk
+      })}
+      {/* the crown of fronds; they sway unless motion is off */}
+      <g className={still ? undefined : "palm-sway"} style={{ transformOrigin: `${cx - 4}px ${crown}px` }}>
+        {[-150, -115, -70, -20, 25, 60].map((deg) => { // one frond per direction in degrees
+          const rad = (deg * Math.PI) / 180; // the frond's direction
+          const tipX = cx - 4 + Math.cos(rad) * 92; // the frond's tip
+          const tipY = crown + Math.sin(rad) * 46 + 30; // fronds droop toward their tips
+          const midX = cx - 4 + Math.cos(rad) * 50; // the frond's bend
+          const midY = crown + Math.sin(rad) * 46 - 6; // the frond's vertical bend point
+          return ( // draw this frond
+            // the frond shape
+            <path
+              key={deg} // unique key per frond
+              d={`M ${cx - 4} ${crown} Q ${midX} ${midY - 14} ${tipX} ${tipY} Q ${midX} ${midY + 10} ${cx - 4} ${crown} Z`} // the frond outline: curve out to the tip and back to the crown
+              fill="#5FAE3E" // leaf green fill
+              stroke={INK} // ink outline
+              strokeWidth={2.5} // outline thickness
+              strokeLinejoin="round" // round joins on the outline
+            />
+          );
+        })}
+      </g>
+      {/* the bunch: as many coconuts as the marker's number, hanging under the crown */}
+      {Array.from({ length: up }, (_, i) => {
+        const row = Math.floor(i / PALM_ROW); // which row of the bunch
+        const inRow = Math.min(PALM_ROW, up - row * PALM_ROW); // coconuts in this row
+        const col = i % PALM_ROW; // place in the row
+        const nx = cx - 4 + (col - (inRow - 1) / 2) * NUT_PITCH - 11; // centred row
+        const ny = crown + 8 + row * (NUT_PITCH - 2); // rows hang one under the other
+        return ( // draw one coconut still on the tree
+          // a small canvas placing the coconut
+          <svg key={`up-${i}`} x={nx} y={ny} width={22} height={22} viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+            {/* the coconut drawing */}
+            <CoconutArt />
+          </svg>
+        );
+      })}
+      {/* the coconuts that dropped, lying on the bank at the trunk's foot (its left side) */}
+      {Array.from({ length: fell }, (_, i) => (
+        // a small canvas placing a fallen coconut
+        <svg key={`fell-${i}`} x={cx - 40 - (i % 4) * 22} y={foot - 18 - Math.floor(i / 4) * 18} width={20} height={20} viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+          {/* the coconut drawing */}
+          <CoconutArt />
+        </svg>
+      ))}
+    </g>
+  );
+}
+
 /** The river and its bank under the seesaw. */
 export function RiverBed({ width, floorY }: { width: number; floorY: number }) {
   return (
@@ -323,6 +421,121 @@ export function PixelOnLog({ cx, cy, balanced, uid }: { cx: number; cy: number; 
       <circle cx={16} cy={24} r={3.6} fill={INK} />
       <circle cx={14.8} cy={22.6} r={1.2} fill="#FFFFFF" />
       <path d="M 6 32 q 7 5 14 2" stroke={INK} strokeWidth={2} fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/**
+ * Firefly Count's glass jar: the ten-frame's cells sit inside a clear jar with a wooden lid and a
+ * string handle, so the fireflies are flown into it. Input: the frame's box in scene px. Decorative.
+ */
+export function FireflyJar({ x, y, w, h }: Box) {
+  return ( // draw the firefly jar
+    // the group holding the whole jar
+    <g data-board="jar">
+      {/* the jar's soft shadow on the ground */}
+      <rect x={x} y={y + 5} width={w} height={h} rx={26} fill={INK} opacity={0.15} />
+      {/* the glass: a pale blue tint with an ink outline */}
+      <rect x={x} y={y} width={w} height={h} rx={26} fill={PALETTE.sky} fillOpacity={0.35} stroke={INK} strokeWidth={4} />
+      {/* two long glints down the glass */}
+      <path d={`M ${x + 14} ${y + 22} L ${x + 14} ${y + h - 22}`} stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" opacity={0.7} />
+      {/* the second, shorter glint on the glass */}
+      <path d={`M ${x + w - 14} ${y + 30} L ${x + w - 14} ${y + h - 40}`} stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" opacity={0.55} />
+      {/* the wooden lid across the top, with a string handle */}
+      <rect x={x + 18} y={y - 14} width={w - 36} height={16} rx={6} fill={WOOD} stroke={INK} strokeWidth={3} />
+      {/* the string handle arching over the lid */}
+      <path d={`M ${x + w / 2 - 30} ${y - 12} Q ${x + w / 2} ${y - 44} ${x + w / 2 + 30} ${y - 12}`} fill="none" stroke={PALETTE.bark} strokeWidth={3} />
+    </g>
+  );
+}
+
+/**
+ * A patch of grass the pieces wait on: the meadow the fireflies are scattered over (Firefly Count) and
+ * the bank the frogs wait on before they hop onto the log (Hop On the Log). Input: the patch's box in
+ * scene px. Decorative.
+ */
+export function GrassPatch({ x, y, w, h }: Box) {
+  const tufts = Math.max(2, Math.floor(w / 46)); // a grass tuft about every 46 px
+  return ( // draw the grass patch
+    // the group holding the whole patch
+    <g data-board="grass">
+      {/* the ground */}
+      <rect x={x} y={y} width={w} height={h} rx={28} fill={PALETTE.mint} opacity={0.55} stroke={PALETTE.canopy} strokeOpacity={0.35} strokeWidth={2} />
+      {/* tufts along the top and bottom edges */}
+      <g stroke={PALETTE.canopy} strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.6}>
+        {Array.from({ length: tufts }, (_, i) => { // one tuft per computed position
+          const tx = x + 24 + (i * (w - 48)) / Math.max(1, tufts - 1); // spread evenly across the patch
+          const ty = i % 2 === 0 ? y + 10 : y + h - 6; // alternate the top and bottom edge
+          return <path key={i} d={`M ${tx - 6} ${ty} l 3 -9 M ${tx} ${ty} l 0 -11 M ${tx + 6} ${ty} l -3 -9`} />; // three short blades of grass at this tuft
+        })}
+      </g>
+    </g>
+  );
+}
+
+/**
+ * Zen's log in Hammock Hollow: a fallen log, wide enough for two rows of five sitting spots (the
+ * ten-frame), with bark lines, cut ends showing the growth rings and a tuft of moss on top. Input: the
+ * frame's box in scene px. Decorative.
+ */
+export function LogFrame({ x, y, w, h }: Box) {
+  const lines = Math.max(2, Math.round(h / 26)); // bark lines along the log
+  return ( // draw the log
+    // the group holding the whole log
+    <g data-board="log">
+      {/* the log's shadow */}
+      <rect x={x} y={y + 5} width={w} height={h} rx={h / 2.6} fill={INK} opacity={0.18} />
+      {/* the bark */}
+      <rect x={x} y={y} width={w} height={h} rx={h / 2.6} fill={WOOD} stroke={INK} strokeWidth={4} />
+      {/* the bark lines */}
+      <g stroke={WOOD_DARK} strokeWidth={2.4} fill="none" strokeLinecap="round">
+        {Array.from({ length: lines }, (_, i) => { // one bark line per computed row
+          const ly = y + ((i + 0.5) * h) / lines; // spread down the log
+          return <path key={i} d={`M ${x + 26} ${ly} q ${w / 4} -6 ${w / 2 - 26} 0 t ${w / 2 - 26} 0`} />; // a wavy bark line along the log
+        })}
+      </g>
+      {/* the two cut ends, with growth rings */}
+      {[x + 6, x + w - 6].map((ex) => (
+        // one cut end of the log
+        <g key={ex}>
+          {/* the cut face */}
+          <ellipse cx={ex} cy={y + h / 2} rx={14} ry={h / 2 - 6} fill={PALETTE.peach} stroke={INK} strokeWidth={3} />
+          {/* the outer growth ring */}
+          <ellipse cx={ex} cy={y + h / 2} rx={8} ry={h / 3.4} fill="none" stroke={WOOD_DARK} strokeWidth={1.6} />
+          {/* the inner growth ring */}
+          <ellipse cx={ex} cy={y + h / 2} rx={3} ry={h / 9} fill="none" stroke={WOOD_DARK} strokeWidth={1.6} />
+        </g>
+      ))}
+      {/* a tuft of moss on top */}
+      <path d={`M ${x + w * 0.62} ${y + 3} q 14 -14 30 -2 q 12 -10 24 2 z`} fill="#6FBF4A" stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+/**
+ * The pond under Zen's log that the frogs hop off into: water with ripples and a lily pad at every
+ * spot a frog can land on. Inputs: the pond's box and the pad centres, in scene px. Decorative.
+ */
+export function PondWater({ x, y, w, h, pads }: Box & { pads: ReadonlyArray<{ x: number; y: number }> }) {
+  return ( // draw the pond water
+    // the group holding the whole pond
+    <g data-board="pond-water">
+      {/* the water */}
+      <ellipse cx={x + w / 2} cy={y + h / 2} rx={w / 2} ry={h / 2} fill={PALETTE.sky} opacity={0.7} stroke={INK} strokeOpacity={0.35} strokeWidth={2} />
+      {/* two ripples on the surface */}
+      <path d={`M ${x + 22} ${y + h * 0.5} q 12 -5 24 0 t 24 0 M ${x + w - 72} ${y + h * 0.5} q 12 -5 24 0 t 24 0`} stroke="#FFFFFF" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      {/* a lily pad where each frog lands */}
+      {pads.map((p) => (
+        // the lily pad shape
+        <path
+          key={`${p.x}-${p.y}`} // unique key per pad position
+          d={`M ${p.x + 2} ${p.y + 6} L ${p.x + 25} ${p.y + 2} A 26 13 0 1 0 ${p.x + 25} ${p.y + 10} Z`} // the pad outline: a circle with a notch
+          fill={PALETTE.mint} // mint fill
+          stroke={PALETTE.canopy} // canopy-green outline
+          strokeWidth={2} // outline thickness
+          strokeLinejoin="round" // round joins on the outline
+        />
+      ))}
     </g>
   );
 }

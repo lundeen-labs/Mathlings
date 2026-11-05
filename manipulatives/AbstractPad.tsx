@@ -155,7 +155,9 @@ export default function AbstractPad({
               )}
             </span>
           ) : (
-            <span key={i}>{t.kind === "number" ? t.value : t.symbol === "-" ? "−" : t.symbol}</span>
+            <span key={i} style={t.kind === "operator" && t.symbol === "," ? { marginLeft: -10 } : undefined /* a comma sits against the number before it ("30, 40, ?") */}>
+              {t.kind === "number" ? t.value : t.symbol === "-" ? "−" : t.symbol /* the number, or its sign (minus drawn as a true minus) */}
+            </span>
           ),
         )}
       </div>

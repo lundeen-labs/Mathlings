@@ -43,9 +43,10 @@ describe("Jungle Friends", () => {
     if (!beaker) throw new Error("no beaker");
     expect(friendshipHearts(beaker, new Set())).toBe(0);
     expect(friendshipHearts(beaker, new Set(["tally", "howmany"]))).toBe(2);
-    expect(friendshipHearts(beaker, ALL)).toBe(3);
+    expect(friendshipHearts(beaker, ALL)).toBe(6); // Banana Grove's six skills since curriculum wave 1a
     expect(friendshipHearts(beaker, new Set(["howmany", "tally"]))).toBe(friendshipHearts(beaker, new Set(["tally", "howmany"])));
-    expect(friendConcepts(beaker)).toEqual(["Counting", "How many in all", "More & less"]);
+    // In catalogue order: the three original skills, then the three wave 1a skills.
+    expect(friendConcepts(beaker)).toEqual(["Counting", "How many in all", "More & less", "Counting on and back", "One more, one less", "Bigger numbers"]);
   });
 
   it("a mastered skill's moment belongs to its station guide, praising the practice", () => {

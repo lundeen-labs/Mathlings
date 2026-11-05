@@ -114,6 +114,17 @@ export const LANDS: readonly Land[] = [
         need: "Beaker's baskets are empty. Can you fill them?",
         thanks: "My baskets are full! You counted every banana, one at a time.",
       }),
+      // Hammock Hollow opened with curriculum wave 1a: Hop On and Off the Log, Coconut Spill, Under the Leaf and
+      // Five-Finger Facts. It is second on the path because adding to, taking from and number bonds (K.OA.1 to 5)
+      // come before making ten, which builds on number bonds (docs/curriculum/architecture.md §2.2, unit K3).
+      jungle("hammock_hollow", {
+        topic: "Adding & Taking Away", // the topic card: MATH · Adding & Taking Away
+        guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
+        stage: "A hammock between two trees in a quiet hollow.", // where Zen hangs
+        props: "Coconuts that drop into the hammock and roll out; frogs that hop on and off a log.", // what the favours are made of
+        need: "Coconuts drop in and roll out. How many does Zen have now?", // what the place needs
+        thanks: "You counted what came in and what rolled out!", // said when the area is helped
+      }),
       jungle("fact_forest", {
         topic: "Adding to 20", // the topic card over the guide: MATH · Adding to 20
         guide: guide({
@@ -159,7 +170,7 @@ export const LANDS: readonly Land[] = [
         need: "The seesaw tips! Pixel needs both sides the same.",
         thanks: "The seesaw is balanced! You made both sides equal.",
       }),
-      // The Jungle's three new areas (world-design §3 table 1): designed, being painted, not playable yet.
+      // The Jungle's two areas still being built (world-design §3 table 1): designed, being painted, not playable yet.
       {
         id: "jaguar_rocks", // stable id (docs/curriculum/architecture.md)
         name: "Jaguar Rocks", // the area's name
@@ -183,18 +194,6 @@ export const LANDS: readonly Land[] = [
         skills: ["number_sense.match", "patterns.repeat", "patterns.extend_create", "patterns.growing", "data.sort_classify"], // world-design §3: five skills
         need: "Palette paints patterns. Can you see what comes next?", // what the place needs
         thanks: "You found the part that repeats, every time!", // said when the area is helped
-      },
-      {
-        id: "hammock_hollow", // stable id (docs/curriculum/architecture.md)
-        name: "Hammock Hollow", // the area's name
-        topic: "Adding & Taking Away", // the topic card: MATH · Adding & Taking Away
-        charted: true, // designed, not playable yet: counts toward nothing
-        guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
-        stage: "A hammock between two trees in a quiet hollow.", // where Zen hangs
-        props: "Coconuts that drop into the hammock and roll out; frogs that hop on and off a log.", // what the favours are made of
-        skills: ["operations.join_separate_10", "operations.story_problems_10", "operations.number_bonds_10", "fluency.within_5"], // world-design §3
-        need: "Coconuts drop in and roll out. How many does Zen have now?", // what the place needs
-        thanks: "You counted what came in and what rolled out!", // said when the area is helped
       },
     ],
   },

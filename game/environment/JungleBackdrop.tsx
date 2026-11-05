@@ -23,9 +23,9 @@ import { useParallaxCamera } from "./parallax";
 import { useLoopSrc, useSequenceFrame } from "./SpriteLoop";
 
 /** The scenes: the journey map's open jungle, and one per map station. */
-export type JungleVariant = "journey" | "grove" | "pond" | "cliffs" | "river";
+export type JungleVariant = "journey" | "grove" | "pond" | "cliffs" | "river" | "hollow"; // "hollow": Hammock Hollow (wave 1a)
 
-export const JUNGLE_VARIANTS: readonly JungleVariant[] = ["journey", "grove", "pond", "cliffs", "river"];
+export const JUNGLE_VARIANTS: readonly JungleVariant[] = ["journey", "grove", "pond", "cliffs", "river", "hollow"]; // every scene that ships
 
 /** The backdrop each map region plays in (region ids are the stable catalog ids). */
 export const REGION_VARIANT: Record<string, JungleVariant> = {
@@ -33,6 +33,7 @@ export const REGION_VARIANT: Record<string, JungleVariant> = {
   fact_forest: "pond",
   place_valley: "cliffs",
   balance_bay: "river",
+  hammock_hollow: "hollow", // Zen's hammock between two trees (painted by scripts/sprites, wave 1a)
 };
 
 /** The spec's "Ambient Light Filtering (4 sprites needed)": one base background per phase. */

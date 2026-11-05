@@ -193,6 +193,14 @@
 .bed-bounce { animation: bed-bounce 700ms ease-in-out infinite; }
 html[data-calm="true"] .bed-bounce { animation: none; }
 
+/* Coconut Countdown: the palm's fronds sway a little (game/boards.tsx CoconutPalm; the class is left off under reduce motion and calm mode). */
+@keyframes palm-sway {
+  0%, 100% { rotate: 0deg; } /* at rest */
+  50% { rotate: 3deg; } /* leaning a little with the breeze */
+}
+.palm-sway { animation: palm-sway 3200ms ease-in-out infinite; } /* slow, never a hurry */
+html[data-calm="true"] .palm-sway { animation: none; } /* calm mode holds the fronds still */
+
 @keyframes jg-pop {
   0% { scale: 0.7; opacity: 0; }
   60% { scale: 1.05; opacity: 1; }

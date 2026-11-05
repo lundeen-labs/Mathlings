@@ -127,6 +127,15 @@ describe("App shell", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("calm"); // applied from the first frame
   });
 
+  it("a fresh profile's map glows Newton's pick on Banana Grove, and every other place stays open", async () => { // test: the fresh map glows the pick
+    const user = userEvent.setup(); // simulated user
+    render(<App />); // render the whole app
+    await skipWarmup(user); // a brand-new learner on the map
+    const picked = await screen.findByTestId("newtons-pick"); // the one suggestion ring
+    expect(picked.closest("[data-testid^='region-']")).toHaveAttribute("data-testid", "region-number_meadow"); // counting needs nothing first
+    for (const station of screen.getAllByTestId(/^region-/)) expect(station).not.toHaveAttribute("aria-disabled"); // nothing is locked
+  });
+
   it("Skip warm-up goes to the map with zero progress, saves the flag and seeds nothing", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
@@ -167,10 +176,13 @@ describe("App shell", () => {
     await screen.findByTestId("world-map");
 
     const snap = await snapshot();
+    // Everything beneath adding within 20, number bonds included (make ten builds on them since wave 1a).
     expect(snap.mastery).toEqual([
       { skill: "fluency.make_ten", pKnown: 0.6 },
       { skill: "number_sense.cardinality", pKnown: 0.6 },
       { skill: "number_sense.count", pKnown: 0.6 },
+      { skill: "operations.join_separate_10", pKnown: 0.6 }, // under number bonds
+      { skill: "operations.number_bonds_10", pKnown: 0.6 }, // under making ten
     ]);
     expect(snap.attempts).toEqual([]);
     expect(snap.facts).toEqual([]);

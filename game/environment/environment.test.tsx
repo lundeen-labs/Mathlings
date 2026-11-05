@@ -80,8 +80,10 @@ describe("JungleBackdrop", () => {
   });
 
   it("has a scene for each map region", () => {
-    expect(REGION_VARIANT).toEqual({ number_meadow: "grove", fact_forest: "pond", place_valley: "cliffs", balance_bay: "river" });
-    for (const variant of ["grove", "pond", "cliffs", "river"] as const) {
+    // Hammock Hollow (curriculum wave 1a) plays in its own painted hollow.
+    expect(REGION_VARIANT).toEqual({ number_meadow: "grove", fact_forest: "pond", place_valley: "cliffs", balance_bay: "river", hammock_hollow: "hollow" });
+    // check each region's scene variant
+    for (const variant of ["grove", "pond", "cliffs", "river", "hollow"] as const) {
       const { unmount } = renderAt(<JungleBackdrop variant={variant} />);
       expect(screen.getByTestId("jungle-scene").getAttribute("src")).toContain(`${variant}_01.webp`);
       unmount();

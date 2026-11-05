@@ -16,6 +16,8 @@ export interface ParentAreaProps {
   story?: StoryState;
   /** The skills the child has mastered, for the World key's percentages (none when not given). */
   mastered?: ReadonlySet<SkillId>;
+  /** The sentence explaining Newton's pick (mastery/pick.ts `reason`); the paragraph shows only when given. */
+  pickReason?: string;
 }
 
 /** How each column of the World key is counted, shown as the column's hover text and in the caption. */
@@ -122,7 +124,7 @@ function LearningPath({ story }: { story: StoryState }) {
  * callbacks: the actual snapshot read/write lives in `persistence/transfer.ts` and is
  * wired by the shell. No PII is ever involved — the snapshot is anonymous progress data.
  */
-export default function ParentArea({ onExport, onRestoreFile, onBack, story, mastered = new Set<SkillId>() }: ParentAreaProps) {
+export default function ParentArea({ onExport, onRestoreFile, onBack, story, mastered = new Set<SkillId>(), pickReason }: ParentAreaProps) {
   const restoreRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -156,6 +158,15 @@ export default function ParentArea({ onExport, onRestoreFile, onBack, story, mas
       </label>
 
       <WorldKey mastered={mastered} /> {/* the World's numbers for grown-ups */}
+
+      {/* Why Newton suggests the place glowing on the map (mastery/pick.ts): the place, the reason and how it is scored. */}
+      {pickReason && (
+        // Newton's pick reason paragraph, tagged for tests
+        <p data-testid="newtons-pick-reason" className="m-0 text-base leading-relaxed">
+          {/* the reason text for the picked place */}
+          {pickReason}
+        </p>
+      )}
 
       {story && <LearningPath story={story} />}
 

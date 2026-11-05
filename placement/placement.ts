@@ -58,24 +58,29 @@ export interface PlacementGate {
   items: Activity[];
 }
 
-/** Depth of a skill in the DAG: 0 for a root, else 1 + the deepest prerequisite. */
-function depthOf(skill: SkillId): number {
-  const pres = prerequisitesOf(skill);
-  return pres.length === 0 ? 0 : 1 + Math.max(...pres.map(depthOf));
-}
-
 /**
- * The gateway checkpoints in DAG order: shallower gates first, ties broken by the
- * DAG's own declaration order. For the K-2 graph this is count → add within 20 →
- * two-digit place value → equality.
+ * The gateway checkpoints in DAG order: a gate always comes after every gate it builds on (directly
+ * or through other skills), and gates that do not depend on each other keep the DAG's own
+ * declaration order. For the K-2 graph this is count → add within 20 → two-digit place value →
+ * equality. (Ordering by depth instead would let a longer chain of small prerequisites, such as the
+ * number bonds under making ten, reorder independent gates.)
+ * Input: none (reads SKILL_DAG). Returns the gateway ids in probe order. Changes nothing.
  */
 export function gatewayOrder(): SkillId[] {
-  const ids = Object.keys(SKILL_DAG);
-  return ids
-    .filter((id) => SKILL_DAG[id].gateway === true)
-    .map((id) => ({ id, depth: depthOf(id), at: ids.indexOf(id) }))
-    .sort((a, b) => a.depth - b.depth || a.at - b.at)
-    .map((g) => g.id);
+  const ids = Object.keys(SKILL_DAG); // every skill, in declaration order
+  const gates = ids.filter((id) => SKILL_DAG[id].gateway === true); // the checkpoints, in declaration order
+  /** List every skill a gateway skill builds on. Input: the gateway's id. Returns them as a set; changes nothing. */
+  const below = (id: SkillId): Set<SkillId> => new Set(prerequisiteClosure(id)); // every skill a gate builds on
+  const ordered: SkillId[] = []; // the result, filled one gate at a time
+  const left = [...gates]; // gates not yet placed, still in declaration order
+  while (left.length > 0) { // place one gate per round
+    // The first gate (in declaration order) none of whose prerequisite gates is still waiting.
+    const next = left.find((g) => !left.some((other) => other !== g && below(g).has(other)));
+    if (next === undefined) throw new Error("gatewayOrder: the gateways form a cycle"); // impossible on an acyclic DAG
+    ordered.push(next); // place it
+    left.splice(left.indexOf(next), 1); // and stop waiting on it
+  }
+  return ordered; // hand back the gateways in the order to ask them
 }
 
 /** The full warm-up plan: each gate in order with its probe items resolved from CONTENT. */

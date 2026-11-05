@@ -82,12 +82,20 @@ describe("session loop", () => {
     let clock = T0;
     const now = () => clock;
 
-    // Master the whole Number Meadow region (count → cardinality → compare).
+    // Master the whole Number Meadow region: its six skills since curriculum wave 1a (count, counting on and
+    // back, cardinality, one more and less, compare, compare numerals), so twice the answers it took for three.
     const s1 = track(await createSession(undefined, "number_meadow", now));
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 120; i += 1) { // answer correctly 120 times
       await s1.submit({ correct: true });
     }
-    const skills = ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] as const;
+    const skills = [ // the six Number Meadow skills
+      "number_sense.count",
+      "number_sense.count_sequence", // wave 1a
+      "number_sense.cardinality", // how many objects a count ends on
+      "number_sense.one_more_less", // wave 1a
+      "number_sense.compare", // which of two quantities is more
+      "number_sense.compare_numerals", // wave 1a
+    ] as const; // end of the skill list
     for (const skill of skills) expect(s1.mastery()[skill].pKnown).toBeGreaterThanOrEqual(0.95);
     // Nothing is due right now, but the finished region still serves stretch practice
     // from its mastered skills instead of a dead end.
@@ -134,6 +142,36 @@ describe("session loop", () => {
       await s1.submit({ correct: true });
       const after = Object.keys(s1.mastery()).filter((k) => s1.mastery()[k as never].pKnown >= 0.95 && !before.has(k));
       expect(predicted).toBe(after.length > 0);
+    }
+  });
+
+  it("logs a strategy tag with the attempt, and an untagged answer exactly as before", async () => { // test: strategy tag is logged
+    const s = track(await createSession()); // a new learner
+    const item = s.current()!; // the first item
+    await s.submit({ correct: true, strategy: "counted-all" }); // a right answer with a tag (its skill is a content skill)
+    expect(s.mastery()[item.skills[0]].pKnown).toBeGreaterThan(0.2); // a content skill still learns from correctness
+    await s.submit({ correct: true }); // no tag
+    s.close(); // close so the log is saved
+    const db = await openMathlingsDB(); // read the log back
+    const rows = await db.getAll("attempts"); // every attempt
+    db.close(); // close the connection
+    expect(rows[0].strategy).toBe("counted-all"); // the tag was kept
+    expect("strategy" in rows[1]).toBe(false); // no empty field on an untagged attempt
+  });
+
+  // Wave 0 exit check (docs/curriculum/architecture.md §5.3): every area is open, so a brand-new
+  // learner who taps any place must get an activity of that place, never an empty session.
+  it("serves an item of the place itself in every live place, on a fresh profile", async () => {
+    const { REGIONS } = await import("../rewards/catalog"); // the live places
+    const { regionOf } = await import("../game/guides"); // the place an activity belongs to
+    for (const region of REGIONS) { // each place on the map
+      await deleteDB("mathlings"); // a fresh profile each time
+      const s = await createSession(undefined, region.id, undefined, true); // the open-world session for this place
+      const item = s.current(); // the first activity it serves
+      s.close(); // close before the next deleteDB
+      expect(item, region.id).not.toBeNull(); // never empty
+      expect(item!.skills.some((sk) => region.skills.includes(sk)), `${region.id} served ${item!.id}`).toBe(true); // a skill of this place
+      expect(regionOf(item!), item!.id).toBe(region.id); // hosted by this place's guide
     }
   });
 });

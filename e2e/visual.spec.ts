@@ -24,6 +24,12 @@ test.describe("visual snapshots", () => {
       timeout: 10_000,
     });
     await expect(page.getByTestId("demo-ghost")).toHaveCount(0);
+    // The ask bubble tucks away on its own once heard and read (bubbleHoldMs, at least 4 s), which can land just
+    // as the picture is taken. So wait for it to close, tap the guide to show the task again (a fresh hold of at
+    // least 4 s, long before the 12 s "tap me" nudge), and take the picture with the bubble certainly up.
+    await expect(page.getByTestId("guide-bubble")).toHaveCount(0, { timeout: 20_000 }); // the first showing is over
+    await page.getByTestId("guide-button").click(); // the child taps the guide: the task again
+    await expect(page.getByTestId("guide-bubble")).toBeVisible(); // the bubble is back, with its timer restarted
     await expect(page).toHaveScreenshot("activity.png", { fullPage: true, stylePath: STILL });
   });
 });

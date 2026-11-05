@@ -64,6 +64,9 @@ const CONCRETE_NOUN: Partial<Record<PieceSkin, string>> = {
   bamboo: "bamboo and nuts",
   frog: "Rhythm",
   stone: "stones",
+  firefly: "fireflies", // Firefly Count
+  pondfrog: "frogs", // Hop On and Hop Off the Log
+  hand: "fingers", // Five-Finger Facts: "Show me with fingers"
 };
 
 type Celebration = "celebrate1" | "celebrate2" | "celebrate3";

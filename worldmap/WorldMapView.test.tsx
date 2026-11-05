@@ -65,8 +65,9 @@ describe("WorldMapView", () => {
       { "number_sense.count": known, "number_sense.cardinality": known },
       { bypassLocks: false }, // the fallback path, not the default
     );
-    await user.click(screen.getByTestId("region-fact_forest"));
-    expect(onStartRegion).toHaveBeenCalledWith("fact_forest");
+    // Hammock Hollow's first skill (adding to within 10) builds only on cardinality, so it opens.
+    await user.click(screen.getByTestId("region-hammock_hollow"));
+    expect(onStartRegion).toHaveBeenCalledWith("hammock_hollow"); // the start-region callback got the Hammock Hollow id
     expect(screen.getByTestId("region-balance_bay")).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -136,11 +137,15 @@ describe("WorldMapView", () => {
     expect(startStation({})).toBe("number_meadow");
     expect(
       startStation({
+        // Every Banana Grove skill known, so the grove is finished.
         "number_sense.count": known,
+        "number_sense.count_sequence": known, // counting in order: known
         "number_sense.cardinality": known,
+        "number_sense.one_more_less": known, // one more and one less: known
         "number_sense.compare": known,
+        "number_sense.compare_numerals": known, // comparing numerals: known
       }),
-    ).toBe("fact_forest");
+    ).toBe("hammock_hollow"); // the next station on the path
     expect(startStation({}, true)).toBe("number_meadow");
   });
 
@@ -156,5 +161,49 @@ describe("WorldMapView", () => {
     renderMap({}, { calmMode: true });
     expect(screen.getByTestId("calm-zen").querySelector('[data-animal="zen"]')).not.toBeNull();
     expect(screen.getByTestId("jungle-backdrop")).toHaveAttribute("data-still", "true");
+  });
+
+  it("shows Newton's pick as one glowing place, says it aloud, and starts the map there", () => { // proves Newton's pick is one glowing place, said aloud, and starts the map there
+    renderMap({}, { pick: "hammock_hollow" }); // the shell's suggestion
+    expect(screen.getAllByTestId("newtons-pick")).toHaveLength(1); // exactly one ring
+    const station = screen.getByTestId("region-hammock_hollow"); // the suggested place
+    expect(station).toHaveAttribute("data-picked", "true"); // marked
+    expect(station).toHaveAttribute("aria-label", expect.stringContaining("Newton's pick")); // and said, not only shown
+    expect(station).toHaveAttribute("data-focused", "true"); // the map starts on it
+    expect(screen.getByTestId("region-number_meadow")).not.toHaveAttribute("aria-disabled"); // every other place stays open
+  });
+
+  it("shows no ring without a pick, and no counter or progress number on any station card", () => { // proves no ring and no progress number show without a pick
+    renderMap({}); // no suggestion
+    expect(screen.queryAllByTestId("newtons-pick")).toHaveLength(0); // nothing glows
+    // Wave 0 (architecture §3.2): no "0/3", no "01", no percentages; a topic's own number ("Adding to 20") is its name.
+    for (const card of screen.getAllByTestId(/^topic-/)) expect(card.textContent ?? "").not.toMatch(/\d+\s*\/\s*\d+|\b0\d\b|%/);
+  });
+
+  // Draws every card `cardWidth` px wide and every place 100 px wide with its left edge at 850 px, on a 1000 px
+  // screen, then renders the map; returns each card's anchor. Restores the real measuring when done.
+  function anchorsWith(cardWidth: number): string[] {
+    const real = Element.prototype.getBoundingClientRect; // the real measure, put back after
+    Element.prototype.getBoundingClientRect = function (this: Element) { // a fixed layout for the test
+      const width = this.hasAttribute("data-anchor") ? cardWidth : 100; // a card, or the place it sits on
+      return { left: 850, right: 850 + width, top: 0, bottom: 40, width, height: 40, x: 850, y: 0, toJSON: () => ({}) } as DOMRect; // its box
+    };
+    const realWidth = window.innerWidth; // the real screen width, put back after
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1000 }); // a 1000 px screen
+    try {
+      const { unmount } = render(<WorldMapView mastery={{}} onStartRegion={vi.fn()} onOpenCollection={vi.fn()} onOpenSettings={vi.fn()} />); // the map, measured on first paint
+      const anchors = [...document.querySelectorAll("[data-anchor]")].map((c) => c.getAttribute("data-anchor") ?? ""); // each card's anchor
+      unmount(); // clear it for the next layout
+      return anchors;
+    } finally {
+      Element.prototype.getBoundingClientRect = real; // real measuring again
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: realWidth }); // real width again
+    }
+  }
+
+  it("centres a card over its guide when it fits on screen, and pins it to the outer side only when it would not", () => { // proves the measured card anchor
+    expect(new Set(anchorsWith(100))).toEqual(new Set(["middle"])); // a 100 px card over a guide centred at 900 px ends at 950: every card centres
+    const pinned = anchorsWith(200).filter((a) => a !== "middle"); // a 200 px card would end at 1000 px, past the 8 px margin
+    expect(pinned.length).toBeGreaterThan(0); // so the places near a side are pinned
   });
 });

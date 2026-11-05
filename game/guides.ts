@@ -20,8 +20,9 @@
 import type { Activity } from "../core/types";
 import type { AnimalId } from "./characters";
 import { REGIONS } from "../rewards/catalog";
+import { makeTenBoard } from "../scenes/makeTenScene"; // which board a make-ten item is played on, defined once
 
-export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay";
+export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay" | "hammock_hollow"; // the Jungle's live areas
 
 export interface JungleRegion {
   id: JungleRegionId;
@@ -36,6 +37,7 @@ export const JUNGLE_REGIONS: Record<JungleRegionId, JungleRegion> = {
   fact_forest: { id: "fact_forest", name: "Lily Pond", guide: "rhythm" },
   place_valley: { id: "place_valley", name: "Tower Cliffs", guide: "atlas" },
   balance_bay: { id: "balance_bay", name: "Seesaw River", guide: "pixel" },
+  hammock_hollow: { id: "hammock_hollow", name: "Hammock Hollow", guide: "zen" }, // curriculum wave 1a: Zen's hollow
 };
 
 /** The patient teacher who gives every hint (spec: "Wise Elephant ... patient teacher"). */
@@ -56,14 +58,21 @@ function isJungleRegion(id: string): id is JungleRegionId {
 export function regionByType(activity: Activity): JungleRegionId {
   switch (activity.type) {
     case "ten_frame_build":
+      // Frogs hop on and off Zen's log in Hammock Hollow; teen crates are Tower Cliffs; the rest is Banana Grove.
+      if (activity.variant === "join" || activity.variant === "separate") return "hammock_hollow";
       return activity.target > 10 ? "place_valley" : "number_meadow";
     case "number_line_jump":
-      // Leap Frog crosses ten at Lily Pond; the grove's vine and bed stay within 10.
-      return activity.target > 10 ? "fact_forest" : "number_meadow";
+      // Banana Grove's counting kinds (counting on, by tens, back) go past 10 too; Leap Frog crosses ten at Lily Pond.
+      if (activity.variant === "count_on_from" || activity.variant === "decades" || activity.variant === "count_back") return "number_meadow";
+      return activity.target > 10 ? "fact_forest" : "number_meadow"; // the grove's vine and bed stay within 10
     case "compare_quantity":
       return "number_meadow";
     case "make_ten":
+      // Two parts of a whole other than ten are Zen's coconuts; making ten stays at Lily Pond.
+      return (activity.whole ?? 10) !== 10 ? "hammock_hollow" : "fact_forest";
     case "fact_recall":
+      if (activity.variant === "within_5") return "hammock_hollow"; // Five-Finger Facts
+      if (activity.variant === "missing") return "balance_bay"; // the unknown in any place lives with the seesaw
       return "fact_forest";
     case "base_ten_compose":
       return "place_valley";
@@ -91,18 +100,30 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river";
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "stones" | "palm" | "cliff" | "river" | "jar" | "log" | "shells" | "leaf" | "bundler"; // bundler: Bamboo Bundler's rack, tie ring and loose pile; jar: Firefly Count; log: Zen's frog log; shells: Coconut Spill; leaf: Under the Leaf; stones: Start Here; palm: Coconut Countdown
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
  * must belong to its place): at Lily Pond, Leap Frog (Rhythm leaps lily pad to lily pad); in Banana
  * Grove, Beaker swings vine to vine counting on, and counting back is Five Little Monkeys Jumping
  * on the Bed (one falls off each hop back, and the bed shows how many are still jumping).
+ * The curriculum's Banana Grove kinds each have their own board: Start Here (`count_on_from`) is
+ * a row of stepping stones 0 to 20 that Beaker hops along from the stone he starts on; Vine Climb
+ * by Tens (`decades`) is the vine with a knot every 10; Coconut Countdown (`count_back`) is a
+ * coconut palm over the stones that drops one coconut for every stone Beaker hops back.
  */
-export type NumberLineTheme = "pond" | "vines" | "bed";
+export type NumberLineTheme = "pond" | "vines" | "bed" | "stones" | "palm";
 
+/**
+ * Which number-line board an activity plays on. Input: any activity. Returns the theme: the
+ * curriculum kinds by their variant, Lily Pond's lines by region, and the original Banana Grove
+ * lines by the direction of the jump. A non number-line activity gets "pond" (never drawn).
+ */
 export function numberLineTheme(activity: Activity): NumberLineTheme {
   if (activity.type !== "number_line_jump") return "pond";
+  if (activity.variant === "count_on_from") return "stones"; // Start Here: stepping stones
+  if (activity.variant === "decades") return "vines"; // Vine Climb by Tens: a knot every ten
+  if (activity.variant === "count_back") return "palm"; // Coconut Countdown: coconuts drop as Beaker hops back
   if (regionOf(activity) === "fact_forest") return "pond";
   return (activity.step ?? activity.target - activity.start) < 0 ? "bed" : "vines";
 }
@@ -110,17 +131,21 @@ export function numberLineTheme(activity: Activity): NumberLineTheme {
 /**
  * The board for an activity: Beaker's woven banana basket, Atlas's nut crates (teen ten-frames),
  * Rhythm's coconut raft, the lily pads on the pond log, the bamboo and nut mats on Tower Cliffs, and
- * the log seesaw on Seesaw River.
+ * the log seesaw on Seesaw River, the glass jar Firefly Count fills, and Zen's log in Hammock Hollow
+ * that frogs hop on and off.
  */
 export function boardThemeFor(activity: Activity): BoardTheme {
   switch (activity.type) {
     case "ten_frame_build":
+      if (activity.variant === "join" || activity.variant === "separate") return "log"; // frogs hop on and off Zen's log
+      if (activity.layout === "scatter") return "jar"; // fireflies fly into a glass jar
       return activity.target > 10 ? "crate" : activity.layout === "chain" ? "chain" : "basket";
     case "make_ten":
-      return "raft";
+      return makeTenBoard(activity); // Rhythm's raft of ten, Zen's two coconut shells, or the basket and the leaf
     case "number_line_jump":
       return numberLineTheme(activity);
     case "base_ten_compose":
+      if (activity.loose === true) return "bundler"; // Bamboo Bundler: loose sticks, a tie ring and a bundles rack
       return "cliff";
     case "balance_equation":
       return "river";

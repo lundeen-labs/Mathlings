@@ -26,6 +26,11 @@
  * mirror and the Pixi canvas both read these same scene positions. `deriveAnswer`
  * reads the marker's occupied snap and parses the tick value from its `tick-<n>`
  * id, which satisfies `gradeAnswer` (value === activity.target) for number_line_jump.
+ *
+ * The line honours the item's `max` (its last stop) and `tick` (the gap between stops): Start
+ * Here and Coconut Countdown draw stops 0 to 20, one per number; Vine Climb by Tens draws a stop
+ * only every 10 (eleven stops for 0 to 100, ids `tick-0`, `tick-10` … `tick-100`), so the marker
+ * can only ever rest on a decade and a hop is one stop of ten.
  */
 
 import type { Activity, CpaLevel } from "../core/types";
@@ -36,31 +41,27 @@ import {
   type SnapTarget,
   createScene,
 } from "../interaction/scene";
-import { asNumberLine, tickX, AXIS_Y, MARKER_R } from "../manipulatives/numberLineLayout";
+// line layout helpers, constants and the spec type
+import { asNumberLine, stopGap, stopValues, tickX, AXIS_Y, MARKER_R, type NumberLineSpec } from "../manipulatives/numberLineLayout";
 import { markSize, sceneTier } from "./tier";
 
 /**
- * Magnetic capture radius for a tick. Half the inter-tick pitch (≈22px for the
- * default 44px gap) so a release between two ticks resolves to whichever is
- * nearer, and a release reasonably close to a tick clicks into it.
+ * Build one snap target per stop of the line (0, tick, 2·tick … max), each at its layout x on the
+ * axis. Input: the line's spec. Returns the snaps in order. A stop's magnetic capture radius is
+ * half the gap to its neighbour, so a release between two stops resolves to the nearer one and a
+ * release reasonably close to a stop clicks into it.
  */
-const TICK_SNAP_R = Math.round((44 /* TICK_GAP */) * 0.5);
-
-/** Build the 0..max tick snap targets along the axis from the shared layout. */
-function buildTicks(max: number): SnapTarget[] {
-  const ticks: SnapTarget[] = [];
-  for (let n = 0; n <= max; n++) {
-    ticks.push({
-      id: `tick-${n}`,
-      pos: { x: tickX(n), y: AXIS_Y },
-      radius: TICK_SNAP_R,
-      capacity: 1,
-      occupants: [],
-      accepts: ["marker"],
-      a11yLabel: `tick ${n}`,
-    });
-  }
-  return ticks;
+function buildTicks(spec: NumberLineSpec): SnapTarget[] {
+  const radius = Math.round(stopGap(spec.tick) * 0.5); // half the distance to the next stop
+  return stopValues(spec).map((n) => ({ // one snap object per stop
+    id: `tick-${n}`, // the stop's number is in its id (the answer-derivation key)
+    pos: { x: tickX(n, spec.tick), y: AXIS_Y }, // on the axis, at its stop
+    radius, // capture radius
+    capacity: 1, // the marker alone
+    occupants: [], // empty until the marker lands
+    accepts: ["marker"], // only the marker stops here
+    a11yLabel: `tick ${n}`, // read by a screen reader with how full it is
+  }));
 }
 
 /** Read the tick value `n` from a `tick-<n>` snap id (the answer-derivation key). */
@@ -85,20 +86,20 @@ export function buildNumberLineScene(activity: Activity, cpaLevel: CpaLevel): Sc
   const spec = asNumberLine(activity);
   const tier = sceneTier(cpaLevel);
 
-  const snaps = buildTicks(spec.max);
+  const snaps = buildTicks(spec); // one snap per stop of the line
 
   // The single axis-constrained marker, starting on (and occupying) the start tick.
   const startSnap = snaps.find((s) => s.id === `tick-${spec.start}`);
   const marker: Entity = {
     id: "marker",
     kind: "marker",
-    pos: { x: tickX(spec.start), y: AXIS_Y },
+    pos: { x: tickX(spec.start, spec.tick), y: AXIS_Y }, // standing on its start stop
     shape: { type: "circle", r: markSize(MARKER_R, tier) },
     draggable: true,
     constraint: {
       type: "axis",
-      from: { x: tickX(0), y: AXIS_Y },
-      to: { x: tickX(spec.max), y: AXIS_Y },
+      from: { x: tickX(0, spec.tick), y: AXIS_Y }, // the first stop
+      to: { x: tickX(spec.max, spec.tick), y: AXIS_Y }, // the last stop
     },
     occupies: startSnap?.id ?? null,
     a11yLabel: "marker",

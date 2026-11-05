@@ -265,8 +265,10 @@ def pack_world(variant: str, painting: str) -> None:
 # Where each painting's guides stand (the map's stages from worldmap/journey.ts, the scenes' board
 # stage), as (x, y, radius) shares of the painting. Nothing sways there, so a guide never floats.
 STILL = {
-    "map_landscape": [(380 / 1664, 708 / 928, 0.09), (440 / 1664, 268 / 928, 0.09), (1150 / 1664, 272 / 928, 0.09), (1462 / 1664, 684 / 928, 0.09)],
-    "map_portrait": [(465 / 928, 1372 / 1664, 0.12), (520 / 928, 842 / 1664, 0.12), (390 / 928, 458 / 1664, 0.12), (860 / 928, 258 / 1664, 0.12)],
+    # The last entry of each map is Hammock Hollow's stage (curriculum wave 1a, worldmap/journey.ts), held still for Zen.
+    "map_landscape": [(380 / 1664, 708 / 928, 0.09), (440 / 1664, 268 / 928, 0.09), (1150 / 1664, 272 / 928, 0.09), (1462 / 1664, 684 / 928, 0.09), (1100 / 1664, 548 / 928, 0.09)],
+    # portrait map: guide stand spots as shares of the painting
+    "map_portrait": [(465 / 928, 1372 / 1664, 0.12), (520 / 928, 842 / 1664, 0.12), (390 / 928, 458 / 1664, 0.12), (860 / 928, 258 / 1664, 0.12), (627 / 928, 622 / 1664, 0.12)],
 }
 SCENE_STILL = [(0.5, 0.6, 0.3)]
 MASK_W = 512
@@ -422,13 +424,40 @@ def pack_mouths(animal: str) -> None:
     print(f"{animal} mouths: {total // 1024} KB")
 
 
+CUTOUT_SIDE = 256  # science props and word pictures ship as 256 px squares (shown at about 96 px, sharp at 2x)
+
+
+def pack_cutout(kind: str, item: str, cand: int) -> None: # packs one chosen cut-out picture
+    """One chosen cut-out candidate (sprites-raw/<kind>/<item>/cand<N>.cut.png) as public/sprites/<kind>/<item>.webp:
+    trimmed to its opaque pixels, fitted inside a CUTOUT_SIDE square with a 4% margin, centred, transparent around.
+    Inputs: "props" or "words", the item id, the candidate number. Writes one file; returns nothing."""
+    im = Image.open(RAW / kind / item / f"cand{cand}.cut.png").convert("RGBA")  # the cut-out, with alpha
+    box = im.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox()  # the opaque part (faint halo ignored)
+    if box is None: # the cut-out has no visible pixels
+        raise RuntimeError(f"{kind}/{item} cand{cand} is empty after the cut-out")  # never ship a blank picture
+    im = im.crop(box)  # trimmed
+    inner = round(CUTOUT_SIDE * 0.92)  # the room inside the margin
+    scale = min(inner / im.width, inner / im.height)  # fit the longer side
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)  # scaled
+    out = Image.new("RGBA", (CUTOUT_SIDE, CUTOUT_SIDE), (0, 0, 0, 0))  # a transparent square
+    out.paste(im, ((CUTOUT_SIDE - im.width) // 2, (CUTOUT_SIDE - im.height) // 2), im)  # centred
+    dest = OUT / kind  # public/sprites/props or public/sprites/words
+    dest.mkdir(parents=True, exist_ok=True)  # make the folder once
+    out.save(dest / f"{item}.webp", "WEBP", quality=82, method=6)  # written
+    print(f"{kind}/{item}: cand{cand}, {(dest / f'{item}.webp').stat().st_size // 1024} KB")  # report
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land"])  # "land": a land's painted map and mask
+    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land", "prop", "word"])  # "land": a land's painted map and mask; "prop"/"word": a chosen cut-out
     ap.add_argument("id")
-    ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
+    # optional painting name or candidate number
+    ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1; prop/word: the candidate number")
     a = ap.parse_args()
-    if a.what == "mouths":
+    if a.what in ("prop", "word"):  # a chosen science prop or word picture
+        # pack a chosen prop or word picture
+        pack_cutout("props" if a.what == "prop" else "words", a.id, int(a.painting or 0))
+    elif a.what == "mouths": # pack the mouths for an animal
         pack_mouths(a.id)
     elif a.what == "masks":
         pack_masks(a.id)

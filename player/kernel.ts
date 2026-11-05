@@ -1,5 +1,6 @@
 import type { SceneEvent } from "../interaction/scene";
-import type { Activity, CpaLevel, Expr, HintHighlight } from "../core/types";
+import type { Activity, CpaLevel, HintHighlight } from "../core/types"; // the activity, CPA level and hint highlight types
+import { balanceAnswer, compareAnswer, factAnswer, missingPart } from "../core/answerKey"; // the expected numbers (and the compare side), defined once
 import { diagnose } from "./diagnose";
 
 /**
@@ -60,44 +61,44 @@ export interface RendererProps {
   bigCelebration?: boolean;
 }
 
-function evalExpr(e: Expr): number {
-  return typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
-}
-
 /**
  * Grade a committed answer against an activity. Total over the discriminated
  * union — adding an activity variant forces a case here (compile error otherwise).
+ * Every expected number comes from `core/answerKey.ts`, the one definition the hints and praise share.
  */
 export function gradeAnswer(activity: Activity, answer: Answer): Grade {
   let correct: boolean;
   switch (activity.type) {
     case "ten_frame_build":
+      // The count on the frame when Done is pressed (pieces already there included) must be the target.
       correct = answer.kind === "count" && answer.value === activity.target;
       break;
     case "make_ten":
-      // "how many more to reach ten?" — the complement of the addend.
-      correct = answer.kind === "count" && answer.value === 10 - activity.addend;
+      // "how many more make the whole?": the missing part (the complement of ten for Make Ten).
+      correct = answer.kind === "count" && answer.value === missingPart(activity);
       break;
     case "compare_quantity": {
-      const want = activity.a > activity.b ? "a" : activity.a < activity.b ? "b" : "equal";
-      correct = answer.kind === "choice" && answer.value === want;
+      // The side with more, or "equal", from the answer key (the same rule as before: a > b is "a", a < b is "b").
+      correct = answer.kind === "choice" && answer.value === compareAnswer(activity);
       break;
     }
     case "base_ten_compose":
-      correct = answer.kind === "compose" && answer.tens * 10 + answer.ones === activity.value;
+      // The value must match; started from loose pieces, every ten must also be bundled (fewer than 10 singles).
+      correct =
+        answer.kind === "compose" && // a tens-and-ones answer
+        answer.tens * 10 + answer.ones === activity.value && // that makes the number
+        (activity.loose !== true || answer.ones < 10); // and, for Bamboo Bundler, with every ten tied
       break;
     case "number_line_jump":
       correct = answer.kind === "position" && answer.value === activity.target;
       break;
-    case "fact_recall": {
-      const [a, op, b] = activity.fact;
-      const result = op === "+" ? a + b : a - b;
-      correct = answer.kind === "count" && answer.value === result;
+    case "fact_recall": // Quick Facts and missing-operand facts
+      // The blank's number: the result for Quick Facts, a missing operand for "? + 3 = 5".
+      correct = answer.kind === "count" && answer.value === factAnswer(activity);
       break;
-    }
     case "balance_equation":
-      // The hidden side's value in content is the answer key; the child supplies it.
-      correct = answer.kind === "count" && answer.value === evalExpr(activity[activity.missing]);
+      // The hidden side's value, or the one hidden number inside it ("? + 3 = 8").
+      correct = answer.kind === "count" && answer.value === balanceAnswer(activity);
       break;
     default: {
       const _exhaustive: never = activity;

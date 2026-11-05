@@ -20,11 +20,19 @@
  * {@link asBalance} (`shownValue` + `shownLabel`) and rendered as static/labelled text;
  * the "balanced / needs more / too many" state is derived from the pan occupant count
  * and surfaced by the adapter as text + `aria-live` (never color alone).
+ *
+ * When the unknown is ONE number inside the missing side's sum (`term`: Swap Sides
+ * `3 + 5 = 5 + ?`, Mystery Stone `? + 3 = 8`), the missing pan opens already holding the
+ * known number of that sum as LOCKED stones (`draggable: false`, `data.locked = 1`, the
+ * Make Ten pre-fill model). They are real occupants of the pan, so the seesaw's physics
+ * weighs them (the beam tips by the total on each side) and the read-out compares the
+ * pan's total with the known side; `deriveAnswer` counts only the stones the CHILD put
+ * on, which is `balanceAnswer` exactly when the seesaw is level.
  */
 
 import type { Activity, CpaLevel } from "../core/types";
 import type { Answer } from "../player/kernel";
-import { type Scene, type Entity, type SnapTarget, createScene } from "../interaction/scene";
+import { type Scene, type Entity, type SnapTarget, arrangeOccupants, createScene } from "../interaction/scene"; // arrangeOccupants: lay the locked stones on the pan floor
 import {
   asBalance,
   type BalanceSpec,
@@ -148,22 +156,56 @@ export function buildBalanceScene(activity: Activity, cpaLevel: CpaLevel): Scene
   const tier = sceneTier(cpaLevel);
 
   const pan = buildPan(spec.missing);
-  // Supply enough to reach the key with headroom (the key is `shownValue`).
-  const supply = Math.min(PAN_CAPACITY, Math.max(spec.shownValue + 4, 12));
+  // Supply enough to reach the key with headroom (the pan must reach `shownValue` in all), and never
+  // more than the pan can still take once the locked stones are on it.
+  const supply = Math.min(PAN_CAPACITY - spec.lockedCount, Math.max(spec.shownValue + 4, 12));
   const weights = buildTray(supply, pan.pos.x, tier);
+  const locked = buildLocked(spec.lockedCount, pan, tier, supply); // the known number already on the pan (none unless `term`)
 
   const entities = new Map<string, Entity>();
   for (const w of weights) entities.set(w.id, w);
+  for (const w of locked) entities.set(w.id, w); // the locked stones are scene pieces too, so the physics weighs them
+  pan.occupants.push(...locked.map((w) => w.id)); // they already rest on the pan
 
   /**
-   * The answer = number of weights currently on the missing pan. We count the pan
-   * snap's occupants, which is exactly the placed-weight count, and matches
-   * `gradeAnswer`'s `value === evalExpr(activity[activity.missing])` check.
+   * The answer = the number of weights the CHILD put on the missing pan: the pan's
+   * occupants minus the locked ones it opened with. With no locked stones this is every
+   * occupant, as before. It equals `balanceAnswer` (the whole side, or the one number of
+   * its sum) exactly when the seesaw is level, matching `gradeAnswer`'s check.
    */
   const deriveAnswer = (s: Scene): Answer => {
-    const p = s.snaps.find((sn) => sn.id === PAN_SNAP_ID);
-    return { kind: "count", value: p ? p.occupants.length : 0 };
+    const p = s.snaps.find((sn) => sn.id === PAN_SNAP_ID); // the missing pan
+    const added = p ? p.occupants.filter((id) => !s.entities.get(id)?.data?.locked).length : 0; // only the child's stones
+    return { kind: "count", value: added }; // the answer is how many stones the child added
   };
 
-  return createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer });
+  const scene = createScene({ entities, snaps: [pan], allowPan: false, deriveAnswer }); // version 0, origins recorded
+  arrangeOccupants(scene, pan); // the locked stones sit on the pan floor in rows, where the child sees them
+  return scene; // hand back the finished scene
+}
+
+/**
+ * The stones already on the missing pan when the unknown is one number of its sum: `count` locked
+ * weights (`draggable: false`, `data.locked = 1`), listed as the pan's occupants by the caller and
+ * laid on its floor by `arrangeOccupants`. Inputs: how many, the pan, the tier (dot size at the
+ * pictorial tier) and the tray's size (their tab order comes after it; they are never tabbable).
+ * Returns the entities; no side effects.
+ */
+function buildLocked(count: number, pan: SnapTarget, tier: SceneTier, after: number): Entity[] {
+  const r = tier === "pictorial" ? DOT_R : WEIGHT_R; // the same size as the stones the child moves
+  const out: Entity[] = []; // the locked stones
+  for (let i = 0; i < count; i++) { // one locked stone per stone already on the pan
+    out.push({ // add the locked stone to the list
+      id: `locked-${i}`, // stable id, apart from the tray's `weight-n`
+      kind: "weight", // a stone like the rest: it weighs one on the beam
+      pos: { x: pan.pos.x, y: pan.pos.y }, // on the pan (arrangeOccupants moves it to its row)
+      shape: { type: "circle", r }, // round, like the tray's stones
+      draggable: false, // it stays where it is
+      occupies: PAN_SNAP_ID, // already on the missing pan
+      a11yLabel: `weight ${i + 1} already on the pan`, // named, though a locked piece is drawn aria-hidden
+      tabIndexOrder: after + i, // after every tray stone
+      data: { locked: 1 }, // never moved by a tap, a drag or the keyboard, and never counted as the child's
+    });
+  }
+  return out; // hand back the locked stones
 }

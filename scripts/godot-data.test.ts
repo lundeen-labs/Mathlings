@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
 import { SKILL_DAG } from "../mastery/dag";
 import { FIRST_TRY_CHEER } from "../game/story";
-import { buildGodotData, buildSkillsExport, buildStoryExport, serializeGodotData } from "./godot-data";
+import { GODOT_CONTENT, buildGodotData, buildSkillsExport, buildStoryExport, serializeGodotData } from "./godot-data"; // the exporters under test
 
 const dataDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "godot", "data");
 
@@ -24,11 +24,14 @@ describe("godot/data drift guard", () => {
 });
 
 describe("godot data export", () => {
-  it("exports every skill with its prerequisites, gateway flag and one home region", () => {
+  // every skill with prerequisites, gateway flag and one region
+  it("exports every skill the Godot build teaches with its prerequisites, gateway flag and one home region", () => {
     const { skills, regions } = buildSkillsExport();
-    expect(skills.map((s) => s.skill_id)).toEqual(Object.keys(SKILL_DAG));
+    const taught = new Set(GODOT_CONTENT.flatMap((a) => a.skills)); // the skills of the seven original kinds
+    expect(skills.map((s) => s.skill_id)).toEqual(Object.keys(SKILL_DAG).filter((id) => taught.has(id))); // in graph order
     for (const skill of skills) {
-      expect(skill.prerequisite_skill_ids).toEqual(SKILL_DAG[skill.skill_id].prerequisites);
+      // Prerequisites the Godot build does not teach (number bonds under making ten) are left out.
+      expect(skill.prerequisite_skill_ids).toEqual(SKILL_DAG[skill.skill_id].prerequisites.filter((p) => taught.has(p)));
       expect(skill.is_gateway).toBe(SKILL_DAG[skill.skill_id].gateway === true);
       const home = regions.find((r) => r.region_id === skill.region_id);
       expect(home?.skill_ids).toContain(skill.skill_id);
@@ -41,9 +44,11 @@ describe("godot data export", () => {
     ]);
   });
 
-  it("exports the story copy of every CONTENT activity, once, in CONTENT order", () => {
+  // story copy of each original activity, once, in CONTENT order
+  it("exports the story copy of every original-kind activity, once, in CONTENT order", () => {
     const { activities } = buildStoryExport();
-    expect(activities.map((a) => a.activity_id)).toEqual(CONTENT.map((a) => a.id));
+    // The Godot build stays at the seven original kinds (architecture §5.3): every item without a variant.
+    expect(activities.map((a) => a.activity_id)).toEqual(CONTENT.filter((a) => a.variant === undefined).map((a) => a.id));
     expect(new Set(activities.map((a) => a.activity_type)).size).toBe(7);
     for (const record of activities) {
       expect(record.story_ask).not.toBe("");
@@ -90,7 +95,9 @@ function exportSources(): string[] {
     seen.add(file);
     // `import type` / `export type` are erased at build time, so they cannot change the exported data.
     const importPattern = /(?:^[ \t]*(import|export)\s+(type\s+)?[^;]*?from|\bimport\s*\()\s*["'](\.[^"']+)["']/gm;
-    for (const match of readFileSync(file, "utf8").matchAll(importPattern)) {
+    // Comments are removed first: a doc comment such as {@link import("../x").default} is not an import.
+    const code = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""); // block and whole-line comments dropped
+    for (const match of code.matchAll(importPattern)) { // each import in the file
       if (match[2] !== undefined) continue;
       const target = resolveImport(file, match[3]);
       if (target !== null) visit(target);

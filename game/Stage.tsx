@@ -126,6 +126,16 @@ export interface StageProps {
    * names "the place-value mat"; the scene has a tens zone and a ones zone).
    */
   snapAliases?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * What the live region says when a piece leaves its slot for the place it waits ("in the pond",
+   * "back in the meadow"). Default "back in the tray".
+   */
+  homePhrase?: string;
+  /**
+   * The board's move is taking pieces off (Hop Off the Log, one less banana): the guide's
+   * demonstration carries a placed piece back to where it waits instead of a free piece in.
+   */
+  demoRemoves?: boolean;
 }
 
 /**
@@ -212,10 +222,16 @@ export function sceneBounds(
  * What the guide's demonstration carries: the first free piece and where it would go (its first
  * open slot), or, for Rhythm on the number line, one lily pad along. Null when nothing can move.
  */
-export function demoMove(scene: Scene): { entity: Entity; to: { x: number; y: number } } | null {
+export function demoMove(scene: Scene, removes = false): { entity: Entity; to: { x: number; y: number } } | null {
   const pieces = [...scene.entities.values()]
     .filter((e) => e.draggable && !e.data?.locked)
     .sort((a, b) => a.tabIndexOrder - b.tabIndexOrder);
+  if (removes) { // a board whose move is taking pieces off
+    // A board whose move is taking pieces off: carry the last placed piece to where it waits.
+    const placed = pieces.filter((e) => e.occupies !== null && typeof e.data?._originX === "number" && typeof e.data?._originY === "number"); // pieces that can come off
+    const last = placed[placed.length - 1]; // the last one in, the first one off
+    if (last !== undefined) return { entity: last, to: { x: last.data!._originX as number, y: last.data!._originY as number } }; // to its own waiting spot
+  }
   for (const entity of pieces) {
     if (entity.constraint?.type === "axis") {
       const at = scene.snaps.findIndex((s) => s.id === entity.occupies);
@@ -252,7 +268,11 @@ export default function Stage({
   hintHighlight,
   snapAliases,
   lever,
+  homePhrase = "back in the tray", // where a piece that left its slot is said to be
+  demoRemoves = false, // the demonstration takes a piece off instead of putting one in
 }: StageProps) {
+  const homeRef = useRef(homePhrase); // read by the scene listener, which subscribes once per scene
+  homeRef.current = homePhrase; // always the latest phrase
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
   const theme = boardThemeFor(activity);
@@ -421,7 +441,7 @@ export default function Stage({
           const snap = scene.snaps.find((s) => s.id === ev.snapId);
           setAutoMessage(`${name} placed in ${snap?.a11yLabel ?? "a slot"}`);
         } else {
-          setAutoMessage(`${name} back in the tray`);
+          setAutoMessage(`${name} ${homeRef.current}`); // "banana 3 back in the tray", "frog 3 in the pond"
         }
       }),
     [scene],
@@ -539,7 +559,7 @@ export default function Stage({
   const ringIds = new Set(highlightedSnapIds(hintHighlight, scene.snaps, snapAliases));
 
   const origin = { x: bounds.x, y: bounds.y };
-  const demo = demonstrating && !demoDismissed && !celebrating ? demoMove(scene) : null;
+  const demo = demonstrating && !demoDismissed && !celebrating ? demoMove(scene, demoRemoves) : null; // take one off on a removing board
 
   /**
    * The demonstration: a see-through copy of the piece lifts, travels to its slot and comes back
@@ -835,6 +855,8 @@ export default function Stage({
         {scene.snaps.map((snap) => {
           const state =
             snap.occupants.length > 0 ? `filled, ${snap.occupants.length} of ${snap.capacity}` : "empty";
+          // A drawn region that holds no piece of its own (Under the Leaf's leaf) is read by its name alone.
+          const spoken = snap.capacity === 0 ? snap.a11yLabel : `${snap.a11yLabel}: ${state}`;
           const { w, h } = snapBox(snap);
           return (
             // biome-ignore lint/a11y/useSemanticElements: a slot is an absolutely positioned, pointer-transparent region over the board, not a form group.
@@ -844,7 +866,7 @@ export default function Stage({
               data-snap-id={snap.id}
               data-hot={hot.has(snap.id) ? "true" : undefined}
               role="group"
-              aria-label={`${snap.a11yLabel}: ${state}`}
+              aria-label={spoken} // the slot's name and how full it is
               style={{
                 position: "absolute",
                 left: snap.pos.x - bounds.x - w / 2,
@@ -855,7 +877,7 @@ export default function Stage({
               }}
             >
               <span className="sr-only">
-                {snap.a11yLabel}: {state}
+                {spoken /* the same words for a screen reader that reads text instead of the label */}
               </span>
             </div>
           );

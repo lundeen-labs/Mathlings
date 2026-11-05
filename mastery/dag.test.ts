@@ -24,6 +24,14 @@ describe("skill DAG", () => {
   });
 
   it("prerequisitesOf returns the declared prerequisites", () => {
-    expect(prerequisitesOf("fluency.make_ten")).toEqual(["number_sense.cardinality"]);
+    // Making ten builds on cardinality and on number bonds (architecture §2.3 rule 4: the K.OA.3 edge).
+    expect(prerequisitesOf("fluency.make_ten")).toEqual(["number_sense.cardinality", "operations.number_bonds_10"]);
+  });
+
+  it("names a grade and at least one standard code on every skill (invariant 7)", () => { // test: every skill names a grade and a standard
+    for (const node of Object.values(SKILL_DAG)) { // every playable skill
+      expect(["PK", "K", "1", "2", "3"], node.id).toContain(node.grade); // a known grade band
+      expect(node.standards.length, node.id).toBeGreaterThan(0); // at least one Common Core or ELOF code
+    }
   });
 });

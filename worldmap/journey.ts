@@ -50,6 +50,7 @@ export const LANDSCAPE: JourneyLayout = {
     fact_forest: { x: 440, y: 268 },
     place_valley: { x: 1150, y: 272 },
     balance_bay: { x: 1462, y: 684 },
+    hammock_hollow: { x: 1100, y: 548 }, // Zen's hollow: the painted hammock beside the palm in the middle of the map
   },
   guideShare: 0.1,
   props: {
@@ -68,6 +69,7 @@ export const PORTRAIT: JourneyLayout = {
     fact_forest: { x: 520, y: 842 },
     place_valley: { x: 390, y: 458 },
     balance_bay: { x: 860, y: 258 },
+    hammock_hollow: { x: 627, y: 622 }, // Zen's hollow: the painted hammock between the cliffs and the pond
   },
   guideShare: 0.2,
   props: {

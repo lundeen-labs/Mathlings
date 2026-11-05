@@ -54,6 +54,8 @@ export interface WorldMapViewProps {
   greeting?: string;
   /** The buddy the child picked in My Jungle: its picture and name, shown small in the title. */
   buddy?: { src: string; name: string };
+  /** Newton's pick (mastery/pick.ts): the one suggested place, which glows and is where the map starts. Never a lock. */
+  pick?: string | null;
 }
 
 /**
@@ -99,6 +101,7 @@ export const STATION_LOOK: Record<string, { colour: string; subject: string; top
   fact_forest: { colour: PALETTE.aqua, subject: "Math", topic: "Adding to 20", practise: "Make ten and add" }, // Lily Pond
   place_valley: { colour: PALETTE.purple, subject: "Math", topic: "Tens & Ones", practise: "Tens and ones" }, // Tower Cliffs
   balance_bay: { colour: PALETTE.sky, subject: "Math", topic: "Equal Sides", practise: "Make both sides equal" }, // Seesaw River
+  hammock_hollow: { colour: PALETTE.peach, subject: "Math", topic: "Adding & Taking Away", practise: "Add to and take away" }, // Hammock Hollow
 };
 
 /**
@@ -148,6 +151,8 @@ interface StationProps {
   reducedMotion: boolean;
   onChoose: () => void;
   onFocusStation: () => void;
+  /** Newton's pick (mastery/pick.ts): a soft ring glows at the guide's feet; a still ring with reduced motion or calm mode. */
+  picked?: boolean;
 }
 
 /**
@@ -156,7 +161,7 @@ interface StationProps {
  * banner over its head naming the place and how far the child has come. The whole place is the
  * button. A locked place keeps its guide, faded, with a padlock on the banner.
  */
-function Station({ region, index, layout, guideSize, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation }: StationProps) {
+function Station({ region, index, layout, guideSize, open, waitingOn, focused, still, calm, reducedMotion, onChoose, onFocusStation, picked = false }: StationProps) {
   const look = STATION_LOOK[region.id] ?? STATION_LOOK.number_meadow;
   const stage = layout.stages[region.id];
   const guide = ANIMALS[region.guide];
@@ -168,7 +173,27 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
     wasFocused.current = focused;
   }, [focused]);
   const guideState: CharacterState = focused && pulse > 0 ? "welcome" : "idle";
-  const edge = stage.x > layout.width * 0.8 ? "right" : stage.x < layout.width * 0.2 ? "left" : "middle";
+  const nearEdge = stage.x > layout.width * 0.8 ? "right" : stage.x < layout.width * 0.2 ? "left" : "middle"; // a place near a side of the painting
+  // The card is centred over its guide whenever it fits on screen; it is pinned to the guide's outer side only
+  // when centring would push it off the screen. Pinning a card that fits made it spread inwards over a
+  // neighbour (on a sideways phone, Seesaw River's card covered Zen in Hammock Hollow).
+  const bannerRef = useRef<HTMLSpanElement | null>(null); // the card over the guide's head, to measure
+  const [edge, setEdge] = useState<"left" | "right" | "middle">(nearEdge); // where the card is anchored now
+  useLayoutEffect(() => {
+    const place = () => {
+      const card = bannerRef.current; // the card
+      const station = card?.parentElement; // the whole place (its button)
+      if (!card || !station || nearEdge === "middle") return setEdge(nearEdge); // a middle place is always centred
+      const half = card.getBoundingClientRect().width / 2; // half the card's width on screen
+      const r = station.getBoundingClientRect(); // the place on screen
+      const centre = r.left + r.width / 2; // the guide's centre
+      const fits = centre - half >= 8 && centre + half <= window.innerWidth - 8; // a centred card stays 8 px inside the screen
+      setEdge(fits ? "middle" : nearEdge); // centred when it fits, else pinned to the outer side
+    };
+    place(); // on first paint
+    window.addEventListener("resize", place); // and whenever the screen changes size or turns
+    return () => window.removeEventListener("resize", place); // stop listening when the place leaves the map
+  }, [nearEdge, guideSize]);
 
   const style = {
     left: pctX(layout, stage.x),
@@ -184,9 +209,10 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
       type="button"
       data-testid={`region-${region.id}`}
       data-focused={focused ? "true" : "false"}
+      data-picked={picked ? "true" : undefined} // Newton's suggestion, for tests and styling
       data-wiggle=""
-      // Read aloud as the place and what it teaches, e.g. "Banana Grove: Math, Counting".
-      aria-label={`${region.name}: ${look.subject}, ${look.topic}${open ? "" : `, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`}`}
+      // Read aloud as the place and what it teaches, e.g. "Banana Grove: Math, Counting", plus Newton's pick when it is.
+      aria-label={`${region.name}: ${look.subject}, ${look.topic}${picked ? ", Newton's pick" : ""}${open ? "" : `, locked${waitingOn ? `: practise more in ${waitingOn} first` : ""}`}`}
       aria-describedby={`practise-${region.id}`}
       aria-disabled={open ? undefined : true}
       data-locked={open ? undefined : "true"}
@@ -199,6 +225,8 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
     >
       {/* the banner over the guide's head, kept inside the map when the place is near its edge */}
       <span
+        ref={bannerRef} // measured to decide where the card is anchored
+        data-anchor={edge} // where the card sits: centred, or pinned to one side
         className={`absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
         style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }}
       >
@@ -223,6 +251,15 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
       </span>
       {/* the guide on its stage */}
       <span aria-hidden="true" className="relative block" style={{ width: guideSize, height: guideSize }}>
+        {/* Newton's pick: a soft ring of light on the ground at the guide's feet; it breathes unless motion is reduced. */}
+        {picked && (
+          // the glowing ground ring under the suggested place
+          <span
+            data-testid="newtons-pick" // the one suggested place
+            className={`absolute block ${still ? "" : "jg-pulse"}`} // the existing gentle pulse, off when still
+            style={{ ...GROUND_SHADOW, bottom: -8, height: "22%", background: "radial-gradient(closest-side, rgba(255, 240, 122, 0.85), rgba(255, 240, 122, 0))", boxShadow: "0 0 0 3px rgba(255, 240, 122, 0.55)" }} // warm yellow light, never the only cue (the label says it too)
+          />
+        )}
         <span className="absolute block" style={GROUND_SHADOW} />
         <span className="relative block" style={{ opacity: open ? 1 : 0.75, filter: open ? undefined : "saturate(0.45)" }}>
           <Character animal={region.guide} state={guideState} pulse={pulse} size={guideSize} calm={calm} reducedMotion={reducedMotion} />
@@ -248,6 +285,7 @@ export default function WorldMapView({
   audioEnabled = false,
   greeting = "Tap a place to play!", // the instruction when the shell gives none
   buddy,
+  pick = null, // no suggestion unless the shell computes one
 }: WorldMapViewProps) {
   // Back from a region: focus its station again, so a keyboard player keeps their place.
   useEffect(() => {
@@ -255,7 +293,7 @@ export default function WorldMapView({
   }, [returnTo]);
   const layout = useLayout();
   const still = usePoseOnly(reducedMotion, calmMode);
-  const [active, setActive] = useState(() => startStation(mastery, bypassLocks));
+  const [active, setActive] = useState(() => pick ?? startStation(mastery, bypassLocks)); // start on Newton's pick when there is one
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   // The painting fills the screen (`mapPlacement`); the stations are laid over the same rectangle, and
@@ -346,6 +384,7 @@ export default function WorldMapView({
               still={still}
               calm={calmMode}
               reducedMotion={reducedMotion}
+              picked={pick === region.id} // Newton's suggestion glows here
               onFocusStation={() => setActive(region.id)}
               onChoose={() => {
                 setActive(region.id);

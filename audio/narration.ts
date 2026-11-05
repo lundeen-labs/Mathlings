@@ -90,31 +90,6 @@ export function playRetryChime(): void {
   });
 }
 
-/** Translate an activity state into readable, spoken instructions. */
-export function getActivityPromptText(activity: Activity): string {
-  switch (activity.type) {
-    case "ten_frame_build":
-      return `Put ${activity.target} ${activity.target === 1 ? "dot" : "dots"} on the ten-frame.`;
-    case "make_ten":
-      return `${activity.addend} is on the frame. How many more dots make ten?`;
-    case "compare_quantity":
-      return `Which side has more? Or are they the same?`;
-    case "base_ten_compose":
-      return `Make the number ${activity.value} using tens and ones.`;
-    case "number_line_jump":
-      return `Help the mascot jump to ${activity.target} on the number line.`;
-    case "fact_recall": {
-      const [a, op, b] = activity.fact;
-      const opWord = op === "+" ? "plus" : "minus";
-      return `What is ${a} ${opWord} ${b}?`;
-    }
-    case "balance_equation":
-      return `Make both sides of the scale equal.`;
-    default:
-      return "";
-  }
-}
-
 /** How long a spoken line waits for the sprite to finish loading before it falls back. */
 const SPRITE_WAIT_MS = 1200;
 /** How long the fallback waits for Chrome to publish its (asynchronously loaded) voices. */

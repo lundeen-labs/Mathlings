@@ -42,47 +42,53 @@ export const CORRECTIONS: Record<string, Correction> = {
   // ---- make_ten ----
   "maketen.filled-to-ten-total": {
     tag: "maketen.filled-to-ten-total",
-    speech: "We want how many MORE to reach ten, not ten itself. Let's see the empty spaces.",
-    caption: "How many MORE to reach ten? Look at the empty spaces.",
+    // Only a whole of ten emits this tag; "the missing part" is true of the raft's empty spaces and of the leaf.
+    speech: "We want how many MORE to reach ten, not ten itself. Let's look at the missing part.", // spoken line
+    caption: "How many MORE to reach ten? Look at the missing part.", // on-screen line
     icon: "➕",
     cpaHint: "drop-to-concrete",
   },
   "maketen.repeated-addend": {
     tag: "maketen.repeated-addend",
-    speech: "That's the number we started with. How many spaces are left to fill the ten?",
-    caption: "That's the start number — count the spaces still empty.",
+    // Said for every whole (ten on the raft, any whole in the shells or under the leaf), so it never names ten.
+    speech: "That's the number we started with. How many more do we need?", // spoken line
+    caption: "That's the start number. How many more?", // on-screen line
     icon: "🪟",
     cpaHint: "stay",
   },
   "maketen.off-by-one": {
     tag: "maketen.off-by-one",
-    speech: "Almost! Count the empty spaces one more time.",
-    caption: "Almost — recount the empty spaces.",
+    // True of every make-ten board: empty spaces on the raft and in the shells, bananas on the leaf.
+    speech: "Almost! Let's count them one more time, slowly.", // spoken line
+    caption: "Almost. Count them again.", // on-screen line
     icon: "🔢",
     cpaHint: "stay",
   },
 
   // ---- compare_quantity ----
+  // The words are true of every compare board: two banana bunches (Bigger Bunch), two numerals
+  // (Number Showdown) and a numeral beside a bunch (Count and Compare). So they say "side" and
+  // "number", never "bunch" alone, and never "line them up" (two numerals cannot be lined up).
   "compare.chose-fewer": {
-    tag: "compare.chose-fewer",
-    speech: "Look again — which bunch has MORE? More means a bigger bunch.",
-    caption: "Which bunch has MORE? Find the bigger bunch.",
-    icon: "⚖️",
-    cpaHint: "drop-to-concrete",
+    tag: "compare.chose-fewer", // the child picked the side with fewer
+    speech: "Look again. Which side has more? More means the bigger number.", // spoken line
+    caption: "Which side has more? Find the bigger number.", // on-screen line
+    icon: "⚖️", // a balance: which side is heavier
+    cpaHint: "drop-to-concrete", // a reversal: the bananas help again
   },
   "compare.false-equal": {
-    tag: "compare.false-equal",
-    speech: "These bunches are different sizes. Line them up and see which is longer.",
-    caption: "Different sizes — line them up to compare.",
-    icon: "📏",
-    cpaHint: "stay",
+    tag: "compare.false-equal", // the child said "same" for two different amounts
+    speech: "These two are not the same. Count each side, then compare.", // spoken line
+    caption: "Not the same. Count each side, then compare.", // on-screen line
+    icon: "📏", // a ruler: measure, then compare
+    cpaHint: "stay", // a slip: a nudge is enough
   },
   "compare.missed-equal": {
-    tag: "compare.missed-equal",
-    speech: "Count both again — they might be exactly the same.",
-    caption: "Count both — they may be the same.",
-    icon: "🟰",
-    cpaHint: "stay",
+    tag: "compare.missed-equal", // the child picked a side when both are the same
+    speech: "Look at both sides again. They might be exactly the same.", // spoken line
+    caption: "Look again. They may be the same.", // on-screen line
+    icon: "🟰", // the equals sign
+    cpaHint: "stay", // a slip: a nudge is enough
   },
 
   // ---- number_line_jump ----
@@ -118,8 +124,8 @@ export const CORRECTIONS: Record<string, Correction> = {
   // ---- base_ten_compose ----
   "baseten.tens-ones-swapped": {
     tag: "baseten.tens-ones-swapped",
-    speech: "The tens and ones got swapped. The tens go first — they're the long sticks.",
-    caption: "Tens and ones swapped — tens (the long sticks) go first.",
+    speech: "The tens and ones got swapped. The tens go first: each long stick or tied bundle is a ten.", // true on the rods board and on the loose bundler board
+    caption: "Tens and ones swapped — the tens go first.", // on-screen line
     icon: "🔀",
     cpaHint: "drop-to-concrete",
   },
@@ -132,8 +138,8 @@ export const CORRECTIONS: Record<string, Correction> = {
   },
   "baseten.miscounted-tens": {
     tag: "baseten.miscounted-tens",
-    speech: "Count the long sticks again — each one is a group of ten.",
-    caption: "Recount the long sticks — each one is ten.",
+    speech: "Count the tens again: each long stick or tied bundle is a group of ten.", // true on the rods board and on the loose bundler board
+    caption: "Recount the tens — each stick of ten or bundle is ten.", // on-screen line
     icon: "🟩",
     cpaHint: "stay",
   },
@@ -182,6 +188,50 @@ export const CORRECTIONS: Record<string, Correction> = {
     caption: "Almost balanced — both sides must match.",
     icon: "🟰",
     cpaHint: "stay",
+  },
+
+  // ---- kinds added by curriculum wave 1a (docs/curriculum/architecture.md §4) ----
+  "bond.part-as-whole": {
+    tag: "bond.part-as-whole", // gave the whole when one part was asked for
+    speech: "That is all of them together. How many are in the missing part?", // names the part and the whole
+    caption: "That's the whole. Find the missing part.", // on-screen line
+    icon: "🧩", // a puzzle piece: one part is missing
+    cpaHint: "drop-to-concrete", // a part-whole mix-up needs the pieces back
+  },
+  "skip.lost-place": { // correction for landing a stop of ten too far or too short
+    tag: "skip.lost-place", // landed one stop of ten too far or too short
+    speech: "Count the knots again, ten each time: ten, twenty, thirty.", // re-voices counting by tens
+    caption: "Count by tens again: 10, 20, 30.", // on-screen line
+    icon: "🔟", // tens
+    cpaHint: "stay", // a counting slip only needs a nudge
+  },
+  "pv.ten-not-unit": { // correction for the right amount left as ten loose singles
+    tag: "pv.ten-not-unit", // the right amount, but ten singles left loose
+    speech: "You have the right amount! Now tie each ten into a bundle.", // praises the count, asks for the bundle
+    caption: "Right amount! Tie ten singles into one bundle.", // on-screen line
+    icon: "🎋", // a bamboo bundle
+    cpaHint: "stay", // the count is right; only the grouping is missing
+  },
+  "properties.turnaround-unknown": { // correction for copying the number in the same place instead of the same amount
+    tag: "properties.turnaround-unknown", // copied the number in the same place instead of the same amount
+    speech: "Both sides have the same numbers, just turned around. Which number is still missing?", // names the turn-around
+    caption: "Same numbers, turned around. Which one is missing?", // on-screen line
+    icon: "🔄", // turned around
+    cpaHint: "drop-to-concrete", // seeing both pans balance shows it best
+  },
+  "fact.missing-off-by-one": { // correction for a missing number one away from the answer
+    tag: "fact.missing-off-by-one", // one away from the missing number in "? + 3 = 5" or "8 - ? = 6"
+    speech: "So close! Count from the number you can see to the other one again.", // no direction: right for adding and taking away
+    caption: "So close — count again from the number you see.", // on-screen line
+    icon: "🔢", // counting
+    cpaHint: "stay", // a counting slip only needs a nudge
+  },
+  "fact.added-the-visible": { // correction for adding the two shown numbers instead of finding the missing one
+    tag: "fact.added-the-visible", // added the two numbers that are shown instead of finding the missing one
+    speech: "The box is a missing part. What number makes the two sides match?", // re-frames the blank as a part
+    caption: "Find the missing part that makes it true.", // on-screen line
+    icon: "🔍", // look for the missing number
+    cpaHint: "drop-to-concrete", // the pieces show the missing part
   },
 };
 

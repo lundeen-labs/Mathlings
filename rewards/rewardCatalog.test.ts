@@ -34,12 +34,12 @@ describe("rewards/rewardCatalog", () => {
     expect(new Set(ids).size).toBe(ids.length); // no id appears twice
   });
 
-  it("has the planned counts per kind (about 20 stickers, the 8 Mathlings)", () => {
-    expect(STICKERS.length).toBe(17); // 8 skills + 4 places + 1 land + 4 milestones
-    expect(CHARACTERS.length).toBe(8); // the 8 Mathlings
-    expect(BACKGROUNDS.length).toBe(6); // jungle path + 4 places + whole map
+  it("has the planned counts per kind (a sticker per skill and place, a character per Mathling)", () => { // test: planned counts per kind
+    expect(STICKERS.length).toBe(26); // 16 skills + 5 places + 1 land + 4 milestones (curriculum wave 1a added 8 skills and Hammock Hollow)
+    expect(CHARACTERS.length).toBe(16); // the 16 Mathlings, one per playable skill
+    expect(BACKGROUNDS.length).toBe(7); // jungle path + 5 places + whole map
     expect(THEMES.length).toBe(7); // default, calm, high contrast + 4 decorative
-    expect(REWARD_CATALOGUE.length).toBe(38); // the sum
+    expect(REWARD_CATALOGUE.length).toBe(56); // the sum: 26 + 16 + 7 + 7
     for (const r of REWARD_CATALOGUE) expect(REWARD_KINDS).toContain(r.kind); // only the four kinds
   });
 

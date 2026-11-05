@@ -39,10 +39,8 @@ export const CHARTED_SKILLS: readonly ChartedSkill[] = [
   s("patterns.extend_create", "Extend and make patterns", "K", ["patterns.repeat"], "pattern strip"), // Toucan Treetops: find the part that repeats
   s("patterns.growing", "Growing patterns", "1", ["patterns.extend_create", "number_sense.count"], "pattern strip"), // Toucan Treetops: readiness for 2.NBT.2
   s("data.sort_classify", "Sort and describe", "K", ["number_sense.count"], "sort bins"), // Toucan Treetops: K.MD.3, sort then count each group
-  s("operations.join_separate_10", "Add to and take from within 10", "K", ["number_sense.cardinality"], "ten-frame"), // Hammock Hollow: K.OA.1
-  s("operations.story_problems_10", "Story problems within 10", "K", ["operations.join_separate_10"], "ten-frame"), // Hammock Hollow: K.OA.2
-  s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
-  s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
+  // Hammock Hollow's four skills (join_separate_10, story_problems_10, number_bonds_10, within_5) are
+  // playable since curriculum wave 1a and live in SKILL_DAG (mastery/dag.ts).
 
   // Coral Reef: subtraction, story problems, counting to 120.
   s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality", "operations.join_separate_10"], "ten-frame"), // 1.OA.1; also needs the Jungle's add-to and take-from (architecture.md 1-2)

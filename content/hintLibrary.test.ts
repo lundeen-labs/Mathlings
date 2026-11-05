@@ -130,10 +130,13 @@ describe("hintsFor", () => {
 describe("the narrowed rung scaffolds without stating the answer", () => {
   it("make ten does not name how many more", async () => {
     const { CONTENT } = await import("./index");
+    const { missingPart } = await import("../core/answerKey"); // the missing part, defined once (whole minus the known part)
     for (const a of CONTENT) {
       if (a.type !== "make_ten") continue;
       const h = hintsFor(a).narrowed;
-      expect(`${h.speech} ${h.caption}`).not.toMatch(new RegExp(`\b${10 - a.addend}\b`));
+      if (missingPart(a) === a.addend) continue; // a double (4 = 2 + 2): the number is the part already on the board, which the rung may name
+      // String.raw keeps "\b" a word boundary; a plain template string turned it into a backspace, so this never matched.
+      expect(`${h.speech} ${h.caption}`, a.id).not.toMatch(new RegExp(String.raw`\b${missingPart(a)}\b`));
     }
   });
 

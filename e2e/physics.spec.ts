@@ -47,6 +47,18 @@ test.describe("physics with motion on", () => {
 
     const piece = page.getByTestId("entity-node").first();
     const cell = page.locator("[data-snap-id]").first();
+    // The board re-fits its scale to the room left on screen after its first paint (a big change on a sideways
+    // phone), so measure only once the cell has stopped moving: two reads 200 ms apart give the same box.
+    let last = ""; // the cell's previous box, as text
+    await expect
+      .poll(async () => {
+        await page.waitForTimeout(200); // let a refit land
+        const now = JSON.stringify(await cell.boundingBox()); // the cell's box now
+        const still = now === last; // unchanged since the last read
+        last = now; // remember it for the next read
+        return still; // true once the board holds still
+      })
+      .toBe(true);
     const from = await piece.boundingBox();
     const to = await cell.boundingBox();
     if (!from || !to) throw new Error("piece or cell has no box");
@@ -77,8 +89,11 @@ test.describe("physics with motion on", () => {
     await page.getByTestId("open-sandbox").click();
     await pickSandboxBoard(page, "balance"); // the seesaw board, paging the picker on a phone
     // Six right-hand stones tapped as fast as possible, so they land while the beam is still swinging.
-    const right = page.getByTestId("entity-node").filter({ hasText: /on the right/ });
-    for (let i = 0; i < 6; i++) await right.nth(i).click();
+    // Each tap is on the top of the right tray's pile (its last free stone), as a child's finger lands:
+    // on a sideways phone the board is drawn at under half size, so the stones' 56 px press boxes stack
+    // over one another and only the top stone of the pile can take a tap. Every stone on a side is the same.
+    const freeRight = page.getByTestId("entity-node").filter({ hasText: /on the right, free/ }); // right-hand stones still in the tray
+    for (let i = 0; i < 6; i++) await freeRight.last().click(); // tap the top of the pile
     await expect(page.getByTestId("sandbox-caption")).toContainText("right 6");
     await expect(page.getByTestId("sandbox-beam")).toHaveAttribute("data-angle", "15");
     await expect.poll(() => page.getByTestId("sandbox-beam").getAttribute("transform")).toBe("rotate(15.000 180 96)");

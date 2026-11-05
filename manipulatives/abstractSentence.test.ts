@@ -10,6 +10,7 @@ import {
   correctEntry,
   filledSentence,
   isSpatialActivity,
+  sentenceText, // the sentence as text ("30, 40, ?")
   spokenSentence,
   type SentenceToken,
 } from "./abstractSentence";
@@ -177,6 +178,19 @@ function side(tokens: SentenceToken[], box: number): number {
   return total;
 }
 
+/**
+ * Whether a sentence is true with `box` typed in. An equation ("4 + 3 = ?") holds when both sides
+ * are equal; a counting sequence ("30, 40, ?", no equals sign) holds when every number goes up by
+ * the same amount as the first two do.
+ */
+function sentenceHolds(tokens: SentenceToken[], box: number): boolean {
+  const eq = tokens.findIndex((t) => t.kind === "operator" && t.symbol === "="); // the equals sign, if any
+  if (eq >= 0) return side(tokens.slice(0, eq), box) === side(tokens.slice(eq + 1), box); // an equation
+  const values = tokens.flatMap((t) => (t.kind === "number" ? [t.value] : t.kind === "unknown" ? [box] : [])); // the sequence, box filled
+  const by = values[1] - values[0]; // the step the sequence sets
+  return values.every((v, i) => i === 0 || v - values[i - 1] === by); // every step the same
+}
+
 describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
   const spatial = CONTENT.filter(isSpatialActivity);
 
@@ -184,18 +198,34 @@ describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
     expect(new Set(spatial.map((a) => a.type)).size).toBe(5);
   });
 
-  it("the sentence is true with the key in the box, and false with any other two-digit entry", () => {
+  it("the sentence is true with the key in the box, and false with any other entry the pad takes", () => { // test: only the key makes the sentence true
     for (const a of spatial) {
-      const { tokens } = abstractSentence(a);
-      const eq = tokens.findIndex((t) => t.kind === "operator" && t.symbol === "=");
-      const lhs = tokens.slice(0, eq);
-      const rhs = tokens.slice(eq + 1);
+      const { tokens, maxDigits } = abstractSentence(a); // the sentence's tokens and pad width
       const key = correctEntry(a);
-      expect(side(lhs, key), a.id).toBe(side(rhs, key));
-      for (let v = 0; v <= 99; v++) {
-        if (v !== key) expect(side(lhs, v) === side(rhs, v), `${a.id} entry ${v}`).toBe(false);
+      /** Whether the sentence is true with `box` typed in; returns a boolean; changes nothing. */
+      const holds = (box: number) => sentenceHolds(tokens, box); // the sentence with `box` typed in
+      expect(holds(key), a.id).toBe(true); // the key holds
+      const top = Math.min(999, 10 ** maxDigits - 1); // every entry the pad lets the child type (up to 999)
+      for (let v = 0; v <= top; v++) { // try every entry the pad allows
+        if (v !== key) expect(holds(v), `${a.id} entry ${v}`).toBe(false); // any other entry fails
       }
     }
+  });
+
+  it("Vine Climb by Tens is written as a count by tens with room for three digits", () => { // test: Vine Climb by Tens sentences
+    const climb = CONTENT.filter((a) => a.type === "number_line_jump" && a.variant === "decades"); // the vine of tens
+    expect(climb.length).toBeGreaterThan(10); // the kind is shipped
+    for (const a of climb) { // each tens item
+      const s = abstractSentence(a); // its sentence
+      expect(s.maxDigits, a.id).toBe(3); // 100 fits the pad
+      expect(s.tokens.some((t) => t.kind === "operator" && t.symbol === "=")).toBe(false); // a sequence, not a sum
+    }
+    const to50 = climb.find((a) => a.id === "number_line_jump:decades-30-50")!; // 30 to 50, two knots
+    expect(sentenceText(abstractSentence(to50))).toBe("30, 40, ?"); // the catalogue's "10, 20, ?" form
+    expect(spokenSentence(abstractSentence(to50))).toBe("30, 40, what number?"); // read with pauses
+    const to100 = climb.find((a) => a.id === "number_line_jump:decades-0-100")!; // the whole vine
+    expect(sentenceText(abstractSentence(to100))).toBe("70, 80, 90, ?"); // the last three tens before the landing
+    expect(abstractHint(to50, selectHint(to50, "strategy")).caption).toBe("Count by tens. Say the next ten after 40."); // the strategy on the pad
   });
 
   it("only the key grades correct through the pad's Answer, and the key fits the pad", () => {

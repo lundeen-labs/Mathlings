@@ -486,6 +486,30 @@ Effort: S ≤ 2 days, M 3-5 days, L 1-2 weeks, XL 2-4 weeks (single developer; e
 
 The Godot build (`godot/`) stays at its current 7 activities. Matching all 91 kinds there would roughly double every wave, so the React app is the source build.
 
+### 5.4 Delivery status (branch `feat/curriculum-waves`)
+
+**Wave 0 (open world), 2026-11-05.**
+- Every place is open (`ALL_AREAS_OPEN`); the map shows no counters or progress numbers (a test checks every station card).
+- **Newton's pick** is `mastery/pick.ts`: score = 0.5 × fringe + 0.3 × share of skills due for review + 0.2 × variety, ties by path order. Readiness is the product of the prerequisites' P(known), with the 20% BKT prior for an unpractised one. The map draws a soft ring under the picked guide (still under reduced motion) and says "Newton's pick" in the station's label. The grown-up area shows the reason in one sentence, with the score as a percentage.
+- **On-ramp, step 3:** after three first-try misses in a row, Newton offers the earliest place that teaches a missing prerequisite ("Want to try Banana Grove for a bit?"), with "Keep playing here" beside it. Steps 1 (lowest rung first) come from the existing evidence ladder. Step 2 (warm-up items drawn with this place's props) is not built: it needs a prop override per item, planned with wave 1b.
+- The warm-up's gate order is now a dependency order, with ties kept in the graph's order, instead of a depth order. A deeper chain of small skills (number bonds under making ten) can no longer reorder independent gates.
+
+**Wave 1a, 2026-11-05.** 16 kinds on the existing boards (`content/kinds.ts`), 8 new skills in `SKILL_DAG` (each with grade and standards), Hammock Hollow opened as the Jungle's fifth live place, and invariants 1, 2, 4 and 7 in `validateContent` / `validateCatalogue`. Invariant 3 is in the per-family grader tests.
+
+| Planned in 1a | Shipped as | Why |
+|---|---|---|
+| #54 One More Bundle, #55 Stack the Tens | Coral Reef / Snowy Mountains waves | Their skills (`ten_more_less`, `subtract_tens`, `add_100`) live in lands that are not open; shipping them now would be unreachable content. |
+| #65 Skip-Hop Trail | Sky Isles wave | `skip_count.fives_tens` lives in Balloon Port. |
+| `fluency.count_on` | Wave 1b, with #38 | Its only kind needs the strategy tag. |
+| `base_ten.subtract_tens` | Coral Reef wave | Octopus Cave's skill. |
+| (1b) #31 Hop Off the Log | 1a | The ten-frame already lets pieces be taken off, the same move One More Banana needs. |
+| (new) Count and Compare (`compare_quantity:numeral_vs_group`) | 1a | A numeral against a bunch: the bridge that gives `compare_numerals` its second kind (invariant 1). |
+| (new) Missing Number (`fact_recall:missing`) | 1a | "? + 3 = 5" on the number pad: `unknown_position`'s second kind, and the home of the "−" forms a seesaw cannot show. |
+| #42 Swap Sides skill `properties` | `equality.relation` | `operations.properties` lives in the Coral Reef; the kind still teaches 1.OA.3's turn-around. |
+| Hammock Hollow in 1b | 1a | Its four skills have four kinds here (join, spill, hidden, within 5) plus Hop Off the Log. It sits second on the path, because number bonds now come before making ten. |
+
+Prerequisites added on live skills: `fluency.make_ten` ← `operations.number_bonds_10` (rule 4). `compare_numerals` ← `numerals_20` and `within_5` ← `subitize` wait until those skills ship. A skill's mastery ladder is now the items that name it first (`mastery/evidence.ts`), so an item that only also practises a skill cannot be that skill's locked hardest rung.
+
 ---
 
 ## 6. Risks, and what would make this design wrong

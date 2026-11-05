@@ -4,6 +4,7 @@ import { CONTENT } from "../content/index";
 import { BKT_DEFAULTS } from "../core/constants";
 import { type BktParams, initBkt, isMastered, updateBkt } from "../mastery/bkt";
 import { gatedPKnown, rangeShown, recordSolved, rungCost, skillLadders, solvedFromAttempts } from "../mastery/evidence";
+import { evidenceFor } from "../mastery/strategy"; // strategy skills learn only from efficient routes
 import { selectNextItem, predictSuccess, masteredSet, type MasteryState } from "../mastery/select";
 import { retrievability, isDueForReview } from "../mastery/retention";
 import { initFact, reviewFact, factRetrievability, type FactState } from "../mastery/facts";
@@ -48,7 +49,7 @@ export interface Session {
    * schedule, log the attempt, persist, award, advance. Returns any Mathlings
    * newly earned by this answer (a skill crossing the mastery threshold).
    */
-  submit(grade: { correct: boolean }): Promise<Mathling[]>;
+  submit(grade: { correct: boolean; strategy?: string }): Promise<Mathling[]>; // `strategy`: the tag a board derived (mastery/strategy.ts)
   /** Live read of per-skill mastery (for shell UI / debugging). */
   mastery(): Readonly<MasteryState>;
   /** Whether answering the current activity right on the first try would master one of its skills. */
@@ -230,11 +231,13 @@ export async function createSession(
       const predicted = preds.reduce((a, b) => a + b, 0) / preds.length;
 
       const solvedNow = solvedAfter(answered, grade.correct);
-      for (const skill of answered.skills) {
-        const next = nextState(skill, answered, grade.correct, solvedNow);
-        mastery[skill] = next;
-        lastSeen[skill] = nowMs;
-        await putMastery(database, skill, next, nowMs);
+      // Each skill's evidence: correctness, except that a strategy skill gains a right answer only by its efficient route.
+      for (const ev of evidenceFor(answered.skills, grade.correct, grade.strategy)) {
+        lastSeen[ev.skill] = nowMs; // practised now, whatever the evidence
+        if ("skip" in ev) continue; // right by an inefficient route: no evidence for this strategy skill
+        const next = nextState(ev.skill, answered, ev.correct, solvedNow); // BKT's update, held under the bar until range is shown
+        mastery[ev.skill] = next; // the live state
+        await putMastery(database, ev.skill, next, nowMs); // and on the device
       }
 
       // Fact_recall items also advance their DSR spaced-repetition slot.
@@ -252,6 +255,7 @@ export async function createSession(
         correct: grade.correct,
         predicted,
         ts: nowMs,
+        ...(grade.strategy !== undefined ? { strategy: grade.strategy } : {}), // the strategy tag, only when the board derived one
       });
 
       // Advance the online Elo model with this outcome (Birdbrain-style).

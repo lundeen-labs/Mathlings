@@ -64,6 +64,15 @@ export const COPLAY_CARDS: Record<string, CoPlayCard> = {
     builds: "The equals sign means \"the same amount as\" on both sides, not \"the answer comes next\".",
     praise: "You checked both sides to see if they matched!",
   },
+  hammock_hollow: { // the Hammock Hollow play-together game
+    title: "Pockets of two", // a play-together game for Hammock Hollow's part-whole skills
+    talk: // what the adult says to start
+      "Put 6 small things, such as buttons or grapes, in your hands. Hide some in one hand and show the rest. Ask: I have 6 in all. You can see 2. How many are hiding?", // the missing part of a whole
+    followUp: // what to try next
+      "Add 2 more and ask: How many now? Then take 3 away and ask again. Try another way to split the 6 into two hands.", // adding to, taking from, other splits
+    builds: "Adding to and taking from a small group, and seeing that two parts make a whole in more than one way.", // what it teaches
+    praise: "You found the hiding part by thinking about the whole!", // process praise
+  },
 };
 
 /** The card for a region, if one exists. */

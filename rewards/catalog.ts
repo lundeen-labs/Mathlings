@@ -39,10 +39,14 @@ export interface Region {
 }
 
 export const REGIONS: Region[] = [
-  { id: "number_meadow", name: "Banana Grove", guide: "beaker", skills: ["number_sense.count", "number_sense.cardinality", "number_sense.compare"] },
-  { id: "fact_forest", name: "Lily Pond", guide: "rhythm", skills: ["fluency.make_ten", "fluency.add_within_20"] },
-  { id: "place_valley", name: "Tower Cliffs", guide: "atlas", skills: ["place_value.teen", "place_value.two_digit"] },
-  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation"] },
+  // Banana Grove: counting, then counting on and back, one more and one less, comparing groups and numerals (world-design §3).
+  { id: "number_meadow", name: "Banana Grove", guide: "beaker", skills: ["number_sense.count", "number_sense.count_sequence", "number_sense.cardinality", "number_sense.one_more_less", "number_sense.compare", "number_sense.compare_numerals"] },
+  // Hammock Hollow (curriculum wave 1a): Zen's coconuts and the frogs on the log, adding to and taking from within 10.
+  // Second on the path: number bonds come before making ten (K.OA.3 before K.OA.4).
+  { id: "hammock_hollow", name: "Hammock Hollow", guide: "zen", skills: ["operations.join_separate_10", "operations.story_problems_10", "operations.number_bonds_10", "fluency.within_5"] },
+  { id: "fact_forest", name: "Lily Pond", guide: "rhythm", skills: ["fluency.make_ten", "fluency.add_within_20"] }, // make ten, then facts to 20
+  { id: "place_valley", name: "Tower Cliffs", guide: "atlas", skills: ["place_value.teen", "place_value.two_digit"] }, // teens, then tens and ones
+  { id: "balance_bay", name: "Seesaw River", guide: "pixel", skills: ["equality.relation", "equality.unknown_position"] }, // = means the same, then the unknown anywhere
 ];
 
 /**
@@ -59,6 +63,15 @@ export const MATHLINGS: Mathling[] = [
   { id: "teenie", name: "Teenie", skill: "place_value.teen", concept: "Teen numbers", region: "place_valley", gateway: false },
   { id: "rodney", name: "Rodney", skill: "place_value.two_digit", concept: "Tens & ones", region: "place_valley", gateway: true },
   { id: "equa", name: "Equa", skill: "equality.relation", concept: "The equals sign", region: "balance_bay", gateway: true },
+  // Curriculum wave 1a: one Mathling per new skill. Until a creature is drawn its card shows its name only (architecture §2.3).
+  { id: "hopalong", name: "Hopalong", skill: "number_sense.count_sequence", concept: "Counting on and back", region: "number_meadow", gateway: false }, // counts on from any number
+  { id: "plusone", name: "Plusone", skill: "number_sense.one_more_less", concept: "One more, one less", region: "number_meadow", gateway: false }, // one more, one less
+  { id: "biggo", name: "Biggo", skill: "number_sense.compare_numerals", concept: "Bigger numbers", region: "number_meadow", gateway: false }, // compares written numbers
+  { id: "mystery", name: "Mystery", skill: "equality.unknown_position", concept: "The mystery number", region: "balance_bay", gateway: false }, // the unknown in any place
+  { id: "dropsy", name: "Dropsy", skill: "operations.join_separate_10", concept: "Adding to and taking from", region: "hammock_hollow", gateway: false }, // coconuts in and out
+  { id: "storyo", name: "Storyo", skill: "operations.story_problems_10", concept: "Story problems", region: "hammock_hollow", gateway: false }, // tells number stories
+  { id: "bondy", name: "Bondy", skill: "operations.number_bonds_10", concept: "Two parts make a whole", region: "hammock_hollow", gateway: false }, // splits and joins
+  { id: "fivey", name: "Fivey", skill: "fluency.within_5", concept: "Facts to 5", region: "hammock_hollow", gateway: false }, // quick facts within five
 ];
 
 /** Look up the Mathling bound to a skill, if any. */

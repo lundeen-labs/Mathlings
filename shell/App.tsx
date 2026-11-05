@@ -33,6 +33,7 @@ import {
 import { WELCOME_BACK } from "../profile/nameLines"; // Newton's hello with the child's name
 import { personalise } from "../profile/profile"; // put the name in a line, or take its slot out
 import { speakTextWithName } from "../audio/speakWithName"; // says a line with the name in the grown-up's voice
+import { speakText } from "../audio/narration"; // says one recorded line in a character's voice
 import { type ChoiceKey, type Choices, effectiveChoice } from "../rewards/ChooserView"; // the child's picks
 import { applyTheme } from "../rewards/applyTheme"; // sets the chosen colour theme on the page
 import { rewardById } from "../rewards/rewardCatalog"; // a reward's name and picture, by id
@@ -53,8 +54,12 @@ import { StoryMoment } from "../story/StoryMoment";
 import type { Beat } from "../story/types";
 import { regionUnlocked } from "../worldmap/WorldMapView";
 import type { Mathling } from "../rewards/index";
-import { MATHLINGS } from "../rewards/catalog";
+import { MATHLINGS, mathlingForSkill } from "../rewards/catalog"; // every Mathling, and the one a skill earns
 import { REGIONS } from "../rewards/catalog";
+import { newtonsPick, onRampLine, onRampPlace, ONRAMP_MISSES } from "../mastery/pick"; // the suggested place and the on-ramp offer (architecture §3.3)
+import { PRACTICE } from "../rewards/friends"; // each skill as the thing a child practises, for the pick's reason
+import { regionOf } from "../game/guides"; // the place an activity belongs to, for the places played last
+import { CONTENT } from "../content/index"; // every item, to find the place of a logged attempt
 import type { SkillId } from "../core/types";
 import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
 import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
@@ -214,6 +219,8 @@ export default function App() {
   // Story moments already shown (saved on the device), and the mastered skills due for review at boot.
   const [storySeen, setStorySeen] = useState<ReadonlySet<string>>(new Set());
   const [dueReview, setDueReview] = useState<ReadonlySet<SkillId>>(new Set());
+  const [recentRegions, setRecentRegions] = useState<readonly string[]>([]); // the places played last, newest first (for the pick's variety)
+  const [missStreak, setMissStreak] = useState(0); // first-try misses in a row in this session (the on-ramp offer comes at 3)
   useTapWiggle();
   // Items served in this session: the first one opens with the guide's demonstration.
   const [served, setServed] = useState(0);
@@ -239,6 +246,15 @@ export default function App() {
       const collected = await getCollection(database);
       const { seen, due } = await loadStoryMemory(database, masteryRows, collected.map((c) => c.id));
       const attempts = await database.count("attempts");
+      // The two places played last (newest first), read from the newest end of the attempt log, at most 200 rows.
+      const lastPlaces: string[] = []; // distinct place ids, newest first
+      let cursor = await database.transaction("attempts").store.index("byTs").openCursor(null, "prev"); // newest attempt first
+      for (let scanned = 0; cursor && lastPlaces.length < 2 && scanned < 200; scanned++) { // stop at two places or 200 rows
+        const item = CONTENT.find((c) => c.id === cursor?.value.activityId); // the activity this attempt played
+        const place = item ? regionOf(item) : undefined; // and its place
+        if (place !== undefined && !lastPlaces.includes(place)) lastPlaces.push(place); // keep each place once
+        cursor = await cursor.continue(); // the next older attempt
+      }
       const profile = await getProfile(database); // the child's name, when given
       const recording = await getNameAudio(database); // its recording, when made
       const nameAsked = (await getSetting(database, NAME_ASKED_KEY)) === true; // the name screen has been shown before
@@ -254,6 +270,7 @@ export default function App() {
       setOwned(new Set(collected.map((c) => c.id)));
       setStorySeen(seen);
       setDueReview(due);
+      setRecentRegions(lastPlaces); // the places played last, so the pick suggests a change of scene
       setChildName(profile?.name ?? null); // the name the characters say
       setNameAudio(recording); // the grown-up's voice for it
       setRewardIds(new Set(ownedRewards.map((r) => r.id))); // what My Jungle shows as owned
@@ -298,6 +315,30 @@ export default function App() {
   // Skills whose Mathling is collected count as helped for good, even after a review slip.
   const earned = useMemo(() => new Set(MATHLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
   const story = useMemo(() => storyState({ pKnown, earned, bypassLocks: openAllAreas }), [pKnown, earned, openAllAreas]);
+  // Newton's pick: the one place suggested on the map, with the reason the grown-up area shows (mastery/pick.ts).
+  const pick = useMemo(
+    () => // the memo's compute function
+      newtonsPick({ // ask Newton for the one suggested place and the reason to show
+        places: REGIONS, // the live places, in path order
+        pKnown, // what the child has shown
+        due: dueReview, // skills due for spaced review
+        recent: recentRegions, // the places of the last sessions
+        labelOf: (skill) => PRACTICE[mathlingForSkill(skill)?.id ?? ""] ?? skill, // "making ten", not an id
+      }),
+    [pKnown, dueReview, recentRegions], // recompute when mastery, due reviews or the recent places change
+  );
+  // The on-ramp offer: three first-try misses in a row here, and an easier place teaches a missing prerequisite.
+  const onRamp = useMemo(
+    // offer an easier place only in a session, after enough first-try misses in a row; otherwise none
+    () => (view === "activity" && regionId !== null && missStreak >= ONRAMP_MISSES ? onRampPlace(REGIONS, regionId, pKnown) : null),
+    [view, regionId, missStreak, pKnown], // recompute the offer when the view, place, miss count or mastery changes
+  );
+  const onRampId = onRamp?.id ?? null; // the offered place's id, so the line is said once per offer
+  useEffect(() => { // say the on-ramp offer aloud once per offered place
+    if (onRampId === null || !AUDIO_FEATURE_ENABLED || !settings.audio) return; // nothing offered, or sound off
+    const name = REGIONS.find((r) => r.id === onRampId)?.name ?? ""; // the offered place's name
+    void speakText(onRampLine(name), "newton"); // Newton says the offer in his own voice
+  }, [onRampId, settings.audio]); // run again only when the offered place or the audio setting changes
   const beat = useMemo(
     () =>
       ready && view === "home" && !gateOpen
@@ -312,6 +353,8 @@ export default function App() {
     const s = await createSession(db, regionId, undefined, openAllAreas);
     sessionRef.current = s;
     setRegionId(regionId);
+    setRecentRegions((r) => [regionId, ...r.filter((x) => x !== regionId)].slice(0, 2)); // this place is now the latest played
+    setMissStreak(0); // a new place starts the on-ramp count again
     setActivity(s.current());
     setCelebration([]);
     setServed(0);
@@ -383,6 +426,7 @@ export default function App() {
       if (!pendingRef.current) handleAnswered(grade, firstTry);
       const earned = (await pendingRef.current?.earned) ?? [];
       pendingRef.current = null;
+      setMissStreak((n) => (firstTry ? 0 : n + 1)); // first-try misses in a row, for the on-ramp offer
       setServed((n) => n + 1);
       setCelebration(earned); // empty array clears any prior banner
       setMastery({ ...s.mastery() });
@@ -683,7 +727,8 @@ export default function App() {
             {childName ? "Change your child's name" : "Add your child's name"}
           </button>
           <CoPlayCards />
-          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} mastered={masteredNow} />
+          {/* the grown-up area, with export, restore, back, the story state, mastered skills and the pick's reason */}
+          <ParentArea onExport={handleExport} onRestoreFile={handleRestoreFile} onBack={goHome} story={story} mastered={masteredNow} pickReason={pick?.reason} />
         </section>
       </Screen>
     );
@@ -724,6 +769,29 @@ export default function App() {
           <span aria-hidden="true">← </span>Map
         </button>
         <FriendshipMoment earned={celebration} owned={owned} reducedMotion={reducedMotion} calmMode={calm} />
+        {/* The on-ramp offer (architecture §3.3): after three first-try misses in a row, Newton offers an easier place. */}
+        {onRamp && (
+          // the on-ramp offer card, shown only while a place is offered
+          <output
+            data-testid="onramp-offer" // the offer card: an <output> is announced politely, never a dialog that traps focus
+            // styling: a plaque centred near the top of the screen, above the activity
+            className="jg-plaque absolute left-1/2 top-14 z-40 flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col items-center gap-2 px-4 py-3 text-center"
+          >
+            {/* Newton's offer line, naming the easier place */}
+            <p className="m-0 text-lg font-black">{onRampLine(onRamp.name)}</p>
+            {/* row holding the two answers */}
+            <div className="flex w-full gap-2">
+              {/* yes: start a session in the offered easier place */}
+              <button type="button" data-testid="onramp-go" data-wiggle="" className={`${jungleButton.primary} flex-1`} onClick={() => void startRegion(onRamp.id)}>
+                Yes, let&apos;s go {/* take the offer: a session in the easier place */}
+              </button>
+              {/* stay: reset the miss count and keep playing here */}
+              <button type="button" data-testid="onramp-stay" data-wiggle="" className={`${jungleButton.secondary} flex-1`} onClick={() => setMissStreak(0)}>
+                Keep playing here {/* choosing to stay is never punished: the count starts again */}
+              </button>
+            </div>
+          </output>
+        )}
         <ActivityPlayer
           key={activity.id}
           activity={activity}
@@ -813,6 +881,7 @@ export default function App() {
         audioEnabled={speechOn}
         greeting={personalise(MAP_GREETING, childName)} // "Tap a place to play, Mia!" (or without the name)
         buddy={buddy} // the Mathling the child picked to keep them company, in the title
+        pick={pick?.placeId ?? null} // Newton's suggestion glows on the map
       />
       </div>
       {tripLayer} {/* the fade into the Jungle when the child arrives from another land */}

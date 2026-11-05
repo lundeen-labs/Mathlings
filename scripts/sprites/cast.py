@@ -297,6 +297,113 @@ def frame_prompt(a: str, phrase: str) -> str:
 
 
 # The jungle environment, as the spec's "Core Jungle Environment Prompts" list it.
+# ---- Science props (Wave C, docs/product/expansion-plan.md §6) --------------------------------------------
+# One object per prop, drawn in the cast's glossy 2.5D look on a white ground (cut out by BiRefNet), so the
+# science boards hold the same kind of pictures as the jungle. The ids are the keys of content/scienceTables.ts
+# and scenes/sim/physics.ts, so a picture can never name a thing the rules do not know.
+PROP_STYLE = ("single object, cute rounded chunky cartoon prop for a preschool kids game, glossy airbrushed 2.5D look, "
+              "smooth soft gradient shading with a gentle highlight, clean soft dark brown outline, bright saturated " # shading, outline and colour wording of the shared prop style
+              "candy colors, simplified shapes, centered, whole object visible, plain pure white background, " # framing wording: centred, whole object, plain white ground
+              "no text, no letters, no face, no frame") # closing wording that bans text, letters, faces and frames
+PROPS = { # prop id -> description of the one object to draw
+    # S12 Give It What It Needs: the living things and what can be given.
+    "sunflower": "a young sunflower in a small clay pot, green leaves and one yellow flower",
+    "bean_plant": "a small green bean seedling with two round leaves in a little pot", # prompt for the bean seedling prop
+    "rabbit": "a small brown bunny rabbit sitting, side view, friendly", # prompt for the rabbit prop
+    "robin": "a small round robin bird with an orange chest, standing", # prompt for the robin prop
+    "ladybug": "a round red ladybug with black spots, seen from above", # prompt for the ladybug prop
+    "water": "a small blue watering can with water drops", # prompt for the water prop (a watering can)
+    "sunlight": "a bright round yellow sun with soft short rays", # prompt for the sunlight prop (a sun)
+    "food": "a small wooden bowl full of seeds, berries and lettuce", # prompt for the food prop (a bowl of seeds, berries, lettuce)
+    "shelter": "a cozy little nest of twigs and leaves", # prompt for the shelter prop (a nest)
+    "toy": "a striped toy ball", # prompt for the toy prop (a ball)
+    "hat": "a small blue sun hat", # prompt for the hat prop
+    "music": "a big purple music note", # prompt for the music prop (a note)
+    # S13 Who Lives Where? (the rabbit is shared with S12).
+    "owl": "a small round brown owl, standing",
+    "squirrel": "a small red squirrel holding an acorn", # prompt for the squirrel prop
+    "deer": "a small young deer fawn with white spots, standing", # prompt for the deer prop
+    "frog": "a small round green frog sitting", # prompt for the frog prop
+    "duck": "a real fluffy yellow baby duckling swimming on a little patch of pond water, a living bird, not a toy", # prompt for the duck prop, stressed as a living bird
+    "fish": "a small orange fish, side view", # prompt for the fish prop
+    "mole": "a small dark grey velvety mole with a long pink pointed nose, tiny eyes and big pink digging front paws, popping out of a soil mound", # prompt for the mole prop, popping out of soil
+    "prairie_dog": "a small tan prairie dog standing up", # prompt for the prairie dog prop
+    # S8 Materials Market.
+    "rock": "a rough grey rock",
+    "spoon": "a shiny metal spoon", # prompt for the spoon prop (a metal material)
+    "pillow": "a soft fluffy pink pillow", # prompt for the pillow prop (a soft material)
+    "sponge": "a yellow kitchen sponge with holes", # prompt for the sponge prop (a porous material)
+    "rope": "a coiled brown rope", # prompt for the rope prop
+    "ribbon": "a curly shiny satin ribbon", # prompt for the ribbon prop
+    "brick": "a red clay brick", # prompt for the brick prop
+    "marble": "a clear blue glass marble", # prompt for the marble prop (a glass material)
+    # S1 Roll and Push, S3 Sun Shade and Warm, S5 Dark Cave Torch.
+    "cart": "a small wooden toy cart with four round wheels",
+    "canopy": "a striped cloth canopy on four poles, seen from the front", # prompt for the canopy prop (shade)
+    "picnic": "a checked picnic blanket, flat, seen from a gentle angle", # prompt for the picnic blanket prop
+    "torch": "a small yellow flashlight with a round lamp", # prompt for the torch prop (a flashlight)
+    "bat": "a small purple bat with open wings", # prompt for the bat prop
+    "crystal": "a glittering purple crystal", # prompt for the crystal prop
+    "glowworm": "a small green glow-worm whose body glows bright yellow-green, surrounded by a soft glowing halo of light, on a dark rock", # prompt for the glow-worm prop, glowing on a dark rock
+}
+
+# ---- Word pictures (Wave B, content/wordBank.ts) ----------------------------------------------------------
+# Every word of the reading bank and every letter keyword gets one picture in the prop style. The words are
+# read from content/wordBank.ts itself (one source of truth); a word whose plain name could be drawn two
+# ways gets the meaning the bank means here.
+WORD_HINT = {
+    "bat": "a small friendly purple bat flying", "can": "a tin can", "man": "a smiling man waving", # meaning of the words bat, can and man
+    "kid": "a smiling small child", "log": "a short wooden log", "hog": "a round pink pig with a curly tail", # meaning of the words kid, log and hog
+    "cot": "a small wooden baby cot bed", "jug": "a blue water jug", "rag": "a folded cleaning rag", # meaning of the words cot, jug and rag
+    "tag": "a plain brown paper luggage tag with a loop of string, no writing", "mat": "a woven door mat", "pen": "a blue ink pen", # meaning of the words tag, mat and pen
+    "peg": "a wooden clothes peg", "cub": "a small brown bear cub", "pup": "a small puppy", # meaning of the words peg, cub and pup
+    "jet": "a small jet plane", "net": "a fishing net on a pole", "bin": "a small green bin", # meaning of the words jet, net and bin
+    "pin": "two sewing pins with round heads stuck into a red tomato-shaped pincushion", "fin": "a fish fin", "dot": "one big round dot", # meaning of the words pin, fin and dot
+    "top": "a colorful spinning top toy", "lid": "a round pot lid with a knob", "cap": "a baseball cap", # meaning of the words top, lid and cap
+    "yam": "a sweet potato yam", "ham": "a cooked ham", "jam": "a glass jar of strawberry jam", # meaning of the words yam, ham and jam
+    "fig": "a purple fig fruit", "wig": "a curly orange wig", "mug": "a coffee mug", "rug": "a rectangular striped floor rug with tassels at both ends, seen from a gentle angle", # meaning of the words fig, wig, mug and rug
+    "tub": "a bath tub", "bun": "a soft golden bread roll bun with white sesame seeds on top, sitting on a small plate", "hen": "a brown hen", "den": "a fox den, a cozy hole under tree roots", # meaning of the words tub, bun, hen and den
+    "leg": "a cartoon chicken drumstick leg", "web": "a round silvery spider web strung between two twigs, with no spider", "gum": "a pink bubble gum bubble", # meaning of the words leg, web and gum
+    "dog": "a small dog", "rat": "a small grey rat", "van": "a small blue van", "fan": "a small electric fan", # meaning of the words dog, rat, van and fan
+    "pan": "a frying pan", "bag": "a paper shopping bag", "map": "a folded treasure map with no writing", # meaning of the words pan, bag and map
+    "pig": "a pink pig", "zip": "a zip fastener", "lip": "smiling pink lips", "pot": "a cooking pot", # meaning of the words pig, zip, lip and pot
+    "mop": "a cleaning mop with a long wooden handle and a head of white cotton strings, standing upright", "bug": "a small green beetle bug", "sun": "a bright yellow sun", "cup": "a small white teacup with a handle on a matching saucer", # meaning of the words mop, bug, sun and cup
+    "bus": "a yellow school bus", "bed": "a small bed with a blanket", "hat": "a tall black top hat with a red band, like a magician's hat", "cat": "a cat", # meaning of the words bus, bed, hat and cat
+    "igloo": "a snow igloo", "octopus": "a small purple octopus", "queen": "a smiling queen with a crown", # meaning of the longer words igloo, octopus and queen
+    "fox": "a small orange fox", # meaning of the letter keyword fox
+    "zebra": "a small striped baby zebra standing", # meaning of the letter keyword zebra
+    "goat": "a small white baby goat standing", # meaning of the letter keyword goat
+}
+
+import re as _re  # comment stripping for the word bank
+from pathlib import Path as _BankPath  # where the bank lives
+
+_WORDS_TS = _re.sub(r"//.*", "", (_BankPath(__file__).resolve().parents[2] / "content" / "wordBank.ts").read_text(encoding="utf-8"))  # the bank, comments removed
+
+
+def bank_words() -> list[str]: # returns the ordered list of unique words to picture
+    """Every word to picture: the bank's CVC words and longer words, then the letter keywords, each once, in file order."""
+    found = _re.findall(r'"([a-z]+)"', _WORDS_TS.split("const CVC_FAMILIES", 1)[1].split("const MULTI_BEAT", 1)[0])  # the CVC words only
+    longer = _re.findall(r'^\s+([a-z]+): \[', _WORDS_TS.split("const MULTI_BEAT", 1)[1].split("};", 1)[0], _re.M)  # the multi-beat words
+    keys = _re.findall(r'[a-z]: "([a-z]+)"', _WORDS_TS.split("LETTER_KEYWORD", 1)[1])  # the letter keywords
+    cvc = [w for w in found if len(w) == 3]  # the CVC words
+    out: list[str] = []  # the result, without repeats
+    for w in cvc + longer + keys:  # in file order
+        if w not in out: # skip a word already collected
+            out.append(w)  # each word once
+    return out # hand back the de-duplicated word list
+
+
+def word_prompt(word: str) -> str: # returns the full prompt string for one word picture
+    """The text prompt for one word picture: the bank's meaning of the word, then the shared prop style."""
+    return f"{WORD_HINT.get(word, 'a ' + word)}, {PROP_STYLE}"  # the meaning first, then how it is drawn
+
+
+def prop_prompt(prop_id: str) -> str: # returns the full prompt string for one science prop
+    """The text prompt for one science prop: its description, then the shared prop style."""
+    return f"{PROPS[prop_id]}, {PROP_STYLE}"  # the object first, then how it is drawn
+
+
 # Repainted on 2026-10-17 in the same words as the journey map, so the map, every activity's scene and
 # the animals read as one world (the first set was a detailed painterly rainforest next to chibi animals).
 BACKGROUND = ("A jungle clearing for a preschool kids game, seen at a gentle three-quarter angle, lush rounded jungle "
@@ -342,6 +449,11 @@ PLACES = {
                     "green bamboo stalks beside them",
     "balance_bay": "Seesaw River: a sparkling blue river with round grey stepping stones and an empty wooden log seesaw "
                    "balanced on a mossy rock beside the water",
+    # Curriculum wave 1a: Zen the Sloth's place. The stage is the empty hammock (Zen hangs in it); a fallen log
+    # lies on the grass for the frogs that hop on and off, and a few coconuts rest in the grass.
+    "hammock_hollow": "Hammock Hollow: a quiet shady grassy hollow between two tall jungle trees, with an empty woven rope "
+                      "hammock strung low between the two trunks, a smooth fallen log lying on the soft grass, and a few " # hammock, fallen log and coconut details of the stage
+                      "brown coconuts resting in the grass", # closing words of the Hammock Hollow description
 }
 WORLD_MAP = {
     "landscape": ("A storybook adventure map of a jungle for a preschool kids game, like the map in a kids explorer cartoon, "

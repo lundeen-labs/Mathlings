@@ -33,6 +33,8 @@ describe("engine integration", () => {
     let mastery: MasteryState = {
       "number_sense.count": { pKnown: 1 },
       "number_sense.cardinality": { pKnown: 1 },
+      "operations.join_separate_10": { pKnown: 1 }, // below number bonds, which make ten now builds on
+      "operations.number_bonds_10": { pKnown: 1 }, // K.OA.3, the new prerequisite of make ten
       [skill]: initBkt(),
     };
 

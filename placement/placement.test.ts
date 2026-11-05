@@ -133,9 +133,12 @@ describe("seeding", () => {
 
   it("prerequisiteClosure walks the whole DAG below a skill", () => {
     expect(prerequisiteClosure("number_sense.count")).toEqual([]);
+    // Equality builds on adding within 20, which builds on making ten, which builds on number bonds (wave 1a edge).
     expect(prerequisiteClosure("equality.relation")).toEqual([
       "number_sense.count",
       "number_sense.cardinality",
+      "operations.join_separate_10", // under number bonds
+      "operations.number_bonds_10", // under making ten (K.OA.3 before K.OA.4)
       "fluency.make_ten",
       "fluency.add_within_20",
     ]);
@@ -146,20 +149,27 @@ describe("seeding", () => {
     expect(placementSeeds([])).toEqual({});
     // counting is a root: passing it alone seeds nothing
     expect(placementSeeds(["number_sense.count"])).toEqual({});
+    // Passing adding within 20 seeds everything beneath it, number bonds included.
     expect(placementSeeds(["number_sense.count", "fluency.add_within_20"])).toEqual({
       "number_sense.count": s,
       "number_sense.cardinality": s,
+      "operations.join_separate_10": s, // adding to within 10 sits under adding within 20
+      "operations.number_bonds_10": s, // number bonds sit under making ten
       "fluency.make_ten": s,
     });
     expect(placementSeeds(["number_sense.count", "fluency.add_within_20", "place_value.two_digit"])).toEqual({
       "number_sense.count": s,
       "number_sense.cardinality": s,
+      "operations.join_separate_10": s, // as above
+      "operations.number_bonds_10": s, // as above
       "fluency.make_ten": s,
       "place_value.teen": s,
     });
     expect(placementSeeds(gatewayOrder())).toEqual({
       "number_sense.count": s,
       "number_sense.cardinality": s,
+      "operations.join_separate_10": s, // as above
+      "operations.number_bonds_10": s, // as above
       "fluency.make_ten": s,
       "fluency.add_within_20": s,
       "place_value.teen": s,
@@ -170,12 +180,19 @@ describe("seeding", () => {
     const db = await openMathlingsDB();
     await putMastery(db, "number_sense.count", { pKnown: 0.9 });
     const written = await seedPlacement(db, ["number_sense.count", "fluency.add_within_20"]);
-    expect(written).toEqual({ "number_sense.cardinality": { pKnown: 0.6 }, "fluency.make_ten": { pKnown: 0.6 } });
+    expect(written).toEqual({ // the seeded mastery map
+      "number_sense.cardinality": { pKnown: 0.6 }, // seeded beneath adding within 20
+      "operations.join_separate_10": { pKnown: 0.6 }, // seeded beneath number bonds
+      "operations.number_bonds_10": { pKnown: 0.6 }, // seeded beneath making ten
+      "fluency.make_ten": { pKnown: 0.6 }, // seeded beneath adding within 20
+    });
     const snap = await exportSnapshot(db);
     expect(snap.mastery).toEqual([
       { skill: "fluency.make_ten", pKnown: 0.6 },
       { skill: "number_sense.cardinality", pKnown: 0.6 },
       { skill: "number_sense.count", pKnown: 0.9 },
+      { skill: "operations.join_separate_10", pKnown: 0.6 }, // seeded, sorted by skill id
+      { skill: "operations.number_bonds_10", pKnown: 0.6 }, // seeded, sorted by skill id
     ]);
     expect(snap.attempts).toEqual([]);
     expect(snap.facts).toEqual([]);

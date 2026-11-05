@@ -17,9 +17,9 @@ describe("CollectionView (Jungle Friends)", () => {
     const beaker = screen.getByTestId("friend-beaker");
     expect(beaker).toHaveAttribute("data-met", "true");
     expect(beaker).toHaveTextContent("Beaker the Monkey");
-    expect(beaker).toHaveTextContent("1 of 3 friendship hearts");
-    expect(beaker.querySelectorAll('svg[data-filled="true"]')).toHaveLength(1);
-    expect(beaker.querySelectorAll('svg[data-filled="false"]')).toHaveLength(2);
+    expect(beaker).toHaveTextContent("1 of 6 friendship hearts"); // Banana Grove has six skills since curriculum wave 1a
+    expect(beaker.querySelectorAll('svg[data-filled="true"]')).toHaveLength(1); // one heart filled
+    expect(beaker.querySelectorAll('svg[data-filled="false"]')).toHaveLength(5); // five still to grow
     // Counting is a checkpoint (Newton), a first skill (Palette) and a skill (Journey).
     expect(screen.getByTestId("friend-newton")).toHaveTextContent("1 of 4 friendship hearts");
     expect(screen.getByTestId("friend-rhythm")).toHaveTextContent("Not met yet");

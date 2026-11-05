@@ -36,4 +36,18 @@ describe("mastery evidence", () => {
     const s = solved(1);
     expect(rungCost(items[3], s, ladders)).toBeLessThan(rungCost(items[0], s, ladders));
   });
+
+  it("climbs a skill only on the items that name it first, unless no item does", () => { // a skill climbs only the items that name it first, unless none does
+    const base = { type: "compare_quantity", a: 1, b: 2, cpa: "concrete", promptAudio: "a" }; // any compare item
+    const pool = [ // a small pool of compare and join items
+      { ...base, id: "c:1", skills: ["number_sense.compare"] }, // compare is the main skill
+      { ...base, id: "c:2", skills: ["number_sense.compare"] }, // compare is the main skill
+      { ...base, id: "n:1", skills: ["number_sense.compare_numerals", "number_sense.compare"] }, // compare is only the second skill
+      { ...base, id: "j:1", skills: ["operations.join_separate_10", "operations.story_problems_10"] }, // story problems is never first
+    ] as Activity[]; // treat the pool as activities
+    const l = skillLadders(pool); // the ladders
+    expect(l.get("number_sense.compare")).toEqual(["c:1", "c:2"]); // the numerals item is not compare's hardest rung
+    expect(l.get("number_sense.compare_numerals")).toEqual(["n:1"]); // it climbs its own skill
+    expect(l.get("operations.story_problems_10")).toEqual(["j:1"]); // a skill no item names first climbs every item that practises it
+  });
 });

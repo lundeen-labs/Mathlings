@@ -13,9 +13,9 @@
  * the four big checkpoints (the skill graph's gateway skills); Echo the Parrot with the skills that
  * are about maths words (how many, more and less, equals); Palette the Toucan with the first skill
  * of each station, where each picture starts; Sage the Jaguar with the last skill of each station,
- * where each story ends; Zen the Sloth with the skills that take patient, careful building (make
- * ten, teen numbers, tens and ones); and Journey the Butterfly, who celebrates growth, with every
- * skill.
+ * where each story ends; and Journey the Butterfly, who celebrates growth, with every skill. Zen the
+ * Sloth grew with the careful-building skills until curriculum wave 1a made Zen the guide of Hammock
+ * Hollow; Zen now grows with that station's skills, like every station guide.
  */
 
 import type { JungleId } from "../game/characters/types"; // a jungle companion (the region guides and friends are all from the Jungle)
@@ -32,14 +32,16 @@ export interface Friend {
 /** Every jungle friend, in the order the Jungle Friends screen shows them. */
 export const FRIENDS: readonly Friend[] = [
   { animal: "newton", mathlingIds: ["tally", "sumo", "rodney", "equa"], grows: "Newton grows closer at each of the four big checkpoints." },
-  { animal: "beaker", mathlingIds: ["tally", "howmany", "moreless"], grows: "Beaker grows closer with each Banana Grove skill." },
+  // Each station guide grows with exactly its station's skills, in the station's teaching order (rewards/catalog.ts REGIONS).
+  { animal: "beaker", mathlingIds: ["tally", "hopalong", "howmany", "plusone", "moreless", "biggo"], grows: "Beaker grows closer with each Banana Grove skill." },
   { animal: "rhythm", mathlingIds: ["tenny", "sumo"], grows: "Rhythm grows closer with each Lily Pond skill." },
   { animal: "atlas", mathlingIds: ["teenie", "rodney"], grows: "Atlas grows closer with each Tower Cliffs skill." },
-  { animal: "pixel", mathlingIds: ["equa"], grows: "Pixel grows closer with the Seesaw River skill." },
+  { animal: "pixel", mathlingIds: ["equa", "mystery"], grows: "Pixel grows closer with each Seesaw River skill." }, // Pixel befriends the Seesaw River characters
+  // Zen became Hammock Hollow's guide in curriculum wave 1a, so Zen now grows with that station's skills.
+  { animal: "zen", mathlingIds: ["dropsy", "storyo", "bondy", "fivey"], grows: "Zen grows closer with each Hammock Hollow skill." },
   { animal: "echo", mathlingIds: ["howmany", "moreless", "equa"], grows: "Echo grows closer with each maths word you learn: how many, more and less, equals." },
-  { animal: "palette", mathlingIds: ["tally", "tenny", "teenie", "equa"], grows: "Palette grows closer with the first skill of each place." },
-  { animal: "sage", mathlingIds: ["moreless", "sumo", "rodney", "equa"], grows: "Sage grows closer with the last skill of each place, where its story ends." },
-  { animal: "zen", mathlingIds: ["tenny", "teenie", "rodney"], grows: "Zen grows closer with the skills that take careful building." },
+  { animal: "palette", mathlingIds: ["tally", "tenny", "teenie", "equa", "dropsy"], grows: "Palette grows closer with the first skill of each place." }, // each station's first skill
+  { animal: "sage", mathlingIds: ["biggo", "sumo", "rodney", "mystery", "fivey"], grows: "Sage grows closer with the last skill of each place, where its story ends." }, // each station's last skill
   { animal: "journey", mathlingIds: MATHLINGS.map((m) => m.id), grows: "Journey grows closer with every skill you master." },
 ];
 
@@ -63,6 +65,14 @@ export const PRACTICE: Record<string, string> = {
   teenie: "teen numbers",
   rodney: "tens and ones",
   equa: "the equals sign",
+  hopalong: "counting on and back", // wave 1a: Banana Grove
+  plusone: "one more and one less", // wave 1a: Banana Grove
+  biggo: "comparing numbers", // wave 1a: Banana Grove
+  mystery: "the mystery number", // wave 1a: Seesaw River
+  dropsy: "adding to and taking from", // wave 1a: Hammock Hollow
+  storyo: "number stories", // wave 1a: Hammock Hollow
+  bondy: "two parts that make a whole", // wave 1a: Hammock Hollow
+  fivey: "facts to five", // wave 1a: Hammock Hollow
 };
 
 /** The concepts (from the Mathling catalog) that grow a friendship, in catalog order. */

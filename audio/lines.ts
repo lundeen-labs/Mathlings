@@ -27,6 +27,8 @@ import { praiseFor, storyFor } from "../game/story";
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // every line the World map, land pages and signposts speak
+import { REGIONS } from "../rewards/catalog"; // the live places, whose names the on-ramp offer says
+import { onRampLine } from "../mastery/pick"; // Newton's on-ramp offer ("Want to try Banana Grove for a bit?")
 import { nameLinePieces } from "../profile/nameLines"; // the pieces of the lines that carry the child's name
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
@@ -85,6 +87,7 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
   for (const beat of allStoryBeats()) add(beatSpeech(beat), beat.speaker, "story");
   for (const line of worldLines()) add(line.text, line.speaker, "world"); // the World's hello, host lines and signpost lines
   for (const piece of nameLinePieces()) add(piece.text, piece.speaker, "name"); // the words around the child's name, and each line without it
+  for (const region of REGIONS) add(onRampLine(region.name), HINT_GUIDE, "nudge"); // Newton's on-ramp offer for every place it can name
 
   return [...byId.values()].sort((a, b) => (a.text < b.text ? -1 : a.text > b.text ? 1 : a.speaker < b.speaker ? -1 : a.speaker > b.speaker ? 1 : 0));
 }

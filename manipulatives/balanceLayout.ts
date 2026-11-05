@@ -1,4 +1,5 @@
 import type { Activity, Expr } from "../core/types";
+import { balanceAnswer, balanceKnownTerm } from "../core/answerKey"; // the stones the child adds and the stones already there, defined once
 
 /**
  * Local evaluator for an `Expr` (number or `{ left, op, right }`). Mirrors the
@@ -19,10 +20,32 @@ export interface BalanceSpec {
   missing: "left" | "right";
   /** The opposite (known) pan that is shown to the child. */
   shownSide: "left" | "right";
-  /** Numeric weight on the known pan (also the answer key, since content is balanced). */
+  /** Numeric weight on the known pan: the total the missing pan must reach to balance. */
   shownValue: number;
   /** Display label for the known pan (e.g. "3 + 4" or "7"). */
   shownLabel: string;
+  /**
+   * Stones already resting on the missing pan when the item opens, locked in place: the known number
+   * of that side's sum when the unknown is one number inside it (`term`: Swap Sides, Mystery Stone), else 0.
+   */
+  lockedCount: number;
+  /** Label over the missing pan with the box in the unknown's place ("5 + ?", "? + 3"), or null when the whole side is unknown. */
+  missingLabel: string | null;
+  /** How many stones the child adds: the answer key (`balanceAnswer`). */
+  answer: number;
+}
+
+/**
+ * The label over the missing pan when the unknown is one number of its sum: the side written out with
+ * "?" in the unknown's place ("5 + ?" for Swap Sides `3 + 5 = 5 + ?`, "? + 3" for Mystery Stone).
+ * Input: a seesaw item. Returns the label, or null when the whole side is unknown (the pan is just empty).
+ */
+function missingSideLabel(activity: Extract<Activity, { type: "balance_equation" }>): string | null {
+  const side = activity[activity.missing]; // the side with the unknown
+  if (activity.term === undefined || typeof side === "number") return null; // the whole side is unknown: no label
+  const left = activity.term === "left" ? "?" : String(side.left); // the first number, or the box
+  const right = activity.term === "right" ? "?" : String(side.right); // the second number, or the box
+  return `${left} ${side.op} ${right}`; // "5 + ?", "? + 3"
 }
 
 /** Narrow the activity union to the balance variant (the only kind this renderer plays). */
@@ -37,6 +60,9 @@ export function asBalance(activity: Activity): BalanceSpec {
     shownSide,
     shownValue: evalExpr(shownExpr),
     shownLabel: labelExpr(shownExpr),
+    lockedCount: balanceKnownTerm(activity), // stones already on the missing pan (0 unless the unknown is one number of a sum)
+    missingLabel: missingSideLabel(activity), // "5 + ?" over the missing pan, or none
+    answer: balanceAnswer(activity), // the stones the child adds, from the one answer key
   };
 }
 

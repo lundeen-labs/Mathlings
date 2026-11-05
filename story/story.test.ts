@@ -36,12 +36,13 @@ function childLines(): string[] {
 }
 
 describe("the saga's lands", () => {
-  it("are fourteen lands in story order, one to seven places each, one to five skills a place", () => {
+  // fourteen lands in order with bounded places and skills
+  it("are fourteen lands in story order, one to seven places each, one to seven skills a place", () => {
     expect(LANDS.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]); // world-design §1: 14 lands
     for (const land of LANDS) {
       expect(land.places.length, land.name).toBeGreaterThanOrEqual(1); // every land has an area
       expect(land.places.length, land.name).toBeLessThanOrEqual(7); // and at most seven (the Jungle)
-      for (const p of land.places) expect(p.skills.length, p.id).toBeGreaterThanOrEqual(1), expect(p.skills.length, p.id).toBeLessThanOrEqual(5); // Toucan Treetops carries five
+      for (const p of land.places) expect(p.skills.length, p.id).toBeGreaterThanOrEqual(1), expect(p.skills.length, p.id).toBeLessThanOrEqual(7); // world-design §3 gives Banana Grove seven
     }
   });
 
@@ -68,9 +69,10 @@ describe("the saga's lands", () => {
     expect(livePlaces(jungle).map((p) => [p.id, p.name, p.skills])).toEqual(REGIONS.map((r) => [r.id, r.name, r.skills])); // the live places are exactly the regions
   });
 
-  it("charts the Jungle's three new areas after its four live ones, and nowhere else", () => {
-    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, true, true, true]); // live first, then charted
-    expect(LANDS[0].places.slice(4).map((p) => p.id)).toEqual(["jaguar_rocks", "toucan_treetops", "hammock_hollow"]); // world-design §3 table 1
+  // only the last two Jungle areas are charted
+  it("charts the Jungle's two areas still being built after its five live ones, and nowhere else", () => {
+    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, false, true, true]); // live first, then charted
+    expect(LANDS[0].places.slice(5).map((p) => p.id)).toEqual(["jaguar_rocks", "toucan_treetops"]); // world-design §3 table 1; Hammock Hollow opened with wave 1a
     for (const land of LANDS.filter((l) => l.status !== "open")) for (const p of land.places) expect(p.charted, p.id).toBeUndefined(); // the flag only marks areas of an open land
     for (const p of LANDS[0].places.filter((x) => x.charted)) for (const s of p.skills) expect(SKILL_DAG[s], s).toBeUndefined(); // a charted area has no playable skill
   });
@@ -154,10 +156,10 @@ describe("story progress", () => {
 
   it("keeps the Jungle's charted areas out of every story state and moment", () => {
     const state = storyState({ pKnown: {}, bypassLocks: true }); // even with the grown-up's unlock
-    for (const id of ["jaguar_rocks", "toucan_treetops", "hammock_hollow"]) expect(state.places[id], id).toBe("charted"); // never open, never waiting
-    expect(livePlaces(LANDS[0])).toHaveLength(4); // the journey's four stations
+    for (const id of ["jaguar_rocks", "toucan_treetops"]) expect(state.places[id], id).toBe("charted"); // never open, never waiting
+    expect(livePlaces(LANDS[0])).toHaveLength(5); // the journey's five stations (Hammock Hollow opened with wave 1a)
     const keys = allStoryBeats().map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`); // every moment the narration renders, with the places it names
-    expect(keys.some((k) => /jaguar_rocks|toucan_treetops|hammock_hollow/.test(k))).toBe(false); // no moment names a charted area
+    expect(keys.some((k) => /jaguar_rocks|toucan_treetops/.test(k))).toBe(false); // no moment names a charted area
   });
 
   it("thanks the child for a helped place, stamps it, and points to the next open place", () => {
@@ -167,7 +169,7 @@ describe("story progress", () => {
     const beat = nextBeat({ pKnown }, new Set(["prologue"]));
     expect(beat?.kind).toBe("place_helped");
     expect(beat?.speaker).toBe("beaker");
-    expect(beat?.ask?.placeId).toBe("fact_forest");
+    expect(beat?.ask?.placeId).toBe("hammock_hollow"); // the next place on the path: adding and taking away before making ten
   });
 
   it("gives the souvenir when the whole Jungle is helped, and says the reef is being painted", () => {

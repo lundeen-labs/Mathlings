@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
 import type { Activity, CpaLevel } from "../core/types";
 import { gradeAnswer, type Answer } from "../player/kernel";
-import { moveEntityToSnap, type Scene } from "../interaction/scene";
+import { firstOpenSnap, moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene"; // firstOpenSnap: tap-to-place's next space
+import { balanceAnswer, missingPart } from "../core/answerKey"; // a seesaw item's and a make-ten item's expected numbers, defined once
 import { buildTenFrameScene } from "./tenFrameScene";
 import { buildMakeTenScene } from "./makeTenScene";
 import { buildNumberLineScene } from "./numberLineScene";
-import { buildBaseTenScene, TENS_ZONE, ONES_ZONE } from "./baseTenScene";
+import { buildBaseTenScene, regroupOnesZone, TENS_ZONE, ONES_ZONE } from "./baseTenScene"; // regroupOnesZone: the tie the renderer runs after each drop
 import { buildBalanceScene, PAN_SNAP_ID } from "./balanceScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
@@ -36,6 +37,25 @@ function placeInCells(scene: Scene, value: number, firstCell = 0) {
   for (let i = 0; i < value; i++) moveEntityToSnap(scene, free[i].id, `cell-${firstCell + i}`);
 }
 
+/**
+ * Play a ten-frame scene until `value` cells are full, whatever the board opened with: taps send
+ * pieces that may come off (One More Banana, Hop Off the Log) back to where they wait, then free
+ * pieces fill the first open cells. Locked pieces (Hop On the Log) are never moved, and they count.
+ * Mutates the scene.
+ */
+function setFrameTo(scene: Scene, value: number) {
+  /** Returns how many frame cells hold a piece right now.\nInputs: none (reads the scene). Changes nothing. */
+  const full = () => scene.snaps.filter((s) => s.occupants.length > 0).length; // cells holding a piece now
+  const removable = [...scene.entities.values()].filter((e) => e.draggable && e.occupies !== null).reverse(); // last in, first out
+  for (const e of removable) if (full() > value) tapEntity(scene, e.id); // tap a placed piece: it leaves the frame
+  const free = [...scene.entities.values()].filter((e) => e.draggable && e.kind === "counter" && e.occupies === null); // pieces off the frame
+  for (const e of free) { // each free piece in turn
+    if (full() >= value) break; // enough on the frame
+    const open = scene.snaps.find((s) => s.occupants.length < s.capacity); // the first open cell
+    if (open !== undefined) moveEntityToSnap(scene, e.id, open.id); // put the piece in it
+  }
+}
+
 function placeTensOnes(scene: Scene, value: number) {
   const rods = [...scene.entities.values()].filter((e) => e.kind === "rod");
   const units = [...scene.entities.values()].filter((e) => e.kind === "unit");
@@ -43,8 +63,23 @@ function placeTensOnes(scene: Scene, value: number) {
   for (let i = 0; i < value % 10; i++) moveEntityToSnap(scene, units[i].id, ONES_ZONE);
 }
 
+/**
+ * Play Bamboo Bundler's loose board to `value` the way tapping does: each tap sends the next tray
+ * stick to the first open place (the tie ring), and after each one the tie runs as the renderer
+ * runs it (the tenth stick in the ring becomes a bundle on the rack). Mutates the scene.
+ */
+function tieLooseSticks(scene: Scene, value: number, tier: SceneTier) {
+  for (let i = 0; i < value; i++) { // one tray stick per unit of the number
+    const stick = [...scene.entities.values()].find((e) => e.kind === "unit" && e.occupies === null); // the next stick still in the tray
+    if (stick === undefined) throw new Error(`the tray ran out of sticks before ${value}`); // the supply must always reach the number
+    tapEntity(scene, stick.id); // tap-to-place: into the tie ring
+    regroupOnesZone(scene, tier); // the ring ties ten into a bundle
+  }
+}
+
+/** Put `value` of the tray's stones on the missing pan; stones locked on the pan from the start (Swap Sides, Mystery Stone) are never moved. */
 function placeOnPan(scene: Scene, value: number) {
-  const weights = [...scene.entities.values()].filter((e) => e.kind === "weight");
+  const weights = [...scene.entities.values()].filter((e) => e.kind === "weight" && e.draggable && !e.data?.locked); // the tray's stones only
   for (let i = 0; i < value; i++) moveEntityToSnap(scene, weights[i].id, PAN_SNAP_ID);
 }
 
@@ -183,12 +218,18 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
     switch (a.type) {
       case "ten_frame_build": {
         const s = buildTenFrameScene(a, tier);
-        placeInCells(s, value);
+        setFrameTo(s, value); // any opening board: pieces already on it, locked or not, or scattered
         return s.deriveAnswer(s);
       }
       case "make_ten": {
         const s = buildMakeTenScene(a, tier);
-        placeInCells(s, value, a.addend);
+        // Fill the first open spaces in reading order (the raft's, the second shell's or the leaf's):
+        // the way tap-to-place fills them, whatever the board.
+        const free = [...s.entities.values()].filter((e) => e.draggable && e.kind === "counter"); // the tray
+        for (let i = 0; i < value; i++) { // one counter per unit of the number
+          const open = firstOpenSnap(s, free[i]); // the next space that takes a counter
+          if (open !== null) moveEntityToSnap(s, free[i].id, open.id); // put the counter in it
+        }
         return s.deriveAnswer(s);
       }
       case "number_line_jump": {
@@ -198,7 +239,8 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
       }
       case "base_ten_compose": {
         const s = buildBaseTenScene(a, tier);
-        placeTensOnes(s, value);
+        if (a.loose === true) tieLooseSticks(s, value, tier); // Bamboo Bundler: loose sticks tied ten at a time
+        else placeTensOnes(s, value); // the build board: ready-made tens and ones
         return s.deriveAnswer(s);
       }
       case "balance_equation": {
@@ -217,15 +259,14 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
       case "ten_frame_build":
         return [a.target, a.target - 1];
       case "make_ten":
-        return [10 - a.addend, 9 - a.addend];
+        return [missingPart(a), missingPart(a) - 1]; // the missing part from the answer key, and one short of it
       case "number_line_jump":
-        return [a.target, a.target === 0 ? 1 : a.target - 1];
+        return [a.target, a.target === 0 ? (a.tick ?? 1) : a.target - (a.tick ?? 1)]; // the stop beside the landing (ten less on the vine of tens)
       case "base_ten_compose":
         return [a.value, a.value % 10 === 9 ? a.value - 1 : a.value + 1];
       case "balance_equation": {
-        const e = a[a.missing];
-        const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
-        return [key, key + 1];
+        const key = balanceAnswer(a); // the stones the child adds: the whole side, or one number of its sum (the rest are locked on the pan)
+        return [key, key + 1]; // the key, and one stone too many
       }
       default:
         throw new Error(`not a spatial activity: ${a.type}`);

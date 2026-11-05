@@ -168,7 +168,7 @@ def keep(files: list[Path], dest_dir: Path, stem: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene", "land"])  # "land": a land's adventure map
+    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene", "land", "prop", "word"])  # "land": a land's adventure map; "prop": a science prop (cast.PROPS); "word": a reading-bank picture; "all" for every one
     ap.add_argument("id", nargs="?")
     ap.add_argument("--seeds", type=int, default=4)
     ap.add_argument("--base", type=int, default=0)
@@ -176,6 +176,26 @@ def main() -> None:
     ap.add_argument("--seed-offset", type=int, default=0, help="re-roll frames that came out off-model")
     a = ap.parse_args()
 
+    if a.what == "word": # the word mode
+        # Reading-bank pictures: `--seeds` cut-out candidates per word into sprites-raw/words/<word>/, skipping ones drawn.
+        for word in (cast.bank_words() if a.id == "all" else [a.id]):  # every word of content/wordBank.ts, or the one named
+            for s in range(a.seeds):  # each candidate
+                if (RAW / "words" / word / f"cand{s}.cut.png").exists(): # skip a candidate whose cut-out already exists
+                    continue  # already drawn: the queue can be stopped and restarted
+                t = time.time()  # when this one started
+                keep(text_to_image(cast.word_prompt(word), 4000 + s, 768, 768, f"jg/word_{word}{s}", True), RAW / "words" / word, f"cand{s}")  # draw and cut out
+                print(f"word {word} {s}: {time.time() - t:.0f}s", flush=True)  # progress
+        return # the word mode is finished
+    if a.what == "prop": # the prop mode
+        # Science props: `--seeds` cut-out candidates per prop into sprites-raw/props/<id>/, skipping ones already drawn.
+        for pid in (list(cast.PROPS) if a.id == "all" else [a.id]):  # every prop, or the one named
+            for s in range(a.seeds):  # each candidate
+                if (RAW / "props" / pid / f"cand{s}.cut.png").exists(): # skip a candidate whose cut-out already exists
+                    continue  # already drawn: the queue can be stopped and restarted
+                t = time.time()  # when this one started
+                keep(text_to_image(cast.prop_prompt(pid), 3000 + s, 768, 768, f"jg/prop_{pid}{s}", True), RAW / "props" / pid, f"cand{s}")  # draw and cut out
+                print(f"prop {pid} {s}: {time.time() - t:.0f}s", flush=True)  # progress
+        return # the prop mode is finished
     if a.what == "base":
         for s in range(a.seeds):
             t = time.time()

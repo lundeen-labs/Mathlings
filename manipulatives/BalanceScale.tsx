@@ -19,6 +19,11 @@
  *
  * Hint highlight: the hint copy names the missing side ("balance-right"); here that
  * is the one missing pan, so it is aliased to the pan snap for the ring.
+ *
+ * Swap Sides and Mystery Stone (`term`): the missing pan opens holding the known number of
+ * its sum as locked stones (drawn lighter with a dashed outline, the app's "already there"
+ * look), and the side is labelled over that pan with the box in the unknown's place
+ * ("5 + ?", "? + 3"). The beam and the read-out weigh the pan's total, locked stones included.
  */
 
 import { useId, useMemo } from "react";
@@ -104,8 +109,17 @@ function BalanceBoard({
   const { scene } = interaction;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
-  const placed = pan ? pan.occupants.length : 0;
-  const state = balanceState(placed, spec.shownValue);
+  const placed = pan ? pan.occupants.length : 0; // every stone on the missing pan, the locked ones included: the pan's total weight
+  const state = balanceState(placed, spec.shownValue); // level when the pan's total equals the known side
+  const missingX = spec.missing === "left" ? PIVOT_X - BEAM_HALF : PIVOT_X + BEAM_HALF; // where the missing pan hangs
+  // The missing pan in words for the board's name: "an empty pan on the right side", or, when it opens
+  // with locked stones, "a pan on the right side with 5 river stones already on it".
+  /** Describe the missing pan in words for the board's name. Inputs: the noun for one locked stone and the noun for many. Returns the phrase (an empty pan, or a pan with the locked stones already on it); changes nothing. */
+  const panWords = (one: string, many: string) =>
+    spec.lockedCount > 0 // the pan opens with locked stones already on it
+      // with locked stones: name the side and how many river stones are already on it
+      ? `a pan on the ${spec.missing} side with ${spec.lockedCount} ${spec.lockedCount === 1 ? one : many} already on it`
+      : `an empty pan on the ${spec.missing} side`; // otherwise: an empty pan on the missing side
 
   // The known side's weight is drawn (not pieces); the missing side's weight is the stones on its pan.
   const lever: StageLever = useMemo(
@@ -179,6 +193,15 @@ function BalanceBoard({
               strokeWidth={3}
               strokeLinecap="round"
             />
+            {/* Swap Sides and Mystery Stone: the missing side written out, the box in the unknown's place. It hangs
+                with the pan, so it stays clear of the stones it names when the light pan rides up. */}
+            {x === missingX && spec.missingLabel !== null && ( // show the missing side's written label only over the missing pan, and only when the item has one
+              // the label text, drawn above the pan
+              <text data-testid="balance-missing-label" x={missingX} y={PIVOT_Y - 50} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK}>
+                {/* the label's words, with the box in the unknown's place */}
+                {spec.missingLabel}
+              </text>
+            )}
             {/* The known side's weights, drawn as the same plain dots the child moves. */}
             {x === knownX &&
               knownStones.map((p, i) => (
@@ -217,6 +240,15 @@ function BalanceBoard({
           x,
           <>
             <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />
+            {/* Swap Sides and Mystery Stone: the missing side written out over its pan, the box in the unknown's
+                place. It hangs with the pan, so it stays clear of the stones it names when the light pan rides up. */}
+            {x === missingX && spec.missingLabel !== null && ( // show the missing side's written label only over the missing pan, and only when the item has one
+              // the label text, drawn above the pan with a white outline so it reads over the scene
+              <text data-testid="balance-missing-label" x={missingX} y={PIVOT_Y - 56} textAnchor="middle" fontSize={22} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+                {/* the label's words, with the box in the unknown's place */}
+                {spec.missingLabel}
+              </text>
+            )}
             {/* The known side's river stones, already resting on its pan. */}
             {x === knownX &&
               knownStones.map((p, i) => (
@@ -243,7 +275,11 @@ function BalanceBoard({
   return (
     <>
       <p data-testid="balance-known" className="sr-only">
+        {/* the hidden side as written over its pan, read in the board's order: "? + 3 = 8" when it is on the left */}
+        {spec.missingLabel !== null && spec.missing === "left" && <span>{spec.missingLabel} = </span>}
         <span>{spec.shownLabel}</span> <span aria-hidden="true">({spec.shownValue})</span>
+        {/* and "3 + 5 = 5 + ?" when it is on the right */}
+        {spec.missingLabel !== null && spec.missing === "right" && <span> = {spec.missingLabel}</span>}
       </p>
       <Stage
         interaction={interaction}
@@ -258,8 +294,8 @@ function BalanceBoard({
         snapAliases={snapAliases}
         label={
           pictorial
-            ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
-            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
+            ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, ${panWords("dot", "dots")}, and dots to put on it` // the pictorial board's name
+            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, ${panWords("river stone", "river stones")}, and river stones to put on it` // the concrete board's name
         }
         decor={decor}
         lever={lever}
