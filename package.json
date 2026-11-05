@@ -19,6 +19,8 @@
     "narration:lines": "node scripts/narration/export-lines.mjs",
     "narration:build": "node scripts/narration/build.mjs",
     "godot:data": "tsx scripts/export-godot-data.ts",
+    "sim": "vitest run --config scripts/sim/vitest.sim.config.ts",
+    "sim:compare": "tsx scripts/sim/compare.ts",
     "verify": "npm run typecheck && npm test && npm run lint && npm run knip && npm run build && npm run budget",
     "gates": "node scripts/gates.mjs",
     "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",

@@ -54,6 +54,9 @@ notebooks/__marimo__/
 # Lighthouse CI reports
 .lighthouseci/
 
+# Learner simulation runs (npm run sim's default SIM_OUT); the baselines next to it are tracked
+scripts/sim/out/
+
 # Rendered narration sprite (93 MiB). Rebuild with `npm run narration:build`; narration.json stays tracked
 public/audio/narration.webm
 public/audio/narration.mp3
