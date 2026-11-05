@@ -13,7 +13,10 @@ Adaptive progression.
 - `readiness.ts` — `readiness(skill, mastery)`, the product of the prerequisites' P(known) (an unseen one at the
   BKT prior, 0.2; a root is 1), and `isReady` at `READY_THRESHOLD` (0.6). It orders what is taught next and
   never locks anything.
-- `bkt.ts` — Bayesian Knowledge Tracing per skill.
+- `bkt.ts` — Bayesian Knowledge Tracing per skill. `rightAnswersToMaster(params)`: the right answers in a row a
+  skill needs from its prior to mastery with a kind's guess (2 for a built answer, 4 for a three-way choice, 6 for
+  counting on's one-in-two start), the floor the attempts-to-mastery ratchet and the simulation's SIM-1 allow for
+  (Wave 1b F7).
 - `select.ts` — next-item selection targeting ~80% predicted success (`selectNextItem`), with
   `blendedSuccess` (the BKT and Elo prediction it aims into the band, which the session's on-ramp also
   reads) and `readinessCost`: `NOT_READY_COST` (0.25) times the share of an item's skills that are not

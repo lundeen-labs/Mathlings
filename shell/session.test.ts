@@ -9,9 +9,9 @@ import { getAllAttempts, getAllFacts, getOwnedRewards, openMathlingsDB, putAttem
 import { storyFor } from "../game/story"; // the ask the child sees and hears
 import { kindKey, type KindKey, rangeBand } from "../core/kind";
 import type { Activity, SkillId } from "../core/types";
-import { kindLadders, skillLadders } from "../mastery/evidence";
-import { KIND_HOLD_SUCCESSES } from "../mastery/kinds";
-import { isMastered } from "../mastery/bkt";
+import { kindLadders, skillLadders, STRATEGY_EVIDENCE } from "../mastery/evidence";
+import { bktParamsFor, KIND_HOLD_SUCCESSES } from "../mastery/kinds";
+import { isMastered, rightAnswersToMaster } from "../mastery/bkt";
 import { junglePlace, offerLine, offerPlaceFor, sessionLines } from "./sessionLines";
 import { BANNED_CHILD_WORDS } from "../story/terms"; // the words a child never hears
 
@@ -23,8 +23,20 @@ async function play(s: Session, n: number, firstTry: (item: Activity, i: number)
   for (let i = 0; i < n && !(until?.() ?? false); i += 1) {
     const item = s.current();
     if (!item) return;
-    await s.submit({ correct: s.presentation()?.demonstrate ? true : firstTry(item, i) });
+    await s.submit(tryOf(item, s.presentation()?.demonstrate ? true : firstTry(item, i)));
   }
+}
+
+/**
+ * A simulated learner's try on `item`: right or not and, on a kind with a strategy rule (Count On From the
+ * Bigger, `mastery/evidence.ts` `STRATEGY_EVIDENCE`), the efficient start traced, as the player traces it.
+ * Without it every count-on sum would be a slow start, never evidence for counting on, and its guide's
+ * re-demonstration would fire every second item (F7's scratch landing found both). The same answer as
+ * before on every other kind.
+ */
+function tryOf(item: Activity, correct: boolean): { correct: boolean; strategy?: string } {
+  const efficient = STRATEGY_EVIDENCE[kindKey(item)]?.efficient[0];
+  return efficient === undefined ? { correct } : { correct, strategy: efficient };
 }
 
 /** A seeded random stream (mulberry32), so a "random learner" answers the same way on every run. */
@@ -823,7 +835,7 @@ describe("a finished place keeps the whole place in play", () => {
       const after: Activity[] = [];
       for (let i = 0; i < POST_GOAL; i += 1) {
         after.push(s.current()!);
-        await s.submit({ correct: true });
+        await s.submit(tryOf(s.current()!, true));
       }
       expect(new Set(after.map((a) => a.id)).size).toBeGreaterThanOrEqual(50);
       const placeKinds = new Set(CONTENT.filter((c) => c.skills.some((sk) => r.skills.includes(sk))).map((c) => kindKey(c)));
@@ -836,11 +848,31 @@ describe("a finished place keeps the whole place in play", () => {
  * How fast a learner who is always right first try masters each skill, counting every item served for it,
  * demonstrations included (`docs/curriculum/architecture.md` §6, "Variety hurts practice": the tripwire is
  * more than 1.5 times the attempts of the 7-kind baseline, which mastered every skill in 4). Each region is
- * measured from a cold start and with the skills of the regions before it already mastered.
+ * measured from a cold start and with the skills of the regions before it already mastered. An item counts
+ * for the skills its kind can master (`mastersSkill`, contract wave-1b.md SIM-1's "its own items"): one that
+ * only supports a skill is no try of it (F7's scratch landing: Count On From the Bigger's items carry adding
+ * within 20, which E14 lets it support).
  */
 describe("attempts to mastery (ratchet)", () => {
   const BASELINE_ATTEMPTS = 4;
   const MAX_ATTEMPTS = BASELINE_ATTEMPTS * 1.5;
+  /**
+   * A skill's bound: the ratchet, or more where no learner can do it in that many. BKT needs
+   * `rightAnswersToMaster` right answers on the skill's quickest mastering kind, and the kind's first
+   * item is its guide's demonstration, which is no evidence: counting on's start is a one-in-two guess
+   * (contract wave-1b.md E14), so it needs 6 right answers and 7 items (F7's scratch landing). Every
+   * Wave 1a skill needs at most 4 and keeps the bound of 6.
+   */
+  const boundFor = (sk: SkillId): number => {
+    const kinds = new Set(CONTENT.filter((c) => mastersSkill(c, sk)).map((c) => kindKey(c)));
+    const fewest = Math.min(...[...kinds].map((k) => rightAnswersToMaster(bktParamsFor(k, sk))));
+    return Math.max(MAX_ATTEMPTS, fewest + 1);
+  };
+  it("keeps the bound of 6 for every skill but those no learner can master in 6 items", () => {
+    for (const sk of SKILLS_WITH_ITEMS) {
+      if (boundFor(sk) > MAX_ATTEMPTS) expect(sk, `${sk}'s bound ${boundFor(sk)}`).toBe("fluency.count_on");
+    }
+  });
   const withItems = REGIONS.map((r, i) => ({ r, i })).filter(({ r }) => CONTENT.some((c) => c.skills.some((sk) => r.skills.includes(sk))));
   for (const { r, i } of withItems) {
     for (const start of ["cold", "after the places before it"] as const) {
@@ -856,9 +888,9 @@ describe("attempts to mastery (ratchet)", () => {
         const known = (sk: SkillId) => isMastered(s.mastery()[sk] ?? { pKnown: 0 });
         for (let n = 0; n < 200 && !skills.every(known); n += 1) {
           const item = s.current()!;
-          for (const sk of item.skills) if (!known(sk)) tries[sk] = (tries[sk] ?? 0) + 1;
-          await s.submit({ correct: true });
-          for (const sk of skills) if (known(sk)) expect(tries[sk] ?? 0, `${sk} mastered after ${tries[sk]} items`).toBeLessThanOrEqual(MAX_ATTEMPTS);
+          for (const sk of item.skills) if (!known(sk) && mastersSkill(item, sk)) tries[sk] = (tries[sk] ?? 0) + 1;
+          await s.submit(tryOf(item, true));
+          for (const sk of skills) if (known(sk)) expect(tries[sk] ?? 0, `${sk} mastered after ${tries[sk]} items`).toBeLessThanOrEqual(boundFor(sk));
         }
         expect(skills.filter((sk) => !known(sk)), "every skill mastered").toEqual([]);
       });
@@ -918,7 +950,7 @@ describe("simulated learners in every region", () => {
           expect(warmRun).toBeLessThanOrEqual(MAX_WARM_UPS_IN_ROW);
           const before = Object.fromEntries(item!.skills.map((sk) => [sk, s.mastery()[sk]?.pKnown]));
           const right = p.demonstrate ? true : answer(item!);
-          await s.submit({ correct: right });
+          await s.submit(tryOf(item!, right));
           if (p.demonstrate) {
             demos += 1;
             for (const sk of item!.skills) expect(s.mastery()[sk]?.pKnown, `${sk} after a demonstration`).toBe(before[sk]);
@@ -972,7 +1004,7 @@ describe("simulated learners in every region", () => {
           runKind = null;
         }
         worst = Math.max(worst, run);
-        await s.submit({ correct: p.demonstrate ? true : right() < 0.6 });
+        await s.submit(tryOf(item, p.demonstrate ? true : right() < 0.6));
         clock += 1000;
       }
       s.close();
@@ -994,7 +1026,7 @@ describe("simulated learners in every region", () => {
       for (; n < 40 && !skills.every(known); n += 1) {
         const item = s.current()!;
         served.set(item.id, (served.get(item.id) ?? 0) + 1);
-        await s.submit({ correct: s.presentation()?.demonstrate ? true : n % 10 !== 9 });
+        await s.submit(tryOf(item, s.presentation()?.demonstrate ? true : n % 10 !== 9));
       }
       expect(skills.filter((sk) => !known(sk)), `${region.id} unmastered after ${n} items`).toEqual([]);
       const repeated = [...served].filter(([, times]) => times > 3);

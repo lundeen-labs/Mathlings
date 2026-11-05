@@ -34,3 +34,19 @@ export function updateBkt(state: BktState, correct: boolean, params: BktParams =
 export function isMastered(state: BktState, threshold = MASTERY_THRESHOLD): boolean {
   return state.pKnown >= threshold;
 }
+
+/**
+ * How many right answers in a row take a skill from its prior to mastery with these parameters (the
+ * guess is the kind's, `mastery/kinds.ts` `bktParamsFor`): no learner can master it in fewer. A built
+ * answer (guess one in ten) takes 2, a three-way choice (one in three) 4, and Count On From the Bigger's
+ * start (one in two, contract `wave-1b.md` E14) 6. Infinity when the answers never get there (a guess as
+ * likely as knowing it). Pure.
+ */
+export function rightAnswersToMaster(params: BktParams = BKT_DEFAULTS, threshold = MASTERY_THRESHOLD): number {
+  let state = initBkt(params);
+  for (let n = 0; n <= 1000; n += 1) {
+    if (isMastered(state, threshold)) return n;
+    state = updateBkt(state, true, params);
+  }
+  return Number.POSITIVE_INFINITY;
+}

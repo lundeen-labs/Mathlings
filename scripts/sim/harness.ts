@@ -138,6 +138,8 @@ export interface Engine {
   facets: FacetFns;
   /** Kinds with a strategy evidence rule (`mastery/evidence.ts` `STRATEGY_EVIDENCE`, step F4). */
   strategyKinds: ReadonlySet<string>;
+  /** Each such kind's first efficient strategy, the start a learner who names none traces (see {@link traced}). */
+  efficientStart: ReadonlyMap<string, string>;
 }
 
 /** Import every engine module from `root` (another checkout, or this one). */
@@ -152,7 +154,7 @@ export async function loadEngine(root: string = REPO): Promise<Engine> {
   const db = await load<typeof import("../../persistence/db")>("persistence/db.ts");
   const contentKinds = await load<typeof import("../../content/kinds") & { RANGE_FACETS?: FacetFns }>("content/kinds.ts");
   const masteryKinds = await load<typeof import("../../mastery/kinds")>("mastery/kinds.ts");
-  const evidence = await load<{ STRATEGY_EVIDENCE?: Record<string, unknown> }>("mastery/evidence.ts");
+  const evidence = await load<{ STRATEGY_EVIDENCE?: Record<string, { efficient?: readonly string[] }> }>("mastery/evidence.ts");
   const cpa = await load<typeof import("../../player/cpa")>("player/cpa.ts");
   const pick = await load<typeof import("../../world/pick")>("world/pick.ts");
   const rewardCatalog = await load<typeof import("../../rewards/rewardCatalog")>("rewards/rewardCatalog.ts");
@@ -176,7 +178,23 @@ export async function loadEngine(root: string = REPO): Promise<Engine> {
     catalogueSize: rewardCatalog.REWARD_CATALOGUE.length,
     facets: contentKinds.RANGE_FACETS ?? {},
     strategyKinds: new Set(Object.keys(evidence.STRATEGY_EVIDENCE ?? {})),
+    efficientStart: new Map(
+      Object.entries(evidence.STRATEGY_EVIDENCE ?? {}).flatMap(([k, rule]) => (rule.efficient?.[0] === undefined ? [] : [[k, rule.efficient[0]] as const])),
+    ),
   };
+}
+
+/**
+ * The answer as the session receives it: a learner who names no strategy on a kind with a strategy rule
+ * (Count On From the Bigger) starts efficiently, as a child who knows the skill does. Without it every
+ * base learner's count-on sum would be a slow start, never evidence for counting on, and the guide would
+ * demonstrate again every second item (F7's scratch landing). A heuristic learner that starts slowly names
+ * its strategy. Every other kind: the answer unchanged.
+ */
+export function traced(engine: Engine, item: Activity, answer: SimAnswer): SimAnswer {
+  if (answer.strategy !== undefined) return answer;
+  const start = engine.efficientStart.get(engine.kindKey(item));
+  return start === undefined ? answer : { ...answer, strategy: start };
 }
 
 /**
@@ -344,7 +362,7 @@ export async function play(engine: Engine, regionId: string, options: PlayOption
       }
       const tier = presentedTier(engine, item, p, s.mastery());
       const knownBefore = item.skills.filter(known);
-      const answer: SimAnswer = p.demonstrate ? { correct: true } : options.policy(item, tier, options.rnd);
+      const answer: SimAnswer = traced(engine, item, p.demonstrate ? { correct: true } : options.policy(item, tier, options.rnd));
       // The learner's strategy reaches the session as the player's first try would (an older SIM_ROOT ignores it).
       await s.submit(answer.strategy === undefined ? { correct: answer.correct } : { correct: answer.correct, strategy: answer.strategy });
       const mastered: SkillId[] = [];
@@ -468,7 +486,10 @@ export function runMetrics(trace: Trace, ctx: MetricsContext): RunMetrics {
   const skillTries: Record<SkillId, number | null> = {};
   for (const s of new Set([...ctx.goal, ...ctx.baseGoal])) {
     const at = trace.masteredAt[s];
-    skillTries[s] = at === undefined ? null : entries.slice(0, at + 1).filter((e) => e.skills.includes(s)).length;
+    // SIM-1 counts the skill's own items, those whose kind can master it (demonstrations included): an
+    // item that only supports it (Count On From the Bigger once it supports adding within 20) is no try
+    // of the skill, as `shell/session.test.ts`'s ratchet counts (F7's scratch landing).
+    skillTries[s] = at === undefined ? null : entries.slice(0, at + 1).filter((e) => e.mastersFor.includes(s)).length;
   }
   const runs = nonMasteringRuns(entries, ctx.regionSkills);
   const kinds: Record<string, KindStats> = {};
@@ -904,7 +925,7 @@ export async function runFollow(engine: Engine, accs: readonly number[] = [0.75,
           first = item.id;
           firstOnRamp = p.onRamp;
         }
-        await s.submit({ correct: p.demonstrate ? true : rnd() < acc });
+        await s.submit(traced(engine, item, { correct: p.demonstrate ? true : rnd() < acc }));
         for (const sk of item.skills) lastSeen[sk] = clock;
         clock += CLOCK_STEP;
       }
@@ -992,7 +1013,7 @@ export async function runSaves(engine: Engine): Promise<SavesSection> {
       if (p.warmUp) warm += 1;
       if (p.offer) offers += 1;
       items.push(`${item.id}${p.onRamp ? "R" : ""}${p.warmUp ? "W" : ""}${p.demonstrate ? "D" : ""}${p.offer ? "O" : ""}/${p.servedFrom}`);
-      await s.submit({ correct: true });
+      await s.submit(traced(engine, item, { correct: true }));
     }
     s.close();
     rows.push({ name, region: save.region, pick: pick?.regionId ?? null, reason: pick?.reason ?? null, ramp, warm, offers, items });
@@ -1052,7 +1073,7 @@ export async function runJourney(engine: Engine): Promise<JourneySection> {
             if (p.onRamp) ramp += 1;
             if (p.warmUp) warm += 1;
             if (p.offer) offers += 1;
-            const got = await s.submit({ correct: p.demonstrate ? true : rnd() < acc });
+            const got = await s.submit(traced(engine, item, { correct: p.demonstrate ? true : rnd() < acc }));
             for (const m of got) collected.add(m.id);
             clock += CLOCK_STEP;
           }

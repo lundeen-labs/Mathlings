@@ -48,14 +48,21 @@ of the goal and stops when that skill is mastered). A demonstration is answered 
 A heuristic learner is `{ kinds, answer: (item, tier, rnd) => { correct, strategy? }, report? }` in its family's
 file under `learners/` (`tier`: the tier the player draws the item at; `report: true`: reported against R, not
 gated). The strategy is recorded and passed to `submit` (since F4), so the session judges a count on's start as the
-player would report it (`mastery/evidence.ts` `countsAs`); a demonstrated item is answered right with no strategy.
+player would report it (`mastery/evidence.ts` `countsAs`). A learner that names no strategy, the accuracy learners
+and every demonstrated item among them, traces the kind's first efficient one (`traced`, from `STRATEGY_EVIDENCE`):
+without it no base learner could master counting on, and the guide would demonstrate it again every second item
+(F7's scratch landing). A heuristic that starts slowly names its strategy.
 
 ## The metrics (per run, gathered per cell of place, start and accuracy)
 
 - **base-goal items**: items touching a base-goal skill until every base-goal skill is first mastered (the base goal
   is `placeGoal` at the baseline commit, stored in the baseline as `goals`); the SIM-2 number.
 - **goal items**: items served until the place's whole goal is known at once.
-- **tries per skill**: items touching the skill until it is first mastered (SIM-1).
+- **tries per skill**: the skill's own items (those whose kind can master it, demonstrations included) until it is
+  first mastered (SIM-1; since F7, as `shell/session.test.ts` counts: an item that only supports the skill is no
+  try of it). `compare.ts` bounds them by 6, or by `ratchetBound` where BKT allows no fewer: the right answers
+  `mastery/bkt.ts` `rightAnswersToMaster` needs on the skill's quickest mastering kind, plus its demonstration (7
+  for counting on's one-in-two start; every Wave 1a skill keeps 6).
 - **per kind**: non-demonstration learn and warm-up tries up to the goal, the index of the first one,
   demonstrations, and those followed by a try of the kind within 2 items (SIM-3, SIM-5; re-demonstrations are
   demonstrations after the first).

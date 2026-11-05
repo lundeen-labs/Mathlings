@@ -19,6 +19,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { SkillId } from "../../core/types";
+import { BKT_DEFAULTS } from "../../core/constants";
+import { rightAnswersToMaster } from "../../mastery/bkt";
 import { cellKey, type HeuristicRow, type PlaceCell, type RRecord, type SimFile, summarize } from "./harness";
 
 export type Status = "PASS" | "FAIL" | "REPORT" | "SKIP";
@@ -82,6 +84,23 @@ function worstOf(failed: boolean, reported: boolean): Status {
 
 // ---- SIM-1 -------------------------------------------------------------------------------------
 
+/**
+ * A skill's SIM-1 bound: {@link RATCHET_MAX}, or more where no learner can do it in that many: the right
+ * answers BKT needs on the skill's quickest mastering kind (its guess, from the run's kind table), plus
+ * that kind's first item, the guide's demonstration, which is no evidence. Counting on's one-in-two start
+ * (contract E14) needs 6 and 7 items (F7's scratch landing); every Wave 1a skill keeps 6. The same rule
+ * as `shell/session.test.ts`'s ratchet.
+ */
+export function ratchetBound(run: Pick<SimFile, "kinds" | "masteringKinds">, skill: SkillId): number {
+  const guesses = (run.masteringKinds[skill] ?? []).flatMap((k) => {
+    const guess = run.kinds[k]?.guess[skill];
+    return guess === undefined ? [] : [guess];
+  });
+  if (guesses.length === 0) return RATCHET_MAX;
+  const fewest = Math.min(...guesses.map((pGuess) => rightAnswersToMaster({ ...BKT_DEFAULTS, pGuess })));
+  return Math.max(RATCHET_MAX, fewest + 1);
+}
+
 function sim1(run: SimFile): Verdict {
   const cells = Object.entries(cellsOf(run)).filter(([, c]) => c.acc === 1 && (c.start === "cold" || c.start === "prior"));
   if (cells.length === 0) return verdict("SIM-1", "SKIP", "no perfect-learner rows (places mode with 1 in SIM_ACCS)");
@@ -93,7 +112,7 @@ function sim1(run: SimFile): Verdict {
       for (const tries of c.skillTries[skill] ?? [null]) {
         if (tries === null) bad.push(`${key}: ${skill} never mastered`);
         else {
-          if (tries > RATCHET_MAX) bad.push(`${key}: ${skill} took ${tries} items`);
+          if (tries > ratchetBound(run, skill)) bad.push(`${key}: ${skill} took ${tries} items (bound ${ratchetBound(run, skill)})`);
           if (tries > most) [most, where] = [tries, `${skill} at ${key}`];
         }
       }

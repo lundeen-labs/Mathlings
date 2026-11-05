@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect, beforeAll } from "vitest";
-import { evaluate, formatVerdicts, parseArgs } from "./compare";
+import { evaluate, formatVerdicts, parseArgs, ratchetBound } from "./compare";
 import {
   type Engine,
   cellKey,
@@ -23,8 +23,10 @@ import {
   summarize,
   type Trace,
   type TraceEntry,
+  traced,
   writeSection,
 } from "./harness";
+import { COUNT_ON } from "../../player/wave1bSamples";
 
 /**
  * The learner simulation's own checks (the long runs are `npm run sim`; this is the unit suite's share):
@@ -78,6 +80,15 @@ describe("one place, one seed, end to end", () => {
     const supporting = engine.CONTENT.filter((a) => a.skills.includes(home) && !engine.mastersSkill(a, home));
     for (const a of supporting) expect(pool).toContain(a);
   });
+
+  it("traces an efficient start for a learner who names none on a count on, and leaves every other answer as it is", () => {
+    expect(engine.efficientStart.get("number_line_jump:count_on")).toBe("count_on.from-bigger");
+    expect(traced(engine, COUNT_ON, { correct: true })).toEqual({ correct: true, strategy: "count_on.from-bigger" });
+    expect(traced(engine, COUNT_ON, { correct: false })).toEqual({ correct: false, strategy: "count_on.from-bigger" });
+    // A heuristic learner that starts slowly keeps its own start.
+    expect(traced(engine, COUNT_ON, { correct: true, strategy: "count_on.started-smaller" })).toEqual({ correct: true, strategy: "count_on.started-smaller" });
+    for (const a of engine.CONTENT.slice(0, 40)) expect(traced(engine, a, { correct: true }), a.id).toEqual({ correct: true });
+  });
 });
 
 describe("the metrics of one run", () => {
@@ -103,7 +114,7 @@ describe("the metrics of one run", () => {
       entry({ id: "a2" }), // 1
       entry({ id: "b1", kind: "k:b", skills: ["s.two"], mastersFor: ["s.two"], demo: true }), // 2: demonstration of k:b, not followed within 2
       entry({ id: "a3", mastered: ["s.one"] }), // 3: s.one mastered
-      entry({ id: "w1", kind: "k:w", skills: ["s.warm"], mastersFor: ["s.warm"], from: "warm-up" }), // 4
+      entry({ id: "w1", kind: "k:w", skills: ["s.warm", "s.two"], mastersFor: ["s.warm"], from: "warm-up" }), // 4: supports s.two, no try of it
       entry({ id: "b2", kind: "k:b", skills: ["s.two"], mastersFor: ["s.two"], mastered: ["s.two"] }), // 5: goal reached
       entry({ id: "a4", from: "stretch" }), // 6: after the goal
     ];
@@ -256,6 +267,19 @@ describe("compare.ts on tiny fixtures", () => {
     // A package is gated on its own kinds' runs: k:a's are short, so k:b's capture is not its failure.
     expect(status(evaluate(file(baseCells()), file(captured), { kinds: ["k:a"], int: false }), "SIM-6")).toBe("PASS");
     expect(status(evaluate(file(baseCells()), file(captured), { kinds: ["k:b"], int: false }), "SIM-6")).toBe("FAIL");
+  });
+
+  it("bounds SIM-1 by 6, or by what BKT allows on a skill's quickest mastering kind: 7 for a one-in-two start", () => {
+    const tables = (guess: number) => ({ kinds: { "k:a": { skills: ["s.a"], masters: ["s.a"], home: "s.a", places: ["p"], guess: { "s.a": guess }, strategy: true } }, masteringKinds: { "s.a": ["k:a"] } });
+    expect(ratchetBound(tables(0.1), "s.a")).toBe(6);
+    expect(ratchetBound(tables(1 / 3), "s.a")).toBe(6);
+    expect(ratchetBound(tables(0.5), "s.a")).toBe(7); // six right answers and the demonstration
+    expect(ratchetBound({ kinds: {}, masteringKinds: {} }, "s.a")).toBe(6);
+    const seven = baseCells().map((c) => (c.acc === 1 ? { ...c, skillTries: { "s.a": [7] } } : c));
+    const halfGuess = { ...file(seven), ...tables(0.5) };
+    expect(status(evaluate(file(baseCells()), halfGuess, none), "SIM-1")).toBe("PASS");
+    const eight = { ...file(baseCells().map((c) => (c.acc === 1 ? { ...c, skillTries: { "s.a": [8] } } : c))), ...tables(0.5) };
+    expect(status(evaluate(file(baseCells()), eight, none), "SIM-1")).toBe("FAIL");
   });
 
   it("gates a kind's heuristics and its control with --kinds, and reports the guesser against R", () => {
