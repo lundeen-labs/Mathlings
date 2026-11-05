@@ -19,13 +19,19 @@ export interface SnapResult {
  * whose center is within its radius of the entity. Ties broken by nearest, then
  * snap id (lexicographic) for determinism. Returns the snap's center on a hit,
  * else the entity's own position with a null id.
+ *
+ * A dragged piece is where the pointer is, so a slot drawn away from its `pos`
+ * (a pan on a tilted seesaw, {@link Scene.snapOffset}) is measured where it is
+ * drawn, as a press is ({@link Scene.hitOffset}): a stone lifted a little way up
+ * off a pan hanging low is off it, not caught by where the level pan would be.
  */
 export function resolveSnap(s: Scene, entity: Entity): SnapResult {
   let best: { snap: (typeof s.snaps)[number]; d: number } | null = null;
   for (const snap of s.snaps) {
     if (!snap.accepts.includes(entity.kind)) continue;
     if (snap.occupants.length >= snap.capacity) continue;
-    const d = dist(entity.pos, snap.pos);
+    const off = s.snapOffset?.(snap);
+    const d = dist(entity.pos, off === undefined ? snap.pos : { x: snap.pos.x + off.x, y: snap.pos.y + off.y });
     if (d > snap.radius) continue;
     if (
       best === null ||

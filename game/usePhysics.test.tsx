@@ -7,9 +7,16 @@ import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
 import NumberLine from "../manipulatives/NumberLine";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
-import { artTransform, pieceShadow } from "./usePhysics";
+import { artTransform, pieceShadow, type StageLever } from "./usePhysics";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
-import { sceneBounds } from "./Stage";
+import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
+import Stage, { sceneBounds } from "./Stage";
+import { CONTENT } from "../content/index";
+import { kindKey, tiersFor } from "../core/kind";
+import { asBalance } from "../manipulatives/balanceLayout";
+import { leverEquilibrium } from "./physics/lever";
+import { createScene, type Entity } from "../interaction/scene";
+import { useInteraction } from "../interaction/useInteraction";
 
 const tf: Activity = {
   id: "tf",
@@ -163,6 +170,27 @@ describe("the seesaw is a lever: the beam turns from the torque of the stones", 
     expect(beam()).toHaveAttribute("data-angle", "10"); // two stones over: the right end goes down
   });
 
+  it("every shipped seesaw rests where its stones put it, one stone a piece (Wave 1b F5's masses change none)", () => {
+    // One board per kind, tier and pair of starting loads (what the beam's rest depends on).
+    const seen = new Set<string>();
+    for (const item of CONTENT.filter((c) => c.type === "balance_equation")) {
+      for (const tier of ["concrete", "pictorial"] as const) {
+        if (!tiersFor(item).includes(tier)) continue;
+        const spec = asBalance(item);
+        const onPan = buildBalanceScene(item, tier).snaps.find((s) => s.id === PAN_SNAP_ID)!.occupants.length;
+        const [left, right] = spec.missing === "left" ? [onPan, spec.shownValue] : [spec.shownValue, onPan];
+        const key = `${kindKey(item)}|${tier}|${left}|${right}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const { unmount } = render(<BalanceScale activity={item} cpaLevel={tier} reducedMotion onAnswer={vi.fn()} />);
+        const degrees = Math.round((leverEquilibrium(left, right) * 180) / Math.PI);
+        expect(beam(), `${item.id} @ ${tier}`).toHaveAttribute("data-angle", String(degrees));
+        unmount();
+      }
+    }
+    expect(seen.size).toBeGreaterThan(20);
+  });
+
   it("the pans hang from the beam ends: the light pan rides up, and so do the stones and the slot on it", () => {
     const { container } = render(<BalanceScale activity={bal} reducedMotion onAnswer={vi.fn()} />);
     const right = container.querySelectorAll('[data-lever-part="pan-right"]');
@@ -170,6 +198,53 @@ describe("the seesaw is a lever: the beam turns from the torque of the stones", 
     for (const part of right) expect(part.getAttribute("transform")).toMatch(/^translate\(-?[\d.]+ -33\.\d+\)$/);
     const left = container.querySelector('[data-lever-part="pan-left"]')!;
     expect(left.getAttribute("transform")).toMatch(/ 33\.\d+\)$/);
+  });
+});
+
+/** A seesaw whose two things weigh what their scene says (`data.mass`): 2 on the left pan, 3 waiting. */
+function Weighing() {
+  const lever: StageLever = { pivot: { x: 200, y: 120 }, arm: 100, left: { snapId: "L", fixed: 0 }, right: { snapId: "R", fixed: 0 } };
+  const interaction = useInteraction(
+    () => {
+      const s = createScene({
+        entities: new Map<string, Entity>([
+          ["light", { id: "light", kind: "weight", pos: { x: 100, y: 200 }, shape: { type: "circle", r: 18 }, draggable: true, occupies: "L", a11yLabel: "weight 1", tabIndexOrder: 0, data: { mass: 2 } }],
+          ["heavy", { id: "heavy", kind: "weight", pos: { x: 200, y: 300 }, shape: { type: "circle", r: 18 }, draggable: true, occupies: null, a11yLabel: "weight 2", tabIndexOrder: 1, data: { mass: 3 } }],
+        ]),
+        snaps: [
+          { id: "L", pos: { x: 100, y: 200 }, radius: 40, capacity: 1, occupants: ["light"], accepts: ["weight"], a11yLabel: "left pan" },
+          { id: "R", pos: { x: 300, y: 200 }, radius: 40, capacity: 1, occupants: [], accepts: ["weight"], a11yLabel: "right pan" },
+        ],
+        allowPan: false,
+        deriveAnswer: () => ({ kind: "count", value: 0 }),
+      });
+      return s;
+    },
+    vi.fn(),
+    { reducedMotion: true },
+  );
+  return (
+    <Stage
+      interaction={interaction}
+      activity={bal}
+      reducedMotion
+      label="weighing"
+      lever={lever}
+      decor={() => <g data-testid="weigh-beam" data-lever-part="beam" />}
+    />
+  );
+}
+
+describe("a seesaw weighs each thing by its own mass (Wave 1b F5)", () => {
+  it("weighs what is on a pan at the start, then what is put on, by mass: 2 tips 10 degrees, 2 against 3 tips 5 back", async () => {
+    render(<Weighing />);
+    const beam = screen.getByTestId("weigh-beam");
+    expect(beam).toHaveAttribute("data-angle", "-10"); // the mass-2 thing alone on the left: like two stones
+    const user = userEvent.setup();
+    node("heavy").focus();
+    await user.keyboard("{Enter}{Enter}"); // tap-to-place: the left pan is full, so onto the right pan
+    expect(screen.getByTestId("snap-R")).toHaveAttribute("aria-label", "right pan: filled, 1 of 1");
+    expect(beam).toHaveAttribute("data-angle", "5"); // 2 against 3: one stone's difference, the right end down
   });
 });
 

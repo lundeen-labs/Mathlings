@@ -103,6 +103,13 @@ export interface Scene {
    */
   hitOffset?: (e: Entity) => Vec2;
   /**
+   * How far a slot is drawn from its `pos` right now, in scene px: a seesaw pan hangs where the tilted
+   * beam has carried it, while its `pos` stays where the level pan hangs. A stage with a moving carrier
+   * sets this so a drop is caught where the slot is seen, as {@link hitOffset} does for a press
+   * (`interaction/snap.ts` `resolveSnap`). Default: none.
+   */
+  snapOffset?: (snap: SnapTarget) => Vec2;
+  /**
    * Where a piece sent home goes, as the live region says it ("on the sand", "in the basket"), for a
    * board whose pieces wait somewhere other than a tray. Default "in the tray".
    */
@@ -113,6 +120,13 @@ export interface Scene {
    * placed piece home rather than a free piece into a slot. Set by the scene builder. Default: false.
    */
   demoTakesOut?: boolean;
+  /**
+   * The snap the guide's first-of-kind demonstration carries a piece to, when it is not the next open
+   * slot (or, for an axis marker, the next tick): Count On From the Bigger's demonstration carries
+   * Rhythm to the bigger addend's tick (contract wave-1b.md E14), not one lily pad along. The first
+   * free piece the snap accepts is the one carried (`game/Stage.tsx` `demoMove`). Default: none.
+   */
+  demoTo?: string;
 }
 
 /**
@@ -337,8 +351,17 @@ export function tapEntity(s: Scene, entityId: string): void {
   emit(s, { type: "drop", entityId, snapId: null, via: "tap" });
 }
 
-/** KEYBOARD path: place an entity into a snap if it accepts the kind and has room. */
-export function moveEntityToSnap(s: Scene, entityId: string, snapId: string): void {
+/**
+ * KEYBOARD path: place an entity into a snap if it accepts the kind and has room. It emits a `drop`
+ * (`via: "key"`), which the stage's live region names and the player takes as the child trying.
+ *
+ * `silent` is for a renderer's own moves, never the child's (Fair Seesaw? carrying the stones on after
+ * the verdict, contract wave-1b.md E8): the scene changes and its version bumps exactly as for a key
+ * move, but no event is emitted, so no listener (the stage's "placed" message, the player's touch, the
+ * physics' drop flight) hears it. The stage draws the piece moving there on its next render
+ * (`game/usePhysics.ts` sync), which the renderer itself brings about.
+ */
+export function moveEntityToSnap(s: Scene, entityId: string, snapId: string, opts: { silent?: boolean } = {}): void {
   const entity = s.entities.get(entityId);
   const snap = s.snaps.find((sn) => sn.id === snapId);
   if (entity === undefined || snap === undefined) return;
@@ -350,7 +373,7 @@ export function moveEntityToSnap(s: Scene, entityId: string, snapId: string): vo
   if (!snap.occupants.includes(entity.id)) snap.occupants.push(entity.id);
   arrangeOccupants(s, snap);
   bump(s);
-  emit(s, { type: "drop", entityId, snapId, via: "key" });
+  if (opts.silent !== true) emit(s, { type: "drop", entityId, snapId, via: "key" });
 }
 
 /** Minimum touch target (scene px) — matches the 44px box the stage draws per piece. */

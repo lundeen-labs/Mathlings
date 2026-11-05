@@ -375,6 +375,63 @@ describe("lever: the seesaw tilts from real torque, wobbles and settles", () => 
   });
 });
 
+describe("what a body weighs on a lever (Wave 1b F5: Which Is Heavier?'s things)", () => {
+  /** A seesaw with `loads` bodies dropped on its right pan (each of the given mass, or the default), stepped to rest. */
+  function weighed(loads: Array<number | undefined>, instant = false) {
+    const world = createWorld({ bounds: BOARD, instant });
+    const lever = createLever({ id: "l", pivot: { x: 300, y: 150 }, arm: 130, left: { snapId: "L", fixed: 0 }, right: { snapId: "R", fixed: 0 } });
+    addLever(world, lever);
+    const angles: number[] = [];
+    loads.forEach((mass, i) => {
+      const id = `b${i}`;
+      // every body starts and lands at the same place, so all of them land on the same step
+      if (mass === undefined) addBody(world, id, { x: 430, y: 350 }, HALF);
+      else addBody(world, id, { x: 430, y: 350 }, HALF, [], mass);
+      drop(world, id, { x: 430, y: 190 }, { carrier: "R" });
+    });
+    for (let i = 0; i < STEP_HZ * 8 && !worldAsleep(world); i++) {
+      stepWorld(world);
+      angles.push(lever.angle);
+    }
+    finishAll(world);
+    return { world, lever, angles };
+  }
+
+  it("weighs one stone a body by default, exactly as before masses (every Wave 1a seesaw)", () => {
+    expect(addBody(createWorld(), "s", { x: 0, y: 0 }).mass).toBe(1);
+    for (const n of [0, 1, 2, 3, 5]) {
+      const { world, lever } = weighed(Array.from({ length: n }, () => undefined));
+      expect(leverLoads(world, lever), `${n} stones`).toEqual({ left: 0, right: n });
+      expect(lever.angle).toBe(leverEquilibrium(0, n));
+    }
+  });
+
+  it("a body of mass 2 tips the beam exactly like two stones, step by step, and settles at 10 degrees", () => {
+    const one = weighed([2]);
+    const two = weighed([1, 1]);
+    expect(leverLoads(one.world, one.lever)).toEqual({ left: 0, right: 2 });
+    expect(one.lever.angle).toBe(leverEquilibrium(0, 2));
+    expect(Math.round((one.lever.angle * 180) / Math.PI)).toBe(10);
+    expect(one.angles.length).toBeGreaterThan(10);
+    expect(one.angles).toEqual(two.angles); // the same swing, every step
+    expect(weighed([2], true).lever.angle).toBe(weighed([1, 1], true).lever.angle); // reduced motion jumps to the same rest
+  });
+
+  it("weighs a heavy and a light thing against each other: 4 against 1 rests 15 degrees down on the heavy side", () => {
+    const world = createWorld({ bounds: BOARD, instant: true });
+    const lever = createLever({ id: "l", pivot: { x: 300, y: 150 }, arm: 130, left: { snapId: "L", fixed: 0 }, right: { snapId: "R", fixed: 0 } });
+    addLever(world, lever);
+    addBody(world, "stone", { x: 170, y: 350 }, HALF, [], 4);
+    addBody(world, "feather", { x: 430, y: 350 }, HALF, [], 1);
+    drop(world, "stone", { x: 170, y: 190 }, { carrier: "L" });
+    drop(world, "feather", { x: 430, y: 190 }, { carrier: "R" });
+    finishAll(world);
+    expect(leverLoads(world, lever)).toEqual({ left: 4, right: 1 });
+    expect(lever.angle).toBe(leverEquilibrium(4, 1)); // three stones of difference: just short of the stop
+    expect(Math.round((lever.angle * 180) / Math.PI)).toBe(-15); // the left end down
+  });
+});
+
 describe("base-ten bundle: ten ones gather into a ten, which then jumps to its zone", () => {
   it("the ten stays hidden until its ten ghost ones have gathered, then lands exactly", () => {
     const world = createWorld({ bounds: BOARD });

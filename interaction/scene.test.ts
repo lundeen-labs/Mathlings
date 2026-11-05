@@ -8,8 +8,10 @@ import {
   endDrag,
   moveEntityToSnap,
   entityAt,
+  onSceneEvent,
   type Entity,
   type Scene,
+  type SceneEvent,
   type SnapTarget,
 } from "./scene";
 
@@ -184,6 +186,27 @@ describe("scene — moveEntityToSnap (keyboard path)", () => {
     moveEntityToSnap(s, "e2", "s1");
     expect(e.occupies).toBeNull();
     expect(sn.occupants).toEqual(["e1"]);
+  });
+
+  it("a key move says so (a drop via the keyboard); a renderer's own silent move changes the scene the same way and says nothing", () => {
+    const moves = (silent: boolean | undefined) => {
+      const e = entity({ id: "e1", kind: "unit" });
+      const from = snap({ id: "from", pos: { x: 0, y: 0 }, accepts: ["unit"], occupants: ["e1"] });
+      const to = snap({ id: "to", pos: { x: 50, y: 0 }, accepts: ["unit"] });
+      e.occupies = "from";
+      const s = scene([e], [from, to]);
+      const heard: SceneEvent[] = [];
+      onSceneEvent(s, (ev) => heard.push(ev));
+      moveEntityToSnap(s, "e1", "to", silent === undefined ? undefined : { silent });
+      return { heard, version: s.version, at: e.pos, occupies: e.occupies, from: from.occupants, to: to.occupants };
+    };
+    const keyed = moves(undefined);
+    expect(keyed.heard).toEqual([{ type: "drop", entityId: "e1", snapId: "to", via: "key" }]);
+    expect(moves(false)).toEqual(keyed); // { silent: false } is the key move
+    const quiet = moves(true);
+    expect(quiet.heard).toEqual([]);
+    expect({ ...quiet, heard: keyed.heard }).toEqual(keyed); // the same place, slots and version bump
+    expect(quiet.version).toBe(1);
   });
 });
 

@@ -63,21 +63,25 @@ const MAGNET_PULL = 0.35;
 
 /**
  * Where a dragged piece is drawn: under the finger, leaning a third of the way into the open slot
- * it is inside the capture radius of, so the child feels "it will go there" before letting go.
+ * it is inside the capture radius of, so the child feels "it will go there" before letting go. A slot
+ * is where it is drawn (a pan on a tilted seesaw, `Scene.snapOffset`), the same place the drop is
+ * caught (`interaction/snap.ts` `resolveSnap`).
  */
 function magnetised(scene: Scene, e: Entity): { x: number; y: number } {
-  let best: Scene["snaps"][number] | null = null;
+  let best: { x: number; y: number } | null = null;
   let bestD = Infinity;
   for (const s of scene.snaps) {
     if (!s.accepts.includes(e.kind) || s.occupants.length >= s.capacity) continue;
-    const d = Math.hypot(s.pos.x - e.pos.x, s.pos.y - e.pos.y);
+    const off = scene.snapOffset?.(s);
+    const at = off === undefined ? s.pos : { x: s.pos.x + off.x, y: s.pos.y + off.y };
+    const d = Math.hypot(at.x - e.pos.x, at.y - e.pos.y);
     if (d <= s.radius && d < bestD) {
-      best = s;
+      best = at;
       bestD = d;
     }
   }
   if (best === null) return e.pos;
-  return { x: e.pos.x + (best.pos.x - e.pos.x) * MAGNET_PULL, y: e.pos.y + (best.pos.y - e.pos.y) * MAGNET_PULL };
+  return { x: e.pos.x + (best.x - e.pos.x) * MAGNET_PULL, y: e.pos.y + (best.y - e.pos.y) * MAGNET_PULL };
 }
 
 /** A seesaw on the board: where it pivots, how long its arms are, and which pan snap is which side. */
@@ -124,6 +128,12 @@ const now = () => (typeof performance !== "undefined" ? performance.now() : Date
 
 function half(e: Entity): { w: number; h: number } {
   return e.shape.type === "circle" ? { w: e.shape.r, h: e.shape.r } : { w: e.shape.w / 2, h: e.shape.h / 2 };
+}
+
+/** What a piece weighs on a seesaw pan, in stones: its scene's `data.mass`, else one stone. */
+function massOf(e: Entity | undefined): number {
+  const m = e?.data?.mass;
+  return typeof m === "number" ? m : 1;
 }
 
 /** The outer (button) transform and shadow for a pose. At rest it is exactly the static layout's. */
@@ -176,6 +186,11 @@ export interface PhysicsBinding {
    * is picked where it is seen.
    */
   offsetOf: (id: string) => { x: number; y: number };
+  /**
+   * How far a slot is drawn from its scene position by the beam it hangs from: a lever pan's offset at
+   * the beam's angle now, zero for any other slot. The stage catches a drop against it (`Scene.snapOffset`).
+   */
+  snapOffsetOf: (snapId: string) => { x: number; y: number };
   wiggle: (id: string, strength?: number) => void;
   setHeld: (id: string, held: boolean) => void;
   /** Placed pieces jump in turn (the celebration). */
@@ -210,13 +225,16 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     const world = createWorld({ bounds, instant: !motion });
     let lever: Lever | null = null;
     if (opts.lever !== undefined) {
+      // The weight on a pan at the start: each piece on it weighs its own mass (one stone each by default).
       const occ = (side: LeverSide) =>
-        side.snapId === null ? 0 : (scene.snaps.find((s) => s.id === side.snapId)?.occupants.length ?? 0);
+        side.snapId === null
+          ? 0
+          : (scene.snaps.find((s) => s.id === side.snapId)?.occupants ?? []).reduce((sum, id) => sum + massOf(scene.entities.get(id)), 0);
       lever = createLever({ id: "seesaw", ...opts.lever }, occ(opts.lever.left), occ(opts.lever.right));
       addLever(world, lever);
     }
     for (const e of scene.entities.values()) {
-      const b = addBody(world, e.id, e.pos, half(e));
+      const b = addBody(world, e.id, e.pos, half(e), [], massOf(e));
       if (lever !== null && e.occupies !== null && (e.occupies === lever.left.snapId || e.occupies === lever.right.snapId)) {
         b.carrier = e.occupies;
         b.carrierWeight = 1;
@@ -423,22 +441,22 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
         const c = { x: ends.reduce((s, p) => s + p.x, 0) / ends.length, y: ends.reduce((s, p) => s + p.y, 0) / ends.length };
         for (const b of removed) ghostTo(world, b.id, c);
         const rod = rods[0];
-        addBody(world, rod.id, c, half(rod), removed.map((b) => b.id));
+        addBody(world, rod.id, c, half(rod), removed.map((b) => b.id), massOf(rod));
         drop(world, rod.id, rod.pos);
-        for (const e of added) if (e !== rod) addBody(world, e.id, e.pos, half(e));
+        for (const e of added) if (e !== rod) addBody(world, e.id, e.pos, half(e), [], massOf(e));
       } else if (removed.length === 1 && st.known.get(removed[0].id)?.kind === "rod" && added.length >= 2) {
         // a ten broken into ones: the ones spring out of where the ten lands
         const from = restTarget(removed[0]);
         ghost(world, removed[0].id);
         const waitFor = world.bodies.has(removed[0].id) ? [removed[0].id] : [];
         added.forEach((e, i) => {
-          addBody(world, e.id, from, half(e), waitFor);
+          addBody(world, e.id, from, half(e), waitFor, massOf(e));
           drop(world, e.id, e.pos, { delay: i * 3 });
         });
       } else {
         for (const b of removed) removeBody(world, b.id);
         for (const e of added) {
-          addBody(world, e.id, e.pos, half(e));
+          addBody(world, e.id, e.pos, half(e), [], massOf(e));
           pop(world, e.id);
         }
       }
@@ -446,6 +464,7 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
     for (const e of present.values()) {
       const b = world.bodies.get(e.id);
       if (b === undefined) continue;
+      b.mass = massOf(e); // what it weighs follows its scene (a scene may weigh a piece differently later)
       if (b.motion.kind === "follow") {
         setAnchor(world, e.id, magnetised(scene, e));
         continue;
@@ -498,6 +517,13 @@ export function usePhysics(opts: UsePhysicsOpts): PhysicsBinding {
       offsetOf: (id) => {
         const b = world.bodies.get(id);
         return b === undefined ? { x: 0, y: 0 } : carrierOffset(world, b);
+      },
+      snapOffsetOf: (snapId) => {
+        const l = st.lever;
+        if (l === null) return { x: 0, y: 0 };
+        if (snapId === l.left.snapId) return panOffset(l, "left");
+        if (snapId === l.right.snapId) return panOffset(l, "right");
+        return { x: 0, y: 0 };
       },
       wiggle: (id, strength) => command(() => wiggle(world, id, strength)),
       setHeld: (id, held) => command(() => setHeld(world, id, held)),

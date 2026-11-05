@@ -210,10 +210,12 @@ export function sceneBounds(
 
 /**
  * What the guide's demonstration carries, in the direction the item asks for: the first free piece and
- * where it would go (its first open slot), or, for Rhythm on the number line, one lily pad along. On a
- * board whose item asks for pieces taken out (`Scene.demoTakesOut`: a one-less basket, a take-away pan)
- * it is the last placed piece carried home instead. `from` is where the piece is drawn (a stone on a
- * tilted pan is drawn away from its scene position, `Scene.hitOffset`). Null when nothing can move.
+ * where it would go (its first open slot), or, for Rhythm on the number line, one lily pad along. A scene
+ * that names the demonstration's slot (`Scene.demoTo`: Count On From the Bigger's bigger addend) has the
+ * first free piece that slot accepts carried there instead. On a board whose item asks for pieces taken
+ * out (`Scene.demoTakesOut`: a one-less basket, a take-away pan) it is the last placed piece carried home.
+ * `from` is where the piece is drawn (a stone on a tilted pan is drawn away from its scene position,
+ * `Scene.hitOffset`). Null when nothing can move.
  */
 export function demoMove(scene: Scene): { entity: Entity; from: { x: number; y: number }; to: { x: number; y: number } } | null {
   const pieces = [...scene.entities.values()]
@@ -223,6 +225,11 @@ export function demoMove(scene: Scene): { entity: Entity; from: { x: number; y: 
     const off = scene.hitOffset?.(entity) ?? { x: 0, y: 0 };
     return { x: entity.pos.x + off.x, y: entity.pos.y + off.y };
   };
+  const named = scene.demoTo === undefined ? undefined : scene.snaps.find((s) => s.id === scene.demoTo);
+  if (named !== undefined) {
+    const entity = pieces.find((e) => named.accepts.includes(e.kind));
+    if (entity !== undefined) return { entity, from: drawnAt(entity), to: named.pos };
+  }
   if (scene.demoTakesOut) {
     for (const entity of [...pieces].reverse()) {
       const { _originX: x, _originY: y } = entity.data ?? {};
@@ -426,6 +433,9 @@ export default function Stage({
   // A press is hit-tested where a piece is drawn: a stone on a tilted seesaw pan is drawn below or
   // above its scene position (useInteraction's pointer pick reads the same scene field).
   scene.hitOffset = (e) => physics.offsetOf(e.id);
+  // A drop is caught where a slot is drawn, the same way: a pan on a tilted seesaw hangs below or above
+  // where the level pan would (interaction/snap.ts resolveSnap, and the drag's lean toward the slot).
+  scene.snapOffset = (snap) => physics.snapOffsetOf(snap.id);
 
   useEffect(
     () =>

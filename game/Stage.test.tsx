@@ -11,13 +11,15 @@ import BalanceScale from "../manipulatives/BalanceScale";
 import type { Activity } from "../core/types";
 import type { Answer } from "../player/kernel";
 import type React from "react";
-import { beginDrag, createScene, dragTo, type Entity, type SceneEvent } from "../interaction/scene";
+import { beginDrag, createScene, dragTo, moveEntityToSnap, type Entity, type Scene, type SceneEvent } from "../interaction/scene";
 import { useInteraction } from "../interaction/useInteraction";
 import { buildTenFrameScene } from "../scenes/tenFrameScene";
 import { buildBalanceScene, PAN_SNAP_ID } from "../scenes/balanceScene";
 import Stage, { demoMove, highlightedSnapIds, sceneBounds } from "./Stage";
 import { PieceArt } from "./art";
 import { PALETTE } from "./palette";
+import { createLever, panOffset } from "./physics/lever";
+import { BEAM_HALF, PIVOT_X, PIVOT_Y } from "../manipulatives/balanceLayout";
 
 const tf: Activity = {
   id: "tf",
@@ -448,6 +450,22 @@ describe("Stage — the guide's demonstration", () => {
     expect(tilted?.from).toEqual({ x: (tilted?.entity.pos.x ?? 0) + 4, y: (tilted?.entity.pos.y ?? 0) + 30 });
   });
 
+  it("demoMove carries the piece to the slot the scene names (Scene.demoTo) instead of one lily pad along", () => {
+    const line = buildNumberLineScene(
+      { id: "nl", type: "number_line_jump", start: 2, target: 9, skills: [], cpa: "concrete", promptAudio: "a" },
+      "concrete",
+    );
+    line.demoTo = "tick-7"; // Count On From the Bigger: Rhythm to the bigger addend
+    expect(demoMove(line)).toMatchObject({ entity: { id: "marker" }, to: { x: tickX(7), y: AXIS_Y } });
+    line.demoTo = "tick-99"; // a slot the scene does not have: the usual move
+    expect(demoMove(line)?.to).toEqual({ x: tickX(3), y: AXIS_Y });
+    const frame = buildTenFrameScene(tf, "concrete");
+    frame.demoTo = "cell-7";
+    const move = demoMove(frame);
+    expect(move?.entity.id).toBe("counter-0"); // the first free piece the slot takes
+    expect(move?.to).toEqual(frame.snaps.find((s) => s.id === "cell-7")!.pos);
+  });
+
   it("while demonstrating, a see-through piece is drawn (aria-hidden, never a button) and the board is unchanged", () => {
     render(<TenFrame activity={tf} reducedMotion={false} calmMode={false} demonstrating onAnswer={vi.fn()} />);
     const ghost = screen.getByTestId("demo-ghost");
@@ -493,6 +511,91 @@ describe("Stage — the region's board", () => {
     const first = screen.getAllByTestId("entity-node")[0];
     expect(first).toHaveAccessibleName("banana 1");
     expect(first).toHaveAccessibleDescription("banana 1, free");
+  });
+});
+
+/** A ten-frame board that hands its scene out, so a test can move pieces the way a renderer does. */
+function SceneOut({ onEvent, out }: { onEvent: (ev: SceneEvent) => void; out: (s: Scene) => void }) {
+  const interaction = useInteraction(() => buildTenFrameScene(tf, "concrete"), vi.fn(), { reducedMotion: true, onEvent });
+  out(interaction.scene);
+  return <Stage interaction={interaction} activity={tf} reducedMotion label="basket" />;
+}
+
+describe("Stage — a renderer's own silent move", () => {
+  it("draws the piece in its new slot, but no live message and no listener hears it; a key move is heard", () => {
+    const heard: SceneEvent[] = [];
+    let scene: Scene | null = null;
+    const onEvent = (ev: SceneEvent) => heard.push(ev);
+    const out = (s: Scene) => {
+      scene = s;
+    };
+    const { rerender } = render(<SceneOut onEvent={onEvent} out={out} />);
+    act(() => moveEntityToSnap(scene!, "counter-0", "cell-3", { silent: true }));
+    rerender(<SceneOut onEvent={onEvent} out={out} />);
+    expect(screen.getByTestId("snap-cell-3")).toHaveAttribute("aria-label", "cell 4: filled, 1 of 1");
+    expect(counter(0)).toHaveAccessibleDescription("banana 1, placed in cell 4");
+    const cell = scene!.snaps.find((s) => s.id === "cell-3")!.pos;
+    const b = sceneBounds(buildTenFrameScene(tf, "concrete").entities.values(), scene!.snaps, { x: 0, y: 0, w: 1, h: 1 });
+    expect(counter(0).style.transform).toBe(`translate(${cell.x - b.x - 28}px, ${cell.y - b.y - 28}px) scale(1)`); // drawn there
+    expect(heard).toEqual([]);
+    expect(screen.getByTestId("dom-mirror-live")).toHaveTextContent("");
+    act(() => moveEntityToSnap(scene!, "counter-1", "cell-4")); // the keyboard path, for contrast
+    rerender(<SceneOut onEvent={onEvent} out={out} />);
+    expect(heard).toEqual([{ type: "drop", entityId: "counter-1", snapId: "cell-4", via: "key" }]);
+    expect(screen.getByTestId("dom-mirror-live")).toHaveTextContent("banana 2 placed in cell 5");
+  });
+});
+
+describe("Stage — a drop is caught where a tilted pan is drawn (W5)", () => {
+  it("a stone lifted a little way up off a pan hanging low goes home, where the level pan would have caught it", () => {
+    // 6 − ? = 1: after a wrong Done the six weigh against one and the pan hangs on the end stop, drawn
+    // below where the scene holds it (architecture §6: a short upward drag used to land a stone back).
+    const take: Activity = {
+      id: "balance_equation:any_slot-6-5=1-lr",
+      type: "balance_equation",
+      variant: "any_slot",
+      left: { left: 6, op: "-", right: 5 },
+      right: 1,
+      missing: "left",
+      unknown: "right",
+      skills: ["equality.unknown_position"],
+      cpa: "pictorial",
+      promptAudio: "a",
+    };
+    const scene = buildBalanceScene(take, "pictorial");
+    const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID)!;
+    const lever = createLever(
+      { id: "seesaw", pivot: { x: PIVOT_X, y: PIVOT_Y }, arm: BEAM_HALF, left: { snapId: PAN_SNAP_ID, fixed: 0 }, right: { snapId: null, fixed: 1 } },
+      6,
+      0,
+    );
+    const drop = panOffset(lever, "left"); // where the tipped pan hangs, from the level pan
+    expect(drop.y).toBeGreaterThan(28);
+    // A stone and a lift that the level pan would still catch but the drawn pan does not.
+    const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+    let found: { stone: Entity; lift: number } | null = null;
+    for (const stone of [...scene.entities.values()].filter((e) => e.draggable && e.occupies === PAN_SNAP_ID)) {
+      for (let lift = 10; lift <= 300 && found === null; lift += 2) {
+        const release = { x: stone.pos.x + drop.x, y: stone.pos.y + drop.y - lift };
+        if (dist(release, pan.pos) <= pan.radius && dist(release, { x: pan.pos.x + drop.x, y: pan.pos.y + drop.y }) > pan.radius) found = { stone, lift };
+      }
+      if (found !== null) break;
+    }
+    expect(found).not.toBeNull();
+    const { stone, lift } = found!;
+
+    const events: SceneEvent[] = [];
+    const view = render(<BalanceScale activity={take} cpaLevel="pictorial" reducedMotion onAnswer={vi.fn()} onSceneEvent={(e) => events.push(e)} testHarness />);
+    const [bx, by] = view.container.querySelector("svg[viewBox]")!.getAttribute("viewBox")!.split(" ").map(Number);
+    fireEvent.click(screen.getByTestId("balance-done")); // weigh the six: the pan tips down to the stop
+    const stage = screen.getByTestId("dom-mirror");
+    const from = { clientX: stone.pos.x + drop.x - bx, clientY: stone.pos.y + drop.y - by }; // the stone where it is drawn
+    fireEvent.pointerDown(stage, { pointerId: 3, ...from, button: 0, timeStamp: 0 });
+    fireEvent.pointerMove(stage, { pointerId: 3, clientX: from.clientX, clientY: from.clientY - lift / 2, timeStamp: 16 });
+    fireEvent.pointerMove(stage, { pointerId: 3, clientX: from.clientX, clientY: from.clientY - lift, timeStamp: 32 });
+    fireEvent.pointerUp(stage, { pointerId: 3, clientX: from.clientX, clientY: from.clientY - lift, button: 0, timeStamp: 48 });
+    expect(events.filter((e) => e.type === "drop")).toEqual([{ type: "drop", entityId: stone.id, snapId: null, via: "drag" }]);
+    expect(screen.getByTestId("snap-missing-pan")).toHaveAttribute("aria-label", "balance pan: filled, 5 of 20");
   });
 });
 

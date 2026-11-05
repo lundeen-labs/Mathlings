@@ -95,6 +95,11 @@ export interface Body {
   carrierWeight: number;
   /** Has landed on its carrier pan, so its weight counts on the lever. */
   landed: boolean;
+  /**
+   * How many stones it weighs on a lever pan: 1 for every stone, berry and coin; Which Is Heavier?'s
+   * things carry their own (`Entity.data.mass`, contract wave-1b.md E9). Default 1.
+   */
+  mass: number;
   /** No longer in the scene: drawn only until its motions finish, then removed. */
   ghost: boolean;
   /** Hidden and frozen until these ghost bodies are gone (a ten appearing from its ones). */
@@ -177,6 +182,7 @@ export function addBody(
   pos: Vec,
   half: { w: number; h: number } = { w: 0, h: 0 },
   waitFor: string[] = [],
+  mass = 1,
 ): Body {
   const body: Body = {
     id,
@@ -199,6 +205,7 @@ export function addBody(
     carrier: null,
     carrierWeight: 0,
     landed: false,
+    mass,
     ghost: false,
     waitFor: world.instant ? [] : waitFor,
     asleep: waitFor.length === 0 || world.instant,
@@ -652,14 +659,17 @@ function sleep(b: Body): void {
   b.asleep = true;
 }
 
-/** The stones resting on each side of a lever (a held lever is not weighed: see {@link stepWorld}). */
+/**
+ * The weight resting on each side of a lever, in stones: each landed body adds its `mass` (1 for every
+ * stone), plus the side's drawn `fixed` weight (a held lever is not weighed: see {@link stepWorld}).
+ */
 export function leverLoads(world: World, lever: Lever): { left: number; right: number } {
   let left = lever.left.fixed;
   let right = lever.right.fixed;
   for (const b of world.bodies.values()) {
     if (b.ghost || !b.landed || b.carrier === null) continue;
-    if (b.carrier === lever.left.snapId) left++;
-    else if (b.carrier === lever.right.snapId) right++;
+    if (b.carrier === lever.left.snapId) left += b.mass;
+    else if (b.carrier === lever.right.snapId) right += b.mass;
   }
   return { left, right };
 }

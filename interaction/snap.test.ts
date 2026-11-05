@@ -47,6 +47,23 @@ describe("resolveSnap — magnetic capture", () => {
     expect(r.pos).toEqual({ x: 10, y: 0 });
   });
 
+  it("catches a drop where a slot is drawn when the scene says it is drawn away from its pos (a tilted pan)", () => {
+    // a pan hanging 34 px below where the level pan would hang, its radius 30
+    const pan = snap({ id: "pan", pos: { x: 0, y: 0 }, radius: 30 });
+    const lifted = entity({ pos: { x: 0, y: 6 } }); // lifted 28 px up off the pan as it is drawn
+    const onIt = entity({ id: "e2", pos: { x: 0, y: 40 } }); // dropped onto the drawn pan
+    const s = scene([lifted, onIt], [pan]);
+    expect(resolveSnap(s, lifted).snapId).toBe("pan"); // measured from the level pan: caught, as before
+    expect(resolveSnap(s, onIt).snapId).toBeNull(); // and a drop on the drawn pan, 40 px below the level one, missed
+    s.snapOffset = (sn) => (sn.id === "pan" ? { x: 0, y: 34 } : { x: 0, y: 0 });
+    expect(resolveSnap(s, lifted).snapId).toBe("pan"); // still within 30 of the drawn pan (28 away)
+    lifted.pos = { x: 0, y: 2 }; // 32 px up off the drawn pan
+    expect(resolveSnap(s, lifted).snapId).toBeNull(); // off it: what the child sees
+    expect(resolveSnap(s, onIt)).toEqual({ snapId: "pan", pos: { x: 0, y: 0 } }); // placed at the slot's scene position
+    s.snapOffset = () => ({ x: 0, y: 0 }); // a level pan: exactly the old rule
+    expect(resolveSnap(s, lifted).snapId).toBe("pan");
+  });
+
   it("returns null when outside every radius", () => {
     const e = entity({ pos: { x: 100, y: 100 } });
     const sn = snap({ id: "s1", pos: { x: 0, y: 0 }, radius: 5 });
