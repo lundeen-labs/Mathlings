@@ -5,7 +5,8 @@ import { ActivityPlayer, concreteNoun } from "./ActivityPlayer";
 import { CONTENT } from "../content/index";
 import { kindKey, tiersFor } from "../core/kind";
 import { registerRenderer, clearRenderers } from "./registry";
-import type { RendererProps } from "./kernel";
+import { type Answer, gradeAnswer, type RendererProps } from "./kernel";
+import { correctionFor } from "../content/misconceptions";
 import type { Activity } from "../core/types";
 import { STATE_DURATION_MS } from "../game/characters";
 import { CELEBRATE_MS_CALM } from "../core/constants";
@@ -1237,5 +1238,59 @@ describe("ActivityPlayer — a warm-up on the host place's board", () => {
   it("without a host the item keeps its own board", () => {
     render(<ActivityPlayer activity={seven} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
     expect(board()).toBe("basket");
+  });
+});
+
+describe("ActivityPlayer — opened as after one first-try miss (the kind probe's miss state, Wave 1b F6)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    clearRenderers();
+    registerRenderer("ten_frame_build", StubRenderer);
+    fireEvent.pointerDown(document.body);
+  });
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
+  const six: Answer = { kind: "count", value: 6 }; // one short of the 7 asked for
+  /** A board whose one button answers six, as a child pressing Done one short would. */
+  function OneShort({ onAnswer }: RendererProps) {
+    return (
+      <button type="button" onClick={() => onAnswer(six)}>
+        six
+      </button>
+    );
+  }
+
+  it("shows Newton's correction and the first hint rung exactly as a real miss with that answer does", () => {
+    registerRenderer("ten_frame_build", OneShort);
+    const correction = correctionFor(gradeAnswer(item, six).misconceptionTag);
+    expect(correction, "the off-by-one has a correction to show").toBeDefined();
+    // The child presses Done one short.
+    const real = render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    fireEvent.click(screen.getByText("six"));
+    const afterPress = screen.getByTestId("hint-area").outerHTML;
+    real.unmount();
+    // The probe opens the same item missed with the same answer: the same bubble, the correction and the first rung.
+    render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} missedWith={six} />);
+    expect(screen.getByTestId("hint-area").outerHTML).toBe(afterPress);
+    expect(screen.getByText(correction?.caption ?? "")).toBeInTheDocument();
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge"); // the first miss's rung, never the worked example
+  });
+
+  it("commits the miss once, so a right answer afterwards is not a first try", () => {
+    const onComplete = vi.fn();
+    render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={onComplete} missedWith={six} />);
+    expect(screen.getByTestId("hint-panel")).toHaveAttribute("data-hint-step", "nudge");
+    fireEvent.click(screen.getByText("right"));
+    act(() => { vi.advanceTimersByTime(RETRY_BEAT); }); // a win after a miss: the level 1 celebration
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), false, false);
+  });
+
+  it("without it the item opens fresh, with no hint", () => {
+    render(<ActivityPlayer activity={item} reducedMotion audioEnabled={false} calmMode={false} onComplete={vi.fn()} />);
+    expect(screen.queryByTestId("hint-panel")).not.toBeInTheDocument();
   });
 });

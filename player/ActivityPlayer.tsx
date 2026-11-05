@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
 import { clampTier, tiersFor } from "../core/kind";
-import type { Grade } from "./kernel";
+import type { Answer, Grade } from "./kernel";
 import { getRenderer } from "./registry";
 import { useActivityMachine } from "./useActivityMachine";
 import type { HintStart } from "./lifecycle";
@@ -173,6 +173,14 @@ export interface ActivityPlayerProps {
    * can never cover a piece, a slot or the Done button.
    */
   aside?: ReactNode;
+  /**
+   * Open the item as after one first-try miss with this answer (a wrong one): it is committed once, as the
+   * board opens, through the same path a press on Done takes, so Newton's correction and hint show
+   * exactly as after a real miss, and a right answer afterwards is not a first try. The board itself
+   * opens fresh. Only the kind probe's `miss` state sets it (`shell/probe/ProbeView.tsx`, a build-flag
+   * route); a session never does.
+   */
+  missedWith?: Answer;
 }
 
 /** A hint rung without its worked example's numbered steps (the caption, speech and glow stay). */
@@ -243,6 +251,7 @@ export function ActivityPlayer({
   cpa,
   host,
   aside,
+  missedWith,
 }: ActivityPlayerProps) {
   const [speaking, setSpeaking] = useState(false);
   // "Show me with bananas": the child can drop the presentation to concrete on demand (spec §4.3).
@@ -305,7 +314,17 @@ export function ActivityPlayer({
     hintStart,
   });
   const Renderer = getRenderer(activity.type);
-  const { phase } = machine;
+  const { phase, commit } = machine;
+
+  // The kind probe's `miss` state: the item opens as after one first-try miss. The machine's own mount
+  // effect (its PROMPT_DONE) runs before this one, so the answer is committed to an awaiting item, as a
+  // press on Done would; the ref keeps a re-run effect (StrictMode in development) from missing twice.
+  const missedRef = useRef(false);
+  useEffect(() => {
+    if (missedWith === undefined || missedRef.current) return;
+    missedRef.current = true;
+    commit(missedWith);
+  }, [commit, missedWith]);
 
   // ---- the character director: lifecycle -> the spec's animation states ----
   const director = useCharacterDirector();
