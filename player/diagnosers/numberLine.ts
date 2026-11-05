@@ -41,6 +41,73 @@ export const PRODUCIBLE_NUMBER_LINE: Record<KindKeyOf<"number_line_jump">, reado
 };
 
 /**
+ * Count On From the Bigger's strategy tags (contract wave-1b.md E14): where the counting started, read
+ * from the answer's `from`. They are never misconception tags: a right sum from the smaller addend is
+ * celebrated, and none of them has a correction. The evidence rule (`mastery/evidence.ts`
+ * `STRATEGY_EVIDENCE`) counts only `from-bigger` and `direct` as counting on.
+ */
+const COUNT_ON_STRATEGIES = [
+  "count_on.from-bigger", // started on the bigger addend
+  "count_on.started-smaller", // started on the smaller addend
+  "count_on.counted-all", // started at 0: counted both addends from the beginning of the line
+  "count_on.direct", // put Rhythm straight on the sum
+  "count_on.other-start", // started anywhere else, or no start was traced
+] as const;
+
+/**
+ * Every strategy tag `strategyNumberLine` can emit, per kind (only Count On From the Bigger names one).
+ * `content/kinds.ts` gathers these rows into `PRODUCIBLE_STRATEGIES`; the closure test in
+ * `player/strategy.test.ts` holds every emitted tag to its kind's row and every row to some answer.
+ */
+export const PRODUCIBLE_STRATEGIES_NUMBER_LINE: Partial<Record<KindKeyOf<"number_line_jump">, readonly string[]>> = {
+  "number_line_jump:count_on": COUNT_ON_STRATEGIES,
+};
+
+/** One move a Count On board traces, for {@link countOnFrom}. */
+export type CountOnStep =
+  /** A start card chosen: the marker is carried to its tick. */
+  | { kind: "card"; tick: number }
+  /** The marker came to rest on a tick of the line (a drag, a tap-to-place or a key). */
+  | { kind: "rest"; tick: number }
+  /** The marker sent home to its bank. */
+  | { kind: "home" };
+
+/**
+ * Where a count on started, the answer's `from` (contract wave-1b.md E14), from the moves the board
+ * traces: the tick of the most recent start-card choice, or else the first tick the marker rests on
+ * after leaving its bank. Later moves along the line never change it (hopping 7, 8, 9 started on 7); a
+ * new start-card choice, or the marker sent home to its bank, starts it again. Undefined while nothing
+ * has started. Pure: the board maps its own events (a start card, a drop on a tick, a drop on the bank)
+ * to these steps.
+ */
+export function countOnFrom(steps: readonly CountOnStep[]): number | undefined {
+  let from: number | undefined;
+  for (const step of steps) {
+    if (step.kind === "card") from = step.tick;
+    else if (step.kind === "home") from = undefined;
+    else if (from === undefined) from = step.tick;
+  }
+  return from;
+}
+
+/**
+ * The strategy of an answer on Count On From the Bigger, a total mapping of its `from` (E14): the bigger
+ * addend is `from-bigger`, the smaller `started-smaller`, 0 `counted-all`, the sum itself `direct`, and
+ * anything else, or no `from`, `other-start`. The bigger addend wins when both are the same. On right and
+ * wrong answers alike; undefined for every other kind and for an answer that is not a landing.
+ */
+export function strategyNumberLine(activity: ActivityOf<"number_line_jump">, answer: Answer): string | undefined {
+  if (activity.variant !== "count_on" || answer.kind !== "position") return undefined;
+  const step = activity.step ?? activity.target - activity.start;
+  const { from } = answer;
+  if (from === Math.max(activity.start, step)) return "count_on.from-bigger";
+  if (from === Math.min(activity.start, step)) return "count_on.started-smaller";
+  if (from === 0) return "count_on.counted-all";
+  if (from === activity.target) return "count_on.direct";
+  return "count_on.other-start";
+}
+
+/**
  * Start Here: counting the hops from 1 instead of on from the start lands on the hop count (counting
  * "1, 2, 3" from the beginning of the line) or one past it (putting the marker on 1 and hopping from
  * there). Both sit below the start, which is at least 6, so neither is a slip of one.

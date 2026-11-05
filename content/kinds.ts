@@ -16,7 +16,7 @@ import { BALANCE_KIND_META } from "./generators/balance";
 import { COMPARE_KIND_META } from "./generators/compare";
 import { FACT_KIND_META } from "./generators/fact";
 import { PRODUCIBLE_TEN_FRAME } from "../player/diagnosers/tenFrame";
-import { PRODUCIBLE_NUMBER_LINE } from "../player/diagnosers/numberLine";
+import { PRODUCIBLE_NUMBER_LINE, PRODUCIBLE_STRATEGIES_NUMBER_LINE } from "../player/diagnosers/numberLine";
 import { PRODUCIBLE_MAKE_TEN } from "../player/diagnosers/makeTen";
 import { PRODUCIBLE_BASE_TEN } from "../player/diagnosers/baseTen";
 import { PRODUCIBLE_BALANCE } from "../player/diagnosers/balance";
@@ -138,6 +138,16 @@ export const PRODUCIBLE_TAGS: Record<KindKey, readonly string[]> = {
   ...PRODUCIBLE_BALANCE,
   ...PRODUCIBLE_COMPARE,
   ...PRODUCIBLE_FACT,
+};
+
+/**
+ * Every strategy tag (`player/strategy.ts` `strategyOf`) a kind can emit, gathered from the family
+ * modules' `PRODUCIBLE_STRATEGIES_<FAMILY>` rows; a kind that names no strategy has no row. A strategy
+ * tag is never a misconception tag: none is in {@link PRODUCIBLE_TAGS} or has a correction (the closure
+ * test in `player/strategy.test.ts`).
+ */
+export const PRODUCIBLE_STRATEGIES: Partial<Record<KindKey, readonly string[]>> = {
+  ...PRODUCIBLE_STRATEGIES_NUMBER_LINE,
 };
 
 /** Every tag the diagnosers can emit for this item's kind. */

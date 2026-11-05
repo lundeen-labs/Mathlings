@@ -2,6 +2,7 @@ import type { SceneEvent } from "../interaction/scene";
 import type { Activity, ActivityOf, CpaLevel, Expr, HintHighlight } from "../core/types";
 import { kindKey, type KindKey } from "../core/kind";
 import { diagnose } from "./diagnose";
+import { strategyOf } from "./strategy";
 
 /**
  * A three-way choice: the side with more, or "equal" (a compare item); the side that goes down, or
@@ -317,6 +318,9 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
       return _exhaustive;
     }
   }
-  // Only wrong answers carry a misconception tag; correct answers stay tag-free.
-  return correct ? { correct: true } : { correct: false, misconceptionTag: diagnose(activity, answer) };
+  // Only wrong answers carry a misconception tag; correct answers stay tag-free. A strategy is named on
+  // right and wrong answers alike (a right sum counted on from the smaller addend is the case that matters).
+  const grade: Grade = correct ? { correct: true } : { correct: false, misconceptionTag: diagnose(activity, answer) };
+  const strategy = strategyOf(activity, answer);
+  return strategy === undefined ? grade : { ...grade, strategy };
 }
