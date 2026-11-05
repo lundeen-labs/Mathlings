@@ -1,5 +1,5 @@
 {
-  "about": "npm run check:kinds no-new-violator ratchet (contract docs/curriculum/delivery/wave-1b.md E23, F6). Keys: kind | item id | tier | state | size. Values: the failures that screen had when it was recorded (e2e/kinds-probe.mjs header). A failure not listed fails the run, and so does a listed one that passes: delete it. Recorded by F6 for Wave 1a's kinds; afterwards the list may only shrink.",
+  "about": "npm run check:kinds no-new-violator ratchet (contract docs/curriculum/delivery/wave-1b.md E23, F6). Keys: kind | item id | tier | state | size. Values: the failures that screen had when it was recorded (e2e/kinds-probe.mjs header). A failure not listed fails the run, and so does a listed one that passes: delete it. Recorded by F6 for Wave 1a's kinds; afterwards the list may only shrink. F7 shrank it (the docked hint panels); the review of F7 added the axe failures of the miss rows at 640x320, first measured then (every one a rule those screens failed before F7 too), and Coconut Spill's pictorial miss at 640x320 regained counter-0 and counter-3 (its board keeps its room: a column would pack its placed coconuts under 24 px), both listed at F6.",
   "offenders": {
     "balance_equation:any_slot | balance_equation:any_slot-10=9+1-rl | concrete | fresh | 640x320": [
       "axe:target-size",
@@ -94,6 +94,7 @@
       "pitch:weight-9"
     ],
     "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | concrete | miss | 640x320": [
+      "axe:target-size",
       "pitch:weight-0",
       "pitch:weight-1",
       "pitch:weight-10",
@@ -199,6 +200,7 @@
       "pitch:weight-9"
     ],
     "balance_equation:any_slot | balance_equation:any_slot-4=1+3-rr | pictorial | miss | 640x320": [
+      "axe:target-size",
       "pitch:weight-0",
       "pitch:weight-1",
       "pitch:weight-10",
@@ -319,6 +321,7 @@
       "pitch:weight-9"
     ],
     "balance_equation:default | balance:1+1:r | concrete | miss | 640x320": [
+      "axe:target-size",
       "pitch:weight-0",
       "pitch:weight-1",
       "pitch:weight-10",
@@ -404,6 +407,7 @@
       "pitch:weight-9"
     ],
     "balance_equation:default | balance:1+1:r | pictorial | miss | 640x320": [
+      "axe:target-size",
       "pitch:weight-0",
       "pitch:weight-1",
       "pitch:weight-10",
@@ -586,6 +590,7 @@
       "pitch:weight-9"
     ],
     "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | concrete | miss | 640x320": [
+      "axe:target-size",
       "pitch:weight-0",
       "pitch:weight-1",
       "pitch:weight-10",
@@ -699,6 +704,7 @@
       "pitch:weight-9"
     ],
     "balance_equation:turnaround | balance_equation:turnaround-2+3-rl | pictorial | miss | 640x320": [
+      "axe:target-size",
       "pitch:weight-0",
       "pitch:weight-1",
       "pitch:weight-10",
@@ -957,6 +963,7 @@
       "pitch:unit-src-9"
     ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | concrete | miss | 640x320": [
+      "axe:target-size",
       "pitch:unit-src-0",
       "pitch:unit-src-1",
       "pitch:unit-src-10",
@@ -1189,6 +1196,7 @@
       "pitch:unit-src-9"
     ],
     "base_ten_compose:bundle | base_ten_compose:bundle-20 | pictorial | miss | 640x320": [
+      "axe:target-size",
       "pitch:unit-src-0",
       "pitch:unit-src-1",
       "pitch:unit-src-10",
@@ -1568,6 +1576,7 @@
       "pitch:unit-src-9"
     ],
     "base_ten_compose:default | base_ten:11 | concrete | miss | 640x320": [
+      "axe:target-size",
       "pitch:rod-src-0",
       "pitch:rod-src-1",
       "pitch:rod-src-2",
@@ -1774,6 +1783,7 @@
       "pitch:unit-src-9"
     ],
     "base_ten_compose:default | base_ten:11 | pictorial | miss | 640x320": [
+      "axe:target-size",
       "pitch:rod-src-0",
       "pitch:rod-src-1",
       "pitch:rod-src-2",
@@ -2039,13 +2049,22 @@
       "tap:fact-backspace",
       "tap:fact-done"
     ],
+    "fact_recall:default | fact:1+1 | abstract | miss | 640x320": [
+      "axe:target-size"
+    ],
     "fact_recall:default | fact:1+1 | concrete | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
     ],
+    "fact_recall:default | fact:1+1 | concrete | miss | 640x320": [
+      "axe:target-size"
+    ],
     "fact_recall:default | fact:1+1 | pictorial | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
+    ],
+    "fact_recall:default | fact:1+1 | pictorial | miss | 640x320": [
+      "axe:target-size"
     ],
     "fact_recall:default | fact:20-10 | concrete | fresh | 640x320": [
       "fit:clipped"
@@ -2054,9 +2073,15 @@
       "tap:fact-backspace",
       "tap:fact-done"
     ],
+    "fact_recall:within_5 | fact_recall:within_5-0+2 | abstract | miss | 640x320": [
+      "axe:target-size"
+    ],
     "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
+    ],
+    "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | miss | 640x320": [
+      "axe:target-size"
     ],
     "fact_recall:within_5 | fact_recall:within_5-0+2 | concrete | offer | 640x320": [
       "fit:clipped",
@@ -2071,6 +2096,9 @@
     "fact_recall:within_5 | fact_recall:within_5-0+2 | pictorial | fresh | 360x560": [
       "tap:fact-backspace",
       "tap:fact-done"
+    ],
+    "fact_recall:within_5 | fact_recall:within_5-0+2 | pictorial | miss | 640x320": [
+      "axe:target-size"
     ],
     "make_ten:default | make_ten:1 | abstract | offer | 640x320": [
       "fit:clipped",
@@ -2172,8 +2200,10 @@
       "tap:counter-2"
     ],
     "make_ten:spill | make_ten:spill-4-1 | pictorial | miss | 640x320": [
+      "tap:counter-0",
       "tap:counter-1",
-      "tap:counter-2"
+      "tap:counter-2",
+      "tap:counter-3"
     ],
     "make_ten:spill | make_ten:spill-4-1 | pictorial | offer | 640x320": [
       "tap:counter-1",
@@ -2379,6 +2409,7 @@
       "pitch:counter-9"
     ],
     "ten_frame_build:default | ten_frame_build:11 | concrete | miss | 640x320": [
+      "axe:target-size",
       "pitch:counter-0",
       "pitch:counter-1",
       "pitch:counter-10",
@@ -2530,6 +2561,7 @@
       "pitch:counter-9"
     ],
     "ten_frame_build:default | ten_frame_build:11 | pictorial | miss | 640x320": [
+      "axe:target-size",
       "pitch:counter-0",
       "pitch:counter-1",
       "pitch:counter-10",
@@ -2853,6 +2885,7 @@
       "tap:tenframe-done"
     ],
     "ten_frame_build:scatter | ten_frame_build:scatter-2-1 | pictorial | miss | 640x320": [
+      "axe:target-size",
       "tap:counter-0",
       "tap:counter-1",
       "tap:number-choice-1",

@@ -8,10 +8,12 @@
 // The matrix (E23, trimmed so a full run stays near 30 minutes): every kind-tier's demonstration rung at
 // all six sizes, fresh; the demonstration rung after one miss and with Newton's offer docked at 640x320
 // and 844x340; the two more ladder items per kind-tier at 640x320, fresh; and axe once per item and tier,
-// at 640x320, fresh. Each screen fails on:
+// at 640x320, fresh, and again after the miss at 640x320 (Newton's docked words, F7). Each screen fails on:
 //   fit:scroll-y / fit:scroll-x   the page scrolls
 //   fit:clipped                   the one-screen frame cuts content off (more than 2 px)
 //   fit:done-off-screen           a Done button is not wholly on screen
+//   fit:hint-scrolls              Newton's words docked on a sideways phone are taller than their box (they scroll;
+//                                 measured after the first miss, so a first miss's words fit their room)
 //   tap:<name>                    a piece, key or choice on the board (or the offer's buttons) does not answer a
 //                                 tap at its centre (document.elementFromPoint lands on something else; for a free
 //                                 piece, another free piece of the same sort counts as answering: trays pack pieces
@@ -52,7 +54,7 @@ const SIZES = {
   "1180x820": { width: 1180, height: 820, phone: false }, // iPad, sideways
 };
 const STATE_SIZES = ["640x320", "844x340"]; // where the miss and offer states are measured
-const LADDER_SIZE = "640x320"; // where the two more ladder items are measured, and axe runs
+const LADDER_SIZE = "640x320"; // where the two more ladder items are measured, and axe runs (fresh, and after the miss)
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const SETTLE_MS = 400; // after the screen is up: the board has fitted its box (motion is reduced)
 
@@ -86,6 +88,11 @@ function failuresInPage({ phone }) {
   for (const done of [...document.querySelectorAll("button")].filter((b) => /^\s*✓?\s*Done\s*$/.test(b.textContent ?? ""))) {
     const r = done.getBoundingClientRect();
     if (!(r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth)) fails.push("fit:done-off-screen");
+  }
+  // Newton's docked words (player/ActivityPlayer.tsx DockedWords): a box of their own on a sideways phone, which must
+  // hold them; floating in his bubble they lay nothing out (display: contents), and the bubble is measured as above.
+  for (const words of document.querySelectorAll('[data-testid="hint-notes"], [data-testid="demonstration"]')) {
+    if (getComputedStyle(words).display !== "contents" && words.scrollHeight - words.clientHeight > 1) fails.push("fit:hint-scrolls");
   }
   const nameOf = (el) => el.getAttribute("data-entity-id") ?? el.getAttribute("data-testid") ?? el.getAttribute("aria-label") ?? (el.textContent ?? "").trim().slice(0, 24);
   const isFree = (el) => el.getAttribute("data-testid") === "entity-node" && (el.textContent ?? "").includes(", free");
@@ -168,7 +175,7 @@ const rows = [];
 for (const k of chosen) {
   const base = { kind: k.kind, tier: k.tier };
   for (const size of Object.keys(SIZES)) rows.push({ ...base, id: k.demo, state: "fresh", size, axe: size === LADDER_SIZE });
-  for (const size of STATE_SIZES) for (const state of ["miss", "offer"]) rows.push({ ...base, id: k.demo, state, size, axe: false });
+  for (const size of STATE_SIZES) for (const state of ["miss", "offer"]) rows.push({ ...base, id: k.demo, state, size, axe: state === "miss" && size === LADDER_SIZE });
   for (const id of k.more) rows.push({ ...base, id, state: "fresh", size: LADDER_SIZE, axe: true });
 }
 rows.sort((a, b) => a.size.localeCompare(b.size));
