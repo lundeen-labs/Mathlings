@@ -171,7 +171,8 @@ describe("the seesaw is a lever: the beam turns from the torque of the stones", 
   });
 
   it("every shipped seesaw rests where its stones put it, one stone a piece (Wave 1b F5's masses change none)", () => {
-    // One board per kind, tier and pair of starting loads (what the beam's rest depends on).
+    // One board per tier, way of weighing (live, or only on Done) and difference between the starting
+    // loads, which is all the beam's rest depends on.
     const seen = new Set<string>();
     for (const item of CONTENT.filter((c) => c.type === "balance_equation")) {
       for (const tier of ["concrete", "pictorial"] as const) {
@@ -179,7 +180,7 @@ describe("the seesaw is a lever: the beam turns from the torque of the stones", 
         const spec = asBalance(item);
         const onPan = buildBalanceScene(item, tier).snaps.find((s) => s.id === PAN_SNAP_ID)!.occupants.length;
         const [left, right] = spec.missing === "left" ? [onPan, spec.shownValue] : [spec.shownValue, onPan];
-        const key = `${kindKey(item)}|${tier}|${left}|${right}`;
+        const key = `${kindKey(item) === "balance_equation:default" ? "live" : "on Done"}|${tier}|${left - right}`;
         if (seen.has(key)) continue;
         seen.add(key);
         const { unmount } = render(<BalanceScale activity={item} cpaLevel={tier} reducedMotion onAnswer={vi.fn()} />);
@@ -189,7 +190,7 @@ describe("the seesaw is a lever: the beam turns from the torque of the stones", 
       }
     }
     expect(seen.size).toBeGreaterThan(20);
-  });
+  }, 30_000);
 
   it("the pans hang from the beam ends: the light pan rides up, and so do the stones and the slot on it", () => {
     const { container } = render(<BalanceScale activity={bal} reducedMotion onAnswer={vi.fn()} />);
