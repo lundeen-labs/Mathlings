@@ -7,6 +7,7 @@ import { REGIONS } from "../rewards/catalog";
 import { WORLD_LANDS } from "../world/graph"; // the World map's 14 lands, to match against the story's
 import { LAND_ART, PLACE_ART } from "./artDirection"; // what the painters draw, kept out of the app
 import { LANDS, livePlaces } from "./lands"; // the story's lands, and the filter that skips charted areas
+import { PLACE_NOTES } from "./placeNotes"; // each place's need, catchphrase and fact source, kept out of the app
 import { allStoryBeats, dueBeats, localDay, nextBeat, placeGoal, storyState } from "./progress"; // allStoryBeats: what the narration renders
 import { CHARTED_SKILLS } from "./skills";
 import { BANNED_CHILD_WORDS, TERMS } from "./terms"; // the banned words, and the frozen terminology table (story bible §3)
@@ -34,7 +35,7 @@ function childLines(): string[] {
   const out: string[] = [];
   for (const land of LANDS) {
     out.push(land.arrival, land.farewell);
-    for (const p of land.places) out.push(p.need, p.thanks, p.guide.catchphrase, p.guide.fact);
+    for (const p of land.places) out.push(PLACE_NOTES[p.id].need, p.thanks, PLACE_NOTES[p.id].catchphrase, p.guide.fact); // the notes keep the copy rules too
   }
   return out;
 }
@@ -158,9 +159,19 @@ describe("the saga's lands", () => {
     for (const land of LANDS)
       for (const p of land.places) {
         expect(p.guide.sound.length).toBeGreaterThan(0);
-        expect(p.guide.catchphrase.length).toBeGreaterThan(0);
-        expect(p.guide.factSource, `${p.guide.name}'s fact needs a source`).toMatch(/^https:\/\//);
+        expect(p.guide.fact.length).toBeGreaterThan(0);
+        expect(PLACE_NOTES[p.id].catchphrase.length, p.id).toBeGreaterThan(0);
+        expect(PLACE_NOTES[p.id].factSource, `${p.guide.name}'s fact needs a source`).toMatch(/^https:\/\//);
       }
+  });
+
+  it("keeps the place notes complete: one per place, in story order, every field written, none for a stray id", () => {
+    const placeIds = LANDS.flatMap((l) => l.places.map((p) => p.id)); // every place, charted areas too
+    expect(Object.keys(PLACE_NOTES)).toEqual(placeIds); // same places, same order
+    for (const [id, notes] of Object.entries(PLACE_NOTES)) {
+      expect(Object.keys(notes).sort(), id).toEqual(["catchphrase", "factSource", "need"]);
+      for (const words of [notes.need, notes.catchphrase, notes.factSource]) expect(words.trim().length, id).toBeGreaterThan(0);
+    }
   });
 
   it("keeps the art direction complete: one painting note per land and per place, and none for a stray id", () => {
@@ -172,7 +183,7 @@ describe("the saga's lands", () => {
     for (const art of Object.values(PLACE_ART)) for (const words of [art.stage, art.props]) expect(words.trim().length).toBeGreaterThan(0);
   });
 
-  it("keeps the art direction out of the app: no app module imports it", () => {
+  it("keeps the art direction and the place notes out of the app: no app module imports either", () => {
     const root = resolve(__dirname, ".."); // the repository
     const skip = new Set(["node_modules", "dist", "godot", "docs", "notebooks", "public", "android", "ios", "e2e", "scripts", "test-results"]); // not app code
     const importers: string[] = [];
@@ -181,11 +192,12 @@ describe("the saga's lands", () => {
         if (entry.name.startsWith(".") || skip.has(entry.name)) continue; // hidden folders and non-app trees
         const path = join(dir, entry.name);
         if (entry.isDirectory()) walk(path);
-        else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) && /artDirection["']/.test(readFileSync(path, "utf8"))) importers.push(path); // an app module naming it
+        else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) && /(artDirection|placeNotes)["']/.test(readFileSync(path, "utf8"))) importers.push(path); // an app module naming one
       }
     };
     walk(root);
-    expect(importers).toEqual([]); // the painters' notes would ship to every tablet (about 4 KB gzip)
+    // The painters' notes would ship to every tablet (about 4 KB gzip), the place notes about 2.5 KB (trim T1).
+    expect(importers).toEqual([]);
   });
 
   it("never gives one animal two areas inside the same land", () => {

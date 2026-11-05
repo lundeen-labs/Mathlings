@@ -34,12 +34,10 @@ export interface Guide {
   animal: string;
   /** A sprite in the app's cast, once the guide has been drawn. */
   sprite?: AnimalId;
-  /** How the guide talks: one sound and one catchphrase (writing rule 7). */
+  /** How the guide talks: one sound (writing rule 7; the place's catchphrase is in `placeNotes.ts`). */
   sound: string;
-  catchphrase: string;
-  /** One true thing about the real animal, said in whole numbers and plain words, with its source. */
+  /** One true thing about the real animal, said in whole numbers and plain words (its source is in `placeNotes.ts`). */
   fact: string;
-  factSource: string;
 }
 
 export interface Place {
@@ -50,9 +48,8 @@ export interface Place {
   // The painted stage and the props are art direction, in `artDirection.ts` PLACE_ART (not loaded by the app).
   /** The skills practised here, one to five, in teaching order (world-design §3 gives Toucan Treetops five). */
   skills: SkillId[];
-  /** The adventure: what the place needs, and what changes when the child has helped. */
-  need: string;
-  /** Said when the place's skills are all mastered. */
+  // What the place needs (the adventure's premise) is a note in `placeNotes.ts` PLACE_NOTES (not loaded by the app).
+  /** Said when the place's skills are all mastered: what changes when the child has helped. */
   thanks: string;
   /** The subject the place teaches: its land's subject (`world/graph.ts` WORLD_LANDS), shown first on the topic card. */
   subject: Subject;
