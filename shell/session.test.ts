@@ -7,7 +7,7 @@ import { mastersSkill } from "../content/kinds"; // which kinds can master a ski
 import { REGIONS } from "../rewards/catalog";
 import { getAllAttempts, getAllFacts, getOwnedRewards, openMathlingsDB, putAttempt, putMastery } from "../persistence/db"; // read saved rewards back
 import { storyFor } from "../game/story"; // the ask the child sees and hears
-import { kindKey, type KindKey, rangeBand } from "../core/kind";
+import { ALL_KINDS, kindKey, type KindKey, rangeBand } from "../core/kind";
 import type { Activity, SkillId } from "../core/types";
 import { kindLadders, skillLadders, STRATEGY_EVIDENCE } from "../mastery/evidence";
 import { bktParamsFor, KIND_HOLD_SUCCESSES } from "../mastery/kinds";
@@ -873,10 +873,26 @@ describe("attempts to mastery (ratchet)", () => {
       if (boundFor(sk) > MAX_ATTEMPTS) expect(sk, `${sk}'s bound ${boundFor(sk)}`).toBe("fluency.count_on");
     }
   });
+  /**
+   * Wave 1b's eight kinds (contract wave-1b.md section 3.2). Counted by own items only (F7), a skill would
+   * stop counting the Wave 1a items that only support it (Under the Leaf's for making ten, Coconut Countdown's
+   * for one more and one less: 6 items each by the old count at the F tip, 4 by the new). So a skill is also held
+   * to its bound by the count before F7, every item that lists it, leaving out only a Wave 1b item that cannot
+   * master it: Wave 1a's ratchet is as strict as it was, and a package's supporting items (Count On From the
+   * Bigger's for adding within 20, the scratch landing) are no tries of the skill they support.
+   */
+  const WAVE_1B_KINDS: ReadonlySet<KindKey> = new Set<KindKey>([
+    "ten_frame_build:separate", "ten_frame_build:double", "ten_frame_build:story", "balance_equation:true_false",
+    "balance_equation:heavier", "number_line_jump:count_on", "base_ten_compose:another_way", "compare_quantity:spots",
+  ]);
+  it("names Wave 1b's eight kinds, every one a shipped kind of the content", () => {
+    expect(WAVE_1B_KINDS.size).toBe(8);
+    for (const k of WAVE_1B_KINDS) expect(ALL_KINDS, k).toContain(k);
+  });
   const withItems = REGIONS.map((r, i) => ({ r, i })).filter(({ r }) => CONTENT.some((c) => c.skills.some((sk) => r.skills.includes(sk))));
   for (const { r, i } of withItems) {
     for (const start of ["cold", "after the places before it"] as const) {
-      it(`${r.name}, ${start}: every skill is mastered within ${MAX_ATTEMPTS} of its own items`, async () => {
+      it(`${r.name}, ${start}: every skill is mastered within ${MAX_ATTEMPTS} of its own items, and of every Wave 1a item that lists it`, async () => {
         if (start !== "cold") {
           const seeds: Record<SkillId, number> = {};
           for (const before of REGIONS.slice(0, i)) for (const sk of before.skills) seeds[sk] = 0.97;
@@ -884,13 +900,23 @@ describe("attempts to mastery (ratchet)", () => {
         }
         const s = track(await createSession(undefined, r.id, () => 1_000_000_000_000));
         const skills = r.skills.filter((sk) => CONTENT.some((c) => c.skills.includes(sk)));
-        const tries: Record<SkillId, number> = {};
+        const tries: Record<SkillId, number> = {}; // its own items (SIM-1's count since F7)
+        const listed: Record<SkillId, number> = {}; // every item listing it but a Wave 1b one that cannot master it
         const known = (sk: SkillId) => isMastered(s.mastery()[sk] ?? { pKnown: 0 });
         for (let n = 0; n < 200 && !skills.every(known); n += 1) {
           const item = s.current()!;
-          for (const sk of item.skills) if (!known(sk) && mastersSkill(item, sk)) tries[sk] = (tries[sk] ?? 0) + 1;
+          for (const sk of item.skills) {
+            if (known(sk)) continue;
+            const own = mastersSkill(item, sk);
+            if (own) tries[sk] = (tries[sk] ?? 0) + 1;
+            if (own || !WAVE_1B_KINDS.has(kindKey(item))) listed[sk] = (listed[sk] ?? 0) + 1;
+          }
           await s.submit(tryOf(item, true));
-          for (const sk of skills) if (known(sk)) expect(tries[sk] ?? 0, `${sk} mastered after ${tries[sk]} items`).toBeLessThanOrEqual(boundFor(sk));
+          for (const sk of skills) {
+            if (!known(sk)) continue;
+            expect(tries[sk] ?? 0, `${sk} mastered after ${tries[sk]} of its own items`).toBeLessThanOrEqual(boundFor(sk));
+            expect(listed[sk] ?? 0, `${sk} mastered after ${listed[sk]} items that list it`).toBeLessThanOrEqual(boundFor(sk));
+          }
         }
         expect(skills.filter((sk) => !known(sk)), "every skill mastered").toEqual([]);
       });
