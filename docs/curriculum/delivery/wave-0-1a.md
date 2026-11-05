@@ -319,6 +319,11 @@ Zero new activity items. Everything after F0 only adds content inside files it o
   Spill (#32 spill) `skills: ["operations.number_bonds_10", "fluency.make_ten"]` (home skill first, so `regionOf`
   keeps them at Hammock Hollow), then drop make_ten's `VARIETY_PENDING` entry. If P4 ships no whole-10 items, INT adds
   `fluency.make_ten` to the exact list with a wave and a reason instead.
+  **As built, wave review (2026-11-04):** spill items train `operations.number_bonds_10` only (a spill finds no
+  complement), so make_ten's second kind is Under the Leaf's whole-10 items alone: still two kinds, so
+  `VARIETY_PENDING` is unchanged. Neither of them masters make ten (`content/kinds.ts` `mastersSkill`); since the
+  fix-verify pass (2026-11-05) `ONE_MASTERING_KIND` lists `fluency.make_ten` with Make a Ten First (#37) as its
+  second mastering kind, and Coconut Spill is `supportOnly` for number bonds as well.
 - **Closure from below found two dead tags.** Leap Frog declared `numberline.added-not-subtracted` but only leaps
   forward: dropped from its list. `equality.operator-on-equals` is dead on every whole-side balance item (the
   expression's sum is the key); it stays declared, in the exact `UNPRODUCED` ratchet in
