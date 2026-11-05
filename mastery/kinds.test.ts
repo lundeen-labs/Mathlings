@@ -5,9 +5,13 @@ import { ALL_KINDS, type KindKey } from "../core/kind";
 import { CONTENT } from "../content/index";
 import { REACH_COST } from "./evidence";
 import { NOT_READY_COST } from "./select";
+import { SKILL_DAG } from "./dag";
 import {
   bktParamsFor,
   factKey,
+  KIND_GUESS,
+  SKILL_GUESS,
+  SPILL_GUESS,
   KIND_HOLD_COST,
   KIND_HOLD_SUCCESSES,
   KIND_STAY_COST,
@@ -170,6 +174,30 @@ describe("a supporting kind never takes over a skill's run (Wave 1b contract E16
 });
 
 describe("BKT guess and slip per kind", () => {
+  /** The if-chain `bktParamsFor` was before the table (f95f5cd): the table must give the same for every kind. */
+  const before = (kind: KindKey): number =>
+    kind === "compare_quantity:default" || kind === "compare_quantity:numerals" ? 1 / 3 : kind === "make_ten:spill" ? SPILL_GUESS : 0.1;
+
+  it("the table gives every kind the guess the old rule gave it, for the kind and for every skill", () => {
+    expect(Object.keys(KIND_GUESS).sort(), "one row per kind, and only kinds").toEqual([...ALL_KINDS].sort());
+    for (const kind of ALL_KINDS) {
+      expect(bktParamsFor(kind), kind).toEqual({ ...BKT_DEFAULTS, pGuess: before(kind) });
+      for (const skill of Object.keys(SKILL_DAG)) expect(bktParamsFor(kind, skill), `${kind} for ${skill}`).toEqual({ ...BKT_DEFAULTS, pGuess: before(kind) });
+    }
+    expect(SKILL_GUESS, "no kind has a per-skill guess yet").toEqual({});
+  });
+
+  it("a per-skill guess wins over the kind's for that skill only", () => {
+    SKILL_GUESS["number_line_jump:count_on_from"] = { "number_sense.count": 0.5 };
+    try {
+      expect(bktParamsFor("number_line_jump:count_on_from", "number_sense.count").pGuess).toBe(0.5);
+      expect(bktParamsFor("number_line_jump:count_on_from", "number_sense.count_sequence").pGuess).toBe(KIND_GUESS["number_line_jump:count_on_from"]);
+      expect(bktParamsFor("number_line_jump:count_on_from").pGuess, "no skill: the kind's guess").toBe(KIND_GUESS["number_line_jump:count_on_from"]);
+    } finally {
+      delete SKILL_GUESS["number_line_jump:count_on_from"];
+    }
+  });
+
   it("a three-way choice is a one-in-three guess, a spill one in two; a board or a number pad is a rare lucky answer", () => {
     expect(bktParamsFor("compare_quantity:default").pGuess).toBeCloseTo(1 / 3);
     expect(bktParamsFor("compare_quantity:numerals").pGuess).toBeCloseTo(1 / 3);

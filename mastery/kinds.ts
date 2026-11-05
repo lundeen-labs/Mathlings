@@ -220,18 +220,57 @@ export function rotationCost(
 /** BKT's guess for Coconut Spill: a child who moves one coconut at random is right about half the time. */
 export const SPILL_GUESS = 0.5;
 
+/** BKT's guess on a board the child builds or a number pad: a lucky right answer is rare. */
+const BUILT_GUESS = 0.1;
+/** BKT's guess on a three-way choice (the first, the second, the same): one in three. */
+const THREE_WAY_GUESS = 1 / 3;
+
 /**
- * BKT's guess and slip for an item's kind. Comparing two quantities or two numerals is a choice among
- * three answers (the first, the second, the same), so a lucky right answer is one in three. Coconut Spill
- * takes any split but the one shown, so a lucky right answer is about one in two ({@link SPILL_GUESS}).
- * Every other kind is built on a board or typed on a number pad, where a lucky right answer is rare.
+ * BKT's guess for each kind: the chance that a child who does not know the skill still answers right.
+ * Comparing two quantities or two numerals is a choice among three answers, so one in three. Coconut
+ * Spill takes any new split: nearly any one coconut moved to the other shell is right, so a right answer
+ * says little ({@link SPILL_GUESS}; wave review, 2026-11-04). Every other kind is built on a board or
+ * typed on a number pad. A row per kind, so a new kind cannot ship without naming its honest guess.
  */
-export function bktParamsFor(kind: KindKey): BktParams {
-  if (kind === "compare_quantity:default" || kind === "compare_quantity:numerals") return { ...BKT_DEFAULTS, pGuess: 1 / 3 };
-  // Coconut Spill takes any new split: nearly any one coconut moved to the other shell is right, so a
-  // right answer says little (wave review, 2026-11-04).
-  if (kind === "make_ten:spill") return { ...BKT_DEFAULTS, pGuess: SPILL_GUESS };
-  return { ...BKT_DEFAULTS, pGuess: 0.1 };
+export const KIND_GUESS: Record<KindKey, number> = {
+  "ten_frame_build:default": BUILT_GUESS,
+  "ten_frame_build:chain": BUILT_GUESS,
+  "ten_frame_build:scatter": BUILT_GUESS,
+  "ten_frame_build:fill_to": BUILT_GUESS,
+  "ten_frame_build:join": BUILT_GUESS,
+  "number_line_jump:default": BUILT_GUESS,
+  "number_line_jump:leap": BUILT_GUESS,
+  "number_line_jump:count_on_from": BUILT_GUESS,
+  "number_line_jump:decades": BUILT_GUESS,
+  "number_line_jump:count_back": BUILT_GUESS,
+  "make_ten:default": BUILT_GUESS,
+  "make_ten:spill": SPILL_GUESS,
+  "make_ten:hidden": BUILT_GUESS,
+  "base_ten_compose:default": BUILT_GUESS,
+  "base_ten_compose:bundle": BUILT_GUESS,
+  "balance_equation:default": BUILT_GUESS,
+  "balance_equation:turnaround": BUILT_GUESS,
+  "balance_equation:any_slot": BUILT_GUESS,
+  "compare_quantity:default": THREE_WAY_GUESS,
+  "compare_quantity:numerals": THREE_WAY_GUESS,
+  "fact_recall:default": BUILT_GUESS,
+  "fact_recall:within_5": BUILT_GUESS,
+};
+
+/**
+ * Per-skill overrides of {@link KIND_GUESS}, for a kind whose guess differs by the skill it is evidence
+ * for (Wave 1b's Count On From the Bigger: a two-way start choice for counting on, a position on the line
+ * for adding within 20). Empty until such a kind ships.
+ */
+export const SKILL_GUESS: Partial<Record<KindKey, Partial<Record<SkillId, number>>>> = {};
+
+/**
+ * BKT's guess and slip for an item's kind, and for one of its skills when the kind's guess differs by
+ * skill ({@link SKILL_GUESS}; otherwise {@link KIND_GUESS}). The slip is the default for every kind.
+ */
+export function bktParamsFor(kind: KindKey, skill?: SkillId): BktParams {
+  const bySkill = skill === undefined ? undefined : SKILL_GUESS[kind]?.[skill];
+  return { ...BKT_DEFAULTS, pGuess: bySkill ?? KIND_GUESS[kind] };
 }
 
 /**

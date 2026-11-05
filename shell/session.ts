@@ -320,7 +320,7 @@ export async function createSession(
   /** BKT's update for one skill, held under the threshold until its range is shown. */
   function nextState(skill: SkillId, item: Activity, correct: boolean, solvedNow: typeof solved) {
     const before = mastery[skill] ?? initBkt();
-    const after = updateBkt(before, correct, bktParamsFor(kindKey(item)));
+    const after = updateBkt(before, correct, bktParamsFor(kindKey(item), skill)); // the kind's guess for this skill
     return { pKnown: gatedPKnown(before.pKnown, after.pKnown, rangeShown(skill, solvedNow, ladders, masters)) };
   }
 
