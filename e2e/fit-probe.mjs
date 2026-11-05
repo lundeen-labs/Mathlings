@@ -169,7 +169,12 @@ async function padBlocked(page) {
 /** Tuck the guide's ask bubble with one tap, as a child would, if it is up (it may cover keys while it is read). */
 async function tuckBubble(page) {
   const bubble = page.getByTestId("guide-bubble");
-  if (await bubble.isVisible()) { await bubble.click(); await page.waitForTimeout(300); }
+  if (!(await bubble.isVisible())) return;
+  // On a sideways phone the ask lets presses through to the board (Wave 1b F5, E19 a), so a tap on it would land
+  // on a piece: the guide's button hides it instead, as a child would without moving anything.
+  const through = await bubble.evaluate((el) => getComputedStyle(el).pointerEvents === "none");
+  await (through ? page.getByTestId("guide-button") : bubble).click();
+  await page.waitForTimeout(300);
 }
 
 /** After a celebration beat: press its Continue once it arms, and wait for the next item. */
@@ -326,8 +331,7 @@ for (const vp of VIEWPORTS) {
   // Newton's offer docked beside the board (after three first-try misses at Tower Cliffs): the screen still
   // fits, its buttons answer a tap, and every cell can still be tapped on the board, never on "← Map".
   await reachOffer(page);
-  const bubble = page.getByTestId("guide-bubble"); // the guide's ask may cover cells while it is read:
-  if (await bubble.isVisible()) { await bubble.click(); await page.waitForTimeout(300); } // one tap on it tucks it, as a child would
+  await tuckBubble(page); // the guide's ask may cover cells while it is read: one tap tucks it, as a child would
   rows.push({ vp: vp.name, screen: "place_valley + Newton's offer", ...(await measure(page)), blocked: (await offerBlocked(page)).join(" ") || "-" });
   await openMap(page); // back to the map
   // Newton's offer docked beside a number pad (Quick Facts at Seesaw River): every key, Back and Done answer a
