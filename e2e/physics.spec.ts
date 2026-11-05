@@ -50,7 +50,19 @@ test.describe("physics with motion on", () => {
     const from = await piece.boundingBox();
     const to = await cell.boundingBox();
     if (!from || !to) throw new Error("piece or cell has no box");
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    // A raw mouse press has no actionability wait, so wait until the banana itself would take a press
+    // at its centre: on a phone the guide's ask bubble pops in over the board's corner for a moment
+    // once its line starts, and a press during that pop lands on the bubble.
+    const [cx, cy] = [from.x + from.width / 2, from.y + from.height / 2];
+    await expect
+      .poll(() =>
+        piece.evaluate((el, [x, y]) => {
+          const hit = document.elementFromPoint(x, y);
+          return hit !== null && (hit === el || el.contains(hit));
+        }, [cx, cy]),
+      )
+      .toBe(true);
+    await page.mouse.move(cx, cy);
     await page.mouse.down();
     // Release a little above the cell: the banana falls the rest of the way.
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2 - 30, { steps: 12 });

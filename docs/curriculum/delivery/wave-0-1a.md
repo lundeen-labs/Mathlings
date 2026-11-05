@@ -24,7 +24,7 @@ defaults the scouts recommended; each can be overridden later without rework bey
 - Unit, lint, build, budget: `npm run verify` (plus `npm run knip`).
 - e2e: Playwright 1.58.1 wants chromium-1208; this container has 1243. Use the shim:
   `PLAYWRIGHT_BROWSERS_PATH=/tmp/claude-0/-home-user/d53321a8-e776-591a-ac22-419bc8effcae/scratchpad/pwb npm run e2e -- --workers=1`.
-  `e2e/visual.spec.ts` snapshots are Tyler/docker-only; never run `npm run e2e:update` here. `physics.spec.ts:74`
+  `e2e/visual.spec.ts` snapshots are Tyler/docker-only; never run `npm run e2e:update` here. `physics.spec.ts` "a seesaw loaded past its end stop" (line 74 until 2026-11-05, line 86 since)
   (phone seesaw) is a known red documented in CLAUDE.md.
 - Phone fit: `PLAYWRIGHT_BROWSERS_PATH=<same shim> npm run check:fit` (about 14 minutes).
 - Never run `npm run narration:build` or edit `public/audio/narration*.json` here.
@@ -405,6 +405,6 @@ P3, P4 and P5 are independent of P1 and P2. INT needs all of them.
 - A REGION with no journey stage crashes `Station`; `JungleRegionId` is a closed union.
 - The worked hint rung reveals the answer: demo attempts must be `guided` and skipped by BKT, Elo and solved sets.
 - Removable prefill: `placePrefill` must run after `createScene` (tray origins); `useInteraction` measures `touched` from the post-build version.
-- e2e on this container: Playwright 1.58.1 wants chromium-1208 (shim it); run with `--workers=1`; the phone seesaw (`physics.spec.ts:74`) is a known red; visual snapshots only on docker/Tyler.
+- e2e on this container: Playwright 1.58.1 wants chromium-1208 (shim it); run with `--workers=1`; the phone seesaw (`physics.spec.ts` "a seesaw loaded past its end stop" (line 74 until 2026-11-05, line 86 since)) is a known red; visual snapshots only on docker/Tyler.
 - The bundle entry is at 95%; `TOTAL_JS_BUDGET` counts lazy chunks too.
 - Knip fails on exports that lose their last importer (`LockIcon`, `isUnlocked`, `regionUnlocked`, `startStation`, `ALL_AREAS_OPEN`) and on new unused exports.
