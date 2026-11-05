@@ -428,7 +428,9 @@ child sees changes):
   offer's buttons answering a tap at its centre (`elementFromPoint`, with deviation 4); free pieces 24 CSS px apart
   on the five phone sizes; the tier shown. Motion is reduced and service workers blocked; a screen that differs from
   the list is measured once more on a fresh load. `--kinds=a,b` filters, `--workers` (default 2), `--record` rewrites
-  the kinds run's entries (F6 recorded Wave 1a's; afterwards the list may only shrink).
+  the kinds run's entries (F6 recorded Wave 1a's; afterwards the list may only shrink). Since the review of F7, axe
+  also runs on the `miss` row at 640x320 (248 screens with axe), and `fit:hint-scrolls` fails Newton's docked words
+  when they are taller than their box (so a package's first miss must fit, under R-PHONE).
 - **The ratchet** (`e2e/kinds-offenders.json`): **295 of the 744 screens fail today, 2,892 failures**: 1,954 pitch
   (trays packed under 24 px: the base-ten, balance and ten-frame trays at 640x320 and 360x560, E25's legacy tray
   spacing), 837 tap (547 of them after a miss, Newton's panels over the board, which F7 docks; 236 fresh: the ask
@@ -469,15 +471,19 @@ child sees changes):
 the package baseline; no content change, and no tall screen changes):
 - **E19 (b): Newton's panels dock on a sideways phone.** On a short screen (`SHORT_SCREEN_QUERY`), once a miss opens
   the hint or correction (or a demonstration's note), the panels and "Show me with ..." leave the guide's corner
-  (`player/GuideCorner.tsx` `dock`): beside a board they stand in a column at the play row's right, the board giving
-  up `HINT_DOCK_WIDTH` (`clamp(8rem, 40vw, 14rem)`) through a spacer in the row (`data-testid="hint-dock"`), the
-  column starting under the sound button; over a number-sentence pad (`padBoard`) they lie in a band along the top
+  (`player/GuideCorner.tsx` `dock`): beside a board they stand in a column at the board's left, under "← Map" and
+  above the guide's buttons, the board giving up `HINT_DOCK_WIDTH` (`clamp(8rem, 40vw, 14rem)`) through a spacer
+  that is last in the play row, which a short screen reverses (`data-testid="hint-dock"`); over a number-sentence
+  pad (`padBoard`) they lie in a band along the top
   between the Map and sound buttons (at most 126 px), above the pad's keys. Docked, the panels are compact
-  (`compact`, `data-compact`: smaller padding and type) and scroll inside the column; "Show me with ..." keeps a
-  56 px target and is reached by Tab and tap. The column is measured: `ActivityPlayer` takes the board's slot width
+  (`compact`, `data-compact`: smaller padding and type), and since the review (below) "Show me" stands in the
+  guide's row beside Newton in the column, or as a small tile in the band, so a first miss's words fit; later rungs
+  scroll in a focusable box with a fade and a cue. "Show me with ..." keeps a 56 px target and is reached by Tab
+  and tap. The column is measured: `ActivityPlayer` takes the board's slot width
   and reach before docking and, `DOCK_SETTLE_MS` (120) after, asks `game/boardFit.ts` `boardKeepsClear` (no target
   newly out of a press's reach by the phone gate's rule, no more overflow past the frame, and, drawn smaller, no
-  free piece newly under 24 px from its nearest neighbour; `slotWidth`, `boardReach`); a board that fails keeps the
+  piece, free or placed since the review, newly under 24 px from its nearest neighbour; `slotWidth`, `boardReach`);
+  a board that fails keeps the
   old corner bubble exactly as before, for the rest of the item. The dock is set once per item, so the board never
   flaps; the panel speaks once; a tall screen renders as before (the notes' wrapper is `contents` there).
 - **Measured, every Wave 1a kind's `miss` and `offer` screens at the four sideways sizes** (the official matrix has
@@ -566,10 +572,17 @@ the package baseline; no content change, and no tall screen changes):
   fails on the same two cross-place 7-runs as since F1 (Number Showdown, Under the Leaf); journeys 15 of 20
   Mathlings, rewards 50 of 64; the heuristic section is empty until the packages add learners. Packages compare
   with `npm run sim:compare -- scripts/sim/baseline.json <run.json> --kinds=<their kinds>`.
-- **Lighthouse at the F tip** (`flock /tmp/mathlings-4173.lock npm run lhci`, three runs): performance 0.83, 0.85,
-  0.85, **median 0.85** (INT-3's gate: 0.82); accessibility, best practices and SEO 1.00 every run.
+- **Lighthouse at the F tip** (`flock /tmp/mathlings-4173.lock npm run lhci`, one run each, on an idle container,
+  load average about 1): at the review's fixes (`09b8f00`'s build, five runs) performance **0.83, 0.83, 0.83, 0.85,
+  0.84: min 0.83, median 0.83, max 0.85** (total blocking time 157-214 ms, largest contentful paint 3.83 s every
+  run); accessibility, best practices and SEO 1.00 every run. Before them, at `6b857c0`: 0.83, 0.85, 0.85 (F7's
+  three) and 0.81, 0.84, 0.81 (the reviewer's three). This container moves the score by 0.02-0.04 between runs of
+  one build, so a three-run median is not reproducible: F7's first figure (0.85) set a gate the unchanged tip failed
+  in two of the reviewer's three runs. **INT-3's gate is the five-run median minus 0.03 (section 1): 0.80**, which
+  all eleven runs at the F tip clear (lowest 0.81). INT-3 reports at least five runs with their spread.
 - **`check:kinds` run time:** **9 min 9 s** with the build (the runner's own count 9 min 3 s for 744 screens, 186
   with axe), against F6's 6 min 32 s: the probe now waits for the font and misses 700 ms after the board settles.
+  With the review's axe on the miss rows (248 screens with axe): **9 min 12 s** (runner 9 min 6 s).
 - **Tests:** new `game/boardFit.test.ts` (6); `game/Stage.test.tsx` (1); `player/ActivityPlayer.test.tsx` (12: the
   miss committed when set after the board opened, and 11 on the dock: the column, kept, clear of the Map button, the
   band over a pad and over a sentence tier, a demonstration docking, "Show me with ..." by Tab and at 56 px, one
@@ -580,13 +593,68 @@ the package baseline; no content change, and no tall screen changes):
 - **Bundle** (gzip, against the F6 tip): entry 165,727 to **165,723 B (−4)**, board chunk 56,068 to 57,422 B
   (**+1,354**, the dock and its checks), stylesheets 9,534 to **9,645 B (+111**, the dock's classes; of 10,960) and
   753 B (0), all scripts 255,234 to **256,603 B of 252,850 (+1,369; 3,753 B over)**: only the TOTAL line fails, as E1
-  allows until INT-3.
+  allows until INT-3. After the review's fixes (against `6b857c0`): entry **165,726 B (+3)**, board chunk **58,168 B
+  (+746**, the words' box, its scroll reading and the cue), stylesheets **9,759 B (+114**, the cue, the fade, the
+  frame's ring; of 10,960) and 753 B (0), all scripts **257,331 B (+728; 4,481 B over)**: only the TOTAL line fails.
 - **Gates:** typecheck, vitest **2,193 tests / 161 files**, Biome, knip clean, build, budget as above; e2e
   (`--workers=1`, visual excluded) 102 tests: 101 passed, 1 failed, the known phone seesaw ("a seesaw loaded past its
   end stop", phone-landscape); `check:fit` **0 of 150** screens; `PROBE_PORT=4330 npm run check:kinds` green against
   the shrunk list (744 screens, 186 with axe; 228 failing screens, every one listed); `npm run narration:lines` and
   `npm run godot:data` leave `lines.json`, `pending.json`, `godot/data/*.json` and `scripts/regions.json`
-  byte-identical.
+  byte-identical. After the review's fixes: typecheck, vitest **2,206 tests / 162 files**, Biome, knip clean, build,
+  budget as above; e2e 102 tests: 101 passed, 1 failed, the known phone seesaw; `check:fit` **0 of 150**;
+  `PROBE_PORT=4330 npm run check:kinds` green against the updated list (744 screens, 248 with axe; 234 failing, every
+  one listed); `npm run narration:lines` and `npm run godot:data` leave the tree clean.
+- **Review of F7** (`61aa5ca` to the docs commit that adds this bullet). The review found the docked words too tall
+  for a first miss, a scroll box no key could reach, a frame of placed coconuts packed under a finger's width, and
+  no gate that saw any of it. Fixed, each measured on probe builds of `cc78aa4`, `6b857c0` and this tip
+  (`final.json` and the scripts in the F7 scratch folder):
+  1. **A first miss's words fit** (`cc7be1a`). "Show me with ..." left the words' height: docked it reads "Show me"
+     beside the concrete prop's picture (accessible name "Show me with bananas"), in the guide's row beside Newton in
+     the column (`GuideCorner` `hintAction`; shown and tucked with his bubble) or as a small tile, picture over
+     words, in the band over a pad; tall screens and the fallback bubble keep it in full. The compact panels lost
+     2 px of padding top and bottom and the words' gap 1 px. The tallest first miss of any Wave 1a item (the
+     demonstration rung and two more per kind-tier, 186 items at 640 x 320 and 844 x 340) takes 133 px of the
+     column's 144 at 640 x 320 and 113 of the band's 126; docked words that scroll after the first miss, every Wave
+     1a kind-tier at the four sizes: 12, 2, 18, 0 screens at the review → 0, 0, 0, 0.
+  2. **A scroll box keys can reach** (`cc7be1a`). The words have a box of their own (`DockedWords`), a group named
+     "Newton's hint"; while a later rung (Zen's breath, the worked example) is taller than the room it takes focus
+     (`tabIndex` 0, read by `player/useScrollMore.ts`), is ringed on its frame (`.jg-words`; the box's own outline
+     would be cut by its fade), and while more is below its foot fades under a small chevron. axe
+     `scrollable-region-focusable` on the miss screens at 640 x 320 and 844 x 340: 30 → 0 (the reviewer counted 31
+     with motion on). Driven to the third and fourth miss (six kind-tiers at both sizes), the box scrolls by 10-148
+     px, takes focus and is clean of that rule.
+  3. **Placed pieces a finger apart** (`61aa5ca`). `boardKeepsClear`'s pitch rule now measures every piece, free or
+     placed, so Coconut Spill's pictorial board at 640 x 320 keeps its room and the bubble floats as before F7: no
+     axe `target-size` failure the pre-dock build lacked, at the cost of `tap:counter-0` and `tap:counter-3` back on
+     that one screen (listed at F6). Tap failures after a miss, every Wave 1a kind-tier against `cc78aa4`: **640x320
+     309 → 62** (was 60 at the review's tip), 667x375 470 → 112, 844x340 238 → 10, 932x400 312 → 2; no screen has a
+     failure it did not have at `cc78aa4`; the offer state is identical to the review's tip at all four sizes.
+  4. **The gate sees it** (`09b8f00`). `check:kinds` runs axe on the miss row at 640 x 320 too (248 screens with
+     axe, was 186) and fails `fit:hint-scrolls` when docked words are taller than their box (none at the tip).
+     `e2e/kinds-offenders.json` took the new rows, judged line by line: the 19 miss rows at 640 x 320 failing axe
+     `target-size`, every one a rule its screen failed at `cc78aa4` too, and Spill's two taps above. **2,436 failures
+     on 234 screens** (2,415 on 228 at the review's tip, 2,892 on 295 at `cc78aa4`); nothing in the list is new
+     against `cc78aa4` but the axe rows, first measured now. Seen and left: the column holds more obscured pieces in
+     some trays (axe `target-size` nodes after a miss at 640 x 320: the default ten-frame 8-14 → 19, Bamboo Bundler's
+     concrete tier 11 → 22, the three seesaw kinds 6-7 → 11; the pads 4 → 1). The phone gate's 24 px pitch holds on
+     each, a tap on any free piece of a sort takes one of that sort, and refusing the column there brings back the
+     bubble over their pieces and Done (the tap failures above); the rule was already failing on all of them.
+  5. **SIM-1 says what F7 made it, and holds Wave 1a as before** (`0ca7c60`, section 3.3). The ratchet counts a
+     skill two ways: its own items, and every item that lists it but a Wave 1b item whose kind cannot master it. At
+     the tip the two differ for making ten at Lily Pond and one more and one less at Jaguar Rocks, both after the
+     places before them (6 items by the second count, 4 by the first: Under the Leaf's and Coconut Countdown's
+     supporting items), both within 6. The scratch landing again at `0ca7c60` with the package-file stubs: Q1 1 red,
+     Q2 5, Q3 11, Q4 6, all four 23, every one in the package's own files (Q3's `sceneDerive` cases until its own
+     `scenes/baseTenScene.ts` solves Another Way to Build); the ratchet green in every run.
+  6. **Docs:** the column is at the board's left (F7's note said right); the Lighthouse figure is five runs with
+     their spread, and INT-3's gate 0.80 (the Lighthouse bullet above and section 1).
+  Tests: `player/useScrollMore.test.tsx` (5); `player/ActivityPlayer.test.tsx` (6 new, 1 replaced: "Show me" in the
+  guide's row with its full name replaces the test that held it inside the hint area; tucked and shown with the
+  bubble; the band's tile; the words' group, focusable only while it scrolls, with the fade and the cue; a new miss
+  at the top; the tall screen's full label; the demonstration's group); `game/boardFit.test.ts` (1, placed pieces);
+  `shell/session.test.ts` (1, the eight Wave 1b kinds; the twelve ratchet cases hold the second count).
+  
 
 ## 1. Running the gates in this container
 
@@ -611,7 +679,8 @@ the package baseline; no content change, and no tall screen changes):
   and `PROBE_PORT=<your port> env PLAYWRIGHT_BROWSERS_PATH=<shim> npm run e2e:kinds -- <spec>`.
 - **Lighthouse:** `flock /tmp/mathlings-4173.lock npm run lhci`, three runs. In this GPU-less container performance read
   0.78-0.82 after the 1a review. F7 records the F-tip median; the gate is that median − 0.03, with accessibility, best
-  practices and SEO at 1.00.
+  practices and SEO at 1.00. One build's score moves by 0.02-0.04 between runs here, so the F-tip median is of five
+  runs (0.83: the gate is **0.80**), and INT-3 reports five runs with their spread.
 - **Learner simulation (from F1):** `npm run sim` (section 3.3). It is CPU-heavy and four CPUs are shared: one
   simulation at a time per worktree, limited with `SIM_REGION` and `SIM_SEEDS`, vitest at two forks.
 - **Narration:** never run `npm run narration:build` or edit `public/audio/narration*.json`. Run
@@ -1143,7 +1212,7 @@ Run it on the package branch with `npm run sim` (`SIM_REGION=<home place>[,<ever
 
 | Id | Criterion |
 |---|---|
-| SIM-1 | **Ratchet:** a perfect learner, cold and prior, masters every skill of every place within 6 of its own items (`shell/session.test.ts` "attempts to mastery", green). |
+| SIM-1 | **Ratchet:** a perfect learner, cold and prior, masters every skill of every place within its bound, counted two ways (`shell/session.test.ts` "attempts to mastery", green): (a) its own items, those whose kind can master it (`mastersSkill`), and (b) every item that lists it but a Wave 1b item whose kind cannot master it, so Wave 1a's items are counted as before F7 and a package's supporting items are no tries of the skill they support. The bound is max(6, the BKT floor on the skill's quickest mastering kind + 1 for the demonstration) (`rightAnswersToMaster`): 6 for every skill but `fluency.count_on`, 7 (its start is a one-in-two guess; a test pins that only it exceeds 6). At the F tip (a) and (b) differ for two Wave 1a skills, whose supporting items (b) still counts: making ten at Lily Pond after the places before it (6 by (b), 4 by (a): Under the Leaf's) and one more and one less at Jaguar Rocks after the places before it (6 and 4: Coconut Countdown's). `npm run sim:compare`'s SIM-1 counts (a) (`ratchetBound`). |
 | SIM-2 | **No regression:** base-goal items at 75%, 90% and 100%, cold and prior, for the home place and every place the kind's items enter: median at most +1 and p90 at most +3 against `scripts/sim/baseline.json`. The full goal grows by the new skills; report it, no gate. |
 | SIM-3 | **Served as learning:** (a) in-place at 75%: the kind's first non-demonstration learn or warm-up attempt comes within 10 items in ≥ 24 of 30 seeds. (b) cold at 75%: median non-demonstration learn or warm-up attempts of the kind before the place's goal **≥ 4 for a skill's only mastering kind** (#6, #36, #38 for count_on, #50, #67), with one own solve per facet before mastery in ≥ 27 of 30 seeds, and **≥ 2 for a second mastering kind** (#31); reported for a third (#43, #53). |
 | SIM-4 | **Real evidence:** each named heuristic learner, in isolation (`SIM_ISOLATE`), masters the kind's home skill in ≤ 2 of 40 seeds within 100 items, cold and in-place; the positive control (90%, same pool) masters it in ≥ 38 of 40. The uniform guesser on a choice kind and a `report: true` learner are reported against R; above R is an INT item. `KIND_GUESS`/`SKILL_GUESS` name the honest guess; a guess of 1/2 or worse forces `supportOnly` unless the skill has a rule in `STRATEGY_EVIDENCE`. |
