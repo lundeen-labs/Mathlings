@@ -69,6 +69,18 @@ between the DOM app and the engine.
     `guided: true`: BKT, Elo, the solved sets and the fact schedules skip it. The player reports whether
     the demonstration actually opened (`submit({ correct, guided })`, `wouldMaster(correct, guided)`): an
     answer given before it opened is an ordinary attempt. Either way the kind counts as played.
+    **Re-demonstration** (Wave 1b F4, contract E16 g): on a kind with a strategy rule (`mastery/evidence.ts`
+    `STRATEGY_EVIDENCE`: Count On From the Bigger), `REDEMO_AFTER_INEFFICIENT` (2) right first tries in a row
+    answered the slow way (a start on the smaller addend, from 0 or elsewhere) present the next item of the
+    kind as its demonstration rung with `demonstrate` set, logged guided; anything else on the kind (an
+    efficient start, a miss, a demonstration) starts the count again, and a reload rebuilds it from the log.
+  - **Strategy evidence** (Wave 1b F4, E14): `Answered.strategy` is the first try's strategy tag
+    (`Grade.strategy`; `App.tsx` passes `firstTry ? grade.strategy : undefined`). `submit` updates each skill's
+    BKT with `countsAs` (a right sum counted on from the smaller addend is a miss for counting on and a success
+    for adding within 20), records the solved sets and the kind run the same way, logs the attempt with its
+    strategy and updates `lastSeen`; Elo, the misses in a row, the hints, Newton's offer and the fact schedule
+    stay on correctness. `wouldMaster(correct, guided, strategy)` reads the same rule. A skill with range facets
+    (`content/kinds.ts` `RANGE_FACETS`) needs one own solve per facet (`facetLookup(CONTENT)`).
   - `offer`: after `OFFER_AFTER_MISSES` (3) first-try misses in a row while the area is on the on-ramp,
     the next item that is not a demonstration carries Newton's offer of a warm-up place (`placeId`,
     `placeName`, `line`, `speaker`). Never forced, and never nagging: the count starts again after each

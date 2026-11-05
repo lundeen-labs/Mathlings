@@ -228,6 +228,74 @@ stubs; no content change):
   (minified alone: +5.2 KB raw, about +1.7 KB gzip); the tables, schema fields and objects are the rest. A trim, if
   INT-3 wants one, is shorter rule messages; validation at import is unchanged.
 
+**F4** (`af20ec0` to `0e5c8ce`; answers, keys, grading, the oracle, strategy evidence and range facets; no content
+change, and no session plays differently):
+- **As specified:** the `match` answer and `position.from`; `Grade.strategy` (set only when a kind names one, so every
+  legacy grade object is unchanged); one total `answerKey(activity): AnswerKey` with the eight kinds' keys;
+  `keyAnswer`; `JUDGE_KINDS`; `gradeAnswer`'s branches; `demonstrable` reads a match by its target card's count; the
+  oracle's new shapes (`isCorrectByMath` still never calls the grader or the key; `UNPRODUCED` empty); the judge-kind
+  contract and the explicit skip list held equal to `JUDGE_KINDS`; `player/strategy.ts`, `strategyNumberLine` (E14's
+  total mapping) and its `PRODUCIBLE_STRATEGIES` row, with the closure test; `Attempt.strategy` and `attemptSchema`
+  (round trip, no version bump); `STRATEGY_EVIDENCE`, `countsAs`, `solvedFromAttempts(attempts, itemById?)`,
+  `FacetOf`, `rangeShown(..., facetOf?)`, `skillsShownBy(..., facetOf?)`; `RANGE_FACETS`; `recordKind` /
+  `kindRunsFromAttempts` on `countsAs`; the session's `Answered.strategy`, `wouldMaster(correct, guided, strategy)`
+  and `REDEMO_AFTER_INEFFICIENT`; the harness passes the learner's strategy; the player and shell wiring of §2.3
+  item 11; `audio/lines.ts` lists each strategy's praise.
+- **Deviations, each with its reason:**
+  1. The narrowed helpers are `numberKey(activity)` (the key of a number kind; throws, naming the item, on a choice)
+     and `boxKey(balance)` (a balance sentence's box, `slotValue(missing, unknown)`). The balance family reads
+     `boxKey`, every other caller `numberKey`. On a judge item `boxKey` is the right side's value (it has no box),
+     so `asBalance` and the balance diagnoser do not throw on one: Q2 branches before reaching them.
+  2. `keyAnswer` gives a count on `from: max(start, step)`, the efficient start, so the key answer is also evidence
+     for counting on, and Another Way to Build its asked `tens`.
+  3. `countOnFrom(steps)` and `CountOnStep` (`player/diagnosers/numberLine.ts`) are E14's rule for `from` as a pure
+     reduction of the board's moves (a start card, a rest on a tick, a drop on the bank). The brief's tests (from the
+     bigger addend by a card, a drag and hop by hop; the smaller hop by hop; a restart) needed something real to
+     test before Q3's scene exists, and Q3 maps its scene events to it instead of writing the rule again.
+  4. `facetOf` is `facetLookup(items)` in `content/kinds.ts`, which the session calls with CONTENT: `kinds.ts`
+     cannot import CONTENT (`content/index.ts` imports it and validates with `KIND_META` as it loads, so the cycle
+     throws when a test imports `kinds.ts` first).
+  5. `inefficientRight(item, correct, strategy?)` (`mastery/evidence.ts`): the re-demonstration's count reads the
+     one rule too. The count goes up only on a right first try answered the slow way; anything else on the kind (an
+     efficient start, a miss, a demonstrated try) starts it again. When the demonstration rung was played within
+     the last three items, the item chosen is demonstrated instead (the existing `demoRungFor` rule).
+  6. `solvedFromAttempts`' `itemById` is optional (as the brief's signature), so the eight call sites in
+     `mastery/evidence.test.ts` are unchanged: their items name no strategy and the no-map path is the old
+     behaviour. The session passes it; the simulation never calls it (it passes the strategy to `submit`).
+  7. `praiseFor` hands the strategy to `numberLinePraise` only (`_strategy`, unread until Q3 writes the copy): no
+     other family's kind names a strategy. `shell/PlayScreen.tsx` needed no change (it spreads the player's props).
+  8. `strategyNumberLine` names nothing for an answer that is not a landing; a landing with no `from` is
+     `count_on.other-start`.
+  9. `answerSpace` adds one `match` sample to every item that is not a spots card (the grader must refuse it); the
+     rest of every legacy answer space is unchanged.
+- **Tests replaced or re-pinned (none deleted or skipped):** `player/kernel.test.ts`'s CONTENT key loop now grades
+  `keyAnswer(item)` (it built the answer by type); three `ActivityPlayer.test.tsx` assertions read `masteredBy`'s new
+  third argument (`undefined` for a ten-frame); `useActivityMachine.test.ts`'s hold is asked `(grade, firstTry)`.
+- **New test files:** `player/wave1bSamples.ts` (test-only synthetic items of the eight kinds and a twelve-item count
+  on ladder; a test holds them to `checkKind`), `player/strategy.test.ts`, `shell/session.strategy.test.ts` (CONTENT
+  mocked to the count on ladder for that file: the miss-and-success split, the log matching the live rule, facets
+  holding mastery back until the second facet, which fails with facets turned off, and the re-demonstration once
+  after two slow starts, starting over, and after a reload), `player/ActivityPlayer.strategy.test.tsx`.
+- **Byte-identical, by the F0.3 method:** a dump of every legacy answer key, `demonstrable`, hint rung, diagnosis
+  and grade over the answer space and over a fixed set, `isCorrectByMath`, correction, abstract sentence, entry and
+  pad hint, story ask and praise at every tier, skin, built scene and `keyAndMiss` (1,066 CONTENT items and 181
+  hand-built legacy ones) is identical to `7a01411` after each commit; the new `match` samples grade wrong with no
+  tag on all 1,247. CONTENT, `lines.json`, `pending.json`, `godot/data/*.json` and `scripts/regions.json`
+  unchanged. Simulation (`npm run sim`, every mode) against the F3 tip's run: every section identical but the
+  commit stamp; SIM-1, SIM-2 pass with no cell above +0; SIM-6 the same two cross-place 7-runs (E16 d).
+- **Bundle** (gzip, against the F3 tip): entry 164,754 to **165,983 B (+1,229)**, board chunk 53,736 to 53,794 B
+  (+58), stylesheets 9,534 and 753 B (0), all scripts 251,924 to **253,212 B of 252,850 (+1,288; 362 B over)**: the
+  TOTAL line fails, as E1 allows until INT-3; the entry, stylesheet and unnamed-chunk lines pass.
+- **Gates:** typecheck, vitest **2,107 tests / 156 files**, Biome, knip clean, build, budget as above; e2e
+  (`--workers=1`, visual excluded) 102 tests: 101 passed, 1 failed, the known phone seesaw ("a seesaw loaded past its
+  end stop", phone-landscape).
+- **For the packages** (each reaches the shared seam F4 left; none is a red today, all bind once items land): Q2's
+  judge branch in `diagnoseBalance` must come before the default path (the oracle sweeps counts on every item, and
+  a count one off the right side's value would get `equality.off-by-one`); Q4's `diagnoseCompare` must name nothing
+  for a non-`match` answer on a spots card (the oracle sweeps the three choices on every item); Q3 fills or scopes
+  the hop tags `diagnoseNumberLine` gives a count on landing today and the base-ten tags for Another Way to Build,
+  maps its scene's moves to `countOnFrom`, and reads `_strategy` in `numberLinePraise` for E14's praise.
+
 ## 1. Running the gates in this container
 
 - **Your own checkout.** Never edit, build in or change git state in `/home/user/Mathlings` or another agent's

@@ -7,14 +7,40 @@ The activity-playing engine that sits between the app shell and the manipulative
 - **`kernel.ts`** — the `Answer` union (what a child commits), `Grade`, the `RendererProps`
   interface every renderer implements, and `gradeAnswer(activity, answer)` — the single,
   total source of truth for correctness across all activity types. `answerKey(activity)` is the
-  one answer key (the target, the missing part of `whole ?? 10`, the landing tick, the value, the
-  fact's result, the balance box, the side with more): the diagnosers, the hint copy, the abstract
-  box (`correctEntry`), the praise and the scene solvers all read it, so they cannot drift from the
-  grader. `slotValue(activity, side, operand?)` is a balance side's value or one operand of it (the
-  `unknown` field). The `partition` answer (two parts of a whole) is graded only for a Coconut Spill
-  (`make_ten:spill`, `isAnotherWay`): two parts, each at least one, making the whole, and not the shown
-  split in either order (2 + 3 and 3 + 2 are the same way). `anotherWay` is the worked split, and
-  `answerKey(spill)` is its left shell. A partition answer is wrong for every other item.
+  one answer key, total over every kind (`AnswerKey` = a number or a three-way `Choice`): the target,
+  the missing part of `whole ?? 10`, the landing tick, the value (Another Way to Build: the ones that go
+  with its `tens`), the fact's result, the balance box, the side with more; the two judge kinds'
+  verdict (Fair Seesaw?: `"equal"` when the sides balance, else the side that goes down; Which Is
+  Heavier?: the heavier side, the lighter for a lighter ask, `"equal"` for the same mass); and Jaguar
+  Spots' card, the index in `options` of the one with as many spots as the target. The diagnosers, the
+  hint copy, the abstract box (`correctEntry`), the praise and the scene solvers all read it through two
+  narrowed helpers, so they cannot drift from the grader: `numberKey` (the key of a number kind; throws,
+  naming the item, on a choice) and `boxKey` (a balance sentence's box, the missing side or its unknown
+  operand). `keyAnswer(activity)` builds the right `Answer` from the key in the shape each board
+  commits (a count on starts on the bigger addend; Another Way to Build uses its tens), for tests and
+  the kind probe. `JUDGE_KINDS` (`balance_equation:true_false`, `:heavier`) are graded only by a
+  `choice`: no board is ever graded right on its own (the contract is tested in
+  `scenes/sceneDerive.test.ts`). `slotValue(activity, side, operand?)` is a balance side's value or one
+  operand of it (the `unknown` field). The `partition` answer (two parts of a whole) is graded only for a
+  Coconut Spill (`make_ten:spill`, `isAnotherWay`): two parts, each at least one, making the whole, and
+  not the shown split in either order (2 + 3 and 3 + 2 are the same way). `anotherWay` is the worked
+  split, and `answerKey(spill)` is its left shell. A partition answer is wrong for every other item, and a
+  `match` answer (`{ kind: "match", option }`, a Jaguar Spots card) for every kind but spots. A
+  `position` may carry `from`, where the counting started; the grader ignores it. `Grade.strategy` is
+  `strategyOf(activity, answer)`, on right and wrong answers alike.
+- **`strategy.ts`** — `strategyOf(activity, answer)`, how an answer was reached, as a strategy tag
+  (Wave 1b E14: only Count On From the Bigger names one, from the answer's `from`: `count_on.from-bigger`,
+  `.started-smaller`, `.counted-all`, `.direct` or `.other-start`). It dispatches on type to the family
+  function beside its diagnoser (`diagnosers/numberLine.ts` `strategyNumberLine`, with
+  `PRODUCIBLE_STRATEGIES_NUMBER_LINE`, gathered into `content/kinds.ts` `PRODUCIBLE_STRATEGIES`, and
+  `countOnFrom(steps)`, E14's rule for where counting started, from the moves the board traces). A
+  strategy tag is never a misconception tag: no correction, no hint; the evidence rule
+  (`mastery/evidence.ts` `countsAs`) reads it. `strategy.test.ts` holds the closure: what is emitted is
+  declared, what is declared is emitted, and none is a producible misconception tag or has a correction.
+  Like `diagnose`, it imports the family modules that import the kernel: the cycle is function-level only.
+- **`wave1bSamples.ts`** — test-only: one synthetic item of each of Wave 1b's eight kinds (shaped as
+  `checkKind` asks), `countOnItem` and the twelve-item `COUNT_ON_LADDER`, for the kernel, oracle,
+  strategy, evidence and session tests before the packages ship real items. No app module imports it.
 - **`diagnose.ts`** — `diagnose(activity, answer)`, the wrong answer → misconception tag the kernel
   attaches to a miss. `diagnose` only dispatches on type: each family's checks live in
   **`diagnosers/<family>.ts`** (`tenFrame`, `makeTen`, `compare`, `numberLine`, `baseTen`, `fact`,
@@ -27,7 +53,11 @@ The activity-playing engine that sits between the app shell and the manipulative
   form"): `answerSpace(item)`, every answer a child could commit (and samples of the other answer kinds),
   and `isCorrectByMath(item, answer)`, which substitutes the answer into the item's arithmetic and never
   calls `gradeAnswer` or `answerKey`. It already holds Coconut Spill to the contract's true partition (two
-  parts, each at least one, making the whole, not the shown split in either order).
+  parts, each at least one, making the whole, not the shown split in either order). For Wave 1b it also
+  sweeps every Jaguar Spots card (a `match` answer, and one match sample on every other item), every
+  landing from every start of a count on (`position` with `from`), the judge kinds' verdicts (worked out
+  from the seesaw's two sides) and Another Way to Build's compositions (graded on its tens exactly);
+  `kernel.equivalence.test.ts` runs them on the synthetic items too.
   `kernel.equivalence.test.ts` holds the grader to it for every CONTENT item and answer, and checks
   diagnosis closure from below: a wrong answer's tag is always one its kind declares, and every declared tag
   is produced by some wrong answer. Its `UNPRODUCED` exceptions list is empty: the default balance kind no
@@ -64,7 +94,10 @@ The activity-playing engine that sits between the app shell and the manipulative
     A press on the board, or a key that acts on it, before it opens means the child is already trying:
     it never opens on that item (so it never lands over an attempt under way). `onAnswered`, `onComplete` and `masteredBy` get a third
     argument, `demonstrated`: whether the demonstration opened before the first try, so the session
-    records only a shown one as guided. The child's first press while it is up (anywhere but the guide
+    records only a shown one as guided. `masteredBy` also gets the celebrated grade's `strategy` (Wave 1b
+    F4: a count on started on the smaller addend masters no counting on), and the celebration's length
+    (`useActivityMachine`'s `beatMs`, `beatHoldMs`, which now take the celebrated grade and `firstTry`),
+    the spoken praise and the praise card all read `praiseFor(..., grade.strategy)`. The child's first press while it is up (anywhere but the guide
     and Newton; a key only when it acts on the board, never Tab) tucks the bubbles away so the worked
     example never sits over a piece; Newton stays in the corner and tapping him shows it again. At any
     time, a tap on a bubble itself (the guide's ask, Newton's hint; not on a button inside it, such as
@@ -89,8 +122,9 @@ The activity-playing engine that sits between the app shell and the manipulative
 
 ## Public interface
 
-`gradeAnswer`, `registerRenderer` / `getRenderer` / `clearRenderers`, `<ActivityPlayer>`, and the
-`Answer` / `Grade` / `RendererProps` types.
+`gradeAnswer`, `answerKey` / `numberKey` / `boxKey` / `keyAnswer`, `JUDGE_KINDS`, `strategyOf`,
+`registerRenderer` / `getRenderer` / `clearRenderers`, `<ActivityPlayer>`, and the
+`Answer` / `AnswerKey` / `Grade` / `RendererProps` types.
 
 ## Depends on
 

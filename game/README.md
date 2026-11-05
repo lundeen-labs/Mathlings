@@ -41,8 +41,10 @@ on the basket at every size, its teen baskets included (the fill_to rule comes b
 
 ## Story framing (`story.ts` + `stories/`)
 
-`storyFor(activity, level)` is the guide's ask and `praiseFor(activity, firstTry, level)` the process
-praise for the celebration beat. Both only dispatch on type: each family's copy, at every CPA tier,
+`storyFor(activity, level)` is the guide's ask and `praiseFor(activity, firstTry, level, strategy?)` the
+process praise for the celebration beat; `strategy` is the celebrated grade's (Wave 1b F4), handed to
+`numberLinePraise`, the one family whose kind names one (Count On From the Bigger's copy is its package's;
+until then the praise does not depend on it). Both only dispatch on type: each family's copy, at every CPA tier,
 lives in `stories/<family>.ts` (`tenFrame`, `makeTen`, `numberLine`, `baseTen`, `balance`, `compare`,
 `fact`), each exporting `<family>Story(activity, level)` and `<family>Praise(activity, lead, level)`.
 `stories/shared.ts` holds `plural` and the abstract-tier ask and praise the spatial families share.

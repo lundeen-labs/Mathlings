@@ -8,7 +8,8 @@ Shared types and constants. No dependencies on other domains.
   (`prefill`, `scatterSeed`, `interval`, `whole`, `supply`, `unknown`) and, since Wave 1b's F3, the ones its eight
   read: `addends` (Pond Reflection), `tens` (Another Way to Build), `objects` and `ask` (Which Is Heavier?), and on
   `compare_quantity` the spot cards `targetForm`, `scatterSeed` and `options` (`SpotForm`, `SpotOption`). An item
-  without them plays as before. `Attempt.guided` marks a demonstrated attempt that evidence must skip.
+  without them plays as before. `Attempt.guided` marks a demonstrated attempt that evidence must skip, and
+  `Attempt.strategy` (Wave 1b F4) is the first try's strategy tag, never a recording.
 - `kind.ts` — the kind model. `VARIANTS` declares every variant word of a wave once, by the wave's foundation (no
   family package edits this file): Wave 1a's, then Wave 1b's eight appended per type (`separate`, `double`, `story`,
   `count_on`, `another_way`, `true_false`, `heavier`, `spots`), 30 kinds. `kindKey(a)` is `${type}:${variant}` or

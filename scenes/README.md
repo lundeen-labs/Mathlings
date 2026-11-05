@@ -11,9 +11,14 @@ carries a pure `deriveAnswer` that produces exactly the `Answer` `gradeAnswer` c
   stop, `data.locked = 1`, left out of the answer). `placePrefill(scene, moves)` moves removable pieces
   onto their snaps after `createScene`, so each keeps the tray origin a tap sends it back to.
 - Every family module also exports `solveTo(scene, activity, value)` (play the board to `value` the
-  way a child would) and `keyAndMiss(activity)` (the kernel's `answerKey` and a neighbouring value the
-  board can hold). `sceneDerive.test.ts` answers every spatial CONTENT item at both scene tiers through them,
-  so a family that adds a kind teaches the round-trip test about it in its own module.
+  way a child would) and `keyAndMiss(activity)` (the kernel's answer key, `numberKey` or the balance family's
+  `boxKey`, and a neighbouring value the board can hold). `sceneDerive.test.ts` answers every spatial CONTENT
+  item at both scene tiers through them, so a family that adds a kind teaches the round-trip test about it in its
+  own module; the board solved to its key must commit the key answer's shape (`keyAnswer(a).kind`). The two
+  judge kinds (Fair Seesaw?, Which Is Heavier?) are skipped there by an explicit list held equal to the kernel's
+  `JUDGE_KINDS`: they are answered only by their verdict, and the test's judge-kind contract holds that every
+  non-choice answer on them is wrong and exactly one verdict, the key answer, is right (synthetic items until
+  their package ships them).
 - `tenFrameScene.ts` builds the ten-frame family's boards:
   - **Firefly Count** (`scatter`): a dusk meadow where the fireflies start, scattered from `scatterSeed`
     (the same item always scatters the same way), and the jar's ten spaces, named "a space in the jar"

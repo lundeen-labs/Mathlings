@@ -49,6 +49,22 @@ Adaptive progression.
   or an answer of 2 or more, so the first demonstration builds two bananas, not one). `reachCost` (0.1):
   once a skill is under way and still lacks a hardest-third item, a kind that cannot show one (ten-frames
   that stop at 5) yields to one that can (`kindsReachingRange`). `solvedFromAttempts` skips guided attempts.
+  **Strategy evidence, one rule in one place** (Wave 1b F4, contract E14, E16 f): `STRATEGY_EVIDENCE` names
+  the skills whose evidence is a strategy (Count On From the Bigger: `fluency.count_on` counts only
+  `count_on.from-bigger` and `count_on.direct`), and `countsAs(item, skill, correct, strategy?)` is the rule:
+  right, and for such a skill an efficient strategy (a missing one is inefficient). A right sum counted on
+  from the smaller addend is therefore a miss for counting on and an ordinary success for adding within 20.
+  The live session (`submit`, `wouldMaster`) and every rebuild from the log read it:
+  `solvedFromAttempts(attempts, itemById?)` judges each row with its logged strategy (an item it does not
+  know counts for all its skills, as before), and `kinds.ts` `recordKind` / `kindRunsFromAttempts` count a
+  run's success only when `countsAs`. `inefficientRight(item, correct, strategy?)` is a right answer the
+  slow way (the session's re-demonstration count). **Range facets** (E24): `rangeShown(skill, solved,
+  ladders, masters?, facetOf?)` and `skillsShownBy(pool, ladders, masters?, facetOf?)` take a `FacetOf`
+  (`(skill, id) => facet`; the session builds it with `content/kinds.ts` `facetLookup(CONTENT)` from
+  `RANGE_FACETS`): a skill whose own items fall into facets also needs one own solved item in each facet
+  present among its own ladder items (stories that add and take, doubles and near doubles, a count on
+  written either way, heavier, lighter and same, a scattered and a structured target). No Wave 1a skill
+  has facets, so nothing that plays today changes.
 - `kinds.ts` — the engine's view of an item's kind. Kind rotation: a skill holds its current kind until
   `KIND_HOLD_SUCCESSES` (2) first-try successes (`KIND_HOLD_COST`, 1.25: larger than every other
   difference between two items of one skill, Elo 0.5 + rung and solved 0.45 + reach 0.1 + readiness
@@ -58,7 +74,8 @@ Adaptive progression.
   holding most of the skill's items (`rotationCost`: `ROTATE_SEEN_COST` 0.05, `ROTATE_SHARE_COST` 0.02,
   shares from `kindSharesBySkill`); the runs and the kinds seen are rebuilt from the attempt log
   (`kindRunsFromAttempts`, `kindsSeenFromAttempts`). Only a kind that can master a skill moves its run or
-  counts a success on it: `recordKind(runs, item, firstTry, masters)` and `kindRunsFromAttempts(attempts,
+  counts a success on it, and a success is evidence (`evidence.ts` `countsAs`, with the answer's strategy):
+  `recordKind(runs, item, firstTry, masters, strategy?)` and `kindRunsFromAttempts(attempts,
   itemById, masters)` take a required `MastersItem` (`(item, skill) => boolean`, item first, unlike
   `evidence.ts` `Masters`; the session passes `content/kinds.ts` `mastersSkill`), so a supporting kind never
   holds a skill off its own kinds (Wave 1b F1: at f95f5cd Coconut Spill took number bonds' run and a 60%

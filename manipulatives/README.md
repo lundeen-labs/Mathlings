@@ -288,7 +288,8 @@ At the abstract CPA tier a spatial activity is answered on `AbstractPad.tsx`: a 
 one box and a number pad. `abstractSentence.ts` is the dispatcher: `abstractSentence` and
 `answerFromEntry` switch on type and call the family's builder in `sentences/<family>.ts` (`tenFrame`,
 `makeTen`, `numberLine`, `baseTen`, `balance`: each exports `<family>Sentence` and `<family>Answer`);
-`correctEntry`, the number in the box, is the kernel's `answerKey`. The text helpers (`filledSentence`,
+`correctEntry`, the number in the box, is the kernel's answer key (`numberKey`, which refuses a judge kind's
+verdict: it is never typed on the pad). The text helpers (`filledSentence`,
 `sentenceText`, `spokenSentence`) and `abstractHint` stay in `abstractSentence.ts`; the token model
 (`SentenceToken`, `AbstractSentence`, `num`, `op`, `UNKNOWN`) is in `sentences/shared.ts` and the two
 types are re-exported from `abstractSentence.ts`. Each family's sentence-shape tests sit beside it.

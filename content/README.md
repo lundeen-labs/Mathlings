@@ -25,7 +25,13 @@ The curriculum as typed data.
   bonds, a one-in-two guess). `mastersSkill(item, skill)`: the skill is the item's first and not
   `supportOnly` for its kind; the session's `rangeShown` needs two right answers on such items, the
   hardest-third one among them, and `curriculum.test.ts` checks every skill with items can show its range on
-  its own kinds. `ONE_MASTERING_KIND` is an exact ratchet beside `VARIETY_PENDING`: the skills that meet
+  its own kinds. Since Wave 1b's F4: `PRODUCIBLE_STRATEGIES` (`Partial<Record<KindKey, …>>`), the strategy tags
+  a kind can emit, gathered from `player/diagnosers/<family>.ts` (`PRODUCIBLE_STRATEGIES_<FAMILY>`; only Count On
+  From the Bigger's five starts so far), never misconception tags; and `RANGE_FACETS`, how the items of a skill
+  whose evidence comes from one kind divide (story problems add or take, doubles double or near, counting on
+  written bigger or smaller first, heavier and lighter by its ask or "same", quick looks scattered or
+  structured), with `facetLookup(items)`, the `mastery/evidence.ts` `FacetOf` the session builds from CONTENT
+  (this module cannot import CONTENT: `index.ts` imports it and validates with its tables as it loads). `ONE_MASTERING_KIND` is an exact ratchet beside `VARIETY_PENDING`: the skills that meet
   invariant 1 but have one kind that masters them (make ten, comparing groups, one more and one less, number
   bonds), each with the wave of its second. Also the curriculum constants: `ITEM_FLOOR` (24), `MIN_KINDS_PER_SKILL` (2),
   `MIN_KINDS_PER_PLACE` (3), and `VARIETY_PENDING`, the skills and live places short of kinds today, each with the

@@ -20,7 +20,9 @@ This folder provides child-friendly speech narration and dynamic audio synthesis
 - `lines.ts` (`allNarrationLines`) lists every line the app can say; each line's id hashes its speaker and text
   (`lineId.ts`). Lines with a clip in `public/audio/narration.json` play from the Howler sprite (`sprite.ts`); the rest
   play in an on-device voice (`narration.ts` `speakText`). An item's ask and praise are listed at each tier its kind
-  can be played at (`core/kind.ts` `tiersFor`), its pad hints only when one of them is abstract. Lines that belong to
+  can be played at (`core/kind.ts` `tiersFor`), its pad hints only when one of them is abstract; the praise also once
+  for each strategy its kind can name (`content/kinds.ts` `PRODUCIBLE_STRATEGIES`, Wave 1b F4: Count On From the
+  Bigger's starts), since the praise may name how the answer was reached. Lines that belong to
   no item come from hook modules owned by their packages, so no package edits `lines.ts`:
   - `worldmap/mapLines.ts` `mapLines` (kind `map`): Newton's offer for each place he can suggest, and each
     station's tap line, in Newton's voice.
