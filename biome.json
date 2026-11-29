@@ -16,7 +16,7 @@
       "!**/.lighthouseci",
       "!**/playwright-report",
       "!**/test-results",
-      "!**/.claude"
+      "!.claude"
     ]
   },
   "formatter": { "enabled": false },
