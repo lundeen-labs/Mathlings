@@ -76,6 +76,13 @@ describe("session loop", () => {
     expect(meadow.current()).not.toBeNull();
   });
 
+  it("scopes the pool to a live place of another open land (the Coral Reef) by its story skills", async () => {
+    const beach = track(await createSession(undefined, "shell_beach", undefined, true)); // the grown-up's open-everything unlock, as the app runs
+    const item = beach.current();
+    expect(item?.place).toBe("shell_beach"); // a Shell Beach item, played with Shelly
+    expect(item?.skills.some((sk) => sk === "subtraction.take_away_10" || sk === "subtraction.part_whole")).toBe(true);
+  });
+
   it("resurfaces mastered skills for spaced review after time passes (no dead-end)", async () => {
     const DAY = 86_400_000;
     const T0 = 1_000_000_000_000;

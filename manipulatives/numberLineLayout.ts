@@ -23,7 +23,7 @@ export function asNumberLine(activity: Activity): NumberLineSpec {
     start: activity.start,
     target: activity.target,
     step: activity.step ?? 1,
-    max: Math.max(10, activity.target),
+    max: Math.max(10, activity.start, activity.target), // a jump back starts past its landing, so the start must be on the line too
   };
 }
 

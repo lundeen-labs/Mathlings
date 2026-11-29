@@ -23,6 +23,7 @@ import type { IDBPDatabase } from "idb";
 import type { Activity, SkillId } from "../core/types";
 import { CONTENT } from "../content/index";
 import { SKILL_DAG, prerequisitesOf } from "../mastery/dag";
+import { REGIONS } from "../rewards/catalog"; // the Jungle's skills: the warm-up probes the starting land only
 import type { MasteryState } from "../mastery/select";
 import { getMastery, putMastery, type MathlingsDB } from "../persistence/db";
 
@@ -66,13 +67,14 @@ function depthOf(skill: SkillId): number {
 
 /**
  * The gateway checkpoints in DAG order: shallower gates first, ties broken by the
- * DAG's own declaration order. For the K-2 graph this is count → add within 20 →
- * two-digit place value → equality.
+ * DAG's own declaration order, the Jungle's gates only. For the K-2 graph this is count →
+ * add within 20 → two-digit place value → equality.
  */
 export function gatewayOrder(): SkillId[] {
   const ids = Object.keys(SKILL_DAG);
+  const jungle = new Set(REGIONS.flatMap((r) => r.skills)); // a later land's gateway is not probed on first launch
   return ids
-    .filter((id) => SKILL_DAG[id].gateway === true)
+    .filter((id) => SKILL_DAG[id].gateway === true && jungle.has(id))
     .map((id) => ({ id, depth: depthOf(id), at: ids.indexOf(id) }))
     .sort((a, b) => a.depth - b.depth || a.at - b.at)
     .map((g) => g.id);

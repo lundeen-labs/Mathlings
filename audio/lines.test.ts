@@ -119,7 +119,18 @@ describe("narration pipeline outputs", () => {
   // batch is in the sprite, they play in the device voice (audio/narration.ts speakText falls back); once any one
   // of them is in the sprite, every one of them must be, so a partial render still fails here.
   const worldRendered = lines.some((line) => worldOnly(line) && manifestIds.has(line.id)); // has the World batch been rendered
-  const sprited = lines.filter((line) => worldRendered || !worldOnly(line)); // the lines the sprite must hold now
+  // The Coral Reef's lines are a second batch under the same rule. The batch is every line the reef's items say,
+  // plus every story or World line a reef guide speaks or that names a reef place (the arrival, each stamp, the
+  // "needs you next" hand-offs between the Jungle and the reef, Shelly's land-page line now the reef is open). Until
+  // it is rendered those lines play in the device voice; once any reef item's line is in the sprite, all must be.
+  const jungleIds = new Set(allNarrationLines(CONTENT.filter((item) => item.place === undefined)).map((line) => line.id)); // every line without the reef's items
+  const REEF_VOICES = new Set(["shelly", "otto", "clementine", "inky"]); // the Coral Reef's guides
+  const REEF_WORDS = /Shell Beach|Kelp Forest|Coral Reef|under the sea|The reef is bright/; // a line about the reef
+  const reefItemLine = (line: (typeof lines)[number]) => !jungleIds.has(line.id); // a line only a reef item says
+  const reefBatch = (line: (typeof lines)[number]) =>
+    reefItemLine(line) || ((line.kinds.includes("story") || line.kinds.includes("world")) && (REEF_VOICES.has(line.speaker) || REEF_WORDS.test(line.text)));
+  const reefRendered = lines.some((line) => reefItemLine(line) && manifestIds.has(line.id)); // has the reef batch been rendered
+  const sprited = lines.filter((line) => (worldRendered || !worldOnly(line)) && (reefRendered || !reefBatch(line))); // the lines the sprite must hold now
 
   it("scripts/narration/lines.json is the current line list", () => {
     const written = readJson<{ lines: unknown }>("scripts/narration/lines.json");

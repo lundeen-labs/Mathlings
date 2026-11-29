@@ -21,6 +21,7 @@ import {
   type MathlingsDB,
 } from "../persistence/db";
 import { REGIONS, newlyEarned, type Mathling } from "../rewards/index";
+import { openPlaceById } from "../story/lands"; // the skills of a place outside the Jungle
 import { earnedItems } from "../rewards/earn"; // the reward catalogue's deterministic earning rules
 
 /** Serve a spaced review roughly every Nth new-learning item while reviews are
@@ -105,7 +106,7 @@ export async function createSession(
   // Region scope: restrict the pool to activities touching the region's skills.
   // No region (or an unknown id) → the full content pool.
   const regionSkills = regionId
-    ? new Set(REGIONS.find((r) => r.id === regionId)?.skills ?? [])
+    ? new Set(REGIONS.find((r) => r.id === regionId)?.skills ?? openPlaceById(regionId)?.place.skills ?? []) // a Jungle region, or a live place of another open land
     : null;
   const basePool =
     regionSkills && regionSkills.size > 0

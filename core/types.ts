@@ -11,6 +11,12 @@ export interface ActivityBase {
   cpa: CpaLevel;
   promptAudio: AudioRef;
   misconceptionTags?: string[];
+  /**
+   * The story place an item is played in when it lives outside the Jungle (a place id from
+   * `story/lands.ts`, e.g. "shell_beach"). It picks the guide, the board, the pieces and the copy.
+   * Absent on every Jungle item, whose place follows from its skills (`game/guides.ts` `regionOf`).
+   */
+  place?: string;
 }
 
 export type Activity =

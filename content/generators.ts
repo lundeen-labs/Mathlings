@@ -245,3 +245,73 @@ export function balanceEquationItems(): Activity[] {
   }
   return items;
 }
+
+/**
+ * The Coral Reef's two open places (`story/lands.ts`), played on the boards the engine already has,
+ * each item tagged with its `place` so the guide, board, pieces and copy are the reef's:
+ * - Shell Beach (Shelly): the waves take shells away. Take away within 10 is a hop back along the
+ *   sandbar and the bare fact; parts and whole is the clam seesaw, with the whole and one part shown
+ *   on one side and the other part to find.
+ * - Kelp Forest (Otto): otters swim off the raft. Subtracting as a missing part is a fact with a small
+ *   difference, solved by counting on; subtracting within 20 is a hop back from a teen and the fact.
+ */
+export function reefItems(): Activity[] {
+  const items: Activity[] = [];
+  const line = (place: string, skill: string, start: number, take: number, cpa: Activity["cpa"]): Activity => ({
+    id: `reef:${place}:hop:${start}-${take}`,
+    type: "number_line_jump",
+    start,
+    target: start - take,
+    step: -take,
+    skills: [skill],
+    cpa,
+    place,
+    promptAudio: `reef.${place}.hop.${start}.${take}`,
+    misconceptionTags: PRODUCIBLE_TAGS.number_line_jump,
+  });
+  const fact = (place: string, skill: string, a: number, b: number): Activity => ({
+    id: `reef:${place}:fact:${a}-${b}`,
+    type: "fact_recall",
+    fact: [a, "-", b],
+    skills: [skill],
+    cpa: "abstract",
+    place,
+    promptAudio: `reef.${place}.fact.${a}.${b}`,
+    misconceptionTags: PRODUCIBLE_TAGS.fact_recall,
+  });
+  // Shell Beach: take away within 10, hopping back (up to 5) and as a fact.
+  for (let start = 3; start <= 10; start++) {
+    for (let take = 1; take <= Math.min(5, start); take++) items.push(line("shell_beach", "subtraction.take_away_10", start, take, start <= 6 ? "concrete" : "pictorial"));
+  }
+  for (let a = 2; a <= 10; a++) for (let b = 1; b <= a; b++) items.push(fact("shell_beach", "subtraction.take_away_10", a, b));
+  // Shell Beach: parts and whole. One side shows the whole and the part in Shelly's shell; the child
+  // puts the other part on the empty side to level the clam.
+  for (let whole = 3; whole <= 10; whole++) {
+    for (let part = 1; part < whole; part++) {
+      items.push({
+        id: `reef:shell_beach:parts:${whole}-${part}`,
+        type: "balance_equation",
+        left: { left: whole, op: "-", right: part },
+        right: whole - part,
+        missing: "right",
+        skills: ["subtraction.part_whole"],
+        cpa: whole <= 6 ? "concrete" : "pictorial",
+        place: "shell_beach",
+        promptAudio: `reef.shell_beach.parts.${whole}.${part}`,
+        misconceptionTags: PRODUCIBLE_TAGS.balance_equation,
+      });
+    }
+  }
+  // Kelp Forest: subtract as a missing part (teen minus a near number, a difference of 1 to 5).
+  for (let whole = 11; whole <= 18; whole++) {
+    for (let diff = 1; diff <= 5; diff++) items.push(fact("kelp_forest", "subtraction.missing_addend", whole, whole - diff));
+  }
+  // Kelp Forest: subtract within 20, hopping back from a teen (2 to 8) and as a fact.
+  for (let start = 11; start <= 18; start++) {
+    for (let take = 2; take <= 8; take++) items.push(line("kelp_forest", "subtraction.within_20", start, take, take <= 4 ? "concrete" : "pictorial"));
+  }
+  // The near-number facts (a difference of 5 or less) are the missing-part skill above, solved by
+  // counting on; within 20 here is taking a small number from a teen, back through ten.
+  for (let a = 11; a <= 20; a++) for (let b = 2; b <= 9; b++) if (a - b > 5) items.push(fact("kelp_forest", "subtraction.within_20", a, b));
+  return items;
+}

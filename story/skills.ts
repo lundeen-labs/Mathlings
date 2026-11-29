@@ -44,11 +44,8 @@ export const CHARTED_SKILLS: readonly ChartedSkill[] = [
   s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
   s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
 
-  // Coral Reef: subtraction, story problems, counting to 120.
-  s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality", "operations.join_separate_10"], "ten-frame"), // 1.OA.1; also needs the Jungle's add-to and take-from (architecture.md 1-2)
-  s("subtraction.part_whole", "Parts and whole, fact families", "1", ["subtraction.take_away_10", "fluency.make_ten"], "bar model"),
-  s("subtraction.missing_addend", "Subtract as a missing part", "1", ["subtraction.part_whole"], "number line"),
-  s("subtraction.within_20", "Subtract within 20", "1", ["subtraction.missing_addend", "fluency.add_within_20"], "ten-frame", true),
+  // Coral Reef: story problems, adding three, counting to 120. Shell Beach and Kelp Forest's four subtraction
+  // skills are open and live in `SKILL_DAG` (mastery/dag.ts).
   s("operations.story_problems_20", "Story problems within 20", "1", ["subtraction.within_20"], "bar model"),
   s("operations.add_three", "Add three numbers", "1", ["fluency.add_within_20"], "ten-frame"),
   s("operations.properties", "Turn-around and grouping strategies", "1", ["operations.add_three"], "ten-frame"),

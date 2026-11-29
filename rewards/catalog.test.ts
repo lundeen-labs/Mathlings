@@ -8,8 +8,10 @@ describe("rewards/catalog", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("binds exactly one Mathling to every skill in the DAG", () => {
-    const skillIds = Object.keys(SKILL_DAG).sort();
+  // The Mathlings are the Jungle's: one per Jungle skill. The Coral Reef's skills have no Mathling yet.
+  const jungleSkills = REGIONS.flatMap((r) => r.skills);
+  it("binds exactly one Mathling to every Jungle skill in the DAG", () => {
+    const skillIds = Object.keys(SKILL_DAG).filter((id) => jungleSkills.includes(id)).sort();
     const mathlingSkills = MATHLINGS.map((m) => m.skill).sort();
     expect(mathlingSkills).toEqual(skillIds);
     // …and no Mathling points at a skill the DAG doesn't define.
@@ -26,7 +28,8 @@ describe("rewards/catalog", () => {
     const regionIds = new Set(REGIONS.map((r) => r.id));
     for (const m of MATHLINGS) expect(regionIds.has(m.region)).toBe(true);
     const regionSkills = REGIONS.flatMap((r) => r.skills).sort();
-    expect(regionSkills).toEqual(Object.keys(SKILL_DAG).sort());
+    expect(regionSkills).toEqual(Object.keys(SKILL_DAG).filter((id) => !id.startsWith("subtraction.")).sort()); // every skill but the reef's four
+    for (const id of regionSkills) expect(SKILL_DAG[id]).toBeDefined();
   });
 
   it("mathlingForSkill resolves bound creatures and returns undefined otherwise", () => {

@@ -16,6 +16,12 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "place_value.teen": { id: "place_value.teen", label: "Teen numbers as ten + ones", prerequisites: ["number_sense.cardinality"] },
   "place_value.two_digit": { id: "place_value.two_digit", label: "Two-digit place value", prerequisites: ["place_value.teen"], gateway: true },
   "equality.relation": { id: "equality.relation", label: "Equal sign as a relation", prerequisites: ["fluency.add_within_20"], gateway: true },
+  // Coral Reef (land 2): Shell Beach and Kelp Forest. Prerequisites follow `story/skills.ts`, with the
+  // Jungle's charted add-to/take-from skill replaced by the live cardinality skill it builds on.
+  "subtraction.take_away_10": { id: "subtraction.take_away_10", label: "Take away within 10", prerequisites: ["number_sense.cardinality"] },
+  "subtraction.part_whole": { id: "subtraction.part_whole", label: "Parts and whole", prerequisites: ["subtraction.take_away_10", "fluency.make_ten"] },
+  "subtraction.missing_addend": { id: "subtraction.missing_addend", label: "Subtract as a missing part", prerequisites: ["subtraction.part_whole"] },
+  "subtraction.within_20": { id: "subtraction.within_20", label: "Subtract within 20", prerequisites: ["subtraction.missing_addend", "fluency.add_within_20"], gateway: true }, // the reef's gateway (the warm-up probes the Jungle's only)
 };
 
 export function prerequisitesOf(id: SkillId): SkillId[] {

@@ -43,7 +43,7 @@ describe("LandView", () => {
   });
 
   it("draws a painted land held sideways like the Jungle: its living painting, each guide on its stage, every place a button", async () => {
-    renderLand("reef"); // the Coral Reef has a painted map (land-maps.json)
+    const { onStartArea } = renderLand("reef"); // the Coral Reef has a painted map (land-maps.json)
     expect(screen.getByTestId("land-view")).toHaveAttribute("data-painted", "true"); // the page knows it is painted
     expect(screen.getByTestId("land-backdrop")).toBeInTheDocument(); // the painting behind the page
     const onMap = screen.getByTestId("land-map"); // the painting's rectangle
@@ -51,9 +51,13 @@ describe("LandView", () => {
       expect(onMap).toContainElement(screen.getByTestId(`area-${id}`)); // each place stands on the painting
     }
     expect(screen.queryByTestId("land-areas")).toBeNull(); // no card grid on top of it
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /^Shell Beach: Math/ })); // tap Shelly's place: the reef is open
+    expect(onStartArea).toHaveBeenCalledWith("shell_beach"); // it starts Shell Beach
     speakText.mockClear(); // forget the host's greeting
-    await userEvent.setup().click(screen.getByRole("button", { name: /^Shell Beach: Math/ })); // tap Shelly's place
-    expect(speakText).toHaveBeenCalledWith(expect.stringContaining("I am Shelly the Hermit Crab."), "shelly"); // Shelly says hello in her own voice
+    await user.click(screen.getByRole("button", { name: /^Coral Garden: Math/ })); // a place still being painted
+    expect(onStartArea).not.toHaveBeenCalledWith("coral_garden"); // does not start
+    expect(speakText).toHaveBeenCalledWith(expect.stringContaining("I am Clementine the Clownfish."), "clementine"); // Clementine says hello in her own voice
   });
 
   it("keeps the cards over the painting when the screen is upright", () => {

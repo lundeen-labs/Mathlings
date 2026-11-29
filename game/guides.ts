@@ -20,6 +20,8 @@
 import type { Activity } from "../core/types";
 import type { AnimalId } from "./characters";
 import { REGIONS } from "../rewards/catalog";
+import { openPlaceById } from "../story/lands"; // a place outside the Jungle, by an item's `place`
+import type { Guide } from "../story/types";
 
 export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay";
 
@@ -85,13 +87,23 @@ export function regionOf(activity: Activity): JungleRegionId {
   return regionByType(activity);
 }
 
-/** The guide who hosts this activity. */
+/**
+ * The story guide of an item that lives outside the Jungle (its `place`), when that place is open and
+ * its guide is drawn. Input: an activity. Returns the guide, or undefined for a Jungle item.
+ */
+export function placeGuide(activity: Activity): (Guide & { sprite: AnimalId }) | undefined {
+  if (activity.place === undefined) return undefined; // a Jungle item
+  const guide = openPlaceById(activity.place)?.place.guide;
+  return guide?.sprite !== undefined ? (guide as Guide & { sprite: AnimalId }) : undefined; // only a drawn guide can host
+}
+
+/** The guide who hosts this activity: its place's guide outside the Jungle, else its Jungle region's. */
 export function guideFor(activity: Activity): AnimalId {
-  return JUNGLE_REGIONS[regionOf(activity)].guide;
+  return placeGuide(activity)?.sprite ?? JUNGLE_REGIONS[regionOf(activity)].guide;
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river";
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "clam"; // "tide" and "clam": the Coral Reef's sandbar and clam seesaw
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -99,10 +111,11 @@ export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines
  * Grove, Beaker swings vine to vine counting on, and counting back is Five Little Monkeys Jumping
  * on the Bed (one falls off each hop back, and the bed shows how many are still jumping).
  */
-export type NumberLineTheme = "pond" | "vines" | "bed";
+export type NumberLineTheme = "pond" | "vines" | "bed" | "tide"; // "tide": a reef guide hops back along a sandbar
 
 export function numberLineTheme(activity: Activity): NumberLineTheme {
   if (activity.type !== "number_line_jump") return "pond";
+  if (placeGuide(activity)) return "tide"; // the Coral Reef: the place's guide hops along the sandbar
   if (regionOf(activity) === "fact_forest") return "pond";
   return (activity.step ?? activity.target - activity.start) < 0 ? "bed" : "vines";
 }
@@ -113,6 +126,10 @@ export function numberLineTheme(activity: Activity): NumberLineTheme {
  * the log seesaw on Seesaw River.
  */
 export function boardThemeFor(activity: Activity): BoardTheme {
+  if (placeGuide(activity)) {
+    if (activity.type === "number_line_jump") return "tide"; // the sandbar between the tide pools
+    if (activity.type === "balance_equation") return "clam"; // the clam seesaw on the sand
+  }
   switch (activity.type) {
     case "ten_frame_build":
       return activity.target > 10 ? "crate" : activity.layout === "chain" ? "chain" : "basket";

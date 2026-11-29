@@ -25,7 +25,11 @@ import { asNumberLine, canvasSize, tickX, AXIS_Y } from "./numberLineLayout";
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
-import { MonkeyBed, PondLog, VineRope } from "../game/boards";
+import { MonkeyBed, PondLog, Sandbar, VineRope } from "../game/boards";
+import { placeGuide } from "../game/guides";
+
+/** The reef guide who hops along the sandbar, by name. */
+const pieceName = (activity: Parameters<typeof placeGuide>[0]) => placeGuide(activity)?.name ?? "the marker";
 import { numberLineTheme } from "../game/guides";
 import { usePoseOnly } from "../game/characters/motionGate";
 import { PALETTE } from "../game/palette";
@@ -133,6 +137,8 @@ function NumberLineBoard({
         })}
       </g>
     </g>
+  ) : theme === "tide" ? (
+    <Sandbar x0={x0} x1={x1} y={AXIS_Y} width={width} />
   ) : theme === "vines" ? (
     <VineRope x0={x0} x1={x1} y={AXIS_Y} />
   ) : theme === "bed" ? (
@@ -145,7 +151,9 @@ function NumberLineBoard({
   );
   const label = pictorial
     ? `Number line from 0 to ${max}, and a marker to move`
-    : theme === "pond"
+    : theme === "tide"
+      ? `Sandbar with tide pools numbered 0 to ${max}, and ${pieceName(activity)} to move`
+      : theme === "pond"
       ? `Log with lily pads numbered 0 to ${max}, and Rhythm the frog to move`
       : theme === "bed"
         ? `A bed with ${Math.min(at, start)} little monkeys jumping on it, ${Math.max(0, start - at)} fell off. Vine knots numbered 0 to ${max}, and Beaker the monkey to move`

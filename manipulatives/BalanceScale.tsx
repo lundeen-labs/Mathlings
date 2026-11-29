@@ -46,7 +46,8 @@ import {
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
-import { Boulder, LogBeam, PixelOnLog, RiverBed, WovenPan } from "../game/boards";
+import { Boulder, LogBeam, PixelOnLog, RiverBed, SeaFloor, WovenPan } from "../game/boards";
+import { boardThemeFor } from "../game/guides";
 import { PALETTE } from "../game/palette";
 
 const INK = PALETTE.ink;
@@ -106,6 +107,7 @@ function BalanceBoard({
   const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
   const placed = pan ? pan.occupants.length : 0;
   const state = balanceState(placed, spec.shownValue);
+  const clam = boardThemeFor(activity) === "clam"; // Shell Beach: shells on a clam seesaw, no river and no chameleon
 
   // The known side's weight is drawn (not pieces); the missing side's weight is the stones on its pan.
   const lever: StageLever = useMemo(
@@ -202,13 +204,13 @@ function BalanceBoard({
     </g>
   ) : (
     <g>
-      <RiverBed width={SCENE_W} floorY={FLOOR_Y} />
+      {clam ? <SeaFloor width={SCENE_W} floorY={FLOOR_Y} /> : <RiverBed width={SCENE_W} floorY={FLOOR_Y} />}
       <Boulder cx={PIVOT_X} top={PIVOT_Y} bottom={FLOOR_Y + 4} halfWidth={FULCRUM_HALF_W + 6} />
       {beam(
         view,
         <>
           <LogBeam cx={PIVOT_X} cy={PIVOT_Y} half={BEAM_HALF} thick={BEAM_H} />
-          <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />
+          {!clam && <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />}
         </>,
       )}
       {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) =>
@@ -226,7 +228,7 @@ function BalanceBoard({
                   cy={panY + PAN_H / 2 + p.y}
                   rx={DISC_R}
                   ry={DISC_R * 0.82}
-                  fill="#B7C0CB"
+                  fill={clam ? PALETTE.coral : "#B7C0CB"}
                   stroke={INK}
                   strokeWidth={1.8}
                 />
@@ -259,7 +261,9 @@ function BalanceBoard({
         label={
           pictorial
             ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
-            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
+            : clam
+              ? `Clam seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and shells to put on it`
+              : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
         }
         decor={decor}
         lever={lever}

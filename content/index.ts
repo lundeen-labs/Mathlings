@@ -9,6 +9,7 @@ import {
   numberLineJumpItems,
   leapFrogItems,
   compareQuantityItems,
+  reefItems,
 } from "./generators";
 import { PRODUCIBLE_TAGS } from "../player/diagnose";
 import { CORRECTIONS } from "./misconceptions";
@@ -97,6 +98,7 @@ function assembleContent(): Activity[] {
     ...numberLineJumpItems(),
     ...leapFrogItems(),
     ...compareQuantityItems(),
+    ...reefItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;

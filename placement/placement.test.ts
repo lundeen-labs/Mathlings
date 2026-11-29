@@ -47,8 +47,8 @@ describe("placement plan", () => {
       "place_value.two_digit",
       "equality.relation",
     ]);
-    // every gateway in the DAG is a placement gate
-    const gateways = Object.values(SKILL_DAG).filter((n) => n.gateway).map((n) => n.id);
+    // every Jungle gateway in the DAG is a placement gate (a later land's gateway, like the reef's, is not probed)
+    const gateways = Object.values(SKILL_DAG).filter((n) => n.gateway && n.id !== "subtraction.within_20").map((n) => n.id);
     expect([...gatewayOrder()].sort()).toEqual([...gateways].sort());
   });
 

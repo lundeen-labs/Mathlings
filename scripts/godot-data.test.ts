@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content";
 import { SKILL_DAG } from "../mastery/dag";
+import { REGIONS } from "../rewards/catalog";
 import { FIRST_TRY_CHEER } from "../game/story";
 import { buildGodotData, buildSkillsExport, buildStoryExport, serializeGodotData } from "./godot-data";
 
@@ -26,7 +27,8 @@ describe("godot/data drift guard", () => {
 describe("godot data export", () => {
   it("exports every skill with its prerequisites, gateway flag and one home region", () => {
     const { skills, regions } = buildSkillsExport();
-    expect(skills.map((s) => s.skill_id)).toEqual(Object.keys(SKILL_DAG));
+    const jungleSkills = REGIONS.flatMap((r) => r.skills); // the Godot build plays the Jungle only
+    expect(skills.map((s) => s.skill_id)).toEqual(Object.keys(SKILL_DAG).filter((id) => jungleSkills.includes(id)));
     for (const skill of skills) {
       expect(skill.prerequisite_skill_ids).toEqual(SKILL_DAG[skill.skill_id].prerequisites);
       expect(skill.is_gateway).toBe(SKILL_DAG[skill.skill_id].gateway === true);
@@ -43,7 +45,7 @@ describe("godot data export", () => {
 
   it("exports the story copy of every CONTENT activity, once, in CONTENT order", () => {
     const { activities } = buildStoryExport();
-    expect(activities.map((a) => a.activity_id)).toEqual(CONTENT.map((a) => a.id));
+    expect(activities.map((a) => a.activity_id)).toEqual(CONTENT.filter((a) => a.place === undefined).map((a) => a.id)); // the Jungle's items
     expect(new Set(activities.map((a) => a.activity_type)).size).toBe(7);
     for (const record of activities) {
       expect(record.story_ask).not.toBe("");

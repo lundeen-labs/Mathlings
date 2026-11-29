@@ -145,6 +145,22 @@ function Bamboo({ w, h }: { w: number; h: number }) {
   );
 }
 
+/** A scallop shell from Shell Beach: a fan of ribs on a hinge, in coral and peach. */
+function Shell() {
+  return (
+    <g>
+      <path d="M 50 88 C 22 86, 6 62, 10 40 C 14 20, 34 10, 50 10 C 66 10, 86 20, 90 40 C 94 62, 78 86, 50 88 Z" fill={PALETTE.coral} stroke={INK} strokeWidth={OUT * 1.2} strokeLinejoin="round" />
+      <g stroke={INK} strokeWidth={2.4} strokeLinecap="round" opacity={0.55}>
+        {[-36, -18, 0, 18, 36].map((dx) => (
+          <path key={dx} d={`M 50 84 Q ${50 + dx * 0.6} 50 ${50 + dx} 16`} fill="none" />
+        ))}
+      </g>
+      <path d="M 38 86 h 24 l -4 8 h -16 Z" fill={PALETTE.peach} stroke={INK} strokeWidth={OUT} strokeLinejoin="round" />
+      <Gloss cx={34} cy={30} rx={10} ry={5} rotate={-30} />
+    </g>
+  );
+}
+
 function Stone() {
   return (
     <g>
@@ -170,7 +186,7 @@ function Stone() {
  * character rig, standing on the piece's spot. The rig is an HTML image, so it is laid out as HTML
  * over the piece's box (an image inside an SVG group is never drawn).
  */
-function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker"; w: number; h: number }) {
+function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker" | "shelly" | "otto"; w: number; h: number }) {
   const size = Math.round(Math.max(w, h) * 2.2);
   return (
     <span aria-hidden="true" data-guide-piece={animal} style={{ position: "relative", display: "block", width: w, height: h }}>
@@ -258,6 +274,13 @@ export function PieceArt({
       break;
     case "stone":
       art = square(<Stone />);
+      break;
+    case "shell":
+      art = square(<Shell />);
+      break;
+    case "shelly":
+    case "otto":
+      art = <GuidePiece animal={skin} w={w} h={h} />;
       break;
     case "bamboo":
       art = pixels(<Bamboo w={w} h={h} />);
@@ -348,8 +371,8 @@ export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }
       data-prop={skin}
       style={{ display: "inline-flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
     >
-      {skin === "frog" || skin === "beaker" ? (
-        <Character animal={skin === "frog" ? "rhythm" : "beaker"} state="idle" size={size} />
+      {skin === "frog" || skin === "beaker" || skin === "shelly" || skin === "otto" ? (
+        <Character animal={skin === "frog" ? "rhythm" : skin} state="idle" size={size} />
       ) : (
         <PieceArt skin={skin} w={thin ? Math.round(size * 0.3) : size} h={size} />
       )}
@@ -418,6 +441,22 @@ function lilyPath(x: number, y: number, rx: number, ry: number): string {
 }
 
 /** A lily pad on the log, and its number under the log. */
+/** A tide pool in the sandbar: the stepping place a reef guide hops to, numbered like a lily pad. */
+function TidePool({ x, y, hot, filled, caption }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string }) {
+  return (
+    <g className={hot ? "slot-hot" : undefined}>
+      {hot && <ellipse cx={x} cy={y} rx={22} ry={11} fill={PALETTE.lemon} opacity={0.9} />}
+      <ellipse cx={x} cy={y} rx={17} ry={8} fill={filled ? PALETTE.turquoise : PALETTE.aqua} stroke={hot ? INK : PALETTE.teal} strokeWidth={hot ? 3 : 2} strokeDasharray={hot ? "5 3" : undefined} />
+      <path d={`M ${x - 9} ${y} q 4 -3 8 0 t 8 0`} fill="none" stroke="#FFFFFF" strokeWidth={1.6} strokeLinecap="round" opacity={0.8} />
+      {caption !== undefined && (
+        <text x={x} y={y + 42} textAnchor="middle" style={{ fontSize: readable(19) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
+          {caption}
+        </text>
+      )}
+    </g>
+  );
+}
+
 function LilyPad({ x, y, hot, filled, caption }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string }) {
   return (
     <g className={hot ? "slot-hot" : undefined}>
@@ -459,6 +498,7 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
   if (snap.accepts.includes("marker")) {
     if (theme === "vines") return <VineKnot x={x} y={y} hot={hot} caption={caption} />;
     if (theme === "bed") return <BedSpring x={x} y={y} hot={hot} caption={caption} />;
+    if (theme === "tide") return <TidePool x={x} y={y} hot={hot} filled={filled} caption={caption} />;
     return <LilyPad x={x} y={y} hot={hot} filled={filled} caption={caption} />;
   }
 
@@ -472,7 +512,7 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
           {caption}
         </text>
       );
-    if (theme === "river") {
+    if (theme === "river" || theme === "clam") {
       // The space above the woven pan where the stones pile: a soft dashed outline, so the pan
       // itself stays the thing the child sees.
       return (

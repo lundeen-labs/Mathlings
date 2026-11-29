@@ -10,6 +10,7 @@ const base = {
   cpa,
   promptAudio: z.string().min(1),
   misconceptionTags: z.array(z.string()).optional(),
+  place: z.string().min(1).optional(),
 };
 
 const exprSchema = z.union([

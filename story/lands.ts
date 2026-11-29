@@ -202,7 +202,7 @@ export const LANDS: readonly Land[] = [
     id: "reef",
     order: 2,
     name: "Coral Reef",
-    status: "charted",
+    status: "open", // Shell Beach and Kelp Forest play; Coral Garden and Octopus Cave are being painted
     teaches: "Taking away, parts and whole, subtracting within 20, story problems, adding three numbers, counting to 120.",
     vehicle: "Newton's bubble boat, a little submarine that dives below the waves.",
     souvenir: "a shiny shell porthole",
@@ -250,6 +250,7 @@ export const LANDS: readonly Land[] = [
       },
       {
         id: "coral_garden",
+        charted: true, // designed, not playable yet: its skills need boards the engine does not have yet
         name: "Coral Garden",
         topic: "Story Problems", // the topic card over the guide: MATH · Story Problems
         guide: guide({
@@ -268,6 +269,7 @@ export const LANDS: readonly Land[] = [
       },
       {
         id: "octopus_cave",
+        charted: true, // designed, not playable yet: its skills need boards the engine does not have yet
         name: "Octopus Cave",
         topic: "Counting to 120", // the topic card over the guide: MATH · Counting to 120
         guide: guide({
@@ -1446,4 +1448,17 @@ export function livePlaces(land: Land): Place[] {
 
 export function landById(id: string): Land | undefined {
   return LANDS.find((l) => l.id === id);
+}
+
+/**
+ * A live place of an open land, found by its id, with the land it is in. Input: a place id. Returns
+ * undefined for an unknown id, a charted area or a place of a charted land. Changes nothing.
+ */
+export function openPlaceById(placeId: string): { land: Land; place: Place } | undefined {
+  for (const land of LANDS) {
+    if (land.status !== "open") continue; // a land being painted plays nothing
+    const place = livePlaces(land).find((p) => p.id === placeId);
+    if (place) return { land, place };
+  }
+  return undefined;
 }

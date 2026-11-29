@@ -326,3 +326,32 @@ export function PixelOnLog({ cx, cy, balanced, uid }: { cx: number; cy: number; 
     </g>
   );
 }
+
+/** Shell Beach and Kelp Forest's sandbar: a strip of sand over shallow sea, holding the tide pools. */
+export function Sandbar({ x0, x1, y, width }: { x0: number; x1: number; y: number; width: number }) {
+  const waterTop = y - 4;
+  const waterBottom = y + 32;
+  return (
+    <g data-board="tide">
+      <rect x={0} y={waterTop} width={width} height={waterBottom - waterTop} rx={16} fill={PALETTE.aqua} opacity={0.55} />
+      <path d={`M 14 ${waterBottom - 6} q 14 -5 28 0 t 28 0 M ${width - 90} ${waterBottom - 4} q 14 -5 28 0 t 28 0`} stroke="#FFFFFF" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <rect x={x0 - 18} y={y - 2} width={x1 - x0 + 36} height={20} rx={10} fill={PALETTE.peach} stroke={INK} strokeWidth={3} />
+      <g fill={WICKER_DARK} opacity={0.5}>
+        {Array.from({ length: Math.max(1, Math.floor((x1 - x0) / 46)) }, (_, i) => (
+          <circle key={i} cx={x0 + 10 + i * 46} cy={y + 12} r={1.8} />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+/** The sea floor under Shell Beach's clam seesaw: pale sand with a ripple and a sprig of sea grass. */
+export function SeaFloor({ width, floorY }: { width: number; floorY: number }) {
+  return (
+    <g data-board="clam">
+      <rect x={0} y={floorY - 4} width={width} height={22} rx={11} fill={PALETTE.peach} stroke={INK} strokeWidth={2} />
+      <path d={`M 18 ${floorY + 6} q 16 -5 32 0 t 32 0 M ${width - 96} ${floorY + 8} q 16 -5 32 0 t 32 0`} stroke={WICKER_DARK} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.6} />
+      <path d={`M 40 ${floorY - 2} q -6 -22 4 -40 M 48 ${floorY - 2} q 8 -18 0 -32`} stroke={PALETTE.canopy} strokeWidth={4} fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
