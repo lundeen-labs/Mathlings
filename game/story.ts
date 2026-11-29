@@ -36,6 +36,7 @@ import {
   type SpatialActivity,
 } from "../manipulatives/abstractSentence";
 import { type JungleRegionId, numberLineTheme, placeGuide, regionByType } from "./guides";
+import { pearlPathPraise, pearlPathStory } from "./octopusCave"; // Octopus Cave's pearl path, in Inky's words
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -55,6 +56,7 @@ export type PieceSkin =
   | "shell"
   | "shelly"
   | "otto"
+  | "inky"
   | "dot"
   | "stick"
   | "square"
@@ -168,6 +170,8 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
         prop: "dot",
         pieces: "dots",
       };
+    case "number_path":
+      return pearlPathStory(activity, "pictorial");
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -281,6 +285,8 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
         pieces: "numbers",
       };
     }
+    case "number_path":
+      return pearlPathStory(activity, "concrete");
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -330,6 +336,7 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   shell: "shell",
   shelly: "Shelly the hermit crab",
   otto: "Otto the sea otter",
+  inky: "Inky the octopus",
   dot: "dot",
   stick: "stick of ten",
   square: "square",
@@ -421,6 +428,8 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
       const [a, op, b] = activity.fact;
       return `${lead}${a} ${op} ${b} = ${op === "+" ? a + b : a - b}!`;
     }
+    case "number_path":
+      return pearlPathPraise(activity, lead, level === "pictorial" ? "pictorial" : "concrete");
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

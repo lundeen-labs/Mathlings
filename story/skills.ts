@@ -44,13 +44,11 @@ export const CHARTED_SKILLS: readonly ChartedSkill[] = [
   s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
   s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
 
-  // Coral Reef: story problems, adding three, counting to 120. Shell Beach and Kelp Forest's four subtraction
-  // skills are open and live in `SKILL_DAG` (mastery/dag.ts).
+  // Coral Reef: story problems and adding three. Shell Beach, Kelp Forest and Octopus Cave's skills are open
+  // and live in `SKILL_DAG` (mastery/dag.ts).
   s("operations.story_problems_20", "Story problems within 20", "1", ["subtraction.within_20"], "bar model"),
   s("operations.add_three", "Add three numbers", "1", ["fluency.add_within_20"], "ten-frame"),
   s("operations.properties", "Turn-around and grouping strategies", "1", ["operations.add_three"], "ten-frame"),
-  s("number_sense.count_120", "Count to 120, on and back", "1", ["number_sense.count"], "number line"),
-  s("place_value.ten_more_less", "10 more, 10 less", "1", ["place_value.two_digit"], "base-ten blocks"),
 
   // Sky Isles: length, time, graphs, skip counting.
   s("measurement.compare_length", "Compare and order lengths", "1", ["number_sense.compare"], "number line"),

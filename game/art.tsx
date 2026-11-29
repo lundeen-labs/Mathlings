@@ -186,7 +186,7 @@ function Stone() {
  * character rig, standing on the piece's spot. The rig is an HTML image, so it is laid out as HTML
  * over the piece's box (an image inside an SVG group is never drawn).
  */
-function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker" | "shelly" | "otto"; w: number; h: number }) {
+function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker" | "shelly" | "otto" | "inky"; w: number; h: number }) {
   const size = Math.round(Math.max(w, h) * 2.2);
   return (
     <span aria-hidden="true" data-guide-piece={animal} style={{ position: "relative", display: "block", width: w, height: h }}>
@@ -280,6 +280,7 @@ export function PieceArt({
       break;
     case "shelly":
     case "otto":
+    case "inky": // Octopus Cave's guide
       art = <GuidePiece animal={skin} w={w} h={h} />;
       break;
     case "bamboo":
@@ -371,7 +372,7 @@ export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }
       data-prop={skin}
       style={{ display: "inline-flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
     >
-      {skin === "frog" || skin === "beaker" || skin === "shelly" || skin === "otto" ? (
+      {skin === "frog" || skin === "beaker" || skin === "shelly" || skin === "otto" || skin === "inky" ? (
         <Character animal={skin === "frog" ? "rhythm" : skin} state="idle" size={size} />
       ) : (
         <PieceArt skin={skin} w={thin ? Math.round(size * 0.3) : size} h={size} />

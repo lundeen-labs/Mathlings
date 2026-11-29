@@ -180,8 +180,8 @@ function side(tokens: SentenceToken[], box: number): number {
 describe("every shipped spatial item (CONTENT), at the abstract tier", () => {
   const spatial = CONTENT.filter(isSpatialActivity);
 
-  it("covers all five spatial types", () => {
-    expect(new Set(spatial.map((a) => a.type)).size).toBe(5);
+  it("covers all six spatial types", () => {
+    expect(new Set(spatial.map((a) => a.type)).size).toBe(6);
   });
 
   it("the sentence is true with the key in the box, and false with any other two-digit entry", () => {

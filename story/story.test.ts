@@ -207,7 +207,8 @@ describe("story progress", () => {
     expect(livePlaces(LANDS[0]).every((p) => state.places[p.id] === "open")).toBe(true); // every live place opens
     expect(LANDS[0].places.filter((p) => p.charted).every((p) => state.places[p.id] === "charted")).toBe(true); // a charted area never does
     expect(state.places.kelp_forest).toBe("open"); // the reef is open: its live places open too
-    expect(state.places.octopus_cave).toBe("charted"); // and its painted-only areas never do
+    expect(state.places.octopus_cave).toBe("open"); // Inky's pearl path plays too
+    expect(state.places.coral_garden).toBe("charted"); // and its painted-only areas never do
     expect(state.places.cloud_meadow).toBe("charted"); // nor does a land still being painted
   });
 

@@ -99,6 +99,8 @@ export function hintsFor(activity: Activity): Record<HintStep, ResolvedHint> {
       return factRecall(activity.fact[0], activity.fact[1], activity.fact[2]);
     case "balance_equation":
       return balanceEquation(activity.left, activity.right, activity.missing);
+    case "number_path":
+      return numberPath(activity.start, activity.target, activity.step);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -443,6 +445,78 @@ function balanceEquation(
             `That makes the missing part ${answer}.`,
             "Now you try.",
           ],
+        },
+      }
+    ),
+  };
+}
+
+/**
+ * Octopus Cave's pearl path (rows of ten). Counting on or back walks pearl by pearl along the path
+ * (the end of a string goes on to the start of the next); ten more or ten less is one whole string,
+ * the pearl straight below or above. "Pearl" and "string" are also true of the plain chart's cells
+ * and rows on the pictorial tier, which keeps the same layout.
+ */
+function numberPath(start: number, target: number, step: 1 | 10): Record<HintStep, ResolvedHint> {
+  const forward = target > start;
+  const dir = forward ? "on" : "back";
+  const distance = Math.abs(target - start);
+  if (step === 10) {
+    const where = forward ? "right below" : "right above";
+    const way = forward ? "down" : "up";
+    const more = forward ? "more" : "less";
+    return {
+      nudge: rung("nudge", `Find ${start} on the pearl path. Which pearl is ten ${more}?`, `Start at ${start}. Find ten ${more}.`),
+      strategy: rung(
+        "strategy",
+        `Each string has ten pearls. Ten ${more} is one whole string ${way}: the pearl ${where}.`,
+        `Ten ${more} is one string ${way}: ${where}.`
+      ),
+      narrowed: rung(
+        "narrowed",
+        `Start on the glowing pearl, ${start}. Go straight ${way} one string. The last digit stays the same.`,
+        `From the glowing ${start}, go straight ${way}. The last digit stays.`,
+        { highlight: { kind: "pulse-snap", snapId: `pearl-${start}` } }
+      ),
+      worked: rung(
+        "worked",
+        `Watch: from ${start}, one string ${way} is ${target}. The tens changed by one and the last digit stayed. Now you try.`,
+        `${start} ${forward ? "+" : "−"} 10 = ${target}. Now you try!`,
+        {
+          workedExample: {
+            steps: [
+              `Find ${start}.`,
+              `Ten ${more} is one whole string of ten.`,
+              `Go straight ${way}: ${target}.`,
+              `The last digit stays ${start % 10}.`,
+              "Now you try.",
+            ],
+          },
+        }
+      ),
+    };
+  }
+  const path = Array.from({ length: distance }, (_, i) => (forward ? start + i + 1 : start - i - 1));
+  return {
+    nudge: rung("nudge", `Start at ${start} on the pearl path. Count ${dir} ${distance}.`, `Start at ${start}. Count ${dir} ${distance}.`),
+    strategy: rung(
+      "strategy",
+      `Count ${dir} one pearl at a time. At the end of a string, go ${forward ? "on to the next string" : "back to the string before"}.`,
+      `Count ${dir} one at a time. At a string's end, go ${forward ? "to the next" : "to the one before"}.`
+    ),
+    narrowed: rung(
+      "narrowed",
+      `Go from ${start} along the glowing pearls, counting ${distance}.`,
+      `From ${start}, count ${distance} glowing pearls.`,
+      { highlight: { kind: "pulse-ticks", from: Math.min(start, target), to: Math.max(start, target) } }
+    ),
+    worked: rung(
+      "worked",
+      `Watch: I start at ${start} and count ${dir}: ${path.join(", ")}. I land on ${target}. Now you try.`,
+      `Counted ${dir} from ${start}: ${path.join(", ")}. Now you try!`,
+      {
+        workedExample: {
+          steps: [`Start at ${start}.`, `Count ${dir} ${distance}: ${path.join(", ")}.`, `You land on ${target}.`, "Now you try."],
         },
       }
     ),

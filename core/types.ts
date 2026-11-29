@@ -28,7 +28,11 @@ export type Activity =
   | (ActivityBase & { type: "base_ten_compose"; value: number })
   | (ActivityBase & { type: "balance_equation"; left: Expr; right: Expr; missing: "left" | "right" })
   | (ActivityBase & { type: "compare_quantity"; a: number; b: number })
-  | (ActivityBase & { type: "fact_recall"; fact: [number, Op, number] });
+  | (ActivityBase & { type: "fact_recall"; fact: [number, Op, number] })
+  // Octopus Cave's pearl path to 120, in rows of ten (a hundred-chart window): from `start`, find
+  // `target` by moving pearl by pearl (`step: 1`, counting on or back) or string by string (`step: 10`:
+  // ten more or ten less is the pearl straight below or above). Numbers run 1..120.
+  | (ActivityBase & { type: "number_path"; start: number; target: number; step: 1 | 10 });
 
 export type ActivityType = Activity["type"];
 

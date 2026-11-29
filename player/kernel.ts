@@ -87,6 +87,7 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
       correct = answer.kind === "compose" && answer.tens * 10 + answer.ones === activity.value;
       break;
     case "number_line_jump":
+    case "number_path": // the pearl Inky ends on
       correct = answer.kind === "position" && answer.value === activity.target;
       break;
     case "fact_recall": {

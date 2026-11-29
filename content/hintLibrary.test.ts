@@ -24,6 +24,16 @@ const samples: Record<Activity["type"], Activity> = {
     start: 3,
     target: 8,
   },
+  number_path: {
+    id: "np-1",
+    skills: ["number_sense.count_120"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "number_path",
+    start: 98,
+    target: 102,
+    step: 1,
+  },
   make_ten: {
     id: "mt-1",
     skills: ["make-ten"],

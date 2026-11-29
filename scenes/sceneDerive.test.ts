@@ -7,6 +7,7 @@ import { buildMakeTenScene } from "./makeTenScene";
 import { buildNumberLineScene } from "./numberLineScene";
 import { buildBaseTenScene, TENS_ZONE, ONES_ZONE } from "./baseTenScene";
 import { buildBalanceScene, PAN_SNAP_ID } from "./balanceScene";
+import { buildNumberPathScene, pearlId } from "./numberPathScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
 import type { SceneTier } from "./tier";
@@ -129,6 +130,22 @@ const cases: Case[] = [
     right: 5,
     wrong: 4,
   },
+  {
+    name: "number_path 98 → 102 (count on across 100)",
+    activity: { ...base, id: "np", type: "number_path", start: 98, target: 102, step: 1, cpa: "concrete" },
+    build: buildNumberPathScene,
+    play: (s, v) => moveEntityToSnap(s, "marker", pearlId(v)),
+    right: 102,
+    wrong: 112,
+  },
+  {
+    name: "number_path 46 → 36 (ten less)",
+    activity: { ...base, id: "npt", type: "number_path", start: 46, target: 36, step: 10, cpa: "concrete" },
+    build: buildNumberPathScene,
+    play: (s, v) => moveEntityToSnap(s, "marker", pearlId(v)),
+    right: 36,
+    wrong: 45,
+  },
 ];
 
 function answerAt(c: Case, tier: CpaLevel, value: number): Answer {
@@ -206,6 +223,11 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
         placeOnPan(s, value);
         return s.deriveAnswer(s);
       }
+      case "number_path": {
+        const s = buildNumberPathScene(a, tier);
+        moveEntityToSnap(s, "marker", pearlId(value));
+        return s.deriveAnswer(s);
+      }
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }
@@ -227,6 +249,8 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
         const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
         return [key, key + 1];
       }
+      case "number_path":
+        return [a.target, a.target === a.start + 1 ? a.target + 1 : a.target - 1]; // a neighbouring pearl that is not the start
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }

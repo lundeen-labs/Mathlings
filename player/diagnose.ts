@@ -118,6 +118,21 @@ export function diagnose(activity: Activity, answer: Answer): string | undefined
       return undefined;
     }
 
+    case "number_path": {
+      if (answer.kind !== "position") return undefined;
+      const { value } = answer;
+      const { start, target, step } = activity;
+      if (value === start) return "pearlpath.didnt-move";
+      // Went the other way from the start (on instead of back, or down a string instead of up).
+      if ((target > start && value < start) || (target < start && value > start)) return "pearlpath.wrong-direction";
+      // Ten more or less is one string down or up; one pearl along is one more or less.
+      if (step === 10 && Math.abs(value - start) === 1) return "pearlpath.one-not-ten";
+      if (Math.abs(value - target) === 1) return "pearlpath.off-by-one";
+      // The right place in the wrong string of ten: the decade slipped (often crossing a ten or 100).
+      if (Math.abs(value - target) === 10) return "pearlpath.wrong-string";
+      return undefined;
+    }
+
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -159,4 +174,11 @@ export const PRODUCIBLE_TAGS: Record<Activity["type"], string[]> = {
     "fact.off-by-one",
   ],
   balance_equation: ["equality.operator-on-equals", "equality.off-by-one"],
+  number_path: [
+    "pearlpath.didnt-move",
+    "pearlpath.wrong-direction",
+    "pearlpath.one-not-ten",
+    "pearlpath.off-by-one",
+    "pearlpath.wrong-string",
+  ],
 };

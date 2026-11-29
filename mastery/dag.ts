@@ -22,6 +22,9 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "subtraction.part_whole": { id: "subtraction.part_whole", label: "Parts and whole", prerequisites: ["subtraction.take_away_10", "fluency.make_ten"] },
   "subtraction.missing_addend": { id: "subtraction.missing_addend", label: "Subtract as a missing part", prerequisites: ["subtraction.part_whole"] },
   "subtraction.within_20": { id: "subtraction.within_20", label: "Subtract within 20", prerequisites: ["subtraction.missing_addend", "fluency.add_within_20"], gateway: true }, // the reef's gateway (the warm-up probes the Jungle's only)
+  // Octopus Cave (Inky's pearl path to 120): prerequisites as charted in `story/skills.ts`.
+  "number_sense.count_120": { id: "number_sense.count_120", label: "Count to 120, on and back", prerequisites: ["number_sense.count"] }, // 1.NBT.1
+  "place_value.ten_more_less": { id: "place_value.ten_more_less", label: "10 more, 10 less", prerequisites: ["place_value.two_digit"] }, // 1.NBT.5
 };
 
 export function prerequisitesOf(id: SkillId): SkillId[] {
