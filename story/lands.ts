@@ -5,9 +5,9 @@
  * Discovery Grove, Tinker Canyon, Rainy Wetlands). Every id is also in `world/graph.ts` `WORLD_LANDS`.
  *
  * The Jungle is open: its four live places are the world map's regions, with the same ids and skills
- * (`rewards/catalog.ts`). Its three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow) are
- * `charted: true`: designed, shown as being painted, and counted toward nothing until they ship
- * (`livePlaces` below is how every reader skips them). The other thirteen lands are charted: each has
+ * (`rewards/catalog.ts`). Toucan Treetops, its fifth place, is open too (its items carry
+ * `place: "toucan_treetops"`). A new area still `charted: true` is designed, shown as being painted,
+ * and counted toward nothing until it ships (`livePlaces` below is how every reader skips it). The other thirteen lands are charted: each has
  * its places, guides, stages, props, vehicle and souvenir decided, and its skills in `skills.ts`; it
  * opens when its skills have activities and its paintings are drawn.
  *
@@ -175,8 +175,7 @@ export const LANDS: readonly Land[] = [
       {
         id: "toucan_treetops", // stable id (docs/curriculum/architecture.md)
         name: "Toucan Treetops", // the area's name
-        topic: "Patterns & Sorting", // the topic card: MATH · Patterns & Sorting
-        charted: true, // designed, not playable yet: counts toward nothing
+        topic: "Patterns & Sorting", // the topic card: MATH · Patterns & Sorting (open: pattern strips and sort bins)
         guide: guide(cast(PALETTE_BEAK, "What comes next?")), // Palette, the artist of colours and patterns
         stage: "A painted perch high in the treetops.", // where Palette stands
         props: "Feather patterns to copy, extend and grow; fruit to match and sort into baskets.", // what the favours are made of

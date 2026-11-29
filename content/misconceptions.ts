@@ -183,6 +183,59 @@ export const CORRECTIONS: Record<string, Correction> = {
     icon: "🟰",
     cpaHint: "stay",
   },
+
+  // ---- pattern_strip (Toucan Treetops) ----
+  "pattern.no-growth": {
+    tag: "pattern.no-growth",
+    speech: "This pattern grows! Each new group has one more than the group before it.",
+    caption: "It grows: one more each time.",
+    icon: "📈",
+    cpaHint: "drop-to-concrete",
+  },
+  "pattern.incomplete": {
+    tag: "pattern.incomplete",
+    speech: "There is still an empty spot. Say the pattern out loud and fill every spot.",
+    caption: "Fill every empty spot.",
+    icon: "🪺",
+    cpaHint: "stay",
+  },
+  "pattern.one-kind": {
+    tag: "pattern.one-kind",
+    speech: "A pattern changes as it goes. Point to each piece and say its name, then look for what comes after it.",
+    caption: "A pattern changes: say each piece's name.",
+    icon: "🔁",
+    cpaHint: "drop-to-concrete",
+  },
+  "pattern.out-of-order": {
+    tag: "pattern.out-of-order",
+    speech: "You picked the right pieces! Now check their order. Which one comes first in the part that repeats?",
+    caption: "Right pieces! Now check the order.",
+    icon: "🔀",
+    cpaHint: "stay",
+  },
+
+  // ---- sort_bins (Toucan Treetops) ----
+  "sort.left-out": {
+    tag: "sort.left-out",
+    speech: "Some pieces still need a home. Move each one, one at a time.",
+    caption: "Some pieces still need a home.",
+    icon: "🧺",
+    cpaHint: "stay",
+  },
+  "sort.wrong-bin": {
+    tag: "sort.wrong-bin",
+    speech: "Look at each basket's picture and word. Does every piece match its basket?",
+    caption: "Check each piece matches its basket's picture.",
+    icon: "🏷️",
+    cpaHint: "drop-to-concrete",
+  },
+  "sort.miscounted": {
+    tag: "sort.miscounted",
+    speech: "Every piece is in the right place! Now count again, touching each one once.",
+    caption: "Count again, touching each one once.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
 };
 
 /** Look up a correction; tolerant of an undefined tag (generic-feedback path). */

@@ -22,6 +22,13 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "subtraction.part_whole": { id: "subtraction.part_whole", label: "Parts and whole", prerequisites: ["subtraction.take_away_10", "fluency.make_ten"] },
   "subtraction.missing_addend": { id: "subtraction.missing_addend", label: "Subtract as a missing part", prerequisites: ["subtraction.part_whole"] },
   "subtraction.within_20": { id: "subtraction.within_20", label: "Subtract within 20", prerequisites: ["subtraction.missing_addend", "fluency.add_within_20"], gateway: true }, // the reef's gateway (the warm-up probes the Jungle's only)
+  // Toucan Treetops (the Jungle's fifth place, Palette): patterns, sorting and one-to-one matching. Ids and
+  // prerequisites from `story/skills.ts` (docs/curriculum/architecture.md, PreK and K strands); no gateway.
+  "number_sense.match": { id: "number_sense.match", label: "Match and count", prerequisites: [] }, // K.CC.4a
+  "patterns.repeat": { id: "patterns.repeat", label: "Copy a repeating pattern", prerequisites: [] },
+  "patterns.extend_create": { id: "patterns.extend_create", label: "Extend and make patterns", prerequisites: ["patterns.repeat"] },
+  "patterns.growing": { id: "patterns.growing", label: "Growing patterns", prerequisites: ["patterns.extend_create", "number_sense.count"] }, // readiness for 2.NBT.2
+  "data.sort_classify": { id: "data.sort_classify", label: "Sort and describe", prerequisites: ["number_sense.count"] }, // K.MD.3
 };
 
 export function prerequisitesOf(id: SkillId): SkillId[] {

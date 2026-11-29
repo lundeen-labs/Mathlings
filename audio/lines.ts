@@ -8,7 +8,7 @@
  *   ask      `storyFor(...).ask` (Pip's spoken favour, the instruction on screen)
  *   praise   `praiseFor(...)`, first-try and after-a-miss
  *   hint     `hintsFor(...)[rung].speech` for all four rungs of every item
- *   correction  `CORRECTIONS[tag].speech`
+ *   correction  `CORRECTIONS[tag].speech` for every tag an item declares (only those can be said)
  *   world    `worldLines()` (world/state.ts): Newton's World map hello, each land page's host line and the
  *            host's line at both ends of all 19 paths (38 signpost lines), in the host's voice
  *   name     `nameLinePieces()` (profile/nameLines.ts): the words before and after the child's name, and each
@@ -24,6 +24,7 @@ import { CORRECTIONS } from "../content/misconceptions";
 import { guideFor, HINT_GUIDE } from "../game/guides";
 import { TAP_ME_LINE } from "../player/guideTalk"; // the guide's offer to explain again
 import { praiseFor, storyFor } from "../game/story";
+import { isTreetopActivity } from "../game/treetopsStory"; // Toucan Treetops' boards play at every tier too
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // every line the World map, land pages and signposts speak
@@ -69,7 +70,7 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
     const guide = guideFor(item);
     add(TAP_ME_LINE, guide, "nudge"); // the guide offers to explain again after quiet time
     // The ask as it is shown at every tier the item can be played at (tapping the guide says it again).
-    for (const level of isSpatialActivity(item) ? LEVELS : (["concrete"] as const)) {
+    for (const level of isSpatialActivity(item) || isTreetopActivity(item) ? LEVELS : (["concrete"] as const)) {
       const ask = storyFor(item, level).ask;
       add(ask, guide, "ask");
       for (const firstTry of [true, false]) add(praiseFor(item, firstTry, level), guide, "praise");
@@ -81,7 +82,9 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
       if (isSpatialActivity(item)) add(abstractHint(item, hints[rung]).speech, HINT_GUIDE, "hint");
     }
   }
-  for (const tag of Object.keys(CORRECTIONS).sort()) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction");
+  // A correction is said only after a miss on an item that can be diagnosed with its tag.
+  const tags = new Set(items.flatMap((item) => item.misconceptionTags ?? []));
+  for (const tag of Object.keys(CORRECTIONS).sort()) if (tags.has(tag)) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction");
   for (const beat of allStoryBeats()) add(beatSpeech(beat), beat.speaker, "story");
   for (const line of worldLines()) add(line.text, line.speaker, "world"); // the World's hello, host lines and signpost lines
   for (const piece of nameLinePieces()) add(piece.text, piece.speaker, "name"); // the words around the child's name, and each line without it

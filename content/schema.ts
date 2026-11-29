@@ -13,6 +13,8 @@ const base = {
   place: z.string().min(1).optional(),
 };
 
+const piece = z.enum(["feather", "berry", "flower", "leaf", "mango"]); // a Toucan Treetops piece
+
 const exprSchema = z.union([
   z.number().int(),
   z.object({ left: z.number().int(), op, right: z.number().int() }).strict(),
@@ -26,6 +28,8 @@ export const activitySchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("balance_equation"), left: exprSchema, right: exprSchema, missing: z.enum(["left", "right"]) }).strict(),
   z.object({ ...base, type: z.literal("compare_quantity"), a: z.number().int(), b: z.number().int() }).strict(),
   z.object({ ...base, type: z.literal("fact_recall"), fact: z.tuple([z.number().int(), op, z.number().int()]) }).strict(),
+  z.object({ ...base, type: z.literal("pattern_strip"), mode: z.enum(["copy", "extend", "unit", "grow"]), unit: z.array(piece).min(2).max(3), shown: z.array(piece).min(2).max(12), answer: z.array(piece).min(1).max(6) }).strict(),
+  z.object({ ...base, type: z.literal("sort_bins"), mode: z.enum(["sort", "match"]), items: z.array(piece).min(2).max(9), bins: z.array(piece).min(2).max(6) }).strict(),
 ]);
 
 export type ActivityParsed = z.infer<typeof activitySchema>;

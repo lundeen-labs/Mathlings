@@ -71,6 +71,11 @@ export function regionByType(activity: Activity): JungleRegionId {
       return "place_valley";
     case "balance_equation":
       return "balance_bay";
+    case "pattern_strip":
+    case "sort_bins":
+      // Toucan Treetops is not one of the four regions: its items carry `place`, so their guide is
+      // Palette (`placeGuide`). Banana Grove is only the fallback for its cheer and copy tables.
+      return "number_meadow";
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -103,7 +108,7 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "clam"; // "tide" and "clam": the Coral Reef's sandbar and clam seesaw
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "clam" | "treetops"; // "tide" and "clam": the Coral Reef's sandbar and clam seesaw; "treetops": Toucan Treetops
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -144,6 +149,9 @@ export function boardThemeFor(activity: Activity): BoardTheme {
     case "compare_quantity":
     case "fact_recall":
       return "basket";
+    case "pattern_strip":
+    case "sort_bins":
+      return "treetops"; // Palette's branch with its nests and the canopy baskets
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

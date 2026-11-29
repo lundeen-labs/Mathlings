@@ -103,9 +103,14 @@ describe("WorldMapView", () => {
     expect(onStartRegion).toHaveBeenCalledWith("balance_bay"); // opens straight away
   });
 
-  it("renders one region card per catalog region", () => {
-    renderMap({});
-    expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length);
+  it("renders one station per catalog region, and one for Toucan Treetops", async () => {
+    const onStartRegion = vi.fn();
+    renderMap({}, { onStartRegion });
+    expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length + 1); // the four regions and Palette's perch
+    const treetops = screen.getByTestId("region-toucan_treetops");
+    expect(treetops).toHaveAccessibleName("Toucan Treetops: Math, Patterns & Sorting"); // its place and topic, read aloud
+    await userEvent.setup().click(treetops);
+    expect(onStartRegion).toHaveBeenCalledWith("toucan_treetops"); // it plays
   });
 
   it("shows the Free play button only when a sandbox handler is given", () => {

@@ -4,8 +4,29 @@ import { hintsFor } from "./hintLibrary";
 
 const STEPS = ["nudge", "strategy", "narrowed", "worked"] as const;
 
-/** One representative activity of each of the 7 union variants. */
+/** One representative activity of each of the union variants. */
 const samples: Record<Activity["type"], Activity> = {
+  pattern_strip: {
+    id: "ps-1",
+    skills: ["patterns.extend_create"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "pattern_strip",
+    mode: "extend",
+    unit: ["feather", "berry"],
+    shown: ["feather", "berry", "feather", "berry"],
+    answer: ["feather", "berry"],
+  },
+  sort_bins: {
+    id: "sb-1",
+    skills: ["data.sort_classify"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "sort_bins",
+    mode: "sort",
+    items: ["mango", "berry", "mango"],
+    bins: ["mango", "berry"],
+  },
   ten_frame_build: {
     id: "tf-1",
     skills: ["count-10"],

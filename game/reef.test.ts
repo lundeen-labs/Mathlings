@@ -6,8 +6,9 @@ import { CONTENT } from "../content/index";
 import { SKILL_DAG } from "../mastery/dag";
 import { boardThemeFor, guideFor, numberLineTheme, placeGuide } from "./guides";
 import { praiseFor, skinFor, storyFor } from "./story";
+import { openPlaceById } from "../story/lands"; // the land a placed item is in
 
-const reef = CONTENT.filter((a) => a.place !== undefined); // every item outside the Jungle
+const reef = CONTENT.filter((a) => a.place !== undefined && openPlaceById(a.place)?.land.id === "reef"); // every item of the Coral Reef
 const find = (id: string): Activity => {
   const item = CONTENT.find((a) => a.id === id);
   if (!item) throw new Error(`no item ${id}`);
