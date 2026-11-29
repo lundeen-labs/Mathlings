@@ -10,6 +10,7 @@ import { praiseFor, storyFor } from "../game/story";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
 import { allNarrationLines } from "./lines";
+import { openPlaceById } from "../story/lands"; // a newly opened place and its land
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
 // Vitest runs from the repo root (the single shared config lives there).
@@ -119,17 +120,24 @@ describe("narration pipeline outputs", () => {
   // batch is in the sprite, they play in the device voice (audio/narration.ts speakText falls back); once any one
   // of them is in the sprite, every one of them must be, so a partial render still fails here.
   const worldRendered = lines.some((line) => worldOnly(line) && manifestIds.has(line.id)); // has the World batch been rendered
-  // The Coral Reef's lines are a second batch under the same rule. The batch is every line the reef's items say,
-  // plus every story or World line a reef guide speaks or that names a reef place (the arrival, each stamp, the
-  // "needs you next" hand-offs between the Jungle and the reef, Shelly's land-page line now the reef is open). Until
-  // it is rendered those lines play in the device voice; once any reef item's line is in the sprite, all must be.
-  const jungleIds = new Set(allNarrationLines(CONTENT.filter((item) => item.place === undefined)).map((line) => line.id)); // every line without the reef's items
-  const REEF_VOICES = new Set(["shelly", "otto", "clementine", "inky"]); // the Coral Reef's guides
-  const REEF_WORDS = /Shell Beach|Kelp Forest|Coral Reef|under the sea|The reef is bright/; // a line about the reef
-  const reefItemLine = (line: (typeof lines)[number]) => !jungleIds.has(line.id); // a line only a reef item says
+  // Every newly opened place is a second batch under the same rule. The batch is every line an item with a `place`
+  // says, plus every story or World line spoken by such a place's guide or naming the place or its land (the
+  // arrival, each stamp, the "needs you next" hand-offs). Until it is rendered those lines play in the device voice;
+  // once any placed item's line is in the sprite, all of them must be.
+  const jungleIds = new Set(allNarrationLines(CONTENT.filter((item) => item.place === undefined)).map((line) => line.id)); // every line without the placed items
+  const opened = [...new Set(CONTENT.flatMap((item) => (item.place ? [item.place] : [])))].flatMap((id) => {
+    const found = openPlaceById(id);
+    return found ? [found] : [];
+  }); // the newly opened places, with their lands
+  const BATCH_VOICES = new Set(opened.map((o) => o.place.guide.cast)); // their guides
+  const BATCH_NAMES = [...new Set(opened.flatMap((o) => [o.place.name, ...(o.land.id === "jungle" ? [] : [o.land.name])]))]; // their names, and their lands' (not the Jungle)
+  const BATCH_WORDS = /under the sea|The reef is bright/; // the reef's arrival and farewell
+  const reefItemLine = (line: (typeof lines)[number]) => !jungleIds.has(line.id); // a line only a placed item says
   const reefBatch = (line: (typeof lines)[number]) =>
-    reefItemLine(line) || ((line.kinds.includes("story") || line.kinds.includes("world")) && (REEF_VOICES.has(line.speaker) || REEF_WORDS.test(line.text)));
-  const reefRendered = lines.some((line) => reefItemLine(line) && manifestIds.has(line.id)); // has the reef batch been rendered
+    reefItemLine(line) ||
+    ((line.kinds.includes("story") || line.kinds.includes("world")) &&
+      (BATCH_VOICES.has(line.speaker) || BATCH_WORDS.test(line.text) || BATCH_NAMES.some((name) => line.text.includes(name))));
+  const reefRendered = lines.some((line) => reefItemLine(line) && manifestIds.has(line.id)); // has the batch been rendered
   const sprited = lines.filter((line) => (worldRendered || !worldOnly(line)) && (reefRendered || !reefBatch(line))); // the lines the sprite must hold now
 
   it("scripts/narration/lines.json is the current line list", () => {
