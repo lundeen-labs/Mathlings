@@ -22,6 +22,11 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "subtraction.part_whole": { id: "subtraction.part_whole", label: "Parts and whole", prerequisites: ["subtraction.take_away_10", "fluency.make_ten"] },
   "subtraction.missing_addend": { id: "subtraction.missing_addend", label: "Subtract as a missing part", prerequisites: ["subtraction.part_whole"] },
   "subtraction.within_20": { id: "subtraction.within_20", label: "Subtract within 20", prerequisites: ["subtraction.missing_addend", "fluency.add_within_20"], gateway: true }, // the reef's gateway (the warm-up probes the Jungle's only)
+  // Coral Garden (Clementine): story problems on the bar model, three addends, make-ten-first. The
+  // prerequisites are the ones `story/skills.ts` charted, all live skills.
+  "operations.story_problems_20": { id: "operations.story_problems_20", label: "Story problems within 20", prerequisites: ["subtraction.within_20"] },
+  "operations.add_three": { id: "operations.add_three", label: "Add three numbers", prerequisites: ["fluency.add_within_20"] },
+  "operations.properties": { id: "operations.properties", label: "Turn-around and grouping strategies", prerequisites: ["operations.add_three"] },
 };
 
 export function prerequisitesOf(id: SkillId): SkillId[] {

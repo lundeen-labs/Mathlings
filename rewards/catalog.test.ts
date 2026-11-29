@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog";
 import { SKILL_DAG } from "../mastery/dag";
+import { landSkills } from "./earn"; // the Coral Reef's live skills, which have no Mathling yet
 
 describe("rewards/catalog", () => {
   it("has a unique id for every Mathling", () => {
@@ -28,7 +29,7 @@ describe("rewards/catalog", () => {
     const regionIds = new Set(REGIONS.map((r) => r.id));
     for (const m of MATHLINGS) expect(regionIds.has(m.region)).toBe(true);
     const regionSkills = REGIONS.flatMap((r) => r.skills).sort();
-    expect(regionSkills).toEqual(Object.keys(SKILL_DAG).filter((id) => !id.startsWith("subtraction.")).sort()); // every skill but the reef's four
+    expect(regionSkills).toEqual(Object.keys(SKILL_DAG).filter((id) => !landSkills("reef").includes(id)).sort()); // every skill but the reef's
     for (const id of regionSkills) expect(SKILL_DAG[id]).toBeDefined();
   });
 

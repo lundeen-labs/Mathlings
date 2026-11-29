@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import type { Activity, CpaLevel } from "../core/types";
 import { gradeAnswer, type Answer } from "../player/kernel";
-import { moveEntityToSnap, type Scene } from "../interaction/scene";
+import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
+import { buildBarModelScene } from "./barModelScene";
+import { buildAddThreeScene } from "./addThreeScene";
+import { addThreeTotal, barKey } from "../core/garden";
 import { buildTenFrameScene } from "./tenFrameScene";
 import { buildMakeTenScene } from "./makeTenScene";
 import { buildNumberLineScene } from "./numberLineScene";
@@ -206,6 +209,17 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
         placeOnPan(s, value);
         return s.deriveAnswer(s);
       }
+      case "bar_model": {
+        const s = buildBarModelScene(a, tier);
+        const tray = [...s.entities.values()].filter((e) => e.draggable);
+        for (let i = 0; i < value; i++) tapEntity(s, tray[i].id); // tap-to-place: into the open room
+        return s.deriveAnswer(s);
+      }
+      case "add_three": {
+        const s = buildAddThreeScene(a, tier);
+        placeInCells(s, value);
+        return s.deriveAnswer(s);
+      }
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }
@@ -227,6 +241,10 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
         const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
         return [key, key + 1];
       }
+      case "bar_model":
+        return [barKey(a), barKey(a) - 1];
+      case "add_three":
+        return [addThreeTotal(a), addThreeTotal(a) - 1];
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }

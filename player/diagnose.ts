@@ -1,5 +1,6 @@
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "./kernel";
+import { addThreeTotal, barKey, barUnknownSlot, barWhole } from "../core/garden";
 
 /**
  * Inline Expr evaluator — kept local so `diagnose` stays pure and free of a
@@ -118,6 +119,35 @@ export function diagnose(activity: Activity, answer: Answer): string | undefined
       return undefined;
     }
 
+    case "bar_model": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      const slot = barUnknownSlot(activity);
+      const whole = barWhole(activity);
+      if (slot === "whole") {
+        // Gave one school instead of putting both together.
+        if (value === activity.parts[0] || value === activity.parts[1]) return "barmodel.one-part-only";
+      } else {
+        const known = activity.parts[slot === 0 ? 1 : 0];
+        // A part is missing: adding the two numbers shown is the classic story-problem slip.
+        if (value === whole + known) return "barmodel.added-the-numbers";
+        // Gave the whole (the number the story ended or started with) as the part.
+        if (value === whole) return "barmodel.gave-the-whole";
+      }
+      if (Math.abs(value - barKey(activity)) === 1) return "barmodel.off-by-one";
+      return undefined;
+    }
+
+    case "add_three": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      const [a, b, c] = activity.addends;
+      // Added two of the schools and forgot the third.
+      if (value === a + b || value === a + c || value === b + c) return "addthree.missed-a-school";
+      if (Math.abs(value - addThreeTotal(activity)) === 1) return "addthree.off-by-one";
+      return undefined;
+    }
+
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -159,4 +189,6 @@ export const PRODUCIBLE_TAGS: Record<Activity["type"], string[]> = {
     "fact.off-by-one",
   ],
   balance_equation: ["equality.operator-on-equals", "equality.off-by-one"],
+  bar_model: ["barmodel.one-part-only", "barmodel.added-the-numbers", "barmodel.gave-the-whole", "barmodel.off-by-one"],
+  add_three: ["addthree.missed-a-school", "addthree.off-by-one"],
 };

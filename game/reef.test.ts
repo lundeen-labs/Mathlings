@@ -15,16 +15,17 @@ const find = (id: string): Activity => {
 };
 
 describe("the Coral Reef's items", () => {
-  it("live only in Shell Beach and Kelp Forest, each skill in the engine's graph and carrying items", () => {
-    expect(new Set(reef.map((a) => a.place))).toEqual(new Set(["shell_beach", "kelp_forest"]));
-    for (const skill of ["subtraction.take_away_10", "subtraction.part_whole", "subtraction.missing_addend", "subtraction.within_20"]) {
+  it("live only in Shell Beach, Kelp Forest and Coral Garden, each skill in the engine's graph and carrying items", () => {
+    expect(new Set(reef.map((a) => a.place))).toEqual(new Set(["shell_beach", "kelp_forest", "coral_garden"]));
+    for (const skill of ["subtraction.take_away_10", "subtraction.part_whole", "subtraction.missing_addend", "subtraction.within_20", "operations.story_problems_20", "operations.add_three", "operations.properties"]) {
       expect(SKILL_DAG[skill], skill).toBeDefined();
       expect(reef.filter((a) => a.skills.includes(skill)).length, skill).toBeGreaterThan(10);
     }
   });
 
   it("are hosted by the place's own guide, never a Jungle animal", () => {
-    for (const item of reef) expect(guideFor(item)).toBe(item.place === "shell_beach" ? "shelly" : "otto");
+    const host: Record<string, string> = { shell_beach: "shelly", kelp_forest: "otto", coral_garden: "clementine" };
+    for (const item of reef) expect(guideFor(item)).toBe(host[item.place ?? ""]);
     expect(placeGuide(find("fact:7-3"))).toBeUndefined(); // a Jungle item has no place guide
     expect(guideFor(find("fact:7-3"))).toBe("rhythm"); // and keeps its Jungle host
   });

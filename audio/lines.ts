@@ -81,7 +81,10 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
       if (isSpatialActivity(item)) add(abstractHint(item, hints[rung]).speech, HINT_GUIDE, "hint");
     }
   }
-  for (const tag of Object.keys(CORRECTIONS).sort()) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction");
+  // Every correction an item can be given (the tags it declares; content validation ties them to CORRECTIONS),
+  // so a place's own corrections belong to its items' batch.
+  const declared = new Set(items.flatMap((item) => item.misconceptionTags ?? []));
+  for (const tag of Object.keys(CORRECTIONS).sort()) if (declared.has(tag)) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction");
   for (const beat of allStoryBeats()) add(beatSpeech(beat), beat.speaker, "story");
   for (const line of worldLines()) add(line.text, line.speaker, "world"); // the World's hello, host lines and signpost lines
   for (const piece of nameLinePieces()) add(piece.text, piece.speaker, "name"); // the words around the child's name, and each line without it

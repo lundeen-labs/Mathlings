@@ -74,6 +74,9 @@ registerRenderer("balance_equation", BalanceScale);
 registerRenderer("compare_quantity", Counters);
 registerRenderer("make_ten", MakeTen);
 registerRenderer("fact_recall", FactRecall);
+// Coral Garden's two boards load with the garden (a lazy chunk), not with the app entry.
+registerRenderer("bar_model", lazy(() => import("../manipulatives/BarModel"))); // story problems on the bar model
+registerRenderer("add_three", lazy(() => import("../manipulatives/AddThree"))); // three schools, make ten first
 
 type View = "name" | "name-edit" | "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page; "name": first launch; "name-edit": from the grown-ups' hub
 

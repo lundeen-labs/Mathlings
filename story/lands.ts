@@ -249,8 +249,7 @@ export const LANDS: readonly Land[] = [
         thanks: "You counted on to find the missing otters!",
       },
       {
-        id: "coral_garden",
-        charted: true, // designed, not playable yet: its skills need boards the engine does not have yet
+        id: "coral_garden", // plays: story problems on the bar model, three schools (bar_model, add_three)
         name: "Coral Garden",
         topic: "Story Problems", // the topic card over the guide: MATH · Story Problems
         guide: guide({

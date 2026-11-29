@@ -147,7 +147,8 @@ describe("story progress", () => {
     expect(state.places.number_meadow).toBe("open");
     expect([state.places.fact_forest, state.places.place_valley, state.places.balance_bay]).toEqual(["waiting", "waiting", "waiting"]);
     expect(state.places.shell_beach).toBe("waiting"); // the reef is open, after the Jungle
-    expect(state.places.coral_garden).toBe("charted"); // its painted-only areas stay charted
+    expect(state.places.coral_garden).toBe("waiting"); // Coral Garden plays now, after the Jungle like the rest of the reef
+    expect(state.places.octopus_cave).toBe("charted"); // its painted-only area stays charted
     const beat = nextBeat({ pKnown: {} }, new Set());
     expect(beat?.key).toBe("prologue");
     expect(beat?.ask?.placeId).toBe("number_meadow");

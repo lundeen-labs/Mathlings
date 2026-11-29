@@ -11,6 +11,7 @@ import {
   compareQuantityItems,
   reefItems,
 } from "./generators";
+import { gardenItems } from "./gardenGenerators"; // Coral Garden: story problems and three schools
 import { PRODUCIBLE_TAGS } from "../player/diagnose";
 import { CORRECTIONS } from "./misconceptions";
 import { hintsFor, type ResolvedHint } from "./hintLibrary";
@@ -99,6 +100,7 @@ function assembleContent(): Activity[] {
     ...leapFrogItems(),
     ...compareQuantityItems(),
     ...reefItems(),
+    ...gardenItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;

@@ -18,12 +18,15 @@
  * lily pads become tick marks: a drawing of the same scene, not a new one.
  */
 
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { Character } from "./characters";
 import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
+// Coral Garden's fish and anemone rooms load with the garden's boards (a lazy chunk), not with the app entry.
+const FishArt = lazy(() => import("./gardenArt").then((m) => ({ default: m.FishArt })));
+const GardenSnapArt = lazy(() => import("./gardenArt").then((m) => ({ default: m.GardenSnapArt })));
 
 /**
  * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
@@ -282,6 +285,15 @@ export function PieceArt({
     case "otto":
       art = <GuidePiece animal={skin} w={w} h={h} />;
       break;
+    case "clownfish":
+    case "tang":
+    case "puffer":
+      art = (
+        <Suspense fallback={null}>
+          <FishArt skin={skin} w={w} h={h} locked={locked} />
+        </Suspense>
+      );
+      break;
     case "bamboo":
       art = pixels(<Bamboo w={w} h={h} />);
       break;
@@ -494,6 +506,13 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
   const { x, y } = snap.pos;
   const filled = snap.occupants.length > 0;
   if (pictorial) return <PictorialSnapArt snap={snap} box={box} hot={hot} caption={caption} />;
+  if (theme === "garden") {
+    return (
+      <Suspense fallback={null}>
+        <GardenSnapArt snap={snap} box={box} hot={hot} />
+      </Suspense>
+    );
+  }
 
   if (snap.accepts.includes("marker")) {
     if (theme === "vines") return <VineKnot x={x} y={y} hot={hot} caption={caption} />;
@@ -665,7 +684,7 @@ function PictorialSnapArt({
         fill={hot ? "#FFFBD6" : "#ffffff"}
         stroke={INK}
         strokeWidth={strokeWidth}
-        strokeDasharray={filled ? undefined : "6 5"}
+        strokeDasharray={filled || snap.accepts.length === 0 ? undefined : "6 5"} // a box that takes nothing (a known whole) is drawn solid
       />
       {caption !== undefined && (
         <text

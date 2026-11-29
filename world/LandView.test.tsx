@@ -55,9 +55,11 @@ describe("LandView", () => {
     await user.click(screen.getByRole("button", { name: /^Shell Beach: Math/ })); // tap Shelly's place: the reef is open
     expect(onStartArea).toHaveBeenCalledWith("shell_beach"); // it starts Shell Beach
     speakText.mockClear(); // forget the host's greeting
-    await user.click(screen.getByRole("button", { name: /^Coral Garden: Math/ })); // a place still being painted
-    expect(onStartArea).not.toHaveBeenCalledWith("coral_garden"); // does not start
-    expect(speakText).toHaveBeenCalledWith(expect.stringContaining("I am Clementine the Clownfish."), "clementine"); // Clementine says hello in her own voice
+    await user.click(screen.getByRole("button", { name: /^Coral Garden: Math/ })); // Clementine's place plays too
+    expect(onStartArea).toHaveBeenCalledWith("coral_garden"); // it starts Coral Garden
+    await user.click(screen.getByRole("button", { name: /^Octopus Cave: Math/ })); // a place still being painted
+    expect(onStartArea).not.toHaveBeenCalledWith("octopus_cave"); // does not start
+    expect(speakText).toHaveBeenCalledWith(expect.stringContaining("I am Inky the Octopus."), "inky"); // Inky says hello in his own voice
   });
 
   it("keeps the cards over the painting when the screen is upright", () => {

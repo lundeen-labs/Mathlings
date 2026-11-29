@@ -28,7 +28,13 @@ export type Activity =
   | (ActivityBase & { type: "base_ten_compose"; value: number })
   | (ActivityBase & { type: "balance_equation"; left: Expr; right: Expr; missing: "left" | "right" })
   | (ActivityBase & { type: "compare_quantity"; a: number; b: number })
-  | (ActivityBase & { type: "fact_recall"; fact: [number, Op, number] });
+  | (ActivityBase & { type: "fact_recall"; fact: [number, Op, number] })
+  // Coral Garden (Clementine): a part-part-whole story problem within 20 (CCSS 1.OA.1). `parts[0]` is
+  // the school that was there first (join) or stayed (leave); `parts[1]` the fish that joined or left.
+  // The whole is their sum. `unknown` is the story's unknown: the result, the change or the start.
+  | (ActivityBase & { type: "bar_model"; parts: [number, number]; action: "join" | "leave"; unknown: "result" | "change" | "start" })
+  // Coral Garden: three schools of fish to add (1.OA.2), solved by making a ten first (1.OA.3).
+  | (ActivityBase & { type: "add_three"; addends: [number, number, number] });
 
 export type ActivityType = Activity["type"];
 

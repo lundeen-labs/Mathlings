@@ -12,7 +12,7 @@ import { earnedItems, isAvailable, isRuleMet, landSkills, placeSkills } from "./
 import { REWARD_CATALOGUE, rewardById } from "./rewardCatalog"; // the catalogue it reads
 import type { RewardItem } from "./rewardTypes"; // the item shape
 
-const ALL_SKILLS = Object.keys(SKILL_DAG).filter((s) => !s.startsWith("subtraction.")); // the 8 Jungle skills (the reef's four are not the Jungle's)
+const ALL_SKILLS = Object.keys(SKILL_DAG).filter((s) => !landSkills("reef").includes(s)); // the 8 Jungle skills (the reef's are not the Jungle's)
 
 /** Mastery with the given skills mastered and every other skill just below the threshold. */
 function masteryOf(mastered: readonly string[]): MasteryState {
