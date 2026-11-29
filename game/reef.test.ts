@@ -6,6 +6,7 @@ import { CONTENT } from "../content/index";
 import { SKILL_DAG } from "../mastery/dag";
 import { boardThemeFor, guideFor, numberLineTheme, placeGuide } from "./guides";
 import { praiseFor, skinFor, storyFor } from "./story";
+import { numberLookFor } from "./padArt";
 
 const reef = CONTENT.filter((a) => a.place !== undefined); // every item outside the Jungle
 const find = (id: string): Activity => {
@@ -48,5 +49,17 @@ describe("the Coral Reef's items", () => {
     expect(praiseFor(find("reef:kelp_forest:hop:15-4"), true)).toBe("Splish! 15 take away 4 is 11. 11 otters stay!");
     expect(praiseFor(find("reef:shell_beach:parts:8-3"), false)).toBe("You kept trying! Both sides are 5. The clam is level!");
     for (const item of reef) expect(storyFor(item).ask, item.id).not.toMatch(/banana|monkey|frog|lily|Ribbit|coconut/i); // nothing from the Jungle
+  });
+});
+
+describe("each place's numbers belong to it", () => {
+  it("draws Shell Beach's numbers as clams, Kelp Forest's as bubbles, and the Jungle's facts as lily pads", () => {
+    expect(numberLookFor(find("reef:shell_beach:fact:7-2"))).toBe("clam");
+    expect(numberLookFor(find("reef:kelp_forest:fact:13-10"))).toBe("bubble");
+    expect(numberLookFor(find("fact:3+4"))).toBe("lily"); // Rhythm's facts at Lily Pond
+    expect(numberLookFor(find("balance:2+3:r"))).toBe("plain"); // a Jungle board keeps its own pieces
+    expect(numberLineTheme(find("reef:shell_beach:hop:8-3"))).toBe("tide"); // clams on the sandbar
+    expect(numberLineTheme(find("reef:kelp_forest:hop:15-4"))).toBe("kelp"); // bubbles along the kelp
+    expect(boardThemeFor(find("reef:kelp_forest:hop:15-4"))).toBe("kelp");
   });
 });

@@ -312,7 +312,7 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
   if (kind === "unit") return "nut";
   if (kind === "rod") return "bamboo";
   const theme = numberLineTheme(activity);
-  if (kind === "marker") return theme === "tide" ? reefMarker(activity) : theme === "pond" ? "frog" : "beaker";
+  if (kind === "marker") return theme === "tide" || theme === "kelp" ? reefMarker(activity) : theme === "pond" ? "frog" : "beaker";
   if (kind === "weight") return placeGuide(activity) ? "shell" : "stone"; // Shell Beach's clam holds shells
   return "plain";
 }
@@ -395,7 +395,8 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
       return `${lead}${activity.addend} and ${10 - activity.addend} make 10!`;
     case "number_line_jump":
       switch (numberLineTheme(activity)) {
-        case "tide": {
+        case "tide":
+        case "kelp": {
           const take = activity.start - activity.target;
           const noun = reefMarker(activity) === "otto" ? plural(activity.target, "otter stays", "otters stay") : plural(activity.target, "shell is", "shells are");
           return `${lead}${activity.start} take away ${take} is ${activity.target}. ${activity.target} ${noun}!`;

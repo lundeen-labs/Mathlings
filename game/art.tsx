@@ -24,6 +24,7 @@ import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
+import { type NumberLook, NumberStop } from "./padArt"; // the reef's numbers: clams and bubbles
 
 /**
  * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
@@ -441,17 +442,24 @@ function lilyPath(x: number, y: number, rx: number, ry: number): string {
 }
 
 /** A lily pad on the log, and its number under the log. */
-/** A tide pool in the sandbar: the stepping place a reef guide hops to, numbered like a lily pad. */
-function TidePool({ x, y, hot, filled, caption }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string }) {
+/**
+ * A stop on the reef's line: a clam on Shell Beach's sandbar or a bubble in the kelp, with its number riding in a
+ * small bubble underneath, so every number belongs to the sea. The stop lights gold where the guide stands.
+ */
+function TidePool({ x, y, hot, filled, caption, look }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string; look: NumberLook }) {
   return (
-    <g className={hot ? "slot-hot" : undefined}>
-      {hot && <ellipse cx={x} cy={y} rx={22} ry={11} fill={PALETTE.lemon} opacity={0.9} />}
-      <ellipse cx={x} cy={y} rx={17} ry={8} fill={filled ? PALETTE.turquoise : PALETTE.aqua} stroke={hot ? INK : PALETTE.teal} strokeWidth={hot ? 3 : 2} strokeDasharray={hot ? "5 3" : undefined} />
-      <path d={`M ${x - 9} ${y} q 4 -3 8 0 t 8 0`} fill="none" stroke="#FFFFFF" strokeWidth={1.6} strokeLinecap="round" opacity={0.8} />
+    <g className={hot ? "slot-hot" : undefined} data-stop={look}>
+      {hot && <circle cx={x} cy={y} r={21} fill={PALETTE.lemon} opacity={0.9} />}
+      <NumberStop x={x} y={y - 2} r={look === "clam" ? 17 : 15} look={look} lit={filled} />
+      {hot && <circle cx={x} cy={y - 2} r={19} fill="none" stroke={INK} strokeWidth={3} strokeDasharray="5 3" />}
       {caption !== undefined && (
-        <text x={x} y={y + 42} textAnchor="middle" style={{ fontSize: readable(19) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={4} paintOrder="stroke">
-          {caption}
-        </text>
+        <g>
+          <circle cx={x} cy={y + 36} r={17} fill="#FFFFFF" fillOpacity={0.85} stroke={PALETTE.teal} strokeWidth={2} />
+          <path d={`M ${x - 10} ${y + 30} a 11 11 0 0 1 7 -6`} fill="none" stroke={PALETTE.aqua} strokeWidth={2.5} strokeLinecap="round" />
+          <text x={x} y={y + 43} textAnchor="middle" style={{ fontSize: readable(19) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={3} paintOrder="stroke">
+            {caption}
+          </text>
+        </g>
       )}
     </g>
   );
@@ -498,7 +506,7 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
   if (snap.accepts.includes("marker")) {
     if (theme === "vines") return <VineKnot x={x} y={y} hot={hot} caption={caption} />;
     if (theme === "bed") return <BedSpring x={x} y={y} hot={hot} caption={caption} />;
-    if (theme === "tide") return <TidePool x={x} y={y} hot={hot} filled={filled} caption={caption} />;
+    if (theme === "tide" || theme === "kelp") return <TidePool x={x} y={y} hot={hot} filled={filled} caption={caption} look={theme === "kelp" ? "bubble" : "clam"} />;
     return <LilyPad x={x} y={y} hot={hot} filled={filled} caption={caption} />;
   }
 

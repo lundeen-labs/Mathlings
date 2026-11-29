@@ -328,14 +328,25 @@ export function PixelOnLog({ cx, cy, balanced, uid }: { cx: number; cy: number; 
 }
 
 /** Shell Beach and Kelp Forest's sandbar: a strip of sand over shallow sea, holding the tide pools. */
-export function Sandbar({ x0, x1, y, width }: { x0: number; x1: number; y: number; width: number }) {
+export function Sandbar({ x0, x1, y, width, kelp = false }: { x0: number; x1: number; y: number; width: number; kelp?: boolean }) {
   const waterTop = y - 4;
   const waterBottom = y + 32;
   return (
     <g data-board="tide">
       <rect x={0} y={waterTop} width={width} height={waterBottom - waterTop} rx={16} fill={PALETTE.aqua} opacity={0.55} />
       <path d={`M 14 ${waterBottom - 6} q 14 -5 28 0 t 28 0 M ${width - 90} ${waterBottom - 4} q 14 -5 28 0 t 28 0`} stroke="#FFFFFF" strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <rect x={x0 - 18} y={y - 2} width={x1 - x0 + 36} height={20} rx={10} fill={PALETTE.peach} stroke={INK} strokeWidth={3} />
+      {kelp ? (
+        // Kelp Forest: one long kelp stalk, with a leaf between every pair of bubbles
+        <g>
+          <rect x={x0 - 18} y={y + 2} width={x1 - x0 + 36} height={12} rx={6} fill={PALETTE.canopy} stroke={INK} strokeWidth={3} />
+          {Array.from({ length: Math.max(1, Math.floor((x1 - x0) / 44)) }, (_, i) => {
+            const lx = x0 + 22 + i * 44; // halfway between two stops
+            return <path key={i} d={`M ${lx} ${y + 8} q 6 14 -2 26 q -8 -12 2 -26 Z`} fill={PALETTE.mint} stroke={PALETTE.canopy} strokeWidth={2} />;
+          })}
+        </g>
+      ) : (
+        <rect x={x0 - 18} y={y - 2} width={x1 - x0 + 36} height={20} rx={10} fill={PALETTE.peach} stroke={INK} strokeWidth={3} />
+      )}
       <g fill={WICKER_DARK} opacity={0.5}>
         {Array.from({ length: Math.max(1, Math.floor((x1 - x0) / 46)) }, (_, i) => (
           <circle key={i} cx={x0 + 10 + i * 46} cy={y + 12} r={1.8} />
@@ -352,6 +363,29 @@ export function SeaFloor({ width, floorY }: { width: number; floorY: number }) {
       <rect x={0} y={floorY - 4} width={width} height={22} rx={11} fill={PALETTE.peach} stroke={INK} strokeWidth={2} />
       <path d={`M 18 ${floorY + 6} q 16 -5 32 0 t 32 0 M ${width - 96} ${floorY + 8} q 16 -5 32 0 t 32 0`} stroke={WICKER_DARK} strokeWidth={2.2} fill="none" strokeLinecap="round" opacity={0.6} />
       <path d={`M 40 ${floorY - 2} q -6 -22 4 -40 M 48 ${floorY - 2} q 8 -18 0 -32`} stroke={PALETTE.canopy} strokeWidth={4} fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** Shell Beach's seesaw pan: an open scallop shell hung from the driftwood, holding the shells. */
+export function ClamPan({ x, top, panY, halfWidth, height }: { x: number; top: number; panY: number; halfWidth: number; height: number }) {
+  const ribs = 5;
+  return (
+    <g data-pan="clam">
+      <path d={`M ${x} ${top} L ${x - halfWidth + 6} ${panY} M ${x} ${top} L ${x + halfWidth - 6} ${panY}`} stroke={PALETTE.teal} strokeWidth={2.4} />
+      <path
+        d={`M ${x - halfWidth} ${panY} Q ${x} ${panY - 6} ${x + halfWidth} ${panY} Q ${x + halfWidth - 6} ${panY + height + 6} ${x} ${panY + height + 4} Q ${x - halfWidth + 6} ${panY + height + 6} ${x - halfWidth} ${panY} Z`}
+        fill={PALETTE.coral}
+        stroke={INK}
+        strokeWidth={2.6}
+        strokeLinejoin="round"
+      />
+      <g stroke={INK} strokeWidth={1.6} opacity={0.35} strokeLinecap="round">
+        {Array.from({ length: ribs }, (_, i) => {
+          const rx = x - halfWidth + ((i + 1) * 2 * halfWidth) / (ribs + 1); // where the rib meets the rim
+          return <line key={i} x1={x} y1={panY + height + 2} x2={rx} y2={panY + 2} />;
+        })}
+      </g>
     </g>
   );
 }

@@ -46,7 +46,7 @@ import {
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
-import { Boulder, LogBeam, PixelOnLog, RiverBed, SeaFloor, WovenPan } from "../game/boards";
+import { Boulder, ClamPan, LogBeam, PixelOnLog, RiverBed, SeaFloor, WovenPan } from "../game/boards";
 import { boardThemeFor } from "../game/guides";
 import { PALETTE } from "../game/palette";
 
@@ -218,21 +218,29 @@ function BalanceBoard({
           view,
           x,
           <>
-            <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />
+            {clam ? <ClamPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} /> : <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />}
             {/* The known side's river stones, already resting on its pan. */}
             {x === knownX &&
-              knownStones.map((p, i) => (
+              knownStones.map((p, i) =>
+                clam ? (
+                  // Shell Beach: the same little scallops the child puts on the other pan
+                  <g key={i} transform={`translate(${knownX + p.x} ${panY + PAN_H / 2 + p.y})`}>
+                    <path d={`M 0 ${DISC_R} C ${-DISC_R * 1.2} ${DISC_R}, ${-DISC_R * 1.2} ${-DISC_R}, 0 ${-DISC_R} C ${DISC_R * 1.2} ${-DISC_R}, ${DISC_R * 1.2} ${DISC_R}, 0 ${DISC_R} Z`} fill={PALETTE.peach} stroke={INK} strokeWidth={1.8} />
+                    <path d={`M 0 ${DISC_R} L ${-DISC_R * 0.5} ${-DISC_R * 0.7} M 0 ${DISC_R} L 0 ${-DISC_R} M 0 ${DISC_R} L ${DISC_R * 0.5} ${-DISC_R * 0.7}`} stroke={INK} strokeWidth={1} opacity={0.5} />
+                  </g>
+                ) : (
                 <ellipse
                   key={i}
                   cx={knownX + p.x}
                   cy={panY + PAN_H / 2 + p.y}
                   rx={DISC_R}
                   ry={DISC_R * 0.82}
-                  fill={clam ? PALETTE.coral : "#B7C0CB"}
+                  fill="#B7C0CB"
                   stroke={INK}
                   strokeWidth={1.8}
                 />
-              ))}
+                ),
+              )}
           </>,
         ),
       )}

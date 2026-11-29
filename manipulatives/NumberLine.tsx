@@ -137,8 +137,8 @@ function NumberLineBoard({
         })}
       </g>
     </g>
-  ) : theme === "tide" ? (
-    <Sandbar x0={x0} x1={x1} y={AXIS_Y} width={width} />
+  ) : theme === "tide" || theme === "kelp" ? (
+    <Sandbar x0={x0} x1={x1} y={AXIS_Y} width={width} kelp={theme === "kelp"} />
   ) : theme === "vines" ? (
     <VineRope x0={x0} x1={x1} y={AXIS_Y} />
   ) : theme === "bed" ? (
@@ -151,8 +151,8 @@ function NumberLineBoard({
   );
   const label = pictorial
     ? `Number line from 0 to ${max}, and a marker to move`
-    : theme === "tide"
-      ? `Sandbar with tide pools numbered 0 to ${max}, and ${pieceName(activity)} to move`
+    : theme === "tide" || theme === "kelp"
+      ? `${theme === "kelp" ? "A line of bubbles in the kelp" : "Sandbar with clams"} numbered 0 to ${max}, and ${pieceName(activity)} to move`
       : theme === "pond"
       ? `Log with lily pads numbered 0 to ${max}, and Rhythm the frog to move`
       : theme === "bed"
