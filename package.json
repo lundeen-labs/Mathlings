@@ -19,6 +19,7 @@
     "narration:lines": "node scripts/narration/export-lines.mjs",
     "narration:build": "node scripts/narration/build.mjs",
     "godot:data": "tsx scripts/export-godot-data.ts",
+    "art:pieces": "xvfb-run -a blender -b -noaudio --python scripts/blender/build.py --",
     "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget",
     "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",
     "mobile:android": "cap open android",

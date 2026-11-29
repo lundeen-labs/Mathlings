@@ -12,7 +12,7 @@ const VOICES = JSON.parse(readFileSync(resolve(ROOT, "scripts/narration/voices.j
 describe("the cast", () => {
   it("draws exactly the animals whose sprite folders ship", () => {
     const folders = readdirSync(resolve(ROOT, "public/sprites"), { withFileTypes: true }) // every folder under public/sprites
-      .filter((d) => d.isDirectory() && d.name !== "jungle" && d.name !== "lands") // animal folders, not the paintings (the jungle's, and every other land's map)
+      .filter((d) => d.isDirectory() && !["jungle", "lands", "pieces"].includes(d.name)) // animal folders, not the paintings (the jungle's, every other land's map) nor the Blender-rendered game pieces
       .map((d) => d.name)
       .sort(); // in a stable order
     expect(folders).toEqual([...DRAWN].sort()); // DRAWN can never claim frames that are not there

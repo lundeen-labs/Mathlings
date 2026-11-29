@@ -1,0 +1,17 @@
+{
+  "shell": {
+    "w": 52,
+    "h": 52,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/shell@2x.webp"
+      }
+    }
+  }
+}
