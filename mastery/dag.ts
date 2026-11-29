@@ -25,6 +25,11 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   // Octopus Cave (Inky's pearl path to 120): prerequisites as charted in `story/skills.ts`.
   "number_sense.count_120": { id: "number_sense.count_120", label: "Count to 120, on and back", prerequisites: ["number_sense.count"] }, // 1.NBT.1
   "place_value.ten_more_less": { id: "place_value.ten_more_less", label: "10 more, 10 less", prerequisites: ["place_value.two_digit"] }, // 1.NBT.5
+  // Coral Garden (Clementine): story problems on the bar model, three addends, make-ten-first. The
+  // prerequisites are the ones `story/skills.ts` charted, all live skills.
+  "operations.story_problems_20": { id: "operations.story_problems_20", label: "Story problems within 20", prerequisites: ["subtraction.within_20"] },
+  "operations.add_three": { id: "operations.add_three", label: "Add three numbers", prerequisites: ["fluency.add_within_20"] },
+  "operations.properties": { id: "operations.properties", label: "Turn-around and grouping strategies", prerequisites: ["operations.add_three"] },
 };
 
 export function prerequisitesOf(id: SkillId): SkillId[] {

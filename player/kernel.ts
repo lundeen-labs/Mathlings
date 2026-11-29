@@ -1,6 +1,7 @@
 import type { SceneEvent } from "../interaction/scene";
 import type { Activity, CpaLevel, Expr, HintHighlight } from "../core/types";
 import { diagnose } from "./diagnose";
+import { addThreeTotal, barKey } from "../core/garden";
 
 /**
  * What a child commits from a manipulative. Each renderer maps its interaction
@@ -99,6 +100,13 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
     case "balance_equation":
       // The hidden side's value in content is the answer key; the child supplies it.
       correct = answer.kind === "count" && answer.value === evalExpr(activity[activity.missing]);
+      break;
+    case "bar_model":
+      // The number in the story's unknown box (the whole, or the missing part).
+      correct = answer.kind === "count" && answer.value === barKey(activity);
+      break;
+    case "add_three":
+      correct = answer.kind === "count" && answer.value === addThreeTotal(activity);
       break;
     default: {
       const _exhaustive: never = activity;

@@ -3,6 +3,13 @@
 //
 // Budgets are measured sizes plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
 // accidental import of a heavy library fails here instead of reaching a child's tablet.
+// Re-baselined 2026-11-29 (total JS only) for the Coral Reef's new boards: Octopus Cave's pearl path and Coral
+// Garden's bar model and three schools. Every activity board is now its own lazy chunk (shell/App.tsx
+// RENDERER_LOADERS), fetched in idle time after start-up and precached for offline play, so a child's first
+// screen does not wait on any of them, but the total counts every chunk. It reached 253,319 B (budget 252,850 B)
+// with the entry at 166,707 B, inside its unchanged 191,350 B budget. In exchange each board chunk now has its own
+// budget, 16,000 B gzip (BOARD_CHUNK_BUDGET below; the largest, the pearl path, is 5,231 B), so no one board can
+// bloat inside the larger total.
 // Re-baselined 2026-11-02 (total JS and stylesheet only) for the World, the child's name and the rewards: from
 // 2026-10-31 the entry had grown 17.7% (166,390 to 195,896 B) with 14 lands and 64 areas of story data, 38
 // rewards, the name screen and My Jungle, and no new dependency. The ten screens a child reaches after the map
@@ -21,7 +28,8 @@
 //   howler-*.js                 9,982 B    11,480 B  (narration sprite player, loaded on first speech)
 //   workbox-window.*.js         2,357 B     2,710 B  (service-worker registration)
 //   index-*.css                 9,533 B    10,960 B  (Tailwind output, the activity screen's keyframes, the colour themes; 2026-11-02)
-//   total JS                  219,868 B   252,850 B  (the entry, the lazy screen and character chunks, Howler, Workbox, native start-up; 2026-11-02)
+//   total JS                  253,319 B   291,320 B  (the entry, the lazy screen, board and character chunks, Howler, Workbox, native start-up; 2026-11-29)
+//   each board chunk                        16,000 B  (a manipulatives/*.tsx renderer, or game/boards.tsx; 2026-11-29)
 // Raising a budget is a deliberate edit to this file, reviewed like any other change.
 //
 // Run after `vite build`:  node scripts/check-bundle-budget.mjs   (npm run budget)
@@ -31,9 +39,23 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ASSETS_DIR = join(ROOT, "dist", "assets");
 
-const TOTAL_JS_BUDGET = 252_850; // every built script together, gzip bytes (219,868 B measured 2026-11-02, +15%)
+const TOTAL_JS_BUDGET = 291_320; // every built script together, gzip bytes (253,319 B measured 2026-11-29, +15%)
+
+/**
+ * Every activity board is its own lazy chunk, named after its renderer (manipulatives/*.tsx) or the shared board
+ * drawings (game/boards.tsx). Each may be at most this many gzip bytes, so a new board, or one grown too large,
+ * fails here even while the total has room.
+ */
+const BOARD_CHUNK_BUDGET = 16_000;
+const BOARD_NAMES = [
+  ...readdirSync(join(ROOT, "manipulatives"))
+    .filter((name) => /^[A-Z]\w*\.tsx$/.test(name)) // the renderers (PascalCase components; tests are *.test.tsx)
+    .map((name) => name.replace(/\.tsx$/, "")),
+  "boards",
+];
 
 /** Per-chunk gzip budgets, matched by file-name pattern. First match wins. */
 const CHUNK_BUDGETS = [
@@ -41,6 +63,7 @@ const CHUNK_BUDGETS = [
   { pattern: /^howler-.*\.js$/, budget: 11_480, label: "narration player" },
   { pattern: /^workbox-window.*\.js$/, budget: 2_710, label: "service-worker registration" },
   { pattern: /\.css$/, budget: 10_960, label: "stylesheet" }, // the one stylesheet, gzip bytes (9,533 B measured 2026-11-02, +15%)
+  { pattern: new RegExp(`^(?:${BOARD_NAMES.join("|")})-[\\w-]+\\.js$`), budget: BOARD_CHUNK_BUDGET, label: "activity board" },
 ];
 
 /** A chunk with no named budget (a new lazy chunk) may not be larger than the app entry. */

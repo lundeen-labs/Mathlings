@@ -73,6 +73,9 @@ export function regionByType(activity: Activity): JungleRegionId {
       return "balance_bay";
     case "number_path": // played only in Octopus Cave (its `place`); counting to 120 sits nearest place value
       return "place_valley";
+    case "bar_model": // Coral Garden's kinds: no Jungle region; adding and taking apart sits nearest Lily Pond
+    case "add_three":
+      return "fact_forest";
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -105,7 +108,7 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls" | "garden"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path, Coral Garden's anemone rooms
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -149,6 +152,9 @@ export function boardThemeFor(activity: Activity): BoardTheme {
       return "basket";
     case "number_path":
       return "pearls"; // Inky's strings of ten pearls
+    case "bar_model":
+    case "add_three":
+      return "garden"; // Coral Garden's anemone rooms and coral ten-frames
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

@@ -59,8 +59,7 @@ import { landIsBuilt } from "../world/state"; // whether a land has anything to 
 import { TripFade } from "../world/Trip"; // the fade between lands
 
 // Register the renderers this build ships with. Adding a manipulative = one line
-// here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
-/** Octopus Cave's pearl path loads with its first item, so the Jungle's first screen never waits on it. */
+// here + one renderer component (spec §7). gradeAnswer covers every activity type.
 /**
  * Every board is its own chunk, loaded when an activity first needs it, so the app entry does not grow with each
  * new activity kind (the entry was at 100% of its budget on 2026-11-29). The chunks are fetched in idle time after
@@ -75,6 +74,8 @@ const RENDERER_LOADERS = {
   make_ten: () => import("../manipulatives/MakeTen"),
   fact_recall: () => import("../manipulatives/FactRecall"),
   number_path: () => import("../manipulatives/NumberPath"), // Octopus Cave: Inky's pearl path to 120
+  bar_model: () => import("../manipulatives/BarModel"), // Coral Garden: Clementine's story problems on the bar model
+  add_three: () => import("../manipulatives/AddThree"), // Coral Garden: three schools to add, make ten first
 } satisfies Record<Activity["type"], () => Promise<{ default: ComponentType<RendererProps> }>>;
 
 /** A board behind its lazy chunk: renders nothing for the moment the chunk loads (from the offline cache). */

@@ -51,7 +51,7 @@ import { resolveSnap } from "../interaction/snap";
 import type { PointerSample, PointerType } from "../interaction/pointer";
 import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBackend";
 import { burst, createEmitter, drawParticles, stepEmitter, BIG_CELEBRATION, CELEBRATION, LAND_PUFF } from "./particles";
-import { pieceLabel, skinFor } from "./story";
+import { pieceLabel, skinFor, type PieceSkin } from "./story";
 import { PieceArt, SnapArt } from "./art";
 import { boardThemeFor } from "./guides";
 import { PALETTE } from "./palette";
@@ -126,6 +126,11 @@ export interface StageProps {
    * names "the place-value mat"; the scene has a tens zone and a ones zone).
    */
   snapAliases?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * A piece's own skin when pieces of one kind differ (Coral Garden's schools: each fish its own
+   * shape). Returns undefined to fall back to the activity's skin for the kind (`skinFor`).
+   */
+  pieceSkin?: (entity: Entity, tier: SceneTier) => PieceSkin | undefined;
 }
 
 /**
@@ -252,12 +257,14 @@ export default function Stage({
   hintHighlight,
   snapAliases,
   lever,
+  pieceSkin,
 }: StageProps) {
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
   const theme = boardThemeFor(activity);
   /** A piece's name in its story's words ("banana 3", "Rhythm the frog"). */
-  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinFor(activity, e.kind, tier));
+  const skinOf = (e: Entity) => pieceSkin?.(e, tier) ?? skinFor(activity, e.kind, tier);
+  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinOf(e));
   const nameRef = useRef(nameOf);
   nameRef.current = nameOf;
   const [demoDismissed, setDemoDismissed] = useState(false);
@@ -550,7 +557,7 @@ export default function Stage({
     const { w, h } = extent(entity);
     const dx = to.x - entity.pos.x;
     const dy = to.y - entity.pos.y;
-    const art = <PieceArt skin={skinFor(activity, entity.kind, tier)} w={w} h={h} />;
+    const art = <PieceArt skin={skinOf(entity)} w={w} h={h} />;
     return (
       <div aria-hidden="true" data-testid="demo-ghost" data-motion={motion ? "on" : "off"} style={{ pointerEvents: "none" }}>
         {!motion && (
@@ -598,7 +605,7 @@ export default function Stage({
     const { w, h } = extent(entity);
     const box = { w: Math.max(w, hitMin), h: Math.max(h, hitMin) };
     const lifted = pressedId === entity.id || heldId === entity.id;
-    const skin = skinFor(activity, entity.kind, tier);
+    const skin = skinOf(entity);
     const caption = pieceCaption?.(entity);
     const pose = physics.pose(entity.id);
     const art = (

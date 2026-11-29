@@ -95,6 +95,13 @@ describe("session loop", () => {
     expect(ids.filter((id) => !id.startsWith("sticker.") && !id.startsWith("theme."))).toEqual([]); // no character or background: Mathlings stay in the Jungle
   });
 
+  it("scopes the pool to Coral Garden, whose story problems and three schools play on their own boards", async () => {
+    const garden = track(await createSession(undefined, "coral_garden", undefined, true)); // the grown-up's open-everything unlock, as the app runs
+    const item = garden.current();
+    expect(item?.place).toBe("coral_garden"); // a Coral Garden item, played with Clementine
+    expect(["bar_model", "add_three"]).toContain(item?.type);
+  });
+
   it("resurfaces mastered skills for spaced review after time passes (no dead-end)", async () => {
     const DAY = 86_400_000;
     const T0 = 1_000_000_000_000;

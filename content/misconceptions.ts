@@ -220,6 +220,52 @@ export const CORRECTIONS: Record<string, Correction> = {
     icon: "📿",
     cpaHint: "stay",
   },
+
+  // ---- bar_model (Coral Garden story problems) ----
+  "barmodel.one-part-only": {
+    tag: "barmodel.one-part-only",
+    speech: "That is one school. The big room holds BOTH schools together. Count them all.",
+    caption: "The whole holds BOTH parts — count them all.",
+    icon: "🐟",
+    cpaHint: "drop-to-concrete",
+  },
+  "barmodel.added-the-numbers": {
+    tag: "barmodel.added-the-numbers",
+    speech: "A part is smaller than the whole. Look at the whole, then find the part that is missing.",
+    caption: "A part is smaller than the whole — find the missing part.",
+    icon: "🧩",
+    cpaHint: "drop-to-concrete",
+  },
+  "barmodel.gave-the-whole": {
+    tag: "barmodel.gave-the-whole",
+    speech: "That is the whole school. We need just the missing part of it.",
+    caption: "That's the whole — find just the missing part.",
+    icon: "🧩",
+    cpaHint: "stay",
+  },
+  "barmodel.off-by-one": {
+    tag: "barmodel.off-by-one",
+    speech: "So close! Count the fish one more time, one at a time.",
+    caption: "So close — count the fish again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+
+  // ---- add_three (Coral Garden) ----
+  "addthree.missed-a-school": {
+    tag: "addthree.missed-a-school",
+    speech: "There are three schools. Two are added, now add the third one too.",
+    caption: "Three schools — add the third one too.",
+    icon: "🐠",
+    cpaHint: "stay",
+  },
+  "addthree.off-by-one": {
+    tag: "addthree.off-by-one",
+    speech: "Almost! Make a ten first, then count on the rest.",
+    caption: "Almost — make a ten, then count on.",
+    icon: "🔟",
+    cpaHint: "stay",
+  },
 };
 
 /** Look up a correction; tolerant of an undefined tag (generic-feedback path). */

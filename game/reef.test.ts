@@ -1,4 +1,4 @@
-// The Coral Reef's two open places play on the engine's boards in the reef's own look and words: the place's
+// The Coral Reef's open places play on the engine's boards in the reef's own look and words: the place's
 // guide hosts, hops and cheers; shells, the sandbar and the clam seesaw replace the Jungle's pieces and boards.
 import { describe, expect, it } from "vitest";
 import type { Activity } from "../core/types";
@@ -7,8 +7,10 @@ import { SKILL_DAG } from "../mastery/dag";
 import { boardThemeFor, guideFor, numberLineTheme, placeGuide } from "./guides";
 import { praiseFor, skinFor, storyFor } from "./story";
 import { numberLookFor } from "./padArt";
+import { landById, livePlaces } from "../story/lands";
 
 const reef = CONTENT.filter((a) => a.place !== undefined); // every item outside the Jungle
+const REEF_PLACES = livePlaces(landById("reef")!); // the reef's places that play, from story/lands.ts
 const find = (id: string): Activity => {
   const item = CONTENT.find((a) => a.id === id);
   if (!item) throw new Error(`no item ${id}`);
@@ -16,16 +18,17 @@ const find = (id: string): Activity => {
 };
 
 describe("the Coral Reef's items", () => {
-  it("live only in Shell Beach, Kelp Forest and Octopus Cave, each skill in the engine's graph and carrying items", () => {
-    expect(new Set(reef.map((a) => a.place))).toEqual(new Set(["shell_beach", "kelp_forest", "octopus_cave"]));
-    for (const skill of ["subtraction.take_away_10", "subtraction.part_whole", "subtraction.missing_addend", "subtraction.within_20"]) {
+  it("live only in the reef's open places, each place's skill in the engine's graph and carrying items", () => {
+    expect(REEF_PLACES.map((p) => p.id)).toEqual(["shell_beach", "kelp_forest", "coral_garden", "octopus_cave"]); // every reef place plays
+    expect(new Set(reef.map((a) => a.place))).toEqual(new Set(REEF_PLACES.map((p) => p.id)));
+    for (const skill of REEF_PLACES.flatMap((p) => p.skills)) {
       expect(SKILL_DAG[skill], skill).toBeDefined();
       expect(reef.filter((a) => a.skills.includes(skill)).length, skill).toBeGreaterThan(10);
     }
   });
 
   it("are hosted by the place's own guide, never a Jungle animal", () => {
-    const host: Record<string, string> = { shell_beach: "shelly", kelp_forest: "otto", octopus_cave: "inky" };
+    const host: Record<string, string> = { shell_beach: "shelly", kelp_forest: "otto", coral_garden: "clementine", octopus_cave: "inky" };
     for (const item of reef) expect(guideFor(item)).toBe(host[item.place ?? ""]);
     expect(placeGuide(find("fact:7-3"))).toBeUndefined(); // a Jungle item has no place guide
     expect(guideFor(find("fact:7-3"))).toBe("rhythm"); // and keeps its Jungle host

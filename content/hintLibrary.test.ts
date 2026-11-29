@@ -77,6 +77,24 @@ const samples: Record<Activity["type"], Activity> = {
     type: "fact_recall",
     fact: [5, "+", 3],
   },
+  bar_model: {
+    id: "bm-1",
+    skills: ["story-problems"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "bar_model",
+    parts: [5, 3],
+    action: "join",
+    unknown: "change",
+  },
+  add_three: {
+    id: "a3-1",
+    skills: ["add-three"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "add_three",
+    addends: [7, 5, 3],
+  },
 };
 
 describe("hintsFor", () => {

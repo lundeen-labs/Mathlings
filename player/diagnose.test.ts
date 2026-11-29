@@ -226,7 +226,7 @@ describe("diagnose", () => {
     });
   }
 
-  it("PRODUCIBLE_TAGS covers all 8 activity types", () => {
+  it("PRODUCIBLE_TAGS covers every activity type", () => {
     const types: Activity["type"][] = [
       "ten_frame_build",
       "number_line_jump",
@@ -236,6 +236,8 @@ describe("diagnose", () => {
       "compare_quantity",
       "fact_recall",
       "number_path",
+      "bar_model",
+      "add_three",
     ];
     for (const t of types) {
       expect(PRODUCIBLE_TAGS[t]).toBeDefined();

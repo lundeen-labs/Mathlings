@@ -1,4 +1,5 @@
 import type { Activity, Expr, Op, HintStep, HintHighlight } from "../core/types";
+import { addThreeHints, barModelHints } from "./gardenHints";
 
 // `HintHighlight` is canonical in core/types; re-exported here for the existing
 // `ResolvedHint` consumers that import it from this module.
@@ -101,6 +102,10 @@ export function hintsFor(activity: Activity): Record<HintStep, ResolvedHint> {
       return balanceEquation(activity.left, activity.right, activity.missing);
     case "number_path":
       return numberPath(activity.start, activity.target, activity.step);
+    case "bar_model":
+      return barModelHints(activity); // Coral Garden (content/gardenHints.ts)
+    case "add_three":
+      return addThreeHints(activity);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

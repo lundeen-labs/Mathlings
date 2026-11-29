@@ -146,8 +146,10 @@ describe("story progress", () => {
     const state = storyState({ pKnown: {} });
     expect(state.places.number_meadow).toBe("open");
     expect([state.places.fact_forest, state.places.place_valley, state.places.balance_bay]).toEqual(["waiting", "waiting", "waiting"]);
-    expect(state.places.shell_beach).toBe("waiting"); // the reef is open, after the Jungle
-    expect(state.places.coral_garden).toBe("charted"); // its painted-only areas stay charted
+    const reef = LANDS.find((l) => l.id === "reef")!; // the Coral Reef
+    expect(livePlaces(reef).map((p) => p.id)).toEqual(["shell_beach", "kelp_forest", "coral_garden", "octopus_cave"]); // all four of its places play
+    for (const place of livePlaces(reef)) expect(state.places[place.id], place.id).toBe("waiting"); // the reef is open, after the Jungle
+    expect(state.places.jaguar_rocks).toBe("charted"); // a painted-only area stays charted
     const beat = nextBeat({ pKnown: {} }, new Set());
     expect(beat?.key).toBe("prologue");
     expect(beat?.ask?.placeId).toBe("number_meadow");
@@ -206,9 +208,9 @@ describe("story progress", () => {
     const state = storyState({ pKnown: {}, bypassLocks: true });
     expect(livePlaces(LANDS[0]).every((p) => state.places[p.id] === "open")).toBe(true); // every live place opens
     expect(LANDS[0].places.filter((p) => p.charted).every((p) => state.places[p.id] === "charted")).toBe(true); // a charted area never does
-    expect(state.places.kelp_forest).toBe("open"); // the reef is open: its live places open too
+    for (const place of livePlaces(LANDS.find((l) => l.id === "reef")!)) expect(state.places[place.id], place.id).toBe("open"); // the reef is open: its live places open too
+    expect(state.places.coral_garden).toBe("open"); // Clementine's bar models and three schools play
     expect(state.places.octopus_cave).toBe("open"); // Inky's pearl path plays too
-    expect(state.places.coral_garden).toBe("charted"); // and its painted-only areas never do
     expect(state.places.cloud_meadow).toBe("charted"); // nor does a land still being painted
   });
 

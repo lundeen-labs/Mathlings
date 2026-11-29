@@ -37,6 +37,7 @@ import {
 } from "../manipulatives/abstractSentence";
 import { type JungleRegionId, numberLineTheme, placeGuide, regionByType } from "./guides";
 import { pearlPathPraise, pearlPathStory } from "./octopusCave"; // Octopus Cave's pearl path, in Inky's words
+import { gardenPraise, gardenStory } from "./gardenStory"; // Coral Garden's story problems and three schools
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -57,6 +58,9 @@ export type PieceSkin =
   | "shelly"
   | "otto"
   | "inky"
+  | "clownfish" // Coral Garden's fish, three shapes (game/gardenArt.tsx)
+  | "tang"
+  | "puffer"
   | "dot"
   | "stick"
   | "square"
@@ -172,6 +176,9 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
       };
     case "number_path":
       return pearlPathStory(activity, "pictorial");
+    case "bar_model":
+    case "add_three":
+      return gardenStory(activity, level) as Story; // defined for every tier below abstract
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -185,6 +192,8 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
  */
 export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Story {
   if (level !== "concrete" && isSpatialActivity(activity)) return tierStory(activity, level);
+  const garden = gardenStory(activity, level); // Coral Garden, in Clementine's words
+  if (garden) return garden;
   const reef = placeStory(activity);
   if (reef) return reef; // a reef guide's own words
   switch (activity.type) {
@@ -287,6 +296,9 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
     }
     case "number_path":
       return pearlPathStory(activity, "concrete");
+    case "bar_model":
+    case "add_three":
+      return gardenStory(activity) as Story; // reached only if a garden item had no story above
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -296,6 +308,7 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
 
 /** The concrete counter skin: bananas in Banana Grove, nuts in the teen crates, coconuts on the raft. */
 function counterSkin(activity: Activity): PieceSkin {
+  if (activity.type === "bar_model" || activity.type === "add_three") return "clownfish"; // Coral Garden (each fish's own shape: Stage skinOf)
   if (activity.type === "make_ten") return "coconut";
   if (activity.type === "ten_frame_build" && activity.target > 10) return "nut";
   if (activity.type === "ten_frame_build" && activity.layout === "chain") return "monkey";
@@ -337,6 +350,9 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   shelly: "Shelly the hermit crab",
   otto: "Otto the sea otter",
   inky: "Inky the octopus",
+  clownfish: "clownfish",
+  tang: "blue tang",
+  puffer: "puffer fish",
   dot: "dot",
   stick: "stick of ten",
   square: "square",
@@ -431,6 +447,9 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
     }
     case "number_path":
       return pearlPathPraise(activity, lead, level === "pictorial" ? "pictorial" : "concrete");
+    case "bar_model":
+    case "add_three":
+      return gardenPraise(activity, lead);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

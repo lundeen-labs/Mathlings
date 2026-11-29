@@ -32,7 +32,13 @@ export type Activity =
   // Octopus Cave's pearl path to 120, in rows of ten (a hundred-chart window): from `start`, find
   // `target` by moving pearl by pearl (`step: 1`, counting on or back) or string by string (`step: 10`:
   // ten more or ten less is the pearl straight below or above). Numbers run 1..120.
-  | (ActivityBase & { type: "number_path"; start: number; target: number; step: 1 | 10 });
+  | (ActivityBase & { type: "number_path"; start: number; target: number; step: 1 | 10 })
+  // Coral Garden (Clementine): a part-part-whole story problem within 20 (CCSS 1.OA.1). `parts[0]` is
+  // the school that was there first (join) or stayed (leave); `parts[1]` the fish that joined or left.
+  // The whole is their sum. `unknown` is the story's unknown: the result, the change or the start.
+  | (ActivityBase & { type: "bar_model"; parts: [number, number]; action: "join" | "leave"; unknown: "result" | "change" | "start" })
+  // Coral Garden: three schools of fish to add (1.OA.2), solved by making a ten first (1.OA.3).
+  | (ActivityBase & { type: "add_three"; addends: [number, number, number] });
 
 export type ActivityType = Activity["type"];
 
