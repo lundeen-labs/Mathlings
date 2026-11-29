@@ -12,7 +12,8 @@ import { earnedItems, isAvailable, isRuleMet, landSkills, placeSkills } from "./
 import { REWARD_CATALOGUE, rewardById } from "./rewardCatalog"; // the catalogue it reads
 import type { RewardItem } from "./rewardTypes"; // the item shape
 
-const ALL_SKILLS = Object.keys(SKILL_DAG).filter((s) => !s.startsWith("subtraction.")); // the 8 Jungle skills (the reef's four are not the Jungle's)
+const ALL_SKILLS = Object.keys(SKILL_DAG); // every skill in the graph, in every open land
+const JUNGLE_SKILLS = landSkills("jungle"); // the skills of the Jungle's live places
 
 /** Mastery with the given skills mastered and every other skill just below the threshold. */
 function masteryOf(mastered: readonly string[]): MasteryState {
@@ -69,12 +70,27 @@ describe("rewards/earn", () => {
   });
 
   it("unlocks the Jungle land rewards only when every live Jungle skill is mastered", () => {
-    expect(landSkills("jungle").sort()).toEqual([...ALL_SKILLS].sort()); // the Jungle's live places cover the 8 skills
-    const missingOne = ids(earnedItems(masteryOf(ALL_SKILLS.slice(1)), new Set())); // 7 of 8
+    for (const s of REGIONS.flatMap((r) => r.skills)) expect(JUNGLE_SKILLS).toContain(s); // the Jungle's live places cover the 8 region skills
+    const missingOne = ids(earnedItems(masteryOf(JUNGLE_SKILLS.slice(1)), new Set())); // all but one
     expect(missingOne).not.toContain("sticker.land.jungle"); // not yet
-    const all = ids(earnedItems(masteryOf(ALL_SKILLS), new Set())); // all 8
+    const all = ids(earnedItems(masteryOf(JUNGLE_SKILLS), new Set())); // every Jungle skill
     expect(all).toContain("sticker.land.jungle"); // the land sticker
     expect(all).toContain("background.jungle_map"); // the whole map
+    expect(all).not.toContain("sticker.land.reef"); // the reef's souvenir waits for the reef
+  });
+
+  it("gives a Coral Reef place's thank-you when its skills are mastered, and the shell porthole when the reef is helped", () => {
+    const beach = placeSkills("shell_beach"); // Shell Beach's skills
+    expect(beach.length).toBeGreaterThan(0); // Shell Beach is live
+    const helped = ids(earnedItems(masteryOf(beach), new Set())); // master Shell Beach only
+    expect(helped).toContain("sticker.place.shell_beach"); // Shelly's thank-you
+    for (const s of beach) expect(helped).toContain(`sticker.skill.${s}`); // a sticker per skill
+    expect(helped).not.toContain("sticker.place.kelp_forest"); // Kelp Forest is not helped yet
+    expect(helped).not.toContain("sticker.land.reef"); // nor the whole reef
+    const reef = ids(earnedItems(masteryOf(landSkills("reef")), new Set())); // every live reef skill
+    expect(reef).toContain("sticker.land.reef"); // the souvenir sticker
+    expect(rewardById("sticker.land.reef")?.name).toBe("Shiny shell porthole"); // named for the reef's souvenir
+    expect(reef).not.toContain("sticker.land.jungle"); // the Jungle is not helped by reef skills
   });
 
   it("unlocks skill-count milestones as the total grows, whichever skills they are", () => {

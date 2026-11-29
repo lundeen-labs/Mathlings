@@ -18,6 +18,19 @@ in children).
   - `newlyEarned(mastery, owned)` — earned minus already-collected; what to surface + persist after a
     mastery update.
 
+## Rewards in every open land
+
+`rewardCatalog.ts` builds the stickers from `story/lands.ts`, not from `REGIONS`: every live place
+(`livePlaces`) of every land with `status: "open"` gets one sticker per skill (its guide celebrating)
+and a thank-you sticker with its name (its guide waving); every open land besides the Jungle gives
+its `souvenir` as a sticker for helping all its live places (the Coral Reef's "Shiny shell porthole",
+pictured by the land's painted map). An area or a land that opens there gets its stickers, and the
+sticker book its section (`STICKER_SECTIONS`), with no edit here (`openPlaces.test.ts`).
+
+The 8 Mathlings stay the Jungle's: they have no art of their own (each card borrows its region
+guide's frame) and creature art is painted offline on the GPU machine (`scripts/sprites`), so other
+lands' skills earn stickers and souvenirs, not Mathlings.
+
 ## Jungle Friends
 
 The child sees the collection as **Jungle Friends** (`CollectionView.tsx`): Tyler's ten jungle animals,
