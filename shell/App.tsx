@@ -76,6 +76,8 @@ const RENDERER_LOADERS = {
   number_path: () => import("../manipulatives/NumberPath"), // Octopus Cave: Inky's pearl path to 120
   bar_model: () => import("../manipulatives/BarModel"), // Coral Garden: Clementine's story problems on the bar model
   add_three: () => import("../manipulatives/AddThree"), // Coral Garden: three schools to add, make ten first
+  pattern_strip: () => import("../manipulatives/PatternStrip"), // Toucan Treetops: Palette's patterns
+  sort_bins: () => import("../manipulatives/SortBins"), // Toucan Treetops: sort, match and count
 } satisfies Record<Activity["type"], () => Promise<{ default: ComponentType<RendererProps> }>>;
 
 /** A board behind its lazy chunk: renders nothing for the moment the chunk loads (from the offline cache). */

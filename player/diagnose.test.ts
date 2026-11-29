@@ -238,6 +238,8 @@ describe("diagnose", () => {
       "number_path",
       "bar_model",
       "add_three",
+      "pattern_strip",
+      "sort_bins",
     ];
     for (const t of types) {
       expect(PRODUCIBLE_TAGS[t]).toBeDefined();

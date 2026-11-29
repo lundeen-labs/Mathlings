@@ -26,6 +26,8 @@ import { type BktState, isMastered } from "../mastery/bkt";
 import { isUnlocked, prerequisitesOf } from "../mastery/dag";
 import { type MasteryState, masteredSet } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
+import { landById, livePlaces } from "../story/lands"; // the Jungle's places beyond its four regions (Toucan Treetops)
+import { JUNGLE_IDS, type JungleId } from "../game/characters/types"; // a place's guide must be a jungle companion
 import { type JourneyLayout, LANDSCAPE, mapPlacement, PORTRAIT, SHORT_FRAME } from "./journey";
 import { MapBackdrop } from "./JourneyScene";
 
@@ -99,7 +101,22 @@ export const STATION_LOOK: Record<string, { colour: string; subject: string; top
   fact_forest: { colour: PALETTE.aqua, subject: "Math", topic: "Adding to 20", practise: "Make ten and add" }, // Lily Pond
   place_valley: { colour: PALETTE.purple, subject: "Math", topic: "Tens & Ones", practise: "Tens and ones" }, // Tower Cliffs
   balance_bay: { colour: PALETTE.sky, subject: "Math", topic: "Equal Sides", practise: "Make both sides equal" }, // Seesaw River
+  toucan_treetops: { colour: PALETTE.coral, subject: "Math", topic: "Patterns & Sorting", practise: "Copy, grow and sort patterns" }, // Toucan Treetops
 };
+
+/**
+ * The Jungle's live places that are not one of its four regions (Toucan Treetops), as stations: each
+ * stands on the map once its layouts give it a stage (`journey.ts`), with its story guide hosting.
+ */
+const EXTRA_STATIONS: Region[] = (() => {
+  const jungle = landById("jungle");
+  if (!jungle) return [];
+  const regionIds = new Set(REGIONS.map((r) => r.id));
+  return livePlaces(jungle).flatMap((p) => {
+    const guide = p.guide.cast;
+    return regionIds.has(p.id) || !(JUNGLE_IDS as readonly string[]).includes(guide) ? [] : [{ id: p.id, name: p.name, skills: p.skills, guide: guide as JungleId }];
+  });
+})();
 
 /**
  * The station the map starts on (the one a keyboard player lands on first): the first open station that is
@@ -330,7 +347,7 @@ export default function WorldMapView({
         className="absolute z-10"
         style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       >
-        {REGIONS.map((region, index) => {
+        {[...REGIONS, ...EXTRA_STATIONS.filter((s) => layout.stages[s.id] !== undefined)].map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
           const waitingOn = open ? null : blockingRegion(region.skills, mastery);
           return (

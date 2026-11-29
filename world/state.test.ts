@@ -2,7 +2,7 @@
 // labels with counts in words, the 52 spoken lines, and the grown-ups' World key totals.
 import { describe, expect, it } from "vitest";
 import { SHOW_UNBUILT_LANDS } from "../core/constants";
-import { LANDS } from "../story/lands";
+import { LANDS, livePlaces } from "../story/lands";
 import { storyState } from "../story/progress";
 import { HOME_LAND, WORLD_LANDS, signpostsOf } from "./graph";
 import { PAINTED_LANDS } from "./pieces";
@@ -76,7 +76,7 @@ describe("world state", () => {
     const rows = worldKey(new Set()); // nothing mastered
     const total = rows[rows.length - 1]; // the whole World
     expect(total).toMatchObject({ kind: "total", subjects: 3, lands: 14, areas: 64, mastered: 0 }); // world-design §1 table
-    expect(total.playable).toBe(8); // the Jungle's four live places and the reef's four
+    expect(total.playable).toBe(LANDS.filter((l) => l.status === "open").flatMap(livePlaces).length); // every live place of an open land: the Jungle's five (its regions and Toucan Treetops) and the reef's four
     const subjects = rows.filter((r) => r.kind === "subject"); // one row per subject
     expect(subjects.map((r) => [r.name, r.lands, r.areas])).toEqual([["Math", 8, 35], ["Reading", 3, 16], ["Science", 3, 13]]); // world-design §1 table
     const grove = storyLand("jungle").places[0]; // Banana Grove's skills

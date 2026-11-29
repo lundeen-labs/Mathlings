@@ -19,6 +19,20 @@ export interface ActivityBase {
   place?: string;
 }
 
+/**
+ * A Toucan Treetops piece (Palette's patterns and fruit). Each one differs from every other by its
+ * SHAPE as well as its Okabe-Ito colour, so a pattern never rests on colour alone: a long feather, a
+ * round berry cluster, a five-petal flower, a pointed leaf and an oval mango (`game/treetops.tsx`).
+ */
+export type TreetopPiece = "feather" | "berry" | "flower" | "leaf" | "mango";
+
+/**
+ * How a pattern strip is played: copy the whole pattern under the model (`copy`), put the next
+ * pieces after it (`extend`), build the part that repeats (`unit`), or continue a pattern that grows
+ * by one piece each time (`grow`, readiness for skip counting, 2.NBT.2).
+ */
+export type PatternMode = "copy" | "extend" | "unit" | "grow";
+
 export type Activity =
   // `layout: "chain"` is Barrel of Monkeys in Banana Grove: the ten-frame stood on its side, two
   // chains of five monkeys hooked arm to arm from a branch (the same 5-and-5 structure, same grading).
@@ -38,7 +52,15 @@ export type Activity =
   // The whole is their sum. `unknown` is the story's unknown: the result, the change or the start.
   | (ActivityBase & { type: "bar_model"; parts: [number, number]; action: "join" | "leave"; unknown: "result" | "change" | "start" })
   // Coral Garden: three schools of fish to add (1.OA.2), solved by making a ten first (1.OA.3).
-  | (ActivityBase & { type: "add_three"; addends: [number, number, number] });
+  | (ActivityBase & { type: "add_three"; addends: [number, number, number] })
+  // Toucan Treetops. `shown` is the pattern Palette paints (the model row, or the start of the strip);
+  // `answer` is what the empty nests must hold, in order; `unit` is the part that repeats (for `grow`,
+  // the two pieces whose second one grows by one each time).
+  | (ActivityBase & { type: "pattern_strip"; mode: PatternMode; unit: TreetopPiece[]; shown: TreetopPiece[]; answer: TreetopPiece[] })
+  // `sort`: every item into the basket of its kind, then how many in each basket (K.MD.3).
+  // `match`: one item into each chick's nest (one-to-one, K.CC.4a), then how many were given.
+  // `bins[i]` is the kind bin i takes (every nest of a match takes the same kind).
+  | (ActivityBase & { type: "sort_bins"; mode: "sort" | "match"; items: TreetopPiece[]; bins: TreetopPiece[] });
 
 export type ActivityType = Activity["type"];
 

@@ -1,6 +1,7 @@
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "./kernel";
 import { addThreeTotal, barKey, barUnknownSlot, barWhole } from "../core/garden";
+import { lastRun } from "../core/treetops"; // how long a growing pattern's last group is
 
 /**
  * Inline Expr evaluator — kept local so `diagnose` stays pure and free of a
@@ -163,6 +164,31 @@ export function diagnose(activity: Activity, answer: Answer): string | undefined
       return undefined;
     }
 
+    case "pattern_strip": {
+      if (answer.kind !== "sequence") return undefined;
+      const { value } = answer;
+      const want = activity.answer;
+      // A growing pattern copied without growing: the same number of the growing piece as last time.
+      if (activity.mode === "grow") {
+        const grower = activity.unit[1];
+        if (value.filter((p) => p === grower).length === lastRun(activity)) return "pattern.no-growth";
+      }
+      if (value.some((p) => p === "")) return "pattern.incomplete";
+      if (new Set(want).size > 1 && new Set(value).size === 1) return "pattern.one-kind";
+      if ([...value].sort().join() === [...want].sort().join()) return "pattern.out-of-order";
+      return undefined;
+    }
+
+    case "sort_bins": {
+      if (answer.kind !== "sort") return undefined;
+      const placed = answer.bins.reduce((n, bin) => n + bin.length, 0);
+      const missing =
+        activity.mode === "match" ? answer.bins.some((bin) => bin.length === 0) : placed < activity.items.length;
+      if (missing) return "sort.left-out";
+      if (answer.bins.some((bin, i) => bin.some((p) => p !== activity.bins[i]))) return "sort.wrong-bin";
+      return "sort.miscounted"; // everything is in its place, so a count is what is off
+    }
+
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -213,4 +239,7 @@ export const PRODUCIBLE_TAGS: Record<Activity["type"], string[]> = {
   ],
   bar_model: ["barmodel.one-part-only", "barmodel.added-the-numbers", "barmodel.gave-the-whole", "barmodel.off-by-one"],
   add_three: ["addthree.missed-a-school", "addthree.off-by-one"],
+  pattern_strip: ["pattern.no-growth", "pattern.incomplete", "pattern.one-kind", "pattern.out-of-order"],
+  sort_bins: ["sort.left-out", "sort.wrong-bin", "sort.miscounted"],
 };
+

@@ -76,6 +76,11 @@ export function regionByType(activity: Activity): JungleRegionId {
     case "bar_model": // Coral Garden's kinds: no Jungle region; adding and taking apart sits nearest Lily Pond
     case "add_three":
       return "fact_forest";
+    case "pattern_strip":
+    case "sort_bins":
+      // Toucan Treetops is not one of the four regions: its items carry `place`, so their guide is
+      // Palette (`placeGuide`). Banana Grove is only the fallback for its cheer and copy tables.
+      return "number_meadow";
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -108,7 +113,7 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls" | "garden"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path, Coral Garden's anemone rooms
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls" | "garden" | "treetops"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path, Coral Garden's anemone rooms; "treetops": Toucan Treetops
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -155,6 +160,9 @@ export function boardThemeFor(activity: Activity): BoardTheme {
     case "bar_model":
     case "add_three":
       return "garden"; // Coral Garden's anemone rooms and coral ten-frames
+    case "pattern_strip":
+    case "sort_bins":
+      return "treetops"; // Palette's branch with its nests and the canopy baskets
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

@@ -28,6 +28,12 @@ import { type NumberLook, NumberStop } from "./padArt"; // the reef's numbers: c
 // Coral Garden's fish and anemone rooms load with the garden's boards (a lazy chunk), not with the app entry.
 const FishArt = lazy(() => import("./gardenArt").then((m) => ({ default: m.FishArt })));
 const GardenSnapArt = lazy(() => import("./gardenArt").then((m) => ({ default: m.GardenSnapArt })));
+import { isTreetopSkin } from "./treetopsStory";
+
+// Toucan Treetops' pieces, nests and baskets: drawn by their own chunk, fetched with the place's boards, so
+// they do not grow the app's entry.
+const TreetopPieceArt = lazy(() => import("./treetops").then((m) => ({ default: m.TreetopPieceArt })));
+const TreetopSnapArt = lazy(() => import("./treetops").then((m) => ({ default: m.TreetopSnapArt })));
 
 /**
  * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
@@ -266,7 +272,13 @@ export function PieceArt({
     </svg>
   );
   let art: ReactNode;
-  switch (skin) {
+  if (isTreetopSkin(skin))
+    art = (
+      <Suspense fallback={null}>
+        <TreetopPieceArt skin={skin} w={w} h={h} />
+      </Suspense>
+    ); // Toucan Treetops draws its own pieces
+  else switch (skin) {
     case "banana":
       art = square(<Banana locked={locked} />);
       break;
@@ -514,6 +526,12 @@ function LilyPad({ x, y, hot, filled, caption }: { x: number; y: number; hot: bo
 export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "basket" }: SnapArtProps) {
   const { x, y } = snap.pos;
   const filled = snap.occupants.length > 0;
+  if (theme === "treetops")
+    return (
+      <Suspense fallback={null}>
+        <TreetopSnapArt snap={snap} box={box} hot={hot} pictorial={pictorial} />
+      </Suspense>
+    ); // nests, chicks and labelled baskets at both tiers
   if (pictorial) return <PictorialSnapArt snap={snap} box={box} hot={hot} caption={caption} />;
   if (theme === "garden") {
     return (

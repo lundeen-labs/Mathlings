@@ -129,7 +129,7 @@ describe("narration pipeline outputs", () => {
     const found = openPlaceById(id);
     return found ? [found] : [];
   }); // the newly opened places, with their lands
-  const BATCH_VOICES = new Set<string>(opened.map((o) => o.place.guide.cast)); // their guides
+  const BATCH_VOICES = new Set<string>(opened.map((o) => o.place.guide.cast)); // their guides (a line's speaker is any voice id)
   const BATCH_NAMES = [...new Set(opened.flatMap((o) => [o.place.name, ...(o.land.id === "jungle" ? [] : [o.land.name])]))]; // their names, and their lands' (not the Jungle)
   const BATCH_WORDS = /under the sea|The reef is bright/; // the reef's arrival and farewell
   // A correction only a placed item's kind can call for (Octopus Cave's pearl path, Coral Garden's bar model and

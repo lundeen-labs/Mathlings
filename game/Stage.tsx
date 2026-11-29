@@ -127,8 +127,9 @@ export interface StageProps {
    */
   snapAliases?: Readonly<Record<string, readonly string[]>>;
   /**
-   * A piece's own skin when pieces of one kind differ (Coral Garden's schools: each fish its own
-   * shape). Returns undefined to fall back to the activity's skin for the kind (`skinFor`).
+   * A piece's own skin when pieces of one kind differ: Coral Garden's schools (each fish its own shape) and
+   * Toucan Treetops' patterns (each piece its own feather, berry or flower). Returns undefined, or is absent,
+   * to fall back to the activity's skin for the kind (`skinFor`).
    */
   pieceSkin?: (entity: Entity, tier: SceneTier) => PieceSkin | undefined;
 }
@@ -263,7 +264,7 @@ export default function Stage({
   const motion = !reducedMotion && !calmMode;
   const theme = boardThemeFor(activity);
   /** A piece's name in its story's words ("banana 3", "Rhythm the frog"). */
-  const skinOf = (e: Entity) => pieceSkin?.(e, tier) ?? skinFor(activity, e.kind, tier);
+  const skinOf = (e: Entity): PieceSkin => pieceSkin?.(e, tier) ?? skinFor(activity, e.kind, tier);
   const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinOf(e));
   const nameRef = useRef(nameOf);
   nameRef.current = nameOf;

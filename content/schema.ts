@@ -13,6 +13,8 @@ const base = {
   place: z.string().min(1).optional(),
 };
 
+const piece = z.enum(["feather", "berry", "flower", "leaf", "mango"]); // a Toucan Treetops piece
+
 const exprSchema = z.union([
   z.number().int(),
   z.object({ left: z.number().int(), op, right: z.number().int() }).strict(),
@@ -29,6 +31,8 @@ export const activitySchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("number_path"), start: z.number().int().min(1).max(120), target: z.number().int().min(1).max(120), step: z.union([z.literal(1), z.literal(10)]) }).strict(),
   z.object({ ...base, type: z.literal("bar_model"), parts: z.tuple([z.number().int().min(1).max(10), z.number().int().min(1).max(10)]), action: z.enum(["join", "leave"]), unknown: z.enum(["result", "change", "start"]) }).strict(),
   z.object({ ...base, type: z.literal("add_three"), addends: z.tuple([z.number().int().min(1).max(9), z.number().int().min(1).max(9), z.number().int().min(1).max(9)]) }).strict(),
+  z.object({ ...base, type: z.literal("pattern_strip"), mode: z.enum(["copy", "extend", "unit", "grow"]), unit: z.array(piece).min(2).max(3), shown: z.array(piece).min(2).max(12), answer: z.array(piece).min(1).max(6) }).strict(),
+  z.object({ ...base, type: z.literal("sort_bins"), mode: z.enum(["sort", "match"]), items: z.array(piece).min(2).max(9), bins: z.array(piece).min(2).max(6) }).strict(),
 ]);
 
 export type ActivityParsed = z.infer<typeof activitySchema>;

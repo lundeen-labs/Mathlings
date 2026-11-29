@@ -38,6 +38,7 @@ import {
 import { type JungleRegionId, numberLineTheme, placeGuide, regionByType } from "./guides";
 import { pearlPathPraise, pearlPathStory } from "./octopusCave"; // Octopus Cave's pearl path, in Inky's words
 import { gardenPraise, gardenStory } from "./gardenStory"; // Coral Garden's story problems and three schools
+import { isTreetopActivity, isTreetopSkin, treetopNoun, treetopPraise, treetopSkin, treetopStory, type TreetopSkin } from "./treetopsStory"; // Toucan Treetops' words and skins
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -65,7 +66,8 @@ export type PieceSkin =
   | "stick"
   | "square"
   | "pin"
-  | "plain";
+  | "plain"
+  | TreetopSkin; // Toucan Treetops' feathers, berries, flowers, leaves and mangoes, their marks and letters
 
 export interface Story {
   /** What the guide says: the instruction, in the guide's voice. */
@@ -191,6 +193,7 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
  * and compare have one presentation, so their copy ignores it.
  */
 export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Story {
+  if (isTreetopActivity(activity)) return treetopStory(activity, placeGuide(activity)?.sound ?? "Kraa!", level); // Palette's words, at every tier
   if (level !== "concrete" && isSpatialActivity(activity)) return tierStory(activity, level);
   const garden = gardenStory(activity, level); // Coral Garden, in Clementine's words
   if (garden) return garden;
@@ -320,6 +323,8 @@ function counterSkin(activity: Activity): PieceSkin {
  * every story piece for its plain mark; the pieces' moves and the answer are unchanged.
  */
 export function skinFor(activity: Activity, kind: string, tier: SceneTier = "concrete"): PieceSkin {
+  if (activity.type === "pattern_strip") return treetopSkin(activity.unit[0], tier); // each piece's own skin comes from the board (`pieceSkin`)
+  if (activity.type === "sort_bins") return treetopSkin(activity.bins[0], tier);
   if (tier === "pictorial") {
     if (kind === "counter" || kind === "weight") return "dot";
     if (kind === "unit") return "square";
@@ -337,7 +342,7 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
 }
 
 /** What each skin is called when a screen reader names a piece. */
-const SKIN_NOUN: Record<PieceSkin, string> = {
+const SKIN_NOUN: Record<Exclude<PieceSkin, TreetopSkin>, string> = {
   banana: "banana",
   coconut: "coconut",
   nut: "nut",
@@ -378,7 +383,7 @@ const GENERIC_NOUN: Readonly<Record<string, RegExp>> = {
 export function pieceLabel(label: string, kind: string, skin: PieceSkin): string {
   const generic = GENERIC_NOUN[kind];
   if (generic === undefined || !generic.test(label)) return label;
-  let named = label.replace(generic, SKIN_NOUN[skin]);
+  let named = label.replace(generic, isTreetopSkin(skin) ? treetopNoun(skin) : SKIN_NOUN[skin]);
   if (skin === "bamboo") named = named.replace("(ten ones joined)", "(ten nuts joined)");
   if (skin === "nut") named = named.replace(/from a ten$/, "from a bundle");
   return named;
@@ -397,6 +402,7 @@ function balanceValue(activity: Extract<Activity, { type: "balance_equation" }>)
  */
 export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel = "concrete"): string {
   const lead = praiseLead(activity, firstTry);
+  if (isTreetopActivity(activity)) return treetopPraise(activity, lead, level); // Palette names the pattern or the sort
   if (level === "abstract" && isSpatialActivity(activity)) {
     const sentence = filledSentence(abstractSentence(activity), correctEntry(activity));
     return `${lead}You found the missing number: ${sentence}!`;
