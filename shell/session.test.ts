@@ -83,6 +83,18 @@ describe("session loop", () => {
     expect(item?.skills.some((sk) => sk === "subtraction.take_away_10" || sk === "subtraction.part_whole")).toBe(true);
   });
 
+  it("saves a Coral Reef skill's sticker when it is mastered at Shell Beach (no Mathling: they are the Jungle's)", async () => {
+    const s = track(await createSession(undefined, "shell_beach", undefined, true)); // play Shell Beach, as the app runs
+    for (let i = 0; i < 60 && (s.mastery()["subtraction.take_away_10"]?.pKnown ?? 0) < 0.95; i += 1) await s.submit({ correct: true }); // master taking away
+    expect(s.mastery()["subtraction.take_away_10"].pKnown).toBeGreaterThanOrEqual(0.95); // mastered
+    s.close(); // done playing
+    const db = await openMathlingsDB(); // read the store directly
+    const ids = (await getOwnedRewards(db)).map((r) => r.id); // every reward saved
+    db.close(); // tidy up
+    expect(ids).toContain("sticker.skill.subtraction.take_away_10"); // the taking-away sticker
+    expect(ids.filter((id) => !id.startsWith("sticker.") && !id.startsWith("theme."))).toEqual([]); // no character or background: Mathlings stay in the Jungle
+  });
+
   it("resurfaces mastered skills for spaced review after time passes (no dead-end)", async () => {
     const DAY = 86_400_000;
     const T0 = 1_000_000_000_000;

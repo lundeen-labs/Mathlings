@@ -46,8 +46,8 @@ type MissingRuleType = Exclude<EarnRuleType, (typeof EARN_RULE_TYPES)[number]>; 
 /** Fails to compile if `MissingRuleType` is anything but `never`. */
 export const EARN_RULE_TYPES_COMPLETE: [MissingRuleType] extends [never] ? true : never = true; // true only when the list is complete
 
-/** Where an item's picture comes from: an animal's sprite frame or a painted jungle scene, both already shipped. */
-export type ArtSource = "character-sprite" | "jungle-scene"; // `public/sprites/<animal>/` or `public/sprites/jungle/`
+/** Where an item's picture comes from: an animal's sprite frame, a painted jungle scene or a land's painted map, all already shipped. */
+export type ArtSource = "character-sprite" | "jungle-scene" | "land-painting"; // `public/sprites/<animal>/`, `public/sprites/jungle/` or `public/sprites/lands/<land>/`
 
 /**
  * An item's picture: a file the app already ships under `public/`, so no reward points at art that
