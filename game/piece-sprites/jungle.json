@@ -1,0 +1,104 @@
+{
+  "bamboo": {
+    "w": 44,
+    "h": 476,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/jungle/bamboo@2x.webp"
+      }
+    }
+  },
+  "banana": {
+    "w": 88,
+    "h": 88,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/jungle/banana@2x.webp"
+      }
+    }
+  },
+  "coconut": {
+    "w": 88,
+    "h": 88,
+    "states": [
+      "base",
+      "locked"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/jungle/coconut@2x.webp"
+      },
+      "locked": {
+        "2": "sprites/pieces/jungle/coconut_locked@2x.webp"
+      }
+    }
+  },
+  "lilypad": {
+    "w": 96,
+    "h": 96,
+    "states": [
+      "base",
+      "plain",
+      "lit"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/jungle/lilypad@2x.webp"
+      },
+      "plain": {
+        "2": "sprites/pieces/jungle/lilypad_plain@2x.webp"
+      },
+      "lit": {
+        "2": "sprites/pieces/jungle/lilypad_lit@2x.webp"
+      }
+    }
+  },
+  "nut": {
+    "w": 88,
+    "h": 88,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/jungle/nut@2x.webp"
+      }
+    }
+  },
+  "stone": {
+    "w": 52,
+    "h": 52,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/jungle/stone@2x.webp"
+      }
+    }
+  }
+}

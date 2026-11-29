@@ -1,0 +1,102 @@
+{
+  "burst-bubble": {
+    "w": 64,
+    "h": 64,
+    "states": [
+      "base",
+      "f1",
+      "f2",
+      "f3",
+      "f4"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/fx/burst-bubble@2x.webp"
+      },
+      "f1": {
+        "2": "sprites/pieces/fx/burst-bubble_f1@2x.webp"
+      },
+      "f2": {
+        "2": "sprites/pieces/fx/burst-bubble_f2@2x.webp"
+      },
+      "f3": {
+        "2": "sprites/pieces/fx/burst-bubble_f3@2x.webp"
+      },
+      "f4": {
+        "2": "sprites/pieces/fx/burst-bubble_f4@2x.webp"
+      }
+    }
+  },
+  "leaf": {
+    "w": 40,
+    "h": 24,
+    "states": [
+      "base",
+      "a",
+      "b"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/fx/leaf@2x.webp"
+      },
+      "a": {
+        "2": "sprites/pieces/fx/leaf_a@2x.webp"
+      },
+      "b": {
+        "2": "sprites/pieces/fx/leaf_b@2x.webp"
+      }
+    }
+  },
+  "shell-confetti": {
+    "w": 32,
+    "h": 32,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/fx/shell-confetti@2x.webp"
+      }
+    }
+  },
+  "sparkle": {
+    "w": 40,
+    "h": 40,
+    "states": [
+      "base",
+      "f1",
+      "f2",
+      "f3",
+      "f4"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/fx/sparkle@2x.webp"
+      },
+      "f1": {
+        "2": "sprites/pieces/fx/sparkle_f1@2x.webp"
+      },
+      "f2": {
+        "2": "sprites/pieces/fx/sparkle_f2@2x.webp"
+      },
+      "f3": {
+        "2": "sprites/pieces/fx/sparkle_f3@2x.webp"
+      },
+      "f4": {
+        "2": "sprites/pieces/fx/sparkle_f4@2x.webp"
+      }
+    }
+  }
+}
