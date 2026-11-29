@@ -29,7 +29,7 @@ import type { ResolvedHint } from "../content/hintLibrary";
 
 export type SpatialActivity = Extract<
   Activity,
-  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" | "number_path" | "bar_model" | "add_three" }
+  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" | "number_bond" | "number_path" | "bar_model" | "add_three" }
 >;
 
 export type SentenceToken =
@@ -52,6 +52,7 @@ const SPATIAL_TYPES: ReadonlySet<Activity["type"]> = new Set([
   "number_path",
   "bar_model", // Coral Garden
   "add_three",
+  "number_bond",
 ]);
 
 export function isSpatialActivity(activity: Activity): activity is SpatialActivity {
@@ -122,6 +123,11 @@ export function abstractSentence(activity: Activity): AbstractSentence {
       const [x, y, z] = a.addends;
       return { tokens: [num(x), op("+"), num(y), op("+"), num(z), op("="), UNKNOWN], maxDigits: 2 };
     }
+    case "number_bond":
+      // Two parts make the whole: "3 + 2 = ?" for the whole, "3 + ? = 5" for a part.
+      return a.missing === "whole"
+        ? { tokens: [num(a.parts[0]), op("+"), num(a.parts[1]), op("="), UNKNOWN], maxDigits: 2 }
+        : { tokens: [num(a.parts[0]), op("+"), UNKNOWN, op("="), num(a.whole)], maxDigits: 2 };
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -138,6 +144,7 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
     case "balance_equation":
     case "bar_model":
     case "add_three":
+    case "number_bond":
       return { kind: "count", value };
     case "number_line_jump":
     case "number_path":
@@ -174,6 +181,8 @@ export function correctEntry(activity: Activity): number {
       return barKey(a);
     case "add_three":
       return addThreeTotal(a);
+    case "number_bond":
+      return a.missing === "whole" ? a.whole : a.parts[1];
     default: {
       const _exhaustive: never = a;
       return _exhaustive;

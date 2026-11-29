@@ -135,6 +135,13 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
       correct = placed && all && counted;
       break;
     }
+    case "number_bond":
+      // The missing number of the bond: the whole, or the second part.
+      correct = answer.kind === "count" && answer.value === (activity.missing === "whole" ? activity.whole : activity.parts[1]);
+      break;
+    case "quick_look":
+      correct = answer.kind === "count" && answer.value === activity.count;
+      break;
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

@@ -35,7 +35,7 @@ describe("Toucan Treetops is open", () => {
       expect(SKILL_DAG[id].gateway, id).toBeUndefined(); // the warm-up still probes the Jungle's own gateways only
     }
     expect(SKILL_DAG["patterns.growing"].prerequisites).toContain("number_sense.count");
-    expect(landById("jungle")?.places.find((p) => p.id === "jaguar_rocks")?.charted).toBe(true); // its neighbours are untouched
+    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(landById("jungle")?.places.find((p) => p.id === id)?.charted, id).toBeUndefined(); // its neighbours play too, on their own boards
   });
 
   it("has items for every skill, every one tagged with its place and only these two kinds", () => {

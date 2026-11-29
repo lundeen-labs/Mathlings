@@ -32,13 +32,9 @@ const s = (id: string, label: string, grade: ChartedSkill["grade"], prerequisite
 });
 
 export const CHARTED_SKILLS: readonly ChartedSkill[] = [
-  // Mathlings Jungle, the new areas (world-design §3 table 1; ids from docs/curriculum/architecture.md). Toucan
-  // Treetops' five skills (matching, patterns, sorting) are open and live in `SKILL_DAG` (mastery/dag.ts).
-  s("number_sense.subitize", "Quick looks: see how many at once", "K", [], "counters"), // Jaguar Rocks: PreK quick looks to 5, then structured to 10
-  s("operations.join_separate_10", "Add to and take from within 10", "K", ["number_sense.cardinality"], "ten-frame"), // Hammock Hollow: K.OA.1
-  s("operations.story_problems_10", "Story problems within 10", "K", ["operations.join_separate_10"], "ten-frame"), // Hammock Hollow: K.OA.2
-  s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
-  s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
+  // Mathlings Jungle: the three new areas are open. Jaguar Rocks' quick looks, Toucan Treetops' five skills
+  // (matching, patterns, sorting) and Hammock Hollow's four (adding to and taking from, story problems, number
+  // bonds, facts within 5) live in `SKILL_DAG` (mastery/dag.ts).
 
   // Coral Reef: every place is open. Shell Beach and Kelp Forest's four subtraction skills, Octopus Cave's two
   // (counting to 120, ten more and ten less) and Coral Garden's three (story problems, adding three, turn-around

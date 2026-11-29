@@ -12,13 +12,15 @@ import { PALETTE } from "./palette";
 const INK = PALETTE.ink;
 
 /** A themed number look. `plain` keeps the cream tile. */
-export type NumberLook = "lily" | "clam" | "bubble" | "plain";
+export type NumberLook = "lily" | "clam" | "bubble" | "coconut" | "stone" | "plain"; // coconut: Hammock Hollow; stone: Jaguar Rocks
 
 /** The look of an activity's numbers: the reef's place, else Lily Pond's lily pads for the Jungle's facts. */
 export function numberLookFor(activity: Activity): NumberLook {
   const guide = placeGuide(activity)?.sprite; // the guide of a place outside the Jungle
   if (guide === "shelly") return "clam"; // Shell Beach
   if (guide === "otto") return "bubble"; // Kelp Forest
+  if (guide === "zen") return "coconut"; // Hammock Hollow
+  if (guide === "sage") return "stone"; // Jaguar Rocks
   if (guide === undefined && activity.type === "fact_recall") return "lily"; // Rhythm's facts at Lily Pond
   return "plain";
 }
@@ -63,10 +65,38 @@ function LilyShape({ fill }: { fill: string }) {
   );
 }
 
+/** A halved coconut in a 100 x 100 box: the brown husk round a pale flesh, for Zen's numbers. */
+function CoconutShape({ lit }: { lit: boolean }) {
+  return (
+    <g>
+      <circle cx={50} cy={50} r={45} fill={PALETTE.bark} stroke={INK} strokeWidth={4} />
+      <circle cx={50} cy={50} r={34} fill={lit ? PALETTE.lemon : "#FFF8E7"} stroke="#5A3A20" strokeWidth={3} />
+      <path d="M 26 38 A 26 26 0 0 1 42 22" fill="none" stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" opacity={0.8} />
+    </g>
+  );
+}
+
+/** A smooth sunny stone in a 100 x 100 box, for Sage's number cards at Jaguar Rocks. */
+function StoneShape({ lit }: { lit: boolean }) {
+  return (
+    <g>
+      <path d="M 14 34 C 18 12, 52 4, 78 12 C 96 20, 98 52, 90 72 C 82 92, 46 98, 24 88 C 6 78, 8 52, 14 34 Z" fill={lit ? PALETTE.golden : "#E3D3B4"} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path d="M 26 26 C 36 18, 52 16, 62 18" fill="none" stroke="#FFFFFF" strokeWidth={5} strokeLinecap="round" opacity={0.75} />
+      <g fill="#8A6A3E" opacity={0.35}>
+        <circle cx={76} cy={70} r={5} />
+        <circle cx={66} cy={80} r={3.5} />
+        <circle cx={82} cy={58} r={3} />
+      </g>
+    </g>
+  );
+}
+
 /** A look's bare shape in a 100 x 100 box, for drawing inside another SVG (the counting picture). */
 export function NumberShapeArt({ look, lit = false }: { look: Exclude<NumberLook, "plain">; lit?: boolean }) {
   if (look === "clam") return <ClamShape fill={lit ? PALETTE.golden : PALETTE.coral} />;
   if (look === "bubble") return <BubbleShape fill={lit ? PALETTE.lemon : PALETTE.aqua} />;
+  if (look === "coconut") return <CoconutShape lit={lit} />;
+  if (look === "stone") return <StoneShape lit={lit} />;
   return <LilyShape fill={lit ? PALETTE.lemon : PALETTE.mint} />;
 }
 

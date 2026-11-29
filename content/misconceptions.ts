@@ -318,6 +318,52 @@ export const CORRECTIONS: Record<string, Correction> = {
     icon: "🔢",
     cpaHint: "stay",
   },
+
+  // ---- number_bond ----
+  "bond.gave-whole": {
+    tag: "bond.gave-whole",
+    speech: "That is the whole, the top one. A part is smaller. How many are left for the empty part?",
+    caption: "That is the whole. Find the part that is left.",
+    icon: "🧩",
+    cpaHint: "drop-to-concrete",
+  },
+  "bond.added-parts": {
+    tag: "bond.added-parts",
+    speech: "That is too many. The two parts together make the whole. Take the part you see away from the whole.",
+    caption: "Two parts make the whole. A part is less than the whole.",
+    icon: "➖",
+    cpaHint: "drop-to-concrete",
+  },
+  "bond.returned-part": {
+    tag: "bond.returned-part",
+    speech: "That is just one part. The whole has both parts in it. Put both parts together.",
+    caption: "The whole holds both parts. Put them together.",
+    icon: "➕",
+    cpaHint: "stay",
+  },
+  "bond.off-by-one": {
+    tag: "bond.off-by-one",
+    speech: "So close! Count them one more time, slowly.",
+    caption: "So close — count them again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+
+  // ---- quick_look ----
+  "quicklook.one-group": {
+    tag: "quicklook.one-group",
+    speech: "You saw one group. Look again. There is another group too. Put the groups together.",
+    caption: "You saw one group. Find the other group too.",
+    icon: "👀",
+    cpaHint: "stay",
+  },
+  "quicklook.off-by-one": {
+    tag: "quicklook.off-by-one",
+    speech: "So close! Look at the groups again, then count on.",
+    caption: "So close — look at the groups again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
 };
 
 /** Look up a correction; tolerant of an undefined tag (generic-feedback path). */

@@ -78,6 +78,8 @@ const RENDERER_LOADERS = {
   add_three: () => import("../manipulatives/AddThree"), // Coral Garden: three schools to add, make ten first
   pattern_strip: () => import("../manipulatives/PatternStrip"), // Toucan Treetops: Palette's patterns
   sort_bins: () => import("../manipulatives/SortBins"), // Toucan Treetops: sort, match and count
+  number_bond: () => import("../manipulatives/NumberBond"), // Hammock Hollow: Zen's number bonds
+  quick_look: () => import("../manipulatives/QuickLook"), // Jaguar Rocks: Sage's quick looks
 } satisfies Record<Activity["type"], () => Promise<{ default: ComponentType<RendererProps> }>>;
 
 /** A board behind its lazy chunk: renders nothing for the moment the chunk loads (from the offline cache). */

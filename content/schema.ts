@@ -33,6 +33,8 @@ export const activitySchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("add_three"), addends: z.tuple([z.number().int().min(1).max(9), z.number().int().min(1).max(9), z.number().int().min(1).max(9)]) }).strict(),
   z.object({ ...base, type: z.literal("pattern_strip"), mode: z.enum(["copy", "extend", "unit", "grow"]), unit: z.array(piece).min(2).max(3), shown: z.array(piece).min(2).max(12), answer: z.array(piece).min(1).max(6) }).strict(),
   z.object({ ...base, type: z.literal("sort_bins"), mode: z.enum(["sort", "match"]), items: z.array(piece).min(2).max(9), bins: z.array(piece).min(2).max(6) }).strict(),
+  z.object({ ...base, type: z.literal("number_bond"), whole: z.number().int().min(1).max(10), parts: z.tuple([z.number().int().min(0).max(10), z.number().int().min(0).max(10)]), missing: z.enum(["whole", "part"]) }).strict(),
+  z.object({ ...base, type: z.literal("quick_look"), count: z.number().int().min(1).max(10), arrangement: z.enum(["dice", "ten_frame", "fingers", "domino", "scatter"]), groups: z.array(z.number().int().min(1).max(10)).min(1).max(3) }).strict(),
 ]);
 
 export type ActivityParsed = z.infer<typeof activitySchema>;

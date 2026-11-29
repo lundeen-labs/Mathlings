@@ -63,9 +63,11 @@ export function regionByType(activity: Activity): JungleRegionId {
       // Leap Frog crosses ten at Lily Pond; the grove's vine and bed stay within 10.
       return activity.target > 10 ? "fact_forest" : "number_meadow";
     case "compare_quantity":
+    case "quick_look": // played in Jaguar Rocks (its `place`); counting's region is the fallback
       return "number_meadow";
     case "make_ten":
     case "fact_recall":
+    case "number_bond": // played in Hammock Hollow (its `place`); making ten's region is the fallback
       return "fact_forest";
     case "base_ten_compose":
       return "place_valley";
@@ -113,7 +115,7 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls" | "garden" | "treetops"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path, Coral Garden's anemone rooms; "treetops": Toucan Treetops
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls" | "garden" | "treetops" | "hammock" | "rocks"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path, Coral Garden's anemone rooms; the Jungle: Toucan Treetops' branch, Hammock Hollow's number bond, Jaguar Rocks' quick looks
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -163,6 +165,10 @@ export function boardThemeFor(activity: Activity): BoardTheme {
     case "pattern_strip":
     case "sort_bins":
       return "treetops"; // Palette's branch with its nests and the canopy baskets
+    case "number_bond":
+      return "hammock"; // Zen's hammock over two leaf nests
+    case "quick_look":
+      return "rocks"; // Sage's sunny rock
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

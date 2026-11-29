@@ -362,3 +362,76 @@ export function octopusCaveItems(): Activity[] {
   }
   return items;
 }
+
+/**
+ * Two of the Jungle's three new areas (`story/lands.ts`), each item tagged with its `place`:
+ * - Hammock Hollow (Zen): coconuts drop into the hammock and roll out. Number bonds of two parts and a
+ *   whole within 10: putting together and taking apart (K.OA.1), story problems (K.OA.2), every way to
+ *   split a number (K.OA.3), and facts within 5 (K.OA.5) as quick sums and bonds.
+ * - Jaguar Rocks (Sage): quick looks. Things shown openly in a pattern (a die, a ten-frame, two hands,
+ *   a domino, small clusters), never flashed or hidden, to 5 and then structured to 10; the child taps
+ *   the number card. `groups` are the parts the eye sees.
+ */
+export function jungleAreaItems(): Activity[] {
+  const items: Activity[] = [];
+  const bond = (id: string, skill: string, whole: number, known: number, missing: "whole" | "part", cpa: Activity["cpa"]): Activity => ({
+    id: `hollow:${id}`,
+    type: "number_bond",
+    whole,
+    parts: [known, whole - known],
+    missing,
+    skills: [skill],
+    cpa,
+    place: "hammock_hollow",
+    promptAudio: `hollow.${id.replace(/[:-]/g, ".")}`,
+    misconceptionTags: PRODUCIBLE_TAGS.number_bond,
+  });
+  const tier = (whole: number, concreteTo: number): Activity["cpa"] => (whole <= concreteTo ? "concrete" : "pictorial");
+  // Putting together: two parts drop into the hammock, find the whole. Taking apart: some roll out.
+  for (let a = 1; a <= 9; a++) for (let b = 1; a + b <= 10; b++) items.push(bond(`join:${a}-${b}`, "operations.join_separate_10", a + b, a, "whole", tier(a + b, 6)));
+  for (let whole = 2; whole <= 10; whole++) for (let out = 1; out < whole; out++) items.push(bond(`roll:${whole}-${out}`, "operations.join_separate_10", whole, out, "part", tier(whole, 6)));
+  // Story problems: Beaker brings more (the change is unknown), or Zen shares some (how many he gave).
+  for (let start = 1; start <= 8; start++) for (let more = 1; more <= 5 && start + more <= 10; more++) items.push(bond(`brings:${start}-${more}`, "operations.story_problems_10", start + more, start, "part", tier(start + more, 6)));
+  for (let whole = 3; whole <= 10; whole++) for (let left = Math.max(1, whole - 5); left < whole; left++) items.push(bond(`shares:${whole}-${left}`, "operations.story_problems_10", whole, left, "part", tier(whole, 6)));
+  // Every way to split a whole into two nests.
+  for (let whole = 2; whole <= 10; whole++) for (let k = 1; k < whole; k++) items.push(bond(`split:${whole}-${k}`, "operations.number_bonds_10", whole, k, "part", tier(whole, 5)));
+  // Within 5, fast: the bond as a sentence and the bare facts.
+  for (let a = 1; a <= 4; a++) for (let b = 1; a + b <= 5; b++) items.push(bond(`quick:${a}-${b}`, "fluency.within_5", a + b, a, "whole", "abstract"));
+  for (let a = 0; a <= 5; a++) {
+    for (let b = 0; a + b <= 5; b++) {
+      if (a + b === 0) continue;
+      items.push({ id: `hollow:fact:${a}+${b}`, type: "fact_recall", fact: [a, "+", b], skills: ["fluency.within_5"], cpa: "abstract", place: "hammock_hollow", promptAudio: `hollow.fact.${a}.plus.${b}`, misconceptionTags: PRODUCIBLE_TAGS.fact_recall });
+    }
+  }
+  for (let a = 1; a <= 5; a++) {
+    for (let b = 0; b <= a; b++) items.push({ id: `hollow:fact:${a}-${b}`, type: "fact_recall", fact: [a, "-", b], skills: ["fluency.within_5"], cpa: "abstract", place: "hammock_hollow", promptAudio: `hollow.fact.${a}.minus.${b}`, misconceptionTags: PRODUCIBLE_TAGS.fact_recall });
+  }
+
+  // Jaguar Rocks: quick looks.
+  const look = (id: string, arrangement: Extract<Activity, { type: "quick_look" }>["arrangement"], groups: number[], cpa: Activity["cpa"]): Activity => ({
+    id: `rocks:${id}`,
+    type: "quick_look",
+    count: groups.reduce((s, g) => s + g, 0),
+    arrangement,
+    groups,
+    skills: ["number_sense.subitize"],
+    cpa,
+    place: "jaguar_rocks",
+    promptAudio: `rocks.${id.replace(/[:-]/g, ".")}`,
+    misconceptionTags: PRODUCIBLE_TAGS.quick_look,
+  });
+  // A die's faces: the eye sees 4 as two pairs, 5 as the corners and the middle, 6 as two rows of 3.
+  const DIE: Record<number, number[]> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [4, 1], 6: [3, 3] };
+  for (let n = 1; n <= 6; n++) items.push(look(`dice:${n}`, "dice", DIE[n], "concrete"));
+  // Small clusters of paw prints, the same counts in different groupings.
+  for (const groups of [[1], [2], [3], [2, 1], [2, 2], [3, 1], [3, 2], [4, 1]]) items.push(look(`scatter:${groups.join("-")}`, "scatter", groups, "concrete"));
+  // Structured to 10: a ten-frame and two hands, read as 5 and some more.
+  for (let n = 1; n <= 10; n++) {
+    const groups = n <= 5 ? [n] : [5, n - 5];
+    items.push(look(`frame:${n}`, "ten_frame", groups, n <= 5 ? "concrete" : "pictorial"));
+    items.push(look(`hands:${n}`, "fingers", groups, "concrete"));
+  }
+  // A domino: two halves, each a die pattern.
+  for (let a = 1; a <= 5; a++) for (let b = a; b <= 5; b++) if (a + b >= 3) items.push(look(`domino:${a}-${b}`, "domino", [a, b], a + b <= 5 ? "concrete" : "pictorial"));
+  return items;
+}

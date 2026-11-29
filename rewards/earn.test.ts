@@ -8,6 +8,7 @@ import { MASTERY_THRESHOLD } from "../core/constants"; // the P(known) at which 
 import { SKILL_DAG } from "../mastery/dag"; // every skill
 import type { MasteryState } from "../mastery/select"; // BKT state per skill
 import { REGIONS } from "./catalog"; // the Jungle places and their skills
+import { LANDS } from "../story/lands"; // every land's places, to find one still being painted
 import { earnedItems, isAvailable, isRuleMet, landSkills, placeSkills } from "./earn"; // the engine under test
 import { REWARD_CATALOGUE, rewardById } from "./rewardCatalog"; // the catalogue it reads
 import type { RewardItem } from "./rewardTypes"; // the item shape
@@ -117,7 +118,11 @@ describe("rewards/earn", () => {
 
   it("treats unknown or charted places and lands as never helped", () => {
     expect(placeSkills("no_such_place")).toEqual([]); // unknown place
-    expect(placeSkills("jaguar_rocks")).toEqual([]); // a charted Jungle area counts toward nothing
+    // Every area of an open land plays now (Jaguar Rocks, Toucan Treetops and Hammock Hollow opened), so no area is
+    // marked charted; should one be again, it counts toward nothing.
+    for (const p of LANDS.flatMap((l) => l.places).filter((x) => x.charted)) expect(placeSkills(p.id), p.id).toEqual([]);
+    const painting = LANDS.find((l) => l.status === "charted")?.places[0]; // a place of a land still being painted (the Sky Isles' first)
+    expect(painting && isRuleMet({ type: "placeHelped", place: painting.id }, new Set(ALL_SKILLS))).toBe(false); // never helped, even with every skill mastered
     expect(landSkills("no_such_land")).toEqual([]); // unknown land
     expect(isRuleMet({ type: "placeHelped", place: "no_such_place" }, new Set(ALL_SKILLS))).toBe(false); // nothing to help
     expect(isRuleMet({ type: "landHelped", land: "no_such_land" }, new Set(ALL_SKILLS))).toBe(false); // nothing to help

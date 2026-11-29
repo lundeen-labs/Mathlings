@@ -33,8 +33,10 @@ describe("world state", () => {
     expect(areaDot(jungle, grove, storyState({ pKnown: all }), Object.fromEntries(grove.skills.map((s) => [s, { pKnown: 0.99 }])))).toBe("star"); // helped
     expect(areaDot(jungle, grove, story, { [grove.skills[0]]: { pKnown: 0.4 } })).toBe("half"); // started
     expect(areaDot(jungle, grove, story, {})).toBe("ring"); // not started
-    const charted = jungle.places.find((p) => p.charted); // Jaguar Rocks, designed but not playable
-    expect(charted && areaDot(jungle, charted, story, { [charted.skills[0]]: { pKnown: 0.4 } })).toBe("ring"); // charted areas stay rings
+    const charted = { ...grove, charted: true as const }; // an area marked charted (none is since every Jungle area opened)
+    expect(areaDot(jungle, charted, story, { [charted.skills[0]]: { pKnown: 0.4 } })).toBe("ring"); // charted areas stay rings
+    const sky = storyLand("sky"); // a land still being painted
+    expect(areaDot(sky, sky.places[0], story, { [sky.places[0].skills[0]]: { pKnown: 0.4 } })).toBe("ring"); // so are its places
   });
 
   it("says a land's counts in words, with its subject and host", () => {

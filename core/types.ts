@@ -60,7 +60,16 @@ export type Activity =
   // `sort`: every item into the basket of its kind, then how many in each basket (K.MD.3).
   // `match`: one item into each chick's nest (one-to-one, K.CC.4a), then how many were given.
   // `bins[i]` is the kind bin i takes (every nest of a match takes the same kind).
-  | (ActivityBase & { type: "sort_bins"; mode: "sort" | "match"; items: TreetopPiece[]; bins: TreetopPiece[] });
+  | (ActivityBase & { type: "sort_bins"; mode: "sort" | "match"; items: TreetopPiece[]; bins: TreetopPiece[] })
+  // A number bond (Hammock Hollow): two parts make a whole. `missing: "whole"` asks for the whole from
+  // both parts (putting together); `missing: "part"` shows the whole and `parts[0]` and asks for `parts[1]`.
+  | (ActivityBase & { type: "number_bond"; whole: number; parts: [number, number]; missing: "whole" | "part" })
+  // A quick look (Jaguar Rocks): `count` things in an open arrangement, never flashed or hidden; the
+  // child taps the matching number card. `groups` are the parts the eye sees (5 on a die is 4 and 1).
+  | (ActivityBase & { type: "quick_look"; count: number; arrangement: QuickLookArrangement; groups: number[] });
+
+/** How a quick look's things are laid out: a die face, a ten-frame, two hands, a domino, or a small scatter. */
+export type QuickLookArrangement = "dice" | "ten_frame" | "fingers" | "domino" | "scatter";
 
 export type ActivityType = Activity["type"];
 

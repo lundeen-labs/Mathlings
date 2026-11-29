@@ -13,6 +13,62 @@ interface Row {
 }
 
 const rows: Row[] = [
+  // ---- number_bond (whole 7, parts 3 and ?) ----
+  {
+    name: "bond: gave the whole for a part",
+    activity: { ...base, id: "nb", type: "number_bond", whole: 7, parts: [3, 4], missing: "part" },
+    answer: { kind: "count", value: 7 },
+    expected: "bond.gave-whole",
+  },
+  {
+    name: "bond: added the whole and the part",
+    activity: { ...base, id: "nb", type: "number_bond", whole: 7, parts: [3, 4], missing: "part" },
+    answer: { kind: "count", value: 10 },
+    expected: "bond.added-parts",
+  },
+  {
+    name: "bond: one off the part",
+    activity: { ...base, id: "nb", type: "number_bond", whole: 7, parts: [3, 4], missing: "part" },
+    answer: { kind: "count", value: 5 },
+    expected: "bond.off-by-one",
+  },
+  {
+    name: "bond: gave one part for the whole",
+    activity: { ...base, id: "nbw", type: "number_bond", whole: 8, parts: [2, 6], missing: "whole" },
+    answer: { kind: "count", value: 6 },
+    expected: "bond.returned-part",
+  },
+  {
+    name: "bond: one off the whole",
+    activity: { ...base, id: "nbw", type: "number_bond", whole: 8, parts: [2, 6], missing: "whole" },
+    answer: { kind: "count", value: 9 },
+    expected: "bond.off-by-one",
+  },
+  {
+    name: "bond: no pattern",
+    activity: { ...base, id: "nbw", type: "number_bond", whole: 8, parts: [2, 6], missing: "whole" },
+    answer: { kind: "count", value: 1 },
+    expected: undefined,
+  },
+  // ---- quick_look (5 on a die: 4 and 1) ----
+  {
+    name: "quick look: saw only the corners",
+    activity: { ...base, id: "ql", type: "quick_look", count: 5, arrangement: "dice", groups: [4, 1] },
+    answer: { kind: "count", value: 4 },
+    expected: "quicklook.one-group",
+  },
+  {
+    name: "quick look: one over",
+    activity: { ...base, id: "ql", type: "quick_look", count: 5, arrangement: "dice", groups: [4, 1] },
+    answer: { kind: "count", value: 6 },
+    expected: "quicklook.off-by-one",
+  },
+  {
+    name: "quick look: one group of three, one under",
+    activity: { ...base, id: "ql3", type: "quick_look", count: 3, arrangement: "scatter", groups: [3] },
+    answer: { kind: "count", value: 2 },
+    expected: "quicklook.off-by-one",
+  },
   // ---- ten_frame_build (target 7) ----
   {
     name: "tenframe off-by-one (6 vs 7)",
@@ -240,6 +296,8 @@ describe("diagnose", () => {
       "add_three",
       "pattern_strip",
       "sort_bins",
+      "number_bond",
+      "quick_look",
     ];
     for (const t of types) {
       expect(PRODUCIBLE_TAGS[t]).toBeDefined();

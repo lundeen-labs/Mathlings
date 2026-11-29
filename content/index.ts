@@ -11,6 +11,7 @@ import {
   compareQuantityItems,
   reefItems,
   octopusCaveItems,
+  jungleAreaItems,
 } from "./generators";
 import { gardenItems } from "./gardenGenerators"; // Coral Garden: story problems and three schools
 import { patternStripItems, sortBinsItems } from "./treetopsItems"; // Toucan Treetops
@@ -94,6 +95,12 @@ export function validateContent(items: Activity[]): void {
 
     if (item.type === "pattern_strip") assertPatternRule(item);
     if (item.type === "sort_bins") assertSortable(item);
+    if (item.type === "number_bond" && item.parts[0] + item.parts[1] !== item.whole) {
+      throw new Error(`Number bond ${item.id}: parts ${item.parts.join(" + ")} do not make the whole ${item.whole}`);
+    }
+    if (item.type === "quick_look" && item.groups.reduce((a, b) => a + b, 0) !== item.count) {
+      throw new Error(`Quick look ${item.id}: groups ${item.groups.join(" + ")} do not make ${item.count}`);
+    }
 
     // ---- Misconception closure (spec §18) ----
     const declared = item.misconceptionTags ?? [];
@@ -136,6 +143,7 @@ function assembleContent(): Activity[] {
     ...gardenItems(),
     ...patternStripItems(),
     ...sortBinsItems(),
+    ...jungleAreaItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;
