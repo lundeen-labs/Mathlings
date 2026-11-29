@@ -36,6 +36,7 @@ import {
   type SpatialActivity,
 } from "../manipulatives/abstractSentence";
 import { type JungleRegionId, numberLineTheme, placeGuide, regionByType } from "./guides";
+import { bondPraise, jungleAreaStory, lookPraise } from "./areaStory"; // Hammock Hollow's and Jaguar Rocks' words
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -87,7 +88,7 @@ export const FIRST_TRY_CHEER: Record<JungleRegionId, string> = {
 /** What leads the praise: the guide's cheer on a first try, the persistence after misses. */
 function praiseLead(activity: Activity, firstTry: boolean): string {
   if (!firstTry) return "You kept trying! ";
-  return `${placeGuide(activity)?.sound ?? FIRST_TRY_CHEER[regionByType(activity)]} `; // a reef guide cheers in its own sound
+  return `${placeGuide(activity)?.sound ?? FIRST_TRY_CHEER[regionByType(activity)]} `; // a place's guide cheers in its own sound
 }
 
 /** The marker a reef guide's hop is played with: the guide itself. */
@@ -99,9 +100,11 @@ function reefMarker(activity: Activity): PieceSkin {
  * The concrete ask of an item played outside the Jungle (Coral Reef), in its guide's sound and words.
  * Input: an activity with a `place`. Returns undefined when the item has no open place (a Jungle item).
  */
-function placeStory(activity: Activity): Story | undefined {
+function placeStory(activity: Activity, level: CpaLevel = "concrete"): Story | undefined {
   const guide = placeGuide(activity);
   if (guide === undefined) return undefined;
+  const area = jungleAreaStory(activity, guide, level);
+  if (area) return area; // Zen's and Sage's own words
   const otters = guide.sprite === "otto"; // Kelp Forest's raft of otters; else Shell Beach's shells
   switch (activity.type) {
     case "number_line_jump": {
@@ -168,6 +171,13 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
         prop: "dot",
         pieces: "dots",
       };
+    case "number_bond":
+      return {
+        ask: `Let's draw it! Put dots in the empty circle. The two parts make the whole.`,
+        icon: "✏️",
+        prop: "dot",
+        pieces: "dots",
+      };
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -181,8 +191,8 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
  */
 export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Story {
   if (level !== "concrete" && isSpatialActivity(activity)) return tierStory(activity, level);
-  const reef = placeStory(activity);
-  if (reef) return reef; // a reef guide's own words
+  const reef = placeStory(activity, level);
+  if (reef) return reef; // a place guide's own words (the reef, Hammock Hollow, Jaguar Rocks)
   switch (activity.type) {
     case "ten_frame_build": {
       const n = activity.target;
@@ -281,6 +291,11 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
         pieces: "numbers",
       };
     }
+    // Played in Hammock Hollow and Jaguar Rocks, whose guides speak above; these are the guide-less words.
+    case "number_bond":
+      return { ask: "Two parts make a whole. Fill the empty one!", icon: "🥥", prop: "coconut", pieces: "coconuts" };
+    case "quick_look":
+      return { ask: "One quick look! How many do you see? Tap the number.", icon: "👀", prop: "stone", pieces: "number cards" };
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -290,7 +305,7 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
 
 /** The concrete counter skin: bananas in Banana Grove, nuts in the teen crates, coconuts on the raft. */
 function counterSkin(activity: Activity): PieceSkin {
-  if (activity.type === "make_ten") return "coconut";
+  if (activity.type === "make_ten" || activity.type === "number_bond") return "coconut"; // number bond: Zen's coconuts
   if (activity.type === "ten_frame_build" && activity.target > 10) return "nut";
   if (activity.type === "ten_frame_build" && activity.layout === "chain") return "monkey";
   return "banana";
@@ -422,6 +437,10 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
       const [a, op, b] = activity.fact;
       return `${lead}${a} ${op} ${b} = ${op === "+" ? a + b : a - b}!`;
     }
+    case "number_bond":
+      return bondPraise(activity, lead);
+    case "quick_look":
+      return lookPraise(activity, lead);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

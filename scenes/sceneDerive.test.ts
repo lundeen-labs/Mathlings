@@ -7,6 +7,7 @@ import { buildMakeTenScene } from "./makeTenScene";
 import { buildNumberLineScene } from "./numberLineScene";
 import { buildBaseTenScene, TENS_ZONE, ONES_ZONE } from "./baseTenScene";
 import { buildBalanceScene, PAN_SNAP_ID } from "./balanceScene";
+import { buildNumberBondScene, BOND_SNAP_ID } from "./numberBondScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
 import type { SceneTier } from "./tier";
@@ -46,6 +47,11 @@ function placeTensOnes(scene: Scene, value: number) {
 function placeOnPan(scene: Scene, value: number) {
   const weights = [...scene.entities.values()].filter((e) => e.kind === "weight");
   for (let i = 0; i < value; i++) moveEntityToSnap(scene, weights[i].id, PAN_SNAP_ID);
+}
+
+function placeInBond(scene: Scene, value: number) {
+  const counters = [...scene.entities.values()].filter((e) => e.kind === "counter");
+  for (let i = 0; i < value; i++) moveEntityToSnap(scene, counters[i].id, BOND_SNAP_ID);
 }
 
 const cases: Case[] = [
@@ -129,6 +135,22 @@ const cases: Case[] = [
     right: 5,
     wrong: 4,
   },
+  {
+    name: "number_bond 3 + ? = 7",
+    activity: { ...base, id: "nbp", type: "number_bond", whole: 7, parts: [3, 4], missing: "part", cpa: "concrete" },
+    build: buildNumberBondScene,
+    play: placeInBond,
+    right: 4,
+    wrong: 7,
+  },
+  {
+    name: "number_bond 2 + 6 = ?",
+    activity: { ...base, id: "nbw", type: "number_bond", whole: 8, parts: [2, 6], missing: "whole", cpa: "pictorial" },
+    build: buildNumberBondScene,
+    play: placeInBond,
+    right: 8,
+    wrong: 6,
+  },
 ];
 
 function answerAt(c: Case, tier: CpaLevel, value: number): Answer {
@@ -206,6 +228,11 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
         placeOnPan(s, value);
         return s.deriveAnswer(s);
       }
+      case "number_bond": {
+        const s = buildNumberBondScene(a, tier);
+        placeInBond(s, value);
+        return s.deriveAnswer(s);
+      }
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }
@@ -225,6 +252,10 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
       case "balance_equation": {
         const e = a[a.missing];
         const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
+        return [key, key + 1];
+      }
+      case "number_bond": {
+        const key = a.missing === "whole" ? a.whole : a.parts[1];
         return [key, key + 1];
       }
       default:

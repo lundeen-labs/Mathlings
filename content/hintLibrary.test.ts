@@ -67,6 +67,26 @@ const samples: Record<Activity["type"], Activity> = {
     type: "fact_recall",
     fact: [5, "+", 3],
   },
+  number_bond: {
+    id: "nb-1",
+    skills: ["number-bonds"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "number_bond",
+    whole: 7,
+    parts: [3, 4],
+    missing: "part",
+  },
+  quick_look: {
+    id: "ql-1",
+    skills: ["subitize"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "quick_look",
+    count: 5,
+    arrangement: "dice",
+    groups: [4, 1],
+  },
 };
 
 describe("hintsFor", () => {

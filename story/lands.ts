@@ -4,10 +4,10 @@
  * (9 to 11: Word Waterfall, Alphabet Orchard, Storybook Town) and three of science (12 to 14:
  * Discovery Grove, Tinker Canyon, Rainy Wetlands). Every id is also in `world/graph.ts` `WORLD_LANDS`.
  *
- * The Jungle is open: its four live places are the world map's regions, with the same ids and skills
- * (`rewards/catalog.ts`). Its three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow) are
- * `charted: true`: designed, shown as being painted, and counted toward nothing until they ship
- * (`livePlaces` below is how every reader skips them). The other thirteen lands are charted: each has
+ * The Jungle is open: its four regions are the world map's first live places, with the same ids and skills
+ * (`rewards/catalog.ts`); Jaguar Rocks (quick looks) and Hammock Hollow (number bonds) play beside them as
+ * stations of their own. An area still marked `charted: true` (Toucan Treetops) is designed, shown as being
+ * painted, and counted toward nothing until it ships (`livePlaces` below is how every reader skips it). The other thirteen lands are charted: each has
  * its places, guides, stages, props, vehicle and souvenir decided, and its skills in `skills.ts`; it
  * opens when its skills have activities and its paintings are drawn.
  *
@@ -159,17 +159,17 @@ export const LANDS: readonly Land[] = [
         need: "The seesaw tips! Pixel needs both sides the same.",
         thanks: "The seesaw is balanced! You made both sides equal.",
       }),
-      // The Jungle's three new areas (world-design §3 table 1): designed, being painted, not playable yet.
+      // The Jungle's three new areas (world-design §3 table 1). Jaguar Rocks and Hammock Hollow play (quick looks,
+      // number bonds); Toucan Treetops is designed, being painted, not playable yet.
       {
         id: "jaguar_rocks", // stable id (docs/curriculum/architecture.md)
         name: "Jaguar Rocks", // the area's name
         topic: "Quick Looks", // the topic card: MATH · Quick Looks
-        charted: true, // designed, not playable yet: counts toward nothing
         guide: guide(cast(SAGE_SPOTS, "One quick look!")), // Sage, whose spots are the quick looks
         stage: "A flat, sunny rock on the jaguar's rocky hill.", // where Sage stands
-        props: "Spot cards and dice dots, shown for a moment, to see at a glance.", // what the favours are made of
+        props: "Spots on rock dice, paw prints, fireflies and fingers, shown in groups to see at a glance; stone number cards.", // never flashed or hidden: the groups stay in view
         skills: ["number_sense.subitize"], // quick looks
-        need: "Sage shows his spots for a moment. How many did you see?", // what the place needs
+        need: "Sage shows his spots in little groups. How many do you see?", // what the place needs
         thanks: "You saw how many in one quick look!", // said when the area is helped
       },
       {
@@ -188,7 +188,6 @@ export const LANDS: readonly Land[] = [
         id: "hammock_hollow", // stable id (docs/curriculum/architecture.md)
         name: "Hammock Hollow", // the area's name
         topic: "Adding & Taking Away", // the topic card: MATH · Adding & Taking Away
-        charted: true, // designed, not playable yet: counts toward nothing
         guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
         stage: "A hammock between two trees in a quiet hollow.", // where Zen hangs
         props: "Coconuts that drop into the hammock and roll out; frogs that hop on and off a log.", // what the favours are made of

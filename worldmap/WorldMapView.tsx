@@ -26,6 +26,8 @@ import { type BktState, isMastered } from "../mastery/bkt";
 import { isUnlocked, prerequisitesOf } from "../mastery/dag";
 import { type MasteryState, masteredSet } from "../mastery/select";
 import { REGIONS, type Region } from "../rewards/catalog";
+import { landById, livePlaces } from "../story/lands"; // the Jungle's places beyond its four regions (Jaguar Rocks, Hammock Hollow)
+import { JUNGLE_IDS, type JungleId } from "../game/characters/types"; // a place's guide is a jungle companion
 import { type JourneyLayout, LANDSCAPE, mapPlacement, PORTRAIT, SHORT_FRAME } from "./journey";
 import { MapBackdrop } from "./JourneyScene";
 
@@ -99,7 +101,24 @@ export const STATION_LOOK: Record<string, { colour: string; subject: string; top
   fact_forest: { colour: PALETTE.aqua, subject: "Math", topic: "Adding to 20", practise: "Make ten and add" }, // Lily Pond
   place_valley: { colour: PALETTE.purple, subject: "Math", topic: "Tens & Ones", practise: "Tens and ones" }, // Tower Cliffs
   balance_bay: { colour: PALETTE.sky, subject: "Math", topic: "Equal Sides", practise: "Make both sides equal" }, // Seesaw River
+  jaguar_rocks: { colour: PALETTE.golden, subject: "Math", topic: "Quick Looks", practise: "See how many at a glance" }, // Jaguar Rocks
+  hammock_hollow: { colour: PALETTE.peach, subject: "Math", topic: "Adding & Taking Away", practise: "Two parts make a whole" }, // Hammock Hollow
 };
+
+/**
+ * The Jungle's live places that are not one of its four regions (Jaguar Rocks, Hammock Hollow), as stations:
+ * each stands on the map once its layouts give it a stage (`journey.ts`), with its story guide hosting.
+ */
+export const EXTRA_STATIONS: Region[] = (() => {
+  const jungle = landById("jungle");
+  if (!jungle) return [];
+  const regionIds = new Set(REGIONS.map((r) => r.id));
+  const isJungleGuide = (id: string): id is JungleId => (JUNGLE_IDS as readonly string[]).includes(id);
+  return livePlaces(jungle).flatMap((p) => {
+    const guide = p.guide.cast;
+    return regionIds.has(p.id) || !isJungleGuide(guide) ? [] : [{ id: p.id, name: p.name, skills: p.skills, guide }];
+  });
+})();
 
 /**
  * The station the map starts on (the one a keyboard player lands on first): the first open station that is
@@ -330,7 +349,7 @@ export default function WorldMapView({
         className="absolute z-10"
         style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
       >
-        {REGIONS.map((region, index) => {
+        {[...REGIONS, ...EXTRA_STATIONS.filter((s) => layout.stages[s.id] !== undefined)].map((region, index) => {
           const open = regionUnlocked(region.skills, mastery, bypassLocks);
           const waitingOn = open ? null : blockingRegion(region.skills, mastery);
           return (

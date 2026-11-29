@@ -1,17 +1,10 @@
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
-import type { Grade } from "../player/kernel";
+import type { Grade, RendererProps } from "../player/kernel";
 import { registerRenderer } from "../player/registry";
 import { useReducedMotion } from "../a11y/motion";
-import TenFrame from "../manipulatives/TenFrame";
-import NumberLine from "../manipulatives/NumberLine";
-import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
-import BalanceScale from "../manipulatives/BalanceScale";
-import Counters from "../manipulatives/Counters";
-import MakeTen from "../manipulatives/MakeTen";
-import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Session } from "./session";
 import {
   openMathlingsDB,
@@ -67,13 +60,46 @@ import { TripFade } from "../world/Trip"; // the fade between lands
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
-registerRenderer("ten_frame_build", TenFrame);
-registerRenderer("number_line_jump", NumberLine);
-registerRenderer("base_ten_compose", BaseTenBlocks);
-registerRenderer("balance_equation", BalanceScale);
-registerRenderer("compare_quantity", Counters);
-registerRenderer("make_ten", MakeTen);
-registerRenderer("fact_recall", FactRecall);
+/**
+ * Every board is its own chunk, loaded when an activity first needs it, so the app entry does not grow with each
+ * new activity kind (the entry was at 100% of its budget on 2026-11-29). The chunks are fetched in idle time after
+ * start-up (`warmRenderers`), so opening an activity stays instant, and the service worker precaches them for offline play.
+ */
+const RENDERER_LOADERS = {
+  ten_frame_build: () => import("../manipulatives/TenFrame"),
+  number_line_jump: () => import("../manipulatives/NumberLine"),
+  base_ten_compose: () => import("../manipulatives/BaseTenBlocks"),
+  balance_equation: () => import("../manipulatives/BalanceScale"),
+  compare_quantity: () => import("../manipulatives/Counters"),
+  make_ten: () => import("../manipulatives/MakeTen"),
+  fact_recall: () => import("../manipulatives/FactRecall"),
+  number_bond: () => import("../manipulatives/NumberBond"), // Hammock Hollow: Zen's number bonds
+  quick_look: () => import("../manipulatives/QuickLook"), // Jaguar Rocks: Sage's quick looks
+} satisfies Record<Activity["type"], () => Promise<{ default: ComponentType<RendererProps> }>>;
+
+/** A board behind its lazy chunk: renders nothing for the moment the chunk loads (from the offline cache). */
+function lazyRenderer(load: () => Promise<{ default: ComponentType<RendererProps> }>): ComponentType<RendererProps> {
+  const Board = lazy(load);
+  return function LazyBoard(props: RendererProps) {
+    return (
+      <Suspense fallback={null}>
+        <Board {...props} />
+      </Suspense>
+    );
+  };
+}
+for (const [type, load] of Object.entries(RENDERER_LOADERS)) registerRenderer(type as Activity["type"], lazyRenderer(load));
+
+/** Fetch every board's chunk once the app is idle, so the first activity opens without waiting. Changes nothing else. */
+function warmRenderers(): void {
+  const warm = () => {
+    for (const load of Object.values(RENDERER_LOADERS)) void load().catch(() => {}); // a failed fetch is retried when the board is needed
+  };
+  if (typeof window === "undefined") return;
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
+  else setTimeout(warm, 1500);
+}
+warmRenderers();
 
 type View = "name" | "name-edit" | "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page; "name": first launch; "name-edit": from the grown-ups' hub
 

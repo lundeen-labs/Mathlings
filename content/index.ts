@@ -10,6 +10,7 @@ import {
   leapFrogItems,
   compareQuantityItems,
   reefItems,
+  jungleAreaItems,
 } from "./generators";
 import { PRODUCIBLE_TAGS } from "../player/diagnose";
 import { CORRECTIONS } from "./misconceptions";
@@ -62,6 +63,13 @@ export function validateContent(items: Activity[]): void {
       }
     }
 
+    if (item.type === "number_bond" && item.parts[0] + item.parts[1] !== item.whole) {
+      throw new Error(`Number bond ${item.id}: parts ${item.parts.join(" + ")} do not make the whole ${item.whole}`);
+    }
+    if (item.type === "quick_look" && item.groups.reduce((a, b) => a + b, 0) !== item.count) {
+      throw new Error(`Quick look ${item.id}: groups ${item.groups.join(" + ")} do not make ${item.count}`);
+    }
+
     // ---- Misconception closure (spec §18) ----
     const declared = item.misconceptionTags ?? [];
     // (a) Every declared tag must resolve to a child-facing correction, else a
@@ -99,6 +107,7 @@ function assembleContent(): Activity[] {
     ...leapFrogItems(),
     ...compareQuantityItems(),
     ...reefItems(),
+    ...jungleAreaItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;

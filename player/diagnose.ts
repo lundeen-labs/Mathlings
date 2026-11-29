@@ -118,6 +118,32 @@ export function diagnose(activity: Activity, answer: Answer): string | undefined
       return undefined;
     }
 
+    case "number_bond": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      const [known, other] = activity.parts;
+      if (activity.missing === "part") {
+        // The whole is shown: giving it back, or adding it to the part, misses that a part is smaller.
+        if (value === activity.whole) return "bond.gave-whole";
+        if (value === activity.whole + known) return "bond.added-parts";
+        if (Math.abs(value - other) === 1) return "bond.off-by-one";
+        return undefined;
+      }
+      // Both parts are shown: one part alone is not the whole.
+      if (value === known || value === other) return "bond.returned-part";
+      if (Math.abs(value - activity.whole) === 1) return "bond.off-by-one";
+      return undefined;
+    }
+
+    case "quick_look": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      // Saw one group and stopped: 5 on a die read as the 4 corners.
+      if (activity.groups.length > 1 && activity.groups.includes(value)) return "quicklook.one-group";
+      if (Math.abs(value - activity.count) === 1) return "quicklook.off-by-one";
+      return undefined;
+    }
+
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -159,4 +185,6 @@ export const PRODUCIBLE_TAGS: Record<Activity["type"], string[]> = {
     "fact.off-by-one",
   ],
   balance_equation: ["equality.operator-on-equals", "equality.off-by-one"],
+  number_bond: ["bond.gave-whole", "bond.added-parts", "bond.returned-part", "bond.off-by-one"],
+  quick_look: ["quicklook.one-group", "quicklook.off-by-one"],
 };

@@ -50,6 +50,8 @@ export const LANDSCAPE: JourneyLayout = {
     fact_forest: { x: 440, y: 268 },
     place_valley: { x: 1150, y: 272 },
     balance_bay: { x: 1462, y: 684 },
+    jaguar_rocks: { x: 1250, y: 520 }, // Sage on the sunny grass at the foot of the rocky hill
+    hammock_hollow: { x: 660, y: 590 }, // Zen in the quiet hollow between the banana trees and the path
   },
   guideShare: 0.1,
   props: {
@@ -68,6 +70,8 @@ export const PORTRAIT: JourneyLayout = {
     fact_forest: { x: 520, y: 842 },
     place_valley: { x: 390, y: 458 },
     balance_bay: { x: 860, y: 258 },
+    jaguar_rocks: { x: 760, y: 1170 }, // Sage among the banana plants right of the path, below the pond
+    hammock_hollow: { x: 180, y: 1060 }, // Zen among the banana trees left of the path (his card keeps to the left edge)
   },
   guideShare: 0.2,
   props: {

@@ -65,11 +65,14 @@ describe("the saga's lands", () => {
   it("opens the Jungle on the world map's own regions, ids and skills unchanged", () => {
     const jungle = LANDS[0];
     expect(jungle.status).toBe("open");
-    expect(livePlaces(jungle).map((p) => [p.id, p.name, p.skills])).toEqual(REGIONS.map((r) => [r.id, r.name, r.skills])); // the live places are exactly the regions
+    const regionIds = new Set(REGIONS.map((r) => r.id));
+    expect(livePlaces(jungle).filter((p) => regionIds.has(p.id)).map((p) => [p.id, p.name, p.skills])).toEqual(REGIONS.map((r) => [r.id, r.name, r.skills])); // every region is a live place, unchanged
+    expect(livePlaces(jungle).filter((p) => !regionIds.has(p.id)).map((p) => p.id)).toEqual(["jaguar_rocks", "hammock_hollow"]); // and Jaguar Rocks and Hammock Hollow play beside them
+    for (const p of livePlaces(jungle)) for (const s of p.skills) expect(SKILL_DAG[s], s).toBeDefined(); // every live place's skills are taught
   });
 
-  it("charts the Jungle's three new areas after its four live ones, and nowhere else", () => {
-    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, true, true, true]); // live first, then charted
+  it("lists the Jungle's three new areas after its four regions, Toucan Treetops still charted, and nowhere else", () => {
+    expect(LANDS[0].places.map((p) => p.charted === true)).toEqual([false, false, false, false, false, true, false]); // Jaguar Rocks and Hammock Hollow play
     expect(LANDS[0].places.slice(4).map((p) => p.id)).toEqual(["jaguar_rocks", "toucan_treetops", "hammock_hollow"]); // world-design §3 table 1
     for (const land of LANDS.filter((l) => l.status !== "open")) for (const p of land.places) expect(p.charted, p.id).toBeUndefined(); // the flag only marks areas of an open land
     for (const p of LANDS[0].places.filter((x) => x.charted)) for (const s of p.skills) expect(SKILL_DAG[s], s).toBeUndefined(); // a charted area has no playable skill
@@ -153,12 +156,15 @@ describe("story progress", () => {
     expect(beat?.ask?.placeId).toBe("number_meadow");
   });
 
-  it("keeps the Jungle's charted areas out of every story state and moment", () => {
+  it("keeps the Jungle's charted area out of every story state and moment, and opens the two that play", () => {
     const state = storyState({ pKnown: {}, bypassLocks: true }); // even with the grown-up's unlock
-    for (const id of ["jaguar_rocks", "toucan_treetops", "hammock_hollow"]) expect(state.places[id], id).toBe("charted"); // never open, never waiting
-    expect(livePlaces(LANDS[0])).toHaveLength(4); // the journey's four stations
+    const charted = LANDS[0].places.filter((p) => p.charted).map((p) => p.id); // the Jungle's areas still being painted
+    for (const id of charted) expect(state.places[id], id).toBe("charted"); // never open, never waiting
+    for (const id of ["jaguar_rocks", "hammock_hollow"]) expect(state.places[id], id).toBe("open"); // the opened areas open with the unlock
+    expect(livePlaces(LANDS[0])).toHaveLength(6); // the journey's four regions, Jaguar Rocks and Hammock Hollow
     const keys = allStoryBeats().map((b) => `${b.key} ${b.placeId ?? ""} ${b.ask?.placeId ?? ""}`); // every moment the narration renders, with the places it names
-    expect(keys.some((k) => /jaguar_rocks|toucan_treetops|hammock_hollow/.test(k))).toBe(false); // no moment names a charted area
+    expect(keys.some((k) => charted.some((id) => k.includes(id)))).toBe(false); // no moment names a charted area
+    expect(keys.some((k) => k.includes("hammock_hollow"))).toBe(true); // the open ones have their moments
   });
 
   it("thanks the child for a helped place, stamps it, and points to the next open place", () => {

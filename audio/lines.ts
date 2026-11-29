@@ -8,7 +8,7 @@
  *   ask      `storyFor(...).ask` (Pip's spoken favour, the instruction on screen)
  *   praise   `praiseFor(...)`, first-try and after-a-miss
  *   hint     `hintsFor(...)[rung].speech` for all four rungs of every item
- *   correction  `CORRECTIONS[tag].speech`
+ *   correction  `CORRECTIONS[tag].speech`, for each tag the items declare
  *   world    `worldLines()` (world/state.ts): Newton's World map hello, each land page's host line and the
  *            host's line at both ends of all 19 paths (38 signpost lines), in the host's voice
  *   name     `nameLinePieces()` (profile/nameLines.ts): the words before and after the child's name, and each
@@ -81,7 +81,8 @@ export function allNarrationLines(items: readonly Activity[] = CONTENT): Narrati
       if (isSpatialActivity(item)) add(abstractHint(item, hints[rung]).speech, HINT_GUIDE, "hint");
     }
   }
-  for (const tag of Object.keys(CORRECTIONS).sort()) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction");
+  const declared = new Set(items.flatMap((item) => item.misconceptionTags ?? [])); // the misconceptions these items can be diagnosed with
+  for (const tag of Object.keys(CORRECTIONS).sort()) if (declared.has(tag)) add(CORRECTIONS[tag].speech, HINT_GUIDE, "correction"); // every shipped tag is declared by its items (validateContent)
   for (const beat of allStoryBeats()) add(beatSpeech(beat), beat.speaker, "story");
   for (const line of worldLines()) add(line.text, line.speaker, "world"); // the World's hello, host lines and signpost lines
   for (const piece of nameLinePieces()) add(piece.text, piece.speaker, "name"); // the words around the child's name, and each line without it

@@ -101,7 +101,7 @@ describe("rewards/earn", () => {
 
   it("treats unknown or charted places and lands as never helped", () => {
     expect(placeSkills("no_such_place")).toEqual([]); // unknown place
-    expect(placeSkills("jaguar_rocks")).toEqual([]); // a charted Jungle area counts toward nothing
+    expect(placeSkills("toucan_treetops")).toEqual([]); // a charted Jungle area counts toward nothing
     expect(landSkills("no_such_land")).toEqual([]); // unknown land
     expect(isRuleMet({ type: "placeHelped", place: "no_such_place" }, new Set(ALL_SKILLS))).toBe(false); // nothing to help
     expect(isRuleMet({ type: "landHelped", land: "no_such_land" }, new Set(ALL_SKILLS))).toBe(false); // nothing to help

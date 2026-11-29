@@ -99,6 +99,10 @@ export function hintsFor(activity: Activity): Record<HintStep, ResolvedHint> {
       return factRecall(activity.fact[0], activity.fact[1], activity.fact[2]);
     case "balance_equation":
       return balanceEquation(activity.left, activity.right, activity.missing);
+    case "number_bond":
+      return numberBond(activity.whole, activity.parts, activity.missing);
+    case "quick_look":
+      return quickLook(activity.count, activity.groups);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -445,6 +449,103 @@ function balanceEquation(
           ],
         },
       }
+    ),
+  };
+}
+
+/*
+ * Number bond words: the board is drawn as Zen's hammock over two leaf nests (concrete) or three
+ * circles joined by lines (pictorial), so every rung says "the top one" for the whole and "the two
+ * below" for the parts, which is true of both.
+ */
+function numberBond(whole: number, parts: [number, number], missing: "whole" | "part"): Record<HintStep, ResolvedHint> {
+  const [known, other] = parts;
+  const highlight: HintHighlight = { kind: "pulse-snap", snapId: "bond-missing" };
+  if (missing === "whole") {
+    return {
+      nudge: rung("nudge", "Two parts make a whole. The top one is the whole. How many go in it?", "Two parts make the whole. Fill the top one."),
+      strategy: rung("strategy", "Put both parts together. Count all of them.", "Put both parts together, then count them all."),
+      narrowed: rung(
+        "narrowed",
+        `Start at ${known} and count on ${other} more. Fill the glowing top one.`,
+        `Start at ${known}, count on ${other}. Fill the glowing top one.`,
+        { highlight },
+      ),
+      worked: rung(
+        "worked",
+        `Watch: ${known} and ${other} together. I count on from ${known}, ${other} more, and get ${whole}. Now you try.`,
+        `${known} and ${other} make ${whole}. Now you try!`,
+        {
+          workedExample: {
+            steps: [
+              `One part is ${known}.`,
+              `The other part is ${other}.`,
+              other === 0 ? `Adding zero changes nothing: still ${known}.` : `Count on ${other} from ${known}: ${Array.from({ length: other }, (_, i) => known + i + 1).join(", ")}.`,
+              `The whole is ${whole}.`,
+              "Now you try.",
+            ],
+          },
+        },
+      ),
+    };
+  }
+  return {
+    nudge: rung("nudge", `The whole is ${whole}. One part is ${known}. How many make the other part?`, `The whole is ${whole}. Find the other part.`),
+    strategy: rung("strategy", `Start at ${known} and count on until you reach ${whole}.`, `Count on from ${known} up to ${whole}.`),
+    narrowed: rung(
+      "narrowed",
+      `Count on from ${known} to ${whole}, one at a time. Each count is one more in the glowing empty part.`,
+      `From ${known} to ${whole}: put one in the glowing part for each count.`,
+      { highlight },
+    ),
+    worked: rung(
+      "worked",
+      `Watch: I start at ${known} and count on to ${whole}. That is ${other} more, so the other part is ${other}. Now you try.`,
+      `${known} and ${other} make ${whole}. Now you try!`,
+      {
+        workedExample: {
+          steps: [
+            `The whole is ${whole}. One part is ${known}.`,
+            other === 0 ? `${known} is already ${whole}, so nothing more is needed.` : `Count on from ${known}: ${Array.from({ length: other }, (_, i) => known + i + 1).join(", ")}.`,
+            `That is ${other} more.`,
+            `So the other part is ${other}.`,
+            "Now you try.",
+          ],
+        },
+      },
+    ),
+  };
+}
+
+/*
+ * Quick look words: the things are shown openly the whole time (never flashed or hidden); the hints
+ * teach the child to see the groups ("3 and 2") instead of counting one by one.
+ */
+function quickLook(count: number, groups: number[]): Record<HintStep, ResolvedHint> {
+  const highlight: HintHighlight = { kind: "pulse-snap", snapId: "quicklook-groups" };
+  const several = groups.length > 1;
+  const named = groups.join(" and ");
+  return {
+    nudge: rung("nudge", "Look at the picture. How many do you see? Tap that number.", "How many do you see? Tap that number."),
+    strategy: rung(
+      "strategy",
+      several ? "See the groups. Find a small group you know right away, then the other group." : "Look at the shape they make. A shape you know tells you how many.",
+      several ? "See the groups, then put them together." : "Look at the shape they make.",
+    ),
+    narrowed: several
+      ? rung("narrowed", `I see a group of ${groups[0]}, and ${groups.length === 2 ? "a group" : "more groups"} beside it. The rings show the groups. Put them together.`, "The rings show the groups. Put them together.", { highlight })
+      : rung("narrowed", "Touch each one as you count. The last number you say is how many.", "Touch each one and count. The last number is how many.", { highlight }),
+    worked: rung(
+      "worked",
+      several ? `Watch: I see ${named}. ${named} make ${count}. So I tap ${count}. Now you try.` : `Watch: I count them, ${Array.from({ length: count }, (_, i) => i + 1).join(", ")}. That is ${count}. Now you try.`,
+      several ? `${named} make ${count}. Now you try!` : `There are ${count}. Now you try!`,
+      {
+        workedExample: {
+          steps: several
+            ? [...groups.map((g, i) => `${i === 0 ? "One" : "Another"} group has ${g}.`), `${named} make ${count}.`, `Tap ${count}.`, "Now you try."]
+            : [`Count them: ${Array.from({ length: count }, (_, i) => i + 1).join(", ")}.`, `There are ${count}.`, `Tap ${count}.`, "Now you try."],
+        },
+      },
     ),
   };
 }

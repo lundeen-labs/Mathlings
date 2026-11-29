@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import WorldMapView, { startStation } from "./WorldMapView";
+import WorldMapView, { EXTRA_STATIONS, startStation } from "./WorldMapView";
+import { LANDSCAPE, PORTRAIT } from "./journey";
 import { REGIONS } from "../rewards/catalog";
 import type { MasteryState } from "../mastery/select";
 import { MASTERY_THRESHOLD } from "../core/constants";
@@ -103,9 +104,23 @@ describe("WorldMapView", () => {
     expect(onStartRegion).toHaveBeenCalledWith("balance_bay"); // opens straight away
   });
 
-  it("renders one region card per catalog region", () => {
+  it("renders one station per catalog region, then one per opened Jungle area", () => {
     renderMap({});
-    expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length);
+    expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length + EXTRA_STATIONS.length);
+    expect(EXTRA_STATIONS.map((s) => [s.id, s.guide])).toEqual([["jaguar_rocks", "sage"], ["hammock_hollow", "zen"]]);
+    for (const layout of [LANDSCAPE, PORTRAIT]) for (const s of EXTRA_STATIONS) expect(layout.stages[s.id], `${layout.name} ${s.id}`).toBeDefined(); // a stage on both paintings
+  });
+
+  it("starts an opened Jungle area from its station, named by its topic", async () => {
+    const user = userEvent.setup();
+    const onStartRegion = vi.fn();
+    renderMap({}, { onStartRegion });
+    const rocks = screen.getByTestId("region-jaguar_rocks");
+    expect(rocks).toHaveAccessibleName("Jaguar Rocks: Math, Quick Looks");
+    await user.click(rocks);
+    expect(onStartRegion).toHaveBeenCalledWith("jaguar_rocks");
+    await user.click(screen.getByTestId("region-hammock_hollow"));
+    expect(onStartRegion).toHaveBeenCalledWith("hammock_hollow");
   });
 
   it("shows the Free play button only when a sandbox handler is given", () => {

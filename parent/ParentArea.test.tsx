@@ -40,12 +40,12 @@ describe("ParentArea", () => {
 
   it("shows the World key: 3 subjects, 14 lands, 64 areas, each column explained", () => {
     render(<ParentArea onExport={vi.fn()} onRestoreFile={vi.fn()} onBack={vi.fn()} mastered={new Set(["number_sense.count"])} />); // one skill mastered
-    expect(screen.getByTestId("world-key-summary")).toHaveTextContent("3 subjects, 14 lands and 64 areas; 6 areas can be played now."); // the Jungle's four and the reef's two // the headline numbers
+    expect(screen.getByTestId("world-key-summary")).toHaveTextContent("3 subjects, 14 lands and 64 areas; 8 areas can be played now."); // the Jungle's six and the reef's two // the headline numbers
     const total = screen.getByTestId("world-key-total-Whole World"); // the total row
     expect(total).toHaveTextContent("Whole World (3 subjects)"); // the subjects count
     expect(total.querySelectorAll("td")[0]).toHaveTextContent("14"); // lands
     expect(total.querySelectorAll("td")[1]).toHaveTextContent("64"); // areas
-    expect(total.querySelectorAll("td")[2]).toHaveTextContent("6"); // playable now: the Jungle's four live places and the reef's two
+    expect(total.querySelectorAll("td")[2]).toHaveTextContent("8"); // playable now: the Jungle's six live places and the reef's two
     expect(screen.getByTestId("world-key-subject-Reading").querySelectorAll("td")[1]).toHaveTextContent("16"); // reading areas
     expect(screen.getByTestId("world-key-land-Mathlings Jungle").querySelectorAll("td")[3].textContent).toMatch(/^\d+%$/); // a whole percentage
     for (const head of screen.getAllByRole("columnheader").slice(1)) expect(head).toHaveAttribute("title"); // every column says how it is counted

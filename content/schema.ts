@@ -26,6 +26,8 @@ export const activitySchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("balance_equation"), left: exprSchema, right: exprSchema, missing: z.enum(["left", "right"]) }).strict(),
   z.object({ ...base, type: z.literal("compare_quantity"), a: z.number().int(), b: z.number().int() }).strict(),
   z.object({ ...base, type: z.literal("fact_recall"), fact: z.tuple([z.number().int(), op, z.number().int()]) }).strict(),
+  z.object({ ...base, type: z.literal("number_bond"), whole: z.number().int().min(1).max(10), parts: z.tuple([z.number().int().min(0).max(10), z.number().int().min(0).max(10)]), missing: z.enum(["whole", "part"]) }).strict(),
+  z.object({ ...base, type: z.literal("quick_look"), count: z.number().int().min(1).max(10), arrangement: z.enum(["dice", "ten_frame", "fingers", "domino", "scatter"]), groups: z.array(z.number().int().min(1).max(10)).min(1).max(3) }).strict(),
 ]);
 
 export type ActivityParsed = z.infer<typeof activitySchema>;

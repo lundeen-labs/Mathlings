@@ -99,6 +99,13 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
       // The hidden side's value in content is the answer key; the child supplies it.
       correct = answer.kind === "count" && answer.value === evalExpr(activity[activity.missing]);
       break;
+    case "number_bond":
+      // The missing number of the bond: the whole, or the second part.
+      correct = answer.kind === "count" && answer.value === (activity.missing === "whole" ? activity.whole : activity.parts[1]);
+      break;
+    case "quick_look":
+      correct = answer.kind === "count" && answer.value === activity.count;
+      break;
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

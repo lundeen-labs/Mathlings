@@ -27,7 +27,7 @@ import type { ResolvedHint } from "../content/hintLibrary";
 
 export type SpatialActivity = Extract<
   Activity,
-  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" }
+  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" | "number_bond" }
 >;
 
 export type SentenceToken =
@@ -47,6 +47,7 @@ const SPATIAL_TYPES: ReadonlySet<Activity["type"]> = new Set([
   "number_line_jump",
   "base_ten_compose",
   "balance_equation",
+  "number_bond",
 ]);
 
 export function isSpatialActivity(activity: Activity): activity is SpatialActivity {
@@ -98,6 +99,11 @@ export function abstractSentence(activity: Activity): AbstractSentence {
       const right = a.missing === "right" ? [UNKNOWN] : exprTokens(a.right);
       return { tokens: [...left, op("="), ...right], maxDigits: 2 };
     }
+    case "number_bond":
+      // Two parts make the whole: "3 + 2 = ?" for the whole, "3 + ? = 5" for a part.
+      return a.missing === "whole"
+        ? { tokens: [num(a.parts[0]), op("+"), num(a.parts[1]), op("="), UNKNOWN], maxDigits: 2 }
+        : { tokens: [num(a.parts[0]), op("+"), UNKNOWN, op("="), num(a.whole)], maxDigits: 2 };
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -112,6 +118,7 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
     case "ten_frame_build":
     case "make_ten":
     case "balance_equation":
+    case "number_bond":
       return { kind: "count", value };
     case "number_line_jump":
       return { kind: "position", value };
@@ -142,6 +149,8 @@ export function correctEntry(activity: Activity): number {
       return a.value;
     case "balance_equation":
       return evalExpr(a[a.missing]);
+    case "number_bond":
+      return a.missing === "whole" ? a.whole : a.parts[1];
     default: {
       const _exhaustive: never = a;
       return _exhaustive;

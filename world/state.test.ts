@@ -33,7 +33,7 @@ describe("world state", () => {
     expect(areaDot(jungle, grove, storyState({ pKnown: all }), Object.fromEntries(grove.skills.map((s) => [s, { pKnown: 0.99 }])))).toBe("star"); // helped
     expect(areaDot(jungle, grove, story, { [grove.skills[0]]: { pKnown: 0.4 } })).toBe("half"); // started
     expect(areaDot(jungle, grove, story, {})).toBe("ring"); // not started
-    const charted = jungle.places.find((p) => p.charted); // Jaguar Rocks, designed but not playable
+    const charted = jungle.places.find((p) => p.charted); // Toucan Treetops, designed but not playable
     expect(charted && areaDot(jungle, charted, story, { [charted.skills[0]]: { pKnown: 0.4 } })).toBe("ring"); // charted areas stay rings
   });
 
@@ -76,7 +76,7 @@ describe("world state", () => {
     const rows = worldKey(new Set()); // nothing mastered
     const total = rows[rows.length - 1]; // the whole World
     expect(total).toMatchObject({ kind: "total", subjects: 3, lands: 14, areas: 64, mastered: 0 }); // world-design §1 table
-    expect(total.playable).toBe(6); // the Jungle's four live places and the reef's two
+    expect(total.playable).toBe(8); // the Jungle's six live places (its four regions, Jaguar Rocks, Hammock Hollow) and the reef's two
     const subjects = rows.filter((r) => r.kind === "subject"); // one row per subject
     expect(subjects.map((r) => [r.name, r.lands, r.areas])).toEqual([["Math", 8, 35], ["Reading", 3, 16], ["Science", 3, 13]]); // world-design §1 table
     const grove = storyLand("jungle").places[0]; // Banana Grove's skills

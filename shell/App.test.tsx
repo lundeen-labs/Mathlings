@@ -55,6 +55,7 @@ async function passTwoGatesThenMiss(user: User) {
 
   const next = async () => user.click(await screen.findByTestId("placement-next"));
   const berries = async (n: number) => {
+    await screen.findByTestId("tenframe-done"); // each board loads as its own chunk: wait for it
     for (let i = 0; i < n; i++) {
       piece(`counter-${i}`).focus();
       await user.keyboard("{Enter}{Enter}");
@@ -65,6 +66,7 @@ async function passTwoGatesThenMiss(user: User) {
   // Gate 1 (counting): 3 berries, hop the frog to 4, 5 berries — all right.
   await berries(3);
   await next();
+  await screen.findByTestId("numberline-done"); // the number line's chunk
   piece("marker").focus();
   await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
   await user.click(screen.getByTestId("numberline-done"));
@@ -72,11 +74,11 @@ async function passTwoGatesThenMiss(user: User) {
   await berries(5);
   await next();
   // Gate 2 (adding): 5 + 3 = 8 — right.
-  await user.click(screen.getByTestId("pad-8"));
+  await user.click(await screen.findByTestId("pad-8")); // the number pad's chunk
   await user.click(screen.getByTestId("fact-done"));
   await next();
   // Gate 3 (place value): build 23 — Done with an empty board, a miss. The warm-up ends.
-  await user.click(screen.getByTestId("baseten-done"));
+  await user.click(await screen.findByTestId("baseten-done")); // the base-ten board's chunk
   await next();
 }
 

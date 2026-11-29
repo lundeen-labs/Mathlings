@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog";
 import { SKILL_DAG } from "../mastery/dag";
+import { LANDS, livePlaces } from "../story/lands"; // the places beyond the Jungle's four regions
 
 describe("rewards/catalog", () => {
   it("has a unique id for every Mathling", () => {
@@ -28,7 +29,8 @@ describe("rewards/catalog", () => {
     const regionIds = new Set(REGIONS.map((r) => r.id));
     for (const m of MATHLINGS) expect(regionIds.has(m.region)).toBe(true);
     const regionSkills = REGIONS.flatMap((r) => r.skills).sort();
-    expect(regionSkills).toEqual(Object.keys(SKILL_DAG).filter((id) => !id.startsWith("subtraction.")).sort()); // every skill but the reef's four
+    const elsewhere = new Set(LANDS.flatMap(livePlaces).filter((p) => !regionIds.has(p.id)).flatMap((p) => p.skills)); // the places beyond the four regions (the reef, Jaguar Rocks, Hammock Hollow)
+    expect(regionSkills).toEqual(Object.keys(SKILL_DAG).filter((id) => !elsewhere.has(id)).sort()); // every other skill
     for (const id of regionSkills) expect(SKILL_DAG[id]).toBeDefined();
   });
 

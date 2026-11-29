@@ -53,6 +53,7 @@ import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBa
 import { burst, createEmitter, drawParticles, stepEmitter, BIG_CELEBRATION, CELEBRATION, LAND_PUFF } from "./particles";
 import { pieceLabel, skinFor } from "./story";
 import { PieceArt, SnapArt } from "./art";
+import { BondSnapArt } from "./bondSnapArt"; // Hammock Hollow's number bond drop zone
 import { boardThemeFor } from "./guides";
 import { PALETTE } from "./palette";
 import { STATE_DURATION_MS } from "./characters";
@@ -770,17 +771,20 @@ export default function Stage({
           {scene.snaps.map((snap) => {
             if (snap.drawnAs !== undefined) return null;
             const part = panPart(snap.id);
-            const art = (
-              <SnapArt
-                key={snap.id}
-                snap={snap}
-                box={snapBox(snap)}
-                hot={hot.has(snap.id)}
-                caption={snapCaption?.(snap)}
-                pictorial={tier === "pictorial"}
-                theme={theme}
-              />
-            );
+            const art =
+              theme === "hammock" ? (
+                <BondSnapArt key={snap.id} snap={snap} box={snapBox(snap)} hot={hot.has(snap.id)} pictorial={tier === "pictorial"} />
+              ) : (
+                <SnapArt
+                  key={snap.id}
+                  snap={snap}
+                  box={snapBox(snap)}
+                  hot={hot.has(snap.id)}
+                  caption={snapCaption?.(snap)}
+                  pictorial={tier === "pictorial"}
+                  theme={theme}
+                />
+              );
             return part === null ? (
               art
             ) : (
