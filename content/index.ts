@@ -10,6 +10,7 @@ import {
   leapFrogItems,
   compareQuantityItems,
   reefItems,
+  octopusCaveItems,
 } from "./generators";
 import { PRODUCIBLE_TAGS } from "../player/diagnose";
 import { CORRECTIONS } from "./misconceptions";
@@ -99,6 +100,7 @@ function assembleContent(): Activity[] {
     ...leapFrogItems(),
     ...compareQuantityItems(),
     ...reefItems(),
+    ...octopusCaveItems(), // Octopus Cave: Inky's pearl path to 120
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;

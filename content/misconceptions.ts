@@ -183,6 +183,43 @@ export const CORRECTIONS: Record<string, Correction> = {
     icon: "🟰",
     cpaHint: "stay",
   },
+
+  // ---- number_path (Octopus Cave's pearl path, rows of ten) ----
+  "pearlpath.didnt-move": {
+    tag: "pearlpath.didnt-move",
+    speech: "Let's move along the pearls. Go one pearl at a time and count as you go.",
+    caption: "Move along the pearls — count each one.",
+    icon: "🦪",
+    cpaHint: "stay",
+  },
+  "pearlpath.wrong-direction": {
+    tag: "pearlpath.wrong-direction",
+    speech: "Check which way to go. Counting on goes to bigger numbers. Counting back goes to smaller numbers.",
+    caption: "Which way? On is bigger, back is smaller.",
+    icon: "↔️",
+    cpaHint: "drop-to-concrete",
+  },
+  "pearlpath.one-not-ten": {
+    tag: "pearlpath.one-not-ten",
+    speech: "That moved one pearl. Ten more is a whole string of ten, the pearl right below. Ten less is right above.",
+    caption: "Ten is a whole string — go straight down or up.",
+    icon: "📿",
+    cpaHint: "drop-to-concrete",
+  },
+  "pearlpath.off-by-one": {
+    tag: "pearlpath.off-by-one",
+    speech: "So close! Count the pearls again, one at a time.",
+    caption: "So close — count the pearls again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+  "pearlpath.wrong-string": {
+    tag: "pearlpath.wrong-string",
+    speech: "The last digit is right! Check the string of ten. When you pass the end of a string, go on to the next one.",
+    caption: "Right pearl, wrong string — check the tens.",
+    icon: "📿",
+    cpaHint: "stay",
+  },
 };
 
 /** Look up a correction; tolerant of an undefined tag (generic-feedback path). */

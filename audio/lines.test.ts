@@ -132,7 +132,11 @@ describe("narration pipeline outputs", () => {
   const BATCH_VOICES = new Set<string>(opened.map((o) => o.place.guide.cast)); // their guides
   const BATCH_NAMES = [...new Set(opened.flatMap((o) => [o.place.name, ...(o.land.id === "jungle" ? [] : [o.land.name])]))]; // their names, and their lands' (not the Jungle)
   const BATCH_WORDS = /under the sea|The reef is bright/; // the reef's arrival and farewell
-  const reefItemLine = (line: (typeof lines)[number]) => !jungleIds.has(line.id); // a line only a placed item says
+  // Corrections are listed for every tag, so a correction only a placed item's kind can call for (Octopus Cave's
+  // pearl path) is in the batch too.
+  const jungleTags = new Set(CONTENT.filter((item) => item.place === undefined).flatMap((item) => item.misconceptionTags ?? []));
+  const placedCorrections = new Set(Object.values(CORRECTIONS).filter((c) => !jungleTags.has(c.tag)).map((c) => narrationLineId(c.speech, HINT_GUIDE)));
+  const reefItemLine = (line: (typeof lines)[number]) => !jungleIds.has(line.id) || placedCorrections.has(line.id); // a line only a placed item says
   const reefBatch = (line: (typeof lines)[number]) =>
     reefItemLine(line) ||
     ((line.kinds.includes("story") || line.kinds.includes("world")) &&

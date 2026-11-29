@@ -202,7 +202,7 @@ export const LANDS: readonly Land[] = [
     id: "reef",
     order: 2,
     name: "Coral Reef",
-    status: "open", // Shell Beach and Kelp Forest play; Coral Garden and Octopus Cave are being painted
+    status: "open", // Shell Beach, Kelp Forest and Octopus Cave play; Coral Garden is being painted
     teaches: "Taking away, parts and whole, subtracting within 20, story problems, adding three numbers, counting to 120.",
     vehicle: "Newton's bubble boat, a little submarine that dives below the waves.",
     souvenir: "a shiny shell porthole",
@@ -268,8 +268,7 @@ export const LANDS: readonly Land[] = [
         thanks: "You told every fish story with the right numbers!",
       },
       {
-        id: "octopus_cave",
-        charted: true, // designed, not playable yet: its skills need boards the engine does not have yet
+        id: "octopus_cave", // open: Inky's pearl path (`number_path`) plays counting to 120 and ten more, ten less
         name: "Octopus Cave",
         topic: "Counting to 120", // the topic card over the guide: MATH · Counting to 120
         guide: guide({

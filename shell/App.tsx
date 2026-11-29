@@ -2,7 +2,7 @@ import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
-import type { Grade } from "../player/kernel";
+import type { Grade, RendererProps } from "../player/kernel";
 import { registerRenderer } from "../player/registry";
 import { useReducedMotion } from "../a11y/motion";
 import TenFrame from "../manipulatives/TenFrame";
@@ -67,6 +67,15 @@ import { TripFade } from "../world/Trip"; // the fade between lands
 
 // Register the renderers this build ships with. Adding a manipulative = one line
 // here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
+/** Octopus Cave's pearl path loads with its first item, so the Jungle's first screen never waits on it. */
+const NumberPath = lazy(() => import("../manipulatives/NumberPath"));
+function NumberPathBoard(props: RendererProps) {
+  return (
+    <Suspense fallback={null}>
+      <NumberPath {...props} />
+    </Suspense>
+  );
+}
 registerRenderer("ten_frame_build", TenFrame);
 registerRenderer("number_line_jump", NumberLine);
 registerRenderer("base_ten_compose", BaseTenBlocks);
@@ -74,6 +83,7 @@ registerRenderer("balance_equation", BalanceScale);
 registerRenderer("compare_quantity", Counters);
 registerRenderer("make_ten", MakeTen);
 registerRenderer("fact_recall", FactRecall);
+registerRenderer("number_path", NumberPathBoard); // Octopus Cave: Inky's pearl path to 120
 
 type View = "name" | "name-edit" | "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page; "name": first launch; "name-edit": from the grown-ups' hub
 

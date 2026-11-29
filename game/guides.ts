@@ -71,6 +71,8 @@ export function regionByType(activity: Activity): JungleRegionId {
       return "place_valley";
     case "balance_equation":
       return "balance_bay";
+    case "number_path": // played only in Octopus Cave (its `place`); counting to 120 sits nearest place value
+      return "place_valley";
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -103,7 +105,7 @@ export function guideFor(activity: Activity): AnimalId {
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -145,6 +147,8 @@ export function boardThemeFor(activity: Activity): BoardTheme {
     case "compare_quantity":
     case "fact_recall":
       return "basket";
+    case "number_path":
+      return "pearls"; // Inky's strings of ten pearls
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

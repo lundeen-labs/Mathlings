@@ -315,3 +315,50 @@ export function reefItems(): Activity[] {
   for (let a = 11; a <= 20; a++) for (let b = 2; b <= 9; b++) if (a - b > 5) items.push(fact("kelp_forest", "subtraction.within_20", a, b));
   return items;
 }
+
+/**
+ * Octopus Cave (Coral Reef, Inky): the pearl path to 120 in strings of ten (`number_path`).
+ * - Count to 120, on and back (1.NBT.1): from a start, count on or back 2 to 5 pearls, most of them
+ *   across the end of a string of ten (39 to 42, 103 to 99), so every decade and 100 are crossed, plus
+ *   one count inside each string.
+ * - 10 more, 10 less (1.NBT.5): the pearl straight below or above, from starts ending in 0, 3, 6 or 8,
+ *   across 100 as well (96 to 106, 113 to 103).
+ * Up to 60 the authored start is Inky's pearls; past 60 it is the plain chart (the CPA policy still
+ * drops a child back to the pearls after misses).
+ */
+export function octopusCaveItems(): Activity[] {
+  const items: Activity[] = [];
+  const path = (skill: string, start: number, target: number, step: 1 | 10): Activity => {
+    const kind = step === 10 ? "tens" : "count";
+    return {
+      id: `reef:octopus_cave:${kind}:${start}-${target}`,
+      type: "number_path",
+      start,
+      target,
+      step,
+      skills: [skill],
+      cpa: Math.max(start, target) <= 60 ? "concrete" : "pictorial",
+      place: "octopus_cave",
+      promptAudio: `reef.octopus_cave.${kind}.${start}.${target}`,
+      misconceptionTags: PRODUCIBLE_TAGS.number_path,
+    };
+  };
+  const count = (start: number, target: number) => {
+    if (start >= 1 && start <= 120 && target >= 1 && target <= 120) items.push(path("number_sense.count_120", start, target, 1));
+  };
+  for (let ten = 0; ten <= 110; ten += 10) {
+    for (let before = 1; before <= 3; before++) {
+      for (const past of [1, 2]) count(ten + 10 - before, ten + 10 + past); // on, across the end of a string
+    }
+    count(ten + 2, ten + 6); // on, inside one string
+    for (let after = 1; after <= 3; after++) {
+      for (const past of [1, 2]) count(ten + after, ten - past); // back, across the start of a string
+    }
+  }
+  for (let start = 1; start <= 120; start++) {
+    if (![0, 3, 6, 8].includes(start % 10)) continue;
+    if (start + 10 <= 120) items.push(path("place_value.ten_more_less", start, start + 10, 10));
+    if (start - 10 >= 1) items.push(path("place_value.ten_more_less", start, start - 10, 10));
+  }
+  return items;
+}

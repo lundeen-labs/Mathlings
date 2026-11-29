@@ -17,6 +17,7 @@ import type { ResolvedHint } from "../content/hintLibrary";
  *   number_line_jump "start + d = ?" / "start - d = ?"  → { position: n }
  *   base_ten_compose "tens×10 + ones = ?" ("30 + 4")    → { compose: ⌊n/10⌋ tens, n mod 10 ones }
  *   balance_equation both sides, the missing side "?"   → { count: n }
+ *   number_path      "start + d = ?" / "start - d = ?"  → { position: n } (d is 10 for ten more / less)
  *
  * The ten-frame sentence anchors the target to 5 and 10 (the ten-frame's own two
  * landmarks), so the abstract item is still the ten-frame idea, written down.
@@ -27,7 +28,7 @@ import type { ResolvedHint } from "../content/hintLibrary";
 
 export type SpatialActivity = Extract<
   Activity,
-  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" }
+  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" | "number_path" }
 >;
 
 export type SentenceToken =
@@ -47,6 +48,7 @@ const SPATIAL_TYPES: ReadonlySet<Activity["type"]> = new Set([
   "number_line_jump",
   "base_ten_compose",
   "balance_equation",
+  "number_path",
 ]);
 
 export function isSpatialActivity(activity: Activity): activity is SpatialActivity {
@@ -98,6 +100,11 @@ export function abstractSentence(activity: Activity): AbstractSentence {
       const right = a.missing === "right" ? [UNKNOWN] : exprTokens(a.right);
       return { tokens: [...left, op("="), ...right], maxDigits: 2 };
     }
+    case "number_path": {
+      const forward = a.target >= a.start;
+      // Up to 120, so the box takes three digits.
+      return { tokens: [num(a.start), op(forward ? "+" : "-"), num(Math.abs(a.target - a.start)), op("="), UNKNOWN], maxDigits: 3 };
+    }
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -114,6 +121,7 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
     case "balance_equation":
       return { kind: "count", value };
     case "number_line_jump":
+    case "number_path":
       return { kind: "position", value };
     case "base_ten_compose":
       return { kind: "compose", tens: Math.floor(value / 10), ones: value % 10 };
@@ -137,6 +145,7 @@ export function correctEntry(activity: Activity): number {
     case "make_ten":
       return 10 - a.addend;
     case "number_line_jump":
+    case "number_path":
       return a.target;
     case "base_ten_compose":
       return a.value;
