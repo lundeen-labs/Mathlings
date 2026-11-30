@@ -40,7 +40,7 @@ function Bunch({ side, label, count, mat }: { side: "a" | "b"; label: string; co
       data-testid={`group-${side}`} // the bunch, for tests
       aria-label={`bunch ${label} has ${count} ${count === 1 ? "banana" : "bananas"}`} // its letter and amount, for a screen reader
       className="m-0 flex min-w-40 flex-col items-center gap-2 rounded-[24px] border-[3px] border-jg-ink px-4 pb-3 pt-2 text-jg-ink" // a rounded leaf mat
-      style={{ background: mat, boxShadow: "0 5px 0 var(--color-jg-ink)" }} // the mat's colour and its ink shadow
+      style={{ background: mat, boxShadow: "0 5px 0 var(--color-jg-ink), inset 0 3px 0 rgba(255,255,255,0.72)" }} // the mat's colour, bevel and ink shadow
     >
       <span aria-hidden="true" className="text-lg font-black">
         Bunch {label}
@@ -70,7 +70,7 @@ function Bunch({ side, label, count, mat }: { side: "a" | "b"; label: string; co
 
 // Bigger Bunch's three choice buttons: at least 56 px tall, white with an ink outline and shadow, pressing down when tapped.
 const choiceClass =
-  "min-h-14 min-w-24 cursor-pointer rounded-[18px] border-[3px] border-jg-ink bg-white px-5 py-3 text-xl font-black text-jg-ink shadow-[0_5px_0_var(--color-jg-ink)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]";
+  "min-h-14 min-w-24 cursor-pointer rounded-[18px] border-[3px] border-jg-ink bg-white px-5 py-3 text-xl font-black text-jg-ink shadow-[0_5px_0_var(--color-jg-ink),inset_0_2px_0_rgba(255,255,255,0.85)] transition-transform duration-100 hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--color-jg-ink)]";
 
 /**
  * The classes of a tappable side (a number sign, the bunch, Same): an ink outline that thickens on

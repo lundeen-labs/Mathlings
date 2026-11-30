@@ -15,6 +15,7 @@ import { SUBJECT_LOOK, type Subject } from "./graph";
 import { type LandMap, landMapUrl, landMaskUrl } from "./landMaps";
 import { AreaDot, HostFace, SubjectIcon } from "./pieces";
 import type { AreaDot as AreaDotState } from "./state";
+import { loopFor } from "../game/environment/loops"; // the painting's video loop, if one ships
 
 /**
  * The painting behind a land's page, filling its box. Inputs: the land's id, the map, where the painting goes (null
@@ -31,15 +32,16 @@ export interface Bleed {
 /** No bleed: the backdrop fills its box exactly. */
 export const NO_BLEED: Bleed = { left: 0, top: 0, right: 0, bottom: 0 };
 
-export function LandBackdrop({ map, rect, bleed = NO_BLEED, calm, reducedMotion }: { map: LandMap; rect: PaintRect | null; bleed?: Bleed; calm: boolean; reducedMotion: boolean }) {
+export function LandBackdrop({ map, rect, bleed = NO_BLEED, portalOffset = { left: 0, top: 0 }, calm, reducedMotion }: { map: LandMap; rect: PaintRect | null; bleed?: Bleed; portalOffset?: { left: number; top: number }; calm: boolean; reducedMotion: boolean }) {
   const still = usePoseOnly(reducedMotion, calm); // motion off in calm mode and with reduced motion
   const src = landMapUrl(map.landId); // the painting
-  const placed = rect ? { ...rect, left: rect.left + bleed.left, top: rect.top + bleed.top } : null; // the painting's place inside the bled box
+  const placed = rect ? { ...rect, left: rect.left + bleed.left + portalOffset.left, top: rect.top + bleed.top + portalOffset.top } : null; // the painting's place inside the bled box
   return (
     <div aria-hidden="true" data-testid="land-backdrop" data-still={still ? "true" : "false"} style={{ position: "absolute", left: -bleed.left, top: -bleed.top, right: -bleed.right, bottom: -bleed.bottom, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: "#2f6f8f" }}>
       <LivingPainting
         src={src}
         maskSrc={landMaskUrl(map.landId)}
+        loop={loopFor(src)} // its water and leaves really move, when a loop ships
         rect={placed}
         aspect={map.width / map.height}
         still={still}
@@ -108,7 +110,7 @@ export function LandStation({ place, map, subject, dot, playable, guideSize, cal
       {/* The card over the guide's head: the place's name, then the subject and topic, and the dot in its corner. */}
       <span
         aria-hidden="true" // the button's label says all of this aloud
-        className={`absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
+        className={`pointer-events-none absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
         style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }} // anchored to the inner side near an edge
       >
         <span className="relative flex flex-col items-start whitespace-nowrap rounded-2xl border-2 border-jg-ink/60 bg-white/80 px-2 py-0.5 pr-5 leading-tight text-jg-ink shadow-[0_2px_0_rgba(43,35,64,0.25)] backdrop-blur-sm">

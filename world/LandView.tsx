@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { speakText } from "../audio/narration";
 import { PagedGrid } from "../game/PagedGrid";
 import { useMediaQuery } from "../game/viewport";
@@ -132,6 +133,7 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
   const [area, setArea] = useState({ w: 1280, h: 720, hostBottom: 64 }); // the map area's size and the host row's bottom edge, CSS px
   const sectionRef = useRef<HTMLElement | null>(null); // the whole page, for the upright backdrop
   const [bleed, setBleed] = useState<{ area: Bleed; section: Bleed }>({ area: NO_BLEED, section: NO_BLEED }); // how far each box sits inside the screen's edges
+  const [mainEl, setMainEl] = useState<HTMLElement | null>(null); // enclosing <main> element so backdrop portals cleanly outside [data-testid="screen"]
   useLayoutEffect(() => {
     const el = areaRef.current; // the map area
     if (!el) return; // not mounted
@@ -140,6 +142,7 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
       const hostBottom = host ? host.getBoundingClientRect().bottom - el.getBoundingClientRect().top : 64; // its bottom, from the area's top
       setArea({ w: el.clientWidth || 1280, h: el.clientHeight || 720, hostBottom: Math.max(0, Math.round(hostBottom)) }); // read the sizes
       const screen = el.closest("main"); // the screen the page stands on
+      setMainEl(screen);
       const gap = (box: HTMLElement | null): Bleed => {
         if (!screen || !box) return NO_BLEED; // nothing to measure against
         let left = 0; // the box's distance from the screen's left edge
@@ -182,7 +185,10 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
 
   return (
     <section ref={sectionRef} data-testid="land-view" data-land={landId} data-built={built ? "true" : "false"} data-painted={map ? "true" : "false"} aria-labelledby="land-title" className="relative flex min-h-0 flex-1 flex-col">
-      {map && !wide && <LandBackdrop map={map} rect={null} bleed={bleed.section} calm={calmMode} reducedMotion={reducedMotion} />} {/* upright: the painting behind the cards */}
+      {map && !wide && (mainEl
+        ? createPortal(<LandBackdrop map={map} rect={null} calm={calmMode} reducedMotion={reducedMotion} />, mainEl)
+        : <LandBackdrop map={map} rect={null} bleed={bleed.section} calm={calmMode} reducedMotion={reducedMotion} />
+      )} {/* upright: the painting behind the cards */}
       {/* The slim header: the globe, the land's name and its subject. Sideways it floats in the top row beside the north arrows. */}
       <header ref={headerRef} className={`z-30 flex h-14 shrink-0 items-center gap-2 ${wide ? "absolute top-0 left-0" : "pr-16"}`}>
         <GlobeButton onOpen={onOpenWorld} /> {/* back to the World map */}
@@ -192,8 +198,11 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
         <SubjectBadge subject={place.subject} compact testId="land-subject" /> {/* the land's subject as its icon (its word is in the label), so a long name never pushes it under the sound button */}
       </header>
       {/* The map area: arrows on its edges, the host and the cards inside. */}
-      <div ref={areaRef} className="relative min-h-0 flex-1">
-        {painted && map && <LandBackdrop map={map} rect={rect} bleed={bleed.area} calm={calmMode} reducedMotion={reducedMotion} />} {/* sideways: the painting placed so every stage shows */}
+      <div ref={areaRef} className="relative min-h-0 flex-1 overflow-hidden">
+        {painted && map && (mainEl
+          ? createPortal(<LandBackdrop map={map} rect={rect} portalOffset={{ left: bleed.area.left, top: bleed.area.top }} calm={calmMode} reducedMotion={reducedMotion} />, mainEl)
+          : <LandBackdrop map={map} rect={rect} bleed={bleed.area} calm={calmMode} reducedMotion={reducedMotion} />
+        )} {/* sideways: the painting placed so every stage shows */}
         <Signposts
           landId={landId}
           onGo={onGo}
@@ -209,9 +218,9 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
               : undefined
           }
         />
-        <div className="absolute inset-0 flex min-h-0 flex-col gap-1" style={pad}>
+        <div className={`absolute inset-0 flex min-h-0 flex-col gap-1 ${painted ? "pointer-events-none" : ""}`} style={pad}>
           {/* The host and a short line. */}
-          <div ref={hostRef} data-testid="land-host" className="relative z-20 flex shrink-0 items-center gap-2 self-center">
+          <div ref={hostRef} data-testid="land-host" className="pointer-events-none relative z-20 flex shrink-0 items-center gap-2 self-center">
             <HostFace name={place.host.name} sprite={place.host.sprite} size={wide ? 34 : 44} calm={calmMode} reducedMotion={reducedMotion} /> {/* the land's host; smaller held sideways, where height is short */}
             <p className="jg-speech relative m-0 rounded-2xl border-[3px] border-jg-ink bg-white px-3 py-1 text-sm font-bold leading-snug text-jg-ink min-[420px]:text-base short:text-sm">
               {line} {/* e.g. "Newton is still painting this land!" */}

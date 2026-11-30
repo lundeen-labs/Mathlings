@@ -227,7 +227,7 @@ function Station({ region, index, layout, guideSize, open, waitingOn, focused, s
       <span
         ref={bannerRef} // measured to decide where the card is anchored
         data-anchor={edge} // where the card sits: centred, or pinned to one side
-        className={`absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
+        className={`pointer-events-none absolute bottom-full mb-1 flex flex-col ${edge === "right" ? "items-end" : edge === "left" ? "items-start" : "items-center"}`}
         style={edge === "right" ? { right: -6 } : edge === "left" ? { left: -6 } : { left: "50%", transform: "translateX(-50%)" }}
       >
         {/* What this place teaches, on a see-through card so the painting shows behind it. */}

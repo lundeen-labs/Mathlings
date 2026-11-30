@@ -77,8 +77,9 @@ function Banana({ locked }: { locked: boolean }) {
         strokeWidth={OUT}
         strokeDasharray={locked ? "9 6" : undefined}
       />
-      {/* the shaded ridge along the outer curve */}
+      {/* the shaded ridge along the outer curve and warm concave highlight */}
       <path d="M 22 74 C 42 84, 70 78, 84 60" fill="none" stroke={PALETTE.golden} strokeWidth={7} opacity={locked ? 0.5 : 1} />
+      <path d="M 24 62 C 44 63, 66 56, 80 40" fill="none" stroke="#FFFBE0" strokeWidth={2.5} opacity={locked ? 0.35 : 0.75} />
       {/* stem and tip */}
       <path d="M 86 28 L 89 12 L 97 14 L 94 30 Z" fill={PALETTE.bark} stroke={INK} strokeWidth={OUT * 0.8} />
       <circle cx={13} cy={61} r={4.5} fill={BANANA_TIP} />
@@ -108,6 +109,7 @@ function Coconut({ locked }: { locked: boolean }) {
         <path d="M 76 56 l -8 2" />
         <path d="M 70 34 l -6 6" />
       </g>
+      <path d="M 23 70 C 37 86, 65 88, 79 68" fill="none" stroke={HUSK} strokeWidth={6} opacity={locked ? 0.25 : 0.45} />
       {/* the three "eyes" that make a coconut a coconut */}
       <g fill={INK} opacity={locked ? 0.55 : 1}>
         <ellipse cx={42} cy={30} rx={4.6} ry={3.6} />
@@ -133,7 +135,9 @@ function Nut() {
     <g strokeLinejoin="round" strokeLinecap="round">
       {/* an acorn: a round nut under a hatched cap with a little stem */}
       <path d="M 20 46 C 20 76, 40 94, 50 96 C 60 94, 80 76, 80 46 Z" fill={PALETTE.orange} stroke={INK} strokeWidth={OUT} />
+      <path d="M 32 76 C 40 88, 60 88, 69 75" fill="none" stroke={PALETTE.bark} strokeWidth={4.5} opacity={0.28} />
       <path d="M 10 46 C 10 18, 90 18, 90 46 C 90 54, 10 54, 10 46 Z" fill={PALETTE.bark} stroke={INK} strokeWidth={OUT} />
+      <path d="M 18 46 Q 50 51 82 46" fill="none" stroke={HUSK} strokeWidth={2.6} opacity={0.55} />
       <g stroke={PALETTE.peach} strokeWidth={3} opacity={0.75}>
         <path d="M 28 28 L 36 46" />
         <path d="M 46 24 L 52 46" />
@@ -279,8 +283,9 @@ function Stone({ locked }: { locked: boolean }) {
         strokeWidth={OUT * 1.2}
         strokeDasharray={locked ? "11 7" : undefined} // and dashed, so the difference is a pattern too
       />
-      {/* a darker curved shade along the stone's lower edge, faded when locked */}
+      {/* a darker curved shade along the stone's lower edge, plus upper river-stone sheen */}
       <path d="M 18 68 C 30 84, 66 88, 86 66" fill="none" stroke={STONE_SHADE} strokeWidth={8} strokeLinecap="round" opacity={locked ? 0.45 : 1} />
+      <path d="M 24 27 C 38 19, 64 20, 76 28" fill="none" stroke="#DDE4EC" strokeWidth={3.5} strokeLinecap="round" opacity={locked ? 0.35 : 0.75} />
       {/* darker speckles on the stone, faded when locked */}
       <g fill={STONE_SHADE} opacity={locked ? 0.5 : 1}>
         <circle cx={64} cy={42} r={3.6} />
@@ -297,6 +302,31 @@ function Stone({ locked }: { locked: boolean }) {
  * character rig, standing on the piece's spot. The rig is an HTML image, so it is laid out as HTML
  * over the piece's box (an image inside an SVG group is never drawn).
  */
+/** Where the vine passes through Beaker's fists in hang_01.webp, as a share of its height from the top edge. */
+const HANG_GRIP = 0.045;
+/** hang_01.webp's width over its height (300 x 537, from scripts/sprites/pack.py `pack_hang`). */
+const HANG_ASPECT = 300 / 537;
+
+/**
+ * Beaker hanging from the vine by both raised hands (Banana Grove's vine). His grip sits on the middle of the piece's
+ * box, which is the vine knot he is on, so when the physics swings the piece it turns about his hands: a real swing,
+ * his body trailing behind and then swinging ahead. Inputs: the piece box's width and height (scene px). Draws only.
+ */
+function HangingBeaker({ w, h }: { w: number; h: number }) {
+  const height = Math.round(Math.max(w, h) * 2.4); // as tall as the standing Beaker's drawing, so he reads at the same size
+  const width = Math.round(height * HANG_ASPECT); // the pose's own shape
+  return (
+    <span aria-hidden="true" data-guide-piece="beaker" data-pose="hang" style={{ position: "relative", display: "block", width: w, height: h }}>
+      <img
+        src={`${import.meta.env.BASE_URL}sprites/beaker/hang_01.webp`} // the hanging pose
+        alt="" // decoration: the piece's button names him
+        draggable={false} // the piece is dragged, not the picture
+        style={{ position: "absolute", left: (w - width) / 2, top: h / 2 - height * HANG_GRIP, width, height, maxWidth: "none", pointerEvents: "none" }} // fists on the knot, body below
+      />
+    </span>
+  );
+}
+
 function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker"; w: number; h: number }) {
   const size = Math.round(Math.max(w, h) * 2.2);
   return (
@@ -317,12 +347,15 @@ function Firefly() {
   return ( // return the firefly drawing
     // one group for the firefly; round joins and caps on every stroke
     <g strokeLinejoin="round" strokeLinecap="round">
-      {/* the soft glow around the lit tail, drawn first so the body sits on it */}
-      <circle cx={50} cy={68} r={31} fill={PALETTE.lemon} opacity={0.5} />
-      {/* two wings spread from the back, see-through */}
-      <ellipse cx={29} cy={42} rx={21} ry={11} transform="rotate(-28 29 42)" fill="#FFFFFF" fillOpacity={0.8} stroke={INK} strokeWidth={OUT * 0.7} />
+      {/* layered warm halo around the lit tail, drawn first so the body sits on it */}
+      <circle cx={50} cy={68} r={34} fill={PALETTE.peach} opacity={0.28} />
+      <circle cx={50} cy={68} r={27} fill={PALETTE.lemon} opacity={0.55} />
+      {/* two wings spread from the back, see-through with delicate vein ribs */}
+      <ellipse cx={29} cy={42} rx={21} ry={11} transform="rotate(-28 29 42)" fill="#FFFFFF" fillOpacity={0.82} stroke={INK} strokeWidth={OUT * 0.7} />
+      <path d="M 40 44 L 18 35" stroke={PALETTE.sky} strokeWidth={1.6} opacity={0.55} />
       {/* the right wing, the mirror of the left */}
-      <ellipse cx={71} cy={42} rx={21} ry={11} transform="rotate(28 71 42)" fill="#FFFFFF" fillOpacity={0.8} stroke={INK} strokeWidth={OUT * 0.7} />
+      <ellipse cx={71} cy={42} rx={21} ry={11} transform="rotate(28 71 42)" fill="#FFFFFF" fillOpacity={0.82} stroke={INK} strokeWidth={OUT * 0.7} />
+      <path d="M 60 44 L 82 35" stroke={PALETTE.sky} strokeWidth={1.6} opacity={0.55} />
       {/* the lit tail, with two bands across it */}
       <ellipse cx={50} cy={68} rx={15} ry={19} fill={PALETTE.golden} stroke={INK} strokeWidth={OUT} />
       {/* two orange bands across the lit tail */}
@@ -589,6 +622,9 @@ export function PieceArt({
     case "beaker":
       art = <GuidePiece animal="beaker" w={w} h={h} />;
       break;
+    case "beakerhang": // Beaker on the vine: hanging from the knot by his hands
+      art = <HangingBeaker w={w} h={h} />;
+      break;
     case "monkey":
       art = square(<LittleMonkey locked={locked} />);
       break;
@@ -716,7 +752,8 @@ interface SnapArtProps {
 function HotRing({ x, y, w, h, rx }: { x: number; y: number; w: number; h: number; rx: number }) {
   return (
     <g data-hot-ring="">
-      <rect x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx={rx + 5} fill={PALETTE.lemon} opacity={0.7} />
+      <rect x={x - 5} y={y - 5} width={w + 10} height={h + 10} rx={rx + 5} fill={PALETTE.lemon} opacity={0.72} />
+      <rect x={x + 1} y={y + 1} width={Math.max(2, w - 2)} height={Math.max(2, h - 2)} rx={Math.max(2, rx - 1)} fill={PALETTE.lemon} fillOpacity={0.16} />
       <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} rx={rx + 3} fill="none" stroke={INK} strokeWidth={2.4} strokeDasharray="6 4" />
     </g>
   );
@@ -1040,8 +1077,9 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
         strokeWidth={2.6}
         strokeDasharray={filled ? undefined : "6 5"}
       />
-      {/* a soft inner shadow so the pocket reads as a hollow */}
-      <rect x={cx + 5} y={cy + ch * 0.58} width={cw - 10} height={ch * 0.28} rx={Math.min(cell.rx, 10)} fill={PALETTE.bark} opacity={0.08} />
+      {/* top inner specular lip and soft bottom shadow so the pocket reads as a tactile hollow */}
+      <rect x={cx + 6} y={cy + 3} width={Math.max(4, cw - 12)} height={3} rx={1.5} fill="#FFFFFF" opacity={filled ? 0.82 : 0.45} />
+      <rect x={cx + 5} y={cy + ch * 0.58} width={cw - 10} height={ch * 0.28} rx={Math.min(cell.rx, 10)} fill={PALETTE.bark} opacity={0.09} />
       {caption !== undefined && (
         <text x={x} y={y + box.h / 2 + 16} textAnchor="middle" style={{ fontSize: readable(14) }} fontWeight={800} fill={INK}>
           {caption}

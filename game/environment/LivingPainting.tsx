@@ -8,6 +8,11 @@
  * no guide ever floats). Past the painting's edge it continues as its mirror image, so the screen has
  * no empty or blurred margin whatever its shape.
  *
+ * With a `loop` (Tyler, 2026-11-05: "water flowing, the animals moving"), a seamless video of the painting made by
+ * `scripts/sprites/loop.py` (Wan 2.2, first frame = last frame) is played muted and drawn INSIDE the motion mask
+ * only: the water really flows and the leaves really sway, while everything outside the mask stays the sharp still
+ * painting. The shader's own ripple steps back where the video moves; rays and pollen stay on top.
+ *
  * Motion off (reduced motion, calm mode) draws one still frame. Until the first frame is on screen,
  * and wherever WebGL2 is unavailable (and in tests), the `fallback` is shown instead. Purely
  * decorative (`aria-hidden`).
@@ -38,6 +43,8 @@ export interface LivingPaintingProps {
   still: boolean;
   calm?: boolean;
   fallback: ReactNode;
+  /** A seamless loop of the painting (`<name>.loop.webm` AV1 and `.loop.mp4` H.264), drawn inside the motion mask. */
+  loop?: { webm: string; mp4: string } | null;
 }
 
 /** Ambient motion runs at 30 frames a second: every movement in it is slow, and a tablet's battery lasts. */
@@ -60,6 +67,8 @@ const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D uPaint;
 uniform sampler2D uMask;
+uniform sampler2D uLoop;   // the video loop's current frame
+uniform float uLoopOn;     // 1 while a loop frame is ready, else 0
 uniform vec2 uView;   // canvas size, device pixels
 uniform vec4 uRect;   // painting left, top, width, height, device pixels
 uniform float uTime;
@@ -100,7 +109,12 @@ void main() {
   // Leaves: a slow sideways sway, travelling across the canopy like a breeze.
   float sway = sin(t * 1.1 + p.x * 7.0 + p.y * 3.0) * 0.65 + sin(t * 0.63 + p.x * 19.0) * 0.35;
   offset.x += sway * m.g * 0.0016;
+  offset *= 1.0 - 0.75 * uLoopOn; // where a real loop moves the water and leaves, the shader's ripple steps back
   vec3 col = texture(uPaint, uv + offset).rgb;
+  // The video loop, mirrored past the painting's edge like the painting itself, only where something may move.
+  vec2 mu = 1.0 - abs(mod(uv, 2.0) - 1.0);
+  float moving = clamp(max(m.r, m.g * 0.85), 0.0, 1.0) * uLoopOn;
+  col = mix(col, texture(uLoop, mu).rgb, moving);
 
   // Glints of sunlight on the water.
   float g = sin(p.x * 52.0 + t * 1.3) * sin(p.y * 71.0 - t * 1.0) + sin((p.x * 0.7 + p.y) * 39.0 + t * 0.8) * 0.6;
@@ -151,7 +165,47 @@ function texture(gl: WebGL2RenderingContext, unit: number, img: HTMLImageElement
   return tex;
 }
 
-export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect, still, calm = false, fallback }: LivingPaintingProps) {
+/**
+ * A hidden, muted, inline, looping video of the painting, appended to `box` so every browser decodes it (iOS Safari
+ * pauses detached or display:none videos). Inputs: the loop's sources, the painting's box. Returns the video element.
+ * Changes the DOM (one invisible 1 px element); playback starts at once, and a refusal (iOS Low Power Mode) simply
+ * leaves the still painting on screen.
+ */
+function makeLoopVideo(loop: { webm: string; mp4: string }, box: HTMLElement): HTMLVideoElement {
+  const v = document.createElement("video"); // the player
+  v.muted = true; // muted: allowed to autoplay
+  v.loop = true; // the clip's last frame leads into its first
+  v.playsInline = true; // never full screen on a phone
+  v.autoplay = true; // start as soon as it can
+  v.preload = "auto"; // fetch it all (it is a few MB)
+  v.setAttribute("aria-hidden", "true"); // decoration only
+  v.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none"; // invisible, still decoded
+  const sources: Array<[string, string]> = [[loop.webm, 'video/webm; codecs="av01.0.08M.08"'], [loop.mp4, "video/mp4"]]; // AV1 first, H.264 for the rest
+  for (const [url, type] of sources) { // each encoding
+    const source = document.createElement("source"); // one encoding
+    source.src = url; // its file
+    source.type = type; // so the browser skips what it cannot play
+    v.appendChild(source); // offer it
+  }
+  box.appendChild(v); // in the page, so it decodes everywhere
+  v.play().catch(() => {}); // start it (a refusal keeps the still painting)
+  return v; // the player
+}
+
+/** A texture for video frames: no mipmaps (a frame is uploaded every draw), clamped, smooth. Input: the context. */
+function videoTexture(g: WebGL2RenderingContext): WebGLTexture {
+  const tex = g.createTexture(); // the texture
+  if (!tex) throw new Error("no texture"); // the context is gone
+  g.activeTexture(g.TEXTURE2); // unit 2, the loop's
+  g.bindTexture(g.TEXTURE_2D, tex); // bind it
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); // the shader mirrors the coordinates itself
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); // same vertically
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); // smooth when drawn smaller
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); // smooth when drawn bigger
+  return tex; // ready for frames
+}
+
+export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect, still, calm = false, fallback, loop = null }: LivingPaintingProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [live, setLive] = useState(false);
@@ -203,6 +257,13 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     const uCalm = u("uCalm");
     g.uniform1i(u("uPaint"), 0);
     g.uniform1i(u("uMask"), 1);
+    g.uniform1i(u("uLoop"), 2); // the video loop's texture unit
+    const uLoopOn = u("uLoopOn"); // whether a loop frame is drawn
+    g.uniform1f(uLoopOn, 0); // none until the video has a frame
+    // The video loop: muted, inline and looping (so it may autoplay on every phone), never while motion is off.
+    const video = loop !== null && !still ? makeLoopVideo(loop, box) : null; // the hidden player, or none
+    let loopTex: WebGLTexture | null = null; // its texture, made on its first frame
+    let lastVideoTime = -1; // avoid redundant full-frame GPU uploads between decoded video frames
 
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -235,6 +296,16 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
           g.uniform4f(uRect, r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
           g.uniform1f(uTime, s.still ? STILL_T : (now - start) / 1000);
           g.uniform1f(uCalm, s.calm ? 1 : 0);
+          if (video !== null && video.readyState >= 2 && !s.still) { // a frame of the loop is ready
+            if (loopTex === null) { loopTex = videoTexture(g); textures.push(loopTex); } // its texture, once
+            if (video.currentTime !== lastVideoTime) {
+              lastVideoTime = video.currentTime;
+              g.activeTexture(g.TEXTURE2); // unit 2
+              g.bindTexture(g.TEXTURE_2D, loopTex); // the loop's texture
+              g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, video); // upload only when the frame advanced
+            }
+            g.uniform1f(uLoopOn, 1); // blend it in
+          } else g.uniform1f(uLoopOn, 0); // the still painting only
           g.drawArrays(g.TRIANGLES, 0, 3);
         };
         const loop = (now: number) => {
@@ -256,7 +327,11 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
       .catch(() => {});
 
     const onVisible = () => {
-      if (!document.hidden) redraw.current();
+      if (document.hidden) video?.pause(); // a hidden page plays nothing (battery)
+      else {
+        video?.play().catch(() => {}); // back on screen: the loop plays again (a refusal keeps the still painting)
+        redraw.current(); // and the painting draws
+      }
     };
     document.addEventListener("visibilitychange", onVisible);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => redraw.current());
@@ -278,8 +353,9 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
       g.deleteProgram(prog);
       g.deleteBuffer(buf);
       for (const tex of textures) g.deleteTexture(tex);
+      if (video !== null) { video.pause(); video.remove(); } // stop and drop the loop player
     };
-  }, [src, maskSrc]);
+  }, [src, maskSrc, loop?.webm, loop?.mp4, still]);
 
   // A new placement or a change of motion settings redraws at once (and restarts the loop).
   useLayoutEffect(() => {

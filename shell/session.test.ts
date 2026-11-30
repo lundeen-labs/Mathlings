@@ -97,9 +97,17 @@ describe("session loop", () => {
       "number_sense.compare_numerals", // wave 1a
     ] as const; // end of the skill list
     for (const skill of skills) expect(s1.mastery()[skill].pKnown).toBeGreaterThanOrEqual(0.95);
-    // Nothing is due right now, but the finished region still serves stretch practice
-    // from its mastered skills instead of a dead end.
-    expect(s1.current()).not.toBeNull();
+    // Wait — endless adaptive practice continues past mastery across all regional kinds and scales levels!
+    const endlessSeen = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      const cur = s1.current();
+      expect(cur).not.toBeNull();
+      expect(cur!.id.startsWith("endless:number_meadow/")).toBe(true);
+      endlessSeen.add(cur!.id.split(":")[1]);
+      await s1.submit({ correct: true });
+    }
+    expect(endlessSeen.size).toBeGreaterThanOrEqual(4);
+    expect(s1.ladder()?.level).toBeGreaterThanOrEqual(4);
     s1.close();
 
     // Come back two months later. Retention has decayed below the review bar, so

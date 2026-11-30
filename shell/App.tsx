@@ -54,9 +54,9 @@ import { StoryMoment } from "../story/StoryMoment";
 import type { Beat } from "../story/types";
 import { regionUnlocked } from "../worldmap/WorldMapView";
 import type { Mathling } from "../rewards/index";
-import { MATHLINGS, mathlingForSkill } from "../rewards/catalog"; // every Mathling, and the one a skill earns
-import { REGIONS } from "../rewards/catalog";
+import { MATHLINGS, mathlingForSkill, REGIONS } from "../rewards/catalog"; // every Mathling, and the one a skill earns
 import { newtonsPick, onRampLine, onRampPlace, ONRAMP_MISSES } from "../mastery/pick"; // the suggested place and the on-ramp offer (architecture §3.3)
+import { isEndlessId, parseEndlessId } from "../mastery/ladder";
 import { PRACTICE } from "../rewards/friends"; // each skill as the thing a child practises, for the pick's reason
 import { regionOf } from "../game/guides"; // the place an activity belongs to, for the places played last
 import { CONTENT } from "../content/index"; // every item, to find the place of a logged attempt
@@ -251,7 +251,10 @@ export default function App() {
       let cursor = await database.transaction("attempts").store.index("byTs").openCursor(null, "prev"); // newest attempt first
       for (let scanned = 0; cursor && lastPlaces.length < 2 && scanned < 200; scanned++) { // stop at two places or 200 rows
         const item = CONTENT.find((c) => c.id === cursor?.value.activityId); // the activity this attempt played
-        const place = item ? regionOf(item) : undefined; // and its place
+        const place = item
+          ? regionOf(item)
+          : (parseEndlessId(cursor.value.activityId)?.regionId ??
+            REGIONS.find((r) => cursor?.value.skills.some((s) => r.skills.includes(s)))?.id);
         if (place !== undefined && !lastPlaces.includes(place)) lastPlaces.push(place); // keep each place once
         cursor = await cursor.continue(); // the next older attempt
       }
@@ -807,6 +810,7 @@ export default function App() {
           }}
           onAnswered={handleAnswered}
           onComplete={handleComplete}
+          endlessLevel={isEndlessId(activity.id) ? (sessionRef.current?.ladder() ?? null) : null}
         />
       </Screen>
     );

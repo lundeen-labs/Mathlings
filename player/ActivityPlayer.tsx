@@ -23,6 +23,8 @@ import { BoardFitContext } from "../game/boardFit"; // the box the board must fi
 import { GuideCorner } from "./GuideCorner"; // the tappable guide and its speech bubbles
 import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
+import type { LadderState } from "../mastery/ladder";
+import { LevelBanner } from "../shell/LevelBanner";
 import "../game/jungle.css";
 
 /** Silence left after a spoken praise line before the next activity swaps in. */
@@ -108,6 +110,8 @@ export interface ActivityPlayerProps {
   /** Fired as the celebration opens, so the answer is recorded even if the child leaves mid-beat. */
   onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
+  /** Present when the current session has entered procedural endless adaptive levels. */
+  endlessLevel?: LadderState | null;
 }
 
 /** The guide's celebration for a correct answer (the spec's levels 1 to 3). */
@@ -167,6 +171,7 @@ export function ActivityPlayer({
   masteredBy,
   onAnswered,
   onComplete,
+  endlessLevel = null,
 }: ActivityPlayerProps) {
   const [speaking, setSpeaking] = useState(false);
   // "Show me with bananas": the child can drop the presentation to concrete on demand (spec §4.3).
@@ -404,6 +409,8 @@ export function ActivityPlayer({
       <p ref={askRef} tabIndex={-1} data-testid="story-ask" data-speaking={speaking ? "true" : undefined} className="sr-only">
         {story.ask}
       </p>
+
+      {endlessLevel && <LevelBanner ladder={endlessLevel} />}
 
       {/* The board fills the room below the Map and sound buttons (beside them on a sideways phone). */}
       <div className="relative flex min-h-0 flex-1 flex-col pt-16 short:pt-1">

@@ -121,7 +121,7 @@ describe("story framing + process praise", () => {
     expect(skinFor(mt, "counter")).toBe("coconut");
     expect(skinFor(bt, "rod")).toBe("bamboo");
     expect(skinFor(bt, "unit")).toBe("nut");
-    expect(skinFor(nl, "marker")).toBe("beaker");
+    expect(skinFor(nl, "marker")).toBe("beakerhang");
     expect(skinFor({ ...nl, start: 7, target: 13, skills: ["fluency.add_within_20"] }, "marker")).toBe("frog");
     expect(skinFor(bal, "weight")).toBe("stone");
   });
@@ -133,6 +133,7 @@ describe("story framing + process praise", () => {
     expect(pieceLabel("ten rod (ten ones joined)", "rod", "bamboo")).toBe("bamboo stick of ten (ten nuts joined)");
     expect(pieceLabel("one cube 4 from a ten", "unit", "nut")).toBe("nut 4 from a bundle");
     expect(pieceLabel("marker", "marker", "frog")).toBe("Rhythm the frog");
+    expect(pieceLabel("marker", "marker", "beakerhang")).toBe("Beaker the monkey");
     expect(pieceLabel("weight 5", "weight", "stone")).toBe("stone 5");
     // a label the builders did not word generically is left alone
     expect(pieceLabel("stone on the right 1", "weight", "stone")).toBe("stone on the right 1");

@@ -251,4 +251,21 @@ describe("FactRecall keyboard path", () => { // keyboard path
       expect(h, b.getAttribute("data-testid") ?? "").toBeGreaterThanOrEqual(56); // height meets the minimum
     }
   });
+
+  it("scales two-digit concrete picture with viewBox and splits regrouped subtraction ten-rods cleanly", () => {
+    const regroupFact: Activity = {
+      id: "endless:fact_two_digit_sub:t7:45-17",
+      type: "fact_recall",
+      fact: [45, "-", 17],
+      skills: ["fluency.sub_within_20"],
+      cpa: "concrete",
+      promptAudio: "fact.45.sub.17",
+    };
+    render(<FactRecall activity={regroupFact} reducedMotion cpaLevel="concrete" onAnswer={() => {}} />);
+    const pic = screen.getByTestId("fact-picture");
+    expect(pic).toHaveAttribute("viewBox");
+    expect(pic.style.maxWidth).toBe("100%");
+    // 45 - 17 leaves 28 -> rod 2 spans 20..30 and has a partial split divider line
+    expect(pic.querySelectorAll("line").length).toBe(1);
+  });
 });

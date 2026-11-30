@@ -242,7 +242,13 @@ function countZones(s: Scene): { tens: number; ones: number } {
   return { tens: occupied(TENS_ZONE) + occupied(BREAK_ZONE) + Math.floor(ones / 10), ones: (ones % 10) + loose }; // loose sticks add as ones, never as a ten
 }
 
-let brokenSeq = 0;
+// Scoped per Scene instance via WeakMap so sequential scenes and unit tests remain isolated and deterministic.
+const splitSeqByScene = new WeakMap<Scene, number>();
+function nextSplitSeq(s: Scene): number {
+  const n = splitSeqByScene.get(s) ?? 0;
+  splitSeqByScene.set(s, n + 1);
+  return n;
+}
 
 /**
  * Act on a ten dropped on the Ones zone (it sits in {@link BREAK_ZONE}). With the Ones
@@ -277,7 +283,7 @@ export function settleBreakZone(s: Scene, tier: SceneTier): "broken" | "returned
   s.entities.delete(rodId);
   const side = markSize(UNIT, tier);
   let tab = Math.max(0, ...[...s.entities.values()].map((e) => e.tabIndexOrder)) + 1;
-  const batch = brokenSeq++;
+  const batch = nextSplitSeq(s);
   for (let i = 0; i < 10; i++) {
     const id = `unit-split-${batch}-${i}`;
     s.entities.set(id, {
@@ -578,8 +584,6 @@ function buildLooseTray(supply: number, tier: SceneTier): Entity[] {
   }));
 }
 
-let untiedSeq = 0; // makes every untied stick's id unique across untied bundles
-
 /**
  * Act on a bundle dropped on the loose pile (it sits in {@link BREAK_ZONE}): it comes untied into
  * ten loose sticks lying on the pile, each given a free tray home so a tap can send it back; the
@@ -608,7 +612,7 @@ function untieBundle(s: Scene, tier: SceneTier): "broken" | "returned" | null {
   spot.occupants = []; // the bundle leaves the untie spot
   s.entities.delete(rodId); // and is no longer a bundle
   let tab = Math.max(0, ...[...s.entities.values()].map((e) => e.tabIndexOrder)) + 1; // after every piece in Tab order
-  const batch = untiedSeq++; // this untying's id
+  const batch = nextSplitSeq(s); // this untying's id
   for (let i = 0; i < 10; i++) { // spawn ten loose sticks
     const id = `unit-split-${batch}-${i}`; // a stick from this bundle
     s.entities.set(id, { // add a loose stick to the scene

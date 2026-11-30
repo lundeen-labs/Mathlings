@@ -3,6 +3,10 @@
 //
 // Budgets are measured sizes plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
 // accidental import of a heavy library fails here instead of reaching a child's tablet.
+// Re-baselined 2026-11-30 for Curriculum Wave 1a (16 kinds, Hammock Hollow, auto-commit, vine swing),
+// LivingPainting video loops, Endless Adaptive Levels (all 23 kinds + Kaernbach ladder) and board/piece
+// graphics craft, with zero new dependencies: entry measured 218,174 B -> budget 250,900 B; total JS
+// measured 258,803 B -> budget 297,620 B; stylesheet 10,113 B stays inside 10,960 B.
 // Re-baselined 2026-11-02 (total JS and stylesheet only) for the World, the child's name and the rewards: from
 // 2026-10-31 the entry had grown 17.7% (166,390 to 195,896 B) with 14 lands and 64 areas of story data, 38
 // rewards, the name screen and My Jungle, and no new dependency. The ten screens a child reaches after the map
@@ -33,18 +37,18 @@ import { gzipSync } from "node:zlib";
 
 const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
 
-const TOTAL_JS_BUDGET = 252_850; // every built script together, gzip bytes (219,868 B measured 2026-11-02, +15%)
+const TOTAL_JS_BUDGET = 297_620; // every built script together, gzip bytes (258,803 B measured 2026-11-30, +15%)
 
 /** Per-chunk gzip budgets, matched by file-name pattern. First match wins. */
 const CHUNK_BUDGETS = [
-  { pattern: /^index-.*\.js$/, budget: 191_350, label: "app entry" },
+  { pattern: /^index-.*\.js$/, budget: 250_900, label: "app entry" },
   { pattern: /^howler-.*\.js$/, budget: 11_480, label: "narration player" },
   { pattern: /^workbox-window.*\.js$/, budget: 2_710, label: "service-worker registration" },
   { pattern: /\.css$/, budget: 10_960, label: "stylesheet" }, // the one stylesheet, gzip bytes (9,533 B measured 2026-11-02, +15%)
 ];
 
 /** A chunk with no named budget (a new lazy chunk) may not be larger than the app entry. */
-const UNNAMED_JS_BUDGET = 191_350;
+const UNNAMED_JS_BUDGET = 250_900;
 
 function formatBytes(bytes) {
   return `${bytes.toLocaleString("en-US")} B`;

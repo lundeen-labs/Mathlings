@@ -16,6 +16,7 @@ import { Character } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
 import { LivingPainting } from "../game/environment/LivingPainting";
 import type { JourneyLayout, PaintRect } from "./journey";
+import { loopFor } from "../game/environment/loops"; // the painting's video loop, if one ships
 
 export function mapUrl(layout: JourneyLayout): string {
   return `${import.meta.env.BASE_URL}sprites/jungle/map_${layout.art}_wide.webp`;
@@ -48,6 +49,7 @@ export function MapBackdrop({
       <LivingPainting
         src={mapUrl(layout)}
         maskSrc={mapMaskUrl(layout)}
+        loop={loopFor(mapUrl(layout))} // its water and leaves really move, when a loop ships
         rect={rect}
         pad={pad}
         aspect={layout.width / layout.height}

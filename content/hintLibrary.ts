@@ -790,6 +790,75 @@ function factRecall(a: number, op: Op, b: number): Record<HintStep, ResolvedHint
   const bigger = Math.max(a, b);
   const smaller = Math.min(a, b);
   const word = opWord(op);
+  // Two-digit endless facts split tens then ones instead of counting up 1-by-1 across 30+ steps;
+  // all static CONTENT facts (<= 20) keep the exact original hint copy unchanged for audio parity.
+  const tens = Math.floor(smaller / 10) * 10;
+  const ones = smaller % 10;
+  const takeTens = Math.floor(b / 10) * 10;
+  const takeOnes = b % 10;
+  const splitTens = op === "+" ? tens : takeTens;
+  const splitOnes = op === "+" ? ones : takeOnes;
+  if ((a > 20 || b > 20 || (op === "+" && a + b > 20)) && splitTens > 0) {
+    const mid = op === "+" ? bigger + tens : a - takeTens;
+    if (splitOnes === 0) {
+      return {
+        nudge: rung("nudge", `What is ${a} ${word} ${b}? Count by tens!`, "Count by tens."),
+        strategy: rung(
+          "strategy",
+          op === "+" ? `Start at ${bigger} and jump forward by ${tens}.` : `Start at ${a} and jump back by ${takeTens}.`,
+          op === "+" ? "Jump forward by tens." : "Jump back by tens.",
+        ),
+        narrowed: rung(
+          "narrowed",
+          op === "+" ? `Start at ${bigger} and add ${tens} ten-bars.` : `Start at ${a} and take away ${takeTens} ten-bars.`,
+          op === "+" ? `${bigger} + ${tens} = ?` : `${a} − ${takeTens} = ?`,
+        ),
+        worked: rung(
+          "worked",
+          `Watch: ${a} ${word} ${b} starts at ${op === "+" ? bigger : a} and ${op === "+" ? `adds ${tens}` : `takes away ${takeTens}`} to reach ${result}. Now you try.`,
+          `${a} ${op === "+" ? "+" : "−"} ${b} = ${result}. Now you try!`,
+          {
+            workedExample: {
+              steps:
+                op === "+"
+                  ? [`Start at ${bigger}.`, `Add ${tens}: ${bigger} + ${tens} = ${result}.`, "Now you try."]
+                  : [`Start at ${a}.`, `Take ${takeTens}: ${a} − ${takeTens} = ${result}.`, "Now you try."],
+            },
+          },
+        ),
+      };
+    }
+    return {
+      nudge: rung("nudge", `What is ${a} ${word} ${b}? Break the smaller number into tens and ones.`, `Break ${op === "+" ? smaller : b} into tens and ones.`),
+      strategy: rung(
+        "strategy",
+        op === "+"
+          ? `Start at ${bigger}. Add the tens first, then add the ones.`
+          : `Start at ${a}. Take away the tens first, then take away the ones.`,
+        op === "+" ? "Add the tens first, then the ones." : "Subtract the tens first, then the ones.",
+      ),
+      narrowed: rung(
+        "narrowed",
+        op === "+"
+          ? `Start at ${bigger}, add ${tens} to reach ${mid}, then add ${ones} more.`
+          : `Start at ${a}, take away ${takeTens} to reach ${mid}, then take away ${takeOnes} more.`,
+        op === "+" ? `${bigger} + ${tens} = ${mid}, then + ${ones}` : `${a} − ${takeTens} = ${mid}, then − ${takeOnes}`,
+      ),
+      worked: rung(
+        "worked",
+        `Watch: ${a} ${word} ${b} splits into ${op === "+" ? `${bigger} plus ${tens} is ${mid}, and ${ones} more is ${result}` : `${a} minus ${takeTens} is ${mid}, minus ${takeOnes} is ${result}`}. Now you try.`,
+        `${a} ${op === "+" ? "+" : "−"} ${b} = ${result}. Now you try!`,
+        {
+          workedExample: {
+            steps:
+              op === "+"
+                ? [`Start at ${bigger}.`, `Add ${tens}: ${bigger} + ${tens} = ${mid}.`, `Add ${ones}: ${mid} + ${ones} = ${result}.`, "Now you try."]
+                : [`Start at ${a}.`, `Take ${takeTens}: ${a} − ${takeTens} = ${mid}.`, `Take ${takeOnes}: ${mid} − ${takeOnes} = ${result}.`, "Now you try."],
+          },
+        },
+      ),
+    };
+  }
   // A zero operand has no counting to show ("count on 0 more: ."), so it gets its own example.
   const zero = op === "+" ? smaller === 0 : b === 0;
   const strategy =

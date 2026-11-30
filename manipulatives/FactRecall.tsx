@@ -6,7 +6,7 @@ import { PALETTE } from "../game/palette"; // the jungle colours
 import { factBlank, factNumbers } from "../core/answerKey"; // a fact's three numbers and which one is the box, defined once
 import { FingerHand, PieceArt } from "../game/art"; // the counting hand (Five-Finger Facts) and the story pieces
 import { skinFor, type PieceSkin } from "../game/story"; // which story piece an item is counted with
-import { useShortScreen } from "../game/viewport"; // the one definition of a sideways phone (max-height 500 px)
+import { useMediaQuery, useShortScreen } from "../game/viewport"; // the one definition of a sideways phone (max-height 500 px)
 
 const INK = PALETTE.ink; // the outline and text colour
 
@@ -35,37 +35,97 @@ export interface FactRecallProps extends RendererProps {
 function FactPicture({ a, op, b, level }: { a: number; op: "+" | "-"; b: number; level: "concrete" | "pictorial" }) {
   const r = level === "concrete" ? 13 : 8; // a counter's radius
   const gap = r * 2 + 6; // the distance from one counter to the next
-  // One group of `count` counters starting at x0; those from `crossFrom` on are crossed out.
-  const group = (count: number, x0: number, crossFrom: number, key: string) =>
-    Array.from({ length: count }, (_, i) => {
-      const cx = x0 + (i % 5) * gap + r + 2; // five to a row
-      const cy = Math.floor(i / 5) * gap + r + 2; // the next row below
-      const crossed = i >= crossFrom; // taken away
-      return (
-        <g key={`${key}${i}`} opacity={crossed ? 0.45 : 1}>
-          {/* the counter */}
-          <circle cx={cx} cy={cy} r={r} fill={level === "concrete" ? PALETTE.bark : PALETTE.sky} stroke={INK} strokeWidth={2.5} />
-          {/* a slash through a taken one */}
-          {crossed && <path d={`M${cx - r} ${cy - r}L${cx + r} ${cy + r}`} stroke={INK} strokeWidth={3} strokeLinecap="round" />}
-        </g>
-      );
-    });
+  const twoDigit = a > 20 || b > 20 || (op === "+" && a + b > 20);
+  const rodW = level === "concrete" ? 14 : 9;
+  const rodH = gap * 2 - 4;
+  // Compact ten-bars + ones for two-digit endless facts so "Show me with real things" fits any phone screen.
+  const group = (count: number, x0: number, crossFrom: number, key: string) => {
+    if (!twoDigit) {
+      return Array.from({ length: count }, (_, i) => {
+        const cx = x0 + (i % 5) * gap + r + 2; // five to a row
+        const cy = Math.floor(i / 5) * gap + r + 2; // the next row below
+        const crossed = i >= crossFrom; // taken away
+        return (
+          <g key={`${key}${i}`} opacity={crossed ? 0.45 : 1}>
+            {/* the counter */}
+            <circle cx={cx} cy={cy} r={r} fill={level === "concrete" ? PALETTE.bark : PALETTE.sky} stroke={INK} strokeWidth={2.5} />
+            {/* a slash through a taken one */}
+            {crossed && <path d={`M${cx - r} ${cy - r}L${cx + r} ${cy + r}`} stroke={INK} strokeWidth={3} strokeLinecap="round" />}
+          </g>
+        );
+      });
+    }
+    const tens = Math.floor(count / 10);
+    const ones = count % 10;
+    const onesStartX = x0 + tens * (rodW + 4);
+    return (
+      <>
+        {Array.from({ length: tens }, (_, i) => {
+          const rx = x0 + i * (rodW + 4) + 2;
+          const keepInRod = Math.max(0, Math.min(10, crossFrom - i * 10));
+          if (keepInRod === 10) {
+            return (
+              <g key={`${key}t${i}`}>
+                <rect x={rx} y={2} width={rodW} height={rodH} rx={3} fill={PALETTE.mint} stroke={INK} strokeWidth={2} />
+              </g>
+            );
+          }
+          if (keepInRod === 0) {
+            return (
+              <g key={`${key}t${i}`} opacity={0.45}>
+                <rect x={rx} y={2} width={rodW} height={rodH} rx={3} fill={PALETTE.mint} stroke={INK} strokeWidth={2} />
+                <path d={`M${rx} ${2}L${rx + rodW} ${2 + rodH}`} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+              </g>
+            );
+          }
+          // Partial cross-out inside a regrouped ten-rod: top kept units solid, bottom taken units faded and slashed.
+          const splitY = 2 + (keepInRod / 10) * rodH;
+          return (
+            <g key={`${key}t${i}`}>
+              <rect x={rx + 1} y={3} width={rodW - 2} height={Math.max(0, splitY - 3)} rx={2} fill={PALETTE.mint} />
+              <g opacity={0.45}>
+                <rect x={rx + 1} y={splitY} width={rodW - 2} height={Math.max(0, 2 + rodH - splitY - 1)} fill={PALETTE.mint} />
+                <path d={`M${rx} ${splitY}L${rx + rodW} ${2 + rodH}`} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+              </g>
+              <line x1={rx} y1={splitY} x2={rx + rodW} y2={splitY} stroke={INK} strokeWidth={1.5} />
+              <rect x={rx} y={2} width={rodW} height={rodH} rx={3} fill="none" stroke={INK} strokeWidth={2} />
+            </g>
+          );
+        })}
+        {Array.from({ length: ones }, (_, i) => {
+          const cx = onesStartX + (i % 5) * gap + r + 2;
+          const cy = Math.floor(i / 5) * gap + r + 2;
+          const crossed = tens * 10 + i >= crossFrom;
+          return (
+            <g key={`${key}o${i}`} opacity={crossed ? 0.45 : 1}>
+              <circle cx={cx} cy={cy} r={r} fill={level === "concrete" ? PALETTE.bark : PALETTE.sky} stroke={INK} strokeWidth={2.5} />
+              {crossed && <path d={`M${cx - r} ${cy - r}L${cx + r} ${cy + r}`} stroke={INK} strokeWidth={3} strokeLinecap="round" />}
+            </g>
+          );
+        })}
+      </>
+    );
+  };
   /** A group's drawn width in px. Input: the counter count. Returns up to five counters across, at least one; changes nothing. */
-  const width = (n: number) => Math.min(5, Math.max(1, n)) * gap; // a group's width: up to five across
+  const width = (n: number) =>
+    twoDigit ? Math.floor(n / 10) * (rodW + 4) + (n % 10 > 0 ? Math.min(5, n % 10) * gap : 4) : Math.min(5, Math.max(1, n)) * gap; // a group's width
   /** A group's number of rows of five. Input: the counter count. Returns at least 1; changes nothing. */
-  const rows = (n: number) => Math.max(1, Math.ceil(n / 5)); // a group's rows of five
+  const rows = (n: number) => (twoDigit ? 2 : Math.max(1, Math.ceil(n / 5))); // a group's rows of five
   const adding = op === "+"; // two groups, or one with some crossed out
   const plusW = 34; // the room for the plus sign
   const total = adding ? width(a) + plusW + width(b) : width(a); // the picture's width
   const label = adding ? `${a} and ${b} more, to count together` : `${a}, with ${b} crossed out`; // what a screen reader hears
+  const svgH = Math.max(rows(a), adding ? rows(b) : 0) * gap + 4;
   return (
     <svg
       data-testid="fact-picture"
       data-level={level}
       role="img"
       aria-label={label}
+      viewBox={`0 0 ${total + 4} ${svgH}`}
       width={total + 4}
-      height={Math.max(rows(a), adding ? rows(b) : 0) * gap + 4}
+      height={svgH}
+      style={{ maxWidth: "100%", height: "auto" }}
     >
       {/* the first group (with the taken ones crossed out on a take-away) */}
       {group(a, 0, adding ? a : a - b, "a")}
@@ -254,6 +314,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
   const blank = factBlank(spec); // which of them is the box
   const [input, setInput] = useState(""); // the digits typed so far
   const short = useShortScreen(); // a sideways phone: lay the sentence and the pad side by side
+  const narrow = useMediaQuery("(max-width: 400px)"); // narrow portrait phone: keep 5x56+4x8=312 px inside viewport
 
   // A digit key: append it, up to two digits.
   const handleDigit = useCallback((digit: number) => {
@@ -314,7 +375,9 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
   const place = (i: number) => (i === blank ? box : nums[i]); // a number, or the box where the blank is
 
   const gap = short ? 12 : 28; // the space between the parts: tighter on a sideways phone
-  const key = short ? 56 : 60; // a pad key's side in px, never under the 56 px target
+  const compact = short || narrow;
+  const key = compact ? 56 : 60; // a pad key's side, >= 56 px touch floor, fits 360px portrait without clipping
+  const padGap = compact ? 8 : 12;
 
   return (
     <div
@@ -359,8 +422,8 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             minWidth: 0, // let the grid shrink in a flex row
             display: "grid", // lay keys out in a grid
             gridTemplateColumns: "repeat(5, 1fr)", // five keys per row
-            gap: short ? 8 : 12, // the space between keys
-            maxWidth: 360, // keep the pad no wider than 360 px
+            gap: padGap, // the space between keys
+            maxWidth: "min(360px, 100%)", // keep the pad inside narrow portrait viewports
           }}
         >
           {PAD_KEYS.map((digit) => ( // one key per digit
@@ -378,7 +441,7 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
                 borderRadius: 16, // rounded corners
                 border: `3px solid ${INK}`, // ink outline
                 background: "#FFF8E7", // cream key face
-                boxShadow: `0 4px 0 ${INK}`, // a drop edge under the key
+                boxShadow: `0 4px 0 ${INK}, inset 0 2px 0 rgba(255,255,255,0.85)`, // a drop edge and crisp top highlight
                 color: INK, // ink digit
                 cursor: "pointer", // shows the pointer on hover
                 display: "flex", // centre the digit with flex

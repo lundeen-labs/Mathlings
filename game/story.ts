@@ -55,6 +55,7 @@ export type PieceSkin =
   | "bamboo"
   | "frog"
   | "beaker"
+  | "beakerhang" // Beaker hanging from the vine by his hands (Banana Grove's vine: he swings knot to knot)
   | "monkey"
   | "stone"
   | "firefly" // Firefly Count: a glowing firefly, flown into the jar
@@ -839,7 +840,10 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
   if (kind === "counter") return counterSkin(activity);
   if (kind === "unit") return "nut";
   if (kind === "rod") return "bamboo";
-  if (kind === "marker") return numberLineTheme(activity) === "pond" ? "frog" : "beaker";
+  if (kind === "marker") { // the number line's traveller
+    const theme = numberLineTheme(activity); // which game the line is played as
+    return theme === "pond" ? "frog" : theme === "vines" ? "beakerhang" : "beaker"; // Rhythm; Beaker hanging on the vine; Beaker hopping
+  }
   if (kind === "weight") return "stone";
   return "plain";
 }
@@ -852,6 +856,7 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   bamboo: "bamboo stick of ten",
   frog: "Rhythm the frog",
   beaker: "Beaker the monkey",
+  beakerhang: "Beaker the monkey",
   monkey: "little monkey",
   stone: "stone",
   firefly: "firefly", // "firefly 3"

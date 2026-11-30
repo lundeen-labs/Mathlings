@@ -1,9 +1,11 @@
 import type { IDBPDatabase } from "idb";
-import type { Activity, SkillId } from "../core/types";
+import type { Activity, Attempt, SkillId } from "../core/types";
 import { CONTENT } from "../content/index";
-import { BKT_DEFAULTS } from "../core/constants";
+import { generateEndlessActivity } from "../content/endless";
+import { BKT_DEFAULTS, RECENT_ITEM_WINDOW } from "../core/constants";
 import { type BktParams, initBkt, isMastered, updateBkt } from "../mastery/bkt";
 import { gatedPKnown, rangeShown, recordSolved, rungCost, skillLadders, solvedFromAttempts } from "../mastery/evidence";
+import { computeLadderState, isEndlessId, type LadderState } from "../mastery/ladder";
 import { evidenceFor } from "../mastery/strategy"; // strategy skills learn only from efficient routes
 import { selectNextItem, predictSuccess, masteredSet, type MasteryState } from "../mastery/select";
 import { retrievability, isDueForReview } from "../mastery/retention";
@@ -30,7 +32,7 @@ import { earnedItems } from "../rewards/earn"; // the reward catalogue's determi
 const REVIEW_CADENCE = 4;
 
 /** Items not served again until this many others have come between. */
-const RECENT_WINDOW = 3;
+const RECENT_WINDOW = RECENT_ITEM_WINDOW;
 
 /**
  * BKT's guess rate per kind of item: a three-way compare is a 1-in-3 guess, while a number pad or
@@ -52,6 +54,8 @@ export interface Session {
   submit(grade: { correct: boolean; strategy?: string }): Promise<Mathling[]>; // `strategy`: the tag a board derived (mastery/strategy.ts)
   /** Live read of per-skill mastery (for shell UI / debugging). */
   mastery(): Readonly<MasteryState>;
+  /** Current endless adaptive level state when playing endless procedural levels, else null. */
+  ladder(): LadderState | null;
   /** Whether answering the current activity right on the first try would master one of its skills. */
   wouldMaster(correct: boolean): boolean;
   /** Live read of collected Mathling ids. */
@@ -77,6 +81,7 @@ export async function createSession(
   regionId?: string,
   now: () => number = () => Date.now(),
   bypassLocks?: boolean,
+  rand: () => number = Math.random,
 ): Promise<Session> {
   const database = db ?? (await openMathlingsDB());
 
@@ -171,11 +176,20 @@ export async function createSession(
   }
 
   /**
-   * Practice past mastery, so a finished region never dead-ends: the items of its mastered skills
-   * not yet answered right, easiest first, then the rest in turn. It never gates or unlocks anything.
+   * Practice past mastery, so a finished region never dead-ends: when scoped to a region whose
+   * static curriculum is finished, generate endless adaptive levels across all regional kinds.
    */
   function pickStretch(): Activity | null {
     const mastered = masteredSet(mastery);
+    const regionMastered =
+      regionSkills && regionSkills.size > 0
+        ? [...regionSkills].every((s) => mastered.has(s))
+        : false;
+    if (regionId && regionSkills && regionSkills.size > 0 && (regionMastered || bypassLocks)) {
+      const state = computeLadderState(regionId, [...regionSkills], attempts, mastery);
+      const endless = generateEndlessActivity(state, elo, rand);
+      if (endless !== null) return endless;
+    }
     const open = basePool.filter((c) => !recent.includes(c.id) && c.skills.every((s) => mastered.has(s)));
     return open.find((c) => !c.skills.every((s) => solved.get(s)?.has(c.id))) ?? open[0] ?? null;
   }
@@ -190,6 +204,7 @@ export async function createSession(
       (a) => expectedSuccess(elo, a.id),
       bypassLocks,
       (a) => rungCost(a, solved, ladders),
+      rand,
     );
     const reviewItem = pickReview(nowMs);
 
@@ -212,6 +227,10 @@ export async function createSession(
   return {
     current: () => current,
     mastery: () => mastery,
+    ladder: () =>
+      current && isEndlessId(current.id) && regionId && regionSkills && regionSkills.size > 0
+        ? computeLadderState(regionId, [...regionSkills], attempts, mastery)
+        : null,
     owned: () => owned,
     close: () => database.close(),
     wouldMaster(correct) {
@@ -249,14 +268,16 @@ export async function createSession(
       }
 
       // Append the raw attempt to the on-device trace (continuous-learning substrate).
-      await putAttempt(database, {
+      const entry: Attempt = {
         activityId: answered.id,
         skills: answered.skills,
         correct: grade.correct,
         predicted,
         ts: nowMs,
         ...(grade.strategy !== undefined ? { strategy: grade.strategy } : {}), // the strategy tag, only when the board derived one
-      });
+      };
+      attempts.push(entry);
+      await putAttempt(database, entry);
 
       // Advance the online Elo model with this outcome (Birdbrain-style).
       elo = updateElo(elo, answered.id, grade.correct);

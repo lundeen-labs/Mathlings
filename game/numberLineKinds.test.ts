@@ -43,7 +43,7 @@ describe("the counting kinds' place, guide and board", () => { // guides, boards
         expect(guideFor(a), a.id).toBe("beaker"); // Beaker hosts it
         expect(numberLineTheme(a), a.id).toBe(board); // its own board
         expect(boardThemeFor(a)).toBe(board); // the Stage draws the same
-        expect(skinFor(a, "marker"), a.id).toBe("beaker"); // Beaker is the marker
+        expect(skinFor(a, "marker"), a.id).toBe(board === "vines" ? "beakerhang" : "beaker"); // Beaker hangs on the vine, hops elsewhere
         expect(skinFor(a, "marker", "pictorial")).toBe("pin"); // a plain marker when drawn
       }
     }
