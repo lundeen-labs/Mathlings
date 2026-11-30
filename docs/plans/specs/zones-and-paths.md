@@ -1,6 +1,6 @@
 # Zones and paths: design spec
 
-- **Status:** design, 2026-11-29. Nothing here is built yet.
+- **Status:** design, revision 4 (2026-11-30: critique resolutions, see the section before §0); first written 2026-11-29. Nothing here is built yet.
 - **Asked for by:** Tyler, 2026-11-29: *"what about outer space and learning about the universe.. and there's a lot
   more themed areas you're not including ... different zones need to stay within their zones but yet lead to other
   zones"*. His standing rules still hold: every number and piece belongs to its place; every land has its own
@@ -21,6 +21,54 @@
 - **Supersedes:** world-design §4 "arrive_land after the previous land is helped" and the order-based "next land"
   lines; story-bible §2's "the Star Rocket is built from every souvenir" (already fixed in world-design §7.5, not yet
   in `story/lands.ts`); Starlit Space as a Grade 3 math land (§4.3, owner question Q1).
+
+---
+
+## Revision 4 (2026-11-30): critique resolutions
+
+This section answers the critique and is **binding**: where it disagrees with a later section it wins, and where it
+disagrees with the whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md`) the plan wins. The ZP packages in §8
+keep their scope and gates but run inside the plan's packages: W1-SESSION (ZP2), W1-STORY (ZP4 and the W1 part of
+ZP5), W1-NAV (ZP1, ZP3, ZP7's core, ZP12's Rest), W2-WORLD (ZP5), W2-NAV (ZP8-ZP12), W1-VOICE (ZP14, made incremental),
+W1-QA (ZP15's infrastructure). ZP13 is dropped: the space spec's SU-08 replaces it.
+
+### High issues
+
+| # | Issue | Resolution | Plan package |
+|---|---|---|---|
+| H1 | Review calls press on the child's feelings | Plan D14. Review and visit calls are news or curiosity from the friend ("Shelly found new shells at Shell Beach"), never a need. The heart badge is removed; the one review symbol is the reward spec's napping little star. At most one spoken review call per local day across all pages; a "Not now" on any offer silences that offer for the day. The copy lint bans "miss you", "missed you", "lonely", "sad", "waiting for you", "need you" and "come back" in calls. Radesky et al. 2022 (JAMA Network Open, doi 10.1001/jamanetworkopen.2022.17641) is cited in §2.1 and §5.3. | W1-STORY, W1-NAV, W1-REWARD |
+| H2 | Exponential narration enumeration | ZP4 adopts voicepacks VP17: every beat is a list of pieces with one speaker each, and no piece names two places. The next-friend hand-off is the next guide's own clip, one per place. `allStoryPieces()` is linear; a test bounds it under 50 ms with every place live. The `land:<land>@story` tags in §6.3 become `story`. | W1-STORY, W1-VOICE |
+| H3 | Starlit Space is designed twice | §4.3 is reduced to a pointer: `docs/plans/specs/space-universe.md` is the design (Rocket Yard with Tardi the Water Bear, Planet Parade's Wonder Deck, graded `moon_shapes`, kind ids S22-S26, `fin_lengths` ending at Rocket Yard, the sky setting). ZP13 and the Spindle lines are dropped; §1.4, §4.8, §4.10, §6.1 and §6.2 follow the space spec's counts. Science Q9, this spec's Q1 and Q11 and space Q3 are one question, plan Q3. Science bridge lines are never spoken inside play: science bridges supply data to the recommender, and their words become offer calls. | W2-WORLD, W3-SPACE-A |
+| H4 | First release and waves contradict dependencies | Re-derived in the plan: W1 delivers Z1 (exact-place pools), Z3 (moments in every land), L1 (a choice nearby), L4 (Rest), the recommender and hear-first; W2 delivers errands, signposts with badges and path lines, trips, the journal and the zone probe. ZP14 is incremental: each package registers its own line source in `audio/lineSources.ts` (W1-VOICE). The errand intro uses `preludeFor`, which W1-PLAY owns, so it no longer waits for science SC-02. The claim that the first release delivers "every rule" is withdrawn. | plan §6 |
+| H5 | Ownership not split; `tsc` breaks; orphan files | New `StoryInput` fields (`here`, `arrived`) are optional with today's behaviour as the default. `session.current()` stays an `Activity` and `session.why()` is added beside it. Orphans assigned: `settings/settings.ts` and `SettingsView.tsx` (W2-REWARD, which adds every W2 setting), `parent/*` additions (W2-REWARD), `shell/App.test.tsx` key pins (each wave's shell package), `world/state.ts hostLine` (W1-NAV), `world/copy.test.ts` (W1-NAV), the rewards read-only helpers `errandsDelivered`, `wondersSeen`, `landsArrived` (W1-REWARD), `scripts/godot-data.ts` (W1-CONTENT), `rewards/rewardCatalog.ts` (W1-REWARD), `DRAWN_NATIVES` (W2-WORLD, then each land package), `world/land-maps.json` (W2-WORLD, then each land package). `RestView` is built in W1-NAV with the `rest` view. | plan §6 |
+| H6 | A wonder place with no skills breaks readers | Plan C15: `countedPlaces(land)` excludes wonder places from helped, land-helped, stickers, the recommender, the World key and land dots; `openPlaceById` opens them without starting a graded session; story tests accept 0 skills for wonder places. `story/progress.ts` placeState and `rewards/rewardCatalog.ts` are assigned (W1-STORY, W1-REWARD). | W1-STORY, W1-REWARD |
+| H7 | Errand items leak into mastery, packs and Godot | Every errand item carries the receiving `place`, so Z1 holds; `scopePool` serves an errand item only while its note is held. Errand items have `rung: null` in the manifest, so they never join a ladder. `scripts/godot-data.ts` excludes items with `errand`. Tests for each. | W1-CONTENT, W2-NAV |
+| H8 | Errands are decorative; two grade the wrong skill; one fact is wrong | Rule: the receiving task can be solved only with the carried information, and it assesses the receiving skill. A validity test rejects an errand whose receiving item can be answered from the note's marks alone. `banana_count`: Shelly asks "Bring me as many shells as Beaker's bananas", and the note carries only the count. `drum_beats` is redesigned: the note says "come when it is dark" and Tucker's task is choosing lantern or drum and testing (1-PS4-4). `ten_hens` is dropped. `warm_rock` becomes "sun or shade?" (no midday claim; sunlit rock is warmest in the early afternoon). Z2 for notes: a note is a paper card drawn in the sender's land; the receiving item uses only the receiving land's pieces, so `plant_leaves` and `dino_eggs` draw the receiving land's objects. | W2-NAV |
+
+### Medium issues
+
+| # | Issue | Resolution |
+|---|---|---|
+| M1 | Exact-place pools can starve spaced review | A review offer for any due skill stays on every land page until taken (spoken at most once a day). ZP3 adds a simulation to the notebook: due reviews offered per week for learners who stay in one land; the gate is every due review offered within 7 days. Re-dressing a decayed prerequisite in the current land's look is plan Q25 (default no). |
+| M2 | Taps start or travel at once; compass words | Every station and signpost has a hear-first ear button (≥ 56 px) that speaks the badge and the destination; the arrow highlights and shows the receiver's face. Compass words stay only in screen-reader labels, never in speech. |
+| M3 | Too many badges | At most one badge per station and arrow, by priority note > review > pick > tricky; one review symbol (the napping star). A component test counts badges. |
+| M4 | Rest depends on mastery events | Every visit is an adventure arc: 6-8 items, or the end of a place visit, ends with a Rest choice; mastery moments add to it. The §1.3 vignette is rewritten so Push Park is not helped on a first visit. |
+| M5 | Narration count leaves out large sources | The inventory is produced by W1-VOICE's coverage script, not estimated. It counts next-friend pieces, next-door lines, Jungle guide hellos (7 places), the Star Map text, the Today summary and the Q1 re-voicing of the Reef's hints (862 items). The core floor is budgeted against voicepacks G18. |
+| M6 | The zone probe cannot see what is drawn | The probe builds every item's scene through `scenes/*` at each tier and renders in happy-dom, reading `[data-skin]` and the Stage `pieceArt` sprite ids; it checks the land's sound scene against the audio spec. |
+| M7 | Android Back has no plugin | `@capacitor/app` with a back-button handler in `shell/useWorldNav.ts` (back = up one view; on the World map it asks the grown-up gate before exit). W1-QA owns `package.json`; W1-NAV owns the handler; the APK check runs `mobile:sync`. |
+| M8 | The copy lint contradicts content | Banned are time-pressure phrases ("hurry", "quick, before", "last chance", "time is running out"), not single words; the guide's sound word is exempt from the length rule; the lint runs over the reused hellos. |
+| M9 | Reading lands cite standards wrongly; no builder | Bone Hall drops RI.K.6 (labels and captions are RI.K.7 and RI.1.5); picking a picture does not claim SL.K.3. Comprehension has one owner, W4-READ-COMP (plan §6.2). Takacs, Swart and Bus 2015 is cited for the read-aloud books. |
+| M10 | Living dinosaur hosts | Dino Valley's guides are living animals with a fossil hobby: Tess the Tortoise, Peep the Chicken (a living dinosaur relative, with a sourced fact), Croc the Crocodile and Hero the Heron. Dinosaurs appear only in the books, fossils and the museum models (plan Q4). |
+| M11 | The journal's map and day limits form a collecting loop | The Star Map draws only paths walked and notes delivered, never empty slots or faint unwalked paths. A sender offers its note whenever it is eligible at the end of a visit, so offers are predictable. §5.3: day-based limits are never shown or hinted to the child. |
+
+### Low issues
+
+The current-state paragraph now says 7 Jungle and 4 Reef places play; `pearl_tower` goes Reef to Jungle and its note
+shows tens sticks and ones dots (or says the number only). Named lazy chunks and budgets for the journal tabs,
+RestView, NoteCard and the recommender data are in plan C17; today's attempts are read through the `byTs` index; a
+Lighthouse run covers launching into a non-Jungle land. The journal has 4 tabs (Today, Star Map, Notes, Lands; the
+subject pages, Wonders and My tests sit inside Lands) so it fits 667 px. Far offers are spoken by this land's host
+("Kip at the waterfall has something for you"). More themed lands open through the plan's new-land checklist (§9).
 
 ---
 
@@ -723,76 +771,13 @@ science 18 including one wonder place), 25 paths, 50 arrows. The pinned tests in
 
 ### 4.3 Starlit Space: the sky, space and building
 
-The painting already exists (`public/sprites/lands/space/`): a flowered garden island floating among stars, with a
-moon crater full of flowers, a ringed-planet platform, a comet platform and a starry wooden bridge. The four places
-keep their ids and stages (no saves exist for a charted land). One fifth stage is measured on the same painting, the
-grassy rise at the top left, for the telescope. That needs no repaint, only one Blender prop.
-
-The night animals stay. Each one's real behaviour **is** the sky pattern its area teaches: a moth that flies by
-moonlight, a bat that wakes at sunset, a firefly that glows on long summer evenings. Their facts stay true, because
-they describe the real animals. One new native joins them, a cross spider. Two cross spiders really flew to space in
-1973 and learned to spin webs while floating (Skylab 3; https://www.airandspace.si.edu/collection-objects/spider-arabella-skylab-3/nasm_A19740484001).
-The child-facing fact stays gentle: "Spiders like me once rode to space and spun webs while floating."
-
-| Place (id) | Guide | Topic card | Skills (standard) | Kinds and variants (≥ 3, world-design §7.3) | Pieces and board (Blender) |
-|---|---|---|---|---|---|
-| Moon Garden (`moon_garden`) | Lumi the Luna Moth | SCIENCE · Moon & Stars | `science.space.stars_night` (1-ESS1-1: stars are seen at night, not by day; the moon is seen at night and sometimes by day) | `sky_cycle:stars`, `sky_cycle:moon`, `sky_sort:day_night` | A sky window over a flowered crater rim; moon, stars and sun as moon-flower tokens; day and night bins as two flower beds |
-| Comet Slide (`comet_slide`) | Nova the Bat | SCIENCE · Day & Night | `science.space.sky_patterns` (1-ESS1-1: the sun and moon appear to rise, cross the sky and set). The charted id stays; its label changes. | `sky_cycle:sun`, `sky_cycle:predict` (where next), `sky_order:sun_path` (morning, midday, evening cards) | A hill horizon on the comet platform; the sun as a glowing comet-ball on an arc track with 8 stops |
-| Star Bridge (`star_bridge`) | Twinkle the Firefly | SCIENCE · Daylight & Seasons | `science.space.daylight` (1-ESS1-2; the same id the science spec proposes) | `daylight:compare`, `daylight:order`, `daylight:predict` | Daylight as glowing bars of fireflies along the bridge's planks; four season lanterns |
-| Planet Parade (`planet_parade`) | Spindle the Cross Spider (new) | SCIENCE · Build & Test | `science.eng.define_problem` (K-2-ETS1-1), `science.eng.shape_function` (K-2-ETS1-2), `science.eng.compare_designs` (K-2-ETS1-3) | S21 `problem_pick`, S22 `build_for_job`, S23 `test_two` (§4.8) | A rover on the ring track; wheels (thin, wide, spiky), noses (flat, pointy), legs; dust, sand and ice tracks; a test chart drawn as web strands |
-| Owl's Telescope (`owls_telescope`, new, `wonder: true`) | Orbit the Owl | SPACE · Wonders | none | The telescope of wonders, ungraded | A brass telescope on the rise; 12 wonder pictures |
-
-**Prerequisites** (inside the story-order rule, which forbids a prerequisite from a later land):
-- `sky_patterns`: `number_sense.compare`, rewired from `science.earth.weather` as the science spec proposes. The
-  Wetlands come later in story order than Starlit Space.
-- `stars_night`: `sky_patterns`.
-- `daylight`: `sky_patterns` and `number_sense.compare`.
-- `define_problem`: none.
-- `shape_function`: `define_problem`.
-- `compare_designs`: `shape_function` and `number_sense.compare`.
-
-The land's gateway is `sky_patterns`.
-
-**The telescope of wonders** (`space/wonders.ts`, `space/WonderWindow.tsx`). Twelve looks, each with a Blender-rendered
-picture that turns slowly (still under reduced motion), one line in Orbit's voice, the NASA page the fact comes from,
-and, for grown-ups, the standard it previews:
-- the Sun is a star (5-ESS1-1)
-- Earth is a ball (a turning globe seen from the rocket window)
-- the Moon has craters
-- footprints stay on the Moon because there is no wind
-- planets travel around the Sun
-- Saturn's rings
-- Jupiter is the biggest planet
-- Mars is red with rust-coloured dust
-- astronauts float on the space station
-- comets are ice and dust
-- the Moon looks different through the month (a picture strip, never a quiz)
-- spiders that spun webs in space
-
-The child taps to look. Nothing is asked, nothing is counted, nothing is gated. A look seen goes to the journal's
-Wonders tab. **Acceptance:** each fact is checked against a NASA page (`spaceplace.nasa.gov` or `nasa.gov`), and the
-URL is stored beside it, like `factSource` in `story/lands.ts`.
-
-**Land data:**
-- `teaches`: "The sun, moon and stars in our sky, daylight through the year, and building and testing like an engineer."
-- `vehicle`: "The Star Rocket, decorated with a souvenir from every land you have helped." This drops "built from",
-  which reads as a gate (world-design §7.5).
-- `souvenir`: "a star compass". The Star Map is the journal's page, not a prize.
-- `arrival`: "Blast off! The Mathlings came from the stars. Look how bright they are!"
-- `farewell`: "The stars spell a thank you, just for you!"
-- **Catchphrases and roster roles change with the topics.** Today they name the Grade 3 math: Lumi "Which is
-  closer?", Nova "Mark it on the line!", Orbit "How long did it take?", Twinkle "Find the rule!", and the `role`
-  strings in `game/characters/roster.ts` ("Rounding in the Moon Garden" and so on). The new ones are Lumi "Look up
-  at night!", Nova "Where is the sun now?", Twinkle "Long days, short days!", Orbit "Look closer, look farther!" and
-  Spindle "Build it, then test it!". Each guide's `sound` and real-animal fact stay as they are.
-
-**Lore.** story-bible §2 gains one paragraph. The storm scattered the Star Map, and every idea a child truly
-understands lights its star again, whether it is a number, a sound, a word or how the world works. The Mathlings
-remain the math creatures. What the reading and science lands give back is the rewards spec's decision.
-
-**What leaves Starlit Space.** `base_ten.round`, `time.elapsed`, `data.line_plot` and `operations.patterns` move to
-Observatory Peak (§4.7). The Star Bridge's planned "one favour from every land" finale review is dropped. Errands and
-friends' visits do that work across the whole World instead (§3.6).
+**Revision 4:** this section is now a pointer. `docs/plans/specs/space-universe.md` is the single design of Starlit
+Space: a K-2 science land of five areas (Comet Slide, Moon Garden, Star Bridge, Rocket Yard with Tardi the Water Bear,
+and Planet Parade's ungraded Wonder Deck), kind ids S22-S26 (S21 stays the science spec's "dress for the weather"),
+graded `moon_shapes`, the sky setting, the Star Rocket and the finale. The decision is the whole-game plan's D4 and
+question Q3. The earlier text of this section (engineering at an unnamed place with Spindle the Cross Spider, 12
+telescope wonders, a never-graded Moon) is withdrawn; ZP13 is dropped and the space spec's SU-08 replaces it. World
+counts: 17 lands, 78 areas, 25 paths, as before.
 
 ### 4.4 Folktale Farm (reading: stories and words)
 
@@ -1122,6 +1107,11 @@ sizes.
 
 ## 8. Work packages
 
+> **Revision 4 (2026-11-30):** the waves, merge points and file ownership in this section are superseded by the
+> whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md` §5-§6), which runs every package below inside one of its
+> wave packages with one owner per file per step. The scope, acceptance gates and sizes listed here still apply.
+
+
 Each package lists the files it owns. Where two packages must touch one file, they land in sequence, and the table
 says so. Sizes: S is up to 2 days, M up to a week, L more than a week.
 
@@ -1140,7 +1130,7 @@ says so. Sizes: S is up to 2 days, M up to a week, L more than a week.
 | ZP10 | Errand intro in play | `world/errandPrelude.ts` and the `preludeFor` call in the player (one line, under science SC-02's prelude seam) | science SC-02, ZP9 | The intro plays before the ask, captioned, skippable by the first touch | S |
 | ZP11 | The journal as the thread | `story/journal/TodayPage.tsx`, `StarMapPage.tsx`, `NotesPage.tsx`, `WonderPage.tsx`, `story/journal/derive.ts` (+ test), `story/JournalView.tsx` (tabs, a slot for science's "My tests", voice on tap, paintbrush instead of padlock), `story/StoryViews.test.tsx` | ZP1, ZP9 (notes); ZP13 for wonders (the tab is empty until then) | Derivation tests; axe on every tab; fits 667×375 | L |
 | ZP12 | Rituals | `world/rituals.ts` (lines and rules), `world/RestView.tsx` (+ test), `shell/rituals.ts` (welcome back and welcome home, called from `useWorldNav`) | ZP7, ZP11 | e2e 5 and 6; no countdown text; once-a-day welcome home | M |
-| ZP13 | Starlit Space wonders | `space/wonders.ts` (12 looks with NASA sources), `space/WonderWindow.tsx` (+ test), `public/sprites/wonders/**`, the telescope prop, Blender model files that use the kit unchanged | ZP5; the piece-art pipeline | Every fact has a source URL; nothing graded or stored except `memory.wonders`; reduced motion honoured | M |
+| ZP13 | **Dropped in revision 4** (the space spec's SU-08 replaces it). Was: Starlit Space wonders | `space/wonders.ts` (12 looks with NASA sources), `space/WonderWindow.tsx` (+ test), `public/sprites/wonders/**`, the telescope prop, Blender model files that use the kit unchanged | ZP5; the piece-art pipeline | Every fact has a source URL; nothing graded or stored except `memory.wonders`; reduced motion honoured | M |
 | ZP14 | Narration sources | `world/lines.ts` (`worldNarration()`), `world/state.ts` (`worldLines()` extended), one source call in `audio/lines.ts` (VP1's file, one line) | ZP3, ZP4, ZP9, ZP11, ZP12, ZP13 | Every new line enumerated with speaker and heard tag; the pending-batch rule green; coverage lists them | S |
 | ZP15 | End to end and pictures | `e2e/zones.spec.ts`, `e2e/journal.spec.ts`, `playwright.config.ts` (a `desktop-1440` project), screenshot baselines, `scripts/mobile/fit-check.mjs` (new screens) | ZP7-ZP12 | §7.2 and §7.3 green in the container and on Windows | M |
 | ZP16 | New lands' art and voices | Paintings for Folktale Farm and Dino Valley (`scripts/sprites/generate.py` runs, `public/sprites/lands/{farm,dino}/`, entries in `world/land-maps.json` after ZP5), native frames (`cast.py` entries, `DRAWN_NATIVES` as each ships), voices (`voices.json` rows through voicepacks §6.4) | ZP5; the reading slices that build R17-R25 | Each land reviewed by Tyler at the Jungle's level of detail; the native test matches `public/sprites/` | L (GPU machine) |

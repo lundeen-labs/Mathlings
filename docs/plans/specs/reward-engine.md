@@ -1,6 +1,12 @@
 # The reward and practice-motivation engine: design spec
 
-- **Status:** design, 2026-11-29. Nothing in this spec is built yet.
+- **Status:** design, revision 4 (2026-11-30: critique resolutions, see the section before §0); first written 2026-11-29, second pass. Nothing in this spec is built yet.
+- **What the second pass changed:** every repository claim was re-read against the working tree (several line
+  numbers were wrong and are fixed; the catalogue now holds 48 items, not 45, because Octopus Cave opened); the
+  research was re-searched, so most findings and app facts are now (S); three findings were added that change the
+  design (storage and retrieval strength, §2.2; material rewards for helping, §2.1; spacing in young children, §2.2);
+  and four sections are new: the rule register (§3.19), the sound and animation budget (§3.10.5), the snapshot caps
+  (§3.11.3) and the journal seam (§3.15).
 - **Asked for by:** Tyler, *"...the reward engine system needs to be implemented meticulously and sagaciously that
   will want kids to continue playing and repeating activities to sharpen their knowledge"* (2026-11-29). His
   standing rules also apply: every number and piece belongs to its environment; every land has its own animals,
@@ -33,8 +39,47 @@
 
 **Evidence labels.** (S) checked with a web search in this session. (C) checked in a sibling spec, which is named.
 (R) read in this repository, with a file and line. (M) from memory, not re-checked: verify before quoting.
-(U) my inference, estimate or simulation. The session's shared web-search budget ran out part-way through, so
-several app facts are (C) or (M); §10 lists what still needs checking.
+(U) my inference, estimate or simulation. The second pass re-searched the research and the apps; what is still (M)
+is listed at the end of §10.
+
+---
+
+## Revision 4 (2026-11-30): critique resolutions
+
+This section answers the critique of the second pass and is **binding**: where it disagrees with a later section it
+wins, and where it disagrees with the whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md`) the plan wins. This
+spec is now **the one reward engine** for every subject (plan D2): math's Facts Garden becomes each little star's
+per-fact view, math's Spot the slip becomes the tricky game's "help your little star" round, and the `Why` union,
+the "You remembered" line and every child-facing reward line live here. The RW packages in §8 run inside W1-REWARD,
+W1-REWARD-UI, W1-DATA, W2-REWARD and W5-TRICKY.
+
+### High issues
+
+| # | Issue | Resolution | Plan package |
+|---|---|---|---|
+| H1 | "Today" content is stale (14 skills, 48 items) | At HEAD 27 skills play in 11 places with 11 guides; the catalogue formula gives 65 items. Every "today" table (§4.1 creatures, §4.3 gifts, §4.5 tricky games, §3.7.4 memories, §3.8 and §6.1 counts) is **generated** from `story/lands.ts` and `SKILL_DAG` by `rewards/creatures.ts` and the catalogue, and `rewards/coverage.test.ts` fails when a live skill or place lacks a row, so the tables cannot drift again. The 13 skills without rows (Jaguar Rocks, Toucan Treetops, Hammock Hollow, Coral Garden) get theirs in W1-REWARD. The revocation fix covers every skill without a Mathling, not only the Reef's. | W1-REWARD |
+| H2 | "The spark adds 0 ms" cannot be built | W1-PLAY adds one seam to `useActivityMachine`: a pending `holdUntil` event may extend the celebration once, carrying the spark clip's measured length. The spark is silent apart from its caption by default; it speaks only when the extension is granted. §3.10.5 is restated against the real beat (the longer of the guide's celebration animation, 1,500-3,500 ms, and the praise hold, capped at `PRAISE_HOLD_CAP_MS`), not `CELEBRATE_MS`. Invariant 20: the next item's question never starts before a spoken spark clip ends. | W1-PLAY, W1-REWARD-UI |
+| H3 | Parasocial pressure and promises before the fact | Plan D14. No signal after an absence or tied to a nap names a feeling of the guide's; the zones spec's heart badge and "I miss you!" are removed (zones revision 4 H1), and `rewards/copy.test.ts` lints their lines too. Invitations carry no promise: "Shh, Bitsy is napping. Shall we play at Shell Beach?". Banned: "to wake", "wake up when you", "if you play", "so she will". The peek glimmer is dropped. The family playtest's release gate records worry words and "how do I get" questions. | W1-REWARD, W1-STORY |
+| H4 | Packages are not disjoint; circular dependencies | Deleting `FriendshipMoment.tsx`, `MyJungleView.tsx` and `CollectionView.tsx` happens in W2-SHELL, the package that owns `shell/App.tsx` in W2, with `rewards/friends.test.ts` updated there. `rewards/noVariableRatio.test.ts` has one owner (W1-REWARD); its scan reads the files in `RULES` plus a `SCANNED_DIRS` list in the same file, and math, zones and space ask for additions as hand-offs. Coverage invariants 10 and 11 split: each package tests its own coverage, and the whole-world coverage runs in each wave's QA package. RW-07's register lists only files that exist in its wave. Session simulations run through the real session in W1-SESSION's `shell/sessionSim.test.ts`. `seedCreatures` takes the sticker-to-skill map as an argument, so persistence never imports rewards. `rewards/lines.ts` is the single source of child copy. Owners named: `worldmap/WorldMapView.tsx` (W1-NAV), `rewards/index.ts` (W1-REWARD), the `onCompleted` signature (W1-PLAY, plan C3). | plan §6 |
+
+### Medium issues
+
+| # | Issue | Resolution |
+|---|---|---|
+| M1 | The variable-ratio defence covers only randomness | §5.3.1 now argues interval schedules too. Every growth step is shown with its cause ("You remembered it on another day, so Bitsy grew"), and a test fails if a stage step renders without that line (plan D15). **Partial disagreement on daily play:** growth is gated on calendar spacing because spacing is what strengthens memory (Cepeda et al. 2008), so a daily player reaches a stage in fewer days (1, 4, 11, 25) than a weekly player (7, 14, 21, 35) but needs **more sessions** for it (25 against 5); per session, daily play earns nothing extra, so there is no pull to come back daily. Grown-ups can hide growth (`growthShown`, plan Q11). Release gate: the family playtest compares free-choice play with growth shown and hidden. |
+| M2 | Bundle plan covers only the entry | Named budgets (plan C17): reward engine chunk ≤ 18 KB, reward views ≤ 15 KB each. `useRewards` and `announce` load behind a lazy boundary; submits made before the recorder loads are queued and replayed in order; the `creatures` keys are read at boot (a few hundred bytes) so `earned` never falls back. |
+| M3 | Naps and the session can disagree | One `isSkillDue(skill, facts, now)` in `mastery/retention.ts` (W1-SESSION) serves the session's review score, App's due review, the map and `isNapping`; for fact-only skills it uses the facts' DSR. Invariant: every napping skill has an item its place's session will serve next as a review. |
+| M4 | Each skill's rewards run out | After starlight each remembering lengthens the star's awake time (its next nap comes later, from DSR stability), and the den's light reflects how much is remembered now, never a count. Seams: reading's bookshelf is a neutral history (reading revision 4 M11); science's observation journal is read only. One cross-subject table of entry points: the tricky badge is the only challenge entry (no "Harder, please"), threshold mastery 0.95; waking napping stars is the only review entry; the per-fact view lives inside the star; at most one signal per station card. |
+| M5 | iOS Safari deletes storage after 7 days | Cited from voicepacks §5 as (C). On iOS Safari without install, grown-ups see an add-to-Home-Screen and backup prompt before the first little star comes home (plan Q17); risk 5 gains the eviction case and a test plan. The certificate uses `@capacitor/share` in the apps and a download on the web. |
+| M6 | Up to 5 star buttons at one station | A station cluster: one button of ≥ 56 px per place opens its stars; its shape shows how many are home and asleep (never a numeral). The Jungle map and the land pages with stars join `check:fit` on all 6 phone sizes; `worldmap/WorldMapView.tsx` belongs to W1-NAV. |
+
+### Low issues
+
+`dayIndex` and `now` clamp to the largest value seen; future-dated rows never count for growth; old rows' `day` is
+fixed once at the v4 migration. Invariant 19 reads "every function named in `RULES` is exported, pure and tested".
+Importing a v3 backup runs `seedCreaturesFrom(snapshot, stickerSkillMap)`. The stage word "bright" becomes "glowing".
+`own_way` needs a lower-tier first try at that place before an abstract one. A den detour keeps the session alive and
+returns to the same item (an e2e step checks it).
 
 ---
 
@@ -50,7 +95,10 @@ nothing is ever taken back. Each place's guide keeps a short **scrapbook of memo
 the day you kept trying, the day you did it with just numbers, the day you remembered it later), and the friendship
 deepens with those, not with volume. A mastered place offers its guide's **tricky game** (harder numbers, a new
 context, or the little star itself trying and slipping so the child can help), and the first success teaches the
-little star a trick. Gifts, souvenirs, stickers, backgrounds and themes are earned by mastery alone, built
+little star a trick. Size and sleep mean two different things on purpose: how big a little star is shows how well the
+idea is stored (it only ever grows), and whether it is awake shows how easy the idea is to recall right now (it dips
+with time and comes back with one try). This is Bjork and Bjork's split between storage strength and retrieval
+strength, drawn as a creature. Gifts, souvenirs, stickers, backgrounds and themes are earned by mastery alone, built
 automatically for every land from `story/lands.ts`. Nothing is promised in advance: the child hears what they did and
 what it shows, after the fact. Every rule is a pure function of the attempt log and mastery, every high-water mark is
 stored so nothing is lost, and grown-ups see every rule and a plain-words progress report.
@@ -61,11 +109,11 @@ stored so nothing is lost, and grown-ups see every rule and a plain-words progre
 |---|---|---|
 | What is the living thing? | One **little star** per skill. Math: Mathling. Reading: Wordling. Science (and Starlit Space): Wonderling. Each is composited from layers: the family's body for its stage, the skill's emblem and tint, the land's accessory (a leaf hat in the Jungle, a shell in the Reef). | Lore says a Mathling comes out of hiding when a child truly understands its idea (story-bible §2). Layers make every skill in every land look like it belongs there without one hand-made creature per skill. |
 | Where does it live? | In its own land: beside its guide on the land page, and in the land's **den** (Jungle Treehouse, Reef Grotto, ...). A World-level **den hall** shows a door per land. | Zones rule Z2: what is seen in a land belongs to it. |
-| How does it grow? | Five stages after it comes home: home, growing, big, bright, starlight. A stage step needs the **first try of that skill on a later day** to be right, with at least 1, 3, 7 and 14 calendar days since the previous step. | Retrieval after a gap is the learning (Roediger and Karpicke 2006, S); the best gap grows with the retention wanted (Cepeda et al. 2008, S). Massed play cannot grow it. Speed is never read. |
+| How does it grow? | Five stages after it comes home: home, growing, big, bright, starlight. A stage step needs the **first try of that skill on a later day** to be right, with at least 1, 3, 7 and 14 calendar days since the previous step. | Retrieval after a gap is the learning (Roediger and Karpicke 2006, S); the best gap grows with the retention wanted (Cepeda et al. 2008, S); with young children an expanding schedule beat an equal one at a one-day delay (Vlach, Sandhofer and Bjork 2014, S). Massed play cannot grow it. Speed is never read. |
 | When does it nap? | When a review of its skill is due: the same retention rule the session already uses (`mastery/retention.ts`). Any graded item of that skill wakes it, right or not. A miss never makes it nap. | The review is due anyway; the nap makes it visible and warm. Practising always wakes, so a nap can never follow a mistake. |
 | What deepens a friendship? | Up to 6 memories per place guide, each a first time something real happened at that place (met, kept going after a miss, did it the abstract way, place helped, remembered it on a later day, solved the tricky game). Depth unlocks a second true animal fact, a special hello by name, and a "picture of us". | Relatedness (Ryan and Deci 2000, S; Calvert et al. 2019, C). Memories reward different kinds of effort once each, so grinding or failing on purpose gains almost nothing. |
 | Repeat a mastered skill? | Naps (review at the right time), growth (remember on later days), the guide's **tricky game** (desirable difficulty; one trick per little star), errands from other lands (zones spec), the math Facts Garden (math spec). | Each repeat trains something: retrieval, spacing, transfer or fluency. |
-| What is owned? | Stickers, companions (little stars), gifts (one per place, from its props), souvenirs (one per land), backgrounds (one per place and land), themes (one per land, plus today's). All mastery-earned, generated per land. Calm, high-contrast and default themes always owned. | Today's catalogue is Jungle-bound and runs out at 8 mastered skills (R: `rewards/rewardCatalog.ts:44-47`). |
+| What is owned? | Stickers, companions (little stars), gifts (one per place, from its props), souvenirs (one per land), backgrounds (one per place and land), themes (one per land, plus today's). All mastery-earned, generated per land. Calm, high-contrast and default themes always owned. | Today stickers are built for every open land (48 items in all; R: `rewards/rewardCatalog.ts:258-270, 338`), but companions, backgrounds, themes and friendships are Jungle-only (R: `rewards/rewardCatalog.ts:273-322`, `rewards/friends.ts`), and the count-based items run out at 8 mastered skills (R: `rewards/rewardCatalog.ts:44-47`) while 14 skills already play. |
 | Count-based rewards? | **None new.** No rewards for activities completed, hints used, sessions or days. The 4 existing milestone stickers and 4 count themes stay owned and earnable (old saves). | Completion-contingent and engagement-contingent rewards undermined interest (d = -0.36, -0.40; Deci, Koestner and Ryan 1999, S). |
 | Does the child hear how to earn things? | No. A locked spot says "Who will sit here? We will see!" After the fact, the guide says what the child did and what it shows. Grown-ups see every rule. | Expected rewards undermined preschoolers' later free drawing; unexpected ones did not (Lepper, Greene and Nisbett 1973, S). |
 | Announcements | In play, at most one **spark** per item (a corner vignette inside the existing celebration beat). Between items, at most one **card** (dismissed by the child, never by a timer), at most 3 cards a session; the rest wait on the den's "new" ribbons and the journal's Today page. Place and land gifts ride inside the zones spec's thank-you moments. | Pre-readers need time and voice, and a flood of prizes becomes the point. |
@@ -181,19 +229,22 @@ Behind the parental gate:
 |---|---|---|
 | Three needs drive intrinsic motivation and well-being: competence, autonomy and relatedness. | Ryan and Deci (2000), *American Psychologist* 55(1), 68-78 (S) | Competence: growth that tracks real remembering. Autonomy: the child picks whom to wake, what to arrange, whether to try the tricky game. Relatedness: each guide's scrapbook and voice. |
 | In 128 experiments, engagement-contingent, completion-contingent and performance-contingent rewards undermined free-choice intrinsic motivation (d = -0.40, -0.36, -0.28), as did tangible rewards overall. | Deci, Koestner and Ryan (1999), *Psychological Bulletin* 125(6), 627-668 (S) | No reward for playing, finishing, minutes or counts (R1). Items come from mastery, are not announced, and are framed as a record (R4). |
-| In the same meta-analysis, unexpected tangible rewards did not undermine interest, and positive feedback raised it for college students but not reliably for children. | Deci, Koestner and Ryan (1999) (M: the search did not return these sub-results) | Every acknowledgement is unexpected and informational. Praise names the work; it is not relied on as a motivator for young children. |
+| In the same meta-analysis, tangible rewards were more harmful for children than for college students, and positive verbal feedback, which raised free-choice interest overall (d = 0.33), raised it less for children. Unexpected tangible rewards were analysed as their own group and did not undermine interest. | Deci, Koestner and Ryan (1999) (S for the age results and the feedback effect; M for the unexpected-reward result, which is in the paper's tables and was not shown by the search) | Every acknowledgement is unexpected and informational. Praise names the work; it is not relied on as the motivator for young children. The motivator is the activity, the friend and the visible record of what the child knows. |
+| 20-month-olds given a **material** reward for helping later helped less than those given praise or nothing. | Warneken and Tomasello (2008), *Developmental Psychology* 44(6), 1785-1788 (S) | The whole world is framed as helping friends, so this matters: a guide's **thanks and memory come first** and are the acknowledgement; a gift is a small keepsake inside that thanks, never named in advance, never the reason given (§3.8, §9.1 risk 11). |
 | Preschoolers who drew for an *expected* certificate later drew less in free play; an *unexpected* certificate did not reduce interest. 51 children; observed 1-2 weeks later. | Lepper, Greene and Nisbett (1973), *JPSP* 28, 129-137 (S) | The child never hears "do X to get Y". A locked spot is a curiosity line; the rule is shown to grown-ups only. |
-| Rewards are felt as informational (about competence) or controlling (pressure to act); informational ones support motivation. | Cognitive evaluation theory (Deci and Ryan 1985) (M) | Every reward line says what the child can now do ("You know how to make ten now"), never what to do next. |
+| Rewards are felt as informational (about competence) or controlling (pressure to act); informational ones support motivation. | Cognitive evaluation theory (Deci and Ryan 1985), as summarised in Deci, Koestner and Ryan (1999) (S) | Every reward line says what the child can now do ("You know how to make ten now"), never what to do next. A little star wears its idea's emblem, so the creature *is* information about competence, not a token for it. |
+| Games pull players in by satisfying autonomy, competence and relatedness, and need satisfaction predicted enjoyment and short-term well-being across four studies. | Ryan, Rigby and Przybylski (2006), *Motivation and Emotion* 30(4), 347-363 (S; adults and older players) | The reasons to come back are the three needs, not schedules: choosing whom to wake (autonomy), seeing an idea grow because it was remembered (competence), and a friend who remembers you (relatedness). |
 | Four-year-olds praised generically ("you are a good drawer") persisted less after a setback than those praised for the act ("you did a good job drawing"). | Cimpian, Arce, Markman and Dweck (2007), *Psychological Science* 18, 314-316 (S) | Reward copy names actions, never traits; the copy lint bans trait words (§5.4). |
 | Fifth graders praised for intelligence chose easier problems and did worse after failure than those praised for effort. | Mueller and Dweck (1998), *JPSP* 75(1) (S; older children than ours) | Same rule. The tricky game is framed as play, never as proof of ability. |
 | Parents' share of process praise at 1 to 3 years predicted children's incremental mindset at 7 to 8 (53 families; correlational). | Gunderson et al. (2013), *Child Development* (S) | Process praise, everywhere, including the grown-up report's suggested words. |
+| Praise helps children's intrinsic motivation when it is sincere, points to causes the child controls, supports autonomy and conveys competence without leaning on comparison; otherwise it can undermine it. | Henderlong and Lepper (2002), *Psychological Bulletin* 128(5), 774-795 (S) | Reward lines are true and specific (they name what the log shows the child did), never generic, never comparative, and never said when nothing happened. |
 | Children worked harder to learn for a teachable agent than for themselves ("protégé effect"), most for lower achievers. | Chase, Chin, Oppezzo and Schwartz (2009), *J. Science Education and Technology* 18(4) (S) | In the tricky game, the child's own little star can try and slip, and the child helps it (Q8). |
-| A young child's bond with a responsive character predicted better math learning (N = 217, mean age 4.87). | Calvert et al. (2019), *Child Development* (C: zones-and-paths §2.1) | Guides remember the child: scrapbook memories, a special hello by name. |
+| Children's parasocial relationship with an intelligent character, and their math talk with it, predicted quicker, more accurate math answers; socially contingent replies helped transfer to real objects (217 children aged 3 to 6, three studies). | Calvert et al. (2019), *Child Development* 91(5), "Young children's mathematical learning from intelligent characters" (S) | Guides remember the child: scrapbook memories that name real things the child did, a special hello by name. |
 | 80% of apps used by 160 children aged 3-5 had manipulative design: parasocial pressure, time pressure, lures, navigation constraints; lower-SES children met more of it. | Radesky et al. (2022), *JAMA Network Open* 5(6) e2217641 (S) | Guides never say they are sad, never ask the child to stay, never dangle a prize. Banned phrases in §5.4. |
 | Natural stopping points eased screen transitions for children aged 1-5; two-minute warnings made them worse. | Hiniker et al. (2016), CHI (C: zones §2.1) | Cards wait for the child; no timer anywhere; the Rest page shows what came home today. |
 | Choice raised intrinsic motivation, effort and perceived competence (41 studies), with diminishing returns past about 5 choices in a row. | Patall, Cooper and Robinson (2008), *Psychological Bulletin* 134(2) (C: zones §2.1) | Small real choices: whom to wake, where a little star sits, which companion. Never more than a few at once. |
 | Curiosity comes from a gap between what one knows and wants to know. | Loewenstein (1994) (C: zones §2.1) | Empty perches and the peeking glimmer invite wonder, with no promise attached. |
-| A gamified course with badges, leaderboards and coins lowered intrinsic motivation, satisfaction and exam scores over a semester. | Hanus and Fox (2015), *Computers & Education* 80 (M) | No leaderboards, coins or badge counts. |
+| A course gamified with badges, coins and a leaderboard left students less motivated, satisfied and empowered over 16 weeks, with lower final exam scores mediated by lower intrinsic motivation (71 students). | Hanus and Fox (2015), *Computers & Education* 80, 152-161 (S; undergraduates) | No leaderboards, coins or badge counts. |
 | Learning built into the core mechanic beat "sugar-coated" games; children chose the integrated version about 7 times longer. | Habgood and Ainsworth (2011) (C: story-bible §2) | The tricky game and naps are learning items, not mini-games bolted on. |
 
 ### 2.2 Memory, practice and mastery
@@ -203,29 +254,33 @@ Behind the parental gate:
 | Testing beat restudying on delayed tests (2 days, 1 week), though restudy felt better. | Roediger and Karpicke (2006), *Psychological Science* 17(3), 249-255 (S) | Growth counts a *retrieval* on a later day. Waking is done by playing (producing), never by watching. |
 | The best gap between sessions grows with how long memory must last: about 20-40% of a 1-week delay, about 5-10% of a 1-year delay (over 1,350 learners). | Cepeda, Vul, Rohrer, Wixted and Pashler (2008), *Psychological Science* 19(11), 1095-1102 (S) | Minimum gaps grow: 1, 3, 7, 14 days. With per-skill stability (math spec §3.12), naps come further apart as a skill is remembered. |
 | Retrieval practice also helps elementary children. | Karpicke, Blunt and Smith (2016), *Frontiers in Psychology* (C: math-engine-upgrade §2) | The same growth rule for every subject, Kindergarten up. |
+| Spacing helped 3-year-olds' memory and category learning; in a follow-up, an **expanding** schedule beat an equal one when generalisation was tested a day later (no difference when tested at once). | Vlach, Sandhofer and Kornell (2008), *Cognition* 109(1), 163-167; Vlach, Sandhofer and Bjork (2014), *J. Experimental Child Psychology* 123, 129-137 (S) | The spacing effect is not only an adult finding: the expanding 1-3-7-14 ladder is grounded in work with children younger than ours. It also explains why growth is judged on a *later* day, never the same one. |
+| Spacing, interleaving and testing are "desirable difficulties": harder during practice, better at a delay, but only when the learner can meet them. The New Theory of Disuse separates storage strength (how well something is learned) from retrieval strength (how easy it is to recall now); losing retrieval strength makes the next recall build more storage. | Bjork and Bjork (2011), "Making things hard on yourself, but in a good way", in *Psychology and the Real World*; Bjork and Bjork (1992) (S) | The design's core mapping: a little star's **size is storage strength** (it never shrinks), its **nap is low retrieval strength** (it comes and goes). Waking it on a later day is exactly the recall that builds storage, so it is the moment that grows the creature. The tricky game's predicted success floor (0.6) keeps the difficulty desirable, not discouraging. |
 | Interleaved math practice beat blocked practice in a classroom RCT. | Rohrer, Dedrick, Hartwig and Cheung (2020) (C: story-bible §5) | Reviews keep arriving inside new learning (`REVIEW_CADENCE`), and naps send the child to a mix of places. |
 | Mastery learning had positive effects across 108 controlled evaluations, larger for weaker students. | Kulik, Kulik and Bangert-Drowns (1990) (C: story-bible §5) | "Home" means mastered with range shown (`mastery/evidence.ts`), and effort memories reach weaker learners early. |
-| Learning trajectories: a goal, a path of levels of thinking, tasks matched to each level. | Clements and Sarama (2004) (C: reading-engine §2) | A tricky game stays on the skill's own ladder (top rungs, abstract tier), inside the success band's lower edge. |
-| Phonemic awareness teaching works best early and with letters; Ehri's phases run from pre-alphabetic to consolidated. | National Reading Panel (2000) and Ehri (2014) (C: reading-engine §2) | The reading "own way" memory is the print tier; a Wordling's tricky game is a transfer word family. |
-| NGSS performance expectations and their assessment boundaries (for example 1-ESS1-1). | NGSS via CA CDE (C: zones-and-paths §2.2) | Wonderlings' tricky games are the science engine's transfer items, inside its boundaries. |
+| Learning trajectories have three parts: a goal, a developmental progression of levels of thinking, and tasks matched to each level. | Clements and Sarama (2004), *Mathematical Thinking and Learning* 6(2), 81-89 (S) | A tricky game stays on the skill's own ladder (top rungs, abstract tier), inside the success band's lower edge. A little star never moves a child along a trajectory faster than the engine does: it only shows where the child already is. |
+| Explicit, systematic phonemic-awareness and phonics teaching improved reading and spelling, and even preschoolers responded when it was age-appropriate and entertaining; guided repeated oral reading built fluency. | National Reading Panel (2000), NICHD findings summary (S) | Wordlings come home only on the reading engine's mastery of those skills; the reward layer adds no reading content of its own. |
+| Word reading develops through overlapping phases, from pre-alphabetic (visual cues) through partial and full alphabetic to consolidated (syllables and morphemes). | Ehri (2014), *Scientific Studies of Reading* 18(1), 5-21 (S) | The reading "own way" memory is the print tier (a child decoding from letters alone, the full-alphabetic step); a Wordling's tricky game is a transfer word family. |
+| 1-ESS1-1: "Use observations of the sun, moon, and stars to describe patterns that can be predicted." Assessment boundary: star patterns are limited to stars being seen at night and not during the day. | CA CDE listing of CA NGSS 1-ESS1-1 (S); nextgenscience.org page found but not opened | Starlit Space's Wonderlings (zones §4.3) come home on the science engine's mastery inside these boundaries; a Wonderling's tricky game is the science engine's transfer item. |
 
 ### 2.3 What leading apps do: adopt, adapt, avoid
 
-Most of these are the makers' own descriptions: design input, not evidence.
+Most of these are the makers' own descriptions (help centres, store listings, interviews): design input, not
+evidence of effect.
 
-| App | What it does | Call | Mathlings version | Source |
-|---|---|---|---|---|
-| Khan Academy Kids | Children visit each character's room; "collections grow as children learn and earn rewards". Free, no ads. | **Adapt** rooms that fill up. **Avoid** unclear earning. | Each land's den fills as little stars come home; every rule is on the grown-up page. | Khan Kids help centre (S): https://khankids.zendesk.com/hc/en-us/articles/360006764812 |
-| Reading Eggs | Golden Eggs are an in-program currency earned by completing lessons and spent in a shop on avatar items and an apartment; critters per lesson; certificates. | **Avoid** currency, shops and per-lesson payment. **Adopt** a certificate, for grown-ups. | Dens fill from mastery, not purchases. A printable certificate per land. | Reading Eggs help centre (S): https://support.readingeggs.com/support/solutions/articles/266676-how-do-rewards-work-in-the-program- ; https://kb.readingeggs.com/3-rewards-systems |
-| Teach Your Monster to Read | Islands as stages; four graphemes finish an island; rewards for each grapheme and island; monster accessories. | **Adapt** clear finishes. **Avoid** rewards per item. | A place helped gives one gift; a land helped gives its souvenir. No per-item rewards. | (C: zones §2.3) https://www.teachyourmonster.org/wp-content/uploads/2025/12/TYMTR1-gameguide-2025_KL_01.pdf |
-| Duolingo (and Duolingo ABC) | Streaks and daily goals drive return through loss aversion (main app). | **Avoid** streaks, daily goals, any loss on absence. | Absence costs nothing; return is a nap to wake, never a streak to save. | (R: `docs/research/engagement-ux.md:57`); (C: reading-engine §2.3) |
-| ST Math | JiJi the penguin walks through when the answer works: the animation is the feedback. | **Adopt** feedback that is the result. | A spark shows the little star doing what the child just did (waking, growing, a trick), inside the existing beat. | (C: math-engine-upgrade §2.3) |
-| DreamBox | Adapts to how a child solves, not only right or wrong. | **Adopt** for the engines (math spec). Its reward layer was not checked. | Rewards read the same attempt log; they never read time taken. | (C: math-engine-upgrade §2.3) |
-| Endless Reader / Endless Numbers | Animated monsters; "no high scores, failures, limits or stress". | **Adopt** the no-stress tone. | No scores; tricks and naps are gentle animations. | (C: math-engine-upgrade §2.3) |
-| Toca Boca | Digital toys with no rules, levels, winning or losing. | **Adopt** for the den: arranging is free play, never graded. | Dens are a calm toy. | (C: math-engine-upgrade §2.3) |
-| Tinybop | Explorable working models, no points. | **Adapt** | A tapped little star shows its idea (Tenny pairs two groups to make ten). | (C: math-engine-upgrade §2.3) |
-| PBS KIDS | Story-embedded learning with familiar characters; content alone may not be enough at home. | **Adopt** characters who remember the child; **adapt** co-play. | The grown-up report links each tricky spot to a play-together card (`parent/coplay.ts`). | (C: math-engine-upgrade §2.3) |
-| Animal Crossing (non-educational reference) | A home that fills with collected things; on long absence, weeds and pests appear and residents may leave. | **Adopt** a home that fills. **Avoid** any penalty for absence. | Napping is cosy and nothing decays. | (M) |
+| App | What it does (source) | Call | Mathlings version |
+|---|---|---|---|
+| Khan Academy Kids | As children complete lessons and master topics they collect bugs, hats, toys and clothes, shown in each character's own room (Ollo's bath toys, Reya's bugs, Kodi's hats). Free, no ads. (S: khankids.zendesk.com 360006764812) | **Adopt** a room per friend that fills with what the child learned. **Avoid** lesson-completion as an earning rule. | Each land's den fills as little stars come home; rules read mastery and spaced remembering only, and every rule is on the grown-up page. |
+| DreamBox Math and Reading (K-2) | Math: a token per completed lesson, spent in an Arcade of games; an avatar in My House. Reading Park: a token, a Monster Friend card or a sticker per lesson, kept in a Treehouse; a sticker book that appears after "several more lessons". Grades 3+: a "Week Streak" for 5 lessons in a week. (S: dreamboxlearning.zendesk.com 27281610570899, 27281539301139, 27281974691475) | **Adapt** the treehouse and sticker book. **Avoid** tokens per lesson, an arcade bought with them and any week streak. | A den per land and a sticker book per land, filled by mastery; no tokens, no shop, nothing per lesson, nothing per week. |
+| Duolingo ABC | Free, no ads, no in-app purchases, offline; "mini games and rewards work in tandem with bite-sized lessons"; reviewers say its gamification mirrors the main app. (S: App Store id1440502568; MakeUseOf review) The main Duolingo app's daily streak works through loss aversion (R: `docs/research/engagement-ux.md` §1.5). | **Adopt** free, ad-free, offline. **Avoid** streaks, daily goals and any loss on absence. | Absence costs nothing; return is a nap to wake, never a streak to save. |
+| Teach Your Monster to Read | The child customises "their monster", an in-game friend they teach to read; stars are spent in a shop on accessories; a choice of accessory or treat each time a grapheme is learned and a world is finished. No ads. (S: hbook.com review; App Store id828392046; teachyourmonster.org game guide via C: zones §2.3) | **Adopt** a friend the child teaches (protégé effect). **Adapt** clear finishes. **Avoid** stars as currency, a shop and a reward per grapheme. | The child helps their own little star in the tricky game (§3.6); a place helped gives one keepsake inside the guide's thanks; no currency. |
+| Reading Eggs | Golden Eggs earned by completing lessons and spent in a shop on avatar items and an apartment; critter cards per lesson; certificates. (S: Reading Eggs help centre) | **Avoid** currency, shops and per-lesson payment. **Adopt** a certificate, for grown-ups. | Dens fill from mastery, not purchases. A printable certificate per land, made on the device. |
+| ST Math | JiJi the penguin's path is the feedback: the animation shows why an answer works or fails, and changes with the wrong answer; students can pause and replay it. (S: help.stmath.com 360025827294; play.stmath.com "3 things") | **Adopt** feedback that is the result. **Adapt**: ST Math makes the animation unskippable; we keep every beat short and skippable. | A spark shows the little star doing what the child just did (waking, growing, a trick), inside the existing beat. |
+| Endless Reader (Originator) | Friendly monsters; "no high scores, failures, limits or stress"; children go at their own pace. (S: App Store id722910739) | **Adopt** the no-stress tone. | No scores; tricks and naps are gentle animations; nothing can be failed. |
+| Toca Boca | "Digital toys", not games: no rules, scores, timers, levels, winning or losing; children invent their own rules. (S: Toca Boca help centre FAQ 28; Gulf News, Quartz interviews) | **Adopt** for the den: arranging is free play, never graded. | Dens are a calm toy: tap, drag, swap; nothing is scored. |
+| Tinybop | "Design for quiet" instead of gamification or badges; each app is "an explorable explanation", a working model of the thing it shows. (S: Joan Ganz Cooney Center podcast transcript, 2018; Common Sense Media) | **Adapt** | A tapped little star acts out its idea (Tenny pairs two groups to make ten), a tiny working model, not a badge. |
+| PBS KIDS Games | 280+ games with familiar characters; children collect rewards and unlock digital toys as they play. (S: PBS news release 2016; App Store id1050773989) Content alone may not be enough at home; co-play matters (C: math-engine-upgrade §2.3). | **Adopt** characters who remember the child. **Adapt** co-play. **Avoid** unlocks for playing. | The grown-up report links each tricky spot to a play-together card (`parent/coplay.ts`). |
+| Animal Crossing: New Horizons (non-educational reference) | A home that fills with collected things; after a long absence, weeds and cockroaches appear, and Nintendo's reminder emails were criticised as guilt trips. (S: games press, TheGamer and Kotaku; timings are fan-reported) | **Adopt** a home that fills. **Avoid** any penalty, mess or guilt on absence. | Napping is cosy, nothing decays, nobody leaves, and the app sends nothing. |
 
 ### 2.4 What the research does not settle
 
@@ -235,8 +290,16 @@ Most of these are the makers' own descriptions: design input, not evidence.
 - **Learned regularities.** After a few weeks a child learns that mastering a place brings a gift: the reward becomes
   expected. The design limits this by keeping items rare (per place and land), never naming them in advance, and
   framing them as records. Whether that is enough for 5-7 year olds is an open question (U).
-- **Best gap ladder for children.** Cepeda's ridgeline comes from older learners. The 1-3-7-14 ladder is a minimum
-  that the existing scheduler's natural review times already exceed (§3.4); it is a tunable constant.
+- **Best gap ladder for children.** Cepeda's ridgeline comes from older learners; Vlach's child studies used gaps of
+  minutes to a day and tested a day later, not weeks. The 1-3-7-14 ladder is a minimum that the existing scheduler's
+  natural review times already exceed (§3.4); it is a tunable constant (`SPACED_GAP_DAYS`), and the notebook (RW-17)
+  shows what changing it does.
+- **Storage and retrieval strength are constructs, not measurements.** BKT's `pKnown` and the retention model's
+  retrievability are the engine's estimates of the two. The creature draws the estimates honestly, but a nap means
+  "the model expects a review to help now", not "the child forgot". The grown-up copy says exactly that.
+- **Helping and material thanks.** Warneken and Tomasello's result is about toddlers and one session. Whether a small
+  keepsake from a friend, given after the fact inside a thank-you, undermines a 6-year-old's wish to help is not
+  tested. The design leads with the social thanks and keeps keepsakes rare; risk 11 says what would make us drop them.
 
 ---
 
@@ -442,6 +505,10 @@ export function isNapping(input: {
   zones spec's heart badge ("a friend misses you") always agree. A test checks it.
 - For a skill that slipped below mastery after a review miss, the creature still naps by time only: `max(pKnown,
   0.95)`. So a nap can never be caused by a mistake, and any attempt resets `lastPracticedAt` and wakes it (R3).
+- **Why size and sleep are separate.** Size reads storage (stages: counted later-day rememberings, never lower);
+  sleep reads retrieval (time since practice against the half-life). A child who stops for a month comes back to a
+  big, sleepy friend, which is the truthful picture (Bjork and Bjork, §2.2): what was learned is still there, and one
+  try brings it back. Nothing in the design lets time make a creature smaller.
 - A freshly mastered skill naps about 4.5 days after it was last played (14 × log2(0.75/0.6) = 4.5 days; R and U). With
   the math spec's per-skill stability, a well-remembered skill naps less and less often: "the more days you
   remember, the longer they stay awake" (the grown-up copy).
@@ -512,14 +579,22 @@ is spoken by its guide on open and on tap.
 
 #### 3.7.4 Jungle friends without a place
 
-Newton (the Jungle's host and hint guide), Echo and Journey have no place. They keep today's heart rule
-(`rewards/friends.ts`: hearts from mastered Jungle Mathlings) unchanged until the zones spec's Q4 (who gives hints and
-the mastery flight outside the Jungle) is answered. Their row in the Friends tab reads as today.
+`rewards/friends.ts` lists the ten Jungle animals (R: `rewards/friends.ts`, `FRIENDS`). They fall into three groups:
+
+| Animals | Place today | Rule from this spec |
+|---|---|---|
+| Beaker, Rhythm, Atlas, Pixel | Banana Grove, Lily Pond, Tower Cliffs, Seesaw River (live) | memories (§3.7.1) replace hearts; a v4 boot marks the memories the log already shows as seen |
+| Sage, Palette, Zen | Jaguar Rocks, Toucan Treetops, Hammock Hollow (charted, `story/lands.ts:163-197`) | today's hearts until their place opens; then memories, exactly like the four above |
+| Newton, Echo, Journey | none (host and hint guide; word friend; the mastery flight) | today's hearts, unchanged, until the zones spec's Q4 (who gives hints and the mastery flight outside the Jungle) is answered |
+
+Hearts already shown are never hidden: for a friend that moves from hearts to memories, depth is
+`max(memories.length, friendshipHearts(friend, owned))`, capped at 6. Owned Mathling ids are never removed, so the
+floor never drops, and it needs no stored row.
 
 ### 3.8 Owned items for every land
 
 `rewards/rewardCatalog.ts` is regenerated from `story/lands.ts`, `rewards/creatures.ts`, `rewards/keepsakes.ts` and
-`world/land-maps.json`. The earning rule types stay the five that exist (R: `rewards/rewardTypes.ts:203-208`), so
+`world/land-maps.json`. The earning rule types stay the five that exist (R: `rewards/rewardTypes.ts:28-33`), so
 `noVariableRatio.test.ts`'s list does not change.
 
 | Kind | Per | Id (existing ids kept) | Rule | Where it shows |
@@ -539,12 +614,14 @@ the mastery flight outside the Jungle) is answered. Their row in the Friends tab
 
 - **Rules read "ever home", not current mastery.** `isRuleMet` takes the `everHome` set (creature rows), so a review
   slip can never make an unowned item unreachable or a place look unhelped. Owned items are never re-checked
-  (R: `rewards/earn.ts:150-157`, unchanged).
+  (R: `rewards/earn.ts:64-66`, unchanged).
 - **`StoryInput.earned` comes from `everHome`** instead of the 8 Jungle Mathlings (R: `shell/App.tsx:326`). This fixes
   the Reef's stamp and souvenir disappearing after one review miss.
-- **Counts.** Today's 2 open lands with 7 live places and 14 skills give about 84 items (U: 14 skill stickers, 7 place
-  stickers, 2 land stickers, 4 milestones, 14 companions, 7 gifts, 2 souvenirs, 9 backgrounds, 13 themes and
-  backgrounds legacy and new). The finished World gives about 600 (U).
+- **Counts.** Today's catalogue has 48 items (27 stickers, 8 characters, 6 backgrounds, 7 themes; computed, the
+  comments at `rewards/rewardCatalog.ts:270, 338` still say 24 and 45 from before Octopus Cave opened). With this
+  spec, the 2 open lands (7 live places, 14 skills) give 69: 27 stickers (14 skill, 7 place, 2 land, 4 milestones),
+  14 companions, 9 keepsakes (7 gifts, 2 souvenirs), 10 backgrounds (1 always, 7 place, 2 land) and 9 themes (3
+  always, 4 legacy, 2 land). The finished World gives about 600 (U).
 
 ### 3.9 Dens: habitat building
 
@@ -636,6 +713,27 @@ A child never hears a rule. Locked or empty things say what they are, with wonde
 | A peeking glimmer | "Something is peeking out! It likes <phrase>." | "Shown after 2 different first-try right answers." |
 | An unearned theme in Choose | "A colour from <land>." | "Earned by helping every place in <land>." |
 
+#### 3.10.5 Sound and animation budget
+
+The budget is a table of constants in `rewards/budget.ts`, read by the views and checked by tests. Existing numbers
+come from the code (R: `core/constants.ts:40-41` `CELEBRATE_MS` 1400 and calm 900; `game/particles.ts:53, 93, 104`
+`MAX_PARTICLES` 240, `CELEBRATION` 70, `BIG_CELEBRATION` 110) and the audio spec (cue lengths, loudness, rate limits).
+
+| Surface | Longest motion | Moving things at once | Particles (calm, reduced motion) | Sound | Rate limit |
+|---|---|---|---|---|---|
+| Spark | 1 s, inside the beat; adds 0 ms to it | 1 (the little star or one leaf) | 0, added to the beat's existing burst (0, 0) | the guide's sting, ≤ 0.7 s, -28 LUFS, ducked under speech | 1 per item |
+| Card | entrance ≤ 400 ms (opacity, scale 0.9 to 1); idle breathing 4 s cycle, 2% scale | 2 (the little star and its guide) | ≤ 24 once on entrance (0, 0) | the land's `reward` cue, ≤ 3.5 s, -23 LUFS short-term | 3 per session; the `reward` cue at most every 4 s (audio spec) |
+| `celebrate3` (mastery) | unchanged | unchanged | `BIG_CELEBRATION` unchanged | unchanged | unchanged: the card follows the beat, it does not add a second burst |
+| Little star at a station | idle hop 600 ms every 6 s or slower; napping breath 5 s cycle | 1 per station; at most 3 animated stations on screen | 0 | none until tapped; tap: its chirp ≤ 0.5 s, -30 LUFS | chirp at most every 600 ms per star |
+| Den | a moved item glides ≤ 250 ms; a trick ≤ 1.2 s | 1 (the item moving or the star doing its trick) | 0 | chirps and the guide's sting on tap | as above |
+| Gift in a moment | fade in ≤ 300 ms | 1 | 0 | none beyond the moment's own | 1 per moment |
+| Today row, ribbons | none (static) | 0 | 0 | storyteller on tap | n/a |
+
+Global rules: never a flash above 3 per second (WCAG 2.3.1), never screen shake, camera zoom or a full-screen wipe;
+reduced motion turns every motion above into an opacity change of at most 200 ms and stops idle loops (a still
+pose stands in); calm mode sets particles to 0, removes stings from sparks and lowers the cue 6 dB low-passed (audio
+spec). With the Sound switch off nothing in this table plays, and every line still shows as a caption.
+
 ### 3.11 Data model and migration
 
 #### 3.11.1 IndexedDB v4
@@ -657,8 +755,10 @@ if (step(4)) {
 }
 ```
 
-`seedCreatures` writes one `home` row per `collection` row (using `unlockedAt`) and per mastery row at or above 0.95
-without one (using `lastSeenAt`, or 0 and "" when unknown). It never deletes. Wins, tricks and memories are derived
+`seedCreatures` writes one `home` row per `collection` row (using `unlockedAt`), per owned `sticker.skill.*` row
+without one (using `earnedAt`; this is how a Reef skill mastered and then slipped is still remembered, because
+Reef skills have stickers but no Mathling today), and per mastery row at or above 0.95 without one (using
+`lastSeenAt`, or 0 and "" when unknown). It never deletes. Wins, tricks and memories are derived
 from the attempt log at the next boot and marked seen (§3.10.1), so a child who has played for months finds their
 little stars already grown, with no burst of announcements.
 
@@ -679,13 +779,45 @@ This spec needs two optional fields beyond those the sibling specs already ask f
 | **`day`** | local `YYYY-MM-DD` at write time (`story/progress.ts` `localDay`) | **this spec** (gaps in calendar days; stable across time-zone changes) |
 
 All are ids, enums or small numbers: no text, no recordings, no durations (the evidence doc's D6: no response time).
-`rewards/attemptView.ts` reads old rows without them (day from `ts`, place from `CONTENT` and `regionOf`).
+`rewards/attemptView.ts` reads old rows without them: `day` from `localDay(new Date(ts))`; `place` from the item's `place` in
+`CONTENT`, else, for a Jungle item only, from `regionOf` (which answers a Jungle region even for Reef items, R:
+`game/guides.ts` `regionOf`, so it is never consulted for an item that has a `place`); an activity id no longer in
+`CONTENT` gets no place and counts for growth but for no place memory.
 
 #### 3.11.3 Backup
 
 `persistence/transfer.ts` snapshot v4 adds `creatures`, `memories`, `dens` (and science's `observations`). A v3 file
 imports, then seeds and derives as in §3.11.1. On Android, Auto Backup stays on (stores-and-compliance D6), so a new
 phone keeps everything.
+
+Restore is untrusted input (engineering-health item 4 asks for caps), so the snapshot's Zod schemas bound every new
+row:
+
+```ts
+// persistence/transfer.ts (changed)
+const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal(""));
+const ID = z.string().min(1).max(64).regex(/^[a-z0-9_.:-]+$/);           // ids only: never free text
+const creatureRow = z.object({
+  skill: ID, homeAt: z.number().int().min(0), homeDay: DAY,
+  wins: z.array(z.object({ at: z.number().int().min(0), day: DAY })).max(4),
+  trickAt: z.number().int().min(0).optional(),
+  seen: z.enum(["hiding", "peeking", "home", "growing", "big", "bright", "starlight"]),
+  trickSeen: z.boolean(),
+}).strict();
+const memoryRow = z.object({
+  id: ID, place: ID, kind: z.enum(["met", "kept_going", "own_way", "helped", "remembered", "tricky"]),
+  at: z.number().int().min(0), day: DAY, seen: z.boolean(),
+}).strict();
+const denRow = z.object({ land: ID, v: z.literal(1), spots: z.record(ID, ID) }).strict();
+// arrays: creatures ≤ 1,000, memories ≤ 6 × 1,000, dens ≤ 64; spots per den ≤ 128
+```
+
+`.strict()` rejects any extra key, so a crafted file cannot smuggle a name or free text into a reward store (the
+COPPA payload test, §7.1 invariant 17). Restore stays a true replace, as today (R: `persistence/transfer.ts:202-203`
+clears and rewrites every store): the three new stores join the `replaced` list, because a restore is a grown-up's
+explicit choice behind the gate, not play. After a restore, boot derivation raises every mark the restored log
+supports, so a restored file can never show less than its own attempts prove. The restore confirmation already warns
+that it replaces what is on the device; it gains one sentence: "Little stars, dens and friends come from the file too."
 
 ### 3.12 Session and player hooks
 
@@ -755,9 +887,11 @@ export function useRewards(deps: { db; settings; ready: boolean; nowMs: () => nu
 | `rewards/memories.ts`, `rewards/friendship.ts` | new | memories per place; depth and openings (pure) |
 | `rewards/keepsakes.ts` | new | one gift per place, one souvenir per land: name, art, the guide's line |
 | `rewards/derive.ts`, `rewards/events.ts`, `rewards/announce.ts`, `rewards/acknowledge.ts` | new | state, diff, plan, "remembered" lines (pure) |
+| `rewards/rules.ts` | new | the rule register `RULES` (§3.19): every rule's function, grown-up sentence and test name |
+| `rewards/budget.ts` | new | the sound and animation budget constants (§3.10.5) |
 | `rewards/engine.ts`, `rewards/useRewards.ts` | new | persistence and the React hook |
 | `rewards/dens.ts`, `rewards/denArrange.ts` | new | den data and the pure arrangement |
-| `rewards/DenView.tsx`, `rewards/DenHall.tsx`, `rewards/ScrapbookView.tsx`, `rewards/RewardCard.tsx`, `rewards/Spark.tsx` | new | the views (each its own lazy chunk) |
+| `rewards/DenView.tsx`, `rewards/DenHall.tsx`, `rewards/ScrapbookView.tsx`, `rewards/FriendGarland.tsx`, `rewards/RewardCard.tsx`, `rewards/Spark.tsx` | new | the views (each its own lazy chunk; the garland is small and also mounts in the journal) |
 | `rewards/lines.ts` | new | `rewardNarration()`: every line of §6 |
 | `rewards/simulate.ts` | new (test support) | seeded simulated learners for property tests and the notebook |
 | `rewards/rewardCatalog.ts`, `rewardTypes.ts`, `earn.ts`, `catalog.ts`, `award.ts` | changed | the generated catalogue; `everHome`; `gift` kind |
@@ -788,6 +922,7 @@ export function useRewards(deps: { db; settings; ready: boolean; nowMs: () => nu
 | Nav bar label | `world/LandNavBar.tsx` | zones ZP7 | — | the label and icon (§3.9) |
 | Little stars at stations | `world/LandStation`, `world/LandView.tsx`, `worldmap/WorldMapView.tsx` | zones ZP7 | a `stationStars(placeId)` slot | `rewards/StationStars.tsx` (part of RW-10) |
 | Today row | `story/journal/TodayPage.tsx` | zones ZP11 | one row slot | `rewards.today(day)` |
+| Friends in the journal | `story/JournalView.tsx` land pages (today they show each met guide's fact, R: `story/JournalView.tsx`) | zones ZP11 | one slot per guide on its land page: the six-leaf garland, which opens that guide's scrapbook | `rewards/FriendGarland.tsx` (part of RW-11) and `ScrapbookView` |
 | Star Map glow (optional) | `story/journal/StarMapPage.tsx` | zones ZP11 | — | `starGlow(skill): 0..5` from the stage, if ZP11 wants it |
 | Souvenirs on the Star Rocket | `world/TripVehicle.tsx` | zones ZP8 | — | `souvenirsOwned()` (never revoked, unlike `storyState().souvenirs`) |
 | Errands | `world/errands.ts` | zones ZP9 | no reward per errand (zones' ask, agreed) | an errand item still counts for growth like any item |
@@ -823,6 +958,40 @@ The coverage test (`rewards/coverage.test.ts`) joins story-bible §11's land-ope
   under 40 ms on a mid-range phone (U); the RW-07 benchmark test fails above 80 ms in CI.
 - Each submit updates only the item's skills and place: O(1) apart from the write.
 - Den art: WebP layers at 1x and 2x, about 25 KB per creature layer set and 300 KB per den (U).
+
+### 3.19 The rule register: every rule as a pure function
+
+Every rule that decides what a child sees, owns or hears is one exported pure function, listed in
+`rewards/rules.ts` (`RULES`, a typed array of `{ id, fn, file, grownUpText, test }`). The grown-up "How things come
+home" page renders `grownUpText` from this list, and `rewards/rules.test.ts` fails if a rule has no test, no
+grown-up sentence, or reads anything outside its "Reads" column. "Facts" are `AttemptFact[]` (the normalised log,
+§3.2); "rows" are the stored high-water marks; `now` is passed in, never read.
+
+| Id | Function (file) | Reads | Returns | Stored? | Pinned by |
+|---|---|---|---|---|---|
+| G1 home | `homeOf(skill, row, pKnown, rangeShown, masteredAt)` (`growth.ts`) | rows, mastery, facts | when the little star came home, or null | yes, `creatures.homeAt` | invariants 3, 9 |
+| G2 peek | `isPeeking(skill, solved, home)` (`growth.ts`) | `mastery/evidence.ts` solved sets | true after `PEEK_ITEMS` distinct first-try items, before home | no (derived) | unit: 1 item false, 2 true, home false |
+| G3 wins | `countWins(skill, home, facts)` (`growth.ts`) | facts | counted later-day rememberings (≤ 4) | yes, `creatures.wins` (max with derived) | invariants 4, 5, 6 |
+| G4 stage | `stageOf(home, wins, peek)` (`growth.ts`) | G1-G3 | `Stage` | `seen` only | invariant 3 |
+| G5 nap | `isNapping({ home, pKnown, lastPracticedAt, halfLifeMs, nowMs, enabled })` (`growth.ts`) | mastery, facts, `now`, setting | true when a review is due | no | invariant 7 |
+| G6 wake | `wokeBy(before, after, fact)` (`events.ts`) | two G5 results and the fact | `{ remembered }` or null | no | unit: any attempt wakes; right first try sets `remembered` |
+| G7 trick | `trickOf(skill, home, facts)` (`growth.ts`) | facts (`why: "challenge"`) | the first right first try after home, or null | yes, `creatures.trickAt` | unit: second success adds nothing |
+| M1-M6 memories | `memoryAt(place, kind, facts, creatures)` (`memories.ts`) | facts, rows | the first fact meeting §3.7.1's predicate, or null | yes, `memories` | invariant 8 |
+| F1 depth | `depthOf(memories, legacyHearts)` (`friendship.ts`) | M1-M6, `friendshipHearts` | 0 to 6 | no | unit: monotone; legacy floor |
+| F2 openings | `openingsAt(depth)` (`friendship.ts`) | F1 | second fact, special hello, picture of us | no | unit: 2, 4, 6 |
+| O1 ever home | `everHome(rows)` (`derive.ts`) | rows | the set of skills ever home | via G1 | invariant 9 |
+| O2 items | `isRuleMet(rule, everHome)` (`earn.ts`, the five existing rule types) | O1, `story/lands.ts` | met or not | yes, `rewardsOwned` | today's `earn.test.ts`, invariant 3 |
+| O3 tricky offered | `trickyOffered(place, everHome)` (`derive.ts`) | O1, the place's skills | true once the place is helped | no | unit |
+| O4 den full | `denFull(land, state)` (`dens.ts`) | O1, O2 | true when every live skill and place of the land is home | no | unit |
+| A1 remembered line | `rememberedLine(skill, gapDays, why)` (`acknowledge.ts`) | the fact, the previous fact of the skill | line ids, or none | no | unit: only `why: "review"` right first try |
+| A2 plan | `planAnnouncements(events, shown)` (`announce.ts`) | events, cards shown this session | spark, card, beat gift, later | no | invariant 12 |
+| A3 new | `isNew(row)` (`derive.ts`) | `seen` / `seenAt` | ribbon or not | `seen` | unit |
+| A4 today | `todayRow(day, events)` (`derive.ts`) | events of that local day | faces for the Today page | no | unit |
+
+Two properties hold for the whole register and are tested over it, not rule by rule: **the same inputs give the
+same outputs under any system clock and any number of runs** (invariant 1), and **adding facts can only add to what
+is stored** (invariant 3). Nothing in the register reads a count of sessions, minutes, days in a row, hints or speed;
+the static scan in invariant 2 is run over every file the register names.
 
 ---
 
@@ -973,7 +1142,7 @@ that every live skill, place and land has its files on disk.
 | Spark | An `aria-live="polite"` caption with the same words as the speech; never takes focus; adds no time to the beat. |
 | Card | `role="dialog"`, `aria-modal`, focus on **Keep going**, Escape = Keep going, focus returns to the board; both buttons 56 px or more with icon and word; tap the guide to hear it again; no timeout. |
 | Den | Every little star, gift and spot is a button. Tap-to-place, drag and keyboard pick-up, aim, drop (Stage's model). Live region: "Tenny is on the top branch." Pages of at most 6 spots on a short screen. |
-| Den hall, Sticker book, Choose, Scrapbook | Every item is voiced on focus and on tap, not only screen-reader text (fixes R: `rewards/StickerBookView.tsx:66`, `ChooserView.tsx:133`). Tabs and page arrows 56 px with icon and word. |
+| Den hall, Sticker book, Choose, Scrapbook | Every item is voiced on focus and on tap, not only screen-reader text (fixes R: `rewards/StickerBookView.tsx:79`, `ChooserView.tsx:133`). Tabs and page arrows 56 px with icon and word. |
 | Grown-up views | Tables with captions; WCAG 2.2 AA; printable. |
 | Everywhere | Atkinson font; Okabe-Ito meaning in themes; land themes pass contrast checks (`a11y/themes.css` test); calm mode stills idle motion; nothing flashes more than 3 times a second. |
 
@@ -989,24 +1158,59 @@ that every live skill, place and land has its files on disk.
 
 | Rule | How this design keeps it | Proof (test) |
 |---|---|---|
-| **No timers** | No countdown, expiry, "before tomorrow" or auto-dismiss. Cards wait for the child (fixes `FRIENDSHIP_SHOW_MS`). Naps read elapsed time as a memory model, never as a deadline: nothing expires or is lost when a nap goes unanswered. | `RewardCard.test.tsx` with fake timers: still shown after 10 minutes. Static scan: no `setTimeout`/`setInterval` in reward views except animation frames gated by reduced motion. |
+| **No timers** | No countdown, expiry, "before tomorrow" or auto-dismiss. Cards wait for the child (fixes `FRIENDSHIP_SHOW_MS`, R: `rewards/FriendshipMoment.tsx:40, 47`). Naps read elapsed time as a memory model, never as a deadline: nothing expires or is lost when a nap goes unanswered (§5.3.1). | `RewardCard.test.tsx` with fake timers: still shown after 10 minutes. Static scan: no `setTimeout`/`setInterval` in reward views except animation frames gated by reduced motion. Property test: for any log, advancing `now` by any amount changes only `napping` flags, never a stage, memory, trick or owned item. |
 | **No punitive streaks** | Nothing counts consecutive days, sessions or answers. Growth needs *gaps*, the opposite of a streak, and longer absences still count. A missed day or a missed first try costs nothing. | Property test: removing any day of play from a log never lowers any stage, memory or owned item. Copy lint bans "in a row", "every day", "streak", "don't break". |
 | **No leaderboards** | No comparison with anyone, anywhere. Grown-up report has no percentiles or "ahead/behind". | Static scan of `rewards/`, `parent/ProgressReport.tsx`: no "rank", "percentile", "other children". |
-| **No loot or variable-ratio rewards** | Every rule is a fixed function of mastery, later-day remembering and first-time effort. No chance, no surprises from randomness, no rarity, no currency, no shop. "Unexpected" means not announced, never random. | `noVariableRatio.test.ts` extended to every pure reward file: no `Math.random`, `crypto`, `Date`, `performance.now`; rule types unchanged; same log gives the same state under any clock. |
+| **No loot or variable-ratio rewards** | Every rule is a fixed function of mastery, later-day remembering and first-time effort. No chance, no surprises from randomness, no rarity, no currency, no shop. "Unexpected" means not announced, never random (§5.3.1). | `noVariableRatio.test.ts` extended to every file in the rule register (§3.19): no `Math.random`, `crypto`, `Date`, `performance.now`; rule types unchanged; same log gives the same state under any clock; a rule-name ban adds "surprise", "mystery", "rare", "bonus", "jackpot", "spin". |
 | **Process praise** | Every reward line names an action ("you kept trying", "you remembered", "you found Minny's slip"). Trait words banned. | `rewards/copy.test.ts`: `BANNED_CHILD_WORDS` plus "good at", "genius", "best", "natural"; every line has an action verb from an allow list. |
 | **CPA per concept** | §5.2. | `player/cpa.test.ts` unchanged and green; challenge items keep drop-back (RW-08 test). |
-| **Mastery-gated, never coverage-gated** | Home means mastered with range shown. Stages, tricks and memories never open or close an area, land or activity. `ALL_AREAS_OPEN` stays. | Test: no import of `rewards/` from `mastery/`, `shell/session.ts` selection or `story/progress.ts` gating code; session selection unchanged with rewards on or off. |
+| **Mastery-gated, never coverage-gated** | Home means mastered with range shown. Stages, tricks and memories never open or close an area, land or activity. `ALL_AREAS_OPEN` stays. The only reward input to selection is `focus`, which the child chooses (waking a little star) and which only moves that skill's best item to the front. | Static test: no module under `mastery/` imports `rewards/`. Session test: the same seeded session with the recorder on and off serves the identical item sequence (without `focus`). |
 | **COPPA-clean** | All state is on the device: ids, enums, small numbers, local days. No name in reward stores (the certificate reads `profile` on demand and is made on the device). No network, no notifications. | Schema test: reward rows hold no strings beyond ids, enums and day strings. `e2e/privacy.spec.ts` runs through every reward flow: zero third-party requests. |
 | **Voice-first** | Every word a child can see in rewards is spoken: cards, sparks, dens, stickers, scrapbooks, curiosity lines. | `rewards/lines.test.ts`: every visible child string maps to a line in `rewardNarration()`. |
-| **Accessibility-first** | §5.1; accessibility themes always owned. | axe on every reward view at three sizes; the always-owned theme tests (R: `noVariableRatio.test.ts:200+`). |
+| **Accessibility-first** | §5.1; accessibility themes always owned. | axe on every reward view at three sizes; the always-owned theme tests (R: `rewards/noVariableRatio.test.ts:56-75`). |
 | **Motivation without compulsion** | §5.5. | The simulation notebook shows cards per session stay at or under 3 and growth cannot be massed. |
+
+#### 5.3.1 The two hard cases, argued in full
+
+**Naps use the clock. Is that a timer?** A timer, in the sense the research warns about, is time pressure on the
+child: a countdown, an expiry, a "come back by" deadline, or a loss when time runs out (Radesky et al. 2022 list
+time pressure among manipulative designs, §2.1). Naps are none of these, and the design holds four lines that make
+the difference testable:
+
+1. Time can only change `napping`. It can never lower a stage, remove a memory, trick or item, or move a creature out
+   of its den (property test above).
+2. A nap has no end state. A little star asleep for a year is the same as one asleep for a day: same size, same
+   smile, same words. There is no "very sleepy", no second stage of neglect.
+3. Nothing reaches the child outside the app: no notification, no badge on the icon, no email (the app has no
+   channel for any of these, and `e2e/privacy.spec.ts` checks that no request leaves the device).
+4. No line says or implies that the child caused the nap or should prevent it. "Napping" is described as healthy
+   ("Shh. Bitsy is napping."), and the copy lint bans "tired", "lonely", "sad", "waiting for you", "miss you" in
+   reward lines (§5.4). The zones spec's "a friend misses you" badge is the one place a feeling is named, and it is
+   that spec's, worded and tested there.
+
+Sleep is also the right picture of the science: forgetting in the retention model is a drop in retrieval strength,
+not a loss of what was learned (§2.2), and a child who sees a big, sleepy friend sees exactly that.
+
+**Growth arrives on some days and not others. Is that a variable-ratio schedule?** A variable-ratio schedule pays
+out after an unpredictable number of responses, by chance, independently of how well the response was done; it is
+the slot-machine pattern loot boxes use. Here:
+
+- **No chance anywhere.** The same log always gives the same growth (invariant 1); there is no random draw, and the
+  static scan proves no randomness or clock can enter a rule (invariant 2).
+- **Contingent on competence, not on effort count.** Growth follows a *right first try after a gap*: the child's own
+  remembering. Playing more on the same day cannot produce it (invariant 4). That is performance feedback, which the
+  meta-analysis treats as informational when it conveys competence (§2.1), not a payout schedule.
+- **Rare and bounded.** At most four growth steps per skill, ever, at least 25 days apart in total; one trick per
+  skill; six memories per guide. There is no infinite tail to chase.
+- **The engine cannot tune it.** No rule reads engagement (sessions, minutes, returns), so nothing can be adjusted to
+  maximise play; a reviewer can read every rule in `rewards/rules.ts` and on the grown-up page.
 
 ### 5.4 Copy rules for reward lines
 
 - **Never before the fact:** "to get", "earn", "unlock", "win", "prize", "reward", "if you", "so you can", "next time
   you", "collect them all", "almost", "nearly", "only", "last chance".
-- **Never pressure from a character:** "come back", "don't go", "don't leave", "I'm sad", "lonely", "hungry", "waiting
-  for you", "miss you" (the zones spec's existing review line is its own and is not a reward line).
+- **Never pressure from a character:** "come back", "don't go", "don't leave", "I'm sad", "lonely", "hungry",
+  "tired", "sleepy because", "waiting for you", "miss you" (the zones spec's existing review line is its own and is not a reward line).
 - **Never numbers or counts** to the child: no numerals, no "x of y", no "all 14".
 - **Always:** an action the child did, or what the child now knows. Relative time only ("on another day", "after a
   long time").
@@ -1107,12 +1311,21 @@ slot brace (voicepacks privacy guard).
     never make a card.
 13. **Copy lint and voice coverage:** §5.4 bans; every visible child string has a narration line; no slot braces.
 14. **Accessibility is never a reward:** today's tests, unchanged.
-15. **Migration:** v3 to v4 seeds creature rows from `collection` and mastery; nothing deleted; v4 opens on v4;
-    snapshot v4 round trip; a v3 snapshot imports and derives.
+15. **Migration:** v3 to v4 seeds creature rows from `collection`, owned `sticker.skill.*` rows and mastery; a fixture
+    with a Reef skill mastered and then slipped seeds it as home; nothing deleted; v4 opens on v4; snapshot v4 round
+    trip; a v3 snapshot imports and derives.
 16. **Session:** `submit` returns every earned item and the events; attempts carry `place`, `day`, `why`; `focus`
     serves the skill first; selection is unchanged when the recorder is absent.
-17. **Schema:** reward rows hold only ids, enums, numbers and day strings.
+17. **Schema:** reward rows hold only ids, enums, numbers and day strings; the snapshot schemas are `.strict()` and
+    reject a crafted file with an extra key, a long string or too many rows.
 18. **Performance:** boot derivation over 20,000 synthetic attempts under 80 ms in CI.
+19. **Rule register:** every exported function of the files in `RULES` is in `RULES`; every entry has a test that
+    exists and a grown-up sentence that passes the grown-up copy check; the "How things come home" page renders one
+    row per entry.
+20. **Budget:** every reward view reads its durations, particle counts and rate limits from `rewards/budget.ts`;
+    component tests with fake timers assert the spark adds 0 ms to `CELEBRATE_MS`, the card's entrance is at most
+    400 ms, and reduced motion and calm mode produce 0 particles.
+21. **Time only naps:** for any log and any two values of `now`, the derived states differ only in `napping` flags.
 
 ### 7.2 Simulated learners
 
@@ -1156,6 +1369,11 @@ playtest (§9.1 risk 1) before the nap feature ships beyond a test build.
 
 ## 8. Work packages
 
+> **Revision 4 (2026-11-30):** the waves, merge points and file ownership in this section are superseded by the
+> whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md` §5-§6), which runs every package below inside one of its
+> wave packages with one owner per file per step. The scope, acceptance gates and sizes listed here still apply.
+
+
 Sizes: S up to 2 days, M up to a week, L more than a week. Files are disjoint between packages of this spec; where a
 sibling spec's file gets a line, the sibling package is named and the change lands in its window.
 
@@ -1163,16 +1381,16 @@ sibling spec's file gets a line, the sibling package is named and the change lan
 |---|---|---|---|---|---|
 | RW-01 | Model, terms and the creature table | `rewards/model.ts`, `rewards/creatures.ts` + test; additive terms in `story/terms.ts` (after zones ZP17's terms, same file) | none | `tsc` clean; every `SKILL_DAG` skill has a creature; 8 legacy ids unchanged; names pass the copy lint | S |
 | RW-02 | Attempt view | `rewards/attemptView.ts` + test | none (uses the new fields once the cross-spec `core/types.ts` change lands) | old rows normalise (day from `ts`, place from `CONTENT` and `regionOf`); new rows pass through | S |
-| RW-03 | Persistence v4 | `persistence/db.ts`, `persistence/db.test.ts`, `persistence/transfer.ts`, `persistence/transfer.test.ts` | RW-01; coordinate with science SC-11 (one v4 block) | invariant 15; science's `observations` present whichever lands first | M |
+| RW-03 | Persistence v4 | `persistence/db.ts`, `persistence/db.test.ts`, `persistence/transfer.ts`, `persistence/transfer.test.ts` | RW-01; coordinate with science SC-11 (one v4 block) | invariants 15 and 17; science's `observations` present whichever lands first; the `.strict()` snapshot schemas and caps of §3.11.3; the three stores in the restore's `replaced` list | M |
 | RW-04 | Growth and naps | `rewards/growth.ts` + test | RW-01, RW-02; reads `mastery/stability.ts` (ME-17) when present | invariants 3-7; the stage table of §3.4 reproduced | M |
-| RW-05 | Memories and friendship | `rewards/memories.ts`, `rewards/friendship.ts` + tests; `rewards/friends.ts` (legacy rows only) | RW-02, RW-04 | invariant 8; depth openings; legacy Jungle friends unchanged | M |
+| RW-05 | Memories and friendship | `rewards/memories.ts`, `rewards/friendship.ts` + tests; `rewards/friends.ts` (legacy rows only) | RW-02, RW-04 | invariant 8; depth openings; the legacy-hearts floor of §3.7.4; Newton, Echo and Journey unchanged | M |
 | RW-06 | Catalogue for every land | `rewards/rewardCatalog.ts`, `rewardTypes.ts`, `earn.ts`, `catalog.ts`, `award.ts`, `keepsakes.ts`, `coverage.test.ts`, `noVariableRatio.test.ts`, `openPlaces.test.ts`, `rewardCatalog.test.ts`, `earn.test.ts` | RW-01 | invariants 2, 10, 11, 14; rule types unchanged; `everHome` drives rules | M |
-| RW-07 | Derive, diff, plan, recorder | `rewards/derive.ts`, `events.ts`, `announce.ts`, `acknowledge.ts`, `engine.ts`, `simulate.ts` + tests | RW-03 to RW-06 | invariants 1, 12, 18; §7.2 simulations green; backfill marks seen | M |
+| RW-07 | Derive, diff, plan, recorder, rule register | `rewards/derive.ts`, `events.ts`, `announce.ts`, `acknowledge.ts`, `engine.ts`, `simulate.ts`, `rules.ts` + tests (`rules.test.ts`) | RW-03 to RW-06 | invariants 1, 12, 18, 19, 21; §7.2 simulations green; backfill marks seen | M |
 | RW-08 | Session integration | `shell/session.ts`, `shell/session.test.ts` | RW-07; zones ZP2 and math ME-17 have landed in this file | invariant 16; selection unchanged without a recorder | M |
-| RW-09 | Card and spark | `rewards/RewardCard.tsx`, `rewards/Spark.tsx` + tests; removes `rewards/FriendshipMoment.tsx`; one optional prop in `player/ActivityPlayer.tsx` (science SC-02's window) | RW-07 | no timeout; focus rules; reduced motion and calm; axe 0 | M |
+| RW-09 | Card, spark and the budget | `rewards/RewardCard.tsx`, `rewards/Spark.tsx`, `rewards/budget.ts` + tests; removes `rewards/FriendshipMoment.tsx`; one optional prop in `player/ActivityPlayer.tsx` (science SC-02's window) | RW-07 | invariant 20; no timeout; focus rules; reduced motion and calm; axe 0 | M |
 | RW-10 | Dens and stars at stations | `rewards/dens.ts`, `denArrange.ts`, `DenView.tsx`, `StationStars.tsx` + tests | RW-06, RW-07 | keyboard, pointer and tap-to-place; 56 px; fallback den for any land; full-den line | L |
-| RW-11 | Den hall, stickers, Choose, scrapbooks | `rewards/DenHall.tsx`, `StickerBookView.tsx`, `ChooserView.tsx`, `ScrapbookView.tsx`, `rewardArt.tsx` + tests; removes `MyJungleView.tsx`, `CollectionView.tsx` and their tests | RW-05, RW-06, RW-10 | every item voiced on tap and focus; one sticker section per open land; axe 0 | L |
-| RW-12 | Shell wiring | `rewards/useRewards.ts` + test; `shell/App.tsx` lines (zones ZP7's quiet window); one label in `world/LandNavBar.tsx` (ZP7); the station slot in `world/LandView.tsx` (ZP7); the Today row in `story/journal/TodayPage.tsx` (ZP11); the gift slot in `story/StoryMoment.tsx` (ZP7) | RW-08 to RW-11; ZP7, ZP11 | the next item waits for a card; `earned` from `everHome`; reward views lazy; the entry chunk does not grow beyond the interface | M |
+| RW-11 | Den hall, stickers, Choose, scrapbooks | `rewards/DenHall.tsx`, `StickerBookView.tsx`, `ChooserView.tsx`, `ScrapbookView.tsx`, `FriendGarland.tsx`, `rewardArt.tsx` + tests; removes `MyJungleView.tsx`, `CollectionView.tsx` and their tests | RW-05, RW-06, RW-10 | every item voiced on tap and focus; one sticker section per open land; axe 0 | L |
+| RW-12 | Shell wiring | `rewards/useRewards.ts` + test; `shell/App.tsx` lines (zones ZP7's quiet window); one label in `world/LandNavBar.tsx` (ZP7); the station slot in `world/LandView.tsx` (ZP7); the Today row in `story/journal/TodayPage.tsx` (ZP11); the guide garland slot in `story/JournalView.tsx` (ZP11); the gift slot in `story/StoryMoment.tsx` (ZP7) | RW-08 to RW-11; ZP7, ZP11 | the next item waits for a card; `earned` from `everHome`; reward views lazy; the entry chunk does not grow beyond the interface | M |
 | RW-13 | Grown-up views and the nap setting | `parent/ProgressReport.tsx`, `parent/RewardRules.tsx`, `parent/Certificate.tsx`, `progress/summaries.ts` + tests; one entry in `parent/ParentArea.tsx`; `settings/settings.ts`, `settings/SettingsView.tsx` (`napsShown`; after the audio spec's settings lines) | RW-04 to RW-07 | numbers only behind the gate; every number captioned; certificate made on the device; setting honoured everywhere | M |
 | RW-14 | Lines and copy lint | `rewards/lines.ts`, `rewards/lines.test.ts`, `rewards/copy.test.ts`; one source call in `audio/lines.ts` (voicepacks VP1); `den:<land>` heard tag in voicepacks' `packOf` (VP owner, one line) | RW-01, RW-05, RW-06 | invariant 13; the pending rule covers new land batches | S |
 | RW-15 | Art | `scripts/blender/models/creatures.py`, `dens.py`, `keepsakes.py`; `public/sprites/creatures/**`, `dens/**`, `keepsakes/**`; `rewards/art.json`, `rewards/art.test.ts` | the piece-art pipeline merged; RW-01, RW-06 | files on disk for the Jungle and the Reef; Tyler reviews the little stars, Treehouse and Grotto at the Jungle's level of detail | L (Blender machine) |
@@ -1210,6 +1428,8 @@ every later land plugs in as data.
 | 8 | **Narration volume** (about 3,000 lines for the finished World). | Composition with tokens; den lines in land packs. | The Reef batch exceeds 20 minutes of audio; then shorten templates. |
 | 9 | **Entry bundle budget.** | Only an interface in the session; everything else lazy. | `npm run budget` fails; then move the recorder injection out of the entry entirely. |
 | 10 | **Item ids change** between releases and old attempts stop mapping to places. | `place` stored on attempts; high-water marks in rows. | Coverage test warns about unmapped activity ids in a seeded old log. |
+| 11 | **Keepsakes crowd out helping.** The world is framed as helping friends, and material rewards for helping reduced later helping in toddlers (Warneken and Tomasello 2008). | The guide's thanks and memory lead; a gift is one small prop inside that thanks, never named before, one per place, and never the reason a guide gives for asking. | Playtesters ask "what will Shelly give me?" before playing a place; then keepsakes become den decorations that appear without being handed over (no gift line), and the thanks stays. |
+| 12 | **Restoring an older backup** lowers what a child sees. | Restore is a grown-up's explicit, gated choice, as today; the confirmation says so; boot derivation raises every mark the restored log supports. | A grown-up reports a child upset after a restore; then add "Keep what is on this device" as a second restore choice. |
 
 ### 9.2 Questions only Tyler can answer
 
@@ -1229,48 +1449,97 @@ Each has a default. If nobody decides, the default ships.
 | Q10 | May a land's rewards ship with the **fallback den** (its painting with shelves) before its Blender den is rendered? | No for release builds; yes for test builds. |
 | Q11 | Cards per session: at most **3**? | Yes. |
 | Q12 | Keep Newton, Echo and Journey's Jungle hearts as they are until the "who hints outside the Jungle" question (zones Q4) is settled? | Yes. |
+| Q13 | Should guides give a small **keepsake** (one prop from their place) inside their thank-you, or should thanks be words and a memory only? | Keepsakes, inside the thanks, never named before (risk 11 says when to drop them). |
 
 ---
 
 ## 10. Sources
 
-Checked with a web search in this session (S):
+Checked with a web search in this session (S). Where only an abstract, a publisher page or a secondary summary was
+seen, the claim in this spec is limited to what that page says.
 
-- Deci, Koestner and Ryan (1999), *Psychological Bulletin* 125(6): https://pubmed.ncbi.nlm.nih.gov/10589297/ ;
+Motivation and praise:
+
+- Deci, Koestner and Ryan (1999), *Psychological Bulletin* 125(6), 627-668: https://pubmed.ncbi.nlm.nih.gov/10589297/ ;
   full text https://home.ubalt.edu/ntygmitc/642/Articles%20syllabus/Deci%20Koestner%20Ryan%20meta%20IM%20psy%20bull%2099.pdf
-  (the sub-results on unexpected rewards and on verbal rewards by age were **not** returned by the search: M)
-- Lepper, Greene and Nisbett (1973), *JPSP* 28: https://typeset.io/pdf/undermining-children-s-intrinsic-interest-with-extrinsic-3qn44yqiou.pdf
+  (age and verbal-feedback results seen in search summaries; the unexpected-reward result is M, see below)
+- Lepper, Greene and Nisbett (1973), *JPSP* 28, 129-137: https://typeset.io/pdf/undermining-children-s-intrinsic-interest-with-extrinsic-3qn44yqiou.pdf
+- Warneken and Tomasello (2008), *Developmental Psychology* 44(6), 1785-1788, doi 10.1037/a0013860:
+  https://scholars.duke.edu/publication/1458228
 - Ryan and Deci (2000), *American Psychologist* 55(1): https://pubmed.ncbi.nlm.nih.gov/11392867/
+- Ryan, Rigby and Przybylski (2006), *Motivation and Emotion* 30(4), 347-363, doi 10.1007/s11031-006-9051-8:
+  https://link.springer.com/content/pdf/10.1007%2Fs11031-006-9051-8.pdf
+- Henderlong and Lepper (2002), *Psychological Bulletin* 128(5), 774-795: https://pubmed.ncbi.nlm.nih.gov/12206194/
 - Cimpian, Arce, Markman and Dweck (2007), *Psychological Science* 18: https://bps.org.uk/research-digest/how-praise-children
   (secondary summary)
 - Mueller and Dweck (1998): https://www.columbia.edu/cu/psychology/courses/3615/Readings/Mueller_Dweck.pdf
 - Gunderson et al. (2013), *Child Development*: https://pmc.ncbi.nlm.nih.gov/articles/PMC3655123
 - Chase, Chin, Oppezzo and Schwartz (2009): https://link.springer.com/doi/10.1007/s10956-009-9180-4
-- Roediger and Karpicke (2006), *Psychological Science* 17(3): https://pubmed.ncbi.nlm.nih.gov/16507066/ ;
-  https://psychology.ecu.edu/wp-content/pv-uploads/sites/216/2019/03/Roediger-Karpicke-2006.pdf
-- Cepeda, Vul, Rohrer, Wixted and Pashler (2008), *Psychological Science* 19(11): https://pubmed.ncbi.nlm.nih.gov/19076480/ ;
-  https://www.evullab.org/pdf/CepedaVulRohrerWixtedPashler-PS-2008.pdf
+- Calvert et al. (2019), *Child Development* 91(5), doi 10.1111/cdev.13341:
+  https://college.georgetown.edu/news-story/study-finds-childrens-math-learning-improves-by-interacting-with-intelligent-characters/
+- Hanus and Fox (2015), *Computers & Education* 80, 152-161, doi 10.1016/j.compedu.2014.08.019: https://dblp.org/rec/journals/ce/HanusF15
+  (abstract and secondary summaries)
 - Radesky et al. (2022), *JAMA Network Open* 5(6): https://pmc.ncbi.nlm.nih.gov/articles/PMC9206186/
-- Khan Academy Kids help centre: https://khankids.zendesk.com/hc/en-us/articles/360006764812
-- Reading Eggs rewards: https://support.readingeggs.com/support/solutions/articles/266676-how-do-rewards-work-in-the-program- ;
+
+Memory, practice and the curriculum frames:
+
+- Roediger and Karpicke (2006), *Psychological Science* 17(3): https://pubmed.ncbi.nlm.nih.gov/16507066/
+- Cepeda, Vul, Rohrer, Wixted and Pashler (2008), *Psychological Science* 19(11): https://pubmed.ncbi.nlm.nih.gov/19076480/
+- Vlach, Sandhofer and Kornell (2008), *Cognition* 109(1), 163-167:
+  https://babytalk.psych.ucla.edu/wp-content/uploads/sites/271/2021/03/Vlach_Sandhofer_Kornell_2008.pdf
+- Vlach, Sandhofer and Bjork (2014), *J. Experimental Child Psychology* 123, 129-137, doi 10.1016/j.jecp.2014.01.004:
+  https://escholarship.org/uc/item/9zk913gq
+- Bjork and Bjork (2011), "Making things hard on yourself, but in a good way: creating desirable difficulties to
+  enhance learning": https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf
+- National Reading Panel (2000), NICHD findings: https://www.nichd.nih.gov/publications/pubs/nrp/findings
+- Ehri (2014), *Scientific Studies of Reading* 18(1), 5-21, doi 10.1080/10888438.2013.819356:
+  https://www.readingrockets.org/research-by-topic/orthographic-mapping-acquisition-sight-word-reading-spelling-memory-and-vocabulary
+- Clements and Sarama (2004), *Mathematical Thinking and Learning* 6(2), 81-89, doi 10.1207/s15327833mtl0602_1
+  (seen through later citations: https://files.eric.ed.gov/fulltext/ED594902.pdf)
+- CA NGSS 1-ESS1-1 with its assessment boundary: https://www2.cde.ca.gov/cacs/id/web/28982 ; the NGSS page
+  https://nextgenscience.org/pe/1-ess1-1-earths-place-universe was found by the search but not opened.
+
+Apps (makers' pages and store listings unless noted):
+
+- Khan Academy Kids: https://khankids.zendesk.com/hc/en-us/articles/360006764812
+- DreamBox Math K-2 environment and Arcade: https://dreamboxlearning.zendesk.com/hc/en-us/articles/27281610570899 ,
+  https://dreamboxlearning.zendesk.com/hc/en-us/articles/27281539301139 ; Reading Park Treehouse:
+  https://dreamboxlearning.zendesk.com/hc/en-us/articles/27281974691475 ; Grades 3-5 Week Streak:
+  https://dreamboxlearning.zendesk.com/hc/en-us/articles/27281623991571
+- Duolingo ABC: https://apps.apple.com/us/app/learn-to-read-duolingo-abc/id1440502568 ;
+  https://www.makeuseof.com/tag/duolingo-abc-teach-kids-how-to-read/ (review)
+- Teach Your Monster to Read: https://hbook.com/story/teach-your-monster-to-read-app-review (review);
+  https://apps.apple.com/au/app/id828392046
+- Reading Eggs: https://support.readingeggs.com/support/solutions/articles/266676-how-do-rewards-work-in-the-program- ;
   https://kb.readingeggs.com/3-rewards-systems
+- ST Math formative feedback: https://help.stmath.com/hc/en-us/articles/360025827294 ;
+  https://play.stmath.com/raft/resources/curriculum/stmath_camp/Modules/3_things/index.html
+- Endless Reader: https://apps.apple.com/app/id722910739
+- Toca Boca, "a digital toy or a game": https://tocaboca.helpshift.com/hc/en/16-other-toca-boca-apps/faq/28-a-digital-toy-or-a-game---what-is-the-difference
+- Tinybop: https://joanganzcooneycenter.org/2018/05/07/podcast-transcript-app-fairy-talks-to-tinybop/ ;
+  https://www.commonsensemedia.org/app-reviews/the-human-body-by-tinybop
+- PBS KIDS Games: https://www.pbs.org/about/about-pbs/blogs/news/new-app-offers-free-access-to-pbs-kids-games-anytime-anywhere ;
+  https://apps.apple.com/app/id1050773989
+- Animal Crossing: New Horizons absence effects (games press; timings are fan-reported):
+  https://kotaku.com/what-happens-when-you-abandon-your-animal-crossing-new-1844574997 ;
+  https://www.thegamer.com/nintendo-animal-crossing-new-horizons-hiatus-guilt-trip-email/
 
 Checked in sibling specs (C), with their URLs there:
 
-- Calvert et al. (2019); Patall, Cooper and Robinson (2008); Hiniker et al. (2016); Loewenstein (1994); Clements and
-  Sarama (2004); NGSS 1-ESS1-1; Teach Your Monster to Read game guide: `docs/plans/specs/zones-and-paths.md` §2 and §10.
-- Karpicke, Blunt and Smith (2016); ST Math, DreamBox, Endless Numbers, Toca Boca, Tinybop, PBS KIDS:
-  `docs/plans/specs/math-engine-upgrade.md` §2 and its sources.
-- National Reading Panel (2000), Ehri (2014), Duolingo ABC: `docs/plans/specs/reading-engine.md` §2.
-- Kulik, Kulik and Bangert-Drowns (1990); Rohrer et al. (2020); Habgood and Ainsworth (2011): `docs/design/story-bible.md` sources.
+- Patall, Cooper and Robinson (2008); Hiniker et al. (2016); Loewenstein (1994); the Teach Your Monster to Read game
+  guide: `docs/plans/specs/zones-and-paths.md` §2 and §10.
+- Karpicke, Blunt and Smith (2016); Endless Numbers; PBS KIDS co-play: `docs/plans/specs/math-engine-upgrade.md` §2.
+- Kulik, Kulik and Bangert-Drowns (1990); Rohrer et al. (2020); Habgood and Ainsworth (2011): `docs/design/story-bible.md`.
 - Android Auto Backup decision D6: `docs/plans/longevity/stores-and-compliance.md`.
 
-From memory, to verify before quoting (M): cognitive evaluation theory's informational and controlling aspects (Deci
-and Ryan 1985); Hanus and Fox (2015), *Computers & Education* 80; the Deci et al. (1999) sub-results above; Animal
-Crossing's absence penalties; whether Safari's storage limits apply to home-screen web apps; DreamBox's and Duolingo
-ABC's own reward systems. The shared web-search budget ran out before these could be checked; a follow-up session can
-check them.
+From memory, still to verify before quoting (M): the Deci, Koestner and Ryan (1999) result that unexpected tangible
+rewards did not undermine interest (in the paper's tables; the search summaries did not show the figure); Bjork and
+Bjork (1992), the New Theory of Disuse, seen only as described in the 2011 chapter's search snippets; whether
+Safari's storage limits apply to home-screen web apps; the exact current earning rules of Duolingo ABC (its listing
+says only "mini games and rewards").
 
-Repository (R): `rewards/*.ts`, `shell/session.ts`, `shell/App.tsx`, `mastery/retention.ts`, `mastery/evidence.ts`,
-`mastery/facts.ts`, `persistence/db.ts`, `story/progress.ts`, `story/lands.ts`, `story/terms.ts`, `world/graph.ts`,
-`core/types.ts`, `core/constants.ts`, at the lines cited above.
+Repository (R), read in this pass at the lines cited: `rewards/rewardCatalog.ts`, `rewards/rewardTypes.ts`,
+`rewards/earn.ts`, `rewards/friends.ts`, `rewards/FriendshipMoment.tsx`, `rewards/noVariableRatio.test.ts`,
+`rewards/rewardCatalog.test.ts`, `rewards/StickerBookView.tsx`, `rewards/ChooserView.tsx`, `shell/session.ts`,
+`shell/App.tsx`, `mastery/retention.ts`, `mastery/dag.ts`, `persistence/db.ts`, `persistence/transfer.ts`,
+`story/progress.ts`, `story/lands.ts`, `core/types.ts`, `core/constants.ts`, `game/particles.ts`, `game/guides.ts`.

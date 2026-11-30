@@ -1,6 +1,6 @@
 # The science game engine: design spec
 
-- **Status:** design, 2026-11-29. Nothing here is built yet.
+- **Status:** design, revision 4 (2026-11-30: critique resolutions, see the section before §0); first written 2026-11-29. Nothing here is built yet.
 - **Asked for by:** Tyler, *"...there needs to be a science game engine..."* (with, from the same request:
   zones that stay in their zones yet lead to other zones, and a reward system that makes children want to
   repeat activities to sharpen their knowledge).
@@ -14,6 +14,54 @@
   `docs/product/expansion-research.json` key `4` (20 science kinds with NGSS links), `docs/product/world-design.md`
   §3 and §5, `story/lands.ts` (the 13 areas as data), `story/skills.ts` (the science skill nodes) and the sibling
   spec `docs/plans/specs/voicepacks.md` (where science lines are stored and loaded).
+
+---
+
+## Revision 4 (2026-11-30): critique resolutions
+
+This section answers the critique of the first draft and is **binding**: where it disagrees with a later section it
+wins, and where it disagrees with the whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md`) the plan wins.
+Shared names, owners and waves now come from the plan's contracts C1-C17 and §6. The SC packages in §8 keep their
+scope, gates and sizes but run inside the plan's packages; the first playable science area is **Push Park** in Wave 1
+(W1-SCI), then the rest of Wave C in W2 and D2 in W3.
+
+### High issues
+
+| # | Issue | Resolution | Plan package |
+|---|---|---|---|
+| H1 | Themed pieces have no way onto the screen | Stage gains `pieceArt(entity, tier)` and `snapArt(snap)` hooks that draw a Blender sprite by id through `game/pieceSprites.tsx` `pieceSprite(id, state)`; `game/art.tsx` is never edited. `science/themes.ts` `ArtRef`s are sprite ids. A test renders every science piece and bin through the hook. §3.6 item 5 now lists four Stage seams (overlay, onPieceVoice, pieceArt, snapArt). | W1-STAGE, W1-SCI |
+| H2 | Bundle cannot absorb science; dispatch is static | `science/dispatch.ts` is a lazy registry: the family chunk registers its grader, diagnoser, story and theme when it loads, and the player grades only after the renderer chunk has loaded, so the entry never imports science. Content is per land (`content/lands/{canyon,grove,wetlands}.ts`); the session awaits the land chunk. Named budgets: science core ≤ 25 KB (not 45), each land ≤ 20 KB, each family board ≤ 16 KB. | W1-CORE, W1-CONTENT, W1-QA |
+| H3 | Every science guide is undrawn; the screen falls back to a Jungle animal and Newton | `guideForPlace(activity)` returns the place's `CastId` with a drawn flag; `GuideCorner` and `ActivityPlayer` render the name-tag `HostFace` on the play screen when undrawn and speak in the cast's voice; hints, calm-down and the mastery flight are the place's guide (plan Q1). Test: no Jungle `AnimalId` on a science screen. A science area releases only when its guide is drawn (plan D11). | W1-GUIDE |
+| H4 | The stronger mastery rule can make a skill unmasterable; step and tier never reach the session | `CompletedItem` (plan C3) carries `step` and the shown `cpa`; `solved` is keyed by `(id, step)`. Build-failing invariant in `content/science/validate.ts`: every science skill's ladder holds items whose graded steps span at least 2 kinds and at least 2 transfer items, at tiers reachable both below and above 0.7. | W1-CORE, W1-PLAY, W1-SESSION, W1-SCI |
+| H5 | CPA undefined for four families | Per family: **sort** objects on the board → picture cards → word-and-icon cards; **give** tokens → a picture checklist → a "what is missing?" icon chart; **match** objects → pictures → an icon table; **pattern** pieces → pictures → an icon strip. A test renders every (family × tier) pair. | W2-SCI |
+| H6 | Lifecycle drops data; dead and abusable transitions | Plan C7: every phase carries `graded?`; `REPLAY` ("Watch again") never grades; `RUN` works from hinting; `HINT_REQUESTED` works in predicting, observing and explaining; `gradeAnswer(activity, answer, step)` takes the step; a wrong graded prediction shows its correction in the reveal-then-explain path; the tier is frozen for the item (the concrete demo replaces the mid-item fallback). The transition table and tests gain these rows. | W1-PLAY |
+| H7 | Placement models have no enumerable domain | Models split into **control models** (push, ramp, sky, torch, pluck, heat, grow: small, fully enumerated in tests) and **placement models** (flow, erosion, shade build, carry: at most 12 cells and 3 tools per item, property-based sampling plus hand-picked cases, fixed pGuess 0.1). §3.5, §3.14 and §7.1 follow this split. | W1-SCI (rules), W2/W3-SCI |
+| H8 | Package files overlap; dependencies point the wrong way; files unowned | Plan §6: the shared switch files, the dispatch stubs and the `RENDERER_LOADERS` placeholders belong to W1-CORE alone; dispatch is split by concern (grade, story, theme registries) and filled by the subject chunk; grading logic lands before tiers and evidence; the lines test runs after renderers exist. Previously unowned: `rewards/noVariableRatio.test.ts` (W1-REWARD), `e2e/privacy.spec.ts`, `lighthouserc.json`, the workbox config (W1-QA), `player/GuideCorner.tsx` (W1-PLAY), `parent/coplay.ts` (W2-REWARD), the journal button (W2-NAV), `scienceSkills()` and `observationCount()` (W1-SCI). | plan §6 |
+
+### Medium issues
+
+| # | Issue | Resolution |
+|---|---|---|
+| M1 | Stale against 14 math kinds; second sort and pattern engines | Rebased on the merged union. One shared answer shape (plan C2: `sequence {ids}`, `partition {bins, counts}`). Science sorts extend the existing `manipulatives/SortBins.tsx` with science themes and the test bench; science patterns extend `PatternStrip.tsx`. No `manipulatives/science/SortBins.tsx` or `PatternCopy.tsx`. |
+| M2 | Space conflicts; only three lands allowed | Land and place unions are derived from `story/lands` subjects; models and asks are a registry new files can add to. Wonder places follow plan C15. Sun & Moon Hill becomes Clean Pond Hill (plan Q3), so SC-09c drops the sky variants and `science.space.sky_patterns` and `daylight` move to Starlit Space. **K-ESS3-3 lives at Clean Pond Hill, not Washaway Banks** (this spec's former Q13 default is withdrawn: one home per skill, and the zones spec's place gives it a full area). K-2-ETS1 is taught at Rocket Yard. §4.4 coverage is updated. |
+| M3 | Voice-first gaps; outcome speech cut off | Every control has its own icon and shape and says its label on focus (I'm ready: an ear; Let's find out: a play arrow; I found out: a light bulb; Watch again: a circle arrow; Done: a check). After the second distinct run the guide says "What did you find out? Tap the light bulb." `RUN_DONE` waits for the outcome line; the before-and-after still and caption stay until the next run. An e2e plays a full loop by spoken cues and icons only. |
+| M4 | Give items can be gamed | Any token may be dropped; the item is graded on Done, and the correction follows. A test: a give item reached by trying tokens is not first-try correct. |
+| M5 | Standards covered by tasks that do not match | Added: Drum Hollow `sci_run:signal.design` (choose drum or lantern for far or at night, then test, 1-PS4-4); Family Nest `sci_run:mimic.tool` (choose a tool shape for a job like an animal part, then test, 1-LS1-1); a rope pull at Push Park; `count_kinds` compares two habitats (2-LS4-1); K-ESS3-2 framed as "get ready for the storm"; a child recipient in Needs Garden (K-LS1-1 "including humans"). `seeds_pollen` (2-LS2-2) uses "build a carrier" with two designs. The CVS claim in §2.1 is reworded to "one variable changed, others held". Anything not done is marked "partly covered" in §4.4. |
+| M6 | Two outcomes teach things that are untrue | Seed Trail starts from seedlings: sprouting depends on water and warmth, growing on water and light. Warm Ledge's egg is replaced by an egg in a solar cooker box (to be source-checked in SC-16). Both are in the fact register. |
+| M7 | CPA policy contradicts review claims; shared ids | Science tier policy: review picks a pictorial-predict or transfer view explicitly; derived views have their own ids (`${id}@pictorial`, `${id}@abstract`) for Elo, `solved`, `recent` and the journal. §3.14 and §9.1 now describe the policy, not a ratio. |
+| M8 | Sprite caching in the wrong file | Plan D13: runtime caching per land in `scripts/narration/workbox.ts` (W1-QA owns it and its test), outside the precache; "Ready for offline" fetches all; an offline e2e opens a science land never visited after that button. |
+| M9 | Seams other specs expect | W1-PLAY lands `beat`/`CONSEQUENCE_DONE` and `preludeFor(activity)`; the Stage `overlay` is the shared layer math uses; the place filter is W1-SESSION's `scopePool`, not SC-10's; the `observations` store is in W1-DATA's single v4 step. |
+| M10 | Phone layout not shown to fit; dark pieces | §3.15 gains a per-phase layout table at 667x375 (prompt bubble 64 px, cards 3 × 56 px, tray 56 px, Go 64 px; Watch again, I found out and hint share one 56 px row; journal and sound in the top bar), each phase a `check:fit` target. Unlit pieces are named "something in the dark" until the lantern reaches them, then announced in the live region. |
+| M11 | No new science areas, no wonder path, no real-world link | The wonder path is plan C15 (and Starlit Space's Planet Parade). Each science area gets a co-play card; the Wetlands gets a Weather Diary (enum taps only, on device). More science areas come as whole lands through the plan's new-land checklist, next Ocean Deep (plan Q10). **Disagreement:** the critique suggested science runs inside the Coral Reef and the Jungle; this spec declines, because each land keeps one subject (zones rule Z2: a land's pieces, voices and story stay whole), and ocean life gets its own land instead. |
+
+### Low issues
+
+`recordObservation(entry, now)` takes the clock; `SimPlayback` uses requestAnimationFrame timestamps only, and the
+lint names that exception. Journal entries are never deleted; after 30 per place, older ones are summarised per
+variant (plan Q19), and the stamp is a static mark, not a flight. No haptics (plan Q16). Curiosity bridges point only
+to live places of open lands (tested), and compare variants need 2 distinct settings before "I found out!", with
+praise built from the runs that happened. A manual smoke test on a budget Android phone and an iPad with recorded
+frame times gates the torch, erosion and grow playbacks.
 
 ---
 
@@ -1009,6 +1057,11 @@ content chunks (≤ 15 KB each). Lighthouse CI covers one science route.
 ---
 
 ## 8. Work packages
+
+> **Revision 4 (2026-11-30):** the waves, merge points and file ownership in this section are superseded by the
+> whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md` §5-§6), which runs every package below inside one of its
+> wave packages with one owner per file per step. The scope, acceptance gates and sizes listed here still apply.
+
 
 Sizes: **S** up to 1 day, **M** 2 to 4 days, **L** 1 to 2 weeks. Each file has one owner. A package that must touch
 another domain's file names the line it adds. "Shared" marks a seam that the reading and math specs need too (§3.12):

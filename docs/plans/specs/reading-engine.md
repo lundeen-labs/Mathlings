@@ -1,6 +1,6 @@
 # The Reading Game Engine: design spec
 
-- **Status:** design, 2026-11-29. Nothing here is built yet.
+- **Status:** design, revision 4 (2026-11-30: critique resolutions, see the section before §0); first written 2026-11-29. Nothing here is built yet.
 - **Asked for by:** Tyler, *"all the reading zones also need reading game engine"* (2026-11-29), on top of
   his standing rules: every piece belongs to its land, every land has its own animals, voices and painted
   art at the Jungle's level of detail, and every board gets Blender-rendered art.
@@ -22,6 +22,63 @@
   - expansion-plan §2 and Q9 (Echo the Parrot as the reading guide). Each area's own animal guides it.
   - expansion-plan Wave D4 (on-device voice reading). No speech recognition is used (§1.4).
   - The Wave B and D split of the reading kinds. The new order is in §8.
+
+---
+
+## Revision 4 (2026-11-30): critique resolutions
+
+This section answers the adversarial critique of revision 3 and is **binding**: where it disagrees with a later
+section, this section wins, and where it disagrees with the whole-game plan
+(`docs/plans/2026-11-29-whole-game-plan.md`), the plan wins. Shared names, owners and waves now come from the plan's
+contracts C1-C17 and its §6 waves; the RD work packages in §8 keep their scope, gates and sizes but run inside the
+plan's packages (named in the last column).
+
+### High issues
+
+| # | Issue | Resolution | Plan package |
+|---|---|---|---|
+| H1 | Bundle budget ignored; reading content in the entry | Reading items, the word bank and generators load per land as lazy chunks (`content/lands/waterfall.ts`, `orchard.ts`, `town.ts`); only `content/manifest.json` is static. `reading/wordBank.ts` is split per land (`reading/words/<land>.ts`). Named budgets: reading core ≤ 25 KB, each land's content ≤ 20 KB, each board ≤ 16 KB; W1-QA adds the lines to `scripts/check-bundle-budget.mjs`, and the budget is a gate for every reading release. | W1-CONTENT, W1-READ, W1-QA |
+| H2 | Picture library breaks the pieces-folder budget and the precache | Pictures live in `public/sprites/pictures/<land>/`, not `public/sprites/pieces/`, with their own gate (`pictures/size.test.ts`: ≤ 2.5 MB per land). One density in the pipeline's manifest format. Ids are namespaced (`pic-nut`, `pic-shell`) so they never clash with piece ids. They are excluded from the precache globs and cached at run time per land; the grown-ups' "Ready for offline" fetches all (plan D13; `scripts/narration/workbox.ts` and its test are owned by W1-QA). | W1-READ-ART, W1-QA |
+| H3 | Tap-to-place cannot choose a bin; bins cannot be heard | Stage gains select-then-target: tap a piece to hold it, tap a bin or slot to drop it; a tapped bin says its keyword (`Snap.say`). Owned once by W1-STAGE for every subject. A touch-only e2e sorts cards into every bin. | W1-STAGE |
+| H4 | Letter sets advance on exposure | A grapheme counts as known for set advance only with **2 first-try recalls on different local days** and DSR stability ≥ 3 days (not retrievability). Letter Garden serves the current set plus the next set's introduction items (`why: "new"`), outside `decodableNow`, so the first item of a new set always has a server. Invariant 21 (new): a simulated learner who misses every letter never advances a set. | W3-READ-ORCHARD (rule), W1-READ (`reading/sets.ts` stub) |
+| H5 | Slide Rapids says the word before the commit | In graded items only the separated (optionally stretched) sounds play before the commit; the joined word plays as feedback after it. New low-guess variant `onset_rime_slide:two_words`: two blends in one item, each to its picture from four (guess 1/12). | W2-READ |
+| H6 | Box Bridge count cannot fail; two variants only | The bridge always shows one or two more planks than the word has sounds, and the child taps "Done" (a raft icon) when finished. The Sound Voice says the word stretched and connected, never with pauses. Box Bridge opens in W2 with three variants: `sound_boxes:count`, `:which`, `:match` (pick the picture whose sounds fill these planks); `:letters` follows in W3. | W2-READ |
+| H7 | The guide's demo carries the answer | Stage's demo rule (plan C8): a demo in a graded item moves a neutral demo stone (no picture, never in the options) to show the gesture; a first-ever item of a kind is an ungraded demo item. A test checks the demo never moves an accepted piece. | W1-STAGE, W1-READ |
+| H8 | Practice attempts leak after reload or restore | Plan C4: `evidence: false` rows are skipped by `mastery/evidence.ts`, `mastery/calibration.ts`, the fact scheduler and every reward rule; the v4 snapshot schema keeps `evidence`, `variant`, `place`, `why` and `step`. Invariant 19 now covers hydration and export/restore. | W1-CONTENT, W1-DATA |
+| H9 | Answers found by ear before the commit | Per-tier rules: at the concrete and bridge tiers pieces speak on pickup (support) and the item still counts for the sound skill, but a grapheme heard that way earns no fact credit; at the abstract (print) tier tiles are silent, and a help tap ("hear it") turns off first-try evidence for the item and fact credit for that grapheme. The whole word plays only after the commit. In print checks (`decode_match:word_to_picture`) the sound source replays the spoken prompt only, never the printed target. Invariants 7b-7d test each rule. | W1-READ, W2-READ |
+| H10 | CPA cannot reach print; keyed to the wrong skill | Plan D8: `tierFor` is a function of the learner's state, frozen per item, and reading kinds are tier-neutral (`tiers` lists what each supports). Print tiers are served only when the item's graphemes are introduced for this learner. In the sound-only kinds print is optional support (a grown-up setting "Show the words"), never a tier the sound skill climbs into. Echo Library's three reads are a `run`, not CPA tiers. | W1-PLAY, W1-READ |
+| H11 | Sound muted leaves reading unplayable; gated on the whole pack | With `audio: false`, a reading place shows a grown-up card "Turn sound on to play here" with the switch; children who read can use the print-only tiers where the kind has one. Readiness is `itemVoiceReady(item)` (voicepacks §2.7), never `packReady("sounds")`. | W1-READ, W1-VOICE |
+| H12 | Not all reading zones; no space reading, errands or challenge pools | Comprehension (R17-R25, Folktale Farm and Dino Valley) has one owner, W4-READ-COMP, on this spec's mini-book and picture-card kit (plan §6.2). Space reading is Orbit's ungraded Sky Books at Planet Parade on the same kit. Reading errand items: `drum_beats` is redesigned in the zones spec (the note asks for a signal, the receiving task needs it). Challenge pool: each reading kind supplies `challengeItems(skill)` = the same skill with unseen words and one harder rung (rhyme `all` with five unseen pictures, `sound_sort` with a new keyword pool, `tile_build:missing` with a new rime). | W4-READ-COMP, W1-READ, W2-NAV |
+| H13 | Shared seams clash with sibling specs | Adopted names (plan C1-C9): `player/caps.ts` `KindCaps` with `retrievalKeys` (plural; math adopts it); `player/guess.ts` `clamp(1/answerSpace, 0.05, 0.5)` for every subject (the 0.34 cap is dropped; invariant 10 now reads "every skill has a variant with guess ≤ 0.1 or its mastery needs a constructed answer"); `SKILL_SUBJECT` map in `mastery/dag.ts` (no `SkillNode.subject`); `Entity.say?: string` (a composed clip id; a multi-token tile names one composed clip) and `entity.data.tags` with `acceptsTags`. RD4 no longer edits `shell/session.ts`: reading's filter is `reading/readiness.ts` `decodableNow(item, learner)`, plugged into W1-SESSION's `scopePool` filter hook. | W1-CORE, W1-STAGE, W1-SESSION |
+| H14 | Unowned files break `tsc` | Assigned: `manipulatives/abstractSentence.ts`, `player/kernel.ts`, `player/diagnose.ts`, `content/hintLibrary.ts`, `content/misconceptions.ts` (W1-CORE); `interaction/backends/DomBackend.tsx`, `PixiBackend.tsx`, the `HintHighlight` switch in `game/Stage.tsx` with `pulse-entity` and `pulse-slot` (W1-STAGE); `content/index.ts` (W1-CONTENT); `story/skills.ts`, `mastery/dag.ts` (W1-STORY, then W2-WORLD's per-land files); the piece-art hook (`pieceArt`, which replaces "renderPiece") in W1-STAGE. | plan §6 |
+| H15 | Waves contradict dependencies; R1 depends on four specs | Re-derived in the plan: W1 builds the reading core and Rhyme Rocks (rhyme needs no blending and no letters, so its prerequisites are empty); W2 the rest of Word Waterfall; W3 Alphabet Orchard; W4 Storybook Town and comprehension; W5 Syllable Mill. Critical path for Rhyme Rocks: W1-CORE → W1-STAGE, W1-PLAY, W1-GUIDE, W1-VOICE → W1-READ → M1 → Dash's frames and the narration render on the GPU machine → M1R. Risk 13 (new): the GPU queue, not code, gates R1; it starts at M1.0. | plan §6, §7 |
+
+### Medium issues
+
+| # | Issue | Resolution |
+|---|---|---|
+| M1 | Word bank cannot represent x, qu, ear-only words or blends | Graphemes may map to a phoneme sequence (`x` → /k s/, `qu` → /k w/). Words used only by ear carry `set: null` and band `pa`; their audio is the voicepacks part `say-pa`, fetched on entering Word Waterfall and bundled in the phone apps. Blends are modelled (`blend: true` on a grapheme pair) and gate set 8. |
+| M2 | -s in set 12 makes example texts undecodable | -s (/s/ and /z/) and `s` as /z/ in "is" move to set 3; -ed and -ing stay in set 12. Every vignette text is re-checked by the decodability rule in invariant 3. |
+| M3 | Copy breaks the slot rule and the Sound Voice rule | A guide never says a target sound or word inside its sentence. Corrections become two pieces: the guide's sentence ("Listen to the first sounds.") then the Sound Voice saying the targets alone ("cap" … "cat"). Praise that claims something unobservable ("You read it smoother!") is removed. Lines are recounted by W1-VOICE's generated coverage, not by estimate. |
+| M4 | Standards claimed where only recognition is checked | §4 coverage marks each standard **full** or **recognition only** (RF.K.2.a produce, RF.K.2.d pronounce, RF.K.1.d name, RF.K.3.c read by sight are recognition only). `reading.text.fluency` is retargeted to `reading.text.connected` ("find and read words in a sentence"), graded by finding words among six in a sentence; echo reading is practice. The grown-up report says "recognises", never "reads aloud". |
+| M5 | Invariant 10 unmeetable on phones | Per-skill table of the low-guess variant that fits 667x375 (pick cards are not movable pieces, so up to 6 fit in one row of 64 px cards): rhyme `all` (multi-pick, 5 cards, guess about 0.03); syllable `match` (two steps, 1/9); blend `two_words` (1/12); initial, final and medial `sound_sort` (4 cards into 2 pools, 1/16); segment `which` (two steps, 1/12); letters `match` (5 cards, multi-pick); cvc `tile_build` (3 slots from 6 tiles); connected text `find_word` (6 words, two finds, 1/30). |
+| M6 | Static ladders, learner-dependent rungs | Ladders come from each item's explicit `rung` in the manifest (plan C10). `reading.phon.letter_sound` covers sets 1-6 only, so its hardest third is set 5-6; later sets' graphemes belong to `digraphs` and `vowels`. |
+| M7 | Run serving undefined | W1-SESSION serves a `run` consecutively; leaving midway keeps the index and the run resumes at that page next visit; practice items are chosen least-recently-seen first and never the same book within 3 items. |
+| M8 | Board sound effects clash with phoneme tokens | Pieces with `say` never play the pickup or snap effect. Audio priority: the prompt line, then a piece token, then the sound source; a token tapped during the prompt waits for the prompt's sentence to end (nothing is cut off). |
+| M9 | Same-land review and warm-ups conflict with Z1 | Review and warm-up items are served only at their own place or re-dressed in the serving place's pieces when the kind has a theme there (plan C12). The Word Waterfall warm-up visits its gateway places in order with their own items. |
+| M10 | A human voice reads every word and page | Plan Q5: book pages and sentences are read by each area's guide in its cartoon voice with a light pass; the human Sound Voice says only isolated sounds and target words. |
+| M11 | Reading's records do not match rewards; bookshelf rewards completion | `booksRead`, `wordsRead` and `soundsKnown` are removed. Rewards read the attempt log only (plan C13). The bookshelf is a neutral history of books opened, with no marks. |
+
+### Low issues
+
+The reading sounds are 10-24 MB (voicepacks §2.7), not 5 MB; every Box Bridge word is stretched (about 400, not 150);
+the reading skill count is 19 charted today; RD19 moves to `echo/` outside `reading/`, so invariant 16 can scan all of
+`reading/`; Syllable Mill's answer is `position` or `sequence`; the cpaHint value is `drop-to-concrete`. Quiet-time
+nudges are off in silent-reading steps (plan C7), and §5.3 now says "no time limits; pacing timers exist for the
+celebration beat only". Screen-reader users get an honest note: decoding items name cards by picture position and
+letter sounds read slowly, and some decoding is not possible by screen reader; invariant 7 forbids revealing which
+picture matches the word. Each board's layout at 667x375 is in the fit check (W1-QA). Drums use `Space` only when the
+drum has focus; Enter keeps pick-up and drop.
 
 ---
 
@@ -1157,6 +1214,11 @@ One spec per land (`e2e/reading-waterfall.spec.ts`, `e2e/reading-orchard.spec.ts
 ---
 
 ## 8. Build breakdown
+
+> **Revision 4 (2026-11-30):** the waves, merge points and file ownership in this section are superseded by the
+> whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md` §5-§6), which runs every package below inside one of its
+> wave packages with one owner per file per step. The scope, acceptance gates and sizes listed here still apply.
+
 
 Sizes: **S** up to 1 day, **M** 2 to 4 days, **L** 1 to 2 weeks (the same scale as the voicepacks spec).
 Each file has one owner where possible. Where a shared file is touched, the package lists it; such edits

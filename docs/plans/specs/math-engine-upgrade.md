@@ -1,6 +1,6 @@
 # The Math Game Engine Upgrade: design spec
 
-- **Status:** design, 2026-11-29. Nothing in this spec is built yet. Four math areas are being built in
+- **Status:** design, revision 4 (2026-11-30: critique resolutions, see the section before §0); first written 2026-11-29. Nothing in this spec is built yet. Four math areas are being built in
   parallel right now (§0.1); this spec folds them in instead of duplicating them.
 - **Asked for by:** Tyler, *"the math game engine needs to be improved ... the reward engine system needs to
   be implemented meticulously and sagaciously that will want kids to continue playing and repeating
@@ -29,6 +29,60 @@
     production boards mount only `game/Stage.tsx`.
   - architecture.md #5 (Peek Basket with a leaf cover). Quick looks are never hidden or flashed (§2.4, Q7).
   - architecture.md #11 (graded numeral tracing). Tracing is practice only, as in reading (Q10).
+
+---
+
+## Revision 4 (2026-11-30): critique resolutions
+
+This section answers the critique and is **binding**: where it disagrees with a later section it wins, and where it
+disagrees with the whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md`) the plan wins. Shared names, owners and
+waves come from the plan's contracts C1-C17 and §6. Every figure below was re-read from the merged tree on
+2026-11-30: 14 kinds, 11 playable areas, 1,960 items, entry 176,112 B of 191,350 B, total JS 291,803 B of 335,570 B
+(the figures in §0-§3.19 that say 7 kinds, 1,130 items or 191,036 B are stale and superseded by these).
+
+### High issues
+
+| # | Issue | Resolution | Plan package |
+|---|---|---|---|
+| H1 | Theme packs have no consumer; fallback art needs `art.tsx` | W1-GUIDE switches `boardThemeFor`, `numberLineTheme`, `skinFor` and `CONCRETE_NOUN` to `themeFor(place)` (it owns `game/guides.ts` and `game/story.ts` in W1.1, with a test that fails if a place branch is left). `numberLookFor` in `game/padArt.tsx` belongs to the art workstream: a hand-off asks it to read `themeFor(place).numberLook`; until then a legacy adapter maps today's looks. `NumberLook` is one open shared type in `themes/types.ts`. The fallback is `game/rolePlaceholder.tsx` (a generic, role-shaped piece, W1-STAGE), not `PieceArt.svg?: PieceSkin`. `math/themes/jungle.ts` and `reef.ts` move to W1-GUIDE. A land never releases with placeholders (plan D11). | W1-GUIDE, W1-STAGE |
+| H2 | Practice modes duplicate the reward spec | Plan D2: the reward spec owns little stars and their growth, the "You remembered" line, the tricky game (Spot the slip becomes its "help your little star" round, gated at mastery 0.95) and the `Why` union (plan C5, including `challenge`, `note`, `contrast`, `practice`). §3.11 keeps only what math supplies: slip item generators, the facts set per land and `challengeItems(skill)`. The Facts Garden is folded into each little star's per-fact view (plan Q14); "Harder, please" is replaced by the tricky badge; the Remember walk is waking napping stars. | W1-REWARD, W5-TRICKY |
+| H3 | Facts Garden growth uses `reps` | Moot after H2; the per-fact view shows the reward spec's spaced-success stages (distinct later-day first-try successes from the attempt log), never DSR `reps`. Tests: a miss, a same-sitting repeat and a not-yet-due success never change a stage. | W1-REWARD |
+| H4 | Judge items can carry a skill to mastery | Plan D7: mastery needs at least one constructed answer (guess ≤ 0.2) from the hardest third. W1-CONTENT's property test bounds a random answerer below 1% within 200 judge or pick items. | W1-CONTENT |
+| H5 | Ownership not disjoint; critical path through science sims | Plan §6. W1-CORE alone owns the shared switch files and the `RENDERER_LOADERS` placeholder lines (so ME-02's `tsc` gate passes); per-land data is split into one file per land in W2 (a "skills ledger" per land file); W1-STAGE lands Stage seams without waiting for science sims; `shell/App.tsx` has one owner per wave; `core/types.ts` changes for Grade 3 belong to that wave's `.0` step. | plan §5-§6 |
+| H6 | Wrong budget watched; renderer location escapes the board budget | Renderers stay top-level PascalCase (`manipulatives/Track.tsx`, `Bins.tsx`, `Strip.tsx`, `Balance.tsx`, `Value.tsx`, `Pick.tsx`, `Shapes.tsx`, `Clock.tsx`), so `BOARD_NAMES` finds them; scene builders may live in `scenes/math/`. No chunk is named `index-*` except the entry (theme packs are `math/themes/<land>.ts`, not an index). `warmRenderers` warms only the current land's engines. Per-engine and per-land targets add up inside the total JS budget (plan C17); a re-baseline is plan Q6. | W1-MATH, W1-QA |
+| H7 | The slot rule breaks story-problem wording | Plan D16: CGI story asks are recorded as whole lines per item; composition is used for hints, praise and number tokens. §6.1's estimate is recounted by W1-VOICE coverage with story asks as whole lines (more GPU time, plan Q8). The copy lint runs on every line in this spec; the 11-word lines in §1.3 and §3.6 are rewritten to 10 words or fewer. | W1-VOICE, W1-MATH |
+| H8 | The playtest plan exports children's logs | Plan D17: analysis runs only in the grown-up area on the family's device; nothing is exported for analysis, and the sentence in §7.6 that read grown-up exports is withdrawn. ME-30's notebook reads simulated learners only. | — |
+
+### Medium issues
+
+| # | Issue | Resolution |
+|---|---|---|
+| M1 | Lazy content has no owner; mastery depends on load order | W1-CONTENT owns `content/index.ts`, the lazy land loader and every `CONTENT` consumer; ladders come from the static manifest's `rung` (plan C10), with a test that mastery does not depend on which lands are loaded. |
+| M2 | CPA cannot deliver four views | Plan D8: `tierFor` concrete < 0.55, bridge 0.55-0.7, pictorial 0.7-0.85, abstract > 0.85; items are tier-neutral; tested with a simulated learner. |
+| M3 | The consequence beat gives the answer away | Until the narrowed rung the beat shows direction and rough size only ("stops short", "goes past", "tips left"), never a countable outline. Payloads: laid units are `setup.placed` with positions; cuts are `setup.placed` cut ids; measure-iterate and fraction-share consequences read those. The property is stated per kind. |
+| M4 | Contrast items praise the misconception's answer | A contrast is a pair on one board: both questions side by side, the child answers the one missed; it is `evidence: false`. The missed question returns later for evidence. A bot test: contrast items never raise P(known) for the tagged skill. |
+| M5 | Strategy evidence blocks children who know facts | Recall (a direct correct placement) meets the strategy for `count_on`, `doubles_near` and `make_ten`; only the count-all tag withholds evidence. A "knows the facts" bot masters all three. |
+| M6 | Widening `Op` mis-grades silently | W1-CORE adds `core/math.ts` `applyOp` with an exhaustive switch, used by the kernel and content validation, before any Grade 3 work. |
+| M7 | Shared seams claimed by several specs | One seam table: plan §4.1. `KindCaps` lives in `player/caps.ts` with `retrievalKeys` (plural, reading's name) and `rung` (on `ActivityBase`, read through caps); one place-theme resolver (C9). |
+| M8 | Answer and geometry shapes undefined | Plan C2 adds `multiPick {ids}` and `setup.placed[].turn`; W1-STAGE adds polygon geometry with cover and overlap tests and owns both backends. |
+| M9 | Visual items have no non-visual path | Quick looks: a screen reader steps through the groups one by one, recorded `evidence: false` for subitize; shape hunts describe each shape by sides and corners; graph and clock reads speak the bars and hands as text. A test: every child-facing control (Yes, No, Fair, Not fair, My turn, Next step, Show me again, Rest, Keep playing, Visit) has an icon, a spoken label and tap-to-hear. "Harder, please" and "Fewer coins?" are removed with H2. |
+| M10 | Phone caps not backed by arithmetic | §3.18 gets a per-engine table from the short-screen geometry (board 247 px tall, 56 px pitch): two ten-frames page as one frame at a time on a phone; trays page; `check:fit` enforces it. The seesaw-tray fix is W0-BASE's. |
+| M11 | Errands and space math missing | Errand support is in the core (`ActivityBase.errand`, plan C1); math errand generators (`banana_count`, `pearl_tower`, `fin_lengths`) are written by the land's math package, with W2-NAV owning the errand state. Observatory Peak's four areas (rounding, elapsed time, line plots, number patterns) are in W5 behind Q2; "all math areas play" means 35 areas including them. `math/bridges.ts` is dropped: the zones recommender is the one bridge. |
+| M12 | Scaffolded attempts leak | Demo and completion attempts are logged `evidence: false` and skipped by Elo, solved sets, DSR, rewards and strategy records (plan C4); fading from completion to full needs a first-try success, not a play count. |
+| M13 | Invariant 1 fails on live content | W1-MATH tops up `make_ten` and `ten_frame_build:chain` to 12 items before the invariant is switched on. |
+| M14 | Compare problems cannot place the unknown | `bar_model` gains `unknown: "difference" \| "larger" \| "smaller"` for compare and `"whole" \| "part"` for put-together and take-apart; a coverage invariant checks all 11 CGI cells. |
+
+### Low issues
+
+Worked examples demo on item A and the child solves item B with the same structure and different numbers. The token
+list adds one thousand, "oh", a.m. and p.m., fraction words and final-form unit words; frames are counted per dressing
+place; when a guide's tokens are missing the session prefetches or waits instead of switching to the device voice.
+Growth and buds are pure functions of the attempts and `now`, shown only inside the star. Fluency and subitizing
+claims are relabelled ("quick looks: structure and counting", "facts: accuracy, spaced") unless Q9 adds the child's
+own hide button. Slips are a `slip?: { tag }` field, not a key suffix. Every side fix has an owner: `regionOf` for
+Reef items (W1-GUIDE), the CORRECTIONS entries (each engine package through `math/corrections.ts`, spread by
+`content/misconceptions.ts`), and the first-solve signal is for grown-up records only, never an earning rule. Godot
+is filtered by type, layout and place, not by `variant` (plan D18).
 
 ---
 
@@ -1163,6 +1217,11 @@ mode. ME-30's marimo notebook reads exported logs into DuckDB for this.
 ---
 
 ## 8. Build breakdown
+
+> **Revision 4 (2026-11-30):** the waves, merge points and file ownership in this section are superseded by the
+> whole-game plan (`docs/plans/2026-11-29-whole-game-plan.md` §5-§6), which runs every package below inside one of its
+> wave packages with one owner per file per step. The scope, acceptance gates and sizes listed here still apply.
+
 
 Sizes: **S** up to 1 day, **M** 2 to 4 days, **L** 1 to 2 weeks. Each file has one owner at a time. "Shared"
 marks a seam another spec also needs (§3.16): if its owner lands first, the package here shrinks to adopting
