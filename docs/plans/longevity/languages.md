@@ -5,32 +5,44 @@ architecture for this codebase, voice packs per language, what does not translat
 fonts per script, and what each language costs. Tyler: *"I would love for this game to blow up and stay
 around for years."* This document is about the part of that which depends on language.
 
-`docs/plans/specs/voicepacks.md` did not exist when this was written. Section 3.4 is a self-contained voice
-pack design. If that spec appears, merge this section into it.
+**Revision 2 (2026-11-29, same day).** Every high and medium critique issue is resolved in place; section 12
+lists each one and what changed. The biggest changes: Chatterbox is retired, so section 3.4 gains an engine
+longevity plan; every count is re-measured at commit `b1e785d` (9,845 lines, not 6,406); and **delivery is
+merged into `docs/plans/specs/voicepacks.md`**: this document no longer has its own pack layout or download
+design. Language becomes one more dimension of that spec's packs (section 3.4). The cross-track plan is
+`docs/plans/2026-11-29-longevity-plan.md`.
 
 How facts were checked: every web fact below comes from a web search result in this session. Page fetches
 were blocked by the session network (nces.ed.gov, census.gov and huggingface.co did not resolve), so most
 facts rest on the search engine's quotes of the primary page, not on a full read of it. Section 10 lists what
-could not be verified. Repo numbers were measured in this checkout (commit `0f9d9fb` and later).
+could not be verified. Repo numbers in revision 2 were measured at commit `b1e785d` unless a line says otherwise;
+the first draft's numbers were from `0f9d9fb`, before Octopus Cave opened.
 
 ## 0. The answer in short
 
 1. **Spanish first, as Latin American Spanish (`es-419`) aimed at US families.** Spanish is the home language of
    76.4% of US English learners (4.0 million children, fall 2021). It has 520 million native speakers worldwide.
    Mexico is one of the five largest app download markets. Khan Academy Kids, the closest free rival, is still
-   an English-only app.
+   an English-only app; free Spanish K-2 math does exist elsewhere (Khan Academy's Spanish site, and possibly
+   others), so the gap is narrower: a free, voice-first, mastery-based game with the grown-up area in Spanish
+   (section 1.2, unverified competitor table).
 2. **Build the language layer before translating anything.** Today every child-facing line is an English template
    literal. One spoken string serves as both caption and speech. Line ids carry no language. The device voice
    only looks for English voices. These are cheap to fix now. They get expensive once there are two languages
    and 60 places.
-3. **Translate about 240 messages, render about 6,400 lines.** Translation cost grows with the number of copy
-   templates. Recording cost grows with the number of activity items. Plan them separately.
+3. **Translate about 240 messages, render about 9,800 lines** (9,845 at `b1e785d`; the first draft's 6,406 predates
+   Octopus Cave, which alone added about 3,400). Translation cost grows with the number of copy templates.
+   Recording cost grows with the number of activity items and the size of their number range. Plan them
+   separately, and consider number-word slots (section 7.2) before recording every line in every language.
 4. **Every line has two forms: what is shown and what is said.** The shown form keeps digits and symbols. The
-   said form spells out numbers with the correct gender ("veintiuna conchas", not "veintiún conchas") and says
-   the operators in words. Text-to-speech never sees "−" or "=". 254 current lines contain U+2212.
-5. **One voice pack per language and per land, downloaded when needed.** Today's English set is about 150 MB at
-   the current bitrate. A full world in one language could reach 0.5 to 1.5 GB. One app-wide sprite per language
-   cannot work.
+   said form spells out numbers with the correct gender (house style "veintiuna conchas", section 3.3) and says
+   the operators in words. Text-to-speech never sees "−" or "=". 474 current lines contain U+2212, and today's
+   English `spoken_form` in `render.py` does not rewrite it: an English bug to fix now (recommendation 1).
+5. **Language is one dimension of the voicepacks spec's packs.** Today's English set is about 17.6 hours and about
+   253 MB of WebM once every line is rendered. The full world in one language reaches about 1.8 to 2.3 GB as WebM on the voicepacks
+   spec's own projection (section 7, one shared table). Packs follow `docs/plans/specs/voicepacks.md`: content-hashed,
+   per land, bundled inside the native apps by default. A second language is the event that re-opens that
+   spec's size question (its Q3).
 6. **The reading lands do not translate.** Phonics is specific to each language. Spanish reading starts from
    vowels and syllables (Texas TEKS SLAR, Common Core en Español). Spanish ships math first. Spanish reading
    becomes its own curriculum later.
@@ -56,8 +68,8 @@ What the numbers say for design:
 - **One language covers three quarters of the need.** No other US home language is above 3% of ELs.
 - **Most Spanish-speaking children are bilingual**, but many of their parents are Spanish-dominant. The
   child-facing layer needs Spanish so the child learns math in a language they understand. The grown-up area
-  needs Spanish so the parent trusts the app and can co-play. A "hear it in English" tap serves children
-  who will be tested in English at school (section 8, recommendation 4).
+  needs Spanish so the parent trusts the app and can co-play. How to bridge to English for children who
+  will be tested in English at school is a decision with an evidence gap (section 8, recommendation 4; decision 6).
 - **Mexican Spanish vocabulary and accent fit most US families.** A neutral Latin American catalog
   (`es-419`) avoids words particular to Spain (section 4.6).
 
@@ -80,7 +92,25 @@ it has a shelf of Spanish books
 ST Math is language-free. Todo Math ships 8 languages (`docs/research/competitors.md`) and is paid; its maker,
 Enuma, also built Kitkit School, the XPRIZE co-winner, so the team that localizes best in this category is also the
 one with the strongest evidence. A free, voice-first, mastery-based K-2 math game that is fully in Spanish,
-grown-up area included, is an open position.
+grown-up area included, **may** be an open position. Revision 2 narrows the claim: free Spanish early math does
+exist, and the table below must be filled from primary pages before the claim drives decision 1 or the teacher
+pitch. Nothing in it was verified this session (search budget and the hosts below were unavailable); the cells
+are what to check, not findings.
+
+| Product | Spanish K-2 math? | Price | Modality | Status |
+|---|---|---|---|---|
+| Khan Academy (es.khanacademy.org) | Early-grade math lessons in Spanish (U) | Free | Video and exercises, reading-dependent | To verify |
+| Khan Academy Kids | English-only app; Spanish books shelf (support page, undated) | Free | Voice-first app | Partly verified |
+| Zearn | Spanish math offering (U) | Free for families, paid for schools (U) | Lessons, video | To verify |
+| DreamBox | Spanish support (U) | Paid | Adaptive game | To verify |
+| PBS KIDS games | Some bilingual titles (U) | Free | Games | To verify |
+| SplashLearn | Language list (U) | Freemium | Games | To verify |
+| Matific | Many languages incl. Spanish (U) | Paid | Games | To verify |
+| Todo Math | 8 languages (`docs/research/competitors.md`) | Paid | Game | Repo source |
+
+Restated precisely: the gap Mathlings can claim is the **combination** of free, no ads or purchases, voice-first
+for pre-readers, manipulatives with CPA, mastery-gated, and a Spanish grown-up area. Do not imply that nothing
+free exists in Spanish.
 
 ### 1.3 Candidates compared
 
@@ -92,15 +122,16 @@ Rank uses four tests: **need** (children not served in their language), **reach*
 | 1 | Spanish (`es-419`) | 76% of US ELs; Mexico top-5 market; 520M native | Latin, left to right; shipped Atkinson covers it. Noun gender, gendered adjectives, plural `one/many/other` | 11-15 opaque (once ... quince); 16-19 and 21-29 transparent (dieciséis, veintiuno) | Chatterbox Multilingual (MIT, 23 languages); Kokoro has ef_dora, em_alex, em_santa | US math is CCSS in either language |
 | 2 | Portuguese (`pt-BR`) | Brazil top-3 market; about 215M people | Same machinery as Spanish; nasal vowels in reading | onze ... quinze opaque, dezesseis onward transparent | Chatterbox; Kokoro pf_dora, pm_alex, pm_santa | Brazil's BNCC finishes literacy by grade 2 |
 | 3 | French (`fr`) | France, Canada, much of West and Central Africa | Same machinery; elision and liaison | 70, 80, 90 are vigesimal in France (soixante-dix, quatre-vingts); Belgium and Switzerland say septante, nonante | Chatterbox; Kokoro has one French voice (ff_siwis) | Needs a region split for number words |
-| 4a | Indonesian (`id`) | Indonesia top-5 market | Latin, no grammatical gender, no plural inflection: the cheapest grammar | Transparent: sebelas (11), dua belas (12), dua puluh (20) | Not confirmed in Chatterbox's list (Malay may be); verify | Cheapest large market |
+| 4a | Indonesian (`id`) | Indonesia top-5 market | Latin, no grammatical gender, no plural inflection: the cheapest grammar | Transparent: sebelas (11), dua belas (12), dua puluh (20) | **No engine in this plan:** Chatterbox's verified list has Malay (`ms`) but not Indonesian; Kokoro has none. A different engine is needed, and its cost enters the ranking | Cheapest grammar, but not cheapest overall until an engine is found |
 | 4b | Hindi (`hi`) | India, the largest download market | Devanagari (new fonts); verbs agree with the speaker's and listener's gender | 1-100 largely irregular words | Chatterbox `hi`; Kokoro has 4 Hindi voices | Many parents choose English-medium schools; NEP favours the home language |
 | 6 | Arabic (`ar`) | Second US EL language; MENA; refugee education | Right to left; 6 plural forms; gendered "you"; number words take the opposite gender of the noun for 3-10 | Units are said before tens for 21-99 ("one and twenty"), the inversion pattern studied in German | Chatterbox `ar` | Diglossia: children speak a dialect but read Standard Arabic (section 5) |
-| later | Mandarin, Vietnamese, Swahili | Large or high-impact | Han script / stacked diacritics (shipped Atkinson lacks them) / noun classes | All transparent for teens | Chatterbox has `zh` and `sw` | Mainland China distribution needs separate regulatory research |
+| later | Mandarin, Vietnamese, Swahili | Large or high-impact | Han script / stacked diacritics (shipped Atkinson lacks them) / noun classes | All transparent for teens | Chatterbox has `zh` and `sw`; **no Vietnamese** in Chatterbox or Kokoro | Mainland China distribution needs separate regulatory research |
 
-Sources for this table are in sections 4 and 6. The Chatterbox language list is from its
-[Hugging Face README](https://huggingface.co/ResembleAI/chatterbox/blob/main/README.md) as quoted by search
-(it names Arabic, Chinese, Hindi and Swahili). Kokoro voices are from its
-[VOICES.md](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md).
+Sources for this table are in sections 4 and 6. **Verified in revision 2** (the critique fetched
+[github.com/resemble-ai/chatterbox](https://github.com/resemble-ai/chatterbox), 2026-11-29): Chatterbox
+Multilingual's 23 languages are ar, da, de, el, en, es, fi, fr, he, hi, it, ja, ko, ms, nl, no, pl, pt, ru, sv, sw,
+tr, zh. The same README says the project has been **retired research, no longer maintained, since August 2026**
+(section 3.4). Kokoro voices are from its [VOICES.md](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md).
 
 ## 2. What this repo does today
 
@@ -113,10 +144,11 @@ Everything below works for English and blocks a second language. Measured in thi
 | Plurals | `game/story.ts` `plural(n, one, many)` | Two English forms | CLDR plural rules: Spanish, Portuguese and French have `one/many/other`, Arabic has six (`zero/one/two/few/many/other`); measured with `Intl.PluralRules` in Node |
 | Operator words | `content/hintLibrary.ts` `opWord` | Returns `"plus"` / `"minus"` | Per-language words, and per-language phrasing of the whole sentence |
 | Number words | `world/state.ts:89`, `rewards/rewardArt.tsx:18` | English tables 0-20 | Per-language spell-out with gender (section 3.3) |
-| Shown vs said | hints have `speech` and `caption`; asks and praise use one string for both | Of 6,406 narration lines, 254 contain U+2212 ("10 − 1 = 9") and 1,560 contain "=" | A said form with words, so text-to-speech never guesses at symbols |
+| Shown vs said | hints have `speech` and `caption`; asks and praise use one string for both; `scripts/narration/render.py` `spoken_form()` already prepares audio text from display text ("The display text stays the source of the id") and is part of the clip cache key | Of 9,845 narration lines at `b1e785d`, 474 contain U+2212 ("10 − 1 = 9") and 2,024 contain "=". `spoken_form` rewrites ASCII " - " between digits and " = ", **but not U+2212**, which `content/hintLibrary.ts` emits: 474 lines reach the synthesiser with a raw symbol today | A said form with words in every language, produced by one function in TypeScript (section 3.3), so text-to-speech never guesses at symbols |
+| Third copy of prompts | `audio/narration.ts` (prompt text with its own op words) | English only, outside the generators above | Moves into the catalogs with the rest |
 | Line ids | `audio/lineId.ts` | A hash of speaker and text only | Language in the hash for non-English lines. "6 + 4 = 10" is the same text in every language and must be different clips |
 | Line list | `audio/lines.ts`, `scripts/narration/lines.json` | One list | One list per language |
-| Sprite and manifest | `public/audio/narration.{json,webm,mp3}`, `narration-mouth.json`; precache globs in `scripts/narration/workbox.ts:33` | One file per kind, for the whole app | Per language and per land, fetched on demand (section 3.4) |
+| Sprite and manifest | `public/audio/narration.{json,webm,mp3}`, `narration-mouth.json`; precache globs in `scripts/narration/workbox.ts:33` | One file per kind, for the whole app | Per language and per land, in the voicepacks spec's hashed pack layout (section 3.4) |
 | Reference voices | `scripts/narration/voices.json`, `voice-credits.json`, `pick_voices.py` | LibriTTS-R readers, English only | Native readers per language, credited per language |
 | Lip sync | Rhubarb 1.13 with its default PocketSphinx recognizer | English only | Rhubarb's `phonetic` recognizer (added in 1.9.0, less precise) for other languages ([README](https://github.com/wzpan/rhubarb-lip-sync)) |
 | Device voice fallback | `audio/narration.ts:165` | `voice.lang.startsWith("en")` | The active language; and a rule that a language cannot be switched on before its voice pack is on the device (silence would break the app for a pre-reader) |
@@ -149,8 +181,8 @@ Things that already help:
 | Setting | What it decides | Examples | Stored |
 |---|---|---|---|
 | `language` | Every word shown and said | `en`, `es`, `pt-BR` | `settings` (Zod), on the device; not personal information |
-| `region` | Notation and the real-world strands: thousands separator, decimal mark, digits, money, units, clock, first day of the week | `US`, `MX`, `ES`, `BR`, `EG`, `MA` | `settings`, defaulted from the language |
-| `address` | The grammatical form used to speak to the child, only in languages whose "you" carries gender | Arabic, Hebrew, Hindi: girl / boy / neutral plural | `settings` on the device only, never in a backup sent anywhere; not needed for Spanish |
+| `region` | Notation and the real-world strands: thousands separator, decimal mark, digits, money, units, clock, first day of the week | `US`, `MX`, `ES`, `BR`, `EG`, `MA` | `settings`, defaulted from the **device or storefront country, never from the language** (`es-419` names no country: a Spanish-speaking child in Texas must get dollars and inches). The grown-up can change it. |
+| `address` | The grammatical form used to speak to the child, only in languages whose "you" carries gender | Arabic, Hebrew, Hindi: girl / boy / neutral plural | **The `profile` store with the child's name**, not `settings`: `exportSnapshot` always writes `settings` into the backup (R: `persistence/transfer.ts`), while the profile is covered by the grown-up's include-the-name choice (*stores* G22, D15). A test asserts that an export without the profile carries no `address`. Not needed for Spanish. |
 
 Why a separate region: `Intl.NumberFormat` gives "1,000" for `es-US`, `es-MX` and `es-419`, but "1000" for
 `es-ES` and "1.000" for `pt-BR` (measured). `ar-EG` gives Eastern Arabic digits ("١٬٠٠٠"), `ar-MA` gives Western
@@ -185,7 +217,8 @@ often differ in their stronger language.
   argument, so "un plátano" and "una concha" both come out right.
 - **English goes first, and must not change.** Step one moves today's strings into `i18n/en/` and proves with the
   existing tests that every English output, and every narration id, is byte-identical. Only then does a second
-  catalog arrive.
+  catalog arrive. This holds because ids stay keyed on the **display** text (section 3.3); the speech form changes
+  only the clip recipe.
 - **Library.** Default: FormatJS (`@formatjs/intl` with ASTs precompiled at build time by `@formatjs/cli`). It
   follows ECMA-402, runs in Node (needed by `scripts/narration/export-lines.mjs`) and is read by the common
   translation tools. Alternatives: Lingui (compile-time, ICU), Paraglide JS (compiles each message into a typed,
@@ -198,81 +231,147 @@ often differ in their stronger language.
 
 - **`display`** uses digits and symbols, formatted for the region: "6 + 4 = 10", "1,000".
 - **`speech`** spells every number in words, with the gender of the counted noun, and says each operator as a
-  word ("seis más cuatro es igual a diez"). It is the text that is hashed, rendered and lip-synced, and the
-  text the device voice reads. Text-to-speech front ends guess at digits and symbols, and the guess is often
-  wrong for agreement. The Real Academia's rule is "veintiuna páginas", not "veintiún páginas"
-  ([DPD, cardinales](https://www.rae.es/dpd/cardinales)). An engine reading "21 páginas" cannot know.
+  word ("seis más cuatro es igual a diez"). It is the text that is **rendered and lip-synced**, and the text the
+  device voice reads. It is **not** the text that is hashed: the line id stays `hash(display, speaker)` for
+  English and `hash(display, speaker, language)` for other languages, exactly as today, and the speech form goes
+  into the clip recipe and cache key, which `render.py` already does with `spoken_form(text)`. (Revision 2: the
+  first draft said the speech form is hashed, which would have changed 9,607 English ids that contain a digit and
+  contradicted the byte-identical promise.) `spoken_form` **moves** from Python into `i18n/format.ts`; the
+  exporter writes the speech text into `lines.json`, and `render.py` reads it instead of computing its own, so the
+  two cannot diverge.
+- **Agreement, as house style.** Text-to-speech front ends guess at digits and symbols, and the guess is often
+  wrong for agreement: an engine reading "21 páginas" cannot know the noun's gender. The catalog therefore writes
+  the full feminine form, "veintiuna conchas", as **house style**. The RAE's guidance, as recalled, prefers it before
+  feminine nouns but also admits "veintiún", which is common in Mexican speech (U: [DPD, cardinales](https://www.rae.es/dpd/cardinales)
+  did not resolve; quote the entry once it can be fetched). Reviewers must not flag "veintiún" in a child's own
+  speech or in community reports as an error.
 - **`i18n/spell.ts`**, one small function per language for 0 to 1000 and ordinals 1st to 10th: the K-2 range.
   It is checked against CLDR's rule-based number format (RBNF) data, which has Spanish
   `spellout-cardinal-masculine` and `spellout-cardinal-feminine` rule sets
   ([cldr-users thread on es.xml](https://corp.unicode.org/pipermail/cldr-users/2016-November/000528.html)).
   Generate the expected words once with ICU, offline, and check them in as test fixtures. No runtime dependency.
-- **The same split feeds captions.** A Spanish caption shows "6 + 4 = 10" while Pip says it in words. The child
+- **The same split feeds captions.** A Spanish caption shows "6 + 4 = 10" while the place's speaking guide says it in words. The child
   links the spoken words to the symbols, which is the abstract tier of CPA.
 
 ### 3.4 Voice packs per language
 
 **Lines.** `allNarrationLines(language)` enumerates per language. `narrationLineId(text, speaker, language)`
-adds the language to the hash for every language except English, so the 4,681 English clips already rendered
-keep their ids and their cache.
+adds the language to the hash for every language except English, so the English clips already rendered keep
+their ids and their cache. `text` is the display form (section 3.3).
 
-**Files.** `scripts/narration/<lang>/lines.json`, `voices.<lang>.json`, `voice-credits.<lang>.json`, and output
-packs `public/audio/<lang>/<pack>.{webm,mp3,json}` plus `<pack>-mouth.json`, where a pack is one land
-(`jungle`, `reef`, ...) or `common` (World, name lines, grown-up prompts). A child downloads the packs of the lands
-they can open, in the language they use.
+**Files and delivery: merged into the voicepacks spec (revision 2).** The first draft had its own layout
+(`public/audio/<lang>/<pack>`) and an on-demand download design. Both conflicted with
+`docs/plans/specs/voicepacks.md` and with the mobile ADR (`docs/architecture/adr-mobile-companion.md`: "Bundle
+ships in the app; no network needed"), which landed in the same commit. This document now **adopts** that spec and
+adds only the language dimension:
 
-**Rendering.**
+- **Layout.** `public/audio/packs/<lang>/<pack>/` for every language other than English, keeping the spec's pack
+  kinds (`core`, one per land, `shared-*`, `sounds`), its `<key>.<hash>.<ext>` file names and its `index.json`
+  (which gains a `language` field per pack). English stays at `public/audio/packs/<pack>/` so nothing already
+  shipped moves. `sounds` is language-free and shared. Source lists live at
+  `scripts/narration/<lang>/lines.json`, `voices.<lang>.json`, `voice-credits.<lang>.json`.
+- **Mobile default (the spec's, staged):** every pack of the **active and shipped** languages is bundled inside
+  the app, then install-time asset packs on Android, and on-demand delivery only as the spec's later Tyler
+  decision (its Q3) past about 1 GB. A second language is the event that re-opens Q3, because two languages
+  roughly double the bundle.
+- **Platform facts the merge must keep:** Apple-hosted Background Assets need **iOS 26 or later**, while the iOS
+  target is 15.0 (R: `project.pbxproj`), so older school iPads keep every pack inside the app. Play Asset Delivery
+  packs are served only by Google Play: **sideloaded and Amazon Appstore installs get nothing**, so Fire tablets
+  need a universal build with every pack (voicepacks Q13, *stores* D17). Capacitor needs a native plugin to read
+  asset packs (voicepacks VP9 spike).
+- **Web:** the service worker caches only the active language's packs for open lands, under the spec's hashed
+  names, so a re-render never plays new offsets against old audio (*stores* G24).
 
-- Engine: Chatterbox Multilingual, MIT per its model metadata
-  ([Resemble AI](https://resemble.ai/introducing-chatterbox-multilingual-open-source-tts-for-23-languages)).
-  One Resemble page says Chatterbox is "no longer offered as commercial paid products", which does not withdraw
-  the MIT grant. Check the repository's LICENSE file before the first Spanish render. Kokoro (Apache-2.0) is the
-  fallback engine, with three Spanish voices.
-- Reference voices: native speakers, not English readers speaking Spanish. Chatterbox can clone a reference
-  voice into another language, which would keep each animal's voice across languages. The child would also hear
-  the English reader's accent. For trust with Spanish-speaking parents, the accent must be native. Match each
-  animal's Spanish reader to its English reader's pitch (`voice-credits.json` already records it), so Beaker
-  still sounds like Beaker. Sources, in order of preference: consented, paid voice actors recorded for Mathlings;
-  then [Multilingual LibriSpeech](https://www.openslr.org/94) (CC BY 4.0, from public-domain LibriVox readings,
-  with Spanish, Portuguese and French subsets), following the LibriTTS-R practice already in `pick_voices.py`.
-- The cartoon pass (`toon.py`, Praat PSOLA) works on any language. It is pitch and formant math with no
-  language model.
-- Lip sync: Rhubarb `--recognizer phonetic` for non-English clips.
-- **Automatic checking of every clip**: transcribe each rendered clip with Whisper (MIT, code and weights,
-  [repo](https://github.com/openai/whisper)) on the GPU machine. Compute the word error against the `speech` text
-  and record Whisper's detected language. Clips with any word error or the wrong detected language go to a native
-  listener. The rest get a sampled listen. Output `qa.<lang>.json`, checked in with the manifest.
+**Rendering engine, and its longevity (revision 2).**
 
-**Bitrate.** The sprite is Opus at 32 kbps from 24 kHz audio (`render.py:42-47`). The Opus RTP spec lists 16-20
+- **Chatterbox is retired.** Its README (fetched by the critique, 2026-11-29) says: "As of August 2026, Chatterbox
+  is retired research and is no longer maintained. The code stays public as an archive under the MIT license, with
+  no support, updates, or paid tier." The MIT grant stands, but a multi-year voice pipeline cannot depend on an
+  unmaintained archive without a plan:
+  1. **Pin and mirror** the exact code commit and model weights by SHA-256 into storage Lundeen Labs controls
+     (licence permitting), next to a written record of the environment (today `E:\tools\chatterbox-venv`, torch
+     2.7.1+cu128; CLAUDE.md), so a render can be reproduced on a new GPU in 2029.
+  2. **Evaluate the regional finetunes first.** The same README lists a "Single Language Pack" with finetunes for
+     Latam Spanish (`ResembleAI/Chatterbox-Multilingual-es-mx-latam`), Spain Spanish, Brazilian Portuguese,
+     Portugal Portuguese, Chinese and Hindi. The general model's `pt` names no variant. For an `es-419` catalog with
+     a Mexican accent, the es-mx-latam finetune is the first candidate. **Check each model card's licence before
+     use** (huggingface.co did not resolve; section 10).
+  3. **Name and test a maintained successor on Spanish before the first render**, so a switch is a known cost, not a
+     crisis. Kokoro (Apache-2.0) has only 3 Spanish voices, not enough for a cast of about 62, so it is a fallback for
+     the narrator or the device-voice gap, not a successor. Record each candidate's licence, language list, cloning
+     support and accent behaviour in `scripts/narration/ENGINES.md`.
+  4. Note that every Chatterbox output carries Resemble's Perth watermark (keep it; it supports *stores* §2.4's
+     AI-transparency position).
+- **The cartoon pass** (`toon.py`, Praat PSOLA) works on any language. It is pitch and formant math with no
+  language model, and is engine-independent.
+- **Lip sync:** Rhubarb `--recognizer phonetic` for non-English clips (verified by the critique: "basic support"
+  since 1.9.0; latest 1.14.0).
+
+**Reference voices (revision 2, aligned with *stores* D8).** The README warns that "language transfer outputs may
+inherit the accent of the reference clip's language", which rules out cloning the English readers into Spanish.
+
+- **Narrator and the core Jungle cast, in every language:** paid, consented native actors (Mexican or US-Latino for
+  `es-419`) under signed licences that allow their voices to be used as cloning references for characters, new
+  lines and merchandise. Cost per language from *sustainability* §6 (voice estimate).
+- **Natives in other lands:** dataset clones only, from [Multilingual LibriSpeech](https://www.openslr.org/94)
+  (CC BY 4.0, from public-domain LibriVox readings), with the *stores* G12 dataset-chain credit and the internal-only
+  speaker mapping. MLS Spanish readers' accents are mixed and none is shown to be Mexican (U), so these too move to
+  consented actors before any character licensing.
+- **Accent gate:** a native listener from the target region confirms each speaker's accent before the speaker's
+  first full render. Match each animal's Spanish reader to its English reader's pitch (`voice-credits.json` records
+  it), so Beaker still sounds like Beaker.
+
+**Automatic checking of every clip (revision 2: specified so it can catch what matters).**
+
+1. **Recognize the human-pitch render**, before `toon.py`: the raised pitch and smaller throat degrade
+   recognition.
+2. **Prefer forced alignment against the known speech text** over free transcription; the voicepacks spec already
+   brings in an aligner. Free transcription with Whisper (MIT) is the second check.
+3. **Normalize both sides with a per-language normalizer** that maps number words to value **plus gender**.
+   Whisper's `BasicTextNormalizer`, used for non-English text, has no number handling (verified by the critique in
+   `whisper/normalizers/basic.py`), and Whisper often writes numbers as digits; naive digit normalization would turn
+   "veintiún conchas" and "veintiuna conchas" into the same "21 conchas" and miss exactly the error this check exists
+   for.
+4. **Exempt sound and catchphrase lines** ("croac") from language detection; short clips detect unreliably.
+5. **Always send to a native listener**, whatever the machine says: every line with a gendered count of 21 or more,
+   every line with an operator, and every line the aligner flags. The rest get a sampled listen. Output
+   `qa.<lang>.json`, checked in with the manifest.
+
+**Bitrate.** The sprite is Opus at 32 kbps from 24 kHz audio (`render.py`). The Opus RTP spec lists 16-20
 kbps as the sweet spot for wideband speech and 28-40 kbps for fullband ([RFC 7587](https://datatracker.ietf.org/doc/rfc7587)).
 Xiph says 24 kbps should give fullband ([recommended settings](https://wiki.xiph.org/Opus_Recommended_Settings)).
 A blind listening test of the cartoon voices at 24 kbps and 20 kbps is worth one afternoon: 24 kbps cuts every pack
 by a quarter.
 
-**Delivery per platform.**
+**Choosing the language at first run (revision 2).** The first draft let a grown-up switch language only inside
+the grown-up area, behind an English gate, after an English name screen, which blocks exactly the
+Spanish-dominant parents of section 1.1.
 
-| Platform | How a pack arrives | Limits |
-|---|---|---|
-| Web and installed PWA | The service worker caches only the active language's packs for open lands (`workbox.ts` gains a language) | Browser storage quota |
-| Android (Capacitor) | [Play Asset Delivery](https://developer.android.com/guide/playcore/asset-delivery) packs per language and land, `on-demand`, so an English install never carries Spanish | 512 MB per fast-follow or on-demand pack, 1 GB for all install-time packs, 2 GB for all packs, 50 packs (page undated) |
-| iOS (Capacitor) | Apple's Background Assets with Apple-hosted packs. Apple called On-Demand Resources a legacy technology to migrate from ([WWDC25 session 325](https://developer.apple.com/videos/play/wwdc2025/325)) | 200 GB of Apple hosting included in the developer membership (same session) |
-| Godot desktop | Bundled; the Godot build stays Jungle-only | none in practice |
-
-The Android build today carries narration inside the APK (`scripts/mobile/prune-native-audio.mjs`). That works
-for one language and one land. It stops working at two languages or about four lands.
-
-**Switching language** happens in the grown-up area: choose a language, see the download size, download the packs
-for the lands that are open, then switch. Until the packs are on the device the app stays in the current language.
-A pre-reader must never land in a silent app.
+- **Default from the device**: if `navigator.languages`, or the Android 13+ per-app language setting, names a
+  shipped language, start in it. Whether Capacitor's WebView reports the per-app language is a device spike
+  (section 10).
+- **Otherwise a one-tap picker before the name screen**, showing each language's name in that language
+  ("Español", "English"), **never flags** (a flag names a country, not a language). The `core` pack of the chosen
+  language is ready before the picker closes; on native it is bundled, on the web it is precached.
+- **Later switching** stays in the grown-up area: choose a language, see the size, get the packs for the open lands
+  (bundled on native; downloaded on the web), then switch. A pre-reader must never land in a silent app.
 
 **Device voice fallback.** `pickVoice(voices, language)` keeps the on-device-only rule, so text never leaves the
-device. It also covers the gap while a new batch of lines is waiting for its render, as the reef batch does now.
+device. Revision 2 narrows where it may fill a gap: for **English**, it may cover a batch waiting for its render, as
+the reef batch does now. For **other languages**, it may do so only if the device has an on-device voice in that
+language; many tablets have no offline Spanish voice, and `pickVoice` filters to on-device voices only (R:
+`audio/narration.ts`). Without one, the land is held in that language (section 3.5).
 
 ### 3.5 Gates per language
 
-- **Complete or not shipped.** Every child-facing message exists in every shipped language, or the build fails.
-  A child never sees a mixed-language screen. Grown-up-only strings may fall back to English during a beta,
-  behind a flag.
+- **Complete per land and per language, or not available (revision 2).** The first draft said every child-facing
+  message must exist in every shipped language or the build fails. That would tie every English content change to
+  the translation vendor, for a team that opens places weekly. Instead: a land is **available in a language** only
+  when its catalog entries and its voice packs for that language are complete and pass the checks of section 3.4.
+  Otherwise, in that language, the land shows a "coming in Spanish" card (or, if a grown-up opts in, plays in
+  English with an English label). The English build never waits on Spanish. The build fails only if an
+  *available* land is incomplete. A child never sees a mixed-language screen without a grown-up's choice.
+  Grown-up-only strings may fall back to English during a beta, behind a flag.
 - **Writing rules per language.** `story.test.ts` splits words with `\p{L}`, takes the sentence cap from the
   language (Spanish needs a few more function words than English; start at 16 and let the reviewer set it), and
   reads a banned list per language: rank and failure words ("nivel", "puntos", "racha", "misión", "incorrecto",
@@ -296,11 +395,15 @@ device. It also covers the gap while a new batch of lines is waiting for its ren
   reviewed by humans, and paid human translation ([Play Console help](https://support.google.com/googleplay/android-developer/answer/9844778?hl=en)).
   Use human translation and Spanish screenshots. Store listing experiments can test the Spanish listing. On the
   App Store, a Spanish (Mexico) localization is indexed in the US storefront according to an ASO guide
-  ([AppTweak](https://www.apptweak.com/en/aso-blog/how-to-benefit-from-cross-localization-on-the-app-store?format=md));
-  Apple's own table was not retrieved. Xcode calls Latin American Spanish `es-419` while App Store Connect calls
+  ([AppTweak](https://www.apptweak.com/en/aso-blog/how-to-benefit-from-cross-localization-on-the-app-store?format=md)).
+  **Verified in revision 2** from Apple's own table
+  ([App Store localizations](https://developer.apple.com/help/app-store-connect/reference/app-store-localizations),
+  fetched by the critique): the USA storefront indexes Spanish (Mexico), and also Arabic, Chinese, French, Korean,
+  Portuguese (Brazil), Russian and Vietnamese, so Vietnamese and Arabic listings are discoverable in the US too. Xcode calls Latin American Spanish `es-419` while App Store Connect calls
   it Spanish (Mexico) ([developer forum](https://developer.apple.com/forums/thread/727207)).
-- **Privacy policy and grown-up disclosures in each shipped language.** Mathlings collects no personal information,
-  so most COPPA duties do not arise. The amended rule took effect on 23 June 2025, with general compliance from
+- **Privacy policy and grown-up disclosures in each shipped language**, translated from the vetted sentences of
+  *stores* §5.0, never paraphrased. The native apps collect no personal information; the website's host receives
+  IP addresses, so the website's COPPA notice and retention duties apply in every language (*stores* §2.3). The amended rule took effect on 23 June 2025, with general compliance from
   22 April 2026 ([Federal Register](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule)).
   Parents still read what the app does and does not do. The FTC's policy on foreign-language advertising
   ([16 CFR 14.9](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-A/part-14/section-14.9)) is read by
@@ -308,14 +411,16 @@ device. It also covers the gap while a new batch of lines is waiting for its ren
   the principle is the one parents expect: a Spanish app explains itself in Spanish.
 - **Credits keep their license wording** (CC BY attributions for voices and datasets), with a translated line
   beside them.
-- **The parental gate** (a × b) is digits plus one sentence. Translate the sentence, and keep the gate as hard for
-  a child in every language.
+- **The parental gate** (a × b) is digits plus one sentence. Translate the sentence and the accessible
+  alternative's instructions (*stores* D14), and keep the gate as hard for a child in every language.
 
 ### 3.7 Godot
 
-`npm run godot:data` also writes `godot/data/i18n/<lang>.po` from the same catalogs, and the GDScript copy calls
-`tr()` and `tr_n()`. Godot's web export has no screen reader, so the React app stays the accessible build in every
-language. Low priority: do it when Spanish ships on the web.
+**Revision 2: no Godot localization.** *engineering* recommends freezing the Godot build at the Jungle (its D3),
+and the synthesis plan adopts that default. Under the freeze, the Godot build stays English-only and no PO files
+are written. If Tyler un-freezes Godot, the earlier design applies: `npm run godot:data` writes
+`godot/data/i18n/<lang>.po` from the same catalogs and GDScript calls `tr()` and `tr_n()`. Godot's web export has
+no screen reader, so the React app stays the accessible build in every language either way.
 
 ## 4. What does not translate directly
 
@@ -353,8 +458,12 @@ over.
   lands first; it was not verified in a source.
 
 Consequence: each reading land is a curriculum per language, with its own skills (`reading.es.*`) in the skill
-graph, its own activities and its own recordings. Spanish math ships first. Until a Spanish reading land exists,
-the reading lands show in English with the label "Reading in English". A bilingual child can still play them.
+graph, its own activities and its own recordings. Spanish math ships first. **Revision 2:** until a Spanish
+reading land exists, the English reading lands are **hidden in Spanish mode** unless a grown-up turns them on
+("Show English reading lands"), and then they carry the label "Lectura en inglés / Reading in English". This is the
+one stated exception to the no-mixed-screen rule, and only by a grown-up's choice. Children in transitional and
+dual-language programmes usually learn to read in Spanish first, so English phonics shown by default would teach
+the wrong thing.
 
 ### 4.2 Number words and math talk
 
@@ -442,9 +551,13 @@ outside the US.
 
 ST Math teaches without words because each puzzle shows its goal (`docs/research/competitors.md`). Mathlings is
 voice-first instead, which suits pre-readers but ties every activity to a voice pack. Make the first hint rung
-(`nudge`) a wordless demonstration on the board as well as a sentence: a ghost hand drags the first counter. Then
-an activity still makes sense in a language Mathlings has not recorded yet, while its pack downloads, or for a
-child whose language is not offered. This also helps children with hearing loss.
+(`nudge`) a wordless demonstration as well as a sentence. **Revision 2: the demonstration never acts on the child's
+board toward the answer**, because for "Put 1 dot" or a one-hop number-line item, dragging "the first counter" *is*
+the answer, which breaks the hint ladder's rule never to auto-solve the first miss. The ghost hand shows the
+gesture on a **neutral copy**: a demo counter that returns to its tray, or a small practice board beside the real
+one. Items with targets of 2 or less get a gesture cue only (a pulse on the tray). A test in `player/hints` asserts
+that no nudge changes the child's board state. Then an activity still makes sense in a language Mathlings has not
+recorded yet, or for a child whose language is not offered. This also helps children with hearing loss.
 
 ## 5. Right-to-left, later
 
@@ -485,9 +598,11 @@ colleagues 2018, [Annals of Dyslexia](https://pmc.ncbi.nlm.nih.gov/articles/PMC5
 spacing: extra-large letter spacing improved reading in Italian and French children with dyslexia, by reducing
 crowding (Zorzi and colleagues 2012, [PNAS](https://pubmed.ncbi.nlm.nih.gov/22665803/)). In Japanese, the UD
 Digital Kyokasho-tai textbook font was preferred by children but showed no objective reading gain in a 2023 study
-of 48 children ([summary](https://gigazine.net/gsc_news/en/20250117-universal-design-font-read)). The
-non-negotiable "dyslexia fonts" in `CLAUDE.md` is best read as: clear letterforms that match how children are
-taught to write, generous size and spacing, and a spacing control. The font name matters less.
+of 48 children ([summary](https://gigazine.net/gsc_news/en/20250117-universal-design-font-read)). The letter-spacing effect from Zorzi 2012 has
+had mixed replications (not re-checked here). **Revision 2: this document no longer reinterprets the
+non-negotiable on its own.** "Dyslexia fonts" in `CLAUDE.md` could mean (a) ship a named dyslexia font, (b) clear
+letterforms that match handwriting plus generous size and a spacing control, or (c) both. The evidence leans to
+(b), and decision 15 asks Tyler to choose.
 
 **Letterforms for reading.** The shipped Atkinson Hyperlegible draws a two-storey "a" and a one-storey "g"
 (rasterized in this session). Children learn to write a one-storey "a". SIL's Andika was designed at literacy
@@ -509,24 +624,48 @@ script's font only when its language is active, so the English build stays small
 
 ## 7. What each language costs
 
-Measured today (2 of 14 lands open: 4 Jungle places and 2 Reef places), and projected for the full world (about
-60 places). The projection assumes the current density of about 1,000 lines per live place, with a wide range
-because Pixel's place has 97 lines and the Jungle's hint-heavy places have several hundred each.
+### 7.1 One shared table (revision 2)
 
-| Item | Today, per language | Full world, per language | Grows with |
+The first draft measured 6,406 lines at `0f9d9fb`, before Octopus Cave, and projected "about 1,000 lines per
+live place". Both were stale when committed: Octopus Cave alone added about 3,430 lines, and its count-to-120 range
+is why. **This document no longer keeps its own projection.** The recording numbers below are the voicepacks
+spec's §1 snapshot (measured at `071e612`, re-run on `abfac03` with identical counts; this checkout at `b1e785d`
+has the same 9,845 lines), which that spec regenerates from `scripts/narration/coverage.json` and its VP14
+notebook. Both documents cite that file; neither types its own total.
+
+| Item | Today, per language (snapshot) | Full world, per language (voicepacks §1 projection) | Grows with |
 |---|---|---|---|
-| Source messages to translate | about 240 generator messages (about 2,000 words) + child copy of the live places + interface and grown-up area (estimated 3,000-5,000 words) | 84 activity kinds planned (`docs/curriculum/architecture.md`): about 2,500-3,000 messages plus about 3,300 words of land copy plus interface, roughly 30,000 words | Activity kinds and lands |
-| Spoken lines to render | 6,406 (4,681 rendered + 1,725 reef lines pending) | 20,000 to 65,000 | Items x tiers x hint rungs |
-| Speakers with their own voice | 62 | about 70 | Cast size |
-| Audio length (mean clip 5.84 s, measured) | 10.4 hours | 33 to 105 hours | Lines |
-| Download at Opus 32 kbps | about 150 MB | 0.5 to 1.5 GB | Lines x bitrate |
-| Download at Opus 24 kbps | about 112 MB | 0.4 to 1.1 GB | |
-| Native listening, one full pass | 10.4 hours of audio, plus re-listens; Whisper triage reduces it to the flagged clips and a sample | 33 to 105 hours of audio | Lines |
-| GPU render | Measure on the pending reef batch (clips per hour with `render_parallel.py`) | Lines / that rate | Lines |
+| Source messages to translate | about 240 generator messages (about 2,000 words) + `audio/narration.ts` prompts + child copy of the live places + interface and grown-up area (estimated 3,000-5,000 words) | 84 activity kinds planned (`docs/curriculum/architecture.md`): about 2,500-3,000 messages plus about 3,300 words of land copy plus interface, roughly 30,000 words | Activity kinds and lands |
+| Spoken lines to render | 9,845 (62 speakers; 4,681 rendered) | grows with the number range of each area, not a flat count per place: an area to 120 needs far more item lines than an area to 10, and the Mountains go to 1000 (R: `story/lands.ts`) | Items × tiers × hint rungs × range |
+| Audio length | 17.6 h | about 120 to 160 h | Lines |
+| Download, WebM (Opus 32 kbps) | about 253 MB | about 1.8 to 2.3 GB | Lines × bitrate |
+| Download, WebM at 24 kbps (if decision 13 passes) | about 190 MB | about 1.35 to 1.7 GB | |
+| Native listening, one full pass | 17.6 h of audio plus re-listens; the section 3.4 checks route the risky lines and a sample | 120 to 160 h | Lines |
+| GPU render | Measure on the pending reef batch | Lines / that rate | Lines |
 
-Measurements: line counts from `scripts/narration/lines.json`; durations from `public/audio/narration.json`
-(4,681 clips, 455.7 minutes); bitrate from `render.py`; message and word counts by a literal scan of the generator
-files; land copy by field from `story/lands.ts`.
+Newton's hint lines are 4,481 of the 9,845 (46.8% of all audio, voicepacks §1), and Inky's praise alone is about
+1,400 lines: these are where section 7.2 saves the most. Every number here carries the commit it was measured at.
+
+### 7.2 Three ways to pay for the voice (revision 2: costed comparison)
+
+The first draft treated every item × tier × hint rung as its own recorded clip in every language. Most growth is
+numbers inside templates, and the repo already plays pieces in order (the name: `profile/nameLines.ts`,
+`audio/speakWithName.ts`; reading tokens: voicepacks §2.7 and §2.9, which already plans "math's number words" as a
+guide's token lines; `audio/packs/compose.ts`). For Spanish, gendered number tokens (veintiún, veintiuna, ...) are a
+small closed set per speaker.
+
+| Option | What is recorded per language | Lines, rough (U, my estimate from the snapshot) | Hours and WebM | Risk |
+|---|---|---|---|---|
+| (a) Every line (today) | Every full line | 9,845 today; full world per the voicepacks projection | 17.6 h, 253 MB today; 120-160 h, 1.8-2.3 GB full world | Highest cost; best prosody |
+| (b) Templates plus number-word slots | One clip per template per speaker, plus number words 0-1000 per speaker and gender (about 1,100 short tokens per speaker, fewer for speakers who only say small numbers) | Today: perhaps a quarter to a half of (a), because hint and ask lines collapse to templates | Roughly 4-9 h today (U) | Prosody at the seams; **gate with a native listening test of the seams per speaker before adopting** |
+| (c) Hybrid | (a) for frequent lines (launch, map, story, the first items of each area, praise), (b) for the long tail of numbered hints and asks; optionally an on-device open TTS model for rarely heard lines | Between (a) and (b) | Between | On-device synthesis adds model size and needs the cartoon pass at runtime; must stay on-device (COPPA-clean) |
+
+Recommendation: decide after the seam listening test on Spanish (decision 17). Option (b) or (c) changes every
+downstream number (listening hours, review cost, decision 13's value), so re-derive them from `coverage.json`
+once chosen.
+
+**Measurements:** line counts from `scripts/narration/lines.json` (9,845 at `b1e785d`); audio and sizes from
+voicepacks §1; message and word counts by a literal scan of the generator files; land copy from `story/lands.ts`.
 
 **People per language** (rules of thumb, not verified quotes): one professional children's localizer (about
 2,000 to 2,500 words a day is a common industry figure, so a week for today's copy); one bilingual K-2 math educator
@@ -538,35 +677,43 @@ checked here.
 per-language line ids and packs, platform delivery, the gates. Spanish pays for all of it. Portuguese and French
 then cost mostly translation, voices and review.
 
-A follow-up worth doing: a marimo notebook in `notebooks/` reading this table from DuckDB, with sliders for
-lines per place, bitrate and number of languages, so the download and listening budget recompute live. It was not
-written here because this brief allows one file.
+The interactive budget is the voicepacks spec's VP14 notebook (lines, bitrate and number of languages as
+sliders, reading `coverage.json`); a language slider is the only addition this document asks of it. The
+longevity roadmap board is `notebooks/longevity_plan.py`.
 
 ## 8. Recommendations, ranked by impact on "blow up and last for years"
 
 1. **Make the code language-ready in English first, with no visible change.** `i18n/` domain, catalogs, shown and
    said forms, spell-out, language in line ids (English ids unchanged), `html[lang]`, the per-language gates and
    a pseudo-locale run. Why first: every later language depends on it, and doing it at 6 places costs far less
-   than at 60. It also fixes real English issues on the way (symbols sent to text-to-speech, English-only
-   accessible labels).
+   than at 60. It also fixes real English issues on the way (English-only accessible labels, and symbols sent to
+   text-to-speech). **Immediate English fix, before any of the rest:** make `spoken_form` rewrite U+2212 ("−") as
+   well as ASCII "-", because 474 English lines reach the synthesiser with the raw symbol today; then move
+   `spoken_form` into `i18n/format.ts` so Python and TypeScript cannot diverge.
 2. **Ship Spanish (`es-419`) for all math lands, the interface, the grown-up area, the store listings and the
    privacy policy.** Native reference voices, an educator reviewer, a family play test. Label the reading lands
    "Reading in English". Why: the largest need and audience per unit of work, a clear gap against free rivals, and
    a strong reason for teachers in bilingual and dual-language classrooms to recommend Mathlings.
-3. **Voice packs per language and per land, downloaded when needed** (3.4). Why: without them, two languages and
-   a few more lands push the mobile install past what parents will download. With them, lands and languages grow
-   independently for years.
-4. **A "hear it in the other language" tap**, off by default, switched on in the grown-up area. The guide says the
-   same line again in English (or in Spanish for an English-first child). Why: in Portland's lottery study,
-   students assigned to dual-language immersion read English about a school year ahead of their peers by the end
-   of middle school, English learners among them were more likely to be classified English proficient by grade 6,
-   and math and science scores were not hurt
-   ([RAND, via EdWeek](https://edweek.org/teaching-learning/dual-language-programs-boost-student-achievement-in-english-study-finds/2017/11)).
-   The World Bank's principles say to keep the first language while adding the second. It also lets a
-   Spanish-dominant parent co-play with a child who answers in English. Cost: both packs on the device for
-   children who use it.
-5. **Automatic voice checking for every language** (Whisper word error and language detection). Why: 6,400 clips
-   per language cannot be checked by ear alone, and one wrong number word heard by a child breaks a parent's trust.
+3. **Language as a dimension of the voicepacks spec's packs** (3.4), bundled in the native apps by its staged
+   default, plus an engine longevity plan (pin and mirror Chatterbox, evaluate the es-mx-latam finetune, test a
+   maintained successor). Why: without packs, two languages and a few more lands push the mobile install past what
+   parents will download; without an engine plan, a retired model is a single point of failure for every language.
+4. **A bridge between languages, chosen deliberately (revision 2: now a decision, decision 6).** The first draft
+   recommended a per-line "hear it in the other language" tap and justified it with Portland's lottery study of
+   dual-language immersion ([RAND, via EdWeek](https://edweek.org/teaching-learning/dual-language-programs-boost-student-achievement-in-english-study-finds/2017/11)).
+   That study evaluates a whole programme that **keeps the two languages apart** by subject or time; it is not
+   evidence for repeating each line in the other language, and bilingual-education guidance generally discourages
+   concurrent line-by-line translation because children learn to wait for their stronger language (for example
+   Legarreta 1979 and the CAL *Guiding Principles for Dual Language Education*; not re-checked this session). The
+   options to compare: (a) language chosen **per session or per land** (separation, as in dual-language models);
+   (b) a **grown-up-only** "hear it in English" in co-play; (c) a **"math words in both languages" card** (diez = ten,
+   más = plus) as a deliberate bridge; (d) a per-line tap, rate-limited or limited to key terms. Cost: (b) and (d)
+   need both packs on the device, which the voicepacks size budget does not include yet.
+5. **Automatic voice checking for every language**, as specified in 3.4: forced alignment and recognition on the
+   human-pitch render, a per-language normalizer that keeps gender, sound lines exempt, and every gendered count of 21
+   or more and every operator line sent to a native listener regardless. Why: about 10,000 clips per language today
+   cannot be checked by ear alone, and one wrong number word heard by a child breaks a parent's trust; a naive
+   Whisper check would miss exactly that error.
 6. **Spanish reading as its own curriculum** ("Lectura"), from TEKS SLAR and Common Core en Español, with recorded
    syllables. Why: dual-language classrooms need it, few free products serve it, and Spanish reading is faster to
    teach, so the lands can be shorter. It is new content, not translation, so it comes after Spanish math.
@@ -575,13 +722,18 @@ written here because this brief allows one file.
 8. **Fonts and spacing.** Atkinson Hyperlegible Next for the interface, Andika's primer letterforms for the reading
    lands, a letter-spacing setting, and per-script fonts loaded only when needed. Why: clear letterforms and spacing
    have evidence, and the reading lands need letter shapes that match handwriting.
-9. **Show, then say** (4.7): a wordless demonstration on every first hint. Why: every activity keeps working while a
-   pack downloads, in languages not yet recorded, and for children who cannot hear the voice.
+9. **Show, then say** (4.7): a wordless demonstration on a neutral copy for every first hint, never on the child's
+   board. Why: every activity keeps working in languages not yet recorded and for children who cannot hear the
+   voice, without breaking the hint ladder.
 10. **Arabic as the first right-to-left language**, after research on number-line direction, digits, diglossia and
     the form of address. Why: the highest humanitarian reach (refugee and crisis education has trial evidence for
     tablet games), and the highest cost and risk, so it goes last among the first six.
-11. **An Asian language decided on data after Spanish ships:** Indonesian (cheapest grammar, transparent number words,
-    top-5 market) or Hindi (largest market, new script, gendered verbs, irregular number words).
+11. **An Asian language decided on data after Spanish ships:** Hindi (largest market, new script, gendered verbs,
+    irregular number words; Chatterbox has `hi` and a Hindi finetune) or Indonesian (cheapest grammar and transparent
+    number words, but **no voice engine in this plan**; its engine cost decides whether it is really cheapest).
+12. **A first-run language step** (3.4): default from the device, otherwise a one-tap picker with language names in
+    their own language, before the name screen. Why: without it the Spanish-dominant parents of section 1.1 meet an
+    English gate first.
 
 ## 9. Decisions for Tyler
 
@@ -590,9 +742,9 @@ written here because this brief allows one file.
 | 1 | First language | Spanish; Portuguese; several at once | **Spanish only, then the next** | Three quarters of US English learners; prove the pipeline on one |
 | 2 | Which Spanish | One neutral Latin American catalog; Mexico; Spain too | **One `es-419` catalog with Mexican vocabulary and accent; no Spain variant yet** | 57% of US Hispanics are of Mexican origin; Mexico is a top-5 download market |
 | 3 | What Spanish covers at launch | Math only; math and reading | **All math lands, interface, grown-up area, store, privacy; reading lands stay English and are labelled** | Reading is a separate curriculum per language |
-| 4 | Voices | Native Spanish readers; the English readers cloned into Spanish | **Native readers (paid, consented actors first; Multilingual LibriSpeech readers otherwise), matched in pitch to each animal's English voice** | Parents hear an accent at once; the cartoon pass keeps the characters recognizable |
+| 4 | Voices and engine | Native readers; the English readers cloned into Spanish; engine: Chatterbox general model, its es-mx-latam finetune, or a maintained successor | **Paid, consented native actors (Mexican or US-Latino) under cloning-reference licences for the narrator and the core cast in every language, as *stores* D8; dataset clones (Multilingual LibriSpeech) only for natives, credited as *stores* G12; a native accent check per speaker. Engine: pin and mirror Chatterbox, evaluate the es-mx-latam finetune first (licence permitting), and test a maintained successor before the first Spanish render** | Parents hear an accent at once; the README warns cross-language clones inherit the reference's accent; Chatterbox is retired |
 | 5 | Character names | Keep all; translate all; translate meaningful names only | **Keep names, let the Spanish reviewer veto any that is hard to say (Rhythm likely becomes Ritmo); always rewrite sounds and catchphrases** | Names carry the brand and the sticker book; sounds are words in each language |
-| 6 | Bilingual tap | Ship with Spanish; later; never | **Ship with Spanish, off by default, switched on by a grown-up** | Serves English learners and Spanish-dominant parents; small cost once both packs exist |
+| 6 | Bridge between languages | (a) language per session or land; (b) grown-up-only "hear it in English" in co-play; (c) a "math words in both languages" card; (d) a per-line tap, rate-limited | **(a) plus (c) with Spanish; (b) as an opt-in for co-play; no per-line tap for children until a bilingual educator and a family test support it** | The cited evidence supports separation, not concurrent translation; (c) is a deliberate bridge at no pack cost |
 | 7 | Where the language setting lives | Per device; per child | **Per device now; per child when multi-child profiles ship** | Siblings differ; there is one child per device today |
 | 8 | Who translates | Professionals and an educator; machine translation reviewed; community | **Professional children's localizer plus a bilingual K-2 math educator plus a family play test. Machine translation only for drafts. Community reports of mistakes welcome, never community-written child copy** | Children's and parents' trust is the moat |
 | 9 | Message format and library | ICU MessageFormat 1 with FormatJS; Lingui; Paraglide; MessageFormat 2 | **ICU MF1 catalogs, compiled at build time with FormatJS, behind `i18n/format.ts`; review MF2 in 2027** | Translator tools read MF1 today; one file to change later |
@@ -601,6 +753,10 @@ written here because this brief allows one file.
 | 12 | Number-line direction in right-to-left regions | Always left to right; follow local textbooks | **Left to right until the textbook review is done, then follow the local grade 1 books** | Research shows reading direction shapes the mental number line; the local convention is unverified |
 | 13 | Voice bitrate | 32 kbps; 24 kbps; 20 kbps | **Test 24 kbps blind; adopt it if listeners cannot tell** | A quarter less to download in every language |
 | 14 | Mainland China | Plan it; leave it | **Leave it until someone researches the rules for children's education apps there** | Separate regulatory work, not researched here |
+| 15 | What the "dyslexia fonts" non-negotiable means | (a) ship a named dyslexia font; (b) clear letterforms matching handwriting, generous size, a letter-spacing control; (c) both | **(b): Atkinson for interface text, Andika's primer a and g for letters being learned, and a spacing setting** | Kuster 2018 found no benefit from dyslexia fonts; spacing has some evidence (Zorzi 2012) with mixed replications; Tyler decides, the document does not |
+| 16 | Where Spanish is distributed at launch | US only; US and Mexico (region MX) | **US-only Spanish at launch (store availability limited to the US); Mexico later, after research into the SEP curriculum, Mexican children's data law and local store ratings** | The curriculum (CCSS) and the law researched here are US-only; a Spanish listing would otherwise be installed in Mexico |
+| 17 | How the voice is paid for | (a) every line; (b) templates plus number-word slots; (c) hybrid | **Run the seam listening test on Spanish, then choose; default (c) if seams pass** | (b) or (c) could cut per-language recording by half or more (section 7.2) |
+| 18 | First-run language | English only until the grown-up area; device language; picker | **Device language if shipped, else a one-tap picker in each language's own name, before the name screen; never flags** | The audience in 1.1 is Spanish-dominant parents |
 
 ## 10. Not verified in this session
 
@@ -608,11 +764,18 @@ written here because this brief allows one file.
 - The share of English learners by grade (a secondary source said about 16% in K-2, from older data). NCES says the
   K-2 share fell by 0.2 to 0.3 points from 2019 to 2021, without the level in the quote.
 - The Arabic, Chinese and Vietnamese EL counts came through a machine-translated copy of the NCES table.
-- Chatterbox Multilingual's full list of 23 languages (whether Indonesian or Vietnamese are in it), its accent
-  behaviour when cloning across languages, and the current LICENSE file.
+- **Verified in revision 2** (critique fetch of the GitHub README): Chatterbox's 23-language list (no Indonesian,
+  no Vietnamese), its MIT licence, its retirement since August 2026, its accent warning for cross-language cloning,
+  and the Latam Spanish and Brazilian Portuguese finetunes. **Still unverified:** the finetunes' model-card licences
+  (huggingface.co did not resolve).
 - Atkinson Hyperlegible Next's exact language list (Vietnamese in particular).
 - How Egyptian, Saudi and Moroccan grade 1 textbooks draw the number line and write equations.
-- Apple's own table of storefront languages for the US.
+- ~~Apple's own table of storefront languages for the US~~: verified in revision 2 (section 3.6).
+- The competitor table in section 1.2 (every row).
+- The RAE's exact wording on "veintiún" before feminine nouns.
+- Bilingual-education guidance on concurrent translation (Legarreta 1979; CAL Guiding Principles).
+- Play's current asset-pack size limits (the critique of *living-world* found 1.5 GB per pack and 4 GB in total on a
+  page citing a September 2025 change; the voicepacks spec owns this).
 - Effect sizes of War Child's trials; the full text of Miura 1988 and Abedi and Lord 2001.
 - Translation rates and render throughput.
 - Whether a WKWebView or Android WebView inside Capacitor reports the per-app language through
@@ -683,3 +846,27 @@ Law
 
 - FTC, [COPPA Rule amendments, Federal Register, 22 April 2025](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule)
 - [16 CFR 14.9](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-A/part-14/section-14.9), disclosures in foreign-language advertising
+
+
+## 12. Revision 2: response to the critique
+
+| Sev. | Critique issue | What changed (section) | Agree? |
+|---|---|---|---|
+| High | Voice plan rests on a retired engine; regional finetunes missed | 3.4 "Rendering engine, and its longevity": pin and mirror by hash, record the environment, evaluate es-mx-latam and pt-BR finetunes first, name and test a successor, `ENGINES.md`; decision 4; 1.3 note; section 10 | Agree |
+| High | Cost model stale at commit; per-place assumption wrong; conflicts with voicepacks | 0 items 3 and 5; 2 table re-measured at `b1e785d` (9,845 / 474 / 2,024); 7.1 now cites one shared table (voicepacks §1, regenerated from `coverage.json`); lines modelled by number range, not a flat 1,000 | Agree. The voicepacks rev. 3 projection (1.8-2.3 GB WebM) replaces both earlier ranges |
+| High | Delivery contradicts voicepacks and the mobile ADR; merge not done | 3.4 "Files and delivery: merged": `packs/<lang>/<pack>/`, the spec's hashed names, its staged bundled-first mobile default, iOS 26 floor, Amazon and sideload case, Capacitor plugin spike; header | Agree |
+| Medium | Line-id contradiction; existing `spoken_form`; U+2212 bug; third copy in `audio/narration.ts` | 3.2 and 3.3: ids stay on display text (+ language); speech in the clip recipe; `spoken_form` moves to TS; U+2212 fix in recommendation 1; inventory row added | Agree |
+| Medium | Whisper check cannot catch gender errors | 3.4 checks: human-pitch render, forced alignment first, gender-keeping normalizer, sound lines exempt, mandatory native listen for counts ≥ 21 and operators; recommendation 5 | Agree |
+| Medium | `address` stored in an exported store | 3.1: moved to the `profile` store under the include-the-name choice, with a test | Agree |
+| Medium | Bilingual tap justified by the wrong evidence | Recommendation 4 and decision 6 reframed with options (a)-(d) and the evidence gap stated; default (a)+(c), (b) opt-in | Agree |
+| Medium | No first-run path for Spanish-dominant families | 3.4 "Choosing the language at first run"; recommendation 12; decision 18 | Agree |
+| Medium | "Complete or not shipped" ties English to translation; contradicts the device-voice filler | 3.5 gate is per land and per language with a "coming in Spanish" card; 3.4 device voice allowed for other languages only with an on-device voice in that language | Agree |
+| Medium | Number-word slots and on-device synthesis missing | 7.2 costed comparison (a)/(b)/(c); decision 17 | Agree; the estimates for (b) are marked U until the seam test |
+| Medium | Competitor gap asserted, not verified | 1.2 table of competitors to verify; claim restated as a combination; section 0 item 1 | Agree; the table could not be filled this session (no search budget for it), so every row says "to verify" |
+| Medium | Fallback voice source repeats the likeness risk; accent unproven | 3.4 reference voices aligned with *stores* D8; accent gate; decision 4 | Agree |
+| Low | Dyslexia-font non-negotiable reinterpreted silently | Section 6 text; decision 15 | Agree |
+| Low | Region defaulted from language; Mexico unresearched | 3.1 region default from device or storefront; decision 16 (US-only Spanish first) | Agree |
+| Low | Indonesian and Vietnamese have no engine | 1.3 rows; recommendation 11 | Agree |
+| Low | "veintiún" rule overstated | 3.3 "Agreement, as house style"; section 10 | Agree |
+| Low | Ghost-hand nudge can auto-solve | 4.7: neutral copy only, gesture cue for targets ≤ 2, a test | Agree |
+| Low | Stale details (Pip, reading lands, Godot, Apple table) | 3.3 Pip replaced; 4.1 English reading lands hidden in Spanish mode unless a grown-up enables them; 3.7 follows the Godot freeze; 3.6 Apple table verified | Agree |
