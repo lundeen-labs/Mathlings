@@ -103,6 +103,9 @@ static func hint(a: Dictionary, answer, misses: int) -> String:
 		"compare_quantity":
 			return "Try matching the berries in pairs. Which pile has some left over?"
 		"fact_recall":
+			# Two-digit facts (endless levels past place value): tens first, then ones.
+			if maxi(a.a, a.b) >= 20 or (a.a >= 10 and a.b >= 10):
+				return "Split %d into tens and ones. %s the tens first, then the ones." % [a.b, "Add" if a.op == "+" else "Take away"]
 			if misses >= 2:
 				return "Count %s from %d on your fingers." % ["up" if a.op == "+" else "back", a.a]
 			return "Try counting it out. Start at %d." % a.a

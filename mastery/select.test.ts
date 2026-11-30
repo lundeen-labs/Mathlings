@@ -90,4 +90,23 @@ describe("item selection", () => {
     };
     expect(selectNextItem(candidates, mastery)).toBeNull();
   });
+
+  it("breaks ties at random instead of always serving the first item", () => {
+    // Ten items of one skill share one BKT prediction → a ten-way tie.
+    const candidates = Array.from({ length: 10 }, (_, i) => item(`t${i}`, "number_sense.count"));
+    const picks = new Set<string>();
+    for (let i = 0; i < 10; i += 1) {
+      const r = (i + 0.5) / 10; // sweep the tie-break source across [0, 1)
+      picks.add(selectNextItem(candidates, {}, undefined, undefined, false, () => r)!.id);
+    }
+    expect(picks.size).toBe(10);
+  });
+
+  it("never lets the tie-break override a strictly closer item", () => {
+    const candidates = [item("far", "s_far"), item("near", "s_near")];
+    const mastery: MasteryState = { s_far: { pKnown: 0.99 }, s_near: { pKnown: 0.857 } };
+    for (const r of [0, 0.5, 0.999]) {
+      expect(selectNextItem(candidates, mastery, undefined, undefined, false, () => r)?.id).toBe("near");
+    }
+  });
 });

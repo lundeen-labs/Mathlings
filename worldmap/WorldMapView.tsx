@@ -479,8 +479,10 @@ export default function WorldMapView({
                   <span
                     className="text-[10px] font-extrabold block opacity-90 mt-0.5"
                     style={{ color: theme.accent }}
+                    data-testid={`challenge-count-${region.id}`}
                   >
-                    🎮 {totalActivities} challenges
+                    {/* A mastered region keeps generating levels (content/endless.ts). */}
+                    {complete ? "🎮 Endless levels" : `🎮 ${totalActivities} challenges`}
                   </span>
                   {!open && (
                     <span

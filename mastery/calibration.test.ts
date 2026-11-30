@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { initElo, updateElo, expectedSuccess, fromAttempts } from "./calibration";
+import { initElo, updateElo, expectedSuccess, fromAttempts, calibrationKey } from "./calibration";
 import type { Attempt } from "../core/types";
 
 const attempt = (activityId: string, correct: boolean, ts: number): Attempt => ({
@@ -53,5 +53,16 @@ describe("mastery/calibration (Elo)", () => {
     for (let i = 0; i < 50; i++) m = updateElo(m, "a", true);
     expect(expectedSuccess(m, "a")).toBeGreaterThan(0);
     expect(expectedSuccess(m, "a")).toBeLessThan(1);
+  });
+
+  it("calibrates endless items per tier, not per random problem", () => {
+    expect(calibrationKey("endless:fact_recall:t3:7+5")).toBe("endless:fact_recall:t3");
+    expect(calibrationKey("fact:7+5")).toBe("fact:7+5");
+    let m = initElo();
+    m = updateElo(m, "endless:fact_recall:t3:7+5", false);
+    m = updateElo(m, "endless:fact_recall:t3:8+6", false);
+    // Both misses landed on one tier bucket, so a third tier-3 problem is predicted harder.
+    expect(m.difficulty.size).toBe(1);
+    expect(expectedSuccess(m, "endless:fact_recall:t3:9+9")).toBeLessThan(0.5);
   });
 });

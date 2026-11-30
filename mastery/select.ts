@@ -1,5 +1,5 @@
 import type { Activity, SkillId } from "../core/types";
-import { BKT_DEFAULTS, SUCCESS_BAND } from "../core/constants";
+import { BKT_DEFAULTS, SELECT_TIE_EPS, SUCCESS_BAND } from "../core/constants";
 import type { BktParams, BktState } from "./bkt";
 import { isMastered } from "./bkt";
 import { isUnlocked } from "./dag";
@@ -31,6 +31,8 @@ export function selectNextItem(
    */
   eloSuccess?: (a: Activity) => number,
   bypassLocks?: boolean,
+  /** Tie-break source in [0,1); `Math.random` in play, a seeded PRNG in tests. */
+  rand: () => number = Math.random,
 ): Activity | null {
   if (candidates.length === 0) return null;
   const target = (SUCCESS_BAND.min + SUCCESS_BAND.max) / 2;
@@ -46,8 +48,8 @@ export function selectNextItem(
   );
   if (playable.length === 0) return null;
 
-  let best: Activity | null = null;
   let bestDist = Infinity;
+  let ties: Activity[] = [];
   for (const candidate of playable) {
     const preds = candidate.skills.map((s) =>
       predictSuccess(mastery[s] ?? { pKnown: params.pInit }, params),
@@ -58,10 +60,16 @@ export function selectNextItem(
     const elo = eloSuccess?.(candidate);
     const mean = elo === undefined ? skillMean : (skillMean + elo) / 2;
     const dist = Math.abs(mean - target);
-    if (dist < bestDist) {
+    if (dist < bestDist - SELECT_TIE_EPS) {
       bestDist = dist;
-      best = candidate;
+      ties = [candidate];
+    } else if (Math.abs(dist - bestDist) <= SELECT_TIE_EPS) {
+      ties.push(candidate);
     }
   }
-  return best;
+  // Every item of one skill shares a BKT prediction, so ties are the norm. The
+  // old first-in-order pick served the same one or two items again and again;
+  // a uniform draw among the ties spreads practice across the whole family.
+  if (ties.length === 0) return null;
+  return ties[Math.min(ties.length - 1, Math.floor(rand() * ties.length))];
 }

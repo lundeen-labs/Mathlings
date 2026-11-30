@@ -24,7 +24,9 @@ export function asNumberLine(activity: Activity): NumberLineSpec {
     start: activity.start,
     target: activity.target,
     step: activity.step ?? 1,
-    max: Math.max(10, activity.target),
+    // The line must reach BOTH ends of the hop: an endless backward hop such as
+    // 15 → 8 needs tick 15 to exist for the marker's start pad.
+    max: Math.max(10, activity.start, activity.target),
   };
 }
 

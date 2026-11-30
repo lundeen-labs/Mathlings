@@ -22,6 +22,15 @@ function renderMap(mastery: MasteryState, overrides = {}) {
 }
 
 describe("WorldMapView", () => {
+  it("labels a mastered region as endless instead of a finite challenge count", () => {
+    renderMap({
+      "number_sense.count": known,
+      "number_sense.cardinality": known,
+      "number_sense.compare": known,
+    });
+    expect(screen.getByTestId("challenge-count-number_meadow")).toHaveTextContent("Endless levels");
+    expect(screen.getByTestId("challenge-count-fact_forest")).toHaveTextContent(/\d+ challenges/);
+  });
   it("shows '1 / 3' for Number Meadow when only number_sense.count is mastered", () => {
     renderMap({
       "number_sense.count": known,

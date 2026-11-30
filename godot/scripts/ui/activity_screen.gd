@@ -20,6 +20,7 @@ var celebrating := false
 
 var pip: Pip
 var bubble_label: Label
+var level_label: Label
 var hint_panel: PanelContainer
 var back_button: Button
 var hint_label: Label
@@ -81,6 +82,14 @@ func _ready() -> void:
 	bubble_label.custom_minimum_size = Vector2(420, 0)
 	bubble_label.set("accessibility_live", 1)
 	bubble.add_child(bubble_label)
+
+	# Level counter (endless levels): never goes down; text, not colour, carries it.
+	level_label = Label.new()
+	level_label.add_theme_font_size_override("font_size", 28)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.custom_minimum_size = Vector2(150, 0)
+	level_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(level_label)
 
 	hint_panel = PanelContainer.new()
 	hint_panel.add_theme_stylebox_override("panel", UiTheme.box(Color("#eaf6fd"), Color("#56B4E9"), 20, 3, 14))
@@ -194,8 +203,9 @@ func load_activity(a: Dictionary) -> void:
 	if board != null:
 		board.queue_free()
 		board = null
+	_update_level_label()
 	if a.is_empty():
-		bubble_label.text = "You've practised everything here for now! Let's visit another place."
+		bubble_label.text = "This place is still locked. Keep playing the open places and it will open up!"
 		done_button.visible = false
 		pip.set_phase("celebrating")
 		back_button.grab_focus.call_deferred()
@@ -304,11 +314,17 @@ func celebrate() -> void:
 	var first_try := misses == 0
 	praise_title.text = "Yes! You did it." if first_try else "You worked it out!"
 	praise_label.text = Story.praise(activity, first_try)
-	var newly := Game.record(activity, first_try)
+	var level_before: int = Game.level_info(region_id).level
+	var newly := Game.record(activity, first_try, region_id)
+	var level_after: int = Game.level_info(region_id).level
 	reward_label.text = ""
 	if not newly.is_empty():
 		var names := newly.map(func(s): return UiTheme.MATHLINGS.get(s, s))
 		reward_label.text = "You found a new Mathling: %s!" % ", ".join(names)
+	if level_after > level_before:
+		var up := "Level %d! You finished level %d." % [level_after, level_before]
+		reward_label.text = up if reward_label.text == "" else reward_label.text + "\n" + up
+	_update_level_label()
 	overlay.visible = true
 	overlay.reset_size()
 	overlay.position = Vector2((size.x - overlay.size.x) / 2.0, size.y * 0.22)
@@ -331,3 +347,12 @@ func advance() -> void:
 		return
 	_beat_timer.stop()
 	next_activity()
+
+
+func _update_level_label() -> void:
+	if level_label == null:
+		return
+	var info := Game.level_info(region_id)
+	var star := "Challenge!\n" if info.challenge else ""
+	level_label.text = "%sLevel %d\n%d of %d" % [star, info.level, info.in_level, Endless.ROUND_SIZE]
+	level_label.set("accessibility_name", "Level %d, %d of %d done%s" % [info.level, info.in_level, Endless.ROUND_SIZE, ", challenge level" if info.challenge else ""])

@@ -4,7 +4,7 @@ extends Node
 ## build's IndexedDB), plus the single motion gate every animation asks.
 
 const SAVE_PATH := "user://mathlings_save.json"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 signal settings_changed
 
@@ -17,6 +17,10 @@ var calm_mode := false
 var bypass_locks := false
 ## Ids of the most recent activities (for the no-repeat rule).
 var recent: Array = []
+## Endless ladders: activity kind -> continuous difficulty rating (Endless.update_rating).
+var ladders: Dictionary = {}
+## Items finished per region — the monotone level counter (Endless.level_info).
+var region_done: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 ## Tests set this so they never touch the real save file.
 var persist := true
@@ -54,11 +58,19 @@ func set_setting(key: String, value: bool) -> void:
 
 
 ## Record a finished activity; returns the skills that just became mastered.
-func record(activity: Dictionary, first_try: bool) -> Array:
+## `region_id` advances that region's level counter.
+func record(activity: Dictionary, first_try: bool, region_id := "") -> Array:
 	var newly := Mastery.record(mastery, activity, first_try)
 	for s in newly:
 		if not (s in earned):
 			earned.append(s)
+	var parsed := Endless.parse_id(str(activity.get("id", "")))
+	if not parsed.is_empty():
+		var kind: String = parsed.kind
+		var rating: float = ladders.get(kind, float(Endless.START_TIER[kind]))
+		ladders[kind] = Endless.update_rating(rating, first_try, Endless.tier_cap(kind, mastery))
+	if region_id != "":
+		region_done[region_id] = int(region_done.get(region_id, 0)) + 1
 	recent.append(activity.id)
 	while recent.size() > Mastery.RECENT_WINDOW:
 		recent.pop_front()
@@ -66,8 +78,17 @@ func record(activity: Dictionary, first_try: bool) -> Array:
 	return newly
 
 
+## {level, in_level, challenge} for a region (levels never go down).
+func level_info(region_id: String) -> Dictionary:
+	return Endless.level_info(int(region_done.get(region_id, 0)))
+
+
+## Curriculum first; once a region is mastered it plays endless levels forever.
 func next_activity(region_id: String) -> Dictionary:
-	return Mastery.select_next(region_id, mastery, recent, rng, bypass_locks)
+	var a := Mastery.select_next(region_id, mastery, recent, rng, bypass_locks)
+	if not a.is_empty():
+		return a
+	return Endless.pick(region_id, mastery, ladders, recent, rng, bypass_locks, int(region_done.get(region_id, 0)))
 
 
 func save_game() -> void:
@@ -80,6 +101,7 @@ func save_game() -> void:
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "mastery": mastery, "earned": earned,
 		"reduced_motion": reduced_motion, "calm_mode": calm_mode, "bypass_locks": bypass_locks,
+		"ladders": ladders, "region_done": region_done,
 	}))
 
 
@@ -100,6 +122,17 @@ func load_game() -> void:
 	reduced_motion = bool(data.get("reduced_motion", false))
 	calm_mode = bool(data.get("calm_mode", false))
 	bypass_locks = bool(data.get("bypass_locks", false))
+	# v2 fields (absent in v1 saves → endless ladders start fresh, levels at 1).
+	var lad = data.get("ladders", {})
+	if typeof(lad) == TYPE_DICTIONARY:
+		for k in lad.keys():
+			if k in Endless.KINDS:
+				ladders[k] = maxf(0.0, float(lad[k]))
+	var rd = data.get("region_done", {})
+	if typeof(rd) == TYPE_DICTIONARY:
+		for k in rd.keys():
+			if not Skills.region(k).is_empty():
+				region_done[k] = maxi(0, int(rd[k]))
 
 
 func reset_for_tests() -> void:
@@ -107,6 +140,8 @@ func reset_for_tests() -> void:
 	mastery = {}
 	earned = []
 	recent = []
+	ladders = {}
+	region_done = {}
 	reduced_motion = true
 	calm_mode = false
 	bypass_locks = false

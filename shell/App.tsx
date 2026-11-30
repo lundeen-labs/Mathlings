@@ -12,7 +12,8 @@ import BalanceScale from "../manipulatives/BalanceScale";
 import Counters from "../manipulatives/Counters";
 import MakeTen from "../manipulatives/MakeTen";
 import FactRecall from "../manipulatives/FactRecall";
-import { createSession, type Session } from "./session";
+import { createSession, type Session, type SessionProgress } from "./session";
+import LevelBanner from "./LevelBanner";
 import { openMathlingsDB, getCollection, type MathlingsDB } from "../persistence/db";
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
@@ -63,6 +64,9 @@ export default function App() {
   const [gateOpen, setGateOpen] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
   const [celebration, setCelebration] = useState<Mathling[]>([]);
+  const [progress, setProgress] = useState<SessionProgress | null>(null);
+  /** The level just reached (drives the level-up banner), or null. */
+  const [levelUp, setLevelUp] = useState<number | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -129,6 +133,8 @@ export default function App() {
     const s = await createSession(db, regionId, undefined, settings.bypassLocks);
     sessionRef.current = s;
     setActivity(s.current());
+    setProgress(s.progress());
+    setLevelUp(null);
     setCelebration([]);
     setView("activity");
   }, [settings.bypassLocks]);
@@ -141,6 +147,8 @@ export default function App() {
     }
     sessionRef.current = null;
     setActivity(null);
+    setProgress(null);
+    setLevelUp(null);
     setCelebration([]);
     setView("home");
   }, []);
@@ -152,8 +160,12 @@ export default function App() {
       // The child always lands on the correct answer (retry-until-right, spec §8),
       // so the mastery signal is whether they got it on the first try. A miss-then-
       // correct is a slip → BKT sees correct:false and the skill stays in rotation.
+      const before = s.progress().level;
       const earned = await s.submit({ correct: firstTry });
+      const after = s.progress();
       setCelebration(earned); // empty array clears any prior banner
+      setLevelUp(after.level > before ? after.level : null);
+      setProgress(after);
       setMastery({ ...s.mastery() });
       setOwned(new Set(s.owned()));
       setActivity(s.current());
@@ -263,8 +275,8 @@ export default function App() {
       return (
         <main className="p-8 text-base">
           <p role="status">
-            <span aria-hidden="true">🎉 </span>Nothing to practice here right now — come back
-            later and there’ll be more to review!
+            <span aria-hidden="true">🔒 </span>This place is still locked. Keep playing the open
+            places and it will open up!
           </p>
           <button type="button" onClick={goHome}>
             Back to the map
@@ -277,6 +289,7 @@ export default function App() {
         <button type="button" data-testid="activity-back" onClick={goHome}>
           <span aria-hidden="true">← </span>Map
         </button>
+        {progress && <LevelBanner progress={progress} levelUp={levelUp} />}
         {celebration.length > 0 && (
           <p role="status" data-testid="celebration" style={{ color: "var(--color-correct)" }}>
             <span aria-hidden="true">✨ </span>You earned {celebration.map((m) => m.name).join(", ")}!

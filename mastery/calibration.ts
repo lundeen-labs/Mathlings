@@ -23,9 +23,20 @@ export function initElo(): EloModel {
 
 const logistic = (x: number): number => 1 / (1 + Math.exp(-x));
 
+/**
+ * The difficulty-map key for an activity id. Curriculum ids are their own key;
+ * endless ids (`endless:<kind>:t<tier>:<signature>`) collapse to `<kind>:t<tier>`
+ * so the model calibrates each generated TIER (a reusable difficulty bucket)
+ * instead of growing one never-revisited entry per random problem.
+ */
+export function calibrationKey(activityId: string): string {
+  const m = /^(endless:[a-z_]+:t\d+):/.exec(activityId);
+  return m === null ? activityId : m[1];
+}
+
 /** Predicted P(success) of `activityId` for the current ability. */
 export function expectedSuccess(model: EloModel, activityId: string): number {
-  const d = model.difficulty.get(activityId) ?? CALIBRATION_DEFAULTS.initDifficulty;
+  const d = model.difficulty.get(calibrationKey(activityId)) ?? CALIBRATION_DEFAULTS.initDifficulty;
   return logistic(model.ability - d);
 }
 
@@ -37,13 +48,14 @@ export function expectedSuccess(model: EloModel, activityId: string): number {
  */
 export function updateElo(model: EloModel, activityId: string, correct: boolean): EloModel {
   const k = CALIBRATION_DEFAULTS.learningRate;
-  const d = model.difficulty.get(activityId) ?? CALIBRATION_DEFAULTS.initDifficulty;
+  const key = calibrationKey(activityId);
+  const d = model.difficulty.get(key) ?? CALIBRATION_DEFAULTS.initDifficulty;
   const expected = logistic(model.ability - d);
   const outcome = correct ? 1 : 0;
   const error = outcome - expected;
 
   const difficulty = new Map(model.difficulty);
-  difficulty.set(activityId, d - k * error); // item gets easier when answered right
+  difficulty.set(key, d - k * error); // item gets easier when answered right
   return { ability: model.ability + k * error, difficulty };
 }
 

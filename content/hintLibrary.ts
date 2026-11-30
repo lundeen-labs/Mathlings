@@ -184,7 +184,10 @@ function numberLineJump(start: number, target: number, step: number): Record<Hin
   const forward = target >= start;
   const dir = forward ? "on" : "back";
   const distance = Math.abs(target - start);
-  const jumps = step > 0 ? Math.round(distance / step) : distance;
+  // The step field is the whole jump (signed); hints count single ticks, so the
+  // worked example walks `distance` ticks — a negative step used to print
+  // "Count back: 22" for 15 → 8.
+  void step;
   return {
     nudge: rung(
       "nudge",
@@ -216,8 +219,8 @@ function numberLineJump(start: number, target: number, step: number): Record<Hin
         workedExample: {
           steps: [
             `Put your finger on ${start}.`,
-            `Count ${dir}: ${forward ? start + step : start - step}${step > 1 ? ` (a jump of ${step})` : ""}.`,
-            `Keep going, ${jumps} hop${jumps === 1 ? "" : "s"} in all.`,
+            `Count ${dir}, one tick at a time: ${Array.from({ length: distance }, (_, i) => (forward ? start + i + 1 : start - i - 1)).join(", ")}.`,
+            `That is ${distance} hop${distance === 1 ? "" : "s"} in all.`,
             `You land on ${target}.`,
             "Now you try.",
           ],
@@ -305,7 +308,69 @@ function compareQuantity(a: number, b: number): Record<HintStep, ResolvedHint> {
   };
 }
 
+/**
+ * Two-digit facts (2.NBT.B.5, reached by the endless ladder once place value is
+ * mastered) count on/back by tens then ones — counting on 47 one at a time is
+ * neither a strategy a child should practise nor a readable worked example.
+ */
+function isTwoDigitFact(a: number, b: number): boolean {
+  return Math.max(a, b) >= 20 || (a >= 10 && b >= 10);
+}
+
+function twoDigitFact(a: number, op: Op, b: number): Record<HintStep, ResolvedHint> {
+  const result = op === "+" ? a + b : a - b;
+  const word = opWord(op);
+  const bTens = Math.floor(b / 10) * 10;
+  const bOnes = b % 10;
+  const afterTens = op === "+" ? a + bTens : a - bTens;
+  const verb = op === "+" ? "add" : "take away";
+  const steps =
+    bTens > 0
+      ? [
+          `Start at ${a}.`,
+          `${op === "+" ? "Add" : "Take away"} the tens first: ${a} ${op} ${bTens} = ${afterTens}.`,
+          bOnes > 0
+            ? `Then ${verb} the ones: ${afterTens} ${op} ${bOnes} = ${result}.`
+            : `There are no ones to ${verb}, so it stays ${result}.`,
+          `So ${a} ${word} ${b} is ${result}.`,
+          "Now you try.",
+        ]
+      : [
+          `Start at ${a}.`,
+          `${op === "+" ? "Count on" : "Count back"} ${b} ones: ${Array.from({ length: b }, (_, i) => (op === "+" ? a + i + 1 : a - i - 1)).join(", ")}.`,
+          `You land on ${result}.`,
+          `So ${a} ${word} ${b} is ${result}.`,
+          "Now you try.",
+        ];
+  return {
+    nudge: rung(
+      "nudge",
+      `What is ${a} ${word} ${b}? Think about the tens and the ones.`,
+      `What is ${a} ${word} ${b}?`
+    ),
+    strategy: rung(
+      "strategy",
+      `Split ${b} into tens and ones. ${op === "+" ? "Add" : "Take away"} the tens first, then the ones.`,
+      `Tens first, then ones.`
+    ),
+    narrowed: rung(
+      "narrowed",
+      bTens > 0
+        ? `${a} ${op} ${bTens} is ${afterTens}. Now ${verb} ${bOnes} more.`
+        : `Start at ${a} and ${op === "+" ? "count on" : "count back"} ${b}.`,
+      bTens > 0 ? `${a} ${op} ${bTens} = ${afterTens}. Now the ones.` : `Begin at ${a}, ${op === "+" ? "count on" : "count back"} ${b}.`
+    ),
+    worked: rung(
+      "worked",
+      `Watch: ${steps.slice(1, 3).join(" ")} Now you try.`,
+      `${a} ${op} ${b} = ${result}. Now you try!`,
+      { workedExample: { steps } }
+    ),
+  };
+}
+
 function factRecall(a: number, op: Op, b: number): Record<HintStep, ResolvedHint> {
+  if (isTwoDigitFact(a, b)) return twoDigitFact(a, op, b);
   const result = op === "+" ? a + b : a - b;
   const bigger = Math.max(a, b);
   const smaller = Math.min(a, b);
@@ -376,7 +441,11 @@ function balanceEquation(
   const knownVal = evalExpr(known);
   const answer = evalExpr(missing === "left" ? left : right);
   const knownText = exprText(known);
-  const missingText = exprText(missing === "left" ? left : right);
+  // Name the side by role, never by value: the missing side's value IS the answer,
+  // so "Make 7 equal 7" both leaked it and read as nonsense.
+  const missingText = typeof (missing === "left" ? left : right) === "number"
+    ? "the empty side"
+    : exprText(missing === "left" ? left : right);
   return {
     nudge: rung(
       "nudge",
@@ -388,12 +457,22 @@ function balanceEquation(
       "Find the side you can already count, then make the other side match it.",
       "Count the known side, then match the other side to it."
     ),
-    narrowed: rung(
-      "narrowed",
-      `One side equals ${knownVal}. The missing side, ${missingText}, must also equal ${knownVal}.`,
-      `The other side is ${knownVal}. Make ${missingText} equal ${knownVal}.`,
-      { highlight: { kind: "pulse-snap", snapId: `balance-${missing}` } }
-    ),
+    // When the known side is an expression, its value IS the answer, so the
+    // narrowed rung scaffolds the computation instead of stating the total.
+    narrowed:
+      typeof known === "number"
+        ? rung(
+            "narrowed",
+            `One side equals ${knownVal}. The missing side, ${missingText}, must also equal ${knownVal}.`,
+            `The other side is ${knownVal}. Make ${missingText} equal ${knownVal}.`,
+            { highlight: { kind: "pulse-snap", snapId: `balance-${missing}` } }
+          )
+        : rung(
+            "narrowed",
+            `First work out ${knownText} — ${known.op === "+" ? `start at ${known.left} and count on ${known.right}` : `start at ${known.left} and count back ${known.right}`}. Then put that many stones on ${missingText}.`,
+            `Work out ${knownText} first, then match ${missingText} to it.`,
+            { highlight: { kind: "pulse-snap", snapId: `balance-${missing}` } }
+          ),
     worked: rung(
       "worked",
       `Watch: ${knownText} equals ${knownVal}, so the missing part must make the other side ${knownVal} too — that's ${answer}. Now you try.`,
