@@ -62,3 +62,8 @@ __pycache__/
 
 # Firebase CLI deploy cache (file hashes from the last hosting deploy; machine-local)
 .firebase/
+
+# Music and effects pipeline scratch (WAV auditions, spectrograms, MIDI): rebuild with `npm run music:build`
+scripts/music/out/
+scripts/sfx/out/
+scripts/music/__pycache__/

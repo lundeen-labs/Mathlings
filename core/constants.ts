@@ -7,6 +7,17 @@
  */
 export const AUDIO_FEATURE_ENABLED = true;
 
+/**
+ * Music and sound effects in every land (Tyler, 2026-11-29: "Also add music and sound effects to every land";
+ * design: docs/plans/specs/audio-music-sfx.md). OFF until Tyler has listened through the spec's section 4.4
+ * checklist on a phone and on headphones: nobody who built it could hear it, every check was a measurement.
+ * While false no music, nature sound or sound effect plays and the grown-ups' Music and Sound effects rows are
+ * hidden, so a merge reaches no family device; narration is unaffected. A grown-up can still listen on one
+ * device by opening the app once with `?soundscape=1` (`?soundscape=0` turns it back off; audio/sound.ts).
+ * Turn this on once Tyler has signed the checklist off. Sound stays subject to AUDIO_FEATURE_ENABLED.
+ */
+export const SOUNDSCAPE_FEATURE_ENABLED: boolean = false; // false: music and effects only with the ?soundscape=1 preview
+
 export const MASTERY_THRESHOLD = 0.95;
 
 export const SUCCESS_BAND = { min: 0.75, max: 0.85 } as const;

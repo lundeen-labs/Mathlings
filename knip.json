@@ -25,6 +25,9 @@
     "dist/**"
   ],
   "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": [
+    "python3"
+  ],
   "ignoreDependencies": [
     "tailwindcss",
     "@capacitor/ios"

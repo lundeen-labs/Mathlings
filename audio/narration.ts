@@ -6,6 +6,7 @@ import { startMouth, stopMouth } from "./mouth";
 import { masterVolume } from "./volume";
 import { NARRATION_RATE } from "../core/constants";
 import { stopNameClip } from "./nameClip"; // stops the child's name when any speech is stopped (a function-only cycle with nameClip, safe in ES modules)
+import { beforeSpeech, holdVoice, releaseAllVoice } from "./sound"; // music and effects duck under every line (docs/plans/specs/audio-music-sfx.md 1.5)
 import {
   loadNarrationSprite,
   playSpriteLine,
@@ -15,80 +16,6 @@ import {
   spriteStatus,
   stopSprite,
 } from "./sprite";
-
-let audioCtx: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  try {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    }
-    if (audioCtx.state === "suspended") {
-      void audioCtx.resume();
-    }
-    return audioCtx;
-  } catch {
-    return null;
-  }
-}
-
-/** Synthesize a happy arpeggio using the Web Audio API (C5 -> E5 -> G5 -> C6). */
-export function playSuccessChime(): void {
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-  const duration = 0.15;
-
-  notes.forEach((freq, index) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    // Soft, sweet triangle wave
-    osc.type = "triangle";
-    osc.frequency.value = freq;
-
-    // Soft envelope to avoid clicks
-    gain.gain.setValueAtTime(0, now + index * 0.1);
-    gain.gain.linearRampToValueAtTime(0.12 * masterVolume(), now + index * 0.1 + 0.02); // peak scaled by the player's volume
-    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.1 + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now + index * 0.1);
-    osc.stop(now + index * 0.1 + duration);
-  });
-}
-
-/** Synthesize an encouraging double-tone chime (A4 -> F4). */
-export function playRetryChime(): void {
-  const ctx = getAudioContext();
-  if (!ctx) return;
-
-  const now = ctx.currentTime;
-  const notes = [440.0, 349.23]; // A4, F4
-  const duration = 0.25;
-
-  notes.forEach((freq, index) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.value = freq;
-
-    gain.gain.setValueAtTime(0, now + index * 0.15);
-    gain.gain.linearRampToValueAtTime(0.1 * masterVolume(), now + index * 0.15 + 0.03); // peak scaled by the player's volume
-    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.15 + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now + index * 0.15);
-    osc.stop(now + index * 0.15 + duration);
-  });
-}
 
 /** Translate an activity state into readable, spoken instructions. */
 export function getActivityPromptText(activity: Activity): string {
@@ -169,15 +96,73 @@ export function pickVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice 
   );
 }
 
+/** Pause for some milliseconds. Input: the wait. */
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * The duck held for the line being spoken now (audio/sound.ts holdVoice): taken when the line is asked for,
+ * released when it ends, errs or is stopped. Music and effects sit under every line (spec section 1.5).
+ */
+let lineHold: (() => void) | null = null;
+
+/** Hold the duck for the current line with a new hold (a known length, or the device voice), releasing the old. */
+function setLineHold(next: (() => void) | null): void {
+  const previous = lineHold;
+  lineHold = next;
+  previous?.();
+}
+
+/**
+ * A line the browser refused to play because nobody has tapped yet (web autoplay rules: a rejected `play()`
+ * or a device voice's "not-allowed" error, never a guess about the platform). Only the newest is kept, for
+ * 30 s, and it is said right after the first tap unless anything else was said or stopped first (spec 2.6).
+ */
+let heldLine: { replay: () => void; generation: number; at: number } | null = null;
+const HELD_LINE_MS = 30_000;
+/** Gestures that let a page play sound (pointerdown is not one on touch screens). */
+const UNLOCK_GESTURES = ["pointerup", "touchend", "keydown", "click"] as const;
+
+function onUnlockGesture(): void {
+  for (const type of UNLOCK_GESTURES) document.removeEventListener(type, onUnlockGesture, true);
+  const held = heldLine;
+  heldLine = null;
+  if (held && held.generation === speechGeneration && Date.now() - held.at < HELD_LINE_MS) held.replay(); // inside the gesture
+}
+
+/** The browser blocked a line before the first tap: stop it here and keep it for that tap. */
+function lineBlocked(generation: number, replay: () => void): void {
+  if (generation !== speechGeneration || typeof document === "undefined") return; // something newer already took over
+  speechGeneration += 1; // a chain of pieces (audio/speakWithName.ts) gives way; the replay says it whole
+  setLineHold(null);
+  stopMouth();
+  heldLine = { replay, generation: speechGeneration, at: Date.now() };
+  for (const type of UNLOCK_GESTURES) document.addEventListener(type, onUnlockGesture, true);
+}
+
+/** How a line is spoken: `replay` says it again whole after a blocked start (a line in pieces passes its whole). */
+export interface SpeakOptions {
+  replay?: () => void;
+}
+
 /**
  * Last-resort narration when the sprite has no clip for a line (or never loaded):
  * the browser's Web Speech API, restricted to on-device voices. With no on-device
- * voice the app stays silent rather than send text to a remote synthesiser.
+ * voice the app stays silent rather than send text to a remote synthesiser. The
+ * device voice's level is unknown, so it ducks the music deeper (audio/mixMath.ts).
  */
-async function speakWithDeviceVoice(text: string, speaker: string, generation: number): Promise<void> {
-  if (!speechSynthesisAvailable()) return;
+async function speakWithDeviceVoice(text: string, speaker: string, generation: number, replay: () => void): Promise<void> {
+  if (!speechSynthesisAvailable()) {
+    setLineHold(null);
+    return;
+  }
   const voice = pickVoice(await onDeviceVoices());
-  if (voice === undefined || generation !== speechGeneration) return;
+  if (generation !== speechGeneration) return;
+  if (voice === undefined) {
+    setLineHold(null); // nothing will be said: no duck
+    return;
+  }
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
@@ -186,6 +171,8 @@ async function speakWithDeviceVoice(text: string, speaker: string, generation: n
   utterance.rate = NARRATION_RATE; // the same slow speed as the recorded voices (NARRATION_RATE)
   utterance.pitch = 1.15; // Slightly higher pitch, friendly
   utterance.volume = masterVolume(); // the player's volume, not the device's full speech volume
+  const hold = holdVoice(undefined, { deviceVoice: true, text }); // released on end or error; else as long as its words take
+  setLineHold(hold);
   // No mouth cues for a device voice: the speaker talks on a steady rhythm until the line ends.
   let startedAt = 0;
   let done = false;
@@ -195,7 +182,14 @@ async function speakWithDeviceVoice(text: string, speaker: string, generation: n
   };
   utterance.onend = () => {
     done = true;
+    hold();
     stopMouth();
+  };
+  utterance.onerror = (event: SpeechSynthesisErrorEvent) => {
+    done = true;
+    hold();
+    if (event?.error === "not-allowed") lineBlocked(generation, replay); // no tap yet (Chrome): say it after the first
+    else if (generation === speechGeneration) stopMouth();
   };
   window.speechSynthesis.speak(utterance);
 }
@@ -206,15 +200,26 @@ async function speakWithDeviceVoice(text: string, speaker: string, generation: n
  * lacks, or a sprite that fails to load, falls back to an on-device Web Speech
  * voice. Cancels anything already speaking first so the latest message wins. A
  * no-op where neither path is available (SSR/tests).
+ *
+ * Music and effects duck from the moment the line is asked for until it ends (audio/sound.ts). A line asked
+ * for right after an effect (the praise after the correct-answer sound, a hint after try-again, a guide's line
+ * after its sting) waits for that effect's main energy first, a few hundred ms at most, so they never overlap.
  */
-export async function speakText(text: string, speaker = "narrator"): Promise<void> {
+export async function speakText(text: string, speaker = "narrator", opts: SpeakOptions = {}): Promise<void> {
   if (typeof window === "undefined" || !text) return;
 
   // Stop whatever is speaking so the newest line is the one heard.
-  stopSpeaking();
+  stopLine();
   const generation = speechGeneration;
   const id = narrationLineId(text, speaker);
+  const replay = opts.replay ?? (() => void speakText(text, speaker));
+  const wait = beforeSpeech(text, speaker); // 0 unless an effect is still sounding its main part
+  setLineHold(holdVoice(undefined, { text })); // the duck starts now, before the first syllable
 
+  if (wait > 0) {
+    await pause(wait);
+    if (generation !== speechGeneration) return;
+  }
   if (spriteStatus() === "idle") void loadNarrationSprite();
   if (spriteStatus() === "loading") {
     await waitFor(SPRITE_WAIT_MS, (done) => {
@@ -224,11 +229,26 @@ export async function speakText(text: string, speaker = "narrator"): Promise<voi
     if (generation !== speechGeneration) return;
   }
 
-  if (spriteStatus() === "ready" && playSpriteLine(id)) {
-    startMouth(speaker, spriteMouthCues(id), () => spritePositionMs(id));
-    return;
+  if (spriteStatus() === "ready") {
+    let hold: (() => void) | null = null;
+    const played = playSpriteLine(id, {
+      onEnd: () => {
+        hold?.();
+        if (generation === speechGeneration) stopMouth();
+      },
+      onBlocked: () => {
+        hold?.();
+        lineBlocked(generation, replay);
+      },
+    });
+    if (played) {
+      hold = holdVoice(spriteLineDurationMs(id) ?? undefined); // its known length bounds the duck
+      setLineHold(hold);
+      startMouth(speaker, spriteMouthCues(id), () => spritePositionMs(id));
+      return;
+    }
   }
-  await speakWithDeviceVoice(text, speaker, generation);
+  await speakWithDeviceVoice(text, speaker, generation, replay);
 }
 
 /**
@@ -250,11 +270,18 @@ export function speechGenerationNow(): number {
   return speechGeneration; // read-only view of the counter
 }
 
-/** Stop any current speech, from the sprite, the Web Speech fallback or the child's name clip. */
-export function stopSpeaking(): void {
+/** Stop the line being spoken now (a new line is starting): its sprite clip or device voice, the name, its duck. */
+function stopLine(): void {
   speechGeneration += 1;
   stopNameClip(); // the child's name, when it is playing (audio/nameClip.ts)
   stopSprite();
   stopMouth();
+  setLineHold(null);
   if (speechSynthesisAvailable()) window.speechSynthesis.cancel();
+}
+
+/** Stop any current speech, from the sprite, the Web Speech fallback or the child's name clip, and lift every duck. */
+export function stopSpeaking(): void {
+  stopLine();
+  releaseAllVoice(); // a line said in pieces (the greeting with the name) held its own duck too
 }

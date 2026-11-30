@@ -5,8 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const calls: string[] = []; // what was said, in order
 let generation = 0; // the fake stop counter
 
+const replays: (() => void)[] = []; // each piece's replay, as narration would keep it after a blocked start
+const holds = { taken: 0, released: 0 }; // the whole line's duck
+vi.mock("./sound", () => ({
+  holdVoice: () => {
+    holds.taken += 1;
+    return () => {
+      holds.released += 1;
+    };
+  },
+}));
 vi.mock("./narration", () => ({
-  speakText: vi.fn(async (text: string) => { calls.push(`line:${text}`); generation += 1; }), // a new line raises the counter, like the real one
+  speakText: vi.fn(async (text: string, _speaker: string, opts?: { replay?: () => void }) => { calls.push(`line:${text}`); generation += 1; if (opts?.replay) replays.push(opts.replay); }), // a new line raises the counter, like the real one
   narrationDurationMs: vi.fn(() => 10), // every clip lasts 10 ms
   speechGenerationNow: vi.fn(() => generation), // read the fake counter
 }));
@@ -17,7 +27,7 @@ vi.mock("./nameClip", () => ({
 import { speakTextWithName } from "./speakWithName";
 import { nameLinePieces, WELCOME_BACK } from "../profile/nameLines";
 
-beforeEach(() => { calls.length = 0; generation = 0; vi.useFakeTimers(); }); // a clean slate and a controllable clock
+beforeEach(() => { calls.length = 0; generation = 0; replays.length = 0; holds.taken = 0; holds.released = 0; vi.useFakeTimers(); }); // a clean slate and a controllable clock
 afterEach(() => { vi.useRealTimers(); }); // put the real clock back
 
 describe("speakTextWithName", () => {
@@ -40,6 +50,26 @@ describe("speakTextWithName", () => {
     await vi.runAllTimersAsync(); // the wait ends
     await done; // the line gives up
     expect(calls).toEqual(["line:Welcome back,"]); // the name was never said over the new speech
+  });
+});
+
+describe("speakTextWithName and the music", () => {
+  it("holds one duck from the first word to the last, so the music never rises between the pieces", async () => {
+    const done = speakTextWithName(WELCOME_BACK.template, "Mia", undefined, "newton");
+    expect(holds).toEqual({ taken: 1, released: 0 });
+    await vi.runAllTimersAsync();
+    await done;
+    expect(holds).toEqual({ taken: 1, released: 1 });
+  });
+
+  it("gives every piece the whole line's replay, so a line blocked before the first tap is said again with the name", async () => {
+    const done = speakTextWithName(WELCOME_BACK.template, "Mia", undefined, "newton");
+    await vi.runAllTimersAsync();
+    await done;
+    calls.length = 0;
+    replays[0]();
+    await vi.runAllTimersAsync();
+    expect(calls).toEqual(["line:Welcome back,", "name:Mia"]); // the whole greeting, name included
   });
 });
 

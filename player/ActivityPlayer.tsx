@@ -138,7 +138,7 @@ function ZenBreath({ misses, motion, reducedMotion, calm }: { misses: number; mo
 
 /**
  * Mounts the registered renderer for `activity` and drives it through the activity lifecycle via
- * `useActivityMachine` (grading, chimes, the celebration timer and the single `onComplete` call).
+ * `useActivityMachine` (grading, sound effects, the celebration timer and the single `onComplete` call).
  *
  * This component owns the jungle around the board: the region's guide asking for the favour in a
  * speech bubble, Echo's read-again control, Newton's hints, Zen's breath, Journey's milestone
@@ -203,7 +203,9 @@ export function ActivityPlayer({
     (firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(firstTry)] : CELEBRATE_MS_CALM),
     [celebrationFor, motion],
   );
-  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete });
+  // A mastered skill's win (the big celebration) plays the land's celebration cue in place of the correct-answer sound.
+  const winSound = useCallback((firstTry: boolean) => (celebrationFor(firstTry) === "celebrate3" ? "celebrate" : "correct") as "correct" | "celebrate", [celebrationFor]);
+  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, winSound, onAnswered, onComplete });
   const Renderer = getRenderer(activity.type);
   const { phase } = machine;
 

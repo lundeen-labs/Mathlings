@@ -12,7 +12,10 @@ import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
  * for less motion (Windows with animation effects off, for one); the device's
  * request stays the default, and the in-app Reduce motion switch still wins.
  * `volume` (0 to 1) scales every sound the game makes: narration, the device-voice
- * fallback and the chimes. `audio: false` is mute; the volume is kept for when sound returns.
+ * fallback, the music and the effects. `audio: false` is mute; the volume is kept for when sound returns.
+ * `music` and `effects` turn the music and nature sounds and the sound effects on or off separately from the
+ * narration, each with its own level (`musicVolume`, `effectsVolume`, 0 to 1) under the master volume
+ * (docs/plans/specs/audio-music-sfx.md section 2.4). The master `audio` switch still silences everything.
  */
 export interface Settings {
   calmMode: boolean;
@@ -22,10 +25,18 @@ export interface Settings {
   placementDone: boolean;
   playMotion: boolean;
   volume: number; // 0 (silent) to 1 (full); the on-screen quieter/louder buttons step it
+  music: boolean; // music and nature sounds on
+  musicVolume: number; // 0..1 under the master volume
+  effects: boolean; // sound effects on
+  effectsVolume: number; // 0..1 under the master volume
 }
 
 /** The starting volume: 60% of full, so a child at normal phone volume is not blasted. */
 export const DEFAULT_VOLUME = 0.6;
+/** The music's starting level: 60% (-4.4 dB), well under the narration. */
+export const DEFAULT_MUSIC_VOLUME = 0.6;
+/** The effects' starting level: 80% (-1.9 dB). */
+export const DEFAULT_EFFECTS_VOLUME = 0.8;
 
 export const DEFAULT_SETTINGS: Settings = {
   calmMode: false,
@@ -35,6 +46,10 @@ export const DEFAULT_SETTINGS: Settings = {
   placementDone: false,
   playMotion: false,
   volume: DEFAULT_VOLUME, // 60%: comfortable on a phone at normal media volume
+  music: true,
+  musicVolume: DEFAULT_MUSIC_VOLUME,
+  effects: true,
+  effectsVolume: DEFAULT_EFFECTS_VOLUME,
 };
 
 /** The single settings key under the `settings` object store. */
@@ -52,6 +67,11 @@ export const settingsSchema = z.object({
   playMotion: z.boolean().catch(false),
   // A record from before the volume control reads as the default volume.
   volume: z.number().min(0).max(1).catch(DEFAULT_VOLUME),
+  // Records from before music and effects read as on, at the default levels (no database version change).
+  music: z.boolean().catch(true),
+  musicVolume: z.number().min(0).max(1).catch(DEFAULT_MUSIC_VOLUME),
+  effects: z.boolean().catch(true),
+  effectsVolume: z.number().min(0).max(1).catch(DEFAULT_EFFECTS_VOLUME),
 });
 
 /**
@@ -70,11 +90,14 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
   if (raw && typeof raw === "object") {
     const r = raw as Record<string, unknown>;
     const result: Settings = { ...DEFAULT_SETTINGS };
-    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone", "playMotion"] as const) {
+    for (const key of ["calmMode", "reducedMotion", "audio", "bypassLocks", "placementDone", "playMotion", "music", "effects"] as const) {
       if (typeof r[key] === "boolean") result[key] = r[key] as boolean;
     }
-    // The volume is the one number: keep it only when it is a real 0..1 value.
-    if (typeof r.volume === "number" && r.volume >= 0 && r.volume <= 1) result.volume = r.volume;
+    // The levels are the numbers: keep each only when it is a real 0..1 value.
+    for (const key of ["volume", "musicVolume", "effectsVolume"] as const) {
+      const value = r[key];
+      if (typeof value === "number" && value >= 0 && value <= 1) result[key] = value;
+    }
     return result;
   }
   return { ...DEFAULT_SETTINGS };
@@ -82,4 +105,17 @@ export async function loadSettings(db: IDBPDatabase<MathlingsDB>): Promise<Setti
 
 export async function saveSettings(db: IDBPDatabase<MathlingsDB>, s: Settings): Promise<void> {
   await putSetting(db, SETTINGS_KEY, s);
+}
+
+/**
+ * The music and effects bus levels the sound engine plays at (audio/sound.ts SoundPrefs), from the settings:
+ * 0 while the master Sound is off or the row is switched off, else the row's level. Ambience follows the music.
+ * Input: the settings. Returns the two levels and calm mode.
+ */
+export function soundLevels(s: Settings): { music: number; effects: number; calm: boolean } {
+  return {
+    music: s.audio && s.music ? s.musicVolume : 0,
+    effects: s.audio && s.effects ? s.effectsVolume : 0,
+    calm: s.calmMode,
+  };
 }

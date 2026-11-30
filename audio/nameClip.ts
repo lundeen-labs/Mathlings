@@ -18,6 +18,7 @@ import { NARRATION_RATE } from "../core/constants";
 import type { NameAudioRow } from "../persistence/db";
 import { masterVolume, onMasterVolume } from "./volume";
 import { onDeviceVoices, pickVoice } from "./narration"; // the one shared on-device voice filter and choice
+import { holdVoice, soundVoiceOut } from "./sound"; // the music ducks under the name; the name plays on the sound engine's voice bus when it runs
 
 /** The level the loudest sample of a name clip is set to, in dB below full scale. */
 export const NAME_PEAK_DBFS = -1.5;
@@ -198,6 +199,7 @@ function playWithMediaElement(row: NameAudioRow): Promise<boolean> {
       if (settled) return; // already resolved
       settled = true; // resolve once only
       clearTimeout(guard); // the overrun guard is no longer needed
+      hold(); // the duck lifts (after its short hold)
       unfollow(); // stop following the volume
       audio.pause(); // silence it if it is still going
       URL.revokeObjectURL(url); // free the blob address
@@ -206,6 +208,7 @@ function playWithMediaElement(row: NameAudioRow): Promise<boolean> {
     };
     const stopThis = () => finish(true); // a stop counts as done, not as a failure
     const guard = setTimeout(() => finish(true), row.durationMs + PLAY_GUARD_EXTRA_MS); // never wait past the clip's length
+    const hold = holdVoice(row.durationMs); // the music and effects duck under the name
     audio.volume = masterVolume(); // the player's volume, not full device volume
     audio.onended = () => finish(true); // played to the end
     audio.onerror = () => finish(false); // the element could not play it
@@ -223,22 +226,27 @@ function playWithMediaElement(row: NameAudioRow): Promise<boolean> {
  */
 export async function playNameClip(row: NameAudioRow): Promise<boolean> {
   if (typeof window === "undefined") return false; // no browser, no sound
-  const ctx = audioContext(); // Web Audio, when the device has it
+  // While the sound engine runs, the name plays on its context's voice bus (which carries the master volume and
+  // its limiter); otherwise on this module's own context, at the master volume.
+  const shared = soundVoiceOut();
+  const ctx = shared?.context ?? audioContext(); // Web Audio, when the device has it
   const buffer = ctx ? await preparedBuffer(ctx, row.bytes) : null; // the tidied clip
   if (!ctx || !buffer) return playWithMediaElement(row); // no Web Audio or no decode: try a plain element
   return new Promise((resolve) => {
     const source = ctx.createBufferSource(); // plays the buffer once
     const gain = ctx.createGain(); // the master volume knob for this clip
     source.buffer = buffer; // what to play
-    gain.gain.value = masterVolume(); // start at the player's volume
+    gain.gain.value = shared ? 1 : masterVolume(); // the engine's voice bus already applies the master volume
     source.connect(gain); // clip into the volume knob
-    gain.connect(ctx.destination); // volume knob into the speakers
-    const unfollow = onMasterVolume((v) => (gain.gain.value = v)); // follow the quieter/louder buttons mid-clip
+    gain.connect(shared?.destination ?? ctx.destination); // into the engine's voice bus, or the speakers
+    const unfollow = shared ? () => {} : onMasterVolume((v) => (gain.gain.value = v)); // follow the quieter/louder buttons mid-clip
+    const hold = holdVoice(buffer.duration * 1000); // the music and effects duck under the name
     let settled = false; // the promise resolves only once
     const finish = () => {
       if (settled) return; // already resolved
       settled = true; // resolve once only
       clearTimeout(guard); // the overrun guard is no longer needed
+      hold(); // the duck lifts (after its short hold)
       unfollow(); // stop following the volume
       try {
         source.stop(); // silence it if it is still going
@@ -276,11 +284,13 @@ async function sayWithDeviceVoice(name: string): Promise<boolean> {
     utterance.rate = NARRATION_RATE; // the same speed as every other line
     utterance.pitch = 1.15; // the narration's friendly pitch
     utterance.volume = masterVolume(); // the player's volume
+    const hold = holdVoice(undefined, { deviceVoice: true, text: name }); // the device voice's level is unknown: a deeper duck
     let settled = false; // the promise resolves only once
     const finish = () => {
       if (settled) return; // already resolved
       settled = true; // resolve once only
       clearTimeout(guard); // the overrun guard is no longer needed
+      hold(); // the duck lifts (after its short hold)
       if (stopCurrent === stop) stopCurrent = null; // the voice is no longer the one playing
       resolve(true); // the name has been said (or deliberately stopped)
     };

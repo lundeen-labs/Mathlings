@@ -7,6 +7,7 @@ import {
   saveSettings,
   DEFAULT_SETTINGS,
   SETTINGS_KEY,
+  soundLevels,
   type Settings,
 } from "./settings";
 
@@ -23,7 +24,7 @@ describe("settings persistence", () => {
 
   it("round-trips a full settings object", async () => {
     const db = await openMathlingsDB();
-    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true, placementDone: true, playMotion: true, volume: 0.4 };
+    const s: Settings = { calmMode: true, reducedMotion: true, audio: false, bypassLocks: true, placementDone: true, playMotion: true, volume: 0.4, music: false, musicVolume: 0.2, effects: true, effectsVolume: 1 };
     await saveSettings(db, s);
     expect(await loadSettings(db)).toEqual(s);
     db.close();
@@ -62,5 +63,28 @@ describe("settings persistence", () => {
     await putSetting(db, SETTINGS_KEY, { calmMode: false, reducedMotion: true, audio: true, bypassLocks: false });
     expect(await loadSettings(db)).toEqual({ ...DEFAULT_SETTINGS, reducedMotion: true, placementDone: false });
     db.close();
+  });
+
+  it("a record from before music and effects loads with both on at their default levels", async () => {
+    const db = await openMathlingsDB();
+    await putSetting(db, SETTINGS_KEY, { calmMode: true, reducedMotion: false, audio: true, bypassLocks: false, placementDone: true, playMotion: false, volume: 0.5 });
+    expect(await loadSettings(db)).toEqual({ ...DEFAULT_SETTINGS, calmMode: true, placementDone: true, volume: 0.5, music: true, musicVolume: 0.6, effects: true, effectsVolume: 0.8 });
+    db.close();
+  });
+
+  it("salvages the music and effects fields one by one from a dirty record", async () => {
+    const db = await openMathlingsDB();
+    await putSetting(db, SETTINGS_KEY, { calmMode: "no", music: false, musicVolume: 3, effects: "on", effectsVolume: 0.25 });
+    expect(await loadSettings(db)).toEqual({ ...DEFAULT_SETTINGS, music: false, effectsVolume: 0.25 });
+    db.close();
+  });
+});
+
+describe("soundLevels", () => {
+  it("gives each bus its level while it is on, and 0 when it or the master Sound is off", () => {
+    expect(soundLevels(DEFAULT_SETTINGS)).toEqual({ music: 0.6, effects: 0.8, calm: false });
+    expect(soundLevels({ ...DEFAULT_SETTINGS, music: false })).toEqual({ music: 0, effects: 0.8, calm: false });
+    expect(soundLevels({ ...DEFAULT_SETTINGS, effects: false, calmMode: true })).toEqual({ music: 0.6, effects: 0, calm: true });
+    expect(soundLevels({ ...DEFAULT_SETTINGS, audio: false })).toEqual({ music: 0, effects: 0, calm: false });
   });
 });

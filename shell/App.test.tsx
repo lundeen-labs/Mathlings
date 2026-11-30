@@ -8,6 +8,14 @@ import { openMathlingsDB, putChoice, putMastery } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
 import { loadSettings } from "../settings/settings";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
+import { playSfx, setAudioView, setSoundPrefs } from "../audio/sound";
+
+// The sound facade is spied (the real one, so narration still works): the shell tells it where the child is,
+// the grown-up's levels, and asks for the travel and reward sounds.
+vi.mock("../audio/sound", async () => {
+  const actual = await vi.importActual<typeof import("../audio/sound")>("../audio/sound");
+  return { ...actual, playSfx: vi.fn(), setAudioView: vi.fn(), setSoundPrefs: vi.fn() };
+});
 
 beforeEach(async () => {
   await deleteDB("mathlings");
@@ -306,5 +314,40 @@ describe("App shell", () => {
 
     await user.click(screen.getByTestId("parent-open-settings"));
     expect(await screen.findByTestId("settings")).toBeInTheDocument();
+  });
+
+  it("tells the sound engine where the child is, the grown-up's levels, and plays the travel sound on every trip", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    const lastView = () => vi.mocked(setAudioView).mock.calls.at(-1)?.[0];
+    expect(vi.mocked(setSoundPrefs)).toHaveBeenLastCalledWith({ music: 0.6, effects: 0.8, calm: false }); // the defaults
+    expect(vi.mocked(setAudioView).mock.calls.some(([v]) => v.view === "name")).toBe(true); // silent while the name is asked
+    expect(lastView()).toMatchObject({ view: "home", landId: "jungle", gateOpen: false });
+
+    await user.click(screen.getByRole("button", { name: "World map" }));
+    await screen.findByTestId("world-view");
+    expect(lastView()).toMatchObject({ view: "world" });
+    vi.mocked(playSfx).mockClear();
+    await user.click(screen.getByTestId("land-reef"));
+    await screen.findByTestId("land-view");
+    expect(vi.mocked(playSfx)).toHaveBeenCalledWith("travel", { to: "reef" });
+    expect(lastView()).toMatchObject({ view: "land", landId: "reef" });
+  });
+
+  it("the grown-ups' gate is quiet, and turning Sound off sets both levels to 0", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("open-settings"));
+    await screen.findByTestId("parental-gate");
+    expect(vi.mocked(setAudioView).mock.calls.at(-1)?.[0]).toMatchObject({ gateOpen: true });
+    const gate = screen.getByTestId("parental-gate");
+    const match = gate.textContent?.match(/(\d+)\s*[×x*]\s*(\d+)/);
+    await user.type(screen.getByTestId("gate-input"), String(Number(match![1]) * Number(match![2])));
+    await user.click(screen.getByTestId("gate-submit"));
+    await user.click(await screen.findByTestId("parent-open-settings"));
+    await user.click(await screen.findByTestId("toggle-audio"));
+    await waitFor(() => expect(vi.mocked(setSoundPrefs)).toHaveBeenLastCalledWith({ music: 0, effects: 0, calm: false }));
   });
 });

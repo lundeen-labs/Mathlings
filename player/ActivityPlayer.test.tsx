@@ -13,7 +13,7 @@ import TenFrame from "../manipulatives/TenFrame";
 import NumberLine from "../manipulatives/NumberLine";
 
 // speakPrompt/stopSpeaking are spied so we can assert narration without a real
-// Web Speech API; the chimes are no-ops in the test env (no AudioContext).
+// Web Speech API; the sound effects are spied on the facade.
 vi.mock("../audio/narration", async () => {
   const actual = await vi.importActual<typeof import("../audio/narration")>("../audio/narration");
   return {
@@ -22,10 +22,16 @@ vi.mock("../audio/narration", async () => {
     speakText: vi.fn(),
     narrationDurationMs: vi.fn(() => null),
     stopSpeaking: vi.fn(),
-    playSuccessChime: vi.fn(),
-    playRetryChime: vi.fn(),
   };
 });
+vi.mock("../audio/sound", () => ({
+  playSfx: vi.fn(),
+  beforeSpeech: () => 0,
+  holdVoice: () => () => {},
+  releaseAllVoice: () => {},
+  soundVoiceOut: () => null,
+}));
+import { playSfx } from "../audio/sound";
 import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration";
 import { praiseFor } from "../game/story";
 import { guideFor } from "../game/guides";
@@ -644,6 +650,29 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(onComplete).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true }), true);
+  });
+
+  it("a mastered skill's win plays the celebration cue once, in place of the correct-answer sound", () => {
+    vi.mocked(playSfx).mockClear();
+    render(
+      <ClockContext.Provider value={createManualClock(0)}>
+        <ActivityPlayer activity={item} reducedMotion audioEnabled calmMode={false} masteredBy={() => true} onComplete={vi.fn()} />
+      </ClockContext.Provider>,
+    );
+    fireEvent.click(screen.getByText("right"));
+    const events = vi.mocked(playSfx).mock.calls.map(([event]) => event);
+    expect(events).toEqual(["celebrate"]);
+  });
+
+  it("an ordinary win plays the correct-answer sound, a miss the try-again sound", () => {
+    vi.mocked(playSfx).mockClear();
+    render(
+      <ClockContext.Provider value={createManualClock(0)}>
+        <ActivityPlayer activity={item} reducedMotion audioEnabled calmMode={false} masteredBy={() => false} onComplete={vi.fn()} />
+      </ClockContext.Provider>,
+    );
+    fireEvent.click(screen.getByText("wrong"));
+    expect(vi.mocked(playSfx).mock.calls.map(([event]) => event)).toEqual(["tryAgain"]);
   });
 
   it("mastery only counts on a first try (the session records a slip as not-known)", () => {

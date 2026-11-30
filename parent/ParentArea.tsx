@@ -165,6 +165,10 @@ export default function ParentArea({ onExport, onRestoreFile, onBack, story, mas
         Voices made with Chatterbox by Resemble AI (MIT licence), modelled on volunteer readers from the LibriTTS-R
         audiobook corpus (Koizumi et al., 2023, CC BY 4.0). Lip sync by Rhubarb Lip Sync (MIT).
       </p>
+      {/* The music's instruments: the Fluid R3 GM SoundFont is MIT-licensed, which asks for its copyright notice. */}
+      <p data-testid="music-credits" className="m-0 text-sm leading-relaxed">
+        Music played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence).
+      </p>
 
       <button type="button" data-testid="parent-back" data-wiggle="" onClick={onBack} className={jungleButton.secondary}>
         Back to the map

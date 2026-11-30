@@ -31,9 +31,10 @@ import { applyTheme } from "../rewards/applyTheme"; // sets the chosen colour th
 import { rewardById } from "../rewards/rewardCatalog"; // a reward's name and picture, by id
 import { rewardArtUrl } from "../rewards/rewardArt"; // the URL of a reward's picture
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
-import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
+import { loadSettings, saveSettings, DEFAULT_SETTINGS, soundLevels, type Settings } from "../settings/settings";
 import { SoundButton } from "../audio/VolumeControl";
 import { setMasterVolume } from "../audio/volume";
+import { playSfx, previewSound, setAudioView, setSoundPrefs, soundscapeOn } from "../audio/sound"; // music and effects in every land
 import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, REGION_VARIANT } from "../game/environment";
@@ -49,6 +50,7 @@ import type { Mathling } from "../rewards/index";
 import { MATHLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
+import type { SoundLandId } from "../audio/soundIds";
 import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
 import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
 import { HOME_LAND } from "../world/graph"; // the Jungle, where the child starts
@@ -374,6 +376,7 @@ export default function App() {
 
   // Travel to a land: the Jungle's own journey map, or any other land's page, with the fade into it.
   const openLand = useCallback((landId: string, via: "world" | "signpost") => {
+    playSfx("travel", { to: landId as SoundLandId }); // the whoosh and the destination's tune, under the trip fade
     setCurrentLandId(landId); // Newton is now in this land
     setGreetLand(via === "world"); // a signpost's host is still talking, so the page stays quiet
     setTrip((t) => ({ landId, key: (t?.key ?? 0) + 1 })); // play the trip
@@ -405,7 +408,13 @@ export default function App() {
     // so the mastery signal is whether they got it on the first try. A miss-then-
     // correct is a slip → BKT sees correct:false and the skill stays in rotation.
     const mastered = s.wouldMaster(firstTry);
-    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry }) };
+    const earned = s.submit({ correct: firstTry });
+    pendingRef.current = { id: item.id, mastered, earned };
+    // A friend earned: the land's reward cue, inside this celebration beat (it takes over the celebration cue,
+    // so a moment never stacks two; the next question is not asked over it). Once per moment.
+    earned.then((friends) => {
+      if (friends.length > 0) playSfx("reward");
+    }, () => {});
   }, []);
 
   const handleComplete = useCallback(async (grade: Grade, firstTry: boolean) => {
@@ -437,10 +446,20 @@ export default function App() {
     if (db) void saveSettings(db, next);
   }, []);
 
-  // Every sound (narration, device-voice fallback, chimes) follows the saved volume; muted means 0.
+  // Every sound (narration, device-voice fallback, music, effects) follows the saved volume; muted means 0.
   useEffect(() => {
     setMasterVolume(settings.audio ? settings.volume : 0); // push the current level to the audio modules
   }, [settings.audio, settings.volume]);
+
+  // Music and effects follow the grown-up's levels (0 while Sound is off) and calm mode.
+  const levels = soundLevels(settings);
+  useEffect(() => {
+    setSoundPrefs({ music: levels.music, effects: levels.effects, calm: levels.calm });
+  }, [levels.music, levels.effects, levels.calm]);
+  // And where the child is: each land's own music and nature sounds, silence on the name screens.
+  useEffect(() => {
+    setAudioView({ view: ready ? view : "loading", landId: currentLandId, regionId, gateOpen, storyMoment: beat !== null });
+  }, [ready, view, currentLandId, regionId, gateOpen, beat]);
 
   // The speaker button: mute, quieter, louder. Only when the game has sound at all.
   const soundButton = AUDIO_FEATURE_ENABLED ? (
@@ -678,6 +697,8 @@ export default function App() {
           onChange={persistSettings}
           onBack={() => setView("parent")}
           soundAvailable={AUDIO_FEATURE_ENABLED}
+          soundscapeAvailable={soundscapeOn()} // the Music and Sound effects rows, once the soundscape is on
+          onPreview={previewSound} // hear a new level
           deviceReducesMotion={osReducedMotion}
           reducedMotion={reducedMotion}
         />
