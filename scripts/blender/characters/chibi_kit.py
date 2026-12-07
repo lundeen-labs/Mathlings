@@ -18,8 +18,13 @@ from mathutils import Vector  # 3D vectors
 def reset() -> bpy.types.Scene:
     """Empty the file and return the scene, with Cycles on the GPU (OptiX when there is one, else CUDA)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)  # a clean file with no default cube, light or camera
-    scene = bpy.context.scene  # the one scene left
-    scene.render.engine = "CYCLES"  # baking and the comparison renders use Cycles
+    return gpu(bpy.context.scene)  # the one scene left, set to render on the GPU
+
+
+def gpu(scene: bpy.types.Scene) -> bpy.types.Scene:
+    """Set `scene` to Cycles on the GPU (OptiX when there is one, else CUDA) and return it. Device choice is
+    a preference, not saved in a .blend, so a script that opens a saved file calls this too."""
+    scene.render.engine = "CYCLES"  # baking and the renders use Cycles
     prefs = bpy.context.preferences.addons["cycles"].preferences  # Cycles' device settings
     for kind in ("OPTIX", "CUDA"):  # prefer OptiX (RTX), fall back to CUDA
         try:  # a backend that this build or GPU lacks raises TypeError

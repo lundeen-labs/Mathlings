@@ -71,10 +71,10 @@ def eyes(body: bpy.types.Object, aid: str, centres: Sequence[Sequence[float]], r
         hl = []  # highlights
         for off, r in (((-0.32, -0.92, 0.34), 0.21), ((0.30, -0.94, -0.22), 0.09)):  # big upper-left, small lower-right
             d = Vector(off).normalized()  # direction on the eyeball
-            h = kit.ellipsoid(f"{aid} highlight {side}", Vector(c) + d * radius * 1.02, (radius * r, radius * r * 0.35, radius * r), segs=12, rings=6)  # flat white dot: a coarse sphere is enough at this size
+            h = kit.ellipsoid(f"{aid} highlight {side}", Vector(c) + d * radius * 1.0, (radius * r, radius * r * 0.25, radius * r), segs=12, rings=6)  # flat white dot: a coarse sphere is enough at this size
             h.data.materials.append(paint.flat_principled(f"{aid} highlight", "#FFFFFF", rough=0.0, emission=2.0))  # always reads white
             hl.append(h)  # keep it
-        lid = kit.ellipsoid(f"{aid} eyelid {side}", c, (radius * 1.09,) * 3, segs=24, rings=12)  # the lid dome
+        lid = kit.ellipsoid(f"{aid} eyelid {side}", c, (radius * 1.16,) * 3, segs=24, rings=12)  # the lid dome: its inside clears the highlights when shut
         _cut(lid, 2, -radius * 0.05, keep_below=False)  # keep the upper half
         _solidify(lid, radius * 0.06)  # give it thickness
         lid.data.materials.append(lid_mat)  # skin colour
