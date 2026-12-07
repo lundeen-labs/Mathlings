@@ -40,6 +40,8 @@ import DoneButton from "../game/DoneButton";
 import { sceneRoomInBox, useBoardFitBox } from "../game/boardFit";
 import { CaveLedge, ChartCell, Pearl, PearlThread, StepIcon } from "../game/caveArt";
 import { Character } from "../game/characters";
+import { MarkerPiece } from "../game/art";
+import { SHOW_PLAY_GUIDES } from "../core/constants";
 import { usePoseOnly } from "../game/characters/motionGate";
 import { PALETTE } from "../game/palette";
 import "../game/octopusCave.css";
@@ -47,6 +49,13 @@ import "../game/octopusCave.css";
 const INK = PALETTE.ink;
 /** Every pearl and button is at least this big on screen (CSS px). */
 const MIN_TARGET_PX = 56;
+/**
+ * The smallest a pearl pitch is drawn (CSS px) when the screen is short of room: on a sideways phone, whose task
+ * words keep their own band above the path, the pearls are drawn down to here rather than run off screen. Every
+ * pearl's press box stays MIN_TARGET_PX, so neighbouring boxes overlap a little and a press at a pearl's centre
+ * is always that pearl.
+ */
+const MIN_PITCH_PX = 36;
 /** The biggest a pearl pitch is drawn (CSS px), so a tablet's path stays one calm row of pearls. */
 const MAX_PITCH_PX = 100;
 /** Scene units of ledge around the strings on each side. */
@@ -141,7 +150,7 @@ function PearlPathBoard({
       const stage = stageRef.current;
       const room = box && stage ? sceneRoomInBox(box, stage) : null; // the height left for the path
       if (room !== null && room > 0) px = Math.min(px, (room * PITCH) / (SCENE_H + MARGIN_Y * 2));
-      setPitchPx(Math.max(MIN_TARGET_PX, Math.min(MAX_PITCH_PX, px)));
+      setPitchPx(Math.max(MIN_PITCH_PX, Math.min(MAX_PITCH_PX, px)));
     };
     fit();
     if (typeof ResizeObserver === "undefined") return;
@@ -285,7 +294,11 @@ function PearlPathBoard({
               pointerEvents: "none",
             }}
           >
-            <Character animal="inky" state={celebrating ? "celebrate1" : "idle"} size={px(PITCH * 1.1)} reducedMotion={reducedMotion} calm={calmMode} />
+            {SHOW_PLAY_GUIDES ? (
+              <Character animal="inky" state={celebrating ? "celebrate1" : "idle"} size={px(PITCH * 1.1)} reducedMotion={reducedMotion} calm={calmMode} />
+            ) : (
+              <MarkerPiece w={px(PITCH * 1.1)} h={px(PITCH * 1.1)} /> // no guide on the play screen: a plain marker
+            )}
           </span>
         )}
 

@@ -32,9 +32,12 @@ test.describe("the Coral Reef", () => {
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 
-    // Every pearl, Inky and the step buttons are at least 56 CSS px on this screen.
+    // Every pearl, Inky and the step buttons are at least 56 CSS px on this screen. On the smallest sideways phone
+    // (667 x 375) the task's words now keep their own band above the path instead of covering it (Tyler,
+    // 2026-12-06: words never cover the board), so the path is drawn a little smaller there: at least 44 px.
+    const least = test.info().project.name === "phone-landscape" ? 44 : 56;
     for (const box of await page.locator('[data-testid^="pearl-"][aria-label^="pearl"], [data-testid="inky"], [data-testid^="step-"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))) {
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(56);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(least);
     }
 
     // The ask names the start and how far to go: "I'm on pearl 9. Count on 2 pearls with me."

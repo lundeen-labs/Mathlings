@@ -36,7 +36,7 @@ import { narrationDurationMs, speakPrompt, speakText } from "../audio/narration"
 import { praiseFor } from "../game/story";
 import { guideFor } from "../game/guides";
 import { celebrationState } from "./ActivityPlayer";
-import { bubbleHoldMs, TAP_ME_LINE } from "./guideTalk";
+import { TAP_ME_LINE } from "./guideTalk";
 import { NUDGE_FIRST_MS, NUDGE_SHOW_MS } from "../core/constants";
 
 const item: Activity = {
@@ -209,17 +209,15 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("beat-praise")).toHaveTextContent("Wow! You put in 7 bananas, one at a time!");
   });
 
-  it("opens the hint in Newton's bubble over the scene, never inside the board's layout", () => {
+  it("shows the hint in the words row beside the board, never over it or inside it", () => {
     renderPlayer();
     fireEvent.click(screen.getByText("wrong"));
     const hint = screen.getByTestId("hint-panel");
-    expect(screen.getByTestId("guide-corner")).toContainElement(hint); // a floating bubble in the corner
-    expect(screen.getByTestId("board")).not.toContainElement(hint); // so it cannot push the board or Done down
-    expect(screen.getByTestId("hint-guide-button")).toHaveAttribute("data-animal", "newton"); // Newton steps in
-    fireEvent.click(screen.getByTestId("hint-guide-button")); // tap Newton: the hint tucks away
-    expect(screen.queryByTestId("hint-panel")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId("hint-guide-button")); // tap again: back
-    expect(screen.getByTestId("hint-panel")).toBeInTheDocument();
+    expect(screen.getByTestId("play-words")).toContainElement(hint); // in the words row
+    expect(screen.getByTestId("board")).not.toContainElement(hint); // not on the board
+    // nothing between the hint and the screen is an overlay: no ancestor is positioned absolute or fixed
+    for (let el: HTMLElement | null = hint; el; el = el.parentElement) expect(el.className).not.toMatch(/\b(absolute|fixed)\b/);
+    expect(screen.queryByTestId("story-ask")).toHaveClass("sr-only"); // the hint takes the task's place; a screen reader keeps the task
   });
 
   it("renders a safe fallback for an unregistered activity type", () => {
@@ -237,7 +235,7 @@ describe("ActivityPlayer", () => {
     expect(screen.getByTestId("renderer-missing")).toBeInTheDocument();
   });
 
-  it("with audio on, the prompt is narrated on mount and tapping the guide says it again", () => {
+  it("with audio on, the prompt is narrated on mount and the say-again button says it again", () => {
     render(
       <ActivityPlayer
         activity={item}
@@ -247,54 +245,70 @@ describe("ActivityPlayer", () => {
         onComplete={vi.fn()}
       />,
     );
-    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!"); // the hidden copy for screen readers
+    expect(screen.getByTestId("story-ask")).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!");
     expect(speakPrompt).toHaveBeenCalled(); // narrated once on mount
 
     const before = vi.mocked(speakPrompt).mock.calls.length;
-    const guide = screen.getByTestId("guide-button");
-    fireEvent.click(guide); // the task bubble is open on a new task: the first tap hides it
-    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
-    expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before); // hiding says nothing
-    fireEvent.click(guide); // the second tap shows it and says it again, in the guide's voice
-    expect(screen.getByTestId("guide-bubble")).toHaveTextContent("Put 7 bananas in my basket!");
+    const again = screen.getByTestId("say-again");
+    expect(again).toHaveAccessibleName("Hear what to do again");
+    fireEvent.click(again);
     expect(vi.mocked(speakPrompt).mock.calls.length).toBe(before + 1);
-    expect(vi.mocked(speakPrompt).mock.calls.at(-1)?.[2]).toBe("beaker");
+    expect(vi.mocked(speakPrompt).mock.calls.at(-1)?.[2]).toBe("beaker"); // still in the place guide's voice
+    expect(screen.getByTestId("story-ask")).toBeVisible(); // the words never hide
   });
 
-  it("the task shows in the guide's bubble long enough to read, tucks away, and tapping the guide toggles it", () => {
+  it("the task's words stay up in their own row, above the board and not over it", () => {
     renderPlayer(); // sound off
-    const ask = "Ooh, bananas! Put 7 bananas in my basket!";
-    expect(screen.getByTestId("guide-bubble")).toHaveTextContent(ask); // shown on a new task
-    act(() => { vi.advanceTimersByTime(bubbleHoldMs(ask, null) - 1); });
-    expect(screen.getByTestId("guide-bubble")).toBeInTheDocument(); // still up while it is being read
-    act(() => { vi.advanceTimersByTime(1); });
-    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument(); // then it tucks away
-
-    const guide = screen.getByTestId("guide-button");
-    expect(guide).toHaveAccessibleName("Hear what to do again");
-    fireEvent.click(guide);
-    expect(screen.getByTestId("guide-bubble")).toHaveTextContent(ask);
-    expect(guide).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(guide);
-    expect(screen.queryByTestId("guide-bubble")).not.toBeInTheDocument();
+    const ask = screen.getByTestId("story-ask");
+    expect(ask).toHaveTextContent("Ooh, bananas! Put 7 bananas in my basket!");
+    expect(ask).not.toHaveClass("sr-only"); // shown in words
+    act(() => { vi.advanceTimersByTime(60_000); });
+    expect(screen.getByTestId("story-ask")).not.toHaveClass("sr-only"); // and it does not time out
+    expect(screen.getByTestId("board")).not.toContainElement(ask);
+    for (let el: HTMLElement | null = ask; el; el = el.parentElement) expect(el.className).not.toMatch(/\b(absolute|fixed)\b/);
+    fireEvent.click(screen.getByTestId("say-again"));
     expect(speakPrompt).not.toHaveBeenCalled(); // sound off: words only
   });
 
-  it("after quiet time the guide offers to explain again, then lets it go; a touch restarts the wait", () => {
+  it("after quiet time the say-again button offers to explain again, then lets it go; a touch restarts the wait", () => {
     renderPlayer();
-    act(() => { vi.advanceTimersByTime(bubbleHoldMs("Ooh, bananas! Put 7 bananas in my basket!", null)); }); // the task bubble closes
     act(() => { vi.advanceTimersByTime(NUDGE_FIRST_MS - 1); });
     expect(screen.queryByTestId("guide-nudge")).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(1); });
     const nudge = screen.getByTestId("guide-nudge");
-    expect(nudge).toHaveAttribute("role", "status"); // announced
+    expect(nudge.tagName).toBe("OUTPUT"); // announced
     expect(nudge).toHaveTextContent(TAP_ME_LINE);
+    expect(screen.getByTestId("say-again").className).toMatch(/ring-4/); // the button glows (a ring, not only colour)
     act(() => { vi.advanceTimersByTime(NUDGE_SHOW_MS); });
     expect(screen.queryByTestId("guide-nudge")).not.toBeInTheDocument(); // it does not nag
 
     fireEvent.pointerDown(screen.getByRole("region", { name: "activity" })); // the child gets back to work
     act(() => { vi.advanceTimersByTime(NUDGE_FIRST_MS - 1); });
     expect(screen.queryByTestId("guide-nudge")).not.toBeInTheDocument(); // the quiet clock restarted
+  });
+
+  it("no guide figure is drawn on the play screen (SHOW_PLAY_GUIDES off), before or after misses or a win", () => {
+    renderPlayer();
+    const section = screen.getByRole("region", { name: "activity" });
+    const figures = () => section.querySelectorAll('[data-testid="character"], [data-guide-piece], [data-animal]');
+    expect(figures()).toHaveLength(0);
+    fireEvent.click(screen.getByText("wrong"));
+    fireEvent.click(screen.getByText("wrong"));
+    fireEvent.click(screen.getByText("wrong")); // Zen's breath after a third miss: the words only
+    expect(screen.getByTestId("zen-support")).toHaveTextContent("slow breath");
+    expect(figures()).toHaveLength(0);
+    fireEvent.click(screen.getByText("right"));
+    expect(screen.getByTestId("beat-praise")).toBeInTheDocument();
+    expect(figures()).toHaveLength(0);
+    expect(screen.queryByTestId("journey")).not.toBeInTheDocument();
+  });
+
+  it("the praise card sits in the words row, outside the board, with Keep going reachable", () => {
+    renderPlayer();
+    fireEvent.click(screen.getByText("right"));
+    const card = screen.getByTestId("beat-praise");
+    expect(screen.getByTestId("play-words")).toContainElement(card);
+    expect(screen.getByTestId("board")).not.toContainElement(screen.getByTestId("beat-continue"));
   });
 
   describe("spoken praise", () => {
@@ -583,7 +597,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     play({ firstOfSession: true });
     expect(section()).toHaveAttribute("data-guide", "beaker");
     expect(section()).toHaveAttribute("data-region", "number_meadow");
-    expect(screen.getByTestId("guide-button")).toHaveAttribute("data-animal", "beaker"); // the guide in the corner
+    expect(screen.getByTestId("say-again")).not.toHaveAttribute("data-animal"); // no guide drawn; Beaker still speaks
     expect(guideState()).toBe("welcome");
   });
 
@@ -608,7 +622,7 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     play();
     fireEvent.click(screen.getByText("wrong"));
     expect(guideState()).toBe("encourage");
-    expect(screen.getByTestId("hint-area")).toHaveAttribute("data-animal", "newton");
+    expect(screen.getByTestId("hint-area")).not.toHaveAttribute("data-animal"); // Newton speaks the hint; he is not drawn
     expect(screen.queryByTestId("zen-support")).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("wrong"));
     expect(guideState()).toBe("hint");
@@ -637,14 +651,14 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it("a win that masters the skill: the big celebration, confetti on the board, Journey flies in, 3.5 s beat", () => {
+  it("a win that masters the skill: the big celebration, confetti on the board, 3.5 s beat", () => {
     const onComplete = vi.fn();
     const masteredBy = vi.fn(() => true);
     play({ masteredBy, onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("right"));
     expect(masteredBy).toHaveBeenCalledWith(true);
     expect(guideState()).toBe("celebrate3");
-    expect(screen.getByTestId("journey")).toHaveAttribute("data-animal", "journey");
+    expect(screen.queryByTestId("journey")).not.toBeInTheDocument(); // no figure flies in while SHOW_PLAY_GUIDES is off
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "true");
     act(() => { vi.advanceTimersByTime(STATE_DURATION_MS.celebrate3 - 1); });
     expect(onComplete).not.toHaveBeenCalled();
@@ -681,13 +695,13 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(celebrationState(true, false)).toBe("celebrate2");
   });
 
-  it("30 s with no touch brings the attention state; the guide glows only when motion is allowed", () => {
+  it("30 s with no touch brings the attention state; the say-again button pulses only when motion is allowed", () => {
     const clock = play();
     act(() => clock.advance(STATE_DURATION_MS.welcome));
     act(() => clock.advance(30_000));
     expect(guideState()).toBe("attention");
-    // reduced motion is on in this render, so the guide does not pulse
-    expect(screen.getByTestId("guide-button").className).not.toMatch(/soft-pulse/);
+    // reduced motion is on in this render, so the say-again button does not pulse
+    expect(screen.getByTestId("say-again").className).not.toMatch(/soft-pulse/);
   });
 
   it("a touch anywhere on the activity restarts the 30 s wait", () => {

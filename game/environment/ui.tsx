@@ -60,15 +60,19 @@ export interface HostSpeechProps {
   testid?: string;
   /** Pops the bubble again when it changes (defaults to `pulse`). */
   bubbleKey?: number | string;
+  /** false: the bubble alone, with no animal drawn beside it (the play screen while SHOW_PLAY_GUIDES is off). */
+  figure?: boolean;
 }
 
 /** A host animal beside a speech bubble that pops in. The words carry the meaning; the animal is decorative. */
-export function HostSpeech({ animal, state, pulse = 0, size = 112, reducedMotion, calm, children, testid = "host", bubbleKey }: HostSpeechProps) {
+export function HostSpeech({ animal, state, pulse = 0, size = 112, reducedMotion, calm, children, testid = "host", bubbleKey, figure = true }: HostSpeechProps) {
   return (
-    <div className="flex items-end gap-3" data-testid={testid} data-animal={animal} data-state={state}>
-      <div className="shrink-0" style={{ width: size, height: size }}>
-        <Character animal={animal} state={state} pulse={pulse} size={size} reducedMotion={reducedMotion} calm={calm} />
-      </div>
+    <div className="flex items-end gap-3" data-testid={testid} data-animal={figure ? animal : undefined} data-state={state}>
+      {figure && (
+        <div className="shrink-0" style={{ width: size, height: size }}>
+          <Character animal={animal} state={state} pulse={pulse} size={size} reducedMotion={reducedMotion} calm={calm} />
+        </div>
+      )}
       <div
         key={bubbleKey ?? pulse}
         className="jg-pop jg-speech relative mb-3 min-w-0 flex-1 rounded-[28px] border-[3px] border-jg-ink bg-white px-5 py-4 text-jg-ink"

@@ -51,7 +51,7 @@ import { MATHLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
 import type { SoundLandId } from "../audio/soundIds";
-import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
+import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED, SHOW_PLAY_GUIDES } from "../core/constants";
 import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
 import { HOME_LAND } from "../world/graph"; // the Jungle, where the child starts
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
@@ -124,14 +124,14 @@ const BACKGROUND_PREFIX = "background."; // ids look like "background.fact_fores
  * the chosen background id, the motion flags. Returns the jungle painting for the starting path or a
  * place, or the whole-jungle map painting.
  */
-function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: string | undefined; calm: boolean; reducedMotion: boolean }) {
+function ChosenBackdrop({ backgroundId, calm, calmGuide, reducedMotion }: { backgroundId: string | undefined; calm: boolean; calmGuide: boolean; reducedMotion: boolean }) {
   const item = backgroundId ? rewardById(backgroundId) : undefined; // the chosen background, if it is a known one
   if (item && item.art.source === "jungle-scene" && backgroundId === `${BACKGROUND_PREFIX}jungle_map`) {
     // The whole jungle as one wide picture, covering the screen behind the content.
     return <div aria-hidden="true" data-testid="chosen-backdrop" data-background={backgroundId} className="absolute inset-0" style={{ backgroundImage: `url(${rewardArtUrl(item)})`, backgroundSize: "cover", backgroundPosition: "center" }} />;
   }
   const region = backgroundId?.startsWith(BACKGROUND_PREFIX) ? backgroundId.slice(BACKGROUND_PREFIX.length) : ""; // "fact_forest" from "background.fact_forest"
-  return <JungleBackdrop variant={REGION_VARIANT[region] ?? "journey"} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
+  return <JungleBackdrop variant={REGION_VARIANT[region] ?? "journey"} calm={calm} calmGuide={calmGuide} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
 }
 
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
@@ -203,11 +203,12 @@ function Screen({
   backdrop?: ReactNode;
   children: ReactNode;
 }) {
+  const calmGuide = !view.startsWith("activity") || SHOW_PLAY_GUIDES; // no calm-mode Zen behind play while no guide is drawn
   return (
     // Exactly one screen tall and never scrolls (Tyler, 2026-11-01: "I don't want the kids to have to scroll at all"):
     // each view lays itself out inside this frame.
     <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
-      {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
+      {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} calmGuide={calmGuide} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} calmGuide={calmGuide} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
       <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
         <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
       </div>
@@ -754,7 +755,7 @@ export default function App() {
       return (
         <Screen background={backgroundId} view="activity-empty" variant={variant} backdrop={awayBackdrop} calm={calm} reducedMotion={reducedMotion}>
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-6">
-            <HostSpeech animal="newton" state="celebrate1" reducedMotion={reducedMotion} calm={calm}>
+            <HostSpeech animal="newton" state="celebrate1" reducedMotion={reducedMotion} calm={calm} figure={SHOW_PLAY_GUIDES}>
               <output className="block text-xl font-bold leading-snug">
                 Nothing to practise here right now. Come back later and there will be more to review!
               </output>
@@ -768,8 +769,9 @@ export default function App() {
     }
     return (
       <Screen background={backgroundId} view="activity" variant={variant} backdrop={awayBackdrop} calm={calm} reducedMotion={reducedMotion}>
-        {/* The sound button floats in the top-right corner, over the scene, never in the board's way. */}
-        <div className="absolute top-0 right-0 z-30">{soundButton}</div>
+        {/* The sound button sits in the top-right corner, beside the words; on a sideways phone it moves next to
+            the Map button at the top of the words column, so the board on the right is never under it. */}
+        <div className="absolute top-0 right-0 z-30 short:right-auto short:left-[8.5rem]">{soundButton}</div>
         <button
           type="button"
           data-testid="activity-back"

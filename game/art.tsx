@@ -19,6 +19,7 @@
  */
 
 import { lazy, type ReactNode, Suspense } from "react";
+import { SHOW_PLAY_GUIDES } from "../core/constants";
 import { Character } from "./characters";
 import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
@@ -197,6 +198,7 @@ function Stone() {
  * over the piece's box (an image inside an SVG group is never drawn).
  */
 function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker" | "shelly" | "otto" | "inky"; w: number; h: number }) {
+  if (!SHOW_PLAY_GUIDES) return <MarkerPiece w={w} h={h} />; // no guide on the play screen: a plain marker hops instead
   const size = Math.round(Math.max(w, h) * 2.2);
   return (
     <span aria-hidden="true" data-guide-piece={animal} style={{ position: "relative", display: "block", width: w, height: h }}>
@@ -205,6 +207,37 @@ function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker" | "shelly" |
       </span>
     </span>
   );
+}
+
+/**
+ * The plain number-line marker, used when no guide is drawn on the play screen (SHOW_PLAY_GUIDES off):
+ * a round golden token with a ring and a star, so it reads by shape as well as colour.
+ */
+export function MarkerPiece({ w, h }: { w: number; h: number }) {
+  const d = Math.min(w, h);
+  return (
+    <span aria-hidden="true" data-marker-piece="" style={{ position: "relative", display: "block", width: w, height: h }}>
+      <svg aria-hidden="true" width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        <circle cx={w / 2} cy={h / 2} r={d / 2 - 2} fill={PALETTE.golden} stroke={INK} strokeWidth={3} />
+        <circle cx={w / 2} cy={h / 2} r={d * 0.3} fill="#FFFFFF" stroke={INK} strokeWidth={2} />
+        <path
+          d={starPath(w / 2, h / 2, d * 0.22, d * 0.1)}
+          fill={PALETTE.ink}
+        />
+      </svg>
+    </span>
+  );
+}
+
+/** A five-pointed star's outline around (cx, cy). */
+function starPath(cx: number, cy: number, outer: number, inner: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M ${pts.join(" L ")} Z`;
 }
 
 /** Monkey fur and face, matching Beaker's warm orange-brown. */
@@ -389,7 +422,7 @@ export function PieceArt({
 }
 
 /** A small drawn prop for a caption or the guide's speech bubble (decorative). */
-export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }) {
+export function PropIcon({ skin, size = 36, figures = true }: { skin: PieceSkin; size?: number; /** false: a guide prop is drawn as the plain marker, not the character. */ figures?: boolean }) {
   const thin = skin === "bamboo" || skin === "stick";
   return (
     <span
@@ -398,7 +431,7 @@ export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }
       style={{ display: "inline-flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
     >
       {skin === "frog" || skin === "beaker" || skin === "shelly" || skin === "otto" || skin === "inky" ? (
-        <Character animal={skin === "frog" ? "rhythm" : skin} state="idle" size={size} />
+        figures ? <Character animal={skin === "frog" ? "rhythm" : skin} state="idle" size={size} /> : <MarkerPiece w={size} h={size} />
       ) : (
         <PieceArt skin={skin} w={thin ? Math.round(size * 0.3) : size} h={size} />
       )}

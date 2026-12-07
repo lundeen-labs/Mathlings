@@ -178,10 +178,7 @@ test.describe("music and sound effects", () => {
     await expect(page.getByTestId("board")).toBeVisible();
     await expect(html(page)).toHaveAttribute("data-sound-scene", "area:jungle/number_meadow");
     await expect(html(page)).toHaveAttribute("data-sound-ducked", "false", { timeout: 10_000 }); // the prompt has been said
-    const guide = page.getByTestId("guide-button");
-    if ((await guide.getAttribute("aria-expanded")) === "true") await guide.click(); // its bubble is open: close it first
-    await expect(guide).toHaveAttribute("aria-expanded", "false");
-    await guide.click(); // "say it again"
+    await page.getByTestId("say-again").click(); // "say it again", in the place guide's voice
     await expect(html(page)).toHaveAttribute("data-sound-ducked", "true", { timeout: 200 });
     await expect(html(page)).toHaveAttribute("data-sound-ducked", "false", { timeout: 15_000 }); // after the line (a device voice may take its full guard)
   });

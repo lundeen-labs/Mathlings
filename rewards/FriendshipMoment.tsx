@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { SHOW_PLAY_GUIDES } from "../core/constants";
 import { ANIMALS, Character } from "../game/characters";
 import { HeartIcon } from "../game/environment/ui";
 import type { Mathling } from "./catalog";
@@ -57,12 +58,14 @@ export function FriendshipMoment({ earned, owned, reducedMotion, calmMode }: Fri
       // Floats over the top of the screen instead of pushing the board down under the child's finger.
       className="jg-pop jg-plaque pointer-events-none fixed inset-x-4 top-3 z-40 mx-auto flex max-w-3xl items-center gap-4 px-4 py-3"
     >
-      <span aria-hidden="true" className="relative block shrink-0" style={{ width: 120, height: 120 }}>
-        <Character animal={animal} state="celebrate3" size={120} reducedMotion={reducedMotion} calm={calmMode} />
-        <span className="absolute -right-6 -top-4 block">
-          <Character animal="journey" state="celebrate3" size={64} reducedMotion={reducedMotion} calm={calmMode} />
+      {SHOW_PLAY_GUIDES && (
+        <span aria-hidden="true" data-testid="celebration-figures" className="relative block shrink-0" style={{ width: 120, height: 120 }}>
+          <Character animal={animal} state="celebrate3" size={120} reducedMotion={reducedMotion} calm={calmMode} />
+          <span className="absolute -right-6 -top-4 block">
+            <Character animal="journey" state="celebrate3" size={64} reducedMotion={reducedMotion} calm={calmMode} />
+          </span>
         </span>
-      </span>
+      )}
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex items-center gap-2 text-2xl font-black leading-tight">
           <HeartIcon filled size={28} />

@@ -106,6 +106,15 @@ export const ALL_AREAS_OPEN = true as const; // true: no locked places, padlocks
 export const SHOW_UNBUILT_LANDS: boolean = true; // true: the whole world is visible; false: only shipped lands
 
 /**
+ * Draw the guides on the play screen (Tyler, 2026-12-06: "The elephant doesn't need to be the guide.
+ * There should be no guide right now at all."). false: no place host, no Newton, no Zen, no Journey,
+ * no friendship figures and no guide standing in as a board marker while a child plays; a plain
+ * speaker button says the task again and a plain marker hops the number lines. Narration is unchanged:
+ * every line is still spoken in its character's voice. true brings every figure back where it was.
+ */
+export const SHOW_PLAY_GUIDES: boolean = false; // false: no character figures on the play screen; the voices stay
+
+/**
  * How fast every voice speaks, as a playback rate (1 = as recorded). Tyler, 2026-11-01: "slow down 0.5",
  * then "the voice still sounds kind of robotish". Measured on the new human-reference voices (UTMOS
  * naturalness, 1-5, E:/tools/chatterbox-audition/slow_experiment.py): as recorded 4.40, at 0.8 4.36,
@@ -123,14 +132,11 @@ export const CPA_FALLBACK_MISSES = 2 as const; // misses before stepping one lev
 export const CPA_PROGRESS_MASTERY = 0.7 as const; // pKnown above which to present one step more abstract
 
 /*
- * The guide's task bubble on the play screen (Tyler, 2026-11-01: "the screen needs to focus on the
- * activity itself ... the task ... is displayed long enough to be read, and then disappears ... after
- * every few seconds of not completing, says click on me to explain the problem again").
+ * The quiet-time offer to explain again (Tyler, 2026-11-01: "after every few seconds of not completing,
+ * says click on me to explain the problem again"). Since 2026-12-06 the task's words stay in their own
+ * row above or beside the board (never over it), so they no longer time out; the offer is spoken and
+ * the "say it again" button glows.
  */
-export const TASK_BUBBLE_MIN_MS = 4000; // the task bubble never closes sooner than this
-export const TASK_BUBBLE_MAX_MS = 15000; // nor stays longer than this on its own
-export const READING_MS_PER_WORD = 400; // a slow early reader's pace (150 words a minute), for a grown-up reading aloud
-export const SPOKEN_TAIL_MS = 1500; // the bubble stays this long after the spoken line ends
-export const NUDGE_FIRST_MS = 12000; // quiet time on a task before the guide offers to explain again
+export const NUDGE_FIRST_MS = 12000; // quiet time on a task before the offer to explain again
 export const NUDGE_REPEAT_MS = 20000; // and again after this much more quiet time
-export const NUDGE_SHOW_MS = 4000; // how long the "tap me" bubble stays up
+export const NUDGE_SHOW_MS = 4000; // how long the button glows for the offer
