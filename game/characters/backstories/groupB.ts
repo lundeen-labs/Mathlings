@@ -45,7 +45,7 @@ export const GROUP_B: Backstory[] = [
       "Yuki sells warm cocoa and soft mittens to tired climbers. She counts every coin slowly and kindly. She likes to help each shopper pay the right amount.",
     fact: "A yak has a long, thick coat that keeps it warm in the snow.",
     tryAgain:
-      "Yuki once mixed up her dimes and nickels. She sorted her coins every morning until she knew each one.",
+      "Yuki once mixed up two coins that looked alike. She sorted her coins every morning until she knew each one.",
     loves: "Yuki loves the jingle of coins in her little wooden market box.",
   },
 
