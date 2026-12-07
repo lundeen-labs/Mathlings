@@ -22,7 +22,14 @@ What this needs from the GPU, replacing §4.4's per-animal 3D work:
    cloud, bubbles, leaves) and put it in the mask, one channel per element, with a note in
    `scripts/layers/hand_edits.json`. Lands with no water still get dry plate and depth (depth is what hides an animal
    behind nearer scenery).
-2. **Interaction frames for all 67 animals, with no props.** The drawn animals' frames mostly hold something (Pixel's
+2. **Done without the GPU (2026-12-07): every animal is built in Blender on CPU.** Tyler: *"You don't need gwen image
+   through comfy Ui There are other tools that you can use like blender"*, then *"Yes"* to building the 14 drawn
+   animals the same way so every land matches. `scripts/blender/animals/` builds all 67 from soft blobs on rigid joints
+   (`body.py` body plans, `specs.py` looks, `poses.py` the table below, `build.py` render, `pack.py` tiles), so every
+   pose is the same model. Tiles: `art/animals/<id>/<pose>.webp` (264 px, one crop per animal: the ground row holds,
+   so jumps lift) and `art/animals/sheets/<land>.webp`. The painted-frame plan below is kept for history only.
+
+   ~~Interaction frames for all 67 animals, with no props.~~ (superseded) The drawn animals' frames mostly hold something (Pixel's
    branch, books, painted water), so they cannot walk through a land. Paint, with the existing pipeline
    (`scripts/sprites/cast.py`, `generate.py`, `pack.py`; chibi kept per §1), these poses for every animal, from its
    `idle_01` (or its `NATIVES` look) as reference, on a transparent background, feet on the ground line:
