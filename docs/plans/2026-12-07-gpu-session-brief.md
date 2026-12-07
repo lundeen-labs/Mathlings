@@ -3,6 +3,51 @@
 For a Claude Code session running on Tyler's PC ("GreenTablet", Windows, NVIDIA GPU). It assumes no earlier
 context. Written 2026-12-07 by the cloud session that built the 3D preview.
 
+## 0. Direction changed (2026-12-07, later): 2D living lands, no 3D
+
+Tyler: *"Don't worry about 3d at all right now just worry about knowing how to make an environment that moves while
+ensuring the animals also interact with the environment."* He approved the 2D proof (`docs/previews/swap-spring-2d.html`,
+*"Yeah OK good"*), then: *"But now we have to do this for all all the characters."*
+
+So **§4.1 (3D models) and §4.2 (Blender relight) are paused**, and the Route A/B question is settled for now: the
+painted lands stay, and each becomes a living 2D scene. The engine is `scripts/previews/living/` (template + builder)
+on top of `scripts/previews/swap_spring_2d/` (water outline, flow map). `docs/previews/living-waterfall.html` runs six
+animals in Word Waterfall at once, each moving and meeting the water by its own profile in
+`scripts/previews/living/motion.json` (all 67 animals: gait, water, size, habit, splash reaction).
+
+What this needs from the GPU, replacing §4.4's per-animal 3D work:
+
+1. **Layers for the 13 other lands** (§4.3 steps, as done for the waterfall): `dry.webp`, `depth.webp` and an
+   element mask. Not every land's moving element is water; mark what each painting actually has (water, snow, sand,
+   cloud, bubbles, leaves) and put it in the mask, one channel per element, with a note in
+   `scripts/layers/hand_edits.json`. Lands with no water still get dry plate and depth (depth is what hides an animal
+   behind nearer scenery).
+2. **Interaction frames for all 67 animals, with no props.** The drawn animals' frames mostly hold something (Pixel's
+   branch, books, painted water), so they cannot walk through a land. Paint, with the existing pipeline
+   (`scripts/sprites/cast.py`, `generate.py`, `pack.py`; chibi kept per §1), these poses for every animal, from its
+   `idle_01` (or its `NATIVES` look) as reference, on a transparent background, feet on the ground line:
+
+   | Pose | Frames | Notes |
+   |---|---|---|
+   | stand | 2 | weight shift; blink is a separate frame |
+   | blink | 1 | |
+   | move cycle | 4 | by `motion.json` `move`: hop (crouch, push, air, land), walk/waddle/scuttle/climb/inch (four steps), fly (four wingbeats), hover (two, looped), swim (four strokes, side view) |
+   | land | 1 | squash on landing |
+   | splashed | 1 | its `splash` reaction from `motion.json` (laughs, flutters up, hides in shell…) |
+   | shake | 2 | shaking off water or snow, droplets not drawn (the engine adds them) |
+   | look | 2 | head turned left, head turned right |
+   | happy | 1 | |
+   | in water | 1-2 | only for `water` = wade, swim, float, pad, dive: the pose it holds in water (float on back, paddle, riding its pad) |
+
+   That is 15-17 frames each, about 1,100 frames for the 67. The 14 drawn animals already have some prop-free frames
+   (listed by pose in `CAST` in `scripts/previews/living/build.py`), so they need only the missing poses; the 53
+   undrawn need all of them. Pack them as today (`public/sprites/<id>/<pose>_NN.webp`, 264 px tiles); the builder
+   reads them by pose name.
+3. **Previews:** `docs/previews/animals/<id>-poses.webp` (all poses beside `idle_01`, to check the chibi is kept) and
+   `docs/previews/lands/<id>-layers.png`, each with a README entry (§5).
+
+Still not yet: wiring into the React app (`world/LandPainting.tsx`, `game/environment/LivingPainting.tsx`).
+
 ## 1. The bar (Tyler's words)
 
 - *"The animals integration with the environments looks bad and there's obvious texture disconnect."*
