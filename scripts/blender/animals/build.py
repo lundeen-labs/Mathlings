@@ -1,6 +1,6 @@
 """Build and render the living-land animals in Blender: every pose of every animal, same model in every frame.
 
-  blender -b --factory-startup -P scripts/blender/animals/build.py -- [--ids nell,dash] [--land waterfall] [--px 400] [--samples 64]
+  blender -b --factory-startup -P scripts/blender/animals/build.py -- [--ids nell,dash] [--land waterfall] [--px 400] [--samples 64] [--poses stand_01,move_02]
 
 Writes art/living/<id>/<pose>.png (transparent, square, the feet on one line 7% above the bottom in every
 pose) and art/living/<id>/meta.json (pose list, frame size). scripts/blender/animals/pack.py turns them into
@@ -44,7 +44,7 @@ def extent() -> tuple[float, float]:
     return top, half
 
 
-def one(aid: str, px: int, samples: int) -> None:
+def one(aid: str, px: int, samples: int, only: list | None = None) -> None:
     t0 = time.time()
     sc = kit.reset()
     kit._MATS.clear()
@@ -66,6 +66,8 @@ def one(aid: str, px: int, samples: int) -> None:
     out = OUT / aid
     out.mkdir(parents=True, exist_ok=True)
     for name, fn in todo:
+        if only and name not in only:  # a quick look at a few poses
+            continue
         poses.rest(rig)
         fn(rig)
         kit.render(sc, out / f"{name}.png", px, samples)
@@ -86,7 +88,7 @@ def main() -> None:
     else:
         todo = [a for v in specs.LANDS.values() for a in v]
     for aid in todo:
-        one(aid, int(arg("--px", 400)), int(arg("--samples", 64)))
+        one(aid, int(arg("--px", 400)), int(arg("--samples", 64)), arg("--poses", "").split(",") if arg("--poses") else None)
 
 
 if __name__ == "__main__":

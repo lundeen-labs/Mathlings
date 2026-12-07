@@ -12,7 +12,9 @@ UP = (0.0, 0.3, 1.0)  # the back and top of the head
 
 
 def spots(col, scale=20.0, size=0.22, lo=-0.2):
-    return ("spots", col, scale, size, UP, lo, 0.5)
+    # the Voronoi spot is `size` of a cell across; at the old values it drew 5 mm spots nobody could see, so cells
+    # are 1.7x larger and each spot fills about half its cell
+    return ("spots", col, scale * 0.6, min(0.6, size * 2.2), UP, lo, 0.5)
 
 
 def bands(col, at, w=0.03):
@@ -21,7 +23,7 @@ def bands(col, at, w=0.03):
 
 SPECS = {
     # ---------------- Mathlings Jungle ----------------
-    "newton": dict(plan="quad", col="#8EC5E8", belly="#C9E4F5", ears=["floppy"], inner_ear="#C8B3E8", snout="trunk", leg=0.18, leg_r=0.085, head=0.38,
+    "newton": dict(plan="quad", col="#8EC5E8", belly="#C9E4F5", ears=["elephant"], inner_ear="#C8B3E8", snout="trunk", leg=0.18, leg_r=0.085, head=0.38,
                    head_extras=["cap"], feet="#7AA9C9", tail="short"),
     "beaker": dict(plan="upright", col="#E8873A", belly="#F6C9A0", face="#F8D2B0", face_lo=0.45, ears=["round"], inner_ear="#F6C9A0", tail="curl",
                    head_extras=["goggles"], extras=["lab_coat"], snout="muzzle"),
@@ -34,7 +36,7 @@ SPECS = {
                     beak_w=1.5, beak_h=1.4, hook=1.6, beak_marks=[spots("#E8406A", 40, 0.18, -1), spots("#4AA8E8", 34, 0.14, -1)], tail="short", leg=0.07),
     "zen": dict(plan="upright", col="#C9A07A", belly="#EAD4B8", face="#F2E2CC", head_marks=[("hdot", "#8A6446", (0.42, -0.85, 0.05), (0.32, 0.2, 0.2)), ("hdot", "#8A6446", (-0.42, -0.85, 0.05), (0.32, 0.2, 0.2))],
                 snout="muzzle", leg=0.1),
-    "echo": dict(plan="upright", col="#F07A8A", belly="#F8C4B8", wings="bird", wing_col="#F2C230", wing_marks=[("toward", "#5AB4E8", (0, 0.6, -0.8), 0.3, 0.7, 0.5)],
+    "echo": dict(plan="upright", col="#E8453A", belly="#F8C4B8", wings="bird", wing_col="#F2C230", wing_marks=[("toward", "#5AB4E8", (0, 0.6, -0.8), 0.3, 0.7, 0.5)],
                  snout="beak", beak_col="#3B2A22", beak_len=0.16, hook=2.5, beak_h=1.3, head_extras=["crest"], crest_col="#F2C230", tail="long_feathers", tail_col="#5AB4E8", leg=0.07),
     "sage": dict(plan="quad", col="#E8B04A", belly="#FBE6C0", marks=[spots("#5A3A22", 18, 0.2)], head_marks=[spots("#5A3A22", 22, 0.18, 0.2)], ears=["round"], snout="muzzle",
                  nose="#5A3022", tail="long", head_extras=["glasses"]),

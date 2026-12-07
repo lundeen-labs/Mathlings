@@ -191,9 +191,9 @@ def build(aid: str, s: dict) -> Rig:
     head_ob = kit.blobs(f"{aid} head", head_parts, head_piv, headm)  # the head
 
     # eyes: huge, glossy, set into the face front, angled out a little
-    er = s.get("eye", 0.115) * hr / 0.36  # eye radius
-    ex = s.get("eye_x", 0.14) * hr / 0.36  # eyes apart
-    ez = hc.z + s.get("eye_z", 0.03) * hr / 0.36  # eye height
+    er = s.get("eye", 0.115) * 1.22 * hr / 0.36  # eye radius: big, as in the paintings
+    ex = s.get("eye_x", 0.14) * 1.12 * hr / 0.36  # eyes apart
+    ez = hc.z + (s.get("eye_z", 0.03) - 0.02) * hr / 0.36  # eye height
     white = kit.painted(f"{aid} eye white", "#FBFBF8", rough=0.12, coat=1.0)  # glossy white
     iris = kit.painted(f"{aid} iris", s.get("iris", "#20140E"), [("toward", s.get("iris2", "#4A2E1C"), (0, 0.2, -1), 0.3, 0.9, 0.2)], rough=0.06, coat=1.0)  # dark glossy iris, a warm glow at the bottom
     spark = kit.painted(f"{aid} sparkle", "#FFFFFF", rough=0.0, coat=0.0, glow=3.0)  # catchlights
@@ -208,6 +208,7 @@ def build(aid: str, s: dict) -> Rig:
         h2 = kit.ellipsoid(f"{aid} sparkle", c + out * (er * 0.74) + Vector((0.28 * er, 0, -0.3 * er)), (er * 0.12, er * 0.06, er * 0.12), head_piv, spark, 10, 5)  # small one
         for o in (e, i, h1, h2):  # face the eye outward
             o.rotation_euler = (0, 0, math.atan2(out.x, -out.y))  # turned about Z
+        s.setdefault("_eye_at", []).append((c.copy(), out.copy(), er))  # for glasses and goggles
         rig_eyes = [e, i, h1, h2]  # closed together
         s.setdefault("_eyes", []).extend(rig_eyes)  # collected below
 
@@ -217,8 +218,10 @@ def build(aid: str, s: dict) -> Rig:
         hit = front_y(head_ob, 0.0, mz)  # the face front there
         my = (hit.y if hit is not None else hc.y - hr * 0.95) + 0.006  # just inside the skin
         mw = hr * s.get("mouth_w", 0.28)  # smile width
-        mouth = kit.ellipsoid(f"{aid} mouth", (0, my, mz), (mw, 0.03, mw * 0.55), head_piv, kit.painted("mouth", "#5A1A22", rough=0.5), 20, 10)  # the open mouth: a dark oval
-        kit.ellipsoid(f"{aid} tongue", (0, my - 0.004, mz - mw * 0.3), (mw * 0.5, 0.022, mw * 0.2), head_piv, kit.painted("tongue", "#F07C93", rough=0.35), 14, 7)  # tongue
+        mw *= 1.25  # a wide grin
+        kit.ellipsoid(f"{aid} mouth", (0, my, mz), (mw, 0.03, mw * 0.62), head_piv, kit.painted("mouth", "#5A1A22", rough=0.5), 24, 12)  # the open mouth
+        kit.ellipsoid(f"{aid} tongue", (0, my - 0.006, mz - mw * 0.34), (mw * 0.55, 0.024, mw * 0.24), head_piv, kit.painted("tongue", "#F07C93", rough=0.35), 16, 8)  # tongue
+        kit.ellipsoid(f"{aid} lip", (0, my - 0.012, mz + mw * 0.34), (mw * 1.12, 0.032, mw * 0.36), head_piv, headm, 24, 12)  # the upper lip hides the top half: a smile
     nose = s.get("nose")  # a nose button
     if nose:
         hit = front_y(head_ob, 0.0, hc.z - hr * 0.18)  # face front at nose height
@@ -238,7 +241,8 @@ def build(aid: str, s: dict) -> Rig:
         elif sn == "bill":  # flat and wide with a round tip
             pts = [((0, y0 - bl * t, z0 - 0.01 * t), 0.085, (1.25 * s.get("beak_w", 1.0), 1, 0.45)) for t in [k / 6 for k in range(7)]]
         else:  # a trunk curling up at the tip
-            pts = [((0, y0 - 0.12 * t - 0.06 * math.sin(t * 2), z0 - 0.22 * math.sin(t * 2.2) + 0.15 * t * t), 0.075 * (1 - 0.4 * t), (1, 1, 1)) for t in [k / 10 for k in range(11)]]
+            # hangs down from the face and curls forward at the tip
+            pts = [((0, y0 - 0.05 - 0.1 * t - 0.05 * t * t, z0 - 0.2 * t + 0.12 * max(0.0, t - 0.6) ** 2 * 6), 0.07 * (1 - 0.35 * t), (1, 1, 1)) for t in [k / 10 for k in range(11)]]
             bm = headm  # skin coloured
         kit.blobs(f"{aid} beak", pts, head_piv, bm)  # the beak
 
@@ -256,7 +260,10 @@ def build(aid: str, s: dict) -> Rig:
             elif kind == "long":  # rabbit
                 at = (0.1 * sx, hc.y + 0.06, hc.z + hr * 0.8)
                 parts = [((0.11 * sx + 0.015 * sx * k, hc.y + 0.08, hc.z + hr * 0.85 + 0.08 * k), hr * 0.2, (0.9, 0.5, 1.4)) for k in range(5)]
-            elif kind == "floppy":  # elephant, goat: hanging at the sides
+            elif kind == "elephant":  # big round flat ears at the sides of the head, facing forward
+                at = (0.7 * sx * hr, hc.y + 0.05, hc.z + hr * 0.1)
+                parts = [((1.0 * sx * hr, hc.y + 0.08, hc.z + hr * 0.05), hr * 0.62, (0.95, 0.28, 1.05))]
+            elif kind == "floppy":  # goat: hanging at the sides
                 at = (0.3 * sx * hr / 0.36, hc.y + 0.06, hc.z + 0.05)
                 parts = [((0.36 * sx * hr / 0.36, hc.y + 0.08, hc.z - 0.02), hr * 0.42, (0.35, 1.0, 1.1))]
             elif kind == "tuft":  # owl tufts
@@ -269,7 +276,7 @@ def build(aid: str, s: dict) -> Rig:
                 raise ValueError(f"{aid}: unknown ear {kind}")
             pv = kit.pivot(f"{aid} ear", at, head_piv)  # its joint
             kit.blobs(f"{aid} ear", parts, pv, headm)  # the ear
-            if kind in ("round", "pointy", "big", "long", "floppy"):  # the pink inner ear
+            if kind in ("round", "pointy", "big", "long", "floppy", "elephant"):  # the pink inner ear
                 inner = [((p[0][0] - 0.0, p[0][1] - p[1] * p[2][1] * 0.6, p[0][2]), p[1] * 0.62, (p[2][0], 0.25, p[2][2])) for p in parts]
                 kit.blobs(f"{aid} inner ear", inner, pv, kit.painted("inner ear", s.get("inner_ear", "#F4A9B4"), rough=0.5))
             s.setdefault("_ears", []).append((pv, sx))
@@ -332,12 +339,12 @@ def build(aid: str, s: dict) -> Rig:
                 kit.ellipsoid(f"{aid} wing", (0.36 * sx, bc.y + 0.06, bc.z + 0.12), (0.22, 0.03, 0.16), pv, wm, 24, 12)
             else:  # insect wings: films sticking up and out from the back
                 # the joint sits inside each wing's root, so a flap turns the wing about where it meets the body
-                sh = (0.06 * sx, bc.y - 0.02, bc.z + (0.14 if wk == "butterfly" else 0.2))
+                sh = (0.06 * sx, bc.y + (0.14 if wk == "butterfly" else -0.02), bc.z + (0.14 if wk == "butterfly" else 0.2))
                 pv = kit.pivot(f"{aid} wing", sh, body_piv)
                 if wk == "butterfly":
                     wm = kit.painted(f"{aid} wing", s.get("wing_col", "#F48FA0"), s.get("wing_marks", []), rough=0.5, coat=0.2)
-                    kit.ellipsoid(f"{aid} wing", (0.24 * sx, bc.y - 0.02, bc.z + 0.34), (0.25, 0.022, 0.24), pv, wm, 24, 12)
-                    kit.ellipsoid(f"{aid} wing", (0.2 * sx, bc.y + 0.04, bc.z + 0.06), (0.17, 0.02, 0.15), pv, kit.painted(f"{aid} wing2", s.get("wing_col2", s.get("wing_col", "#F48FA0")), s.get("wing_marks", []), rough=0.5), 20, 10)
+                    kit.ellipsoid(f"{aid} wing", (0.3 * sx, bc.y + 0.16, bc.z + 0.36), (0.3, 0.022, 0.28), pv, wm, 24, 12)
+                    kit.ellipsoid(f"{aid} wing", (0.26 * sx, bc.y + 0.19, bc.z + 0.06), (0.21, 0.02, 0.18), pv, kit.painted(f"{aid} wing2", s.get("wing_col2", s.get("wing_col", "#F48FA0")), s.get("wing_marks", []), rough=0.5), 20, 10)
                 else:
                     wm = kit.painted(f"{aid} wing", s.get("wing_col", "#DCEFF7"), rough=0.08, coat=1.0)  # glassy film
                     long = 1.5 if wk == "dragonfly" else 1.0
@@ -464,13 +471,15 @@ def _head_extra(aid, kind, s, hc, hr, head_piv, headm):
             bm.free()
             ob = bpy.data.objects.new(f"{aid} glasses", me)
             bpy.context.scene.collection.objects.link(ob)
-            ob.location = (sx * s.get("eye_x", 0.15) * hr / 0.36, hc.y - hr * 0.98, hc.z + s.get("eye_z", 0.03) * hr / 0.36)
-            ob.rotation_euler = (math.radians(90), 0, 0)
+            c, out, er = s["_eye_at"][0 if sx == 1 else 1]  # the eye it rings
+            ob.location = c + out * (er * 0.75)  # just in front of the eyeball
+            ob.rotation_euler = (math.radians(90), 0, math.atan2(out.x, -out.y))  # facing out with the eye
             mod = ob.modifiers.new("skin", "SKIN")
             ob.data.materials.append(m)
             for v in ob.data.skin_vertices[0].data:
                 v.radius = (0.012, 0.012)
             ob.parent = head_piv
+            bpy.context.view_layer.update()
             ob.matrix_parent_inverse = head_piv.matrix_world.inverted()
     elif kind == "cap":  # Newton's graduation cap
         m = kit.painted("cap", "#4B2A6B", rough=0.4, coat=0.3)
@@ -479,9 +488,15 @@ def _head_extra(aid, kind, s, hc, hr, head_piv, headm):
         kit.blobs(f"{aid} tassel", [((hr * 0.4, hc.y - hr * 0.3, hc.z + hr * 0.95 - 0.04 * k), 0.025, (1, 1, 1)) for k in range(4)], head_piv, kit.painted("tassel", "#F2C230", rough=0.4))
     elif kind == "goggles":  # Beaker's goggles on his forehead
         m = kit.painted("goggle", "#8C6A4A", rough=0.4)
+        head_ob = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(f"{aid} head"))  # the head mesh (the pivot shares its name)
+        lens = kit.painted("lens", "#9FD8EE", rough=0.05, coat=1.0)
         for sx in (1, -1):
-            kit.ellipsoid(f"{aid} goggle", (sx * 0.11, hc.y - hr * 0.78, hc.z + hr * 0.55), (0.08, 0.04, 0.07), head_piv, kit.painted("lens", "#9FD8EE", rough=0.05, coat=1.0), 16, 8)
-        kit.blobs(f"{aid} strap", [((0, hc.y - hr * 0.1, hc.z + hr * 0.6), hr * 1.0, (1.03, 1.0, 0.12))], head_piv, m)
+            x, z = sx * hr * 0.3, hc.z + hr * 0.62  # up on the forehead
+            hit = front_y(head_ob, x, z)  # the forehead there
+            y = hit.y if hit is not None else hc.y - hr * 0.7
+            kit.ellipsoid(f"{aid} goggle rim", (x, y + 0.01, z), (hr * 0.25, 0.05, hr * 0.22), head_piv, m, 20, 10)
+            kit.ellipsoid(f"{aid} goggle", (x, y - 0.025, z), (hr * 0.19, 0.03, hr * 0.165), head_piv, lens, 20, 10)
+        kit.blobs(f"{aid} strap", [((0, hc.y, hc.z + hr * 0.6), hr * 0.86, (1.1, 1.02, 0.09))], head_piv, m)
     elif kind == "mane":  # Leo's small fluffy mane
         m = kit.painted("mane", s.get("mane_col", "#C9772E"), rough=0.6)
         parts = []
