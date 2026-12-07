@@ -11,6 +11,10 @@ context. Written 2026-12-07 by the cloud session that built the 3D preview.
 - *"I also want a preview of every animal and land and for all of the previews to be documented."*
 - *"We should still be keeping the chibi the chibi texture."*
 
+**Rejected already** (`docs/previews/rejected/pixel-swap-spring-sprite-vs-3d.webp`, Tyler: *"these are both
+bad"*): the 2D sprite with a CSS shadow, and an image-to-3D model relit and composited onto the painting. Do not
+produce either again. A character made apart from the land and laid over a finished painting fails, however it is lit.
+
 **Keep the chibi look.** Every animal stays a chibi: big head, big eyes, soft rounded shapes, short limbs, and the
 same stylized, painted surfaces as its sprite (glossy, simple colour fields, a soft ink edge). The 3D rebuild and the
 relighting change how the land's light falls on the animal, never its proportions or its surfaces. No realistic fur,
