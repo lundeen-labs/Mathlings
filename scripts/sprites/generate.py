@@ -31,8 +31,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 import cast  # noqa: E402
 
 HOST = "http://127.0.0.1:8188"
-COMFY_IN = Path(r"E:\ComfyUI\input")
-COMFY_OUT = Path(r"E:\ComfyUI\output")
+# ComfyUI's folder: COMFYUI_DIR when set (the install moved to %LOCALAPPDATA%\Programs\ComfyUI on
+# 2026-12-07 and the E:\ComfyUI junction was left pointing at the old C:\ComfyUI), else E:\ComfyUI.
+COMFY_DIR = Path(__import__("os").environ.get("COMFYUI_DIR", r"E:\ComfyUI"))  # where ComfyUI lives on this PC
+COMFY_IN = COMFY_DIR / "input"  # pictures handed to LoadImage nodes are copied here
+COMFY_OUT = COMFY_DIR / "output"  # SaveImage nodes write here; post() reads the files back from it
 RAW = Path(r"E:\tmp\sprites-raw")
 SIDE = int(__import__("os").environ.get("SPRITE_SIDE", "1024"))
 BG_EDIT = (1376, 768)  # the 1664x928 backgrounds' shape (179%), in multiples of 16
