@@ -19,8 +19,9 @@
 </head>
 <body>
 <canvas id="c" aria-label="Word Waterfall with six animals living in it. Tap an animal to choose it, then tap a stone or the water to send it there; tap the water to splash."></canvas>
-<div class="tip" id="tip">Tap an animal, then a stone or the water to send it there. Tap water to splash. Each one moves its own way.</div>
+<div class="tip" id="tip">Tap an animal, then a stone or the water to send it there. Tap water to splash. Each one moves its own way. Sound on: listen to the land.</div>
 <div class="bar">
+  <button id="sound" aria-pressed="true">Sound: on</button>
   <button id="gust">Gust of wind</button>
   <button id="view" aria-pressed="false">Close-up</button>
   <button id="layer">Layer: Final</button>
@@ -307,10 +308,10 @@ const actors = Object.entries(CAST).map(([id, c], i) => {
     mode: "idle", inWater, sink: inWater ? 1 : 0, bob: 0, bobV: 0, drip: 0, shake: 0, squash: 1, next: 2 + i * 1.1, alt: c.hover ? 80 : 0, rot: 0, move: null, queue: [], push: 0, sel: 0 };
 });
 const byId = Object.fromEntries(actors.map((a) => [a.id, a]));
-let selected = byId.pixel;
+let selected = byId.pixel || actors[0];  // the first animal, when Pixel is not in this land
 const graphs = Object.fromEntries(actors.map((a) => [a.id, graphFor(a.c)]));
 const sizePx = (a) => 118 * a.c.size * (0.82 + 0.38 * (a.y / H));
-function setPose(a, role, dur) { if (!a.c[role]) return; a.pose = role; a.poseUntil = now + dur; a.poseFrame = a.c[role][(Math.random() * a.c[role].length) | 0]; }
+function setPose(a, role, dur) { if (!a.c[role]) return; if (role === "happy" && Math.random() < 0.6) SND.chirp(a); a.pose = role; a.poseUntil = now + dur; a.poseFrame = a.c[role][(Math.random() * a.c[role].length) | 0]; }
 function frameOf(a) {
   if (a.pose && now < a.poseUntil) return a.poseFrame;
   let role = a.role;
@@ -349,7 +350,8 @@ function arrive(a) {
     splash(a.x, a.y, a.c.water === "pad" ? 0.7 : a.c.size, a); a.squash = 0.85; setPose(a, "happy", 0.9);
   } else if (a.mode !== "hover") { a.squash = a.mode === "walk" ? 1 : 0.84; a.push = 1;
     if (a.mode !== "walk") for (let i = 0; i < 5; i++) spawn("dust", a.x + (Math.random() - 0.5) * 40, a.y - 2, (Math.random() - 0.5) * 60, -30 - Math.random() * 40);
-    if (a.drip > 0) a.shake = 0.6; }
+    SND.thump(a);
+    if (a.drip > 0) { a.shake = 0.6; SND.shake(a); } }
   a.mode = a.c.swim ? "idle" : "idle";
   if (a.queue.length) setTimeout(() => startLeg(a), a.c.gait === "walk" ? 0 : 140);
 }
@@ -357,6 +359,7 @@ function swimTo(a, t) { a.face = t.x < a.x ? -1 : 1; a.move = { x0: a.x, y0: a.y
 function leap(a) { a.move = { x0: a.x, y0: a.y, x1: a.x + a.face * 70, y1: a.y, t0: now, dur: 0.75 }; a.mode = "leap"; splash(a.x, a.y, 0.6, a); a.inWater = false; }
 
 function splash(x, y, s, from) {
+  SND.splash(x, y, s);
   drop(x, y, 10 * s, 2.0 * s);
   for (let i = 0; i < 22 * s; i++) { const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2; const v = 120 + Math.random() * 220 * s; spawn("spray", x + (Math.random() - 0.5) * 18, y, Math.cos(ang) * v, Math.sin(ang) * v, y); }
   for (const a of actors) if (a !== from) react(a, x, y, s);
@@ -406,6 +409,7 @@ function hitActor(x, y) { let best = null, bd = 1e9;
   for (const a of actors) { const Hs = sizePx(a); const cy = a.y - a.alt - Hs * 0.45 + (a.inWater ? Hs * sinkFor(a) : 0); const d = Math.hypot(x - a.x, (y - cy) * 0.8);
     if (d < Hs * 0.5 && d < bd) { bd = d; best = a; } } return best; }
 cv.addEventListener("pointerdown", (e) => {
+  SND.start(); SND.setOn(SND.on);
   const r = cv.getBoundingClientRect();
   const x = (viewRect[0] + (e.clientX - r.left) / r.width * viewRect[2]) * W, y = (viewRect[1] + (e.clientY - r.top) / r.height * viewRect[3]) * H;
   document.getElementById("tip").style.opacity = 0;
@@ -419,11 +423,12 @@ cv.addEventListener("pointerdown", (e) => {
     return;
   }
   if (best && best !== selected.spot && selected.mode === "idle") { goTo(selected, best); return; }
-  rustle = { x, y, a: 1 };
+  rustle = { x, y, a: 1 }; SND.rustle(x, y);
   if (gridAt(leafGrid, x, y)) for (let i = 0; i < 3; i++) spawn("leaf", x + (Math.random() - 0.5) * 30, y - 10, (Math.random() - 0.5) * 40, -40 - Math.random() * 30, y + 80);
   for (const a of actors) if (Math.hypot(a.x - x, a.y - y) < 260 && a.mode === "idle") { a.face = x < a.x ? -1 : 1; setPose(a, "look", 1.2); }
 });
-document.getElementById("gust").onclick = () => { windTarget = 1; gustUntil = now + 4.5; for (const a of actors) if (a.mode === "idle") setPose(a, "brace", 2.2); };
+document.getElementById("sound").onclick = (e) => { const fresh = !SND.ac; SND.start(); SND.setOn(fresh ? true : !SND.on); const v = SND.on; e.target.setAttribute("aria-pressed", v); e.target.textContent = "Sound: " + (v ? "on" : "off"); };
+document.getElementById("gust").onclick = () => { SND.start(); windTarget = 1; gustUntil = now + 4.5; for (const a of actors) if (a.mode === "idle") setPose(a, "brace", 2.2); };
 document.getElementById("view").onclick = (e) => { view = view === "whole" ? "close" : "whole"; e.target.setAttribute("aria-pressed", view === "close"); e.target.textContent = view === "close" ? "Whole land" : "Close-up"; resize(); };
 document.getElementById("layer").onclick = (e) => { layer = (layer + 1) % LAYERS.length; e.target.textContent = "Layer: " + LAYERS[layer]; };
 
@@ -466,17 +471,20 @@ function update(dt) {
     if (mv) { const k = Math.min(1, (now - mv.t0) / mv.dur);
       if (a.mode === "hop" || a.mode === "fly") { const e = a.mode === "fly" ? k * k * (3 - 2 * k) : k; a.x = mv.x0 + (mv.x1 - mv.x0) * e; a.y = mv.y0 + (mv.y1 - mv.y0) * e;
         a.alt = Math.sin(Math.PI * k) * mv.height + (mv.alt0 || 0) * (1 - k);
-        if (a.mode === "fly") { // the wingbeat stirs the water it skims
+        if (a.mode === "fly") { // the wingbeat stirs the water it skims (and is heard)
+          const n = Math.floor(now * 6); if (n !== a.flapN) { a.flapN = n; SND.flap(a); }
           if (a.alt < 70 && isWater(a.x, a.y) && Math.random() < 0.6) drop(a.x + (Math.random() - 0.5) * 30, a.y, 6, 0.3); }
         if (k >= 1) { a.alt = 0; arrive(a); } }
       else if (a.mode === "walk") { a.x = mv.x0 + (mv.x1 - mv.x0) * k; a.y = mv.y0 + (mv.y1 - mv.y0) * k;
-        const step = a.c.gait === "waddle" ? 7 : a.c.gait === "inch" ? 4 : 5; a.alt = Math.abs(Math.sin(now * (a.c.gait === "scuttle" ? 22 : 11))) * step; a.push = 0.8;
+        const step = a.c.gait === "waddle" ? 7 : a.c.gait === "inch" ? 4 : 5; const ph = now * (a.c.gait === "scuttle" ? 22 : 11); a.alt = Math.abs(Math.sin(ph)) * step; a.push = 0.8;
+        const n = Math.floor(ph / Math.PI); if (n !== a.stepN) { a.stepN = n; SND.step(a, false); }  // a footfall at each touch-down
         a.rot = a.c.gait === "waddle" ? Math.sin(now * 11) * 0.08 : 0;
         if (k >= 1) { a.alt = 0; a.rot = 0; arrive(a); } }
       else if (a.mode === "hover") { const e = k * k * (3 - 2 * k); a.x = mv.x0 + (mv.x1 - mv.x0) * e + Math.sin(now * 2.3) * 12 * Math.sin(Math.PI * k); a.y = mv.y0 + (mv.y1 - mv.y0) * e;
         a.alt = 80 + Math.sin(Math.PI * k) * 60; if (k >= 1) { a.move = null; a.spot = mv.k; a.mode = "idle"; } }
       else if (a.mode === "swim") { const e = k * k * (3 - 2 * k); a.x = mv.x0 + (mv.x1 - mv.x0) * e; a.y = mv.y0 + (mv.y1 - mv.y0) * e;
         if (Math.random() < 0.5) drop(a.x - a.face * 12, a.y + (Math.random() - 0.5) * 8, 5, 0.25);   // the wake
+        if (Math.random() < 0.08) SND.step(a, true);
         if (k >= 1) { a.move = null; a.mode = "idle"; } }
       else if (a.mode === "leap") { a.x = mv.x0 + (mv.x1 - mv.x0) * k; a.y = mv.y0; a.alt = Math.sin(Math.PI * k) * 95; a.rot = (k - 0.5) * 1.6 * -a.face * -1;
         if (k >= 1) { a.alt = 0; a.rot = 0; a.move = null; a.mode = "idle"; a.inWater = isWater(a.x, a.y); if (!a.inWater) { a.x = mv.x0; a.inWater = true; } splash(a.x, a.y, 0.8, a); } }
@@ -498,12 +506,147 @@ function update(dt) {
     else if (p.kind === "leaf") { p.vy += 25 * dt; p.vx += (-wind * 120 - p.vx * 0.5) * dt; p.x += Math.sin(now * 3 + p.ph) * 0.6; }
     else if (p.kind !== "dust") p.vy += 520 * dt;
     p.x += p.vx * dt; p.y += p.vy * dt;
-    if ((p.kind === "spray" || p.kind === "drip") && p.vy > 0 && p.y >= p.floor) { if (isWater(p.x, p.y)) drop(p.x, p.y, 3, 0.25); parts.splice(i, 1); continue; }
-    if (p.kind === "leaf" && p.y >= p.floor) { if (isWater(p.x, p.y)) drop(p.x, p.y, 3, 0.2); parts.splice(i, 1); continue; }
+    if ((p.kind === "spray" || p.kind === "drip") && p.vy > 0 && p.y >= p.floor) { if (isWater(p.x, p.y)) { drop(p.x, p.y, 3, 0.25); if (p.kind === "drip" || Math.random() < 0.08) SND.plink(p.x, p.y, true); } parts.splice(i, 1); continue; }
+    if (p.kind === "leaf" && p.y >= p.floor) { if (isWater(p.x, p.y)) { drop(p.x, p.y, 3, 0.2); SND.plink(p.x, p.y, false); } parts.splice(i, 1); continue; }
     if (p.age > p.life) parts.splice(i, 1);
   }
   rustle.a = Math.max(0, rustle.a - dt * 1.1);
 }
+
+// ---------- Sound: the land heard, made live from what happens in it (Web Audio, no sound files) ----------
+// Every sound sits where its cause is: panned left/right and quieter with distance from the middle of the view, so
+// the close-up sounds different from the whole land. Continuous: one roar per waterfall, babble at the fastest
+// stretches of stream, wind and leaves that follow the gust. Events: splashes, drips, footsteps, landings,
+// wingbeats, rustles, little happy chirps, birdsong from the trees. Starts on the first tap (browser rule).
+const SND = (() => {
+  let ac = null, master = null, verb = null, on = true, ready = false;
+  const beds = [];  // continuous voices: { x, y, g: gain node, p: panner, level, wob }
+  let wind = null, leaves = null, rustleV = null, plinkBudget = 0, birdAt = 3;
+  let streams = [];
+  const R = 230;  // distance (land px) at which a sound falls to half
+  function listener() { return [(viewRect[0] + viewRect[2] / 2) * W, (viewRect[1] + viewRect[3] / 2) * H, viewRect[2] * W / 2]; }
+  function place(x, y) {  // [gain, pan] for a sound at land point x, y
+    const [lx, ly, half] = listener(); const d = Math.hypot(x - lx, (y - ly) * 1.2);
+    const near = half < W * 0.4 ? 1.35 : 1;  // the close-up brings you in
+    return [near / (1 + (d / R) ** 2), Math.max(-0.9, Math.min(0.9, (x - lx) / half))];
+  }
+  function noise(kind, secs) {
+    const n = Math.floor(ac.sampleRate * secs), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
+      if (kind === "white") d[i] = w;
+      else if (kind === "pink") { b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852; b3 = 0.8665 * b3 + w * 0.3104856;
+        b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926; }
+      else { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } }  // brown
+    return b;
+  }
+  let NB = {};
+  function src(kind) { const s = ac.createBufferSource(); s.buffer = NB[kind]; s.loop = true; s.start(0, Math.random() * 3); return s; }
+  function chain(...nodes) { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[nodes.length - 1]; }
+  function out(node, pan, wet = 0.25) {  // node -> panner -> master (+ a little valley echo)
+    const p = ac.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(master);
+    const s = ac.createGain(); s.gain.value = wet; p.connect(s); s.connect(verb); return p;
+  }
+  function filt(type, f, q = 0.7) { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; return n; }
+  function gainN(v) { const g = ac.createGain(); g.gain.value = v; return g; }
+
+  function bed(x, y, level, build, wet) {  // a continuous voice at a place
+    const g = gainN(0); chain(build(), g); const p = out(g, 0, wet);
+    beds.push({ x, y, g, p, level, wob: Math.random() * 6 });
+  }
+  function start() {
+    if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)();
+    NB = { white: noise("white", 2), pink: noise("pink", 4), brown: noise("brown", 4) };
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.knee.value = 8;
+    master = gainN(0); const hp = filt("highpass", 90, 0.7); master.connect(hp); hp.connect(comp); comp.connect(ac.destination);  // no sub-bass: tablet speakers cannot play it and it muddies headphones
+    const ir = ac.createBuffer(2, ac.sampleRate * 1.8, ac.sampleRate);  // a soft valley echo
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+    verb = ac.createConvolver(); verb.buffer = ir; const vg = gainN(0.5); verb.connect(vg); vg.connect(master);
+    // every waterfall: a hiss of white water (pitched by width: wide falls lower) over a rumble where it lands
+    for (const [x, y, w] of A.plunges) {
+      const f = Math.max(450, 1500 - w * 9);
+      bed(x, y, 0.32 + Math.min(0.4, w / 200), () => { const m = gainN(1); chain(src("pink"), filt("bandpass", f, 0.6), m); chain(src("brown"), filt("bandpass", 220, 0.8), gainN(0.3), m); return m; }, 0.3);
+    }
+    const [sx, sy] = A.spring;
+    bed(sx, sy, 0.35, () => chain(src("pink"), filt("bandpass", 1900, 0.9), gainN(1)), 0.2);  // the spring bubbling up
+    // streams: the fastest-flowing stretches of water, at least 180 px apart, babble
+    const cand = [];
+    for (let y = 20; y < H; y += 40) for (let x = 20; x < W; x += 40) if (isWater(x, y)) { const [, , sp] = flowAt(x, y); if (sp > 0.35) cand.push([sp, x, y]); }
+    cand.sort((a, b) => b[0] - a[0]);
+    for (const [sp, x, y] of cand) { if (streams.length >= 7) break; if (streams.every((s) => Math.hypot(s.x - x, s.y - y) > 180)) streams.push({ x, y, sp, t: 0 }); }
+    for (const s of streams) bed(s.x, s.y, 0.12 + 0.12 * s.sp, () => chain(src("pink"), filt("bandpass", 2600 + Math.random() * 900, 1.4), gainN(1)), 0.15);
+    // wind: a low roar that opens up in a gust; leaves: a high hiss that flutters with it
+    wind = { g: gainN(0), f: filt("lowpass", 300, 0.5) }; chain(src("pink"), filt("highpass", 160, 0.5), wind.f, wind.g); out(wind.g, 0, 0.35);
+    leaves = { g: gainN(0), f: filt("highpass", 2800, 0.6) }; chain(src("white"), leaves.f, filt("lowpass", 9000), leaves.g); out(leaves.g, -0.2, 0.2);
+    rustleV = { g: gainN(0) }; chain(src("white"), filt("bandpass", 4200, 0.8), rustleV.g); rustleV.p = out(rustleV.g, 0, 0.1);
+    ready = true; setOn(on);
+  }
+  function setOn(v) { on = v; if (!ac) return; master.gain.setTargetAtTime(on ? 1.0 : 0, ac.currentTime, 0.3); if (on && ac.state === "suspended") ac.resume(); }
+
+  // ---- one-shot sounds ----
+  function bubble(x, y, f0, dur, vol, t = 0) {  // a water drop or bubble: a sine whose pitch rises as it closes
+    const [g0, pan] = place(x, y); const v = vol * g0; if (v < 0.004) return;
+    const now = ac.currentTime + t, o = ac.createOscillator(), g = gainN(0);
+    o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * 1.9, now + dur);
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    chain(o, g); out(g, pan, 0.3); o.start(now); o.stop(now + dur + 0.02);
+  }
+  function burst(x, y, kind, f0, f1, q, dur, vol, t = 0, wet = 0.25) {  // a shaped noise burst (splash, thud, whoosh)
+    const [g0, pan] = place(x, y); const v = vol * g0; if (v < 0.003) return;
+    const now = ac.currentTime + t, s = ac.createBufferSource(); s.buffer = NB[kind];
+    const f = filt("bandpass", f0, q), g = gainN(0);
+    f.frequency.setValueAtTime(f0, now); f.frequency.exponentialRampToValueAtTime(f1, now + dur);
+    g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    chain(s, f, g); out(g, pan, wet); s.start(now, Math.random() * 1.5); s.stop(now + dur + 0.05);
+  }
+  function tone(x, y, notes, vol, type = "sine") {  // a little tune: [[freq, freqEnd, startS, durS], ...]
+    const [g0, pan] = place(x, y); const v = vol * g0; if (v < 0.003) return;
+    for (const [f, f2, t, d] of notes) { const now = ac.currentTime + t, o = ac.createOscillator(), g = gainN(0); o.type = type;
+      o.frequency.setValueAtTime(f, now); o.frequency.exponentialRampToValueAtTime(f2, now + d);
+      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, now + d);
+      chain(o, g); out(g, pan, 0.35); o.start(now); o.stop(now + d + 0.02); }
+  }
+  const api = {
+    start, get on() { return on; }, setOn, get ac() { return ac; }, get master() { return master; },
+    splash(x, y, s) { if (!ready) return;
+      burst(x, y, "white", 2400, 600, 0.8, 0.25 + 0.25 * s, 0.9 * Math.min(1.4, s + 0.3));  // the slap and spray
+      burst(x, y, "pink", 420, 180, 0.9, 0.3 + 0.2 * s, 0.6 * s);  // the body of water moving
+      for (let i = 0; i < 3 + 6 * s; i++) bubble(x + (Math.random() - 0.5) * 30, y, 350 + Math.random() * 700, 0.05 + Math.random() * 0.07, 0.22, 0.08 + Math.random() * 0.5);
+    },
+    plink(x, y, small) { if (!ready || plinkBudget <= 0) return; plinkBudget--; bubble(x, y, (small ? 1500 : 900) + Math.random() * 1400, 0.04 + Math.random() * 0.04, small ? 0.05 : 0.08); },
+    step(a, wet) { if (!ready) return; const z = 1 / Math.sqrt(a.c.size);
+      if (wet) { burst(a.x, a.y, "white", 1600, 700, 1.2, 0.12, 0.18); return; }
+      burst(a.x, a.y, "pink", 520 * z, 260 * z, 1.2, 0.08, 0.5 * a.c.size);  // a soft paw on earth
+      if (gridAt(leafGrid, a.x, a.y)) burst(a.x, a.y - 10, "white", 5200, 3000, 0.9, 0.12, 0.09); },  // brushing the plants
+    thump(a) { if (!ready) return; const z = 1 / Math.sqrt(a.c.size);
+      burst(a.x, a.y, "pink", 380 * z, 160 * z, 1.1, 0.18, 0.8 * a.c.size); burst(a.x, a.y, "white", 3500, 1500, 0.7, 0.1, 0.1); },
+    flap(a) { if (!ready) return; burst(a.x, a.y - a.alt, "pink", 700, 300, 0.6, 0.16, 0.22 * a.c.size, 0, 0.1); },
+    shake(a) { if (!ready) return; for (let i = 0; i < 6; i++) burst(a.x, a.y, "white", 2600, 1800, 1.5, 0.05, 0.12, i * 0.045); for (let i = 0; i < 5; i++) bubble(a.x + (Math.random() - 0.5) * 50, a.y, 1800 + Math.random() * 1200, 0.035, 0.05, 0.05 + Math.random() * 0.3); },
+    chirp(a) { if (!ready) return; const b = 520 / Math.sqrt(a.c.size) * (0.9 + Math.random() * 0.2);  // small animals higher
+      tone(a.x, a.y - 30, [[b, b * 1.5, 0, 0.11], [b * 1.3, b * 1.9, 0.13, 0.14]], 0.09, "triangle"); },
+    rustle(x, y) { if (!ready) return; const [g0, pan] = place(x, y); rustleV.p.pan.setTargetAtTime(pan, ac.currentTime, 0.02);
+      rustleV.g.gain.cancelScheduledValues(ac.currentTime); rustleV.g.gain.setValueAtTime(0.25 * g0, ac.currentTime);
+      for (let i = 1; i < 6; i++) rustleV.g.gain.setValueAtTime(0.25 * g0 * (i % 2 ? 0.35 : 0.9) * (1 - i / 7), ac.currentTime + i * 0.06);
+      rustleV.g.gain.setTargetAtTime(0, ac.currentTime + 0.36, 0.08); },
+    tick(dt, windNow) { if (!ready) return; const t = ac.currentTime; plinkBudget = Math.min(6, plinkBudget + dt * 14);
+      for (const b of beds) { const [g0, pan] = place(b.x, b.y); b.wob += dt * (0.3 + Math.random() * 0.4);
+        b.g.gain.setTargetAtTime(b.level * g0 * (0.88 + 0.12 * Math.sin(b.wob)), t, 0.25); b.p.pan.setTargetAtTime(pan, t, 0.25); }
+      const breeze = 0.06 + 0.04 * Math.sin(t * 0.13) * Math.sin(t * 0.31);  // the air is never quite still
+      const w = Math.max(breeze, windNow);
+      wind.g.gain.setTargetAtTime(0.04 + 0.6 * w, t, 0.3); wind.f.frequency.setTargetAtTime(500 + 1800 * w, t, 0.3);
+      leaves.g.gain.setTargetAtTime((0.015 + 0.22 * windNow) * (0.6 + 0.4 * Math.random()), t, 0.08);
+      for (const s of streams) { s.t -= dt; if (s.t <= 0) { s.t = 0.05 + Math.random() * (0.4 / (0.3 + s.sp));  // bubbles in the stream
+        bubble(s.x + (Math.random() - 0.5) * 60, s.y + (Math.random() - 0.5) * 30, 500 + Math.random() * 1100, 0.04 + Math.random() * 0.05, 0.18); } }
+      birdAt -= dt; if (birdAt <= 0) { birdAt = 2.5 + Math.random() * 6 + windNow * 6;  // songbirds in the trees (they hush in a gust)
+        let x = 0, y = 0; for (let k = 0; k < 30; k++) { x = Math.random() * W; y = Math.random() * H * 0.55; if (gridAt(leafGrid, x, y)) break; }
+        const base = 2400 + Math.random() * 2200, notes = []; let at = 0;
+        if (Math.random() < 0.35) for (let i = 0; i < 7; i++) { notes.push([base, base * 0.82, at, 0.045]); at += 0.06; }  // a trill
+        else for (let i = 0, n = 2 + (Math.random() * 4 | 0); i < n; i++) { const f = base * (0.8 + Math.random() * 0.5); notes.push([f, f * (0.7 + Math.random() * 0.7), at, 0.07 + Math.random() * 0.08]); at += 0.11 + Math.random() * 0.09; }
+        tone(x, y, notes, 0.16); }
+    },
+  };
+  return api;
+})();
 
 // ---------- Draw ----------
 function bindTex(loc, t, unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); }
@@ -564,7 +707,7 @@ let frameNo = 0;
 function frame(ms) {
   now = ms / 1000; const dt = Math.min(0.05, now - last || 0.016); last = now;
   if (frameNo++ % 4 === 0) readSim();
-  update(dt);
+  update(dt); SND.tick(dt, wind);
   simStep(true); simStep(false); drops.length = 0;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
   gl.useProgram(P.land.p); unbindAll(); bindAttr(P.land, quad, "p", 2);
@@ -601,7 +744,7 @@ function frame(ms) {
   parts.length = 0; now = 0; for (const a of actors) { a.next = 2 + Math.random() * 4; a.pose = null; }
   readSim();
   window.__demo = { tap: (x, y) => { const r = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent("pointerdown", { clientX: r.left + ((x / W - viewRect[0]) / viewRect[2]) * r.width, clientY: r.top + ((y / H - viewRect[1]) / viewRect[3]) * r.height })); },
-    actors, SPOTS, setLayer: (l) => { layer = l; }, select: (id) => { selected = byId[id]; }, goTo: (id, k) => goTo(byId[id], k) };
+    actors, SPOTS, SND, setView: (v) => { view = v; resize(); }, gust: () => document.getElementById("gust").click(), setLayer: (l) => { layer = l; }, select: (id) => { selected = byId[id]; }, goTo: (id, k) => goTo(byId[id], k) };
   requestAnimationFrame(frame);
 })();
 </script>
