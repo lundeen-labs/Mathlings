@@ -79,8 +79,9 @@ def render(scene: bpy.types.Scene, path: Path, px: int = 768, samples: int = 96)
     scene.render.resolution_x = scene.render.resolution_y = px  # square
     scene.render.resolution_percentage = 100  # full size
     scene.render.film_transparent = True  # alpha background
-    scene.cycles.samples = samples  # quality
-    scene.cycles.use_denoising = True  # clean the noise
+    denoiser = bool(getattr(bpy.app.build_options, "openimagedenoise", False))  # distro builds (Debian, Ubuntu) ship without it
+    scene.cycles.samples = samples if denoiser else samples * 3  # without the denoiser, more samples clean the noise instead
+    scene.cycles.use_denoising = denoiser  # clean the noise where the build can
     scene.view_settings.view_transform = "Standard"  # plain sRGB, so painted colours stay their hex
     scene.render.image_settings.file_format = "PNG"  # format
     scene.render.image_settings.color_mode = "RGBA"  # with alpha

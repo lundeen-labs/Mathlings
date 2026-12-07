@@ -1,0 +1,229 @@
+"""The interaction poses every animal is drawn in (GPU brief §0), set by turning the pivots of its Rig.
+
+Angles in degrees. Rotation conventions (the figure faces -Y, Z up, +X is its left):
+  a leg or arm swings forward with a negative X rotation and back with a positive one;
+  a wing on the left (+X) lifts with a negative Y rotation, on the right with a positive one;
+  the head turns to its left with a positive Z rotation and tips back (looks up) with a positive X rotation.
+
+`poses_for(motion)` lists (name, function) in render order; each function takes the Rig and sets one pose
+from rest. Names become the files: stand_01, move_01..04, land_01, splashed_01, shake_01..02, look_01..02,
+happy_01, blink_01, and the water pose (swim_01..02, float_01, dive_01) when the animal goes in.
+"""
+
+from __future__ import annotations
+
+import math
+
+R = math.radians
+
+
+def rest(r) -> None:
+    """Every pivot back to its rest pose."""
+    for ob in [r.root, r.body, r.head, *[p for p, *_ in r.legs], *[p for p, _ in r.arms], *[p for p, _ in r.wings],
+               *[p for p, _ in r.fins], *r.tail, *[p for p, _ in r.ears], *r.extra.values()]:
+        ob.rotation_euler = (0, 0, 0)
+        ob.scale = (1, 1, 1)
+        ob.location = ob.get("rest", ob.location)
+    for e in r.eyes:
+        e.scale = (1, 1, 1)
+    for k, ob in r.extra.items():
+        ob.hide_render = True
+        for ch in ob.children:
+            ch.hide_render = True
+
+
+def remember(r) -> None:
+    """Store each pivot's rest location so poses can move and `rest` can put back."""
+    for ob in [r.root, r.body, r.head, *[p for p, *_ in r.legs], *[p for p, _ in r.arms], *[p for p, _ in r.wings],
+               *[p for p, _ in r.fins], *r.tail, *[p for p, _ in r.ears], *r.extra.values()]:
+        ob["rest"] = tuple(ob.location)
+
+
+def lift(r, dz: float) -> None:
+    """Raise the whole animal."""
+    loc = list(r.root["rest"])
+    loc[2] += dz
+    r.root.location = loc
+
+
+def squash(r, k: float) -> None:
+    """Squash (k < 1) or stretch (k > 1) the whole animal from its feet, keeping its volume."""
+    w = 1 / math.sqrt(k)
+    r.root.scale = (w, w, k)
+
+
+def legs(r, front: float, back: float, mid: float = 0.0, pair_swap: bool = False) -> None:
+    """Swing legs: front and back legs by their own angles, the left and right of each pair opposite when
+    `pair_swap` (a walk), together otherwise (a hop)."""
+    for pv, side, tag in r.legs:
+        a = {"front": front, "back": back}.get(tag, mid)
+        if pair_swap:
+            a *= side if tag != "back" else -side
+        pv.rotation_euler = (R(a), 0, 0)
+
+
+def arms(r, a: float, spread: float = 0.0, swap: bool = False) -> None:
+    """Swing arms forward (negative) or back, and spread them out sideways."""
+    for pv, side in r.arms:
+        pv.rotation_euler = (R(a * (side if swap else 1)), R(-spread * side), 0)
+
+
+def wings(r, a: float) -> None:
+    """Lift both wings by `a` degrees (negative folds them down)."""
+    for pv, side in r.wings:
+        pv.rotation_euler = (0, R(-a * side), 0)
+
+
+def fins(r, a: float) -> None:
+    for pv, side in r.fins:
+        pv.rotation_euler = (0, R(-a * side), R(a * 0.3 * side))
+
+
+def tail(r, up: float, side: float = 0.0) -> None:
+    """Curl the tail up (negative X turns its links upward) and swing it sideways, spread over its links."""
+    n = max(1, len(r.tail))
+    for pv in r.tail:
+        pv.rotation_euler = (R(-up / n), 0, R(side / n))
+
+
+def head(r, turn: float = 0.0, tip: float = 0.0, roll: float = 0.0) -> None:
+    r.head.rotation_euler = (R(tip), R(roll), R(turn))
+
+
+def body(r, pitch: float = 0.0, roll: float = 0.0, yaw: float = 0.0) -> None:
+    r.body.rotation_euler = (R(pitch), R(roll), R(yaw))
+
+
+def ears(r, a: float) -> None:
+    for pv, side in r.ears:
+        pv.rotation_euler = (R(a), R(-a * 0.4 * side), 0)
+
+
+def blink(r) -> None:
+    for e in r.eyes:
+        e.scale = (1, 1, 0.12)
+
+
+# ---- the gait cycles: four frames each, phase 0, 1/4, 1/2, 3/4 ----
+
+def walk(r, i, plan, gait):
+    p = i / 4 * 2 * math.pi
+    sw = 28 if gait != "scuttle" else 22
+    if plan == "quad":
+        legs(r, sw * math.sin(p), sw * math.sin(p), pair_swap=True)
+    else:
+        legs(r, 0, 0, sw * math.sin(p), pair_swap=True)
+        arms(r, -18 * math.sin(p), swap=True)
+        wings(r, 10)
+    lift(r, 0.025 * abs(math.sin(p)))
+    roll = 12 * math.sin(p) if gait == "waddle" else 3 * math.sin(p)
+    body(r, roll=roll)
+    head(r, roll=-roll * 0.6, tip=-2)
+    tail(r, 10 + 8 * math.sin(p), 12 * math.cos(p))
+
+
+def hop(r, i, plan, gait):
+    if i == 0:  # crouch, ready to push off
+        squash(r, 0.86); legs(r, -15, 25, 15); body(r, pitch=-6); head(r, tip=8); arms(r, 20); tail(r, -10)
+    elif i == 1:  # push: stretched up, back legs straight behind
+        squash(r, 1.1); lift(r, 0.06); legs(r, -25, 45, 30); body(r, pitch=-14); head(r, tip=10); arms(r, -40); wings(r, 40); tail(r, 25)
+    elif i == 2:  # in the air: legs tucked
+        lift(r, 0.16); legs(r, 30, -25, -30); body(r, pitch=-4); head(r, tip=4); arms(r, -60, 20); wings(r, 60); tail(r, 35); ears(r, 15)
+    else:  # coming down: legs reaching for the ground
+        lift(r, 0.05); legs(r, -20, 10, -10); body(r, pitch=4); head(r, tip=-4); arms(r, -20, 10); wings(r, 20); tail(r, 15); ears(r, -10)
+
+
+def fly(r, i, plan, gait):
+    flap = [70, 25, -35, 15][i]
+    wings(r, flap)
+    body(r, pitch=-18)
+    head(r, tip=14)
+    legs(r, 0, 0, 55)
+    tail(r, -8)
+    lift(r, 0.08 + 0.03 * math.sin(i / 4 * 2 * math.pi))
+
+
+def hover(r, i, plan, gait):
+    wings(r, [65, -25, 55, -15][i])
+    body(r, pitch=-6)
+    head(r, tip=4)
+    legs(r, 0, 0, 25)
+    lift(r, 0.05 + 0.02 * (i % 2))
+
+
+def swim(r, i, plan, gait):
+    p = i / 4 * 2 * math.pi
+    if plan == "fish":
+        body(r, yaw=8 * math.sin(p))
+        for k, pv in enumerate(r.tail):
+            pv.rotation_euler = (0, 0, math.radians(28 * math.sin(p - 1.0 - k * 0.8)))
+        fins(r, 25 * math.sin(p + 1.2))
+        head(r, tip=0)
+    else:  # an animal with legs paddling, body low
+        body(r, pitch=-35)
+        head(r, tip=32)
+        legs(r, 35 * math.sin(p), 35 * math.sin(p), 35 * math.sin(p), pair_swap=True)
+        arms(r, -40 * math.sin(p), 20, swap=True)
+        wings(r, 5)
+        tail(r, -15, 15 * math.sin(p))
+
+
+def inch(r, i, plan, gait):
+    # the inchworm bunches up into an arch and stretches out again
+    k = [0.0, 0.6, 1.0, 0.5][i]
+    squash(r, 1.0 + 0.25 * k)
+    body(r, pitch=-8 * k)
+    head(r, tip=10 * k)
+    lift(r, 0.0)
+
+
+GAITS = {"walk": walk, "waddle": walk, "scuttle": walk, "climb": walk, "hop": hop, "fly": fly, "hover": hover,
+         "swim": swim, "inch": inch}
+
+
+def poses_for(motion: dict, plan: str) -> list:
+    """Every pose this animal is drawn in, in order: (file stem, function)."""
+    g = motion["move"]
+    gait = GAITS[g]
+    out = []
+    out.append(("stand_01", lambda r: (head(r, tip=-2), tail(r, 15) if plan != "fish" else None, hover_rest(r, g))))
+    out.append(("stand_02", lambda r: (squash(r, 1.025), head(r, tip=2, roll=3), arms(r, -6), tail(r, 22) if plan != "fish" else None, hover_rest(r, g, 1))))
+    out.append(("blink_01", lambda r: (head(r, tip=-2), blink(r), hover_rest(r, g))))
+    for i in range(4):
+        out.append((f"move_{i + 1:02d}", lambda r, i=i: gait(r, i, plan, g)))
+    out.append(("land_01", lambda r: (squash(r, 0.84), legs(r, -12, 12, 12), arms(r, 25, 15), wings(r, 30), head(r, tip=-6), tail(r, 30))))
+    out.append(("splashed_01", lambda r: (body(r, pitch=8), head(r, tip=18, roll=-6), arms(r, -70, 35), wings(r, 75), lift(r, 0.04), ears(r, -20), tail(r, 40), blink(r) if motion.get("splash", "").startswith(("hides", "pulls", "curls", "blinks")) else None)))
+    out.append(("shake_01", lambda r: (body(r, roll=16), head(r, roll=-22, turn=10), ears(r, 25), tail(r, 20, 30), arms(r, 0, 25), wings(r, 30), hover_rest(r, g))))
+    out.append(("shake_02", lambda r: (body(r, roll=-16), head(r, roll=22, turn=-10), ears(r, -15), tail(r, 20, -30), arms(r, 0, 25), wings(r, 30), hover_rest(r, g))))
+    out.append(("look_01", lambda r: (head(r, turn=38, tip=4), body(r, yaw=8), tail(r, 15), hover_rest(r, g))))
+    out.append(("look_02", lambda r: (head(r, turn=-38, tip=4), body(r, yaw=-8), tail(r, 15), hover_rest(r, g))))
+    out.append(("happy_01", lambda r: (lift(r, 0.1), squash(r, 1.06), arms(r, -120, 30), wings(r, 80), head(r, tip=12), legs(r, -10, 15, 20), tail(r, 45), ears(r, 10))))
+    w = motion["water"]
+    if w in ("swim", "only"):
+        if plan != "fish":
+            out.append(("swim_01", lambda r: swim(r, 0, plan, "swim")))
+            out.append(("swim_02", lambda r: swim(r, 2, plan, "swim")))
+    elif w == "float":
+        out.append(("float_01", lambda r: (body(r, pitch=78), head(r, tip=-55), legs(r, -40, -40, -40), arms(r, -100, 20), tail(r, -20))))
+        out.append(("float_02", lambda r: (body(r, pitch=74, roll=6), head(r, tip=-50, roll=-6), legs(r, -50, -30, -50), arms(r, -120, 30), tail(r, -30))))
+    elif w == "dive":
+        out.append(("dive_01", lambda r: (body(r, pitch=-70), head(r, tip=-10), wings(r, -40), legs(r, 0, 0, 40), arms(r, -170))))
+    elif w == "pad":
+        out.append(("pad_01", lambda r: (show_extra(r, "pad"), head(r, tip=-2))))
+    return out
+
+
+def hover_rest(r, gait: str, k: int = 0) -> None:
+    """Fliers that hover keep their wings up even when still; others fold them."""
+    if gait == "hover":
+        wings(r, 55 if k == 0 else 30)
+        lift(r, 0.04)
+
+
+def show_extra(r, name: str) -> None:
+    ob = r.extra.get(name)
+    if ob is None:
+        return
+    ob.hide_render = False
+    for ch in ob.children:
+        ch.hide_render = False
