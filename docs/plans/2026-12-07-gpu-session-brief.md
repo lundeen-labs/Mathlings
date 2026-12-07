@@ -1,4 +1,4 @@
-# GPU session brief: Pixel and Word Waterfall, rebuilt so nothing looks pasted on
+# GPU session brief: every animal and land rebuilt so nothing looks pasted on (pilot: Pixel and Word Waterfall)
 
 For a Claude Code session running on Tyler's PC ("GreenTablet", Windows, NVIDIA GPU). It assumes no earlier
 context. Written 2026-12-07 by the cloud session that built the 3D preview.
@@ -8,11 +8,22 @@ context. Written 2026-12-07 by the cloud session that built the 3D preview.
 - *"The animals integration with the environments looks bad and there's obvious texture disconnect."*
 - *"I want the water to actually flow, not have animation sprinkled over making a 2D picture look like it's moving."*
 - *"I'm not wanting actual GTA graphics, I'm just wanting that type of meticulous designing and developing."*
+- *"I also want a preview of every animal and land and for all of the previews to be documented."*
+- *"We should still be keeping the chibi the chibi texture."*
+
+**Keep the chibi look.** Every animal stays a chibi: big head, big eyes, soft rounded shapes, short limbs, and the
+same stylized, painted surfaces as its sprite (glossy, simple colour fields, a soft ink edge). The 3D rebuild and the
+relighting change how the land's light falls on the animal, never its proportions or its surfaces. No realistic fur,
+scales, pores, wet-eye detail or anatomy. If a model reads as a real animal instead of the sprite's character, it is
+wrong, however good it looks.
 
 Two tests for everything you make:
 1. Is the animal lit by the land's own light, does it cast a shadow onto the land, and does it share the land's
    surface style?
 2. Is the moving water a surface that really moves, not a painting being warped?
+3. Put side by side with the animal's original chibi sprite (`public/sprites/<id>/idle_01.webp`, or for an undrawn
+   native its look in `scripts/sprites/cast.py` `NATIVES`), is it plainly the same character with the same
+   proportions? Every animal preview shows that comparison.
 
 ## 2. Where things stand
 
@@ -27,8 +38,13 @@ Two tests for everything you make:
   - Route A, 3D: every land becomes a real-time 3D world like the preview.
   - Route B, 2.5D: keep the painted lands, but split each painting into a dry plate, a depth map and a separate
     water layer, and re-render the animals in each land's light.
-- This brief covers a **pilot that serves both routes: Pixel and Word Waterfall only.** Do not scale to other
-  lands or animals until Tyler picks a route after seeing the pilot.
+- This brief starts with a **pilot that serves both routes: Pixel and Word Waterfall** (§4.1-4.3). Then come every
+  other animal and land, in the order of §4.4.
+- **Correction:** Pixel's own place is **Seesaw River in the Jungle**; Swap Spring's guide is **Nell the Newt**.
+  The pilot pairs Pixel with Word Waterfall only because the 3D preview did. In §4.2 stand him at Swap Spring as a
+  lighting test; Nell gets her own pass in §4.4.
+- **Baselines:** `docs/previews/baseline/` holds how every land looks today (`lands/<id>.webp`, `lands-sheet.webp`)
+  and the 14 drawn animals' chibi reference (`animals-drawn.webp`). Index: `docs/previews/README.md`.
 
 ## 3. Setup (check each; install what is missing)
 
@@ -123,12 +139,41 @@ Outputs:
    - Output: `public/sprites/lands/waterfall/water_mask.webp`.
 4. **Check:** the three layers stacked over the painting, as `docs/previews/waterfall-layers.png`.
 
-### 4.4 Do not do yet
+### 4.4 Every other animal and land, in this order
 
-- Other lands and other animals.
-- Wiring any of this into the React app (`world/LandPainting.tsx`, `game/environment/LivingPainting.tsx`).
+Start only after the pilot (§4.1-4.3) is committed and reported. Work land by land, in this order; inside a land,
+host first, then the order listed. For each **animal**: the §4.1 steps (model, cleanup script
+`scripts/blender/characters/<id>.py`, rig, actions, `public/models/<id>.glb` under 2 MB), then the §4.2 relight in
+its own land at its own place's stage (`world/land-maps.json`), with previews
+`docs/previews/animals/<id>-vs-sprite.png` and `docs/previews/animals/<id>-in-<land>.png`. An **undrawn** native
+(no `public/sprites/<id>/`) has no sprite to start from: first paint its chibi frames with the existing pipeline
+(`scripts/sprites/queue_natives.sh`, `ship_animal.sh`), then model it. For each **land**: the §4.3 steps
+(`public/sprites/lands/<id>/dry.webp`, `depth.webp`, `water_mask.webp`; a land with no water still gets dry plate and
+depth) with the preview `docs/previews/lands/<id>-layers.png`.
 
-Both wait for Tyler's route decision.
+| # | Land (id) | Animals (place) |
+|---|---|---|
+| 1 | Word Waterfall (`waterfall`) | Nell the Newt (Swap Spring), Dash the Dipper (Rhyme Rocks), Kip the Kingfisher (Drum Ledge), Paddle the Platypus (Sound Pools), Sal the Salmon (Box Bridge), Ripple the River Otter (Slide Rapids) |
+| 2 | Mathlings Jungle (`jungle`, own journey map) | Pixel the Chameleon (Seesaw River; done in the pilot), Newton, Beaker the Monkey (Banana Grove), Rhythm the Frog (Lily Pond), Atlas the Gorilla (Tower Cliffs), Sage the Jaguar (Jaguar Rocks), Palette the Toucan (Toucan Treetops), Zen the Sloth (Hammock Hollow), Echo, Journey |
+| 3 | Coral Reef (`reef`) | Shelly the Hermit Crab (Shell Beach), Otto the Sea Otter (Kelp Forest), Clementine the Clownfish (Coral Garden), Inky the Octopus (Octopus Cave) |
+| 4 | Sky Isles (`sky`) | Bluebell the Bluebird (Cloud Meadow), Albert the Albatross (Kite Ridge), Hummy the Hummingbird (Balloon Port), Gus the Goose (Sundial Peak) |
+| 5 | Sunny Desert (`desert`) | Cammie the Camel (Oasis), Rosie the Roadrunner (Cactus Garden), Finn the Fennec Fox (Dune Ridge), Tilly the Tortoise (Sunset Tent) |
+| 6 | Snowy Mountains (`mountains`) | Gracie the Mountain Goat (Switchback Trail), Marty the Marmot (Pine Hollow), Luna the Snow Leopard (Snow Lodge), Yuki the Yak (Summit Market) |
+| 7 | Sunny Savanna (`savanna`) | Mo the Meerkat (Acacia Shade), Gigi the Giraffe (Waterhole), Ziggy the Zebra (Termite Towers), Leo the Lion Cub (Baobab Bridge) |
+| 8 | Polar Ice (`polar`) | Frost the Arctic Fox (Igloo Village), Poppy the Puffin (Puffin Cliffs), Bo the Polar Bear Cub (Aurora Pond), Bella the Beluga (Whale Bay) |
+| 9 | Starlit Space (`space`) | Lumi the Luna Moth (Moon Garden), Orbit the Owl (Planet Parade), Nova the Bat (Comet Slide), Twinkle the Firefly (Star Bridge) |
+| 10 | Alphabet Orchard (`orchard`) | Bea the Honeybee (Letter Garden), Nutmeg the Squirrel (Tile Workshop), Inchy the Inchworm (Word Ladder), Hazel the Hedgehog (Vowel Switch), Dabble the Duck (Digraph Docks) |
+| 11 | Storybook Town (`town`) | Penny the Pigeon (Sight Word Stones), Roxie the Raccoon (Picture Match Market), Millie the Dormouse (Syllable Mill), Ollie the Opossum (Act-It-Out Stage), Mimi the Mockingbird (Echo Library) |
+| 12 | Discovery Grove (`grove`) | Dottie the Ladybug (Needs Garden), Clover the Rabbit (Habitat Hills), Chip the Chipmunk (Seed Trail), Rory the Robin (Family Nest) |
+| 13 | Tinker Canyon (`canyon`) | Bruno the Bighorn (Push Park), Sunny the Lizard (Warm Ledge), Ringo the Ringtail (Glow Cave), Tucker the Woodpecker (Drum Hollow), Patch the Pack Rat (Materials Market) |
+| 14 | Rainy Wetlands (`wetlands`) | Hattie the Heron (Weather Tower), Moss the Turtle (Sun & Moon Hill), Zip the Dragonfly (Water Map Bay), Benny the Beaver (Washaway Banks) |
+
+14 lands, 67 animals (the Jungle's 10 and 57 natives). 14 are drawn today (the Jungle's 10 and the reef's 4); the
+other 53 show a name tag until painted. The order puts the waterfall first (it finishes the pilot's land), then the
+two lands that already play, then the rest as listed in `story/lands.ts`.
+
+**Still not yet:** wiring any of this into the React app (`world/LandPainting.tsx`,
+`game/environment/LivingPainting.tsx`). That waits for Tyler's route decision (A or B).
 
 ## 5. Report and commit back
 
@@ -136,8 +181,11 @@ Both wait for Tyler's route decision.
 2. Commit as you go, never leaving changes uncommitted (`CLAUDE.md`, "Commit rule").
    - If checks did not run, start the subject with `wip:` and list what ran.
    - If you touched code, run `npm run verify`.
-3. `git push origin ccr-2277f031-evmsr4`.
-4. Report to Tyler with:
+3. **Every preview you make gets an entry in `docs/previews/README.md` in the same commit**: file or link, what it
+   shows, how it was made (tools, model names, versions), date, status (current / baseline / superseded), and what
+   still falls short against §1. Move a replaced preview to "superseded"; never delete its row.
+4. `git push origin ccr-2277f031-evmsr4`.
+5. Report to Tyler with:
    - the four preview images (`pixel-3d-vs-sprite`, `pixel-on-waterfall`, `waterfall-layers`, and a turntable
      GIF if made);
    - what was used (model names, versions, licences);
