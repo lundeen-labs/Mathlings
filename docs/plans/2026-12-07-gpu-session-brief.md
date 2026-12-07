@@ -42,6 +42,7 @@ Two tests for everything you make:
 | Image-to-3D | TRELLIS (MIT licence), preferred | its own venv, e.g. `E:\tools\trellis-venv` | Turns Pixel's sprite into a textured mesh as a starting point. Hunyuan3D-2 is the fallback; read its licence first and note it in the report. |
 
 **Rules:**
+- No Adobe tools (Tyler, 2026-12-07: "Adobe is limited so stop using Adobe"). All rendering and image editing is local: Blender, ComfyUI, TRELLIS.
 - GPU jobs run one at a time. If `scripts/sprites/queue_natives.sh` or a narration render is running, stop it
   first, by process command line (see `docs/product/land-art-pipeline.md`, "Running jobs").
 - Raw renders stay in `E:\tmp\...`. Commit only shipped files.
