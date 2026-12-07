@@ -15,8 +15,8 @@ export const GROUP_B: Backstory[] = [
       "Gracie loves to climb high and look far. One windy night the trail markers fell down. Now she helps friends put the hundreds, tens and ones back in order.",
     fact: "Mountain goats have soft pads on their hooves that grip the rocks.",
     tryAgain:
-      "Gracie once slipped on a big jump. She practised small steps first, one ledge at a time, until the big jump felt easy.",
-    loves: "Gracie loves the flat warm rock at the top of the trail, where the sun shines first.",
+      "Gracie once slipped on a big jump. She practised small steps first, one ledge at a time. Soon the big jump felt easy.",
+    loves: "Gracie loves the flat warm rock at the top, where the sun shines first.",
   },
   {
     id: "marty",
@@ -26,7 +26,7 @@ export const GROUP_B: Backstory[] = [
     fact: "Marmots sleep in their burrows through the whole winter.",
     tryAgain:
       "Marty used to lose count of his logs. He started making bundles of ten, and counting got much easier.",
-    loves: "Marty loves his round stone by the pines, the best spot for a long whistle.",
+    loves: "Marty loves his round stone by the pines, best for a long whistle.",
   },
   {
     id: "luna",
@@ -36,7 +36,7 @@ export const GROUP_B: Backstory[] = [
     fact: "A snow leopard wraps its long, thick tail around itself to keep warm.",
     tryAgain:
       "Luna once had too few ones to take away. She asked a friend, then learned to open a ten. Now she shows others how.",
-    loves: "Luna loves curling up by the lodge fire with her fluffy tail around her paws.",
+    loves: "Luna loves curling up by the lodge fire, her fluffy tail around her paws.",
   },
   {
     id: "yuki",
@@ -46,7 +46,7 @@ export const GROUP_B: Backstory[] = [
     fact: "A yak has a long, thick coat that keeps it warm in the snow.",
     tryAgain:
       "Yuki once mixed up her dimes and nickels. She sorted her coins every morning until she knew each one.",
-    loves: "Yuki loves the jingle of coins in her little wooden box at the market stall.",
+    loves: "Yuki loves the jingle of coins in her little wooden market box.",
   },
 
   // Sunny Savanna
@@ -214,13 +214,13 @@ export const GROUP_B: Backstory[] = [
     fact: "Salmon leap up waterfalls to swim back to where they were born.",
     tryAgain:
       "Sal could not leap the big step at first. He tried again and again, a little higher each time.",
-    loves: "Sal loves the cool, clear pool at the foot of the bridge, where he rests.",
+    loves: "Sal loves the cool, clear pool under the bridge, where he rests.",
   },
   {
     id: "ripple",
     home: "Ripple lives at Slide Rapids, on the Word Waterfall.",
     story:
-      "Ripple giggles all the way down the riverbank. She rides two little rafts, one with a first sound and one with an end sound. When they slide together, they make a word!",
+      "Ripple giggles all the way down the riverbank. She rides two little rafts. One holds a first sound, one an end sound. When they slide together, they make a word!",
     fact: "River otters like to slide down snowy banks.",
     tryAgain:
       "Ripple once said the sounds too far apart to hear the word. She practised sliding them closer, until they joined.",

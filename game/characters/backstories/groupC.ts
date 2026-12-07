@@ -155,7 +155,7 @@ export const GROUP_C: Backstory[] = [
   // Tinker Canyon
   {
     id: "bruno",
-    home: "Bruno lives at Push Park in Tinker Canyon, on a flat rock below a ramp.",
+    home: "Bruno lives at Push Park in Tinker Canyon, on a rock below a ramp.",
     story:
       "Bruno is bold and loves to move heavy things. He found out that a push and a pull work in different ways. Now he helps children move the carts to the flag.",
     fact: "Bighorn sheep have hooves with soft pads that grip steep rocks.",
@@ -177,7 +177,7 @@ export const GROUP_C: Backstory[] = [
     id: "ringo",
     home: "Ringo lives at the Glow Cave in Tinker Canyon, at the cave mouth.",
     story:
-      "Ringo is shy and comes out when the sky gets dark. He wanted to see inside the dark cave. He learned how light helps us see, and now he helps others light the way.",
+      "Ringo is shy and comes out when the sky gets dark. He wanted to see inside the dark cave. He learned how light helps us see. Now he helps others light the way.",
     fact: "Ringtails come out at night. Their big eyes help them see in the dark.",
     tryAgain:
       "Ringo's first lantern faced the wrong way. He turned it slowly until the light reached the cave.",
@@ -227,7 +227,7 @@ export const GROUP_C: Backstory[] = [
   },
   {
     id: "zip",
-    home: "Zip lives at Water Map Bay in Rainy Wetlands, on a post by the boardwalk.",
+    home: "Zip lives at Water Map Bay in Rainy Wetlands, by the boardwalk.",
     story:
       "Zip zooms over the bay faster than anyone. From up high, he can see where land and water meet. He helps children make a map of land and water.",
     fact: "Dragonflies can fly forward, backward, and hover in one spot.",
