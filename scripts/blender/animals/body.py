@@ -331,12 +331,13 @@ def build(aid: str, s: dict) -> Rig:
                 wm = kit.painted(f"{aid} wing", s.get("wing_col", _hex_lerp(base, "#3B2418", 0.3)), rough=0.5)
                 kit.ellipsoid(f"{aid} wing", (0.36 * sx, bc.y + 0.06, bc.z + 0.12), (0.22, 0.03, 0.16), pv, wm, 24, 12)
             else:  # insect wings: films sticking up and out from the back
-                sh = (0.07 * sx, bc.y - 0.02, bc.z + 0.12)
+                # the joint sits inside each wing's root, so a flap turns the wing about where it meets the body
+                sh = (0.06 * sx, bc.y - 0.02, bc.z + (0.14 if wk == "butterfly" else 0.2))
                 pv = kit.pivot(f"{aid} wing", sh, body_piv)
                 if wk == "butterfly":
                     wm = kit.painted(f"{aid} wing", s.get("wing_col", "#F48FA0"), s.get("wing_marks", []), rough=0.5, coat=0.2)
-                    kit.ellipsoid(f"{aid} wing", (0.27 * sx, bc.y - 0.02, bc.z + 0.3), (0.25, 0.022, 0.24), pv, wm, 24, 12)
-                    kit.ellipsoid(f"{aid} wing", (0.22 * sx, bc.y + 0.04, bc.z + 0.04), (0.17, 0.02, 0.15), pv, kit.painted(f"{aid} wing2", s.get("wing_col2", s.get("wing_col", "#F48FA0")), s.get("wing_marks", []), rough=0.5), 20, 10)
+                    kit.ellipsoid(f"{aid} wing", (0.24 * sx, bc.y - 0.02, bc.z + 0.34), (0.25, 0.022, 0.24), pv, wm, 24, 12)
+                    kit.ellipsoid(f"{aid} wing", (0.2 * sx, bc.y + 0.04, bc.z + 0.06), (0.17, 0.02, 0.15), pv, kit.painted(f"{aid} wing2", s.get("wing_col2", s.get("wing_col", "#F48FA0")), s.get("wing_marks", []), rough=0.5), 20, 10)
                 else:
                     wm = kit.painted(f"{aid} wing", s.get("wing_col", "#DCEFF7"), rough=0.08, coat=1.0)  # glassy film
                     long = 1.5 if wk == "dragonfly" else 1.0
@@ -352,7 +353,7 @@ def build(aid: str, s: dict) -> Rig:
         fmat = kit.painted(f"{aid} fin", fcol, s.get("fin_marks", []), rough=0.4, coat=0.5)
         for sx in (1, -1):
             pv = kit.pivot(f"{aid} fin", (0.22 * sx, bc.y - 0.02, bz - 0.1), body_piv)
-            kit.ellipsoid(f"{aid} fin", (0.27 * sx, bc.y + 0.06, bz - 0.12), (0.13, 0.15, 0.035), pv, fmat, 16, 8)
+            kit.ellipsoid(f"{aid} fin", (0.25 * sx, bc.y + 0.06, bz - 0.12), (0.14, 0.15, 0.05), pv, fmat, 16, 8)
             fins.append((pv, sx))
         if s.get("dorsal", True):
             kit.blobs(f"{aid} dorsal", [((0, bc.y + 0.05 + 0.04 * k, bz + 0.28 + 0.03 * k), 0.08 - 0.012 * k, (0.35, 1.2, 1)) for k in range(4)], body_piv, fmat)
@@ -382,10 +383,11 @@ def build(aid: str, s: dict) -> Rig:
             tail = [pv]
         elif tk == "fin":  # fish tail fin: a fan, vertical; whale fluke: horizontal
             pv = kit.pivot(f"{aid} tail", t0, body_piv)
-            if s.get("fluke"):
-                kit.ellipsoid(f"{aid} tail", (0, t0.y + 0.2, t0.z), (0.22, 0.09, 0.03), pv, tmat, 20, 10)
-            else:
-                kit.blobs(f"{aid} tail", [((0, t0.y + 0.1, t0.z), 0.08, (0.4, 1, 1)), ((0, t0.y + 0.2, t0.z + 0.1), 0.12, (0.25, 0.7, 1.1)), ((0, t0.y + 0.2, t0.z - 0.1), 0.12, (0.25, 0.7, 1.1))], pv, tmat)
+            stalk = [((0, t0.y - 0.04, t0.z), 0.1, (0.8, 1, 0.9)), ((0, t0.y + 0.08, t0.z), 0.075, (0.7, 1, 0.8))]  # joins the body
+            if s.get("fluke"):  # whale: a flat fluke, sideways
+                kit.blobs(f"{aid} tail", stalk + [((0.1, t0.y + 0.2, t0.z), 0.1, (1.2, 0.8, 0.28)), ((-0.1, t0.y + 0.2, t0.z), 0.1, (1.2, 0.8, 0.28))], pv, tmat)
+            else:  # fish: an upright fan
+                kit.blobs(f"{aid} tail", stalk + [((0, t0.y + 0.2, t0.z + 0.1), 0.12, (0.25, 0.7, 1.1)), ((0, t0.y + 0.2, t0.z - 0.1), 0.12, (0.25, 0.7, 1.1))], pv, tmat)
             tail = [pv]
         elif tk == "short":  # a stub or a bird's tail feathers
             pv = kit.pivot(f"{aid} tail", t0, body_piv)

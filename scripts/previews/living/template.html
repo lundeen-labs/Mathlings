@@ -317,7 +317,9 @@ function frameOf(a) {
   if (a.mode === "fly" && a.c.fly) role = "fly"; else if (a.mode !== "idle" && a.mode !== "swim" && a.mode !== "hover" && a.c.gait) role = "move";
   if (a.inWater && a.c.float && a.mode === "idle") role = "float";
   const list = a.c[role] || a.c.stand || a.c.swim || a.c.hover;
-  const fps = role === "fly" ? 9 : role === "hover" ? 6 : role === "swim" ? 3 : role === "float" ? 0.6 : 0.25;
+  // a real cycle (four or more frames, the Blender animals) plays at stepping speed; a single held pose drifts slowly
+  const cycle = list.length >= 4 && role !== "stand";
+  const fps = role === "fly" ? 9 : role === "hover" ? 10 : cycle ? 8 : role === "swim" ? 3 : role === "float" ? 1.2 : 0.25;
   return list[Math.floor(now * fps + a.id.length) % list.length];
 }
 const sinkFor = (a) => !a.inWater ? 0 : a.c.water === "pad" ? -0.02 : a.c.water === "float" ? 0.22 : a.c.water === "only" ? 0.62 : a.c.water === "swim" ? 0.5 : 0.42;

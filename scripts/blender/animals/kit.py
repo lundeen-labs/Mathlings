@@ -48,6 +48,7 @@ def pivot(name: str, at: Sequence[float], parent: bpy.types.Object | None = None
     ob.location = Vector(at)  # where it is, in world space for now
     if parent is not None:  # hang it from its parent, keeping its world position
         ob.parent = parent  # parented
+        bpy.context.view_layer.update()  # the parent's matrix_world, current
         ob.matrix_parent_inverse = parent.matrix_world.inverted()  # so the location stays in world space
     ob.rotation_mode = "XYZ"  # Euler angles, what pose functions set
     return ob  # the joint
@@ -83,6 +84,7 @@ def blobs(name: str, parts: Sequence[tuple], parent: bpy.types.Object, mat: bpy.
         poly.use_smooth = True  # every face
     me.materials.append(mat)  # its paint
     ob.parent = parent  # hang it on its joint
+    bpy.context.view_layer.update()  # the parent's matrix_world, current
     ob.matrix_parent_inverse = parent.matrix_world.inverted()  # keep its world position
     return ob  # the part
 
@@ -110,6 +112,7 @@ def ellipsoid(name: str, centre, radii, parent: bpy.types.Object, mat: bpy.types
     bpy.context.scene.collection.objects.link(ob)  # into the scene
     ob.location = Vector(centre)  # world position
     ob.parent = parent  # hang it
+    bpy.context.view_layer.update()  # a just-made parent's matrix_world is stale until the scene re-evaluates
     ob.matrix_parent_inverse = parent.matrix_world.inverted()  # keep the world position
     return ob  # it
 
