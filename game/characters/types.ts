@@ -2,10 +2,7 @@
 export const JUNGLE_IDS = ["newton", "beaker", "rhythm", "atlas", "pixel", "palette", "zen", "echo", "sage", "journey"] as const; // the ten jungle companions (BrainBuddies spec)
 export type JungleId = (typeof JUNGLE_IDS)[number]; // a jungle companion, described in roster.ts ANIMALS
 /** The natives whose frames are drawn, reviewed and packed (`scripts/sprites/ship_animal.sh`), in story order. */
-export const DRAWN_NATIVES = [
-  "shelly", "otto", "clementine", "inky", // Coral Reef
-  "bluebell", "albert", "hummy", "gus", // Sky Isles (2026-12-08, painted chibi frames)
-] as const satisfies readonly NativeId[]; // the natives whose painted frames ship, land by land in story order
+export const DRAWN_NATIVES = ["shelly", "otto", "clementine", "inky"] as const satisfies readonly NativeId[];
 export const DRAWN = [...JUNGLE_IDS, ...DRAWN_NATIVES] as const; // the folders under public/sprites (roster.test.ts checks they match)
 export type AnimalId = (typeof DRAWN)[number]; // a cast member that can be shown as a sprite
 

@@ -39,14 +39,3 @@ style of the existing cast (Tyler, 2026-11-02: "Keep it local").
 - GPU jobs run one at a time. Stop the queue before a narration render and restart it after; it resumes where it was.
 - Stopping the queue's shell does not stop its `bash queue_natives.sh` child. List and stop the processes by command line
   (2026-11-02: two queues ran at once and each ran at 40% speed).
-- ComfyUI now lives in `%LOCALAPPDATA%\Programs\ComfyUI` (set `COMFYUI_DIR` to it). Start it with
-  `--disable-pinned-memory --cache-lru 4`: with pinned memory on, Windows ran out of committed memory
-  (6.8 GB of 153 GB left) and the sampler failed with `hostbuf_file_reader_read failed` (2026-12-08).
-
-## Shipping every native in one run
-
-`pwsh -File scripts/sprites/ship_natives.ps1 [-Lands sky,desert] *> E:\tmp\ship_natives.log` goes land by land. For each
-animal it draws any frames still missing from its chosen base, packs them, re-rolls every frame `pack.py` flags (up to three
-rounds, a new seed each round), then packs the six mouths. After each land it prints `LAND <land> DONE <ids>`: add those ids
-to `DRAWN_NATIVES` in `game/characters/types.ts` and commit that land. The Blender animals (`scripts/blender/animals/`) are
-the living-page tiles; the app's sprites are these painted chibi frames, which match the Jungle cast.
