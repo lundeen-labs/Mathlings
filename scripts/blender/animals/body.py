@@ -176,6 +176,10 @@ def build(aid: str, s: dict) -> Rig:
         torso = [((0, 0.02 + 0.12 * i, 0.13 + 0.03 * math.sin(i * 1.1)), 0.13, (1, 1, 1)) for i in range(5)]  # segments
     if plan == "fish":  # a tapering rear
         torso += [((0, bc.y + 0.22 * (bs[1] if bs else 1), bz), 0.7, (0.6 * (bs[0] if bs else 1), 0.6 * (bs[1] if bs else 1), 0.7 * (bs[2] if bs else 1)))]  # toward the tail
+        # the tail fin roots where the body really ends: the furthest-back reach of any torso part, less a little so
+        # the stalk melts in (the plan's fixed root sat half a metre inside the tapering rear, 2026-12-08)
+        rear = max(p[0][1] + p[1] * (p[2][1] if isinstance(p[2], tuple) else p[2]) for p in torso)  # back edge, metres
+        tail0 = Vector((0.0, rear - 0.06, bz))  # the fin's root at that edge
     if s.get("neck"):  # a long neck (giraffe, heron)
         n = s["neck"]  # how long
         torso += [((0, bc.y - 0.12 - 0.02 * k, bc.z + 0.1 + n * k / 5), 0.11, (1, 1, 1)) for k in range(6)]  # up to the head
@@ -335,9 +339,10 @@ def build(aid: str, s: dict) -> Rig:
             if wk == "bird":
                 sh = (0.18 * sx, bc.y + 0.02, bc.z + 0.12)
                 pv = kit.pivot(f"{aid} wing", sh, body_piv)
-                wm = kit.painted(f"{aid} wing", s.get("wing_col", base), rel(s.get("wing_marks", [])), rough=0.45, coat=0.3)
-                # a short rounded wing folded against the side, tip back and down
-                pts = [((0.2 * sx + 0.01 * sx * k, bc.y + 0.02 + 0.05 * k, bc.z + 0.06 - 0.04 * k), 0.11 - 0.015 * k, (0.4, 1.0, 1.1)) for k in range(4)]
+                # default: the body colour a quarter darker, so the wing reads against the body (same colour hid it, 2026-12-08)
+                wm = kit.painted(f"{aid} wing", s.get("wing_col", _hex_lerp(base, "#1E1A24", 0.25)), rel(s.get("wing_marks", [])), rough=0.45, coat=0.3)
+                # a rounded wing folded on the side, standing proud of the body, its tip reaching back past the body and down
+                pts = [((0.25 * sx + 0.012 * sx * k, bc.y + 0.02 + 0.07 * k, bc.z + 0.07 - 0.045 * k), 0.12 - 0.018 * k, (0.42, 1.0, 1.15)) for k in range(5)]
                 kit.blobs(f"{aid} wing", pts, pv, wm)
             elif wk == "bat":
                 sh = (0.18 * sx, bc.y, bc.z + 0.12)
@@ -400,10 +405,15 @@ def build(aid: str, s: dict) -> Rig:
         elif tk == "fin":  # fish tail fin: a fan, vertical; whale fluke: horizontal
             pv = kit.pivot(f"{aid} tail", t0, body_piv)
             stalk = [((0, t0.y - 0.04, t0.z), 0.1, (0.8, 1, 0.9)), ((0, t0.y + 0.08, t0.z), 0.075, (0.7, 1, 0.8))]  # joins the body
-            if s.get("fluke"):  # whale: a flat fluke, sideways
-                kit.blobs(f"{aid} tail", stalk + [((0.1, t0.y + 0.2, t0.z), 0.1, (1.2, 0.8, 0.28)), ((-0.1, t0.y + 0.2, t0.z), 0.1, (1.2, 0.8, 0.28))], pv, tmat)
-            else:  # fish: an upright fan
-                kit.blobs(f"{aid} tail", stalk + [((0, t0.y + 0.2, t0.z + 0.1), 0.12, (0.25, 0.7, 1.1)), ((0, t0.y + 0.2, t0.z - 0.1), 0.12, (0.25, 0.7, 1.1))], pv, tmat)
+            kit.blobs(f"{aid} tail", stalk, pv, tmat)  # the stalk, melting into the body
+            # The fan lobes are solid ellipsoids: as metaballs they were thinner than the mesher's 1.6 cm cells and
+            # vanished, so no fish had a tail fin (2026-12-08).
+            if s.get("fluke"):  # whale: a flat fluke, two lobes spread sideways
+                for sx in (1, -1):  # each lobe
+                    kit.ellipsoid(f"{aid} tail", (0.1 * sx, t0.y + 0.2, t0.z), (0.12, 0.08, 0.03), pv, tmat, 24, 12)  # a flat lobe
+            else:  # fish: an upright fan, one lobe up and back, one down and back
+                for sz in (1, -1):  # each lobe
+                    kit.ellipsoid(f"{aid} tail", (0, t0.y + 0.2, t0.z + 0.1 * sz), (0.03, 0.09, 0.13), pv, tmat, 24, 12)  # a thin upright lobe
             tail = [pv]
         elif tk == "short":  # a stub or a bird's tail feathers
             pv = kit.pivot(f"{aid} tail", t0, body_piv)

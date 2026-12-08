@@ -9,6 +9,7 @@ CPU only (Cycles); no image model, nothing downloaded.
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -63,7 +64,8 @@ def one(aid: str, px: int, samples: int, only: list | None = None, app: bool = F
         top, half = extent()
         need = max(need, top / 0.9, half * 2 / 0.92)
     kit.lights(sc)
-    kit.camera(sc, need, azimuth=-16.0 if app else -42.0)  # the app faces the child: both eyes show
+    app_az = {"fish": -50.0}.get(plan, -34.0)  # app camera angle by body plan: fish three-quarter (head-on they are a disc, side-on the face turns away), the rest at 34 degrees so both eyes show and tails and wings peek out (2026-12-08)
+    kit.camera(sc, need, azimuth=float(os.environ.get("ANIMAL_AZIMUTH", app_az)) if app else -42.0)  # ANIMAL_AZIMUTH overrides the angle for tests
     kit.outline(sc, need * (0.012 if app else 0.0075))  # ink rim as a share of the frame (the app's chibi line is bolder): GPU-drawn hull
     out = (APP if app else OUT) / aid
     out.mkdir(parents=True, exist_ok=True)
