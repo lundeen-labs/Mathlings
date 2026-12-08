@@ -19,7 +19,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "beaker",
-    home: "Beaker lives in Number Meadow, on a round platform ringed by banana trees.",
+    home: "Beaker lives in Banana Grove in the Mathlings Jungle, on a round platform ringed by banana trees.",
     story:
       "Beaker wears goggles and a lab coat to explore. Every banana is a little science test to him. He counts them, one at a time, so his tests are fair.",
     fact: "Monkeys hold things with their hands and feet. Some use their tails too.",
@@ -29,7 +29,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "rhythm",
-    home: "Rhythm lives in Fact Forest, on a giant lily pad in the pond.",
+    home: "Rhythm lives at Lily Pond in the Mathlings Jungle, on a giant lily pad in the pond.",
     story:
       "Rhythm makes jungle music with plips and plops. He hops in fives and tens to keep the beat. His songs help friends remember how to make ten.",
     fact: "A frog starts life as a tadpole that swims with a tail.",
@@ -39,7 +39,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "atlas",
-    home: "Atlas lives in Place Valley, on a grassy ledge halfway up the cliffs.",
+    home: "Atlas lives at Tower Cliffs in the Mathlings Jungle, on a grassy ledge halfway up the cliffs.",
     story:
       "Atlas is big and strong, but he moves with care. He builds towers from bamboo tens and single nuts. He likes to build them together with a friend.",
     fact: "Gorillas build a new nest of leaves to sleep in every night.",
@@ -49,7 +49,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "pixel",
-    home: "Pixel lives at Balance Bay, on a mossy rock beside the log seesaw.",
+    home: "Pixel lives at Seesaw River in the Mathlings Jungle, on a mossy rock beside the log seesaw.",
     story:
       "Pixel loves puzzles, and the seesaw is her favourite one. She watches both sides of it at the same time. She helps friends make the two sides equal.",
     fact: "A chameleon moves each eye on its own. It can look two ways at once.",

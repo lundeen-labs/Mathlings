@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LANDS } from "../../../story/lands";
 import { castInfo } from "../roster";
 import { NATIVE_IDS, JUNGLE_IDS } from "../types";
 import { ALL_BACKSTORIES, BACKSTORIES, backstoryOf } from "./index";
@@ -31,5 +34,39 @@ describe("animal backstories", () => {
       expect(text, id).toContain(castInfo(id).name);
       expect(BACKSTORIES[id]).toBe(b);
     }
+  });
+});
+
+describe("every animal is mapped to its own land", () => {
+  // The guide of every place, from story/lands.ts: the source the map, the play screen and the narration read.
+  const placeOf = new Map<string, { land: string; landName: string; place: string }>();
+  for (const land of LANDS) {
+    for (const p of land.places) placeOf.set(p.guide.cast, { land: land.id, landName: land.name, place: p.name });
+  }
+
+  it("names the animal's own place or land in its story's home", () => {
+    for (const [cast, at] of placeOf) {
+      const home = backstoryOf(cast as (typeof CAST)[number]).home;
+      expect(home.includes(at.place) || home.includes(at.landName), `${cast}: "${home}" should name ${at.place} or ${at.landName}`).toBe(true);
+    }
+  });
+
+  it("gives each native the same land on its roster card (game/characters/roster.ts)", () => {
+    for (const [cast, at] of placeOf) {
+      const card = castInfo(cast as (typeof CAST)[number]);
+      if ("land" in card) expect(card.land, cast).toBe(at.land); // the Jungle's cards carry no land: all live there
+      else expect(at.land, cast).toBe("jungle");
+    }
+  });
+
+  it("draws each animal for the land it guides in (scripts/blender/animals/specs.py LANDS)", () => {
+    const src = readFileSync(resolve(__dirname, "../../../scripts/blender/animals/specs.py"), "utf8");
+    const block = src.slice(src.indexOf("LANDS = {"), src.indexOf("}", src.indexOf("LANDS = {")));
+    const blender = new Map<string, string>();
+    for (const m of block.matchAll(/"(\w+)":\s*\[([^\]]*)\]/g)) {
+      for (const id of m[2].match(/"(\w+)"/g) ?? []) blender.set(id.replaceAll('"', ""), m[1]);
+    }
+    for (const [cast, at] of placeOf) expect(blender.get(cast), cast).toBe(at.land);
+    expect([...blender.keys()].sort()).toEqual([...CAST].sort()); // every animal drawn once, none extra
   });
 });

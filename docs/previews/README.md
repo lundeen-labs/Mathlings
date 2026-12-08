@@ -54,3 +54,5 @@ Status words: **current** (the latest of its kind), **baseline** (how the app lo
 | `animals/<id>-vs-sprite.png` (66 more) | Each animal's 3D model next to its chibi reference | planned |
 | `animals/<id>-in-<land>.png` | Each animal relit in its own land, with its shadow | planned |
 | `lands/<id>-layers.png` (13 more) | Each painted land split into its layers | planned |
+
+| `cast-gallery.html` | All 67 animals by land with their stories and a land check (`scripts/previews/cast/`). |
