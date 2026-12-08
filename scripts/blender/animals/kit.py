@@ -28,15 +28,33 @@ import chibi_paint as paint  # noqa: E402  the layer masks and sRGB->linear help
 INK = "#3B2418"  # the soft dark-brown outline the sprites have (cast.py STYLE: "clean soft dark brown outline")
 
 
+def gpu_device() -> str:
+    """Turn on Cycles' GPU backend and return "GPU" when a card is found (OptiX first, then CUDA), else "CPU".
+    Changes Blender's preferences for this run only (--factory-startup never saves them)."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences  # Cycles' device settings
+    for backend in ("OPTIX", "CUDA"):  # OptiX is fastest on RTX cards; CUDA is the fallback
+        try:  # a build without this backend raises
+            prefs.compute_device_type = backend  # pick the backend
+        except TypeError:  # backend not compiled in
+            continue  # try the next one
+        prefs.get_devices()  # refresh the device list for this backend
+        if any(d.type == backend for d in prefs.devices):  # at least one card
+            for d in prefs.devices:  # every device listed
+                d.use = d.type == backend  # the GPUs only, so the CPU does not hold up the tiles
+            return "GPU"  # render on the card
+    return "CPU"  # no card: path trace on the CPU
+
+
 def reset() -> bpy.types.Scene:
-    """An empty file, Cycles on the CPU, a transparent film and plain sRGB colour."""
+    """An empty file, Cycles on the GPU when there is one (else the CPU), a transparent film and plain sRGB colour."""
     bpy.ops.wm.read_factory_settings(use_empty=True)  # no default cube, light or camera
     sc = bpy.context.scene  # the one scene
     sc.render.engine = "CYCLES"  # path tracing: soft light and real shadows on the CPU
-    sc.cycles.device = "CPU"  # this machine has no GPU
+    sc.cycles.device = gpu_device()  # the GPU when Blender finds one (measured 2026-12-08: 67 frames in 114 s on an RTX 5060 Ti)
     sc.render.film_transparent = True  # alpha background: a sprite
     sc.view_settings.view_transform = "Standard"  # colours stay the hex they are written as
     sc.view_settings.look = "None"  # no film look
+    sc.view_settings.exposure = -0.15  # a little darker, so the paint colours stay saturated under three suns and the sky (2026-12-08)
     return sc  # the scene
 
 
@@ -188,8 +206,8 @@ def lights(sc: bpy.types.Scene) -> None:
     w = bpy.data.worlds.new("sky")  # world
     w.use_nodes = True  # nodes
     bg = w.node_tree.nodes["Background"]  # background
-    bg.inputs["Color"].default_value = (0.85, 0.88, 0.92, 1)  # pale sky
-    bg.inputs["Strength"].default_value = 0.85  # ambient: keeps the shadow side light, as the sprites are
+    bg.inputs["Color"].default_value = (1.0, 0.96, 0.9, 1)  # warm white sky: the grey-blue one turned warm browns taupe (2026-12-08)
+    bg.inputs["Strength"].default_value = 0.4  # ambient: keeps the shadow side light, as the sprites are
     sc.world = w  # use it
 
 
@@ -204,10 +222,10 @@ def outline(sc: bpy.types.Scene, px: float) -> None:
     ls = fs.linesets[0] if fs.linesets else fs.linesets.new("ink")  # one line set
     ls.select_by_visibility = True  # visible lines only
     ls.select_by_edge_types = True  # by edge type
-    ls.select_silhouette = True  # outer and inner silhouettes (limbs over the body)
+    ls.select_silhouette = False  # inner silhouettes drew dashes where the soft head blobs overlap (2026-12-08)
     ls.select_border = True  # open edges (wing films)
     ls.select_crease = False  # no mesh creases: the shapes are soft
-    ls.select_contour = True  # the outer contour
+    ls.select_contour = False  # (inner contours: same dashes)
     ls.select_external_contour = True  # and the outermost one
     st = ls.linestyle or bpy.data.linestyles.new("ink")  # its style (an empty file has none)
     ls.linestyle = st  # use it

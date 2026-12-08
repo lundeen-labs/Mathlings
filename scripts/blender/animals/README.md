@@ -1,6 +1,6 @@
 # Blender animals
 
-All 67 animals of the 14 lands, built and rendered in Blender on CPU (no image model, nothing downloaded), as prop-free interaction-pose frames for the living land pages (Tyler, 2026-12-07: every land's animals in Blender, the 14 painted ones included).
+All 67 animals of the 14 lands, built and rendered in Blender, on the GPU when Cycles finds one (OptiX, then CUDA; else the CPU; no image model, nothing downloaded), as prop-free interaction-pose frames for the living land pages (Tyler, 2026-12-07: every land's animals in Blender, the 14 painted ones included).
 
 | File | Job |
 |---|---|
@@ -34,3 +34,5 @@ Then add the id to `DRAWN_NATIVES` in `game/characters/types.ts` (roster.test.ts
 **Known gaps (by eye, 2026-12-08):** Sal's and Bella's tails sit behind the body at this camera angle; the three-quarter camera hides one eye; Pixel's curl tail and Beaker's lab coat barely show; walk cycles are subtle. Only Word Waterfall's six are on a living page so far.
 
 Lessons: a metaball draws at about 57% of its radius, so `kit.blobs` scales it up; `matrix_world` is stale until `view_layer.update()`, so every parent inverse is set after one.
+
+**Chibi look and GPU (2026-12-08):** `kit.gpu_device` renders on the RTX 5060 Ti (67 app frames in about 2 minutes, against about 10 on one CPU thread). Eyes sit forward in the face (set in by 0.3 of their radius, not 0.55, which buried their tops) with a dark outer eye, a brown-to-amber iris and two large sparkles; the ink line draws only the outer contour and open edges (inner silhouettes drew dashes where the head blobs overlap); a warm white sky at 0.4 and exposure -0.15 keep browns warm; `horns_curl` is a spiral beside the face. Likeness to the painted references (`E:\tmp\sprites-raw\<id>\base<N>.cut.png`) is still uneven per animal: Sal reads as a disc head-on, Hummy's needle beak is lost, Ziggy's stripes are faint.

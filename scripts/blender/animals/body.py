@@ -196,25 +196,27 @@ def build(aid: str, s: dict) -> Rig:
     head_ob = kit.blobs(f"{aid} head", head_parts, head_piv, headm)  # the head
 
     # eyes: huge, glossy, set into the face front, angled out a little
-    er = s.get("eye", 0.115) * 1.22 * hr / 0.36  # eye radius: big, as in the paintings
-    ex = s.get("eye_x", 0.14) * 1.12 * hr / 0.36  # eyes apart
+    er = s.get("eye", 0.115) * 1.05 * hr / 0.36  # eye radius: big, as in the paintings (1.22 buried the tops in the face, 2026-12-08)
+    ex = s.get("eye_x", 0.14) * 1.0 * hr / 0.36  # eyes apart
     ez = hc.z + (s.get("eye_z", 0.03) - 0.02) * hr / 0.36  # eye height
     white = kit.painted(f"{aid} eye white", "#FBFBF8", rough=0.12, coat=1.0)  # glossy white
-    iris = kit.painted(f"{aid} iris", s.get("iris", "#2A160C"), [("toward", s.get("iris2", "#B8692E"), (0, 0.2, -1), 0.05, 0.75, 0.2)], rough=0.06, coat=1.0)  # chibi iris: dark brown with a big warm amber glow at the bottom
+    iris = kit.painted(f"{aid} iris", s.get("iris", "#4A2410"), [("toward", s.get("iris2", "#E8962E"), (0, 0.2, -1), 0.0, 0.9, 0.2)], rough=0.3, coat=0.25)  # chibi iris: dark brown with a big warm amber glow at the bottom
     spark = kit.painted(f"{aid} sparkle", "#FFFFFF", rough=0.0, coat=0.0, glow=3.0)  # catchlights
+    rim = kit.painted(f"{aid} eye rim", "#2A170C", rough=0.5)  # the dark brown ring the painted eyes have
     for sx in (1, -1):  # both eyes
         out = Vector((0.12 * sx, -1.0, 0.03)).normalized()  # on the face front, a little outward
         hit = front_y(head_ob, ex * sx, ez, -out)  # where the face is, along the eye's own direction
         surf = hit if hit is not None else Vector((ex * sx, hc.y - hr * 0.9, ez))  # fallback
-        c = surf - out * (er * 0.55)  # set into the face
-        e = kit.ellipsoid(f"{aid} eye", c, (er, er * 0.7, er * 1.12), head_piv, white, 24, 12)  # the eyeball
-        i = kit.ellipsoid(f"{aid} iris", c + out * (er * 0.42), (er * 0.84, er * 0.4, er * 0.98), head_piv, iris, 24, 12)  # the big dark iris
-        h1 = kit.ellipsoid(f"{aid} sparkle", c + out * (er * 0.74) + Vector((-0.3 * er, 0, 0.42 * er)), (er * 0.27, er * 0.1, er * 0.27), head_piv, spark, 12, 6)  # big catchlight
-        h2 = kit.ellipsoid(f"{aid} sparkle", c + out * (er * 0.74) + Vector((0.28 * er, 0, -0.3 * er)), (er * 0.12, er * 0.06, er * 0.12), head_piv, spark, 10, 5)  # small one
-        for o in (e, i, h1, h2):  # face the eye outward
+        c = surf - out * (er * 0.3)  # set into the face only a little, so the whole round eye shows
+        e = kit.ellipsoid(f"{aid} eye", c, (er * 0.9, er * 0.66, er * 1.0), head_piv, white, 24, 12)  # the eyeball, inside the ring (shows when the lid blinks)
+        r = kit.ellipsoid(f"{aid} eye", c, (er * 1.04, er * 0.72, er * 1.16), head_piv, rim, 24, 12)  # the dark outer eye: the ink ring the painted eyes have
+        i = kit.ellipsoid(f"{aid} iris", c + out * (er * 0.42), (er * 0.92, er * 0.4, er * 1.04), head_piv, iris, 24, 12)  # the big dark iris
+        h1 = kit.ellipsoid(f"{aid} sparkle", c + out * (er * 0.74) + Vector((-0.3 * er, 0, 0.42 * er)), (er * 0.36, er * 0.12, er * 0.36), head_piv, spark, 12, 6)  # big catchlight
+        h2 = kit.ellipsoid(f"{aid} sparkle", c + out * (er * 0.74) + Vector((0.28 * er, 0, -0.3 * er)), (er * 0.17, er * 0.07, er * 0.17), head_piv, spark, 10, 5)  # small one
+        for o in (e, r, i, h1, h2):  # face the eye outward
             o.rotation_euler = (0, 0, math.atan2(out.x, -out.y))  # turned about Z
         s.setdefault("_eye_at", []).append((c.copy(), out.copy(), er))  # for glasses and goggles
-        rig_eyes = [e, i, h1, h2]  # closed together
+        rig_eyes = [e, r, i, h1, h2]  # closed together
         s.setdefault("_eyes", []).extend(rig_eyes)  # collected below
 
     # mouth: an open smile with a tongue, under the eyes (none for beaks and bills, which smile on their own)
@@ -442,9 +444,11 @@ def _head_extra(aid, kind, s, hc, hr, head_piv, headm):
     if kind == "horns_curl":  # bighorn: big curled horns at the sides
         m = kit.painted("horn", s.get("horn_col", "#D9B36C"), rough=0.5)
         for sx in (1, -1):  # each horn rises from the crown, sweeps back and down, and curls forward round the ear
-            pts = [(sx * hr * (0.72 + 0.1 * a), hc.y + hr * 0.12 + hr * 0.42 * (1 - a / 9) * math.cos(math.pi / 2 - a),
-                    hc.z + hr * 0.2 + hr * 0.42 * (1 - a / 9) * math.sin(math.pi / 2 - a)) for a in [k * 0.45 for k in range(11)]]
-            chain(f"{aid} horn", pts, hr * 0.2, hr * 0.08, head_piv, m)
+            # A ram's spiral beside the face, seen from the front (2026-12-08: the old curl swept backward and read as
+            # ears): from the crown it arcs outward, down past the cheek and back in, the radius shrinking as it turns.
+            pts = [(sx * (hr * 1.0 + hr * 0.58 * (1 - a / 8) * math.sin(a)), hc.y - hr * 0.25,
+                    hc.z + hr * 0.3 + hr * 0.62 * (1 - a / 8) * math.cos(a)) for a in [k * 0.5 for k in range(12)]]  # 5.5 rad of spiral
+            chain(f"{aid} horn", pts, hr * 0.17, hr * 0.06, head_piv, m)  # thick at the crown, thinning to the tip
     elif kind == "horns_small":  # goat, yak, giraffe ossicones
         m = kit.painted("horn", s.get("horn_col", "#3B2A22"), rough=0.5)
         for sx in (1, -1):
