@@ -48,7 +48,7 @@ const sections = LANDS.map((land) => {
     return `<article class="card">
 <div class="pic${painted ? "" : " draft"}">${src ? `<img src="${src}" alt="${esc(info.fullName)}" loading="lazy">` : ""}<span class="tag">${painted ? "Painted, in the app" : "Blender draft"}</span></div>
 <div class="txt"><h3>${esc(info.name)} <small>${esc(info.species)}</small></h3>
-<p class="where">${place ? `${esc(place.name)} · ${esc(place.topic)}` : "Lives here, guides no place"}</p>
+<p class="where">${place ? `${esc(place.name)} · ${esc(place.topic ?? "")}` : "Lives here, guides no place"}</p>
 <p class="map ${ok ? "ok" : "bad"}">${ok ? "Land matches in story, roster, drawing and home" : `Land mismatch: drawing ${esc(blender.get(id) ?? "none")}, roster ${esc(rosterLand)}, home ${homeOk ? "ok" : "wrong"}`}</p>
 <p>${esc(b.home)}</p><p>${esc(b.story)}</p>
 <dl><dt>True fact</dt><dd>${esc(b.fact)}</dd><dt>Kept trying</dt><dd>${esc(b.tryAgain)}</dd><dt>Loves</dt><dd>${esc(b.loves)}</dd></dl></div></article>`;
