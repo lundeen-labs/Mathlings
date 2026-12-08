@@ -123,7 +123,9 @@ SPECS = {
     "mimi": dict(plan="upright", col="#9CA0A6", belly="#E8E8E8", wings="bird", wing_col="#6E7278", wing_marks=[("bdot", "#FFFFFF", (0.24, 0.12, -0.02), (0.06, 0.06, 0.08))], snout="beak", beak_col="#2A2624", beak_len=0.12, tail="long_feathers", tail_col="#6E7278", leg=0.08),
 
     # ---------------- Discovery Grove ----------------
-    "dottie": dict(plan="bug", col="#2A2624", belly="#3A3432", face="#2A2624", extras=["shell_dome"], shell_col="#E8302A", shell_marks=[spots("#1E1A1A", 14, 0.25, -1)], head_extras=["antennae"], wings="bug", antenna_col="#2A2624"),
+    # a smaller head so the red spotted shell shows behind it (at the default 0.36 the black head hid it), white cheek patches as on a real ladybug
+    "dottie": dict(plan="bug", col="#2A2624", belly="#3A3432", face="#2A2624", head=0.25, head_marks=[("hdot", "#F6F2EA", (0.55, -0.6, 0.35), (0.3, 0.25, 0.25)), ("hdot", "#F6F2EA", (-0.55, -0.6, 0.35), (0.3, 0.25, 0.25))],
+                   extras=["shell_dome"], shell_col="#E8302A", shell_marks=[spots("#1E1A1A", 14, 0.25, -1)], head_extras=["antennae"], wings="bug", antenna_col="#2A2624"),
     "clover": dict(plan="quad", col="#A88A6E", belly="#F2E6D8", ears=["long"], inner_ear="#F4B8C0", snout="muzzle", nose="#F29AAA", tail="puff", leg=0.12),
     "chip": dict(plan="upright", col="#C8844A", belly="#F6E2C8", marks=bands("#4A2E1E", (0.12,), 0.02) + [("bdot", "#4A2E1E", (0.0, 0.18, 0.1), (0.03, 0.2, 0.3))], head_marks=[("hdot", "#F6E2C8", (0.45, -0.7, -0.4), (0.3, 0.25, 0.25)), ("hdot", "#F6E2C8", (-0.45, -0.7, -0.4), (0.3, 0.25, 0.25))],
                  ears=["round"], snout="muzzle", nose="#3B2418", tail="fluffy", tail_up=0.3, leg=0.07),
