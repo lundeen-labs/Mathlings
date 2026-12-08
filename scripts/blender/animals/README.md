@@ -22,6 +22,15 @@ python3 scripts/blender/animals/pack.py [--ids a,b]
 
 **Fixed (2026-12-08):** Bruno's curled horns now sweep outside his head (sized by head radius); Ziggy's stripes are on his head too (his body is mostly hidden behind his head); Nova's wings are 1.8x with a lower scallop (`wing_size`); Sal and Bella have longer, slimmer bodies (`body_scale`, any plan).
 
+## App frames (2026-12-08)
+
+The app plays each animal as 12 sequences (61 frames, `game/characters/sprites.ts` `SEQUENCE_FRAMES`) plus six lip-sync mouths. `poses.py` `app_poses` sets them on the same rig: idle breathing, blink, a head-tilt gesture, a wave (one arm or wing; a four-legged animal lifts a front paw), point, three celebrations (bounce, hop, jump and spin), an encouraging nod, a thinking tilt, a gentle sway, perk up. `mouth()` scales the open smile into Rhubarb's A to F; beaks and bills talk with a small nod.
+
+    blender -t 1 -b --factory-startup -P scripts/blender/animals/build.py -- --ids bruno --set app   # art/app/<id>/ (gitignored)
+    python3 scripts/blender/animals/pack.py --app --ids bruno   # public/sprites/<id>/ (67 WebP) + art/animals/sheets/app-<land>.webp
+
+Then add the id to `DRAWN_NATIVES` in `game/characters/types.ts` (roster.test.ts checks folders and DRAWN agree). Measured: 67 frames in about 155 s per animal on 4 threads (about 10 min on one).
+
 **Known gaps (by eye, 2026-12-08):** Sal's and Bella's tails sit behind the body at this camera angle; the three-quarter camera hides one eye; Pixel's curl tail and Beaker's lab coat barely show; walk cycles are subtle. Only Word Waterfall's six are on a living page so far.
 
 Lessons: a metaball draws at about 57% of its radius, so `kit.blobs` scales it up; `matrix_world` is stale until `view_layer.update()`, so every parent inverse is set after one.

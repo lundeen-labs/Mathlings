@@ -1,6 +1,6 @@
 """Build and render the living-land animals in Blender: every pose of every animal, same model in every frame.
 
-  blender -b --factory-startup -P scripts/blender/animals/build.py -- [--ids nell,dash] [--land waterfall] [--px 400] [--samples 64] [--poses stand_01,move_02]
+  blender -b --factory-startup -P scripts/blender/animals/build.py -- [--ids nell,dash] [--land waterfall] [--px 400] [--samples 64] [--poses stand_01,move_02] [--set app]
 
 Writes art/living/<id>/<pose>.png (transparent, square, the feet on one line 7% above the bottom in every
 pose) and art/living/<id>/meta.json (pose list, frame size). scripts/blender/animals/pack.py turns them into
@@ -25,6 +25,7 @@ import specs  # noqa: E402
 
 ROOT = HERE.parents[2]
 OUT = ROOT / "art" / "living"
+APP = ROOT / "art" / "app"  # --set app: the app character frames (gitignored, packed to public/sprites)
 MOTION = json.loads((ROOT / "scripts" / "previews" / "living" / "motion.json").read_text())
 
 
@@ -44,15 +45,16 @@ def extent() -> tuple[float, float]:
     return top, half
 
 
-def one(aid: str, px: int, samples: int, only: list | None = None) -> None:
+def one(aid: str, px: int, samples: int, only: list | None = None, app: bool = False) -> None:
     t0 = time.time()
     sc = kit.reset()
     kit._MATS.clear()
     s = dict(specs.SPECS[aid])
     rig = body.build(aid, s)
+    rig.mouth = {k: bpy.data.objects[f"{aid} {k}"] for k in ("mouth", "tongue") if f"{aid} {k}" in bpy.data.objects}
     poses.remember(rig)
     plan = s["plan"]
-    todo = poses.poses_for(MOTION[aid], plan)
+    todo = poses.app_poses(MOTION[aid], plan) if app else poses.poses_for(MOTION[aid], plan)
     # one frame size for every pose: the largest any pose needs
     need = 0.0
     for _name, fn in todo:
@@ -63,7 +65,7 @@ def one(aid: str, px: int, samples: int, only: list | None = None) -> None:
     kit.lights(sc)
     kit.outline(sc, px * 0.0075)
     kit.camera(sc, need)
-    out = OUT / aid
+    out = (APP if app else OUT) / aid
     out.mkdir(parents=True, exist_ok=True)
     for name, fn in todo:
         if only and name not in only:  # a quick look at a few poses
@@ -88,7 +90,8 @@ def main() -> None:
     else:
         todo = [a for v in specs.LANDS.values() for a in v]
     for aid in todo:
-        one(aid, int(arg("--px", 400)), int(arg("--samples", 64)), arg("--poses", "").split(",") if arg("--poses") else None)
+        one(aid, int(arg("--px", 400)), int(arg("--samples", 64)), arg("--poses", "").split(",") if arg("--poses") else None,
+            app=arg("--set") == "app")
 
 
 if __name__ == "__main__":

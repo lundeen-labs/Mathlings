@@ -70,3 +70,4 @@ scripts/music/__pycache__/
 
 # Blender animal renders: re-rendered by scripts/blender/animals/build.py; only the packed tiles are tracked
 art/living/
+art/app/

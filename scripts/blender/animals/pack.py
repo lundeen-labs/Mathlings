@@ -1,7 +1,10 @@
 """Pack the Blender animal renders (art/living/<id>/<pose>.png, gitignored) into the tracked tiles the living
 pages read, plus one contact sheet per land for checking by eye.
 
-  python3 scripts/blender/animals/pack.py [--ids nell,dash]
+  python3 scripts/blender/animals/pack.py [--ids nell,dash] [--app]
+
+--app packs art/app/<id>/ (build.py --set app) into public/sprites/<id>/<sequence>_NN.webp and mouth_<A-F>.webp,
+the frames the app plays, with a sheet per land at art/animals/sheets/app-<land>.webp.
 
 For each animal every pose is cropped with ONE square box (the union of all its poses' outlines), so the ground
 is the same pixel row in every tile and a hop or a happy jump shows as a lift. Writes
@@ -35,9 +38,13 @@ def lands() -> dict:
     return ns["LANDS"]
 
 
-def pack(aid: str) -> dict:
-    meta = json.loads((SRC / aid / "meta.json").read_text())
-    ims = {p: Image.open(SRC / aid / f"{p}.png").convert("RGBA") for p in meta["poses"]}
+APP_SRC = ROOT / "art" / "app"  # --app: the app character frames build.py --set app renders
+APP_OUT = ROOT / "public" / "sprites"  # where the app reads them (game/characters/sprites.ts)
+
+
+def pack(aid: str, src: Path = SRC, dst: Path = OUT) -> dict:
+    meta = json.loads((src / aid / "meta.json").read_text())
+    ims = {p: Image.open(src / aid / f"{p}.png").convert("RGBA") for p in meta["poses"]}
     px = next(iter(ims.values())).size[0]
     ground = round(px * GROUND)  # the feet line in the raw frame
     x0, y0, x1, y1 = px, px, 0, 0
@@ -51,13 +58,15 @@ def pack(aid: str) -> dict:
     cx = (x0 + x1) / 2
     box = (round(cx - side / 2), bottom - side, round(cx - side / 2) + side, bottom)
     k = TILE / side  # raw pixels to tile pixels
-    out = OUT / aid
+    out = dst / aid
     out.mkdir(parents=True, exist_ok=True)
     tiles = {}
     for p, im in ims.items():
         t = im.crop(box).resize((TILE, TILE), Image.LANCZOS)
         t.save(out / f"{p}.webp", quality=88, method=6)
         tiles[p] = t
+    if dst != OUT:  # the app needs only the frames
+        return {"poses": meta["poses"]}
     rest = np.asarray(tiles["stand_01"])[..., 3]
     ys, xs = np.where(rest > 40)
     foot = (ground - box[1]) * k  # ground row in the tile
@@ -68,8 +77,11 @@ def pack(aid: str) -> dict:
     return info
 
 
-def sheet(land: str, ids: list) -> None:
-    rows = [(a, json.loads((OUT / a / "meta.json").read_text())["poses"]) for a in ids if (OUT / a / "meta.json").exists()]
+def sheet(land: str, ids: list, app: bool = False) -> None:
+    if app:  # every app frame, from the raw meta (public/sprites has no meta.json)
+        rows = [(a, json.loads((APP_SRC / a / "meta.json").read_text())["poses"]) for a in ids if (APP_OUT / a / "mouth_F.webp").exists() and (APP_SRC / a / "meta.json").exists()]
+    else:
+        rows = [(a, json.loads((OUT / a / "meta.json").read_text())["poses"]) for a in ids if (OUT / a / "meta.json").exists()]
     if not rows:
         return
     T, lab = 132, 70
@@ -79,23 +91,26 @@ def sheet(land: str, ids: list) -> None:
     for r, (a, poses) in enumerate(rows):
         d.text((6, r * T + T // 2 - 6), a, fill=(40, 30, 24))
         for c, p in enumerate(poses):
-            t = Image.open(OUT / a / f"{p}.webp").convert("RGBA").resize((T, T), Image.LANCZOS)
+            t = Image.open((APP_OUT if app else OUT) / a / f"{p}.webp").convert("RGBA").resize((T, T), Image.LANCZOS)
             im.paste(t, (lab + c * T, r * T), t)
             d.text((lab + c * T + 3, r * T + 2), p, fill=(90, 90, 90))
     (OUT / "sheets").mkdir(parents=True, exist_ok=True)
-    im.save(OUT / "sheets" / f"{land}.webp", quality=82)
+    im.save(OUT / "sheets" / f"{'app-' if app else ''}{land}.webp", quality=82)
 
 
 def main() -> None:
     argv = sys.argv[1:]
     L = lands()
     want = argv[argv.index("--ids") + 1].split(",") if "--ids" in argv else [a for v in L.values() for a in v]
-    done = [a for a in want if (SRC / a / "meta.json").exists()]
+    app = "--app" in argv
+    src, dst = (APP_SRC, APP_OUT) if app else (SRC, OUT)
+    done = [a for a in want if (src / a / "meta.json").exists()]
     for a in done:
-        pack(a)
+        pack(a, src, dst)
     for land, ids in L.items():
-        sheet(land, ids)
-    print(f"[pack] {len(done)} of {len(want)} animals packed into {OUT.relative_to(ROOT)}")
+        if not app or set(ids) & set(done):
+            sheet(land, [a for a in ids if not app or a in done], app)
+    print(f"[pack] {len(done)} of {len(want)} animals packed into {dst.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

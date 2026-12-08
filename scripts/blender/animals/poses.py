@@ -26,6 +26,7 @@ def rest(r) -> None:
         ob.location = ob.get("rest", ob.location)
     for e in r.eyes:
         e.scale = (1, 1, 1)
+    mouth_rest(r)
     for k, ob in r.extra.items():
         ob.hide_render = True
         for ch in ob.children:
@@ -227,3 +228,84 @@ def show_extra(r, name: str) -> None:
     ob.hide_render = False
     for ch in ob.children:
         ch.hide_render = False
+
+
+# ---- the app's character sequences (game/characters/sprites.ts SEQUENCE_FRAMES) and lip-sync mouths ----
+
+def arm(r, side: int, a: float, spread: float = 0.0) -> None:
+    """Swing one arm (side +1 left, -1 right): forward is negative."""
+    for pv, sd in r.arms:
+        if sd == side:
+            pv.rotation_euler = (R(a), R(-spread * sd), 0)
+
+
+def wing(r, side: int, a: float) -> None:
+    for pv, sd in r.wings:
+        if sd == side:
+            pv.rotation_euler = (0, R(-a * sd), 0)
+
+
+def wave(r, side: int, a: float, spread: float) -> None:
+    """Raise one arm or wing (a wave or a point); a body with neither nods its head."""
+    if r.arms:
+        arm(r, side, a, spread)
+    elif r.wings:
+        wing(r, side, -a * 0.6)
+    elif r.fins:
+        for pv, sd in r.fins:
+            if sd == side:
+                pv.rotation_euler = (0, R(a * 0.5 * sd), 0)
+    else:  # four legs: lift the front paw on that side
+        for pv, sd, tag in r.legs:
+            if sd == side and tag == "front":
+                pv.rotation_euler = (R(max(a, -100) * 0.7), R(-spread * 0.3 * sd), 0)
+
+
+def mouth(r, shape: str) -> None:
+    """Rhubarb's mouth shapes A-F on the open smile (build.py hangs the mouth parts on r.mouth). Beaks and bills
+    have no mouth parts: they talk with a small nod instead."""
+    parts = getattr(r, "mouth", {})
+    sx, sz, tongue = {"A": (1.0, 0.12, False), "B": (1.0, 0.45, True), "C": (1.0, 0.8, True), "D": (1.12, 1.3, True),
+                      "E": (0.75, 1.0, True), "F": (0.5, 0.55, False)}[shape]
+    if parts:
+        parts["mouth"].scale = (sx, 1, sz)
+        if "tongue" in parts:
+            parts["tongue"].scale = (sx, 1, min(1.0, sz))
+            parts["tongue"].hide_render = not tongue
+    else:
+        head(r, tip={"A": 0, "B": 2, "C": 4, "D": 7, "E": 4, "F": 1}[shape])
+
+
+def mouth_rest(r) -> None:
+    for k, ob in getattr(r, "mouth", {}).items():
+        ob.scale = (1, 1, 1)
+        ob.hide_render = False
+
+
+def app_poses(motion: dict, plan: str) -> list:
+    """Every frame the app shows: (file stem, function). 60 sequence frames plus the six mouths."""
+    g = motion["move"]
+    flier = g in ("fly", "hover")
+    tl = (lambda r, a, s=0.0: tail(r, a, s)) if plan != "fish" else (lambda r, a, s=0.0: tail(r, 0, s))
+    seqs: dict[str, list] = {}
+    sin = lambda i, n: math.sin(i / n * 2 * math.pi)  # noqa: E731
+    seqs["idle"] = [lambda r, i=i: (squash(r, 1 + 0.02 * (1 + sin(i, 4)) / 2), head(r, tip=-2 + 2 * sin(i, 4)), tl(r, 15 + 4 * sin(i, 4)), hover_rest(r, g, i % 2)) for i in range(4)]
+    seqs["blink"] = [lambda r: (head(r, tip=-2), blink(r), tl(r, 15), hover_rest(r, g))]
+    seqs["gesture"] = [lambda r, i=i: (head(r, turn=[18, 30, 18, 0][i], tip=[2, 6, 4, 0][i], roll=[4, 8, 4, 0][i]), tl(r, 20, [20, -20, 20, 0][i]), ears(r, [8, 15, 8, 0][i]), hover_rest(r, g, i % 2)) for i in range(4)]
+    seqs["welcome"] = [lambda r, i=i: (wave(r, -1, [-60, -150, -130, -150, -130, -60][i], [20, 40, 55, 40, 55, 20][i]), head(r, tip=6, roll=[0, 6, -4, 6, -4, 0][i]), tl(r, 25, [0, 15, -15, 15, -15, 0][i]), squash(r, [1.0, 1.03, 1.0, 1.03, 1.0, 1.0][i]), hover_rest(r, g, i % 2)) for i in range(6)]
+    seqs["demonstrate"] = [lambda r, i=i: (wave(r, -1, [-40, -85, -90, -90, -85, -40][i], [10, 30, 35, 35, 30, 10][i]), head(r, turn=[-10, -25, -30, -30, -20, -5][i], tip=[2, 4, 8, 2, 6, 2][i]), body(r, yaw=[-4, -8, -10, -10, -8, -4][i]), tl(r, 18), hover_rest(r, g, i % 2)) for i in range(6)]
+    up = lambda r, k: (arms(r, -100 * k, 30 * k), wings(r, 70 * k) if not flier else wings(r, 40 + 30 * k), fins(r, 30 * k), ears(r, 10 * k))  # noqa: E731
+    seqs["celebrate1"] = [lambda r, i=i: (lift(r, [0, 0.05, 0.08, 0.03][i]), squash(r, [0.9, 1.06, 1.04, 0.97][i]), up(r, [0.3, 0.9, 1.0, 0.6][i]), head(r, tip=8), tl(r, 35)) for i in range(4)]
+    seqs["celebrate2"] = [lambda r, i=i: (hop(r, [0, 1, 2, 2, 3, 0][i], plan, g), up(r, [0.3, 0.8, 1.0, 1.0, 0.6, 0.3][i]), head(r, tip=10, roll=[0, 5, -5, 5, -5, 0][i])) for i in range(6)]
+    seqs["celebrate3"] = [lambda r, i=i: (hop(r, [0, 1, 2, 2, 2, 2, 3, 0][i], plan, g), lift(r, [0, 0.06, 0.16, 0.22, 0.22, 0.16, 0.05, 0][i]), body(r, yaw=[0, 20, 60, 120, 200, 280, 340, 360][i] % 360 if plan != "fish" else 0, roll=[0, 0, 8, 0, -8, 0, 0, 0][i]), up(r, [0.3, 0.8, 1, 1, 1, 1, 0.7, 0.4][i]), head(r, tip=12), tl(r, 45)) for i in range(8)]
+    seqs["encourage"] = [lambda r, i=i: (head(r, tip=[0, -10, 2, -8][i], roll=4), body(r, pitch=[0, -6, 0, -5][i]), arms(r, -45, 25), wings(r, 25), fins(r, 15), tl(r, 25, [10, -10, 10, -10][i]), hover_rest(r, g, i % 2)) for i in range(4)]
+    seqs["hint"] = [lambda r, i=i: (head(r, roll=[6, 12, 14, 14, 10, 4][i], tip=[2, 6, 8, 8, 4, 2][i], turn=[0, 10, 15, 15, 5, 0][i]), wave(r, -1, [-40, -95, -110, -110, -95, -50][i], [5, 15, 20, 20, 15, 5][i]), tl(r, 15, [0, 10, 15, 15, 10, 0][i]), hover_rest(r, g, i % 2)) for i in range(6)]
+    seqs["support"] = [lambda r, i=i: (body(r, roll=5 * sin(i, 8)), head(r, roll=-6 * sin(i, 8), tip=-4 + 3 * sin(i, 8)), arms(r, -55, 5), wings(r, 15), fins(r, 10), squash(r, 1 + 0.015 * sin(i, 8)), tl(r, 18, 10 * sin(i, 8)), hover_rest(r, g, i % 2)) for i in range(8)]
+    seqs["attention"] = [lambda r, i=i: (squash(r, [1.0, 1.06, 1.08, 1.04][i]), head(r, tip=[0, 10, 12, 6][i], turn=[0, -12, -16, -8][i]), ears(r, [0, 20, 25, 15][i]), tl(r, [15, 35, 40, 30][i]), arms(r, [0, -20, -25, -15][i]), wings(r, [0, 35, 45, 25][i] if not flier else 55), lift(r, [0, 0.02, 0.03, 0.01][i])) for i in range(4)]
+    out = []
+    for name, fns in seqs.items():
+        for n, fn in enumerate(fns, 1):
+            out.append((f"{name}_{n:02d}", fn))
+    for shape in "ABCDEF":
+        out.append((f"mouth_{shape}", lambda r, s=shape: (squash(r, 1.01), head(r, tip=0), tl(r, 17), hover_rest(r, g), mouth(r, s))))
+    return out
