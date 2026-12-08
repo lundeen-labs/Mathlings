@@ -77,7 +77,7 @@ SPECS = {
                ears=["small"], snout="muzzle", nose="#2A1A14", tail="long_feathers", tail_r=0.04, leg=0.12),
     "gigi": dict(plan="quad", col="#F2C860", belly="#FBEAC0", marks=[spots("#B8743A", 11, 0.32, -1)], head_marks=[spots("#B8743A", 14, 0.26, 0.4)], ears=["pointy"], snout="muzzle",
                  head_extras=["horns_small"], horn_col="#B8743A", ossicone=True, leg=0.22, neck=0.28, tail="short", feet="#5A3A22"),
-    "ziggy": dict(plan="quad", col="#FAFAF6", belly="#FFFFFF", marks=bands("#1E1A1A", (-0.2, -0.1, 0.0, 0.1, 0.2, 0.3), 0.028), head_marks=[("hdot", "#1E1A1A", (0, 0.1, 0.55), (1.2, 0.08, 1.2)), ("hdot", "#1E1A1A", (0, 0.35, 0.2), (1.2, 0.08, 1.2))],
+    "ziggy": dict(plan="quad", col="#FAFAF6", belly="#FFFFFF", marks=bands("#1E1A1A", (-0.3, -0.18, -0.06, 0.06, 0.18, 0.3), 0.03), head_marks=[("hdot", "#1E1A1A", (0, 0, z), (1.4, 1.4, 0.055)) for z in (0.3, 0.5, 0.7, 0.88)],
                   ears=["pointy"], snout="muzzle", nose="#2A2422", head_extras=["spike_mane"], tail="short", feet="#2A2422", leg=0.2),
     "leo": dict(plan="quad", col="#E8B050", belly="#FBE2B0", ears=["round"], snout="muzzle", nose="#7A3A2A", head_extras=["mane"], mane_col="#C9772E", tail="long", tail_marks=[("bdot", "#C9772E", (0, 0.62, 0.1), (0.1, 0.1, 0.1))]),
 
@@ -86,14 +86,14 @@ SPECS = {
     "poppy": dict(plan="upright", col="#2A2826", belly="#FFFFFF", face="#FFFFFF", face_lo=0.2, wings="bird", wing_col="#2A2826", snout="beak", beak_col="#F28A2E", beak_len=0.16, beak_h=1.8, beak_w=1.1,
                   beak_marks=[("toward", "#F2D24A", (0, -1, 0), 0.6, 0.95, 0.4)], feet="#F28A2E", tail="short", leg=0.07),
     "bo": dict(plan="upright", col="#F6F4EC", belly="#FFFFFF", ears=["round"], inner_ear="#E8E0D8", snout="muzzle", nose="#2A2422", leg=0.12, leg_r=0.085),
-    "bella": dict(plan="fish", col="#F2F4F6", belly="#FFFFFF", head=0.4, head_stretch=(1.0, 1.0, 1.1), fin_col="#E8ECF0", dorsal=False, tail="fin", fluke=True, iris="#2A3A4A"),
+    "bella": dict(plan="fish", body_scale=(0.95, 1.4, 0.88), col="#F2F4F6", belly="#FFFFFF", head=0.34, head_stretch=(1.0, 1.05, 1.2), fin_col="#E8ECF0", dorsal=False, tail="fin", fluke=True, iris="#2A3A4A"),
 
     # ---------------- Starlit Space ----------------
     "lumi": dict(plan="bug", col="#F6FAF0", belly="#FFFFFF", wings="butterfly", wing_col="#B8F0C8", wing_col2="#C8F5D4", wing_marks=[("bdot", "#F2C860", (0.27, -0.16, 0.3), (0.06, 0.3, 0.06))],
                  head_extras=["antennae"], antenna_col="#E8D8A0"),
     "orbit": dict(plan="upright", col="#9A6A44", belly="#F2E2C8", marks=[spots("#7A4A2E", 30, 0.16, -1)], face="#E8CCA8", face_lo=0.35, ears=["tuft"], wings="bird", wing_col="#8A5A38",
                   snout="beak", beak_col="#E8A040", beak_len=0.08, hook=3, iris="#3A2414", iris2="#E8A830", eye=0.135, tail="short", leg=0.06),
-    "nova": dict(plan="upright", col="#A89AC0", belly="#D8CCE8", ears=["big"], inner_ear="#F0B8C8", wings="bat", wing_col="#7E6E98", snout="muzzle", nose="#5A3A4A", leg=0.06, no_arms=True),
+    "nova": dict(plan="upright", col="#A89AC0", belly="#D8CCE8", ears=["big"], inner_ear="#F0B8C8", wings="bat", wing_size=1.8, wing_col="#7E6E98", snout="muzzle", nose="#5A3A4A", leg=0.06, no_arms=True),
     "twinkle": dict(plan="bug", col="#2A2826", belly="#4A4440", face="#3A3430", wings="bug", extras=["glow_tail"], head_extras=["antennae"], antenna_col="#2A2826", iris="#1A1410"),
 
     # ---------------- Word Waterfall ----------------
@@ -101,7 +101,7 @@ SPECS = {
     "kip": dict(plan="upright", col="#5A84B8", belly="#FFFFFF", face="#FFFFFF", face_lo=0.6, marks=[("bdot", "#C8743A", (0, -0.16, 0.06), (0.25, 0.1, 0.05))], wings="bird", wing_col="#4A70A0",
                 wing_marks=[spots("#FFFFFF", 40, 0.12, -1)], snout="beak", beak_col="#2A2624", beak_len=0.3, hook=0, head_extras=["crest"], crest_col="#5A84B8", tail="short", leg=0.06),
     "paddle": dict(plan="quad", col="#8A5A38", belly="#C9A07A", snout="bill", beak_col="#7E8488", beak_len=0.14, beak_w=1.15, tail="paddle", tail_col="#7A4A2E", leg=0.08, feet="#6A4A3A"),
-    "sal": dict(plan="fish", col="#C8CCD2", belly="#F2D4DC", marks=[("toward", "#4E7A5A", (0, 0, 1), 0.3, 0.8, 0.5), ("bdot", "#F29AAA", (0, 0, 0.02), (0.3, 0.35, 0.06), 0.6)], fin_col="#9AA4AC", tail="fin"),
+    "sal": dict(plan="fish", body_scale=(0.72, 1.45, 0.78), head=0.22, col="#C8CCD2", belly="#F2D4DC", marks=[("toward", "#4E7A5A", (0, 0, 1), 0.3, 0.8, 0.5), ("bdot", "#F29AAA", (0, 0, 0.02), (0.3, 0.35, 0.06), 0.6)], fin_col="#9AA4AC", tail="fin"),
     "ripple": dict(plan="quad", col="#7A5034", belly="#E8D2B8", face="#E8D2B8", face_lo=0.5, ears=["small"], snout="long", nose="#2A1A14", tail="long", tail_r=0.07, leg=0.1),
     "nell": dict(plan="quad", col="#F0603A", belly="#F8A860", marks=[spots("#7A2A1A", 30, 0.14)], head_marks=[spots("#7A2A1A", 34, 0.12, 0.3)], tail="long", tail_r=0.065, leg=0.1, head=0.37,
                  eye=0.125, mouth_w=0.34),

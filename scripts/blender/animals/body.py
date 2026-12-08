@@ -136,6 +136,11 @@ def build(aid: str, s: dict) -> Rig:
         tail0 = Vector((0.0, 0.5, bz))  # unused
     else:
         raise ValueError(f"{aid}: unknown plan {plan}")
+    bs = s.get("body_scale")  # a longer, thinner or taller body than the plan's (salmon, beluga)
+    if bs:
+        br = tuple(br[i] * bs[i] for i in range(3))  # the torso's radii
+        tail0 = Vector((tail0.x, bc[1] + (tail0.y - bc[1]) * bs[1], tail0.z))  # the tail root moves with the rear
+        hc = Vector((hc.x, bc[1] + (hc.y - bc[1]) * bs[1], hc.z))  # the head moves with the front
     bc = Vector(bc)  # as a vector
 
     body_piv = kit.pivot(f"{aid} body", (0.0, bc.y, bc.z - br[2] * 0.6), root)  # the torso turns about its bottom
@@ -170,7 +175,7 @@ def build(aid: str, s: dict) -> Rig:
     if plan == "worm":  # a row of segments arching gently
         torso = [((0, 0.02 + 0.12 * i, 0.13 + 0.03 * math.sin(i * 1.1)), 0.13, (1, 1, 1)) for i in range(5)]  # segments
     if plan == "fish":  # a tapering rear
-        torso += [((0, 0.26, bz), 0.7, (0.6, 0.6, 0.7))]  # toward the tail
+        torso += [((0, bc.y + 0.22 * (bs[1] if bs else 1), bz), 0.7, (0.6 * (bs[0] if bs else 1), 0.6 * (bs[1] if bs else 1), 0.7 * (bs[2] if bs else 1)))]  # toward the tail
     if s.get("neck"):  # a long neck (giraffe, heron)
         n = s["neck"]  # how long
         torso += [((0, bc.y - 0.12 - 0.02 * k, bc.z + 0.1 + n * k / 5), 0.11, (1, 1, 1)) for k in range(6)]  # up to the head
@@ -336,7 +341,9 @@ def build(aid: str, s: dict) -> Rig:
                 sh = (0.18 * sx, bc.y, bc.z + 0.12)
                 pv = kit.pivot(f"{aid} wing", sh, body_piv)
                 wm = kit.painted(f"{aid} wing", s.get("wing_col", _hex_lerp(base, "#3B2418", 0.3)), rough=0.5)
-                kit.ellipsoid(f"{aid} wing", (0.36 * sx, bc.y + 0.06, bc.z + 0.12), (0.22, 0.03, 0.16), pv, wm, 24, 12)
+                k = s.get("wing_size", 1.0)  # a bat's wings are most of the bat
+                kit.ellipsoid(f"{aid} wing", ((0.18 + 0.18 * k) * sx, bc.y + 0.06, bc.z + 0.12 + 0.04 * (k - 1)), (0.22 * k, 0.03, 0.16 * k), pv, wm, 24, 12)
+                kit.ellipsoid(f"{aid} wing", ((0.18 + 0.28 * k) * sx, bc.y + 0.08, bc.z + 0.02), (0.13 * k, 0.025, 0.12 * k), pv, wm, 20, 10)  # the lower scallop
             else:  # insect wings: films sticking up and out from the back
                 # the joint sits inside each wing's root, so a flap turns the wing about where it meets the body
                 sh = (0.06 * sx, bc.y + (0.14 if wk == "butterfly" else -0.02), bc.z + (0.14 if wk == "butterfly" else 0.2))
@@ -434,9 +441,10 @@ def _head_extra(aid, kind, s, hc, hr, head_piv, headm):
     """Small parts on the head."""
     if kind == "horns_curl":  # bighorn: big curled horns at the sides
         m = kit.painted("horn", s.get("horn_col", "#D9B36C"), rough=0.5)
-        for sx in (1, -1):
-            pts = [(sx * (0.16 + 0.12 * math.sin(a * 0.9)), hc.y + 0.08 + 0.1 * math.cos(a), hc.z + hr * 0.6 - 0.25 * (a / 5)) for a in [k * 0.5 for k in range(11)]]
-            chain(f"{aid} horn", pts, 0.06, 0.03, head_piv, m)
+        for sx in (1, -1):  # each horn rises from the crown, sweeps back and down, and curls forward round the ear
+            pts = [(sx * hr * (0.72 + 0.1 * a), hc.y + hr * 0.12 + hr * 0.42 * (1 - a / 9) * math.cos(math.pi / 2 - a),
+                    hc.z + hr * 0.2 + hr * 0.42 * (1 - a / 9) * math.sin(math.pi / 2 - a)) for a in [k * 0.45 for k in range(11)]]
+            chain(f"{aid} horn", pts, hr * 0.2, hr * 0.08, head_piv, m)
     elif kind == "horns_small":  # goat, yak, giraffe ossicones
         m = kit.painted("horn", s.get("horn_col", "#3B2A22"), rough=0.5)
         for sx in (1, -1):

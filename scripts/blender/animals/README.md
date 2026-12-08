@@ -20,6 +20,8 @@ python3 scripts/blender/animals/pack.py [--ids a,b]
 
 **Measured (2026-12-08):** all 67 rendered at 400 px, 64 samples: 40 in one run, then 27 after a fix (insect wing marks skipped the body-relative converter). About 1 minute per animal; 15 MB of packed tiles. `art/animals/sheets/all-stand.webp` shows all 67 standing.
 
-**Known gaps (by eye, 2026-12-08):** Bruno (bighorn) has no horns; Ziggy (zebra) has stripes only on the legs; Sal (salmon) and Bella (beluga) read as blobs; Nova's (bat) wings are small; the three-quarter camera hides one eye; Pixel's curl tail and Beaker's lab coat barely show; walk cycles are subtle. Only Word Waterfall's six are on a living page so far.
+**Fixed (2026-12-08):** Bruno's curled horns now sweep outside his head (sized by head radius); Ziggy's stripes are on his head too (his body is mostly hidden behind his head); Nova's wings are 1.8x with a lower scallop (`wing_size`); Sal and Bella have longer, slimmer bodies (`body_scale`, any plan).
+
+**Known gaps (by eye, 2026-12-08):** Sal's and Bella's tails sit behind the body at this camera angle; the three-quarter camera hides one eye; Pixel's curl tail and Beaker's lab coat barely show; walk cycles are subtle. Only Word Waterfall's six are on a living page so far.
 
 Lessons: a metaball draws at about 57% of its radius, so `kit.blobs` scales it up; `matrix_world` is stale until `view_layer.update()`, so every parent inverse is set after one.
