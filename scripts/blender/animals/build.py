@@ -63,8 +63,8 @@ def one(aid: str, px: int, samples: int, only: list | None = None, app: bool = F
         top, half = extent()
         need = max(need, top / 0.9, half * 2 / 0.92)
     kit.lights(sc)
-    kit.outline(sc, px * 0.0075)
-    kit.camera(sc, need)
+    kit.outline(sc, px * (0.012 if app else 0.0075))  # the app's chibi sprites have a bolder ink line
+    kit.camera(sc, need, azimuth=-16.0 if app else -42.0)  # the app faces the child: both eyes show
     out = (APP if app else OUT) / aid
     out.mkdir(parents=True, exist_ok=True)
     for name, fn in todo:

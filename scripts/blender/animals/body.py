@@ -200,7 +200,7 @@ def build(aid: str, s: dict) -> Rig:
     ex = s.get("eye_x", 0.14) * 1.12 * hr / 0.36  # eyes apart
     ez = hc.z + (s.get("eye_z", 0.03) - 0.02) * hr / 0.36  # eye height
     white = kit.painted(f"{aid} eye white", "#FBFBF8", rough=0.12, coat=1.0)  # glossy white
-    iris = kit.painted(f"{aid} iris", s.get("iris", "#20140E"), [("toward", s.get("iris2", "#4A2E1C"), (0, 0.2, -1), 0.3, 0.9, 0.2)], rough=0.06, coat=1.0)  # dark glossy iris, a warm glow at the bottom
+    iris = kit.painted(f"{aid} iris", s.get("iris", "#2A160C"), [("toward", s.get("iris2", "#B8692E"), (0, 0.2, -1), 0.05, 0.75, 0.2)], rough=0.06, coat=1.0)  # chibi iris: dark brown with a big warm amber glow at the bottom
     spark = kit.painted(f"{aid} sparkle", "#FFFFFF", rough=0.0, coat=0.0, glow=3.0)  # catchlights
     for sx in (1, -1):  # both eyes
         out = Vector((0.12 * sx, -1.0, 0.03)).normalized()  # on the face front, a little outward

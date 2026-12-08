@@ -273,7 +273,7 @@ def mouth(r, shape: str) -> None:
             parts["tongue"].scale = (sx, 1, min(1.0, sz))
             parts["tongue"].hide_render = not tongue
     else:
-        head(r, tip={"A": 0, "B": 2, "C": 4, "D": 7, "E": 4, "F": 1}[shape])
+        head(r, tip={"A": -3, "B": 4, "C": 8, "D": 14, "E": 8, "F": 2}[shape], roll={"A": 0, "B": 2, "C": -3, "D": 4, "E": -2, "F": 0}[shape])
 
 
 def mouth_rest(r) -> None:

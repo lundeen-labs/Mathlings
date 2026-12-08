@@ -120,7 +120,7 @@ def ellipsoid(name: str, centre, radii, parent: bpy.types.Object, mat: bpy.types
 _MATS: dict[str, bpy.types.Material] = {}
 
 
-def painted(name: str, base: str, layers=(), rough: float = 0.42, coat: float = 0.35, glow: float = 0.0) -> bpy.types.Material:
+def painted(name: str, base: str, layers=(), rough: float = 0.78, coat: float = 0.0, glow: float = 0.0) -> bpy.types.Material:
     """A Principled BSDF whose base colour is `base` with `layers` painted over it (chibi_paint layer kinds:
     "toward" a direction, "dot" an ellipsoid spot, "spots" scattered spots; each layer's last item is unused
     here). Layers are in world space at rest; parts are built unrotated, so object space equals world space
@@ -189,7 +189,7 @@ def lights(sc: bpy.types.Scene) -> None:
     w.use_nodes = True  # nodes
     bg = w.node_tree.nodes["Background"]  # background
     bg.inputs["Color"].default_value = (0.85, 0.88, 0.92, 1)  # pale sky
-    bg.inputs["Strength"].default_value = 0.55  # ambient: keeps the shadow side light, as the sprites are
+    bg.inputs["Strength"].default_value = 0.85  # ambient: keeps the shadow side light, as the sprites are
     sc.world = w  # use it
 
 
