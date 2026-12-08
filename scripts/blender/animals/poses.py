@@ -265,8 +265,8 @@ def mouth(r, shape: str) -> None:
     """Rhubarb's mouth shapes A-F on the open smile (build.py hangs the mouth parts on r.mouth). Beaks and bills
     have no mouth parts: they talk with a small nod instead."""
     parts = getattr(r, "mouth", {})
-    sx, sz, tongue = {"A": (1.0, 0.12, False), "B": (1.0, 0.45, True), "C": (1.0, 0.8, True), "D": (1.12, 1.3, True),
-                      "E": (0.75, 1.0, True), "F": (0.5, 0.55, False)}[shape]
+    sx, sz, tongue = {"A": (1.0, 0.12, False), "B": (1.0, 0.55, True), "C": (1.05, 1.15, True), "D": (1.2, 1.9, True),
+                      "E": (0.72, 1.4, True), "F": (0.45, 0.7, False)}[shape]  # wide apart: the app shows them at ~120 px
     if parts:
         parts["mouth"].scale = (sx, 1, sz)
         if "tongue" in parts:
