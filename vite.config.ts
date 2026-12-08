@@ -115,6 +115,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["node_modules/**", "dist/**", "e2e/**", ".claude/**"], // .claude: agents' worktrees, each a whole checkout
+    exclude: ["node_modules/**", "dist/**", "e2e/**", ".claude/**", "Mathlings-*/**"], // .claude and Mathlings-*: worktrees and stray copies, each a whole checkout
   },
 });
