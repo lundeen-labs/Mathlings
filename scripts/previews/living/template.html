@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Living Word Waterfall</title>
+<title>Living land</title>
 <style>
   :root { --ink:#16231f; --card:rgba(255,255,255,.88); --line:rgba(22,35,31,.25); --accent:#0072B2; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#eef3f0; --card:rgba(20,28,26,.86); --line:rgba(238,243,240,.25); } }
@@ -30,6 +30,8 @@
 <script>
 "use strict";
 const A = __ASSETS__;
+document.title = "Living " + A.title;  // the land's name, from lands.json
+document.getElementById("c").setAttribute("aria-label", `${A.title} with its animals living in it: ${A.names}. Tap an animal to choose it, then tap a place or the water to send it there; tap the water to splash.`);
 const W = A.W, H = A.H, GW = A.GW, GH = A.GH;
 const cv = document.getElementById("c");
 const gl = cv.getContext("webgl2", { premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false });
@@ -256,16 +258,7 @@ let sims = [simTarget(), simTarget()];
 let tex = {};
 
 // ---------- The land's places ----------
-const SPOTS = {
-  spring:  { x: 1392, y: 298, ground: true },  mossL:   { x: 1240, y: 206, ground: true },
-  mossR:   { x: 1550, y: 250, ground: true },  poolL:   { x: 1335, y: 246, ground: false },
-  poolR:   { x: 1462, y: 252, ground: false }, ledge:   { x: 1468, y: 446, ground: true },
-  slide:   { x: 1300, y: 557, ground: true },  path:    { x: 1112, y: 645, ground: true },
-  bridge:  { x: 850,  y: 688, ground: true },  bigpool: { x: 880,  y: 575, ground: false },
-  topstone:{ x: 850,  y: 205, ground: true },  toppool: { x: 1010, y: 200, ground: false },
-  toppoolW:{ x: 640,  y: 200, ground: false }, bank:    { x: 1010, y: 640, ground: true },
-  lowpool: { x: 760,  y: 590, ground: false }, drumstep:{ x: 470,  y: 300, ground: true },
-};
+const SPOTS = A.spots;  // the guides' stages plus generated ground and water spots (scripts/previews/living/landsrc.py)
 const CAST = A.cast;
 const canWater = (c) => c.water !== "avoid";
 const canGround = (c) => c.water !== "only";
@@ -453,9 +446,9 @@ function autonomy(a) {
 }
 function update(dt) {
   if (now > gustUntil) windTarget = 0; wind += (windTarget - wind) * Math.min(1, dt * (windTarget > wind ? 1.2 : 0.5));
-  const [sx, sy] = A.spring;
-  if (Math.random() < 0.9) { const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.7; const v = 220 + Math.random() * 160; spawn("spray", sx + (Math.random() - 0.5) * 10, sy - 6, Math.cos(ang) * v, Math.sin(ang) * v, sy + 10 + Math.random() * 30); }
-  if (Math.random() < 0.5) drop(sx + (Math.random() - 0.5) * 10, sy + 8, 6, 0.35);
+  const [sx, sy] = A.spring || [-1e4, -1e4];  // a land without a spring sprays nothing
+  if (A.spring && Math.random() < 0.9) { const ang = -Math.PI / 2 + (Math.random() - 0.5) * 0.7; const v = 220 + Math.random() * 160; spawn("spray", sx + (Math.random() - 0.5) * 10, sy - 6, Math.cos(ang) * v, Math.sin(ang) * v, sy + 10 + Math.random() * 30); }
+  if (A.spring && Math.random() < 0.5) drop(sx + (Math.random() - 0.5) * 10, sy + 8, 6, 0.35);
   for (const [x, y, w] of A.plunges) {
     if (Math.random() < 0.55) drop(x + (Math.random() - 0.5) * w * 0.8, y + 6, 7, 0.55);
     if (Math.random() < 0.12) spawn("mist", x + (Math.random() - 0.5) * w, y, (Math.random() - 0.5) * 20 - wind * 40, -15 - Math.random() * 20, y);
@@ -567,8 +560,7 @@ const SND = (() => {
       const f = Math.max(450, 1500 - w * 9);
       bed(x, y, 0.32 + Math.min(0.4, w / 200), () => { const m = gainN(1); chain(src("pink"), filt("bandpass", f, 0.6), m); chain(src("brown"), filt("bandpass", 220, 0.8), gainN(0.3), m); return m; }, 0.3);
     }
-    const [sx, sy] = A.spring;
-    bed(sx, sy, 0.35, () => chain(src("pink"), filt("bandpass", 1900, 0.9), gainN(1)), 0.2);  // the spring bubbling up
+    if (A.spring) bed(A.spring[0], A.spring[1], 0.35, () => chain(src("pink"), filt("bandpass", 1900, 0.9), gainN(1)), 0.2);  // the spring bubbling up
     // streams: the fastest-flowing stretches of water, at least 180 px apart, babble
     const cand = [];
     for (let y = 20; y < H; y += 40) for (let x = 20; x < W; x += 40) if (isWater(x, y)) { const [, , sp] = flowAt(x, y); if (sp > 0.35) cand.push([sp, x, y]); }
@@ -735,7 +727,7 @@ function frame(ms) {
 }
 
 (async () => {
-  const [map, dry, depth, water, flow, leaf, atlas] = await Promise.all([loadTex(A.map, true), loadTex(A.dry, false), loadTex(A.depth, false), loadTex(A.water, false), loadTex(A.flow, false), loadTex(A.leaf, false), loadTex(A.atlas, false)]);
+  const [map, dry, depth, water, flow, leaf, atlas] = await Promise.all([loadTex(A.map, true), loadTex(A.dry || A.map, false), loadTex(A.depth, false), loadTex(A.water, false), loadTex(A.flow, false), loadTex(A.leaf, false), loadTex(A.atlas, false)]);
   tex = { map, dry, depth, water, flow, leaf, atlas };
   const toCanvas = (src) => new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); res(x); }; im.src = src; });
   [depthCanvas, flowCanvas] = await Promise.all([toCanvas(A.depth), toCanvas(A.flow)]);

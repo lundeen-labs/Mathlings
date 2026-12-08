@@ -44,12 +44,14 @@ def file_uri(path):
     return "data:image/webp;base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 
-def flow_field():
-    m = np.asarray(MASK.resize((GW, GH), Image.BILINEAR)) / 255.0
+def flow_field(mask=None, spring=SPRING, fall_dir=None):
+    """Flow map, plunge points and water grid for a water mask (R pool, G fall). Defaults: Word Waterfall's own
+    mask, spring and traced falls; another land passes its mask, spring=None (no spring) and fall_dir=None."""
+    m = np.asarray((mask or MASK).resize((GW, GH), Image.BILINEAR)) / 255.0
     pool = m[..., 0] > 0.5
     fall = m[..., 1] > 0.5
     water = pool | fall
-    sx, sy = SPRING[0] / 4, SPRING[1] / 4
+    sx, sy = (spring[0] / 4, spring[1] / 4) if spring else (-1e4, -1e4)  # no spring: far off the picture
     yy, xx = np.mgrid[0:GH, 0:GW]
     spring_jet = fall & (np.hypot(xx - sx, yy - sy) < 14)
     fall = fall & ~spring_jet
@@ -79,7 +81,7 @@ def flow_field():
                 bd, best = dist[ny, nx], (dx / c, dy / c)
         if best:
             fx[y, x], fy[y, x] = best
-    dx, dy = water_mask.build.dir
+    dx, dy = fall_dir if fall_dir is not None else (water_mask.build.dir if mask is None else (np.zeros((H, W)), np.zeros((H, W))))
     fx[fall] = dx[::4, ::4][fall]; fy[fall] = dy[::4, ::4][fall]
     # Smooth the directions inside the water only (normalised convolution), then add the spring's swirl.
     wf = water.astype(float)
@@ -113,8 +115,9 @@ def flow_field():
     return img, plunges, base64.b64encode(grid.tobytes()).decode()
 
 
-def leaf_grid():
-    g = np.asarray(Image.open(os.path.join(LAND, "mask_map.webp")).convert("RGB").resize((GW, GH), Image.BILINEAR))[..., 1]
+def leaf_grid(leaf=None):
+    """Where leaves grow (green of the motion mask), on the simulation grid. leaf: a land's mask image, default Word Waterfall's."""
+    g = np.asarray((leaf or Image.open(os.path.join(LAND, "mask_map.webp"))).convert("RGB").resize((GW, GH), Image.BILINEAR))[..., 1]
     return base64.b64encode((g > 100).astype(np.uint8).tobytes()).decode()
 
 

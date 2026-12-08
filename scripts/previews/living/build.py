@@ -1,10 +1,12 @@
-"""Build docs/previews/living-waterfall.html: Word Waterfall with several animals living in it at once, each moving and
-meeting the water by its own nature (motion.json). The land side (water outline, flow map, plunge points) is shared
-with scripts/previews/swap_spring_2d/. The animals are the waterfall's own six (Nell, Dash, Kip, Paddle, Sal, Ripple),
-built in Blender (scripts/blender/animals/, packed to art/animals/), each with real walk, hop, fly and swim cycles.
-`--drawn` builds the older stand-in cast of painted sprites instead (docs/previews/living-waterfall-drawn.html).
+"""Build a living page for a land: docs/previews/living-<land>.html, the land's painting with all its own animals
+living in it at once, each moving and meeting the water by its own nature (motion.json). Every land is read the same
+way (landsrc.py, configured in lands.json): the painting, its water (pools; Word Waterfall also has traced falls and
+a spring), its leaves, its guides' stages and generated spots between them. The animals are built in Blender
+(scripts/blender/animals/, packed to art/animals/), each with real walk, hop, fly and swim cycles.
+`--drawn` builds Word Waterfall with the older stand-in cast of painted sprites (docs/previews/living-waterfall-drawn.html).
 
-Run: python3 scripts/previews/living/build.py [--drawn]   (numpy, scipy, Pillow)
+Run: python3 scripts/previews/living/build.py [--land reef | --all] [--drawn]   (numpy, scipy, Pillow)
+Known gap: `--drawn` still names the old waterfall spots (spring, toppool, ...) and fails; the generated spots replaced them.
 """
 import json, os, sys
 
@@ -13,11 +15,12 @@ from PIL import Image
 
 HERE = os.path.dirname(__file__)
 sys.path.insert(0, os.path.join(HERE, "..", "swap_spring_2d"))
-import build as land  # noqa: E402  (the Swap Spring builder: flow field, plunges, masks)
-import water_mask  # noqa: E402
+import build as land  # noqa: E402  (the Swap Spring builder: flow field, plunges, grids)
+sys.path.insert(0, HERE)
+import landsrc  # noqa: E402  (every land's layers, read one way)
 
 ROOT = land.ROOT
-OUT = os.path.join(ROOT, "docs/previews/living-waterfall.html")
+OUT = os.path.join(ROOT, "docs/previews/living-{land}.html")
 MOTION = json.load(open(os.path.join(HERE, "motion.json")))
 
 # Which drawn frames play each role. Only prop-free frames (no branch, book or painted water), except Rhythm's lily
@@ -38,9 +41,35 @@ DRAWN = {
 }
 
 
-# The waterfall's own six, from Blender. Start spot per animal; the pose roles come from each one's poses (roles()).
-BLENDER = {"nell": "ledge", "dash": "spring", "kip": "mossR", "paddle": "bank", "sal": "bigpool", "ripple": "path"}
 ANIMALS = os.path.join(ROOT, "art", "animals")
+
+
+def land_animals() -> dict:
+    """LANDS from scripts/blender/animals/specs.py (land -> its animals) without importing bpy."""
+    src = open(os.path.join(ROOT, "scripts/blender/animals/specs.py")).read()
+    start = src.index("LANDS = {")
+    ns: dict = {}
+    exec(src[start:src.index("}", start) + 1], ns)  # noqa: S102  a literal dict in our own file
+    return ns["LANDS"]
+
+
+def place_cast(src, spots: dict) -> dict:
+    """Each animal's start spot: its own stage, else the free spot nearest its stage that it can stand (or swim) in."""
+    used, out = set(), {}
+    for aid in land_animals()[src.land]:
+        swims = MOTION[aid]["move"] == "swim"
+        k = src.starts.get(aid)
+        fits = lambda n: n not in used and spots[n]["ground"] != swims  # noqa: E731
+        if not (k in spots and fits(k)):
+            free = [n for n in spots if fits(n)]
+            if not free:
+                print(f"  {aid}: no {'water' if swims else 'ground'} spot in {src.land}, left out")
+                continue
+            sx, sy = (spots[k]["x"], spots[k]["y"]) if k in spots else (832, 600)
+            k = min(free, key=lambda n: (spots[n]["x"] - sx) ** 2 + (spots[n]["y"] - sy) ** 2)
+        used.add(k)
+        out[aid] = k
+    return out
 
 
 def roles(aid: str, start: str) -> dict:
@@ -96,29 +125,41 @@ def atlas(CAST):
     return sheet, meta
 
 
-def main():
-    land.MASK, *_ = water_mask.build(land.LAND)
-    flow, plunges, water_grid = land.flow_field()
-    drawn = "--drawn" in sys.argv
-    CAST = DRAWN if drawn else {a: roles(a, s) for a, s in BLENDER.items()}
-    out = OUT.replace(".html", "-drawn.html") if drawn else OUT
+def build_land(name: str, drawn: bool = False) -> None:
+    src = landsrc.load(name)
+    spots = landsrc.spots(src)
+    land.MASK = src.water
+    flow, plunges, water_grid = land.flow_field(None if name == "waterfall" else src.water, src.spring, src.fall_dir)
+    if drawn:
+        CAST, out = DRAWN, OUT.format(land=name).replace(".html", "-drawn.html")
+    else:
+        CAST, out = {a: roles(a, k) for a, k in place_cast(src, spots).items()}, OUT.format(land=name)
     sheet, meta = atlas(CAST)
     cast = {a: dict(c, gait=MOTION[a]["move"], water=MOTION[a]["water"], size=MOTION[a]["size"]) for a, c in CAST.items()}
+    names = ", ".join(a.capitalize() for a in cast)
     assets = {
-        "W": land.W, "H": land.H, "GW": land.GW, "GH": land.GH, "spring": list(land.SPRING), "plunges": plunges,
-        "map": land.file_uri(os.path.join(land.LAND, "map.webp")),
-        "dry": land.file_uri(os.path.join(land.LAND, "dry.webp")),
-        "depth": land.uri(Image.open(os.path.join(land.LAND, "depth.webp")).convert("L").resize((832, 464), Image.LANCZOS), quality=85),
-        "water": land.uri(land.MASK, "PNG", optimize=True),
-        "leaf": land.file_uri(os.path.join(land.LAND, "mask_map.webp")),
+        "W": land.W, "H": land.H, "GW": land.GW, "GH": land.GH, "spring": list(src.spring) if src.spring else None, "plunges": plunges,
+        "title": src.title, "names": names, "spots": spots,
+        "map": land.uri(src.map, quality=88, method=6),
+        "dry": land.uri(src.dry, quality=88, method=6) if src.dry is not src.map else None,
+        "depth": land.uri(src.depth.convert("L").resize((832, 464), Image.LANCZOS), quality=85),
+        "water": land.uri(src.water, "PNG", optimize=True),
+        "leaf": land.uri(src.leaf.convert("RGB"), quality=85),
         "flow": land.uri(flow, "PNG"),
         "atlas": land.uri(sheet, quality=90, method=6), "atlasSize": list(sheet.size), "frames": meta,
-        "cast": cast, "waterGrid": water_grid, "leafGrid": land.leaf_grid(),
+        "cast": cast, "waterGrid": water_grid, "leafGrid": land.leaf_grid(src.leaf),
     }
     tpl = open(os.path.join(HERE, "template.html")).read()
     html = tpl.replace("__ASSETS__", json.dumps(assets))
     open(out, "w").write(html)
-    print(out, round(len(html) / 1024), "KB")
+    print(out, round(len(html) / 1024), "KB,", len(cast), "animals,", len(spots), "spots")
+
+
+def main():
+    argv = sys.argv[1:]
+    lands = list(landsrc.CONFIG)[1:] if "--all" in argv else [argv[argv.index("--land") + 1] if "--land" in argv else "waterfall"]
+    for name in lands:
+        build_land(name, drawn="--drawn" in argv)
 
 
 if __name__ == "__main__":
