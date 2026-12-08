@@ -373,20 +373,23 @@ def pack_mouths(animal: str) -> None:
     for i, shape in enumerate(MOUTHS, 1):
         f = src / FRAMES / f"{animal}_mouth_{i:02d}.cut.png"
         im = clean(Image.open(f).convert("RGBA"))
-        mx, mtop, mw = head(im)
-        expect = base.width / (im.width * REF_FILL)
-        k = hw / mw if 0.55 < (hw / mw) / expect < 1.4 else expect
-        moved = np.asarray(place_head(im, scale * k, mx, mtop, hx * scale, htop * scale, bcx * scale, bfeet * scale)).astype(np.float32)
-        # Fine alignment on the face box: the shift (within 8 px) that best matches the base.
-        best, shift = None, (0, 0)
-        ref = rest_a[y0:y1, x0:x1]
-        for dy in range(-8, 9):
-            for dx in range(-8, 9):
-                cand = np.roll(np.roll(moved, dy, axis=0), dx, axis=1)[y0:y1, x0:x1]
-                err = float(np.abs(cand - ref).mean())
-                if best is None or err < best:
-                    best, shift = err, (dy, dx)
-        moved = np.roll(np.roll(moved, shift[0], axis=0), shift[1], axis=1)
+        mx, mtop, mw = head(im)  # the mouth frame's head landmark
+        expect = base.width / (im.width * REF_FILL)  # the scale an edit drawn at the reference fill needs
+        # Scale search (2026-12-08): the head-width ratio alone misreads animals whose wings or beak cross the
+        # head band (Hummy's needle beak and raised wing pasted a half-size face), so try that ratio, the expected
+        # scale and a range around it, and keep the scale and shift whose face box best matches the resting face.
+        scales = {hw / mw, expect, *(expect * f for f in np.linspace(0.8, 1.25, 10))}  # candidate scales
+        ref = rest_a[y0:y1, x0:x1]  # the resting face box every candidate is compared with
+        best, shift, moved = None, (0, 0), None  # best error so far, its shift and its placed frame
+        for k in scales:  # each candidate scale
+            placed = np.asarray(place_head(im, scale * k, mx, mtop, hx * scale, htop * scale, bcx * scale, bfeet * scale)).astype(np.float32)  # the frame at that scale
+            for dy in range(-8, 9):  # fine alignment: vertical shift within 8 px
+                for dx in range(-8, 9):  # and horizontal
+                    cand = np.roll(np.roll(placed, dy, axis=0), dx, axis=1)[y0:y1, x0:x1]  # the shifted face box
+                    err = float(np.abs(cand - ref).mean())  # mean colour and alpha difference from the resting face
+                    if best is None or err < best:  # the closest match so far
+                        best, shift, moved = err, (dy, dx), placed  # remember it
+        moved = np.roll(np.roll(moved, shift[0], axis=0), shift[1], axis=1)  # apply the winning shift
         diff = np.abs(moved[..., :3] - rest_a[..., :3]).sum(-1) + np.abs(moved[..., 3] - rest_a[..., 3])
         # Where the mouth is: the centre of the strongest change below the eyes. The edit can also
         # recolour fur or redraw the eyes (Atlas's EH and AH did), so the patch is not "everything
