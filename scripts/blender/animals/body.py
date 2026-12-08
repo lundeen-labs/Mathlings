@@ -342,9 +342,9 @@ def build(aid: str, s: dict) -> Rig:
                 sh = (0.06 * sx, bc.y + (0.14 if wk == "butterfly" else -0.02), bc.z + (0.14 if wk == "butterfly" else 0.2))
                 pv = kit.pivot(f"{aid} wing", sh, body_piv)
                 if wk == "butterfly":
-                    wm = kit.painted(f"{aid} wing", s.get("wing_col", "#F48FA0"), s.get("wing_marks", []), rough=0.5, coat=0.2)
+                    wm = kit.painted(f"{aid} wing", s.get("wing_col", "#F48FA0"), rel(s.get("wing_marks", [])), rough=0.5, coat=0.2)
                     kit.ellipsoid(f"{aid} wing", (0.3 * sx, bc.y + 0.16, bc.z + 0.36), (0.3, 0.022, 0.28), pv, wm, 24, 12)
-                    kit.ellipsoid(f"{aid} wing", (0.26 * sx, bc.y + 0.19, bc.z + 0.06), (0.21, 0.02, 0.18), pv, kit.painted(f"{aid} wing2", s.get("wing_col2", s.get("wing_col", "#F48FA0")), s.get("wing_marks", []), rough=0.5), 20, 10)
+                    kit.ellipsoid(f"{aid} wing", (0.26 * sx, bc.y + 0.19, bc.z + 0.06), (0.21, 0.02, 0.18), pv, kit.painted(f"{aid} wing2", s.get("wing_col2", s.get("wing_col", "#F48FA0")), rel(s.get("wing_marks", [])), rough=0.5), 20, 10)
                 else:
                     wm = kit.painted(f"{aid} wing", s.get("wing_col", "#DCEFF7"), rough=0.08, coat=1.0)  # glassy film
                     long = 1.5 if wk == "dragonfly" else 1.0
