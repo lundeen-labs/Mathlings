@@ -211,27 +211,55 @@ def lights(sc: bpy.types.Scene) -> None:
     sc.world = w  # use it
 
 
-def outline(sc: bpy.types.Scene, px: float) -> None:
-    """The ink edge: Freestyle silhouette and border lines `px` pixels wide in the sprites' dark brown."""
-    sc.render.use_freestyle = True  # line drawing on
-    sc.render.line_thickness_mode = "ABSOLUTE"  # thickness in pixels
-    vl = sc.view_layers[0]  # the view layer
-    vl.use_freestyle = True  # on for it
-    fs = vl.freestyle_settings  # its settings
-    fs.crease_angle = math.radians(120)  # (creases are off below anyway)
-    ls = fs.linesets[0] if fs.linesets else fs.linesets.new("ink")  # one line set
-    ls.select_by_visibility = True  # visible lines only
-    ls.select_by_edge_types = True  # by edge type
-    ls.select_silhouette = False  # inner silhouettes drew dashes where the soft head blobs overlap (2026-12-08)
-    ls.select_border = True  # open edges (wing films)
-    ls.select_crease = False  # no mesh creases: the shapes are soft
-    ls.select_contour = False  # (inner contours: same dashes)
-    ls.select_external_contour = True  # and the outermost one
-    st = ls.linestyle or bpy.data.linestyles.new("ink")  # its style (an empty file has none)
-    ls.linestyle = st  # use it
-    st.color = paint._lin(INK)[:3]  # dark brown
-    st.thickness = px  # width in pixels
-    st.thickness_position = "INSIDE"  # drawn inside the silhouette, so the sprite edge stays clean
+NO_INK = ("eye", "iris", "sparkle", "mouth", "tongue", "lip", "cheek")  # face details drawn inside the head: no rim
+
+
+def ink_material() -> bpy.types.Material:
+    """The inverted-hull ink: the sprites' dark brown where the shell's far side faces the camera, see-through
+    where its near side does (that side sits in front of the part and would hide it). Renders in Cycles on the GPU."""
+    mat = bpy.data.materials.get("ink hull") or bpy.data.materials.new("ink hull")  # one shared ink
+    mat.use_nodes = True  # node graph
+    nt = mat.node_tree  # its graph
+    nt.nodes.clear()  # start empty
+    geo = nt.nodes.new("ShaderNodeNewGeometry")  # which side of a face the camera sees
+    ink = nt.nodes.new("ShaderNodeEmission")  # flat colour, unlit, like a drawn line
+    ink.inputs["Color"].default_value = paint._lin(INK)  # dark brown
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")  # nothing
+    mix = nt.nodes.new("ShaderNodeMixShader")  # choose per face side
+    out = nt.nodes.new("ShaderNodeOutputMaterial")  # the output
+    nt.links.new(geo.outputs["Backfacing"], mix.inputs["Fac"])  # flipped normals: the near side reads as backfacing
+    nt.links.new(ink.outputs[0], mix.inputs[1])  # not backfacing: the hull's far side, peeking round the silhouette: ink
+    nt.links.new(clear.outputs[0], mix.inputs[2])  # backfacing: the hull's near side, in front of the part: see-through (measured 2026-12-08)
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])  # into the output
+    return mat  # it
+
+
+def outline(sc: bpy.types.Scene, width: float) -> None:
+    """The ink edge as an inverted hull, `width` metres wide: every body part gets a twin, its normals flipped,
+    pushed out by `width` and painted with the ink, so only a rim shows round each part's silhouette. The twin
+    hangs on the part's own joint, so it follows every pose. Replaced Freestyle on 2026-12-08: Freestyle runs on
+    the CPU, one line pass per frame, and left the GPU 2-7% busy; the hull is plain geometry Cycles draws on the
+    GPU. Face details (NO_INK) get no rim. Adds one object per body part to the scene."""
+    sc.render.use_freestyle = False  # no CPU line pass
+    ink = ink_material()  # the shared ink
+    for ob in list(sc.objects):  # every part built so far
+        if ob.type != "MESH" or any(w in ob.name for w in NO_INK):  # not a body part
+            continue  # no rim
+        hull = ob.copy()  # same joint, same parent inverse, so it moves with the part
+        hull.data = ob.data.copy()  # its own mesh, so flipping it leaves the part alone
+        hull.name = f"{ob.name} ink"  # findable
+        hull.data.flip_normals()  # inside out: its near side now faces away from the camera
+        hull.data.materials.clear()  # no paint
+        hull.data.materials.append(ink)  # only ink
+        # Camera rays only: the shell encloses its part, so if light or reflections saw it the part would sit in
+        # its shadow (measured 2026-12-08: the whole body rendered near-black).
+        hull.visible_shadow = hull.visible_diffuse = hull.visible_glossy = False  # no shadow, bounce or reflection
+        hull.visible_transmission = hull.visible_volume_scatter = False  # nor through glass or fog
+        for c in ob.users_collection:  # wherever the part lives
+            c.objects.link(hull)  # the twin lives too
+        push = hull.modifiers.new("ink", "DISPLACE")  # grow the twin
+        push.strength = -width  # along the flipped (inward) normals, negative pushes it outward by `width`
+        push.mid_level = 0.0  # no texture: a uniform push
 
 
 def camera(sc: bpy.types.Scene, height: float, azimuth: float = -42.0, elevation: float = 8.0) -> bpy.types.Object:
