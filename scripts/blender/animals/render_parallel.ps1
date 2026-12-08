@@ -15,5 +15,11 @@ $jobs = foreach ($s in $slices | Where-Object { $_ }) {  # one Blender per non-e
 }
 $jobs | Wait-Process  # every share finished
 Get-ChildItem E:\tmp\render_*.log | Select-String "\[animals\]|Traceback|Error:" | ForEach-Object { $_.Line }  # per-animal timings and any failure
-& $py scripts/blender/animals/pack.py --app --ids $Ids  # pack all of them into public/sprites and the land sheets
+# Packing is CPU-only, about 80 s an animal: run one packer per worker share (serial took about 70 minutes for 53),
+# each skipping the land sheets, which need every animal of a land and are drawn once after.
+$packs = foreach ($s in $slices | Where-Object { $_ }) {  # one packer per share
+  Start-Process $py -ArgumentList "scripts/blender/animals/pack.py", "--app", "--no-sheets", "--ids", $s -NoNewWindow -PassThru -RedirectStandardOutput "E:\tmp\pack_$($s.Split(',')[0]).log"  # pack this share
+}
+$packs | Wait-Process  # every share packed
+& $py scripts/blender/animals/pack.py --app --sheets-only --ids $Ids  # the land contact sheets, from all of them
 "ALL RENDERED"  # last line

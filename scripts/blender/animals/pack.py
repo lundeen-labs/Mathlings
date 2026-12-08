@@ -104,9 +104,13 @@ def main() -> None:
     want = argv[argv.index("--ids") + 1].split(",") if "--ids" in argv else [a for v in L.values() for a in v]
     app = "--app" in argv
     src, dst = (APP_SRC, APP_OUT) if app else (SRC, OUT)
-    done = [a for a in want if (src / a / "meta.json").exists()]
-    for a in done:
-        pack(a, src, dst)
+    done = [a for a in want if (src / a / "meta.json").exists()]  # animals whose frames exist
+    if "--sheets-only" not in argv:  # --sheets-only: redraw the land sheets from what is already packed
+        for a in done:  # pack each animal's frames
+            pack(a, src, dst)
+    if "--no-sheets" in argv:  # --no-sheets: parallel packers each hold only some animals, so one later call draws the sheets
+        print(f"[pack] {len(done)} of {len(want)} animals packed into {dst.relative_to(ROOT)} (no sheets)")  # report
+        return  # sheets come from the --sheets-only call
     for land, ids in L.items():
         if not app or set(ids) & set(done):
             sheet(land, [a for a in ids if not app or a in done], app)
