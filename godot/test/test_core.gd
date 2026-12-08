@@ -89,7 +89,7 @@ func test_grading() -> void:
 	assert_true(Story.grade({"type": "compare_quantity", "a": 4, "b": 4}, "same"))
 
 
-func test_game_record_earns_a_mathling_on_mastery() -> void:
+func test_game_record_earns_a_wonderling_on_mastery() -> void:
 	var a := {"id": "t", "type": "ten_frame_build", "target": 2, "frames": 1, "skills": ["number_sense.count"]}
 	var newly := []
 	for i in 30:

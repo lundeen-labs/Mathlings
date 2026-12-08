@@ -5,7 +5,7 @@ Copyright (c) 2008 Toby Smithe (Debian packaging)
 
 "I hereby release Fluid under the MIT license, as described in COPYING." (Frank Wen, README)
 
-The Mathlings music in this folder was played on this soundfont by FluidSynth 2.3.4. The licence:
+The Wonderlings music in this folder was played on this soundfont by FluidSynth 2.3.4. The licence:
 
 MIT License
 

@@ -9,6 +9,6 @@
   "licenceSource": "/usr/share/doc/fluid-soundfont-gm/copyright"
  },
  "renderer": {"name": "FluidSynth", "version": "2.3.4", "licence": "LGPL-2.1 (a build tool; not shipped)"},
- "ambience": "Synthesized for Mathlings with numpy; no recordings or sample libraries.",
+ "ambience": "Synthesized for Wonderlings with numpy; no recordings or sample libraries.",
  "creditLine": "Music played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence)."
 }

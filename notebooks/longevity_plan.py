@@ -21,9 +21,9 @@ def _():
 def _(mo):
     mo.md(
         """
-# Mathlings for years: the longevity roadmap (2026-11-29)
+# Wonderlings for years: the longevity roadmap (2026-11-29)
 
-**Problem.** Tyler wants Mathlings to "blow up and stay around for years" without breaking a single
+**Problem.** Tyler wants Wonderlings to "blow up and stay around for years" without breaking a single
 non-negotiable. Six research tracks (stores and compliance, languages, evidence without tracking,
 sustainability, the living world, engineering health) each produced gaps, recommendations and
 decisions, and each was revised after an adversarial critique.
@@ -717,8 +717,8 @@ def _(Path, duckdb, mo, os, pd):
         DECISIONS, columns=["id", "decision", "options", "trade_offs", "default", "decide_by", "refs"]
     )
 
-    # Same file as the research board (already gitignored); override with MATHLINGS_DUCKDB.
-    _db_path = os.environ.get("MATHLINGS_DUCKDB") or str(Path(mo.notebook_dir()) / "research.duckdb")
+    # Same file as the research board (already gitignored); override with WONDERLINGS_DUCKDB.
+    _db_path = os.environ.get("WONDERLINGS_DUCKDB") or str(Path(mo.notebook_dir()) / "research.duckdb")
     db_note = f"DuckDB file: `{_db_path}`"
     try:
         con = duckdb.connect(_db_path)

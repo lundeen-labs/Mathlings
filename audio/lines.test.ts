@@ -81,7 +81,7 @@ describe("allNarrationLines", () => {
     const byId = new Map(lines.map((line) => [line.id, line])); // every line by id
     expect(byId.get(narrationLineId("This way to Word Waterfall, for reading!", "newton"))?.kinds).toContain("world"); // Newton at the Jungle's east arrow
     expect(byId.get(narrationLineId("Newton is still painting this land!", "dash"))?.kinds).toContain("world"); // Dash on Word Waterfall's page
-    expect(byId.get(narrationLineId("This way to Mathlings Jungle, for math!", "shelly"))?.speaker).toBe("shelly"); // Shelly speaks at her own land's arrows, drawn or not
+    expect(byId.get(narrationLineId("This way to Wonderlings Jungle, for math!", "shelly"))?.speaker).toBe("shelly"); // Shelly speaks at her own land's arrows, drawn or not
     expect(byId.get(narrationLineId("Click, clack! I am Shelly the Hermit Crab. Let's look in the pools!", "shelly"))?.kinds).toContain("world"); // her hello on the Reef's page
     expect(lines.filter((line) => line.kinds.includes("world"))).toHaveLength(109); // 109 World lines, all different now that every land has its own host and every guide its own hello
   });
@@ -142,7 +142,13 @@ describe("narration pipeline outputs", () => {
     ((line.kinds.includes("story") || line.kinds.includes("world")) &&
       (BATCH_VOICES.has(line.speaker) || BATCH_WORDS.test(line.text) || BATCH_NAMES.some((name) => line.text.includes(name))));
   const reefRendered = lines.some((line) => reefItemLine(line) && manifestIds.has(line.id)); // has the batch been rendered
-  const sprited = lines.filter((line) => (worldRendered || !worldOnly(line)) && (reefRendered || !reefBatch(line))); // the lines the sprite must hold now
+  // The rename to Wonderlings (2026-12-08) changed the text of every line that names the app or its creatures, so
+  // those lines are a third batch under the same rule: device voice until rendered, then all of them at once.
+  const renameBatch = (line: (typeof lines)[number]) => /Wonderling/.test(line.text);
+  const renameRendered = lines.some((line) => renameBatch(line) && manifestIds.has(line.id)); // has the rename batch been rendered
+  const sprited = lines.filter(
+    (line) => (worldRendered || !worldOnly(line)) && (reefRendered || !reefBatch(line)) && (renameRendered || !renameBatch(line)),
+  ); // the lines the sprite must hold now
 
   it("scripts/narration/lines.json is the current line list", () => {
     const written = readJson<{ lines: unknown }>("scripts/narration/lines.json");

@@ -76,7 +76,7 @@ export const DECODE_RATE = 24000;
 export const STEADY_BUDGET_BYTES = 24 * 1024 * 1024;
 export const TRANSIENT_BUDGET_BYTES = 48 * 1024 * 1024;
 
-const ENCODING_KEY = "mathlings.musicEncoding"; // which encoding worked on this device (no child data)
+const ENCODING_KEY = "wonderlings.musicEncoding"; // which encoding worked on this device (no child data)
 
 /** Whether a stem is kept mono: the bed and the motifs are; ambience keeps its width (critique H2). */
 export function stemIsMono(stem: Stem): boolean {

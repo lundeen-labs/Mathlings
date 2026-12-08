@@ -22,7 +22,7 @@ def _():
 def _(mo):
     mo.md(
         r"""
-# Mathlings music: loudness, seams and the voice over the music
+# Wonderlings music: loudness, seams and the voice over the music
 
 **Problem.** Every land has music now (`scripts/music/`, rendered into `public/audio/music/`). Nobody who
 built it can hear it, so every claim rests on measurement. This board loads every measurement of
@@ -73,7 +73,7 @@ def _(Path, duckdb, json, pd):
     ])
     import os
 
-    _db_path = os.environ.get("MATHLINGS_DUCKDB") or str(ROOT / "notebooks" / "research.duckdb")  # gitignored
+    _db_path = os.environ.get("WONDERLINGS_DUCKDB") or str(ROOT / "notebooks" / "research.duckdb")  # gitignored
     try:
         db = duckdb.connect(_db_path)
     except duckdb.IOException:  # another notebook holds the file

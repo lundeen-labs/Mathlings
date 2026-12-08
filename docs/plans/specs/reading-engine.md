@@ -239,7 +239,7 @@ memory or earlier repository research and must be confirmed before it is quoted 
 
 Most of these claims are the makers' own descriptions. Treat them as design input, not evidence.
 
-| App | What it does | Call | Mathlings version | Source |
+| App | What it does | Call | Wonderlings version | Source |
 |---|---|---|---|---|
 | Khan Academy Kids | Read-along books highlight each word as it is spoken; children can listen, read with an adult or read alone; ELA activities adapt to the child. | **Adopt** the highlighting and the three modes. | The three reads in Echo Library: hear it, tap along, read alone. The underline follows the audio's own position, never a timer. | https://www.khanacademy.org/kids/ela; accessibility statement: https://khankids.zendesk.com/hc/en-us/articles/4914881968283-Our-Accessibility-Statement |
 | Duolingo ABC | 700+ short lessons in alphabet, phonics and sight words; tracing; stories that get longer; offline. Claims a 28% gain after 9 weeks (company claim). | **Adapt** the short items and the growing stories. **Avoid** any streak or daily-goal mechanics. | Short items inside a place, books that grow with the letter sets, no streaks. | https://apps.apple.com/us/app/learn-to-read-duolingo-abc/id1440502568 |

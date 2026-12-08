@@ -1,15 +1,15 @@
 /**
- * Background stories for the Mathlings Jungle, the Coral Reef, the Sky Isles and the Sunny Desert
+ * Background stories for the Wonderlings Jungle, the Coral Reef, the Sky Isles and the Sunny Desert
  * (22 animals). Rules: `../backstory.ts`.
  */
 
 import type { Backstory } from "../backstory"; // the shape of one animal's story
 
 export const GROUP_A: Backstory[] = [
-  // Mathlings Jungle
+  // Wonderlings Jungle
   {
     id: "newton",
-    home: "Newton lives in the Mathlings Jungle, and he welcomes every child who comes.",
+    home: "Newton lives in the Wonderlings Jungle, and he welcomes every child who comes.",
     story:
       "Newton wears his graduation cap because he still loves to learn. He walks slowly and thinks before he speaks. When a friend is stuck, he gives a small hint, then waits.",
     fact: "An elephant uses its trunk to smell, to drink and to say hello.",
@@ -19,7 +19,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "beaker",
-    home: "Beaker lives in Banana Grove in the Mathlings Jungle, on a round platform ringed by banana trees.",
+    home: "Beaker lives in Banana Grove in the Wonderlings Jungle, on a round platform ringed by banana trees.",
     story:
       "Beaker wears goggles and a lab coat to explore. Every banana is a little science test to him. He counts them, one at a time, so his tests are fair.",
     fact: "Monkeys hold things with their hands and feet. Some use their tails too.",
@@ -29,7 +29,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "rhythm",
-    home: "Rhythm lives at Lily Pond in the Mathlings Jungle, on a giant lily pad in the pond.",
+    home: "Rhythm lives at Lily Pond in the Wonderlings Jungle, on a giant lily pad in the pond.",
     story:
       "Rhythm makes jungle music with plips and plops. He hops in fives and tens to keep the beat. His songs help friends remember how to make ten.",
     fact: "A frog starts life as a tadpole that swims with a tail.",
@@ -39,7 +39,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "atlas",
-    home: "Atlas lives at Tower Cliffs in the Mathlings Jungle, on a grassy ledge halfway up the cliffs.",
+    home: "Atlas lives at Tower Cliffs in the Wonderlings Jungle, on a grassy ledge halfway up the cliffs.",
     story:
       "Atlas is big and strong, but he moves with care. He builds towers from bamboo tens and single nuts. He likes to build them together with a friend.",
     fact: "Gorillas build a new nest of leaves to sleep in every night.",
@@ -49,7 +49,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "pixel",
-    home: "Pixel lives at Seesaw River in the Mathlings Jungle, on a mossy rock beside the log seesaw.",
+    home: "Pixel lives at Seesaw River in the Wonderlings Jungle, on a mossy rock beside the log seesaw.",
     story:
       "Pixel loves puzzles, and the seesaw is her favourite one. She watches both sides of it at the same time. She helps friends make the two sides equal.",
     fact: "A chameleon moves each eye on its own. It can look two ways at once.",
@@ -79,7 +79,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "echo",
-    home: "Echo lives in the Mathlings Jungle and flies between the tall tree levels.",
+    home: "Echo lives in the Wonderlings Jungle and flies between the tall tree levels.",
     story:
       "Echo loves to talk with every friend in the jungle. She says words back so they are easy to remember. She cheers whenever someone tries again.",
     fact: "Parrots can copy sounds they hear, even words.",
@@ -99,7 +99,7 @@ export const GROUP_A: Backstory[] = [
   },
   {
     id: "journey",
-    home: "Journey lives in the Mathlings Jungle and floats from flower to flower.",
+    home: "Journey lives in the Wonderlings Jungle and floats from flower to flower.",
     story:
       "Journey was once a caterpillar who could only crawl. She changed, little by little, into a butterfly. Now she reminds friends that everyone grows with practice.",
     fact: "A butterfly tastes with its feet.",

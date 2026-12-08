@@ -515,8 +515,8 @@ matching the real sky, and is not graded.
 ```ts
 // space/hemisphere.ts (new)
 export const SKY_SETTING_KEY = "skyHemisphere";                // its own key in the settings store
-export async function loadHemisphere(db: IDBPDatabase<MathlingsDB>): Promise<Hemisphere>; // "north" when unset or invalid
-export async function saveHemisphere(db: IDBPDatabase<MathlingsDB>, h: Hemisphere): Promise<void>;
+export async function loadHemisphere(db: IDBPDatabase<WonderlingsDB>): Promise<Hemisphere>; // "north" when unset or invalid
+export async function saveHemisphere(db: IDBPDatabase<WonderlingsDB>, h: Hemisphere): Promise<void>;
 /** The one picture transform: in the south, Moon pictures, the sun's arc and star pictures are mirrored left to right. */
 export function mirrorFor(h: Hemisphere): 1 | -1;
 export function constellationOrder(h: Hemisphere): readonly ConstellationId[]; // the Southern Cross first in the south

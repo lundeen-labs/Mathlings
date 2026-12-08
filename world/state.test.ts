@@ -44,7 +44,7 @@ describe("world state", () => {
     expect(landLabel("reef", ["star", "ring", "half", "ring"])).toBe("Coral Reef. Math. Four places, one helped. Host: Shelly the Hermit Crab."); // world-design §4 example: the reef is open
     expect(landLabel("sky", ["ring", "ring", "ring", "ring"])).toBe("Sky Isles. Math. Four places, none helped. Host: Bluebell the Bluebird. Being painted."); // a land not built yet says so
     expect(reef.places).toHaveLength(4); // the label's "Four" comes from the data
-    expect(landLabel("jungle", landDots("jungle", story, {}))).toBe("Mathlings Jungle. Math. Seven places, none helped. Host: Newton the Elephant."); // a built land has no painted note
+    expect(landLabel("jungle", landDots("jungle", story, {}))).toBe("Wonderlings Jungle. Math. Seven places, none helped. Host: Newton the Elephant."); // a built land has no painted note
   });
 
   it("labels a signpost with direction, land, subject and area count", () => {
@@ -82,7 +82,7 @@ describe("world state", () => {
     const subjects = rows.filter((r) => r.kind === "subject"); // one row per subject
     expect(subjects.map((r) => [r.name, r.lands, r.areas])).toEqual([["Math", 8, 35], ["Reading", 3, 16], ["Science", 3, 13]]); // world-design §1 table
     const grove = storyLand("jungle").places[0]; // Banana Grove's skills
-    const some = worldKey(new Set(grove.skills)).find((r) => r.name === "Mathlings Jungle"); // the Jungle's row with Banana Grove mastered
+    const some = worldKey(new Set(grove.skills)).find((r) => r.name === "Wonderlings Jungle"); // the Jungle's row with Banana Grove mastered
     expect(some && some.mastered).toBe(grove.skills.length); // its skills count as mastered
     expect(percent(1, 4)).toBe("25%"); // a whole percentage
     expect(percent(0, 0)).toBe("no skills"); // nothing to share

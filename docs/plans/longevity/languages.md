@@ -108,7 +108,7 @@ are what to check, not findings.
 | Matific | Many languages incl. Spanish (U) | Paid | Games | To verify |
 | Todo Math | 8 languages (`docs/research/competitors.md`) | Paid | Game | Repo source |
 
-Restated precisely: the gap Mathlings can claim is the **combination** of free, no ads or purchases, voice-first
+Restated precisely: the gap Wonderlings can claim is the **combination** of free, no ads or purchases, voice-first
 for pre-readers, manipulatives with CPA, mastery-gated, and a Spanish grown-up area. Do not imply that nothing
 free exists in Spanish.
 
@@ -210,7 +210,7 @@ often differ in their stronger language.
   `msg("ask.ten_frame.pictorial", { n, piece: "dot" })`. Pure functions stay pure and unit-tested.
 - **Each message carries context for the translator**: who says it (`speaker`), its kind (ask, praise, hint,
   correction, story, world), what is on screen at that moment, a length limit for buttons, and the
-  [CPA](../../superpowers/specs/2026-05-28-mathlings-design.md) tier. A translator who knows that Rhythm the
+  [CPA](../../superpowers/specs/2026-05-28-wonderlings-design.md) tier. A translator who knows that Rhythm the
   frog says this while the child hops on lily pads writes a better line.
 - **The lexicon holds the pieces.** Spanish `banana` is `{ one: "plátano", other: "plátanos", gender: "masculine" }`
   and `shell` is `{ one: "concha", other: "conchas", gender: "feminine" }`. A message selects on the gender
@@ -407,7 +407,7 @@ language; many tablets have no offline Spanish voice, and `pickVoice` filters to
   22 April 2026 ([Federal Register](https://www.federalregister.gov/documents/2025/04/22/2025-05904/childrens-online-privacy-protection-rule)).
   Parents still read what the app does and does not do. The FTC's policy on foreign-language advertising
   ([16 CFR 14.9](https://www.ecfr.gov/current/title-16/chapter-I/subchapter-A/part-14/section-14.9)) is read by
-  FTC commissioners as requiring disclosures in the language of the target audience. Mathlings has no ads, but
+  FTC commissioners as requiring disclosures in the language of the target audience. Wonderlings has no ads, but
   the principle is the one parents expect: a Spanish app explains itself in Spanish.
 - **Credits keep their license wording** (CC BY attributions for voices and datasets), with a translated line
   beside them.
@@ -481,7 +481,7 @@ the wrong thing.
   (dieciséis), 21-29 are one word (veintiuno), and from 31 the "y" shows the parts (treinta y uno). French says
   70 as sixty-ten, 80 as four-twenties and 90 as four-twenties-ten, except in Belgium and Switzerland. Indonesian,
   Swahili teens, Mandarin and Vietnamese are transparent.
-- **What changes in Mathlings:** Tower Cliffs' teen-number hints ("13 is 10 and 3") stay true in every language,
+- **What changes in Wonderlings:** Tower Cliffs' teen-number hints ("13 is 10 and 3") stay true in every language,
   but the words do not carry the help. In Spanish the hint must say "trece es diez y tres" and let the rods show
   it. For 16-19 it can lean on the word itself. A French place-value land needs extra care around 70-99. Hints
   are written per language by a math educator, not translated sentence by sentence.
@@ -496,7 +496,7 @@ the wrong thing.
 
 ### 4.3 Notation and units, by region
 
-| Topic | Variation | Mathlings land affected |
+| Topic | Variation | Wonderlings land affected |
 |---|---|---|
 | Thousands separator | 1,000 (US, MX) / 1000 (ES) / 1.000 (BR, AR, CO) / 1 000 (FR) | Mountains (to 1000) |
 | Decimal mark | point / comma | Later grades |
@@ -506,7 +506,7 @@ the wrong thing.
 | Length and weight | US customary and metric in CCSS; metric only elsewhere | Sky Isles, Desert |
 | Clock and calendar | 12 or 24 hours; week starts Sunday or Monday | Time activities |
 
-A US Spanish-speaking child stays on the US region. The region becomes a real choice only when Mathlings ships
+A US Spanish-speaking child stays on the US region. The region becomes a real choice only when Wonderlings ships
 outside the US.
 
 ### 4.4 Grammar: plural, gender, address
@@ -520,7 +520,7 @@ outside the US.
   verbs addressed to "you", so neutral copy is not always possible. These languages need the `address` setting
   (3.1). Android 14 added a Grammatical Inflection API for exactly this
   ([Android](https://developer.android.com/about/versions/14/features/grammatical-inflection)), which shows the
-  platforms treat it as a normal setting. Mathlings asks the grown-up, stores the answer on the device, and never
+  platforms treat it as a normal setting. Wonderlings asks the grown-up, stores the answer on the device, and never
   asks for the child's sex as such.
 
 ### 4.5 Character voice: sounds, names, catchphrases
@@ -533,8 +533,8 @@ outside the US.
 - **Names that mean something** (Rhythm, Echo, Palette, Journey, Sage) may not work. "Rhythm" is hard to say in
   Spanish; "Ritmo" means the same thing. Invented and proper names (Newton, Beaker, Atlas, Pixel, Shelly, Otto) can
   stay. Section 9 has the decision.
-- **The brand stays "Mathlings"** in every language, like a character name. The store subtitle carries the
-  language ("Mathlings: matemáticas para peques").
+- **The brand stays "Wonderlings"** in every language, like a character name. The store subtitle carries the
+  language ("Wonderlings: matemáticas para peques").
 
 ### 4.6 Vocabulary and culture
 
@@ -549,14 +549,14 @@ outside the US.
 
 ### 4.7 Show, then say (a design rule for every language)
 
-ST Math teaches without words because each puzzle shows its goal (`docs/research/competitors.md`). Mathlings is
+ST Math teaches without words because each puzzle shows its goal (`docs/research/competitors.md`). Wonderlings is
 voice-first instead, which suits pre-readers but ties every activity to a voice pack. Make the first hint rung
 (`nudge`) a wordless demonstration as well as a sentence. **Revision 2: the demonstration never acts on the child's
 board toward the answer**, because for "Put 1 dot" or a one-hop number-line item, dragging "the first counter" *is*
 the answer, which breaks the hint ladder's rule never to auto-solve the first miss. The ghost hand shows the
 gesture on a **neutral copy**: a demo counter that returns to its tray, or a small practice board beside the real
 one. Items with targets of 2 or less get a gesture cue only (a pulse on the tray). A test in `player/hints` asserts
-that no nudge changes the child's board state. Then an activity still makes sense in a language Mathlings has not
+that no nudge changes the child's board state. Then an activity still makes sense in a language Wonderlings has not
 recorded yet, or for a child whose language is not offered. This also helps children with hearing loss.
 
 ## 5. Right-to-left, later
@@ -693,7 +693,7 @@ longevity roadmap board is `notebooks/longevity_plan.py`.
 2. **Ship Spanish (`es-419`) for all math lands, the interface, the grown-up area, the store listings and the
    privacy policy.** Native reference voices, an educator reviewer, a family play test. Label the reading lands
    "Reading in English". Why: the largest need and audience per unit of work, a clear gap against free rivals, and
-   a strong reason for teachers in bilingual and dual-language classrooms to recommend Mathlings.
+   a strong reason for teachers in bilingual and dual-language classrooms to recommend Wonderlings.
 3. **Language as a dimension of the voicepacks spec's packs** (3.4), bundled in the native apps by its staged
    default, plus an engine longevity plan (pin and mirror Chatterbox, evaluate the es-mx-latam finetune, test a
    maintained successor). Why: without packs, two languages and a few more lands push the mobile install past what

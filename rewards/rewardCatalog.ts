@@ -9,7 +9,7 @@
  *   "Jungle helper"; every other land's souvenir, such as the Coral Reef's shell porthole), plus
  *   four milestones for skills mastered in total (1, 3, 5, 7). A place that opens gets its stickers
  *   with no edit here.
- * - Characters: the 8 Mathlings from `catalog.ts` (Jungle only: they have no art of their own yet), read from `MATHLINGS` (same ids, so saves that
+ * - Characters: the 8 Wonderlings from `catalog.ts` (Jungle only: they have no art of their own yet), read from `WONDERLINGS` (same ids, so saves that
  *   copied the old `collection` into `rewardsOwned` keep them), each earned by mastering its skill.
  * - Backgrounds: the jungle path (always yours, the starting scenery), one per Jungle place earned
  *   by helping it, and the whole jungle map earned by helping the Jungle.
@@ -18,17 +18,17 @@
  *
  * Art: every picture is a file under `public/` that the app already draws: an animal's sprite frame
  * (`public/sprites/<animal>/`) or a painted jungle scene (`public/sprites/jungle/`). Items without
- * their own art yet (stickers, Mathlings, decorative themes) borrow the matching guide's frame or a
+ * their own art yet (stickers, Wonderlings, decorative themes) borrow the matching guide's frame or a
  * scene painting as their preview until dedicated art ships.
  */
 
-import { SKILL_DAG } from "../mastery/dag"; // the skill graph: labels for skills a Mathling does not name
+import { SKILL_DAG } from "../mastery/dag"; // the skill graph: labels for skills a Wonderling does not name
 import { LANDS, livePlaces } from "../story/lands"; // open lands build their stickers; names write the rules
 import type { Land, Place } from "../story/types"; // the land and place shapes
 import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // which painted scene each Jungle place plays in
 import type { AnimalId } from "../game/characters/types"; // the ten cast animals that have sprite frames
-import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog"; // the 8 Mathlings and the 4 Jungle regions
-import { PRACTICE } from "./friends"; // each Mathling's skill as the thing a child practises ("making ten")
+import { WONDERLINGS, REGIONS, wonderlingForSkill } from "./catalog"; // the 8 Wonderlings and the 4 Jungle regions
+import { PRACTICE } from "./friends"; // each Wonderling's skill as the thing a child practises ("making ten")
 import type { ArtRef, EarnRule, RewardItem } from "./rewardTypes"; // the catalogue's shapes
 
 /** The sprite sequences a reward picture may borrow (a subset of `SEQUENCE_FRAMES` in `game/characters/sprites.ts`). */
@@ -37,7 +37,7 @@ type SpriteSequence = "idle" | "welcome" | "celebrate1" | "celebrate2" | "celebr
 /** The painted jungle scenes (the `JungleVariant` names in `game/environment/JungleBackdrop.tsx`). */
 type SceneVariant = "journey" | "grove" | "pond" | "cliffs" | "river"; // the five painted places
 
-/** The first land, whose Mathlings, backgrounds and "Jungle helper" sticker are older than the other lands' rewards. */
+/** The first land, whose Wonderlings, backgrounds and "Jungle helper" sticker are older than the other lands' rewards. */
 export const LIVE_LAND_ID = "jungle"; // the Jungle
 
 /** Skill-count milestones that earn a milestone sticker. */
@@ -67,13 +67,13 @@ export function sceneArt(variant: SceneVariant, phase: number): ArtRef {
 }
 
 /**
- * The words a child practises for one skill: the Mathling's practice phrase when the skill has a
- * Mathling, else the skill's DAG label in lower case, else the raw id. Input: a skill id.
+ * The words a child practises for one skill: the Wonderling's practice phrase when the skill has a
+ * Wonderling, else the skill's DAG label in lower case, else the raw id. Input: a skill id.
  * Returns the phrase. Changes nothing.
  */
 function skillWords(skill: string): string {
-  const mathling = mathlingForSkill(skill); // the Mathling bound to this skill, if any
-  if (mathling && PRACTICE[mathling.id]) return PRACTICE[mathling.id]; // "making ten", "tens and ones"
+  const wonderling = wonderlingForSkill(skill); // the Wonderling bound to this skill, if any
+  if (wonderling && PRACTICE[wonderling.id]) return PRACTICE[wonderling.id]; // "making ten", "tens and ones"
   return SKILL_DAG[skill]?.label.toLowerCase() ?? skill; // fall back to the graph's label, then the id itself
 }
 
@@ -94,7 +94,7 @@ function placeName(placeId: string): string {
  * `LANDS`. Changes nothing.
  */
 function landName(landId: string): string {
-  return LANDS.find((l) => l.id === landId)?.name ?? landId; // "Mathlings Jungle"
+  return LANDS.find((l) => l.id === landId)?.name ?? landId; // "Wonderlings Jungle"
 }
 
 /**
@@ -171,11 +171,11 @@ export function souvenirName(souvenir: string): string {
 /** One sticker per skill of a live place, pictured by the place's guide celebrating (a different celebration per skill). */
 function skillStickers(land: Land, place: Place): RewardItem[] {
   return place.skills.map((skill, i) => {
-    const mathling = mathlingForSkill(skill); // a Jungle skill's Mathling names its sticker, so saved ids stay the same
+    const wonderling = wonderlingForSkill(skill); // a Jungle skill's Wonderling names its sticker, so saved ids stay the same
     return item({
-      id: `sticker.skill.${mathling?.id ?? skill}`, // e.g. "sticker.skill.tenny", "sticker.skill.subtraction.part_whole"
+      id: `sticker.skill.${wonderling?.id ?? skill}`, // e.g. "sticker.skill.tenny", "sticker.skill.subtraction.part_whole"
       kind: "sticker", // lives in the sticker book
-      name: `${mathling?.concept ?? SKILL_DAG[skill]?.label ?? skill} sticker`, // e.g. "Make ten sticker", "Parts and whole sticker"
+      name: `${wonderling?.concept ?? SKILL_DAG[skill]?.label ?? skill} sticker`, // e.g. "Make ten sticker", "Parts and whole sticker"
       rule: { type: "skillMastered", skill }, // earned by mastering this skill
       art: guideArt(land, place, SKILL_STICKER_SEQUENCE[i % SKILL_STICKER_SEQUENCE.length], 1), // the place's guide celebrating
     });
@@ -269,14 +269,14 @@ export const STICKER_SECTIONS: readonly StickerSection[] = [
 /** Every sticker, section by section: each open land's skills, places and land sticker, then the milestones. */
 export const STICKERS: readonly RewardItem[] = STICKER_SECTIONS.flatMap((s) => s.stickers); // today: Jungle 13 + Coral Reef 7 + milestones 4 = 24
 
-/** The 8 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
-export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
+/** The 8 Wonderlings as corner companions, read from `WONDERLINGS` (same ids, so old saves keep them). */
+export const CHARACTERS: readonly RewardItem[] = WONDERLINGS.map((m) =>
   item({
-    id: m.id, // the Mathling's own id ("tally"), as stored by the old `collection` store
+    id: m.id, // the Wonderling's own id ("tally"), as stored by the old `collection` store
     kind: "character", // a corner companion
     name: m.name, // "Tally"
     rule: { type: "skillMastered", skill: m.skill }, // earned by mastering its skill, as `award.ts` always did
-    art: spriteArt(region(m.region).guide, "idle", 1), // its region's guide, until Mathling art ships
+    art: spriteArt(region(m.region).guide, "idle", 1), // its region's guide, until Wonderling art ships
   }),
 );
 

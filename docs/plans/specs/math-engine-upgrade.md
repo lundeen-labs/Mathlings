@@ -242,7 +242,7 @@ or sends anything off the device.
 
 ### 2.4 What the research does not settle
 
-- **Quick looks without flashing.** Subitizing research uses brief exposure, and Mathlings bans timers. The
+- **Quick looks without flashing.** Subitizing research uses brief exposure, and Wonderlings bans timers. The
   in-flight `quick_look` keeps arrangements in view. A child can still count one by one; that is a valid
   strategy, so quick-look items count as correct or not, with no speed signal. The match variant
   (same count, different arrangement) checks seeing structure without speed.
@@ -831,7 +831,7 @@ waves (§8.1). Each area lists at least 3 `type:variant` kinds. Skills marked NE
 §2.2 and move into `SKILL_DAG` with their area. Standard codes for PreK strands use ELOF (check numbering
 before external use, architecture.md §6).
 
-#### Mathlings Jungle (PreK to Grade 1)
+#### Wonderlings Jungle (PreK to Grade 1)
 
 | Area (guide, sound) | Kinds: variants (#) | Skills (standards) | Board and pieces | Engines | Wave |
 |---|---|---|---|---|---|

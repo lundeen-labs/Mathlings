@@ -45,7 +45,7 @@ def families_on_disk() -> list[str]:
 
 
 def parse(argv: list[str]) -> argparse.Namespace:
-    ap = argparse.ArgumentParser(prog="build.py", description="Render Mathlings piece sprites with Blender.")
+    ap = argparse.ArgumentParser(prog="build.py", description="Render Wonderlings piece sprites with Blender.")
     ap.add_argument("families", nargs="*", help="model files under scripts/blender/models/, without .py")
     ap.add_argument("--all", action="store_true", help="every family")
     ap.add_argument("--only", default="", help="comma-separated asset ids")

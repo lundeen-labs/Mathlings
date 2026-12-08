@@ -22,7 +22,7 @@ def bands(col, at, w=0.03):
 
 
 SPECS = {
-    # ---------------- Mathlings Jungle ----------------
+    # ---------------- Wonderlings Jungle ----------------
     "newton": dict(plan="quad", col="#8EC5E8", belly="#C9E4F5", ears=["elephant"], inner_ear="#C8B3E8", snout="trunk", leg=0.18, leg_r=0.085, head=0.38,
                    head_extras=["cap"], feet="#7AA9C9", tail="short"),
     "beaker": dict(plan="upright", col="#E8873A", belly="#F6C9A0", face="#F8D2B0", face_lo=0.45, ears=["round"], inner_ear="#F6C9A0", tail="curl",

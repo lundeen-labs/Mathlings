@@ -1,4 +1,4 @@
-"""Music theory for the Mathlings music sheets: scales, chords, voicings and the consonance rules.
+"""Music theory for the Wonderlings music sheets: scales, chords, voicings and the consonance rules.
 
 Everything here is pure (no files, no randomness). Pitches are MIDI note numbers; pitch classes and
 scale steps are semitones above the land's tonic.

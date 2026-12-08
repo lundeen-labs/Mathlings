@@ -69,7 +69,7 @@ export interface SoundEngine {
   adopt(ctx: AudioContext): void;
 }
 
-const PREVIEW_KEY = "mathlings.soundscapePreview"; // this device's listening preview (no child data)
+const PREVIEW_KEY = "wonderlings.soundscapePreview"; // this device's listening preview (no child data)
 const GESTURES = ["pointerup", "touchend", "keydown", "click"] as const;
 
 let enabledMemo: boolean | null = null; // soundscapeOn(), worked out once

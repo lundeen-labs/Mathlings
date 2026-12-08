@@ -1,4 +1,4 @@
-"""The Mathlings piece-art style kit: everything a model file needs to make a game piece look like it
+"""The Wonderlings piece-art style kit: everything a model file needs to make a game piece look like it
 belongs in the painted world (chunky, toy-like, cel-shaded, ink-outlined, softly lit), and the one
 render path that turns it into the WebP sprite the app ships.
 
@@ -191,7 +191,7 @@ def _configure(scene: bpy.types.Scene) -> None:
     scene.view_settings.look = "None"
     scene.view_settings.exposure = 0.0
     scene.view_settings.gamma = 1.0
-    world = bpy.data.worlds.new("mathlings void")
+    world = bpy.data.worlds.new("wonderlings void")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
     scene.world = world
@@ -210,7 +210,7 @@ def sun_unit() -> float:
     if _SUN_UNIT is not None:
         return _SUN_UNIT
     main = bpy.context.window.scene if bpy.context.window else bpy.context.scene
-    scene = bpy.data.scenes.new("mathlings light check")
+    scene = bpy.data.scenes.new("wonderlings light check")
     _configure(scene)
     scene.render.film_transparent = False
     scene.render.resolution_x = scene.render.resolution_y = 8
@@ -249,7 +249,7 @@ def sun_unit() -> float:
     cam_obj.rotation_euler = (math.radians(90.0), 0.0, math.radians(180.0))  # looking along -Y
     scene.collection.objects.link(cam_obj)
     scene.camera = cam_obj
-    with tempfile.TemporaryDirectory(prefix="mathlings-light-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="wonderlings-light-") as tmp:
         scene.render.filepath = str(Path(tmp) / "check.exr")
         bpy.ops.render.render(write_still=True, scene=scene.name)
         img = bpy.data.images.load(scene.render.filepath)
@@ -422,7 +422,7 @@ def mesh_object(name: str, verts: Sequence[Sequence[float]], faces: Sequence[Seq
 
 def _hull_push_group() -> bpy.types.NodeTree:
     """Geometry Nodes: move the vertices of the `ml_hull` group (the Solidify's new shell) by Offset."""
-    name = "mathlings hull push"
+    name = "wonderlings hull push"
     if name in bpy.data.node_groups:
         return bpy.data.node_groups[name]
     ng = bpy.data.node_groups.new(name, "GeometryNodeTree")
@@ -673,7 +673,7 @@ def render_sprite(
             break
     x0, x1, y0, y1, z0, z1 = _bounds(objs, rot)
 
-    cam_data = bpy.data.cameras.new("mathlings camera")
+    cam_data = bpy.data.cameras.new("wonderlings camera")
     cam_data.type = "ORTHO"
     if box_w >= box_h:
         cam_data.sensor_fit = "HORIZONTAL"
@@ -684,7 +684,7 @@ def render_sprite(
     depth = z1 - z0
     cam_data.clip_start = max(1e-4, depth * 0.01)
     cam_data.clip_end = depth * 3 + 10 * world_per_px * max(box_w, box_h)
-    cam = bpy.data.objects.new("mathlings camera", cam_data)
+    cam = bpy.data.objects.new("wonderlings camera", cam_data)
     scene.collection.objects.link(cam)
     centre_cam = Vector(((x0 + x1) / 2, (y0 + y1) / 2, z1 + depth + world_per_px * 4))
     cam.matrix_world = Matrix.Translation(rot @ centre_cam) @ rot.to_4x4()
@@ -698,7 +698,7 @@ def render_sprite(
     stem = asset_id if state is None else f"{asset_id}_{state}"
     target_dir = (out_dir or PUBLIC / PIECES_DIR / family)
     target_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="mathlings-piece-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="wonderlings-piece-") as tmp:
         for d in sorted(set(densities)):
             raw = Path(tmp) / f"{stem}@{d}x.png"
             scene.render.resolution_x = box_w * d * SUPERSAMPLE
@@ -718,11 +718,11 @@ def render_sprite(
 
 
 def _outside_python() -> str | None:
-    """A Python with Pillow outside Blender: MATHLINGS_PYTHON, else the first on PATH. On Windows the
+    """A Python with Pillow outside Blender: WONDERLINGS_PYTHON, else the first on PATH. On Windows the
     `python3` on PATH is usually the Microsoft Store stub (it only prints an install hint), so there
     `python` and the `py` launcher are tried and anything under WindowsApps is skipped."""
-    if os.environ.get("MATHLINGS_PYTHON"):
-        return os.environ["MATHLINGS_PYTHON"]
+    if os.environ.get("WONDERLINGS_PYTHON"):
+        return os.environ["WONDERLINGS_PYTHON"]
     for name in ("python", "py") if os.name == "nt" else ("python3", "python"):
         found = shutil.which(name)
         if found and "WindowsApps" not in found:
@@ -742,7 +742,7 @@ def run_post(step: str, job: dict) -> None:
     except ImportError:
         python = _outside_python()
         if not python:
-            raise RuntimeError("Pillow is missing: pip install Pillow into Blender's Python, or set MATHLINGS_PYTHON")
+            raise RuntimeError("Pillow is missing: pip install Pillow into Blender's Python, or set WONDERLINGS_PYTHON")
         subprocess.run([python, str(Path(__file__).with_name("post.py")), step, json.dumps(job)], check=True)
         return
     import post

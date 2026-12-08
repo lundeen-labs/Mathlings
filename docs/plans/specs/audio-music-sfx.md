@@ -216,7 +216,7 @@ touch-like events. Every effect has a visual twin, so sound is never the only cu
 | `correct` | A correct answer is committed | 3 notes of the count scale (1-3-5 shape), 90 ms apart, land timbre | <= 600 ms | -26 | Confetti, the guide cheers |
 | `tryAgain` | A wrong answer is committed | 2 soft notes **rising** (a curious "hmm?"), sine-like timbre, centroid under 1.2 kHz, at least 6 dB quieter than `correct` | <= 450 ms | -32 | The hint ladder opens |
 | `celebrate` | A skill is mastered (`bigCelebration`) | The land's celebration cue (pre-rendered, section 3.1) | <= 2.5 s | -24 (short-term) | Big confetti |
-| `reward` | A Mathling or a reward is earned | The land's reward cue | <= 3.5 s | -23 (short-term) | The friendship moment |
+| `reward` | A Wonderling or a reward is earned | The land's reward cue | <= 3.5 s | -23 (short-term) | The friendship moment |
 | `guide` | A guide is tapped | That guide's sting (1.6) | <= 700 ms | -28 | The guide wiggles and speaks |
 
 **Snap follows the count, like a ten-frame you can hear.** The snap note is degree `(count - 1) mod 10` of
@@ -512,7 +512,7 @@ Each recipe has at most 6 layers and 4 oscillators; every envelope starts and en
 - Celebration cue: the land's motif head, harmonised, bed and motif instruments together with a harp or
   celesta sparkle, ending on the tonic, at most 2.5 s, no cymbal crash. Reward cue: the World motif head
   (0, 4, 7, 9, 7) played by the land's motif instrument over the land's tonic chord, ending on the tonic, at
-  most 3.5 s. A Mathling joining the child sounds like the World greeting the land.
+  most 3.5 s. A Wonderling joining the child sounds like the World greeting the land.
 
 **Measured in this container on 2026-11-29 (probe scripts in the session scratchpad, not committed):**
 
@@ -576,7 +576,7 @@ FluidR3_GM: Copyright 2000-2002, 2008 Frank Wen, released under the MIT licence 
 `/usr/share/doc/fluid-soundfont-gm/copyright` quotes the README: "I hereby release Fluid under the MIT
 license"). MUSIC writes `public/audio/music/LICENSE-FluidR3.txt` (the MIT text with that copyright line) and
 `public/audio/music/CREDITS.md` (soundfont, FluidSynth 2.3.4 as the renderer, everything else composed and
-synthesized for Mathlings). ENGINE adds one line to the grown-ups' credits in `parent/ParentArea.tsx`:
+synthesized for Wonderlings). ENGINE adds one line to the grown-ups' credits in `parent/ParentArea.tsx`:
 "Music played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence)."
 
 ---

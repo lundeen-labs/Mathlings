@@ -102,7 +102,7 @@ describe("the sound facade", () => {
   it("sizes the guard of a line with no known end from its words, so a long device-voice line keeps its duck", () => {
     // Newton's first-launch prologue: 35 words, the longest line (16.2 s recorded at 70%; slower on a device voice).
     const prologue =
-      "Hello, explorer! I'm Newton. A big storm blew the Mathlings out of the sky. They are hiding all over the jungle. Atlas needs help. Then a Mathling can come home! Tap Tower Cliffs to help!";
+      "Hello, explorer! I'm Newton. A big storm blew the Wonderlings out of the sky. They are hiding all over the jungle. Atlas needs help. Then a Wonderling can come home! Tap Tower Cliffs to help!";
     expect(prologue.split(/\s+/)).toHaveLength(35);
     expect(sound.speechGuardMs(prologue)).toBeGreaterThan(30_000); // well past the 15 s it used to let go at
     expect(sound.speechGuardMs(prologue)).toBeLessThanOrEqual(60_000);
@@ -113,15 +113,15 @@ describe("the sound facade", () => {
   it("turns the grown-up's ?soundscape=1 preview on for this device and ?soundscape=0 off", () => {
     preview(true);
     expect(sound.soundscapeOn()).toBe(true);
-    expect(localStorage.getItem("mathlings.soundscapePreview")).toBe("1");
+    expect(localStorage.getItem("wonderlings.soundscapePreview")).toBe("1");
     sound.resetSoundForTests();
     preview(false);
-    localStorage.setItem("mathlings.soundscapePreview", "1");
+    localStorage.setItem("wonderlings.soundscapePreview", "1");
     expect(sound.soundscapeOn()).toBe(true); // remembered without the parameter
     sound.resetSoundForTests();
     window.history.replaceState({}, "", "/?soundscape=0");
     expect(sound.soundscapeOn()).toBe(false);
-    expect(localStorage.getItem("mathlings.soundscapePreview")).toBeNull();
+    expect(localStorage.getItem("wonderlings.soundscapePreview")).toBeNull();
   });
 
   it("makes no context and loads nothing before the first tap", async () => {

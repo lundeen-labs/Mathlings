@@ -11,10 +11,10 @@
 
 ## 1. Summary
 
-1. **Mathlings already has the hard part right.** Rewards are deterministic and read only mastery, and a test bans chance and the clock from the reward engine (R: `rewards/noVariableRatio.test.ts:29,39`). No place is ever locked (R: `core/constants.ts`, `ALL_AREAS_OPEN`). Unbuilt lands show a paintbrush, never a padlock (R: `world/pieces.tsx:150`). Collections are finite and nothing is ever taken back (story bible §8). The job is to keep all of that true while the world grows for ten years.
+1. **Wonderlings already has the hard part right.** Rewards are deterministic and read only mastery, and a test bans chance and the clock from the reward engine (R: `rewards/noVariableRatio.test.ts:29,39`). No place is ever locked (R: `core/constants.ts`, `ALL_AREAS_OPEN`). Unbuilt lands show a paintbrush, never a padlock (R: `world/pieces.tsx:150`). Collections are finite and nothing is ever taken back (story bible §8). The job is to keep all of that true while the world grows for ten years.
 2. **One rule makes growth ethical: arrive and stay.** Everything that ships stays forever, for every child. Nothing in the child's world reads the calendar. Return is *pulled* by learning and story, never *pushed* by notifications, guilt or deadlines. §2 turns this into ten rules a test can hold (W1–W10).
 3. **Manipulative live-ops are the norm in children's apps, so refusing them is a real difference.** In the apps played by 160 children aged 3 to 5, 80% had at least one manipulative design: parasocial relationship pressure (pressure from a character the child loves), fabricated time pressure, navigation constraints, and lures to keep playing. Children from lower-income homes met more of them (Radesky et al. 2022, S). Even gentle games tie seasonal items to the clock (Animal Crossing; Toca Boca World's Friday gifts), and Toca re-releases old gifts every year so that new players "haven't missed out" (S). That re-release admits the harm.
-4. **Law and the stores are moving toward this line.** The EU's July 2025 guidelines for minors say streaks, autoplay and push notifications should be off by default. The Digital Fairness Act proposal (reported 10–12 November 2026) would ban paid loot boxes for under-18s. The FTC's 2025 order against Genshin Impact's publisher cost $20M. The FTC dropped its proposal to require parental consent for push notifications from the 2025 COPPA amendments, but said it is still concerned (all S). Building to the stricter line now costs Mathlings nothing.
+4. **Law and the stores are moving toward this line.** The EU's July 2025 guidelines for minors say streaks, autoplay and push notifications should be off by default. The Digital Fairness Act proposal (reported 10–12 November 2026) would ban paid loot boxes for under-18s. The FTC's 2025 order against Genshin Impact's publisher cost $20M. The FTC dropped its proposal to require parental consent for push notifications from the 2025 COPPA amendments, but said it is still concerned (all S). Building to the stricter line now costs Wonderlings nothing.
 5. **Young children cannot plan around "ends Sunday".** Children know the current month and season only at about 7 to 8 (Friedman's work, S). A calendar-limited event is unfair to most of the K-2 band by construction. They also do not need weekly novelty: 3-year-olds learned more words from the same story read three times than from three different stories (Horst et al. 2011, S).
 6. **Healthy return comes from competence, autonomy and relatedness** (Ryan, Rigby and Przybylski 2006, S) and, for learning, from spaced review (Cepeda et al. 2008, S). The repo has the review engine: a 14-day half-life, interleaved reviews, and a review visit at most once a day (R). One line needs fixing: the review visit says **"I miss you!"** (R: `story/progress.ts:185`). That is the character-sadness pattern Radesky's team classes as parasocial pressure. *Zones* keeps the line and adds a "misses you" heart badge. The guide should invite the child back **honestly**, claiming nothing new ("Want to count lily pads with me again?"); the first draft's "New lily pads floated in" was itself a false novelty lure (revision 2).
 7. **Three structural gaps stop the world from growing.**
@@ -63,7 +63,7 @@ These sit beside the Non-negotiables in `CLAUDE.md` and the refusals in story bi
   - navigation constraints;
   - lures to keep playing or to buy.
 
-  Manipulative design was more common in apps played by children from lower socioeconomic homes, and in "general audience" apps (S). Radesky's 2024 testimony to Vermont lawmakers explains why characters work so well as levers: children love their favourite characters, so they are especially open to pressure from them (S). *Relevance:* Mathlings' whole return loop speaks through beloved characters, so its copy needs a test (WG2, WR1).
+  Manipulative design was more common in apps played by children from lower socioeconomic homes, and in "general audience" apps (S). Radesky's 2024 testimony to Vermont lawmakers explains why characters work so well as levers: children love their favourite characters, so they are especially open to pressure from them (S). *Relevance:* Wonderlings' whole return loop speaks through beloved characters, so its copy needs a test (WG2, WR1).
 - **F2. Zagal, Björk and Lewis 2013** ("Dark Patterns in the Design of Games") name *temporal* dark patterns, which manipulate the time a player must invest. Two of them are *grinding* and *playing by appointment*: returning on a schedule the game sets (S). Deterding, Stenros and Montola (DiGRA 2020) argue that a pattern list is a weak basis for ethics (S). The useful test is therefore the *effect on the player*, which is how W1–W10 are written.
 - **F3. Petrovskaya and Zendle** (*Journal of Business Ethics* 181(4), 2022) asked 1,104 players about monetisation they found unfair, misleading or aggressive. They found 35 techniques in 8 domains (S). This search could not confirm how the paper classes limited-time offers.
 - **F4. Even gentle games tie content to the clock.**
@@ -86,7 +86,7 @@ These sit beside the Non-negotiables in `CLAUDE.md` and the refusals in story bi
   - They recommend that features driving excessive use be off by default: streaks, autoplay, push notifications and read receipts; 5Rights reads the push-notification point as off by default "particularly during core sleep hours" (S, revision 2).
   - They say minors should not be exposed to virtual currencies or loot boxes that lead to unwanted spending.
   - They are voluntary, but the Commission uses them as its compliance benchmark. Micro and small enterprises are outside them unless designated a very large platform (S).
-  - Mathlings hosts no user content, so it is probably not an "online platform" under the DSA at all (U). The guidelines still show where European expectations sit.
+  - Wonderlings hosts no user content, so it is probably not an "online platform" under the DSA at all (U). The guidelines still show where European expectations sit.
 - **F9. EU Digital Fairness Act proposal**, reported as adopted by the Commission on reported 10–12 November 2026 (secondary sources differ) (S, secondary coverage).
   - It would ban paid loot boxes for under-18s and ban pay-to-progress for minors.
   - It would keep in-game currencies off by default for minors unless a parent approves.
@@ -109,7 +109,7 @@ These sit beside the Non-negotiables in `CLAUDE.md` and the refusals in story bi
 ### 3.4 How long-lived products ship content
 
 - **F20. Minecraft.** In September 2024 Mojang replaced its single free summer update with several free "game drops" a year, each smaller and themed, and moved its showcase to twice a year. In March 2026 a Mojang product lead said the rhythm "does feel more sustainable" (S). Every drop is permanent and free, which is the "arrive and stay" model at scale.
-- **F21. Khan Academy Kids.** The app adds seasonal shelves (a winter shelf with kindness activities; summer songs and books) and says it is "always adding new content" (S). Camp Khan Kids runs on top of the same app (F19). Its weekly emails to registered grown-ups have no equivalent in Mathlings, which has no accounts. Mathlings' version is a website page and printables (6.8).
+- **F21. Khan Academy Kids.** The app adds seasonal shelves (a winter shelf with kindness activities; summer songs and books) and says it is "always adding new content" (S). Camp Khan Kids runs on top of the same app (F19). Its weekly emails to registered grown-ups have no equivalent in Wonderlings, which has no accounts. Wonderlings' version is a website page and printables (6.8).
 - **F22. The pattern.** Products that families trust make new content **free and permanent** and announce it to grown-ups. Products that monetise attention attach **clocks, currencies or appointments** to it. The content itself is the same; the clock is the harm. (U: synthesis of F4, F20, F21.)
 
 ### 3.5 Telling families without notifications
@@ -170,7 +170,7 @@ These sit beside the Non-negotiables in `CLAUDE.md` and the refusals in story bi
 | **WG8** | Voices depend on one GPU machine, and new lines play the on-device voice until it renders them | (R) `CLAUDE.md` (the Reef batch is pending; the device voice was heard as "loud, robotic"); *sust* §1.11 | A land that "opens" with a robotic voice breaks W9 and the trust of parents who notice. |
 | **WG9** | Grown-ups have no "what's new" and teachers have no curriculum version | (R) no CHANGELOG yet; planned in *stores* §7.1 | Teachers need to know what changed and when; parents need the news that brings a family back. |
 | **WG10** | Decorative themes and milestone stickers are all earned inside the Jungle: themes at 2, 4, 6 and 8 mastered skills, stickers at 1, 3, 5 and 7 | (R) `rewards/rewardCatalog.ts:44,47`; `story/skills.ts` charts 103 skills | By the second land, every milestone is already owned, and the ladder says nothing for the next 90 skills. |
-| **WG11** | Mathlings are Jungle-only (8), though the lore promises "one for every idea in math" | (R) `rewards/rewardCatalog.ts` header; story bible §2 | The collection that carries the story stops growing after land 1. |
+| **WG11** | Wonderlings are Jungle-only (8), though the lore promises "one for every idea in math" | (R) `rewards/rewardCatalog.ts` header; story bible §2 | The collection that carries the story stops growing after land 1. |
 | **WG12** | Seasons exist only as four colour themes. There is no design for seasonal world looks, the southern hemisphere or holidays | (R) `rewards/rewardCatalog.ts:315-317` | Seasons done by the calendar would break W2 and be wrong for half the planet. Done as a choice, they are cheap and lasting (6.3). |
 | **WG13** | Grade 3 is designed (11 areas), and grades 4–5 are not. The store posture assumes the 6–8 band, which cannot be widened | (R) world design §1, §8 (W5 "after v1"); *stores* D3; F25 | The age band and the art style limit how far "up" the world can grow. |
 | **WG14** | The Godot build carries only the Jungle | (R) `CLAUDE.md` ("Godot exports the Jungle only") | Keeping parity would double the cost of every land. |
@@ -188,7 +188,7 @@ These sit beside the Non-negotiables in `CLAUDE.md` and the refusals in story bi
 
 | Kind | What the child sees | Typical size | Engine work? | Cadence (WD1) | How it rewards |
 |---|---|---|---|---|---|
-| **Land** | A new land opens on the World map: its host, its trip (story bible §8, #10), 4 to 7 areas | 8 to 12 skills, 4 to 6 guides, a painted map and scenes, about 3,000 guide lines (the Reef, R) | Math lands mostly reuse kinds; reading and science need the engines in `docs/plans/specs/` | 2 a year | Skill and place stickers, the souvenir, later a Mathling (WR7) |
+| **Land** | A new land opens on the World map: its host, its trip (story bible §8, #10), 4 to 7 areas | 8 to 12 skills, 4 to 6 guides, a painted map and scenes, about 3,000 guide lines (the Reef, R) | Math lands mostly reuse kinds; reading and science need the engines in `docs/plans/specs/` | 2 a year | Skill and place stickers, the souvenir, later a Wonderling (WR7) |
 | **Area** | A new area in an open land (next: Coral Garden) | 1 to 3 skills, 1 guide, 100 to 1,900 lines (R: Pixel 98, Inky 1,867) | Sometimes a new kind (Octopus Cave added `number_path`, R) | In the quarters between lands | Skill and place stickers |
 | **Story** (code word only; "chapter" is a banned child word, R: `story/terms.ts:33`) | A short new story in a place the child knows: a need, 3 to 5 favours on existing skills, a non-math moment, a thank-you | 0 new skills, about 100 to 200 lines (U) | None, once land packs exist (6.7) | Quarterly | **No completion reward** (revision 2: the first draft's `storyHelped` sticker was completion-contingent, which `reward-engine.md` rules out). A story's favours may add a **memory** to its guide's scrapbook under the reward spec's own memory rules |
 | **Season** | A new look for every open land (rain, autumn leaves, snow, starry night, lanterns), chosen in My Jungle | One painting variant per open land, an ambient effect, a few lines | None | 1 a year | The look is earned like themes today, then stays (6.3) |
@@ -239,7 +239,7 @@ Three pulls bring a child back. Each one that uses elapsed time is on W2's named
 
 | Point | First draft of this document | `reward-engine.md` (adopted) |
 |---|---|---|
-| What grows | One Mathling per land's gateway skill | **A little star for every skill** (Mathling, Wordling, Wonderling), living in its land's den |
+| What grows | One Wonderling per land's gateway skill | **A little star for every skill** (Wonderling, Wordling, Wonderling), living in its land's den |
 | When it grows | A first-try right answer after a flat gap of at least 7 days | **The first try of that skill on a later day is right, with at least 1, 3, 7 and 14 calendar days since the previous step** (an expanding ladder grounded in Vlach 2008/2014 and Cepeda 2008); five stages take 25 days or more |
 | What shows when the child is away | "Nothing for the days away" | **The little star naps when a review is due** and any graded item of that skill wakes it, right or not; a miss never makes it nap. This is a visible state driven by elapsed time, and it is on W2's permitted list because it never removes, shrinks or locks anything |
 | New count ladders | Milestone stickers at 10, 20, 40, 60, 80 and 100 skills | **None new.** No rewards for activities completed, hints used, sessions or days (Deci, Koestner and Ryan 1999: d = −0.36, −0.40). The existing early milestones stay owned and earnable |
@@ -267,7 +267,7 @@ Three pulls bring a child back. Each one that uses elapsed time is on W2's named
   - The souvenirs decorate the rocket and never gate it (world design §7.5).
   - If Tyler accepts *zones* Q1, Starlit Space becomes a K-2 science land and the rocket's natural launch pad. The finale moment then sits there, and works the same way.
 - **Book 2 (Grade 3): "Beyond the stars."** It holds Sunny Savanna's three Grade 3 areas and Polar Ice. It also holds Starlit Space's four Grade 3 math areas (rounding, elapsed time, line plots, number patterns), unless *zones* Q1 turns that land into K-2 science; those areas then need a new Grade 3 land (11 designed areas in all, R).
-  - The Mathlings take the child up to the stars.
+  - The Wonderlings take the child up to the stars.
   - New lands can appear at the edges of the Star Map for years without redrawing the continent.
 - **Each book is complete.** No cliffhanger holds a child, and no "to be continued" sits on the last screen (W10). Stories and seasons keep arriving in Book 1's lands, so a child who has finished still has reasons to visit, and none of them is a pressure.
 
@@ -283,7 +283,7 @@ Three pulls bring a child back. Each one that uses elapsed time is on W2's named
 What a 3–5 band does to the rest of the world (U):
 - **Reading** at grades 3–5 is comprehension and vocabulary, not phonics. The three reading lands stop at Grade 2 by design (world design §3), and grades 3–5 reading would be a different product needing a lot of text.
 - **Science** follows the NGSS grade 3–5 standards: new tables, the same engine (`docs/plans/specs/science-engine.md`).
-- **The lore holds** across both bands: Mathlings of fractions and multiplication can live beyond the stars.
+- **The lore holds** across both bands: Wonderlings of fractions and multiplication can live beyond the stars.
 
 ### 6.7 The authoring pipeline: a land is a pack
 

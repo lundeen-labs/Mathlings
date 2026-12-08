@@ -50,7 +50,7 @@ def _(Path, duckdb, mo, os, pd):
     # Single source for the plan's §6 tables. Rows: (subject, land, land_name, area_id, area, guide, skills, kinds, wave, status).
     AREAS = [('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'number_meadow',
       'Banana Grove',
       'Beaker the Monkey',
@@ -60,7 +60,7 @@ def _(Path, duckdb, mo, os, pd):
       'playable'),
      ('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'fact_forest',
       'Lily Pond',
       'Rhythm the Frog',
@@ -70,7 +70,7 @@ def _(Path, duckdb, mo, os, pd):
       'playable'),
      ('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'place_valley',
       'Tower Cliffs',
       'Atlas the Gorilla',
@@ -80,7 +80,7 @@ def _(Path, duckdb, mo, os, pd):
       'playable'),
      ('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'balance_bay',
       'Seesaw River',
       'Pixel the Chameleon',
@@ -90,7 +90,7 @@ def _(Path, duckdb, mo, os, pd):
       'playable'),
      ('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'jaguar_rocks',
       'Jaguar Rocks',
       'Sage the Jaguar',
@@ -100,7 +100,7 @@ def _(Path, duckdb, mo, os, pd):
       'playable'),
      ('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'toucan_treetops',
       'Toucan Treetops',
       'Palette the Toucan',
@@ -110,7 +110,7 @@ def _(Path, duckdb, mo, os, pd):
       'playable'),
      ('math',
       'jungle',
-      'Mathlings Jungle',
+      'Wonderlings Jungle',
       'hammock_hollow',
       'Hammock Hollow',
       'Zen the Sloth',
@@ -1237,8 +1237,8 @@ def _(Path, duckdb, mo, os, pd):
     _packages["wave_order"] = _packages["wave"].str[1:].astype(int)
     _packages["owned_entries"] = _packages["owns"].map(lambda o: len([x for x in o.split(",") if x.strip()]))
 
-    # Same DuckDB file as the other boards (gitignored); override with MATHLINGS_DUCKDB.
-    _db_path = os.environ.get("MATHLINGS_DUCKDB") or str(Path(mo.notebook_dir()) / "research.duckdb")
+    # Same DuckDB file as the other boards (gitignored); override with WONDERLINGS_DUCKDB.
+    _db_path = os.environ.get("WONDERLINGS_DUCKDB") or str(Path(mo.notebook_dir()) / "research.duckdb")
     db_note = f"DuckDB file: `{_db_path}`"
     try:
         con = duckdb.connect(_db_path)

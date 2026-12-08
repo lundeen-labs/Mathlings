@@ -34,11 +34,11 @@ export interface StickerBookViewProps {
 }
 
 /**
- * A section's word on its button: the land's name without the saga's own name ("Mathlings Jungle"
+ * A section's word on its button: the land's name without the saga's own name ("Wonderlings Jungle"
  * reads "Jungle"), so the buttons fit a sideways phone. Input: a section. Changes nothing.
  */
 function sectionWord(section: StickerSection): string {
-  return section.name.replace(/^Mathlings\s+/, ""); // "Jungle", "Coral Reef", "Skills grown"
+  return section.name.replace(/^Wonderlings\s+/, ""); // "Jungle", "Coral Reef", "Skills grown"
 }
 
 /** The narrowest a sticker card may be, in CSS px. */

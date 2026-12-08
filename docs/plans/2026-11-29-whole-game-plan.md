@@ -1,4 +1,4 @@
-# Mathlings: the whole-game plan (math, reading, science, space, zones, rewards)
+# Wonderlings: the whole-game plan (math, reading, science, space, zones, rewards)
 
 - **Status:** plan, 2026-11-30 (dated for the 2026-11-29 request it answers). Nothing in it is built yet.
 - **Asked for by:** Tyler, 2026-11-29: *"And what about outer space and learning about the universe..and there's a lot
@@ -27,7 +27,7 @@
 
 ## 1. The vision in one paragraph
 
-Mathlings is one living World of seventeen lands where a five-to-eight-year-old learns K-2 math, reading and
+Wonderlings is one living World of seventeen lands where a five-to-eight-year-old learns K-2 math, reading and
 science by handling the idea itself: counting bananas into baskets in the Jungle, sliding sound rafts at the
 Waterfall, pushing carts in Tinker Canyon, watching where the sun stands from a hill in Starlit Space. Each land is
 whole (its own animals, voices, painted art, pieces and sounds, and nothing from another land leaks in), and every
@@ -44,7 +44,7 @@ lost, nothing leaves the device.
 |---|---|---|
 | Lands in the World | 14 (8 math, 3 reading, 3 science) | `world/graph.ts` |
 | Areas (places) designed | 64 | `story/lands.ts` (dumped with tsx) |
-| Lands that play | 2: Mathlings Jungle and Coral Reef | `story/lands.ts` |
+| Lands that play | 2: Wonderlings Jungle and Coral Reef | `story/lands.ts` |
 | Areas that play | 11: the Jungle's 7 (Banana Grove, Lily Pond, Tower Cliffs, Seesaw River, Jaguar Rocks, Toucan Treetops, Hammock Hollow) and the Reef's 4 (Shell Beach, Kelp Forest, Coral Garden, Octopus Cave) | `story/lands.ts` |
 | Activity kinds | 14, all math (`ten_frame_build`, `number_line_jump`, `make_ten`, `base_ten_compose`, `balance_equation`, `compare_quantity`, `fact_recall`, `number_path`, `bar_model`, `add_three`, `pattern_strip`, `sort_bins`, `number_bond`, `quick_look`) | `core/types.ts` (the brief's "7 kinds" is stale) |
 | Skills that play | 27 in `SKILL_DAG`; 90 more charted in `story/skills.ts` | `mastery/dag.ts`, `story/skills.ts` |

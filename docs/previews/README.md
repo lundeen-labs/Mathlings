@@ -1,6 +1,6 @@
 # Previews index
 
-Every preview of Mathlings' look (lands, animals, play screens, water and physics) is listed here. **Rule:** whoever
+Every preview of Wonderlings' look (lands, animals, play screens, water and physics) is listed here. **Rule:** whoever
 makes a new preview adds an entry in the same commit, with the same fields. Previews are measured against the bar in
 `docs/plans/2026-12-07-gpu-session-brief.md` §1 (land light, real shadows, water that really moves, chibi kept).
 

@@ -32,7 +32,7 @@ const s = (id: string, label: string, grade: ChartedSkill["grade"], prerequisite
 });
 
 export const CHARTED_SKILLS: readonly ChartedSkill[] = [
-  // Mathlings Jungle: the three new areas are open. Jaguar Rocks' quick looks, Toucan Treetops' five skills
+  // Wonderlings Jungle: the three new areas are open. Jaguar Rocks' quick looks, Toucan Treetops' five skills
   // (matching, patterns, sorting) and Hammock Hollow's four (adding to and taking from, story problems, number
   // bonds, facts within 5) live in `SKILL_DAG` (mastery/dag.ts).
 

@@ -1,4 +1,4 @@
-# Mathlings for years: the longevity plan
+# Wonderlings for years: the longevity plan
 
 - **Date:** 2026-11-29 · **Status:** synthesis of six research tracks, each revised after an adversarial critique. Design and research only: nothing here changes code, and this is not legal, tax or financial advice. Tyler decides every decision in §2; each has a recommended default.
 - **Brief:** Tyler: *"I would love for this game to blow up and stay around for years."* He has the budget to do this properly. The job is to make that real without breaking any non-negotiable, because children's, parents' and teachers' trust is the moat.
@@ -17,7 +17,7 @@
 
 ## 1. The strategy on one page
 
-Mathlings lasts if three things stay true for a decade, on two foundations.
+Wonderlings lasts if three things stay true for a decade, on two foundations.
 
 **1. The trust moat: promises anyone can check, and nothing that manipulates.**
 - *Privacy you can verify, not just read.* No SDKs, no accounts, no analytics; a build-time CSP with `connect-src 'self'`; an e2e that fails on any outside request (R). Keep it true on every platform: the Android WebView's own metrics off, assets only from the app's own origin, native egress evidence with every release (*stores* G26, *engineering* §3.6).

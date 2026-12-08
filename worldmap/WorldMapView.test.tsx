@@ -174,7 +174,7 @@ describe("WorldMapView", () => {
     expect(screen.getByTestId("journey").querySelector('[data-animal="newton"]')).toBeNull(); // not on the map itself
     const host = screen.getByTestId("jungle-host"); // the host beside the title
     expect(host.querySelector('[data-animal="newton"]')).not.toBeNull(); // is Newton
-    expect(host.closest("h1")).toHaveTextContent("Mathlings Jungle"); // in the Jungle's title, like every land page's host
+    expect(host.closest("h1")).toHaveTextContent("Wonderlings Jungle"); // in the Jungle's title, like every land page's host
   });
 
   it("calm mode shows Zen the Sloth and holds the jungle still", () => {

@@ -10,7 +10,7 @@ signal settings_changed
 
 ## skill -> P(known)
 var mastery: Dictionary = {}
-## Ids of Mathlings earned (one per mastered skill — deterministic, never random).
+## Ids of Wonderlings earned (one per mastered skill — deterministic, never random).
 var earned: Array = []
 var reduced_motion := false
 var calm_mode := false
@@ -75,7 +75,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
-		push_warning("Mathlings: could not write save (%s)" % FileAccess.get_open_error())
+		push_warning("Wonderlings: could not write save (%s)" % FileAccess.get_open_error())
 		return
 	f.store_string(JSON.stringify({
 		"version": SAVE_VERSION, "mastery": mastery, "earned": earned,

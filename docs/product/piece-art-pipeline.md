@@ -29,7 +29,7 @@ dist/sprites/pieces/...  ── precached by the service worker   game/pieceSpri
 
 Pillow is required. Ubuntu's Blender runs on the system Python, which has it. Blender for Windows ships
 its own Python without Pillow, so the kit runs its Pillow step (`scripts/blender/post.py`) in an outside
-Python instead: `MATHLINGS_PYTHON` if set, else `python` (or `py`) on PATH, which needs `pip install Pillow`
+Python instead: `WONDERLINGS_PYTHON` if set, else `python` (or `py`) on PATH, which needs `pip install Pillow`
 (it already has it for `scripts/sprites/pack.py`). The other way is to install Pillow into Blender's Python:
 `& "<blender dir>\4.2\python\bin\python.exe" -m pip install Pillow`.
 

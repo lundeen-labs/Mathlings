@@ -89,9 +89,9 @@ CUE_FADE = 0.25  # seconds of fade at a cue's end
 NARRATION_LEVELS = REPO / "audio" / "narrationLevels.json"
 ACTIVITY_TRIM_DB = -6.0  # spec 1.1: the activity trim, the only attenuation assumed for the fricative check
 CREDITS = [
-    "Music composed for Mathlings and played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence), "
+    "Music composed for Wonderlings and played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence), "
     "rendered with FluidSynth 2.3.4.",
-    "Nature sounds synthesized for Mathlings.",
+    "Nature sounds synthesized for Wonderlings.",
 ]
 
 

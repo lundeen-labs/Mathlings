@@ -523,7 +523,7 @@ and a deploy or an app build from any other checkout ships an index whose files 
 
 - **A content-addressed store.** Every audio file the build writes is also put in a store as `<sha256>.<ext>`. The
   default store is Tyler's Google Drive through rclone, which the family-test release already uses
-  (`gdrive:Mathlings/voicepacks/`), mirrored on the GPU machine at `E:/tools/voicepacks-store/`. `VOICEPACK_STORE`
+  (`gdrive:Wonderlings/voicepacks/`), mirrored on the GPU machine at `E:/tools/voicepacks-store/`. `VOICEPACK_STORE`
   overrides it with a local folder or another rclone remote (Q15). The store holds only the voices of fictional
   characters and the Sound Voice: no child data, ever.
 - **`npm run narration:publish`** (the build runs it at the end) uploads every referenced file the store lacks, after
@@ -750,7 +750,7 @@ item cuts short is today's behaviour, unchanged (R13).
 | Installed desktop PWA (`display-mode: standalone`, `navigator.maxTouchPoints === 0`) | "Keep every land's voices on this device" is **on**: every pack's playable encoding downloads in idle time, in the order core, sounds, the current land, then the lands in story order | Laptops have room and go where there is no Wi-Fi. `maxTouchPoints` keeps an iPad with a trackpad (which matches `pointer: fine`) out of this rule. |
 | Phone and tablet browsers | the same setting is **off**; a grown-up can turn it on | Data plans. |
 | `navigator.storage.persist()` | asked once at the first launch with sound on, everywhere except Firefox; in Firefox it is asked only from the grown-ups' Voices panel | Chromium and WebKit decide silently; Firefox shows a permission prompt, which must never appear in front of the child. |
-| iOS Safari, not added to the Home Screen | the Voices panel shows how to add Mathlings to the Home Screen (the Share button, then "Add to Home Screen", with the icon and the words) | Safari deletes **all** of a site's storage (IndexedDB, the service-worker registration and Cache Storage) after 7 days of Safari use without a visit to the site (web.dev, "Storage for the web"). That loses progress and offline play, not only voices. Home Screen web apps keep their own counter and are exempt. Chrome under storage pressure evicts whole non-persistent origins, IndexedDB included, which `persist()` prevents. |
+| iOS Safari, not added to the Home Screen | the Voices panel shows how to add Wonderlings to the Home Screen (the Share button, then "Add to Home Screen", with the icon and the words) | Safari deletes **all** of a site's storage (IndexedDB, the service-worker registration and Cache Storage) after 7 days of Safari use without a visit to the site (web.dev, "Storage for the web"). That loses progress and offline play, not only voices. Home Screen web apps keep their own counter and are exempt. Chrome under storage pressure evicts whole non-persistent origins, IndexedDB included, which `persist()` prevents. |
 
 Only one encoding is downloaded on a device: WebM where `canPlayType` answers and playback has not failed before
 (§4.4), else the second encoding (MP3, or AAC if Q4 adopts it).
@@ -1293,7 +1293,7 @@ voicepacks waits for it instead and only files a request.
 | Q12 | Keep the single sprite for one release after packs ship? | Yes on the web, for devices that still have it cached; never in the native apps. |
 | Q13 | Fire tablets: Amazon Appstore, or sideloading for the family only? | A sideloaded universal APK that holds every pack; Google Play for the store release. |
 | Q14 | Who says a story moment's "needs you next" hand-off? | The next place's own guide, calling the child in its own voice ("Click, clack! Come help me at Shell Beach!"): one clip per place, not one per pair, and Newton stays in his own land (Tyler, 2026-11-03). Revision 2's default was Newton; either is linear. |
-| Q15 | Where does the audio store live? | Your Google Drive through rclone (`gdrive:Mathlings/voicepacks/`), mirrored at `E:/tools/voicepacks-store/`. |
+| Q15 | Where does the audio store live? | Your Google Drive through rclone (`gdrive:Wonderlings/voicepacks/`), mirrored at `E:/tools/voicepacks-store/`. |
 | Q16 | Firebase plan for a public launch? | Spark for the family test; Blaze (or another static host) before any link is shared beyond the family, because passing the free plan's monthly transfer switches the whole site off. |
 | Q17 | Where to suggest "Add to Home Screen" on iOS? | In the grown-ups' Voices panel only, never in the child's screens. |
 | Q18 | Part size? | 2,000 characters of text, about 0.9 MB of WebM. |

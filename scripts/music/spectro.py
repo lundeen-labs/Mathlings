@@ -68,7 +68,7 @@ def contact_sheet(rows: list[tuple[str, list[tuple[str, np.ndarray]]]], out: Pat
     th = height + 14
     sheet = Image.new("RGB", (label_w + cols * (width + 6), 30 + len(rows) * (th + 8)), (255, 255, 255))
     d = ImageDraw.Draw(sheet)
-    d.text((4, 6), f"Mathlings music: spectrograms as heard (24 kHz decode, linear 2x upsample), 0-{TOP_HZ // 1000} kHz, "
+    d.text((4, 6), f"Wonderlings music: spectrograms as heard (24 kHz decode, linear 2x upsample), 0-{TOP_HZ // 1000} kHz, "
                    f"{FLOOR_DB:.0f}..{CEIL_DB:.0f} dB; dotted line = 12 kHz", fill=(0, 0, 0))
     for r, (land, stems) in enumerate(rows):
         y = 30 + r * (th + 8)

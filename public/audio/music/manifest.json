@@ -2,7 +2,7 @@
  "version": 1,
  "sourceRate": 48000,
  "marginFrames": 24000,
- "sheetsHash": "fa23e66d26ba522aad568264a547581591a88ba31dd86c32898fa3516d32bd88",
+ "sheetsHash": "74d64bd8f539b6fbcee41973a1c3f39c47d0608339b019abe844ad5ea21f9bc3",
  "lands": {
   "world": {
    "id": "world",
@@ -3471,7 +3471,7 @@
   "m4a": 12574199
  },
  "credits": [
-  "Music composed for Mathlings and played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence), rendered with FluidSynth 2.3.4.",
-  "Nature sounds synthesized for Mathlings."
+  "Music composed for Wonderlings and played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence), rendered with FluidSynth 2.3.4.",
+  "Nature sounds synthesized for Wonderlings."
  ]
 }

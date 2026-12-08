@@ -16,8 +16,8 @@ playwright-report/
 test-results/
 .vitest/
 .playwright-mcp/
-mathlings-*.png
-!public/mathlings-icon-*.png
+wonderlings-*.png
+!public/wonderlings-icon-*.png
 
 # Env / secrets
 .env

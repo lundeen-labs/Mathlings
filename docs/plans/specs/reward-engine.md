@@ -57,7 +57,7 @@ W1-REWARD-UI, W1-DATA, W2-REWARD and W5-TRICKY.
 
 | # | Issue | Resolution | Plan package |
 |---|---|---|---|
-| H1 | "Today" content is stale (14 skills, 48 items) | At HEAD 27 skills play in 11 places with 11 guides; the catalogue formula gives 65 items. Every "today" table (§4.1 creatures, §4.3 gifts, §4.5 tricky games, §3.7.4 memories, §3.8 and §6.1 counts) is **generated** from `story/lands.ts` and `SKILL_DAG` by `rewards/creatures.ts` and the catalogue, and `rewards/coverage.test.ts` fails when a live skill or place lacks a row, so the tables cannot drift again. The 13 skills without rows (Jaguar Rocks, Toucan Treetops, Hammock Hollow, Coral Garden) get theirs in W1-REWARD. The revocation fix covers every skill without a Mathling, not only the Reef's. | W1-REWARD |
+| H1 | "Today" content is stale (14 skills, 48 items) | At HEAD 27 skills play in 11 places with 11 guides; the catalogue formula gives 65 items. Every "today" table (§4.1 creatures, §4.3 gifts, §4.5 tricky games, §3.7.4 memories, §3.8 and §6.1 counts) is **generated** from `story/lands.ts` and `SKILL_DAG` by `rewards/creatures.ts` and the catalogue, and `rewards/coverage.test.ts` fails when a live skill or place lacks a row, so the tables cannot drift again. The 13 skills without rows (Jaguar Rocks, Toucan Treetops, Hammock Hollow, Coral Garden) get theirs in W1-REWARD. The revocation fix covers every skill without a Wonderling, not only the Reef's. | W1-REWARD |
 | H2 | "The spark adds 0 ms" cannot be built | W1-PLAY adds one seam to `useActivityMachine`: a pending `holdUntil` event may extend the celebration once, carrying the spark clip's measured length. The spark is silent apart from its caption by default; it speaks only when the extension is granted. §3.10.5 is restated against the real beat (the longer of the guide's celebration animation, 1,500-3,500 ms, and the praise hold, capped at `PRAISE_HOLD_CAP_MS`), not `CELEBRATE_MS`. Invariant 20: the next item's question never starts before a spoken spark clip ends. | W1-PLAY, W1-REWARD-UI |
 | H3 | Parasocial pressure and promises before the fact | Plan D14. No signal after an absence or tied to a nap names a feeling of the guide's; the zones spec's heart badge and "I miss you!" are removed (zones revision 4 H1), and `rewards/copy.test.ts` lints their lines too. Invitations carry no promise: "Shh, Bitsy is napping. Shall we play at Shell Beach?". Banned: "to wake", "wake up when you", "if you play", "so she will". The peek glimmer is dropped. The family playtest's release gate records worry words and "how do I get" questions. | W1-REWARD, W1-STORY |
 | H4 | Packages are not disjoint; circular dependencies | Deleting `FriendshipMoment.tsx`, `MyJungleView.tsx` and `CollectionView.tsx` happens in W2-SHELL, the package that owns `shell/App.tsx` in W2, with `rewards/friends.test.ts` updated there. `rewards/noVariableRatio.test.ts` has one owner (W1-REWARD); its scan reads the files in `RULES` plus a `SCANNED_DIRS` list in the same file, and math, zones and space ask for additions as hand-offs. Coverage invariants 10 and 11 split: each package tests its own coverage, and the whole-world coverage runs in each wave's QA package. RW-07's register lists only files that exist in its wave. Session simulations run through the real session in W1-SESSION's `shell/sessionSim.test.ts`. `seedCreatures` takes the sticker-to-skill map as an argument, so persistence never imports rewards. `rewards/lines.ts` is the single source of child copy. Owners named: `worldmap/WorldMapView.tsx` (W1-NAV), `rewards/index.ts` (W1-REWARD), the `onCompleted` signature (W1-PLAY, plan C3). | plan §6 |
@@ -85,7 +85,7 @@ returns to the same item (an e2e step checks it).
 
 ## 0. In one paragraph
 
-Every skill a child can learn has a **little star**: a small starlight creature (a Mathling for math, a Wordling for
+Every skill a child can learn has a **little star**: a small starlight creature (a Wonderling for math, a Wordling for
 reading, a Wonderling for science) that hides in its place until the child truly knows the idea, then comes home to
 that land's **den**. It is the child's living record of what they know. It **grows** only when the child remembers
 the idea on a later day, with the gaps getting longer each time (1, 3, 7, then 14 days at least), so five stages take
@@ -107,7 +107,7 @@ stored so nothing is lost, and grown-ups see every rule and a plain-words progre
 
 | Question | Decision | Why |
 |---|---|---|
-| What is the living thing? | One **little star** per skill. Math: Mathling. Reading: Wordling. Science (and Starlit Space): Wonderling. Each is composited from layers: the family's body for its stage, the skill's emblem and tint, the land's accessory (a leaf hat in the Jungle, a shell in the Reef). | Lore says a Mathling comes out of hiding when a child truly understands its idea (story-bible §2). Layers make every skill in every land look like it belongs there without one hand-made creature per skill. |
+| What is the living thing? | One **little star** per skill. Math: Wonderling. Reading: Wordling. Science (and Starlit Space): Wonderling. Each is composited from layers: the family's body for its stage, the skill's emblem and tint, the land's accessory (a leaf hat in the Jungle, a shell in the Reef). | Lore says a Wonderling comes out of hiding when a child truly understands its idea (story-bible §2). Layers make every skill in every land look like it belongs there without one hand-made creature per skill. |
 | Where does it live? | In its own land: beside its guide on the land page, and in the land's **den** (Jungle Treehouse, Reef Grotto, ...). A World-level **den hall** shows a door per land. | Zones rule Z2: what is seen in a land belongs to it. |
 | How does it grow? | Five stages after it comes home: home, growing, big, bright, starlight. A stage step needs the **first try of that skill on a later day** to be right, with at least 1, 3, 7 and 14 calendar days since the previous step. | Retrieval after a gap is the learning (Roediger and Karpicke 2006, S); the best gap grows with the retention wanted (Cepeda et al. 2008, S); with young children an expanding schedule beat an equal one at a one-day delay (Vlach, Sandhofer and Bjork 2014, S). Massed play cannot grow it. Speed is never read. |
 | When does it nap? | When a review of its skill is due: the same retention rule the session already uses (`mastery/retention.ts`). Any graded item of that skill wakes it, right or not. A miss never makes it nap. | The review is due anyway; the nap makes it visible and warm. Practising always wakes, so a nap can never follow a mistake. |
@@ -120,7 +120,7 @@ stored so nothing is lost, and grown-ups see every rule and a plain-words progre
 | Never take back | Owned items, little-star stages, memories and stamps are stored high-water marks. Restores, content changes, review slips and log pruning never lower them. | Today a review slip removes a Reef stamp and souvenir (R: `shell/App.tsx:326`, `story/progress.ts:75`). |
 | Data | IndexedDB v4 adds `creatures`, `memories` and `dens` (in one v4 step with science's `observations`); the snapshot gains them. Attempts gain optional `place` and `day` (with the fields the other specs add). | Derivations stay pure over the log; stored rows guarantee nothing is lost. |
 | Grown-ups | A Progress report, a "How things come home" page with every rule, a printable certificate per land helped, and one setting: "Show napping little stars" (on). | Expansion plan §4 records views; evidence-without-tracking §5.2. |
-| Godot | Explicit non-parity: Godot keeps its 8-Mathling collection. | The React app is the source build (architecture.md §5.3). |
+| Godot | Explicit non-parity: Godot keeps its 8-Wonderling collection. | The React app is the source build (architecture.md §5.3). |
 
 ---
 
@@ -268,7 +268,7 @@ Behind the parental gate:
 Most of these are the makers' own descriptions (help centres, store listings, interviews): design input, not
 evidence of effect.
 
-| App | What it does (source) | Call | Mathlings version |
+| App | What it does (source) | Call | Wonderlings version |
 |---|---|---|---|
 | Khan Academy Kids | As children complete lessons and master topics they collect bugs, hats, toys and clothes, shown in each character's own room (Ollo's bath toys, Reya's bugs, Kodi's hats). Free, no ads. (S: khankids.zendesk.com 360006764812) | **Adopt** a room per friend that fills with what the child learned. **Avoid** lesson-completion as an earning rule. | Each land's den fills as little stars come home; rules read mastery and spaced remembering only, and every rule is on the grown-up page. |
 | DreamBox Math and Reading (K-2) | Math: a token per completed lesson, spent in an Arcade of games; an avatar in My House. Reading Park: a token, a Monster Friend card or a sticker per lesson, kept in a Treehouse; a sticker book that appears after "several more lessons". Grades 3+: a "Week Streak" for 5 lessons in a week. (S: dreamboxlearning.zendesk.com 27281610570899, 27281539301139, 27281974691475) | **Adapt** the treehouse and sticker book. **Avoid** tokens per lesson, an arcade bought with them and any week streak. | A den per land and a sticker book per land, filled by mastery; no tokens, no shop, nothing per lesson, nothing per week. |
@@ -316,7 +316,7 @@ evidence of effect.
                                      │
             rewards/engine.ts (lazy) │ record(attempt) → persist high-water marks → RewardEvent[]
                                      ▼
-  shell/session.ts submit() ──► SubmitResult { mathlings, items, events }
+  shell/session.ts submit() ──► SubmitResult { wonderlings, items, events }
                                      │
                rewards/useRewards.ts │ rewards/announce.ts: plan sparks, cards, beat gifts, "later"
                                      ▼
@@ -335,7 +335,7 @@ only reward modules that touch IndexedDB or receive a clock.
 // rewards/model.ts (new)
 import type { CpaLevel, SkillId } from "../core/types";
 
-export type Family = "mathling" | "wordling" | "wonderling";           // from the skill's subject (§3.3)
+export type Family = "wonderling" | "wordling" | "wonderling";           // from the skill's subject (§3.3)
 export type Stage = "hiding" | "peeking" | "home" | "growing" | "big" | "bright" | "starlight";
 export const GROWTH: readonly Stage[] = ["home", "growing", "big", "bright", "starlight"];
 /** Minimum calendar days between the previous step and the next counted remembering (R2). */
@@ -407,7 +407,7 @@ export type RewardEvent =
 ```ts
 export interface CreatureDef {
   skill: SkillId;
-  id: string;            // stable; the 8 Jungle Mathlings keep their ids ("tally", "tenny", ...) so old saves match
+  id: string;            // stable; the 8 Jungle Wonderlings keep their ids ("tally", "tenny", ...) so old saves match
   name: string;          // short, decodable, warm, concept-themed (Q3); never a trait word
   phrase: string;        // what the child practises, as "how to make ten" / "rhymes" (spoken token, §6.2)
   emblem: string;        // the idea's glyph on its tummy: ten-frame, pearl string, rhyme wave, seed ...
@@ -419,7 +419,7 @@ export function homePlaceOf(skill: SkillId): { land: string; place: string } | u
 ```
 
 - **Subject comes from the skill's home.** Every skill has exactly one home place (R: `story/story.test.ts:78`), and
-  every land has one subject (R: `world/graph.ts:64-79`). So `familyOf` needs no new map: math → Mathling, reading →
+  every land has one subject (R: `world/graph.ts:64-79`). So `familyOf` needs no new map: math → Wonderling, reading →
   Wordling, science → Wonderling. Starlit Space becomes science in the zones spec (its Q1), so its little stars are
   Wonderlings.
 - **Layers, not one drawing per creature.** A little star is drawn as five stacked WebP layers in one SVG: the
@@ -588,7 +588,7 @@ is spoken by its guide on open and on tap.
 | Newton, Echo, Journey | none (host and hint guide; word friend; the mastery flight) | today's hearts, unchanged, until the zones spec's Q4 (who gives hints and the mastery flight outside the Jungle) is answered |
 
 Hearts already shown are never hidden: for a friend that moves from hearts to memories, depth is
-`max(memories.length, friendshipHearts(friend, owned))`, capped at 6. Owned Mathling ids are never removed, so the
+`max(memories.length, friendshipHearts(friend, owned))`, capped at 6. Owned Wonderling ids are never removed, so the
 floor never drops, and it needs no stored row.
 
 ### 3.8 Owned items for every land
@@ -599,7 +599,7 @@ floor never drops, and it needs no stored row.
 
 | Kind | Per | Id (existing ids kept) | Rule | Where it shows |
 |---|---|---|---|---|
-| Sticker | skill | `sticker.skill.<mathlingId or skill>` | `skillMastered` | Sticker book; its art follows the little star's stage (no new id per stage) |
+| Sticker | skill | `sticker.skill.<wonderlingId or skill>` | `skillMastered` | Sticker book; its art follows the little star's stage (no new id per stage) |
 | Sticker | place | `sticker.place.<place>` | `placeHelped` | Sticker book |
 | Sticker | land | `sticker.land.<land>` | `landHelped` | Sticker book |
 | Sticker | legacy milestones | `sticker.milestone.{1,3,5,7}` | `skillsMasteredCount` | "Skills grown" section; no new count milestones |
@@ -615,7 +615,7 @@ floor never drops, and it needs no stored row.
 - **Rules read "ever home", not current mastery.** `isRuleMet` takes the `everHome` set (creature rows), so a review
   slip can never make an unowned item unreachable or a place look unhelped. Owned items are never re-checked
   (R: `rewards/earn.ts:64-66`, unchanged).
-- **`StoryInput.earned` comes from `everHome`** instead of the 8 Jungle Mathlings (R: `shell/App.tsx:326`). This fixes
+- **`StoryInput.earned` comes from `everHome`** instead of the 8 Jungle Wonderlings (R: `shell/App.tsx:326`). This fixes
   the Reef's stamp and souvenir disappearing after one review miss.
 - **Counts.** Today's catalogue has 48 items (27 stickers, 8 characters, 6 backgrounds, 7 themes; computed, the
   comments at `rewards/rewardCatalog.ts:270, 338` still say 24 and 45 from before Octopus Cave opened). With this
@@ -751,13 +751,13 @@ if (step(4)) {
   const observations = db.createObjectStore("observations", { autoIncrement: true }); // science SC-11
   observations.createIndex("byPlace", "place");
   observations.createIndex("byTs", "ts");
-  if (oldVersion >= 1) void seedCreatures(tx);   // every collected Mathling and every mastered skill becomes "home"
+  if (oldVersion >= 1) void seedCreatures(tx);   // every collected Wonderling and every mastered skill becomes "home"
 }
 ```
 
 `seedCreatures` writes one `home` row per `collection` row (using `unlockedAt`), per owned `sticker.skill.*` row
 without one (using `earnedAt`; this is how a Reef skill mastered and then slipped is still remembered, because
-Reef skills have stickers but no Mathling today), and per mastery row at or above 0.95 without one (using
+Reef skills have stickers but no Wonderling today), and per mastery row at or above 0.95 without one (using
 `lastSeenAt`, or 0 and "" when unknown). It never deletes. Wins, tricks and memories are derived
 from the attempt log at the next boot and marked seen (§3.10.1), so a child who has played for months finds their
 little stars already grown, with no burst of announcements.
@@ -824,7 +824,7 @@ that it replaces what is on the device; it gains one sentence: "Little stars, de
 ```ts
 // shell/session.ts (changed, in the owner queue after ZP2 and ME-17)
 export interface SubmitResult {
-  mathlings: Mathling[];          // kept for old callers; empty once App uses events
+  wonderlings: Wonderling[];          // kept for old callers; empty once App uses events
   items: RewardItem[];            // every item this answer earned (today: written but never returned, R: session.ts:273-280)
   events: RewardEvent[];
 }
@@ -843,7 +843,7 @@ export interface RewardRecorder {
   record(attempt: AttemptFact, after: { pKnown: Readonly<Record<SkillId, number>> }): Promise<RewardEvent[]>;
   state(nowMs: number): RewardState;
 }
-export function createRewardRecorder(db: IDBPDatabase<MathlingsDB>, opts: { napsShown: boolean }): Promise<RewardRecorder>;
+export function createRewardRecorder(db: IDBPDatabase<WonderlingsDB>, opts: { napsShown: boolean }): Promise<RewardRecorder>;
 ```
 
 - The recorder's writes happen inside `submit`, before it returns, so nothing earned is lost if the child closes the
@@ -950,7 +950,7 @@ The coverage test (`rewards/coverage.test.ts`) joins story-bible §11's land-ope
 | Installed desktop PWA | Keyboard-first dens and scrapbooks; at 1440x900 the den shows every perch at once. | Mouse and touchpad act as pointers; nothing is hover-only. |
 | Phone (Capacitor and browsers), 667x375 sideways | Short-screen layout (`SHORT_SCREEN_QUERY`): the den pages its perches (at most 6 a page, arrow buttons ≥ 56 px); the card is a two-column sheet (little star left, words and buttons right). | Art is bundled per platform; no network. Android Auto Backup carries the stores to a new phone (stores D6). |
 | Tablet (iPad 1180x820, Android) | Full den, bigger perches. Touch, Apple Pencil and stylus act as pointers. | Fire HD 8 memory: one land's den layers resident at a time (U: about 3 MB decoded). |
-| Godot desktop build | **Explicit non-parity.** Godot keeps its 8-Mathling collection and Jungle stamps. No dens, growth, naps or memories. `godot/README.md` says so. | The React app is the source build and the accessible one. |
+| Godot desktop build | **Explicit non-parity.** Godot keeps its 8-Wonderling collection and Jungle stamps. No dens, growth, naps or memories. `godot/README.md` says so. | The React app is the source build and the accessible one. |
 
 ### 3.18 Performance
 
@@ -1004,7 +1004,7 @@ the rest are my mapping, U). Names are drafts for Tyler (Q3); the 8 Jungle names
 
 | Skill | Standard | Land, area | Guide (voice) | Little star | Emblem | Accessory | Blender assets |
 |---|---|---|---|---|---|---|---|
-| `number_sense.count` | K.CC.4-5 | Jungle, Banana Grove | Beaker ("Ooh!") | Tally | tally marks | leaf hat | Mathling body set; emblem; Jungle leaf hat |
+| `number_sense.count` | K.CC.4-5 | Jungle, Banana Grove | Beaker ("Ooh!") | Tally | tally marks | leaf hat | Wonderling body set; emblem; Jungle leaf hat |
 | `number_sense.cardinality` | K.CC.4b | Jungle, Banana Grove | Beaker | Howmany | a ringed group | leaf hat | emblem |
 | `number_sense.compare` | K.CC.6 | Jungle, Banana Grove | Beaker | Moreless | two bunches | leaf hat | emblem |
 | `fluency.make_ten` | K.OA.4 | Jungle, Lily Pond | Rhythm ("Plip, plop!") | Tenny | ten-frame | leaf hat | emblem |
@@ -1023,13 +1023,13 @@ the rest are my mapping, U). Names are drafts for Tyler (Q3); the 8 Jungle names
 
 | Land | Subject | Family | Accessory (one Blender model) | Naming pattern (Q3) | Example |
 |---|---|---|---|---|---|
-| Mathlings Jungle | math | Mathling | leaf hat | the idea, made cuddly | Tally, Tenny |
-| Coral Reef | math | Mathling | small shell | same | Minny, Pearly |
-| Sky Isles | math | Mathling | cloud puff | same | Inchy (length), Ticky (time) |
-| Sunny Desert | math | Mathling | star tile | same | Squarey, Halfie |
-| Snowy Mountains | math | Mathling | knitted scarf | same | Hundo, Penny-Coin |
-| Sunny Savanna | math | Mathling | acacia flower | same | Evvy (odd and even), Rowsy (arrays) |
-| Polar Ice | math | Mathling | snowflake earmuffs | same | Tiley, Fracky |
+| Wonderlings Jungle | math | Wonderling | leaf hat | the idea, made cuddly | Tally, Tenny |
+| Coral Reef | math | Wonderling | small shell | same | Minny, Pearly |
+| Sky Isles | math | Wonderling | cloud puff | same | Inchy (length), Ticky (time) |
+| Sunny Desert | math | Wonderling | star tile | same | Squarey, Halfie |
+| Snowy Mountains | math | Wonderling | knitted scarf | same | Hundo, Penny-Coin |
+| Sunny Savanna | math | Wonderling | acacia flower | same | Evvy (odd and even), Rowsy (arrays) |
+| Polar Ice | math | Wonderling | snowflake earmuffs | same | Tiley, Fracky |
 | Starlit Space | science (zones Q1) | Wonderling | comet tail | the wonder | Nighty (stars at night), Sunpath |
 | Word Waterfall | reading | Wordling | water drop | the sound game | Rhymo, Clappy |
 | Alphabet Orchard | reading | Wordling | apple leaf | the letter work | Lettie, Tilo |
@@ -1064,7 +1064,7 @@ becomes "a star compass" (zones §4.3). Each is a Blender model on the den's sta
 
 | Land | Den (child word) | Scene (Blender interior) | Spoken by |
 |---|---|---|---|
-| Mathlings Jungle | Treehouse | a wooden treehouse room with branch perches and a vine shelf | storyteller; Newton's hello on first visit |
+| Wonderlings Jungle | Treehouse | a wooden treehouse room with branch perches and a vine shelf | storyteller; Newton's hello on first visit |
 | Coral Reef | Grotto | a sea cave with coral ledges and a shell shelf | storyteller; Shelly |
 | Sky Isles | Cloud Nest | a nest on a cloud, with balloon-basket shelves | storyteller; Bluebell |
 | Sunny Desert | Star Tent | a striped tent with tiled shelves | Cammie |
@@ -1214,7 +1214,7 @@ the slot-machine pattern loot boxes use. Here:
 - **Never numbers or counts** to the child: no numerals, no "x of y", no "all 14".
 - **Always:** an action the child did, or what the child now knows. Relative time only ("on another day", "after a
   long time").
-- `story/terms.ts` gains: little star (child "little star"; grown-up "Star creature: Mathling, Wordling or
+- `story/terms.ts` gains: little star (child "little star"; grown-up "Star creature: Wonderling, Wordling or
   Wonderling"), den, napping ("ready for a short review"), the five stage words, trick ("tricky game solved"),
   memory, gift, tricky game. "Level" stays banned: stages are never called levels.
 
@@ -1437,7 +1437,7 @@ Each has a default. If nobody decides, the default ships.
 
 | # | Question | Default |
 |---|---|---|
-| Q1 | Reading ideas come home as **Wordlings** and science ideas as **Wonderlings**, beside the Mathlings, all called "little stars" together? | Yes. |
+| Q1 | Reading ideas come home as **Wordlings** and science ideas as **Wonderlings**, beside the Wonderlings, all called "little stars" together? | Yes. |
 | Q2 | Should little stars **nap** when a review is due, with a grown-up setting to turn naps off? | Yes, on by default, after the family playtest (risk 1). |
 | Q3 | Creature names: drafts per land (for example Minny, Bitsy, Gappy, Subby, Pearly and Hopten for the Reef), approved by you when each land opens? | Yes; the Reef's six names as drafted unless you change them. |
 | Q4 | Should a child ever hear **how** to get something ("master counting to get this")? | No. Children hear curiosity lines; grown-ups see every rule. |

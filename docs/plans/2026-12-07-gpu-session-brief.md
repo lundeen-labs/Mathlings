@@ -210,7 +210,7 @@ depth) with the preview `docs/previews/lands/<id>-layers.png`.
 | # | Land (id) | Animals (place) |
 |---|---|---|
 | 1 | Word Waterfall (`waterfall`) | Nell the Newt (Swap Spring), Dash the Dipper (Rhyme Rocks), Kip the Kingfisher (Drum Ledge), Paddle the Platypus (Sound Pools), Sal the Salmon (Box Bridge), Ripple the River Otter (Slide Rapids) |
-| 2 | Mathlings Jungle (`jungle`, own journey map) | Pixel the Chameleon (Seesaw River; done in the pilot), Newton, Beaker the Monkey (Banana Grove), Rhythm the Frog (Lily Pond), Atlas the Gorilla (Tower Cliffs), Sage the Jaguar (Jaguar Rocks), Palette the Toucan (Toucan Treetops), Zen the Sloth (Hammock Hollow), Echo, Journey |
+| 2 | Wonderlings Jungle (`jungle`, own journey map) | Pixel the Chameleon (Seesaw River; done in the pilot), Newton, Beaker the Monkey (Banana Grove), Rhythm the Frog (Lily Pond), Atlas the Gorilla (Tower Cliffs), Sage the Jaguar (Jaguar Rocks), Palette the Toucan (Toucan Treetops), Zen the Sloth (Hammock Hollow), Echo, Journey |
 | 3 | Coral Reef (`reef`) | Shelly the Hermit Crab (Shell Beach), Otto the Sea Otter (Kelp Forest), Clementine the Clownfish (Coral Garden), Inky the Octopus (Octopus Cave) |
 | 4 | Sky Isles (`sky`) | Bluebell the Bluebird (Cloud Meadow), Albert the Albatross (Kite Ridge), Hummy the Hummingbird (Balloon Port), Gus the Goose (Sundial Peak) |
 | 5 | Sunny Desert (`desert`) | Cammie the Camel (Oasis), Rosie the Roadrunner (Cactus Garden), Finn the Fennec Fox (Dune Ridge), Tilly the Tortoise (Sunset Tent) |

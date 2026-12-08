@@ -16,7 +16,7 @@ export const SKILL_DAG: Record<SkillId, SkillNode> = {
   "place_value.teen": { id: "place_value.teen", label: "Teen numbers as ten + ones", prerequisites: ["number_sense.cardinality"] },
   "place_value.two_digit": { id: "place_value.two_digit", label: "Two-digit place value", prerequisites: ["place_value.teen"], gateway: true },
   "equality.relation": { id: "equality.relation", label: "Equal sign as a relation", prerequisites: ["fluency.add_within_20"], gateway: true },
-  // Mathlings Jungle, Jaguar Rocks and Hammock Hollow. Prerequisites follow `story/skills.ts`; quick looks,
+  // Wonderlings Jungle, Jaguar Rocks and Hammock Hollow. Prerequisites follow `story/skills.ts`; quick looks,
   // which the charted graph lists as a root, lean on the live counting root so a first launch still starts there.
   "number_sense.subitize": { id: "number_sense.subitize", label: "Quick looks: see how many at once", prerequisites: ["number_sense.count"] },
   "operations.join_separate_10": { id: "operations.join_separate_10", label: "Add to and take from within 10", prerequisites: ["number_sense.cardinality"] },

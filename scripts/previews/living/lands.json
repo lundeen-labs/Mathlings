@@ -1,7 +1,7 @@
 {
   "_doc": "How each land's living page reads its painting. water_top: water starts below this fraction of the height (above it the motion mask is sky, aurora or cloud); null = the land has no water an animal can swim in. Everything the motion mask's red marks (water, sky, cloud, smoke) is never ground. spring: a bubbling spring (painting px) or null. starts: an animal's start stage where story/lands.ts cannot tell. title: the page's name.",
   "waterfall": {"title": "Word Waterfall", "water_top": 0.0, "spring": [1406, 232]},
-  "jungle": {"title": "Mathlings Jungle", "water_top": 0.2, "spring": null,
+  "jungle": {"title": "Wonderlings Jungle", "water_top": 0.2, "spring": null,
              "starts": {"zen": "hammock_hollow", "palette": "toucan_treetops", "sage": "jaguar_rocks"}},
   "reef": {"title": "Coral Reef", "water_top": 0.25, "spring": null},
   "sky": {"title": "Sky Isles", "water_top": null, "spring": null},

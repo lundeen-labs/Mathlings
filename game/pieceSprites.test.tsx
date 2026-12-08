@@ -132,11 +132,11 @@ describe("piece sprite manifests", () => {
 
 describe("pieceSprite", () => {
   it("returns the densest file of every asset and state, on the app's base URL", () => {
-    vi.stubEnv("BASE_URL", "/mathlings/"); // a sub-path deploy; Capacitor serves from "/"
+    vi.stubEnv("BASE_URL", "/wonderlings/"); // a sub-path deploy; Capacitor serves from "/"
     for (const { id, entry, state } of listed) {
       const densest = Math.max(...entry.densities);
       const sprite = pieceSprite(id, state === "base" ? undefined : state);
-      expect(sprite).toEqual({ url: `/mathlings/${entry.files[state][String(densest)]}`, w: entry.w, h: entry.h });
+      expect(sprite).toEqual({ url: `/wonderlings/${entry.files[state][String(densest)]}`, w: entry.w, h: entry.h });
     }
   });
 

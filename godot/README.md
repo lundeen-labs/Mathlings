@@ -1,4 +1,4 @@
-# Mathlings — Godot 4.7 build
+# Wonderlings — Godot 4.7 build
 
 The K-2 math game rebuilt as a Godot 4.7 game (GDScript, Compatibility renderer, so the
 same project exports to Windows, macOS, Linux, Android, iOS and the web). It plays the
@@ -33,12 +33,12 @@ bash tools/verify.sh            # tests (must pass) + screenshots into builds/sh
 
 ## Export
 
-`export_presets.cfg` has **Windows Desktop** (`builds/windows/Mathlings.exe`, single file)
+`export_presets.cfg` has **Windows Desktop** (`builds/windows/Wonderlings.exe`, single file)
 and **Web** (`builds/web/`, single-threaded, installable PWA). With the 4.7.2 export
 templates installed:
 
 ```bash
-godot --headless --path . --export-release "Windows Desktop" builds/windows/Mathlings.exe
+godot --headless --path . --export-release "Windows Desktop" builds/windows/Wonderlings.exe
 godot --headless --path . --export-release "Web" builds/web/index.html
 ```
 
@@ -47,7 +47,7 @@ godot --headless --path . --export-release "Web" builds/web/index.html
 - Every piece and control is a focusable Control: Tab to a piece, Enter/Space places it in
   the next open spot (or sends it home), arrows move the frog along the number line.
 - Screen readers work in the **desktop** builds through Godot's AccessKit support. Godot's
-  web export has no screen-reader support yet, so the browser version of Mathlings for
+  web export has no screen-reader support yet, so the browser version of Wonderlings for
   screen-reader users remains the web app in the parent folder.
 - Reduce motion and calm mode are in Grown-ups; the OS "reduce motion" setting is also
   honoured (Windows/macOS, and `prefers-reduced-motion` on the web).

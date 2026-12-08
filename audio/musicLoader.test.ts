@@ -67,7 +67,7 @@ describe("choosing an encoding", () => {
       const { music, fetched, storage } = loader(failure);
       expect(await music.loop("jungle", "motif")).not.toBeNull();
       expect(fetched.at(-1)).toMatch(/\.m4a$/);
-      expect(storage.get("mathlings.musicEncoding")).toBe("m4a");
+      expect(storage.get("wonderlings.musicEncoding")).toBe("m4a");
       expect(music.encodings()[0]).toBe("m4a"); // the next stem tries AAC first
     }
   });
