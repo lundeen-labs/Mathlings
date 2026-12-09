@@ -11,6 +11,7 @@
 
 import { type CharacterState, IDLE_LOOP_MS, STATE_DURATION_MS } from "./types";
 import type { AnimalId } from "./types";
+import { type Extra, pickVariant } from "./extras"; // the extended library: variants of each core state
 
 /** Every sequence each animal has, with its frame count (mirrors `scripts/sprites/cast.py`). */
 export const SEQUENCE_FRAMES = {
@@ -66,8 +67,8 @@ export function staggerMs(animal: string): number {
   return (h % 9) * 700;
 }
 
-/** The URL of one frame. `n` counts from 1, as the files do. */
-export function frameUrl(animal: AnimalId, sequence: Sequence, n: number): string {
+/** The URL of one frame of a core sequence or an extra (its name). `n` counts from 1, as the files do. */
+export function frameUrl(animal: AnimalId, sequence: string, n: number): string {
   return `${import.meta.env.BASE_URL}sprites/${animal}/${sequence}_${String(n).padStart(2, "0")}.webp`;
 }
 
@@ -98,7 +99,8 @@ export function stillFrame(sequence: Sequence): number {
 }
 
 export interface SpriteFrame {
-  sequence: Sequence;
+  /** A core sequence, or the name of a shipped extra standing in for one (`extras.ts`). */
+  sequence: string;
   /** Counts from 1. */
   n: number;
   /** Whether the level 3 confetti is on screen. */
@@ -110,25 +112,40 @@ export interface SpriteFrame {
  * appeared (for blinks). Each active state spreads its frames evenly over the spec's duration; idle
  * cycles its 4 breathing frames over the 2 s loop, with the personality gesture every 9 s and the
  * blink frame in place for 180 ms every 3.2 to 3.9 s.
+ *
+ * `extras` (the animal's shipped extended library) and `pulse` (how many states it has entered) choose a
+ * variant: each new entry of a state plays the next of {core, its variants}, and each idle gesture slot the
+ * next of {gesture, its variants}. With no extras every state plays its core sequence, as before. Reduced
+ * motion and calm mode keep the core still frame, so the still pose never depends on what has shipped.
  */
-export function spriteAt(state: CharacterState, t: number, age: number, still: boolean, stagger = 0): SpriteFrame {
-  const q = quantise(t);
+export function spriteAt(
+  state: CharacterState, // what the character is doing
+  t: number, // ms into the current state
+  age: number, // ms since the character appeared (blinks)
+  still: boolean, // reduced motion or calm mode: hold one pose
+  stagger = 0, // this animal's fixed offset, so a screen of animals does not move in step
+  extras: readonly Extra[] = [], // the animal's shipped extras (none: core sequences only)
+  pulse = 0, // entries of states so far: picks the variant
+): SpriteFrame {
+  const q = quantise(t); // time in whole 1/60 s steps
   if (state === "idle") {
-    if (blinking(quantise(age + stagger))) return { sequence: "blink", n: 1, confetti: false };
-    if (still) return { sequence: "idle", n: 1, confetti: false };
-    const phase = q - GESTURE_FIRST_MS - stagger;
+    if (blinking(quantise(age + stagger))) return { sequence: "blink", n: 1, confetti: false }; // eyes shut
+    if (still) return { sequence: "idle", n: 1, confetti: false }; // the resting pose
+    const phase = q - GESTURE_FIRST_MS - stagger; // time since the first gesture was due
     if (phase >= 0) {
-      const within = phase % GESTURE_EVERY_MS;
+      const within = phase % GESTURE_EVERY_MS; // time into this gesture slot
       if (within < GESTURE_MS) {
-        return { sequence: "gesture", n: 1 + Math.floor((within / GESTURE_MS) * SEQUENCE_FRAMES.gesture), confetti: false };
+        const slot = Math.floor(phase / GESTURE_EVERY_MS); // which gesture of this idle stretch
+        const g = pickVariant("gesture", SEQUENCE_FRAMES.gesture, slot, extras); // its gesture or a variant
+        return { sequence: g.sequence, n: 1 + Math.floor((within / GESTURE_MS) * g.frames), confetti: false }; // its frame
       }
     }
-    const loop = q % IDLE_LOOP_MS;
-    return { sequence: "idle", n: 1 + Math.floor((loop / IDLE_LOOP_MS) * SEQUENCE_FRAMES.idle), confetti: false };
+    const loop = q % IDLE_LOOP_MS; // time into the breathing loop
+    return { sequence: "idle", n: 1 + Math.floor((loop / IDLE_LOOP_MS) * SEQUENCE_FRAMES.idle), confetti: false }; // breathing
   }
-  const count = SEQUENCE_FRAMES[state];
-  const confetti = state === "celebrate3";
-  if (still) return { sequence: state, n: stillFrame(state), confetti };
-  const n = Math.min(count, 1 + Math.floor((q / STATE_DURATION_MS[state]) * count));
-  return { sequence: state, n, confetti };
+  const confetti = state === "celebrate3"; // the level 3 celebration throws confetti
+  if (still) return { sequence: state, n: stillFrame(state), confetti }; // the core peak pose
+  const v = pickVariant(state, SEQUENCE_FRAMES[state], pulse, extras); // core or a variant this time
+  const n = Math.min(v.frames, 1 + Math.floor((q / STATE_DURATION_MS[state]) * v.frames)); // frames spread over the state's time
+  return { sequence: v.sequence, n, confetti }; // the frame on screen
 }
