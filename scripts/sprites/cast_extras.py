@@ -33,7 +33,7 @@ EXTRAS: dict[str, tuple[str, list[str]]] = {
                            "wiggling back the first way with a big smile", "back to standing still, smiling"]),  # and still
     "peekaboo": ("gesture", ["playing peekaboo, both eyes squeezed shut with a playful grin", "peeking open one eye with a cheeky smile",  # hide, peek
                              "both eyes popping open wide in a happy peekaboo surprise", "back to smiling at the viewer"]),  # surprise, home
-    "ponder": ("gesture", ["{think}", "still {think}, eyes looking up", "getting a happy idea, eyes wide and bright", "smiling at the viewer with the idea"]),  # think, idea
+    "ponder": ("gesture", ["{think}", "still {think}, eyes looking up", "eyes wide and bright as it understands", "smiling at the viewer, pleased"]),  # think, understand
     # ---- welcome (an area opens) ----
     "big_wave": ("welcome", ["noticing the viewer with a happy look", "beginning {wave}", "{wave}, big and friendly",  # notice, wave
                              "{wave} again, beaming", "finishing the wave with a big smile", "back to the attentive pose, smiling at the viewer"]),  # again, rest
@@ -45,8 +45,8 @@ EXTRAS: dict[str, tuple[str, list[str]]] = {
     "count_along": ("demonstrate", ["looking down at an activity in front of it, ready to count", "nodding once as it counts, mouth open saying a number",  # one
                                     "nodding again as it counts, eyes bright", "nodding a third time as it counts", "{point}, inviting the viewer to count too",  # two, three
                                     "back to the attentive pose, ready"]),  # ready
-    "show_idea": ("demonstrate", ["looking down at an activity in front of it", "{think}", "getting an idea, eyes wide and bright",  # look, think
-                                  "{point}, showing the idea", "nodding at the viewer encouragingly", "back to the attentive pose, ready"]),  # show, ready
+    "show_idea": ("demonstrate", ["looking down at an activity in front of it", "{think}", "eyes wide and bright as it understands",  # look, think
+                                  "{point}, showing the way", "nodding at the viewer encouragingly", "back to the attentive pose, ready"]),  # show, ready
     "watch_closely": ("demonstrate", ["leaning in to look closely at something in front of it, very curious", "eyes wide, watching very closely",  # lean in
                                       "looking up at the viewer with an excited little smile", "leaning in again to look closely",  # look up, again
                                       "{nod}", "back to the attentive pose, ready"]),  # nod, ready
@@ -74,7 +74,7 @@ EXTRAS: dict[str, tuple[str, list[str]]] = {
     "kind_nod": ("encourage", ["a warm kind smile at the viewer", "{nod}, kindly", "leaning in a little with a gentle encouraging smile", "back to the attentive pose, smiling"]),  # nod
     "try_again": ("encourage", ["leaning in with a gentle smile", "{point}, kindly inviting another try", "a small encouraging bounce", "back to the attentive pose, smiling"]),  # invite
     # ---- hint (second miss) ----
-    "think_together": ("hint", ["{think}", "still {think}, looking at the activity", "eyes wide and bright with a gentle idea",  # think
+    "think_together": ("hint", ["{think}", "still {think}, looking at the activity", "eyes wide and bright, gently understanding",  # think
                                 "{point}, showing where to look", "nodding encouragingly", "back to the attentive pose"]),  # show
     "look_here": ("hint", ["looking down at the activity", "{point}, showing where to look", "leaning in to look together with the viewer",  # look
                            "smiling at the viewer, eyebrows raised kindly", "{nod}", "back to the attentive pose"]),  # nod
@@ -88,7 +88,7 @@ EXTRAS: dict[str, tuple[str, list[str]]] = {
                              "opening its eyes, warm and kind", "{nod}, gently", "leaning in with a kind smile", "{point}, kindly",  # open, point
                              "back to the attentive pose, smiling kindly"]),  # rest
     "sit_together": ("support", ["sitting down calmly with a kind smile", "sitting calmly, looking at the activity", "{think}",  # sit, think
-                                 "getting a gentle idea, eyes bright", "{point}, kindly", "{nod}", "standing back up, smiling",  # idea
+                                 "eyes bright as it understands", "{point}, kindly", "{nod}", "standing back up, smiling",  # idea
                                  "back to the attentive pose, smiling kindly"]),  # rest
     # ---- attention (30 s without a touch) ----
     "peek_in": ("attention", ["leaning in with a curious playful look", "peeking at the viewer with a big friendly smile", "{wave}", "back to the attentive pose, smiling"]),  # peek

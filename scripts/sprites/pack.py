@@ -83,7 +83,9 @@ def head(im: Image.Image) -> tuple[float, float, float]:
     return (left + right) / 2, float(top), right - left + 1
 
 
-def pack_animal(animal: str) -> None:
+def pack_animal(animal: str, seqs: dict | None = None) -> None:
+    """Register and export `animal`'s frames into public/sprites/<animal>/: the core sequences, or only `seqs`
+    ({name: phrases}) when given (pack_extras passes the extended library). Prints RE-ROLL lines for bad frames."""
     src = RAW / animal
     chosen = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
     base = clean(Image.open(src / f"base{chosen}.cut.png").convert("RGBA"))
@@ -94,7 +96,7 @@ def pack_animal(animal: str) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     total = 0
     problems: list[str] = []
-    for seq, phrases in cast.sequences(animal).items():
+    for seq, phrases in (seqs if seqs is not None else cast.sequences(animal)).items():  # core sequences unless told otherwise
         if seq == "mouth":
             continue  # packed by pack_mouths
         for i in range(1, len(phrases) + 1):
@@ -427,11 +429,14 @@ def pack_mouths(animal: str) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land"])  # "land": a land's painted map and mask
+    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land", "extras"])  # "land": a land's painted map and mask; "extras": the extended library
     ap.add_argument("id")
     ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
     a = ap.parse_args()
-    if a.what == "mouths":
+    if a.what == "extras":  # the extended library and its manifest (pack_extras.py)
+        import pack_extras  # imported here: it imports this module
+        pack_extras.pack_extras(a.id)  # pack what is drawn, write extras.json
+    elif a.what == "mouths":
         pack_mouths(a.id)
     elif a.what == "masks":
         pack_masks(a.id)

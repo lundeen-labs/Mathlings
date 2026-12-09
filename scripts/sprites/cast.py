@@ -99,7 +99,7 @@ NATIVES = {
     "finn": ("Gentle Fennec Fox", "gentle cream fennec fox with very big pointy ears and a fluffy tail", "paw", "swivelling his big ears to listen", "tilting his big ears toward something", "pouncing playfully in the sand", "wagging his fluffy tail"),
     "tilly": ("Wise Tortoise", "wise olive green tortoise with a domed honey brown shell patterned in hexagons", "foot", "stretching her neck slowly out of her shell", "drawing in the sand with one foot", "doing a slow happy spin", "lifting her head with a big smile"),
     # Snowy Mountains
-    "gracie": ("Brave Mountain Goat", "brave fluffy white mountain goat with small black horns and a little beard", "hoof", "stamping one hoof", "tapping a rock with her hoof", "leaping high in the air", "hopping on all four hooves"),
+    "gracie": ("Brave Mountain Goat", "brave fluffy white mountain goat with small black horns and a little beard", "hoof", "stamping one hoof", "pointing with one front hoof", "leaping high in the air", "hopping on all four hooves"),
     "marty": ("Chatty Marmot", "chatty chubby golden brown marmot with a cream belly and round ears", "paw", "standing up tall on his back legs", "holding up a pine cone", "whistling with paws in the air", "jumping up and down"),
     "luna": ("Quiet Snow Leopard", "quiet pale grey snow leopard cub with soft dark rosettes and a very long fluffy tail", "paw", "curling her long fluffy tail", "patting the snow with one paw", "pouncing into the snow", "swishing her tail high"),
     "yuki": ("Warm Yak", "warm shaggy dark brown baby yak with curved cream horns and a woven red scarf", "hoof", "shaking snow off her shaggy coat", "nudging something with her nose", "tossing her head happily", "stamping her hooves"),
@@ -143,10 +143,10 @@ NATIVES = {
     "chip": ("Excited Chipmunk", "excited little chipmunk with stripes down his back and puffy cheeks", "paw", "stuffing seeds in his cheeks", "holding up a seed", "doing a happy spin", "jumping up with paws high"),
     "rory": ("Cheery Robin", "cheery brown robin with a bright orange red chest and a yellow beak", "wing", "cocking his head to listen", "pointing with his beak", "singing with wings spread", "flapping both wings"),
     # Tinker Canyon
-    "bruno": ("Bold Bighorn Sheep", "bold sturdy bighorn ram with big curly golden horns and a cream muzzle", "hoof", "lowering his curly horns", "tapping a rock with his hoof", "leaping off a rock", "stamping his hooves"),
+    "bruno": ("Bold Bighorn Sheep", "bold sturdy bighorn ram with big curly golden horns and a cream muzzle", "hoof", "lowering his curly horns", "pointing with one front hoof", "leaping high into the air with all four hooves tucked", "stamping his hooves"),
     "sunny": ("Laid-back Lizard", "laid-back orange and teal collared lizard with a striped collar and a long tail", "foot", "doing little push-ups", "pointing with one front foot", "doing a happy wiggle with tail up", "lifting both front feet"),
     "ringo": ("Shy Ringtail", "shy tan ringtail with huge dark eyes, big ears and a long black and white ringed tail", "paw", "swishing his ringed tail", "pointing with one paw", "curling his tail in a loop", "raising both paws"),
-    "tucker": ("Rhythmic Woodpecker", "rhythmic black and white acorn woodpecker with a red cap and a strong beak", "wing", "tapping his beak on wood", "tapping with his beak", "drumming fast with tiny wood chips flying", "flapping both wings"),
+    "tucker": ("Rhythmic Woodpecker", "rhythmic black and white acorn woodpecker with a red cap and a strong beak", "wing", "bobbing his red-capped head", "pointing with his beak", "bobbing his head fast like a happy drummer", "flapping both wings"),
     "patch": ("Excited Pack Rat", "excited fluffy grey pack rat with big round ears and a fuzzy tail, holding a shiny button", "paw", "holding up a shiny find", "showing a shiny button", "tossing shiny things up happily", "clapping her paws"),
     # Rainy Wetlands
     "hattie": ("Poised Heron", "poised great blue heron with blue grey feathers, a long neck and long legs", "wing", "standing on one leg", "pointing with her long beak", "spreading her wings wide", "lifting one wing"),
@@ -221,7 +221,7 @@ def sequences(a: str) -> dict[str, list[str]]:
         "celebrate2": ["crouching slightly with excitement, celebration frame 1 of 6", f"beginning {g['cheer']}, frame 2 of 6",
                        f"{g['cheer']} at its peak, frame 3 of 6", f"still {g['cheer']}, very happy, frame 4 of 6",
                        "coming back down with a big grin, frame 5 of 6", "in its natural pose again, beaming at the viewer, frame 6 of 6"],
-        "celebrate3": ["gasping with delight, eyes sparkling, big celebration frame 1 of 8", "crouching to spring, frame 2 of 8",
+        "celebrate3": ["gasping with delight, eyes wide and shining, big celebration frame 1 of 8", "crouching to spring, frame 2 of 8",
                        f"beginning {g['big']}, frame 3 of 8", f"{g['big']}, frame 4 of 8", f"{g['big']} at the peak, frame 5 of 8",
                        f"finishing {g['big']}, frame 6 of 8", "landing with arms wide and a huge smile, frame 7 of 8",
                        "proud and happy in natural position, frame 8 of 8"],
@@ -229,10 +229,10 @@ def sequences(a: str) -> dict[str, list[str]]:
                       "giving a soft reassuring nod, frame 2 of 4", f"{g['point']}, frame 3 of 4",
                       "smiling warmly, ready to try again, frame 4 of 4"],
         "hint": ["leaning forward helpfully, hint frame 1 of 6", f"{g['think']}, frame 2 of 6",
-                 f"{g['think']}, an idea forming, frame 3 of 6", "smiling delightedly with a happy new idea, frame 4 of 6",
+                 f"{g['think']}, eyes widening as it understands, frame 3 of 6", "smiling delightedly with bright eyes, empty hands, frame 4 of 6",
                  f"{g['point']} to show the way, frame 5 of 6", "smiling helpfully at the viewer, frame 6 of 6"],
         "support": ["calm with soft eyes, support frame 1 of 8", "breathing in slowly, chest rising, frame 2 of 8",
-                    "holding a calm deep breath, frame 3 of 8", "breathing out slowly, relaxed, frame 4 of 8",
+                    "cheeks gently puffed with a calm deep breath, arms relaxed and empty, frame 3 of 8", "relaxed with a soft calm smile, shoulders down, frame 4 of 8",
                     "placing a hand on its heart kindly, frame 5 of 8", f"{g['point']} gently, frame 6 of 8",
                     "giving a warm reassuring smile, frame 7 of 8", "calm and ready together, frame 8 of 8"],
         "attention": [f"{g['wave']} playfully to get attention, frame 1 of 4", f"{g['wave']} higher, frame 2 of 4",
@@ -293,7 +293,8 @@ def frame_prompt(a: str, phrase: str) -> str:
             f"{view}. Keep the character the same size and in the same place in the "
             "picture, with the whole body inside the picture and empty white space below the feet, "
             "keep the same glossy chibi cartoon style, outline and shading, plain pure white background, "
-            "no text, no letters, no captions, no extra objects.")
+            "no text, no letters, no captions, no extra objects, no question marks, no lightbulbs, no sparkles or stars, "
+            "no music notes, no breath puffs or motion clouds, no dust, sand, snow or water splashes, no ground, rocks or other props.")
 
 
 # The jungle environment, as the spec's "Core Jungle Environment Prompts" list it.
