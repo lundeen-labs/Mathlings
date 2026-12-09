@@ -52,7 +52,7 @@ GESTURE = {
                    think="touching his trunk to his chin, thinking", wave="waving his trunk hello",
                    habit="slowly swaying his trunk", demo="counting on the tip of his trunk"),
     "palette": dict(cheer="spreading both wings in a graceful flourish", big="splashing colorful paint dots into the air",
-                    nod="bowing like an artist", point="pointing with its beak", think="tilting its head with a question",
+                    nod="bowing like an artist", point="pointing with its beak", think="tilting its head curiously with raised eyebrows",
                     wave="waving one wing", habit="fluffing its feathers", demo="painting a stroke with its wing tip"),
     "sage": dict(cheer="pouncing playfully with paws up", big="striking a proud victory pose with the book held high",
                  nod="doing a storyteller bow", point="pointing with one paw", think="peering over its glasses curiously",
@@ -85,17 +85,17 @@ GESTURE = {
 NATIVES = {
     # Coral Reef
     "shelly": ("Busy Hermit Crab", "busy little coral orange hermit crab living in a swirly peach and lavender seashell, big eyes on short stalks, one bigger claw", "claw", "peeking out of her shell", "tapping a shell with her claw", "doing a happy sideways scuttle dance", "clicking both claws up"),
-    "otto": ("Easygoing Sea Otter", "easygoing chocolate brown sea otter with a cream face and whiskers, floating on his back", "paw", "rubbing his paws together", "holding a round pebble on his tummy", "spinning in the water with a big splash", "clapping his paws"),
+    "otto": ("Easygoing Sea Otter", "easygoing chocolate brown sea otter with a cream face and whiskers, floating on his back", "paw", "rubbing his paws together", "holding a round pebble on his tummy", "rolling over happily on his back", "clapping his paws"),
     "clementine": ("Bubbly Clownfish", "bubbly bright orange clownfish with three white stripes edged in black, floating beside a soft pink anemone", "fin", "darting in and out of the anemone", "blowing a small bubble", "doing a looping swim with bubbles", "flicking her fins happily"),
     "inky": ("Clever Octopus", "clever soft purple octopus with eight curly tentacles dotted with pink suckers", "tentacle", "waving his tentacles one after another", "pointing with two tentacles at once", "spinning with all eight tentacles out", "raising four tentacles up"),
     # Sky Isles
-    "bluebell": ("Sweet Bluebird", "sweet sky blue bluebird with a warm orange chest, perched on a small white cloud", "wing", "fluffing her feathers", "fluttering one wing", "singing with musical notes around her", "flapping both wings"),
+    "bluebell": ("Sweet Bluebird", "sweet sky blue bluebird with a warm orange chest, perched on a small white cloud", "wing", "fluffing her feathers", "fluttering one wing", "singing happily with her beak wide open", "flapping both wings"),
     "albert": ("Grand Albatross", "grand white albatross with long grey wings and a soft pink hooked beak", "wing", "stretching his long wings", "gliding with wings spread", "soaring in a circle", "spreading his huge wings"),
     "hummy": ("Tiny Hummingbird", "tiny emerald green hummingbird with a ruby pink throat and a long thin beak, hovering", "wing", "hovering in place with blurred wings", "pointing with her long beak", "zipping in a loop", "buzzing her wings fast"),
     "gus": ("Friendly Goose", "friendly grey goose with a black neck, a white chin strap and an orange beak", "wing", "waddling in place", "honking with wings half open", "flapping his big wings and honking", "flapping both wings"),
     # Sunny Desert
     "cammie": ("Calm Camel", "calm sandy tan baby camel with one round hump, long eyelashes and a striped saddle blanket", "hoof", "chewing slowly with a long blink", "nodding toward something with her nose", "swaying happily side to side", "lifting one front hoof"),
-    "rosie": ("Speedy Roadrunner", "speedy brown and cream speckled roadrunner with a blue crest and a long tail", "wing", "dashing in place", "pointing with her beak", "zooming in a little circle of dust", "jumping up with her crest raised"),
+    "rosie": ("Speedy Roadrunner", "speedy brown and cream speckled roadrunner with a blue crest and a long tail", "wing", "dashing in place", "pointing with her beak", "running fast in a little circle", "jumping up with her crest raised"),
     "finn": ("Gentle Fennec Fox", "gentle cream fennec fox with very big pointy ears and a fluffy tail", "paw", "swivelling his big ears to listen", "tilting his big ears toward something", "pouncing playfully in the sand", "wagging his fluffy tail"),
     "tilly": ("Wise Tortoise", "wise olive green tortoise with a domed honey brown shell patterned in hexagons", "foot", "stretching her neck slowly out of her shell", "drawing in the sand with one foot", "doing a slow happy spin", "lifting her head with a big smile"),
     # Snowy Mountains
@@ -121,22 +121,22 @@ NATIVES = {
     # Word Waterfall
     "dash": ("Bouncy Dipper", "bouncy round slate grey dipper bird with a short tail", "wing", "bobbing up and down", "pointing with his beak", "hopping with wings flapping", "bobbing fast"),
     "kip": ("Sharp Kingfisher", "sharp blue grey belted kingfisher with a shaggy crest, white collar and a long dark beak", "wing", "raising his shaggy crest", "pointing with his long beak", "diving pose with wings back", "flapping both wings"),
-    "paddle": ("Quirky Platypus", "quirky brown platypus with a soft grey duck bill, webbed feet and a flat tail", "paw", "patting the water with her flat tail", "pointing with her bill", "doing a happy splash", "clapping her webbed feet"),
+    "paddle": ("Quirky Platypus", "quirky brown platypus with a soft grey duck bill, webbed feet and a flat tail", "paw", "patting the water with her flat tail", "pointing with her bill", "wiggling her flat tail happily", "clapping her webbed feet"),
     "sal": ("Determined Salmon", "determined silver and rosy pink salmon with a green back, leaping", "fin", "flicking her tail", "pointing with one fin", "leaping high with water drops", "wiggling her fins"),
-    "ripple": ("Giggly River Otter", "giggly sleek brown river otter with a pale throat, whiskers and a long tail", "paw", "rolling playfully", "holding a smooth river pebble", "sliding on her belly with a splash", "clapping her paws"),
+    "ripple": ("Giggly River Otter", "giggly sleek brown river otter with a pale throat, whiskers and a long tail", "paw", "rolling playfully", "holding a smooth river pebble", "sliding forward on her belly", "clapping her paws"),
     "nell": ("Shy Newt", "shy little orange red newt with tiny dark spots and a curly tail", "foot", "wriggling her tail", "pointing with one tiny hand", "doing a happy little wiggle", "lifting both front feet"),
     # Alphabet Orchard
     "bea": ("Busy Honeybee", "busy fuzzy honeybee with yellow and black stripes, clear wings and short antennae", "wing", "waggle dancing", "pointing with one antenna", "dancing a happy figure eight", "buzzing her wings"),
     "nutmeg": ("Quick Squirrel", "quick red squirrel with tufted ears and a big bushy tail, holding an acorn", "paw", "flicking her bushy tail", "holding up an acorn", "spinning with her tail curled", "jumping up with the acorn"),
     "inchy": ("Careful Inchworm", "careful lime green inchworm with a cream belly and tiny feet", "worm", "bunching up into an arch", "stretching forward to point", "looping into a happy arch", "stretching up tall"),
     "hazel": ("Shy Hedgehog", "shy little brown hedgehog with soft round spines, a cream face and a button nose", "paw", "curling halfway into a ball", "pointing with one tiny paw", "rolling into a ball and popping out", "raising both tiny paws"),
-    "dabble": ("Silly Duck", "silly mallard duckling with a green head, white neck ring and an orange bill", "wing", "tipping forward tail up", "pointing with one wing", "splashing with wings flapping", "flapping both wings"),
+    "dabble": ("Silly Duck", "silly mallard duckling with a green head, white neck ring and an orange bill", "wing", "tipping forward tail up", "pointing with one wing", "flapping both wings excitedly", "flapping both wings"),
     # Storybook Town
     "penny": ("Friendly Pigeon", "friendly soft grey pigeon with a shimmering green and purple neck", "wing", "bobbing her head", "pointing with one wing", "puffing up and cooing", "flapping both wings"),
     "roxie": ("Clever Raccoon", "playful grey raccoon with a black mask and a striped ringed tail", "paw", "rubbing her front paws together", "feeling something with her front paws", "twirling her striped tail", "clapping her paws"),
     "millie": ("Tiny Dormouse", "tiny golden dormouse with big black eyes, round ears and a fluffy tail", "paw", "twitching her whiskers", "holding up a grain of wheat", "doing a tiny happy hop", "raising both paws"),
     "ollie": ("Dramatic Opossum", "dramatic grey opossum with a white face, pink nose and round dark ears", "paw", "taking a theatrical bow", "pointing dramatically", "taking a big bow and leaping up", "throwing his paws wide"),
-    "mimi": ("Showy Mockingbird", "showy grey mockingbird with white wing patches and a long tail", "wing", "puffing up to sing", "pointing with one wing", "singing with musical notes around her", "flashing her white wing patches"),
+    "mimi": ("Showy Mockingbird", "showy grey mockingbird with white wing patches and a long tail", "wing", "puffing up to sing", "pointing with one wing", "singing happily with her beak wide open", "flashing her white wing patches"),
     # Discovery Grove
     "dottie": ("Cheerful Ladybug", "cheerful round red ladybug with black spots, a black head and short antennae", "wing", "opening her spotted shell a little", "pointing with one antenna", "flying in a little loop", "fluttering her wings"),
     "clover": ("Quick Rabbit", "soft grey brown rabbit with long ears, a white fluffy tail and a pink nose", "paw", "thumping one back foot", "pointing with one paw", "doing a happy binky hop", "hopping up"),
@@ -152,12 +152,12 @@ NATIVES = {
     "hattie": ("Poised Heron", "poised great blue heron with blue grey feathers, a long neck and long legs", "wing", "standing on one leg", "pointing with her long beak", "spreading her wings wide", "lifting one wing"),
     "moss": ("Patient Turtle", "patient painted turtle with a dark green shell edged in red and yellow stripes on his face", "foot", "pulling his head in and out of his shell", "pointing with one front foot", "doing a slow happy spin", "lifting his head with a smile"),
     "zip": ("Zippy Dragonfly", "zippy turquoise dragonfly with four long clear wings and big round eyes", "wing", "hovering in place", "pointing with one leg", "darting in a zigzag", "buzzing her wings"),
-    "benny": ("Hard-working Beaver", "hard-working brown beaver with two big front teeth and a flat paddle tail", "paw", "slapping his flat tail", "carrying a stick", "slapping his tail with a big splash", "holding a stick up high"),
+    "benny": ("Hard-working Beaver", "hard-working brown beaver with two big front teeth and a flat paddle tail", "paw", "slapping his flat tail", "carrying a stick", "lifting his flat tail high", "holding a stick up high"),
 }
 
 # How each body plan waves, points and thinks, so every gesture is one the animal can make.
 _BODY = {
-    "wing": dict(wave="waving one wing", point="pointing with one wing", think="tilting its head with a question", nod="nodding its head"),
+    "wing": dict(wave="waving one wing", point="pointing with one wing", think="tilting its head curiously with raised eyebrows", nod="nodding its head"),
     "fin": dict(wave="waving one fin", point="pointing with one fin", think="floating still with a curious look", nod="nodding happily"),
     "paw": dict(wave="waving one paw", point="pointing with one paw", think="tapping its chin with a paw", nod="giving a happy nod"),
     "hoof": dict(wave="lifting one front hoof hello", point="pointing with its nose", think="tilting its head thoughtfully", nod="giving a happy nod"),
