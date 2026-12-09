@@ -91,17 +91,17 @@ NATIVES = {
     # Sky Isles
     "bluebell": ("Sweet Bluebird", "sweet sky blue bluebird with a warm orange chest, perched on a small white cloud", "wing", "fluffing her feathers", "fluttering one wing", "singing happily with her beak wide open", "flapping both wings"),
     "albert": ("Grand Albatross", "grand white albatross with long grey wings and a soft pink hooked beak", "wing", "stretching his long wings", "gliding with wings spread", "soaring in a circle", "spreading his huge wings"),
-    "hummy": ("Tiny Hummingbird", "tiny emerald green hummingbird with a ruby pink throat and a long thin beak, hovering", "wing", "hovering in place with blurred wings", "pointing with her long beak", "zipping in a loop", "buzzing her wings fast"),
+    "hummy": ("Tiny Hummingbird", "tiny emerald green hummingbird with a ruby pink throat and a long thin beak, hovering", "wing", "hovering in place with blurred wings", "pointing with her long beak", "hovering happily with wings wide", "buzzing her wings fast"),
     "gus": ("Friendly Goose", "friendly grey goose with a black neck, a white chin strap and an orange beak", "wing", "waddling in place", "honking with wings half open", "flapping his big wings and honking", "flapping both wings"),
     # Sunny Desert
     "cammie": ("Calm Camel", "calm sandy tan baby camel with one round hump, long eyelashes and a striped saddle blanket", "hoof", "chewing slowly with a long blink", "nodding toward something with her nose", "swaying happily side to side", "lifting one front hoof"),
     "rosie": ("Speedy Roadrunner", "speedy brown and cream speckled roadrunner with a blue crest and a long tail", "wing", "dashing in place", "pointing with her beak", "running fast in a little circle", "jumping up with her crest raised"),
-    "finn": ("Gentle Fennec Fox", "gentle cream fennec fox with very big pointy ears and a fluffy tail", "paw", "swivelling his big ears to listen", "tilting his big ears toward something", "pouncing playfully in the sand", "wagging his fluffy tail"),
+    "finn": ("Gentle Fennec Fox", "gentle cream fennec fox with very big pointy ears and a fluffy tail", "paw", "swivelling his big ears to listen", "tilting his big ears toward something", "pouncing playfully on the spot", "wagging his fluffy tail"),
     "tilly": ("Wise Tortoise", "wise olive green tortoise with a domed honey brown shell patterned in hexagons", "foot", "stretching her neck slowly out of her shell", "drawing in the sand with one foot", "doing a slow happy spin", "lifting her head with a big smile"),
     # Snowy Mountains
     "gracie": ("Brave Mountain Goat", "brave fluffy white mountain goat with small black horns and a little beard", "hoof", "stamping one hoof", "pointing with one front hoof", "leaping high in the air", "hopping on all four hooves"),
     "marty": ("Chatty Marmot", "chatty chubby golden brown marmot with a cream belly and round ears", "paw", "standing up tall on his back legs", "holding up a pine cone", "whistling with paws in the air", "jumping up and down"),
-    "luna": ("Quiet Snow Leopard", "quiet pale grey snow leopard cub with soft dark rosettes and a very long fluffy tail", "paw", "curling her long fluffy tail", "patting the snow with one paw", "pouncing into the snow", "swishing her tail high"),
+    "luna": ("Quiet Snow Leopard", "quiet pale grey snow leopard cub with soft dark rosettes and a very long fluffy tail", "paw", "curling her long fluffy tail", "patting the snow with one paw", "pouncing playfully forward", "swishing her tail high"),
     "yuki": ("Warm Yak", "warm shaggy dark brown baby yak with curved cream horns and a woven red scarf", "hoof", "shaking snow off her shaggy coat", "nudging something with her nose", "tossing her head happily", "stamping her hooves"),
     # Sunny Savanna
     "mo": ("Alert Meerkat", "alert tan meerkat with dark eye patches standing up tall on its back legs", "paw", "standing up tall and looking around", "pointing with one paw", "doing a happy hop", "raising both paws"),
@@ -122,7 +122,7 @@ NATIVES = {
     "dash": ("Bouncy Dipper", "bouncy round slate grey dipper bird with a short tail", "wing", "bobbing up and down", "pointing with his beak", "hopping with wings flapping", "bobbing fast"),
     "kip": ("Sharp Kingfisher", "sharp blue grey belted kingfisher with a shaggy crest, white collar and a long dark beak", "wing", "raising his shaggy crest", "pointing with his long beak", "diving pose with wings back", "flapping both wings"),
     "paddle": ("Quirky Platypus", "quirky brown platypus with a soft grey duck bill, webbed feet and a flat tail", "paw", "patting the water with her flat tail", "pointing with her bill", "wiggling her flat tail happily", "clapping her webbed feet"),
-    "sal": ("Determined Salmon", "determined silver and rosy pink salmon with a green back, leaping", "fin", "flicking her tail", "pointing with one fin", "leaping high with water drops", "wiggling her fins"),
+    "sal": ("Determined Salmon", "determined silver and rosy pink salmon with a green back, leaping", "fin", "flicking her tail", "pointing with one fin", "leaping high with a happy curved tail", "wiggling her fins"),
     "ripple": ("Giggly River Otter", "giggly sleek brown river otter with a pale throat, whiskers and a long tail", "paw", "rolling playfully", "holding a smooth river pebble", "sliding forward on her belly", "clapping her paws"),
     "nell": ("Shy Newt", "shy little orange red newt with tiny dark spots and a curly tail", "foot", "wriggling her tail", "pointing with one tiny hand", "doing a happy little wiggle", "lifting both front feet"),
     # Alphabet Orchard
