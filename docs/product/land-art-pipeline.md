@@ -50,3 +50,16 @@ animal it draws any frames still missing from its chosen base, packs them, re-ro
 rounds, a new seed each round), then packs the six mouths. After each land it prints `LAND <land> DONE <ids>`: add those ids
 to `DRAWN_NATIVES` in `game/characters/types.ts` and commit that land. The Blender animals (`scripts/blender/animals/`) are
 the living-page tiles; the app's sprites are these painted chibi frames, which match the Jungle cast.
+
+## Frame QC, re-rolls and the extended library (2026-12-08)
+
+**QC.** Every packed animal gets a labelled contact sheet of all its frames, checked by eye before its land joins `DRAWN_NATIVES`. The first check of the 53 natives found the same defects across animals, each caused by a word in the frame description: sparkle icons ("eyes sparkling"), question marks and lightbulbs ("an idea forming"), a cup or microphone ("holding a calm deep breath"), breath puffs ("breathing out"), and rocks, dust or splashes under jumps ("leaping off a rock"). The phrases are reworded, and `frame_prompt` now names those marks as never drawn. Where an animal's frames drift from its base (Clover's lop ears standing up, Patch's bushy tail turning into a mouse tail, Hattie becoming a long-necked heron), the feature is locked in `KEEP`. Dash's base stood on a wet rock, so his base is now one without it (`chosen.txt` 2).
+
+**Scripts.**
+- `reroll.ps1 -List <file>` redraws the frames named in a list (`<id>: celebrate3_04,hint_02,...`), then re-packs those animals. `idle` and `mouth` frames are made from the base by the packer and are never redrawn.
+- `repack.ps1 -Ids a,b,...` re-packs animals from their raw frames with no GPU work, several at once.
+- `ship_extras.ps1` paints the extended library one animal at a time and is resumable.
+
+**Extended library.** `cast_extras.py` lists 32 extra sequences (182 frames an animal), each a variant of one core state: a dance or a jump for a win, a bow for a welcome, breathing together for support. `pack.py extras <id>` packs the extras that are fully drawn and writes `public/sprites/<id>/extras.json`. The app (`game/characters/extras.ts`) reads that manifest and rotates the core sequence and its variants by the state's pulse, never at random. An animal with no manifest plays its core sequences.
+
+**Speed.** On the 16 GB card the edit model (19.5 GB staged) and the text encoder (7.9 GB) swap in and out for every frame, so a frame takes about 46 s while other apps hold VRAM. It took about 18 s with the card free.

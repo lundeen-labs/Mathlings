@@ -105,28 +105,28 @@ NATIVES = {
     "yuki": ("Warm Yak", "warm shaggy dark brown baby yak with curved cream horns and a woven red scarf", "hoof", "shaking snow off her shaggy coat", "nudging something with her nose", "tossing her head happily", "stamping her hooves"),
     # Sunny Savanna
     "mo": ("Alert Meerkat", "alert tan meerkat with dark eye patches standing up tall on its back legs", "paw", "standing up tall and looking around", "pointing with one paw", "doing a happy hop", "raising both paws"),
-    "gigi": ("Dreamy Giraffe", "dreamy baby giraffe with golden patches, long neck and small ossicone horns", "hoof", "stretching her long neck up", "nudging with her long neck", "swinging her neck in a happy swirl", "kicking up one hoof"),
+    "gigi": ("Dreamy Giraffe", "dreamy baby giraffe with golden patches, long neck and small ossicone horns", "hoof", "stretching her long neck up", "nudging with her long neck", "bouncing happily with a big smile", "kicking up one hoof"),
     "ziggy": ("Bouncy Zebra", "bouncy baby zebra with bold black and white stripes and a short spiky mane", "hoof", "kicking up his heels", "tapping the ground with a hoof", "bucking happily with all hooves off the ground", "prancing in place"),
     "leo": ("Proud Lion Cub", "proud golden lion cub with a small fluffy mane starting to grow", "paw", "shaking his small mane", "patting the ground with one paw", "giving a tiny proud roar with paws up", "raising one paw high"),
     # Polar Ice
     "frost": ("Clever Arctic Fox", "crisp snow white arctic fox with a big fluffy tail and dark eyes", "paw", "pouncing nose first", "drawing a line in the snow with a paw", "leaping in an arc", "wagging its fluffy tail"),
     "poppy": ("Perky Puffin", "perky puffin with a black back, white face and a bright orange and yellow striped beak", "wing", "bobbing her bright beak", "pointing with one wing", "flapping her wings fast and hopping", "flapping both wings"),
     "bo": ("Cuddly Polar Bear Cub", "cuddly soft white polar bear cub with a black nose and round ears", "paw", "patting his round tummy", "pointing with one big paw", "sliding happily on his tummy", "raising both paws"),
-    "bella": ("Singing Beluga", "singing pearly white baby beluga whale with a round forehead and a gentle smile", "fin", "blowing a bubble ring", "pointing with one flipper", "spinning with bubble rings around her", "flapping both flippers"),
+    "bella": ("Singing Beluga", "singing pearly white baby beluga whale with a round forehead and a gentle smile", "fin", "wiggling her round forehead", "pointing with one flipper", "spinning happily with her flippers out", "flapping both flippers"),
     # Starlit Space
-    "lumi": ("Dreamy Luna Moth", "dreamy pale mint green luna moth with long curly tail wings, soft round eye spots and fluffy white body", "wing", "drifting slowly with wings open", "pointing with one antenna", "twirling slowly with sparkles", "opening her wings wide"),
+    "lumi": ("Dreamy Luna Moth", "dreamy pale mint green luna moth with long curly tail wings, soft round eye spots and fluffy white body", "wing", "drifting slowly with wings open", "pointing with one antenna", "twirling slowly with wings open", "opening her wings wide"),
     "orbit": ("Wise Owl", "wise soft brown owl with big round golden eyes, ear tufts and a cream speckled chest", "wing", "turning his head slowly", "pointing with one wing", "hooting with wings spread", "fluffing up proudly"),
-    "nova": ("Zippy Bat", "zippy little lavender grey fruit bat with big ears and soft wings", "wing", "hanging upside down for a moment", "pointing with one wing tip", "swooping in a loop", "flapping her wings"),
+    "nova": ("Zippy Bat", "zippy little lavender grey fruit bat with big ears and soft wings", "wing", "wrapping her soft wings around herself in a cozy hug", "pointing with one wing tip", "swooping in a loop", "flapping her wings"),
     "twinkle": ("Sparkly Firefly", "sparkly little firefly with a round lemon yellow glowing tail, black body and clear wings", "wing", "flashing her glow on and off", "pointing with one antenna", "flashing a bright happy glow", "buzzing her wings"),
     # Word Waterfall
-    "dash": ("Bouncy Dipper", "bouncy round slate grey dipper bird with a short tail standing on a wet rock", "wing", "bobbing up and down", "pointing with his beak", "hopping with wings flapping", "bobbing fast"),
+    "dash": ("Bouncy Dipper", "bouncy round slate grey dipper bird with a short tail", "wing", "bobbing up and down", "pointing with his beak", "hopping with wings flapping", "bobbing fast"),
     "kip": ("Sharp Kingfisher", "sharp blue grey belted kingfisher with a shaggy crest, white collar and a long dark beak", "wing", "raising his shaggy crest", "pointing with his long beak", "diving pose with wings back", "flapping both wings"),
     "paddle": ("Quirky Platypus", "quirky brown platypus with a soft grey duck bill, webbed feet and a flat tail", "paw", "patting the water with her flat tail", "pointing with her bill", "doing a happy splash", "clapping her webbed feet"),
     "sal": ("Determined Salmon", "determined silver and rosy pink salmon with a green back, leaping", "fin", "flicking her tail", "pointing with one fin", "leaping high with water drops", "wiggling her fins"),
     "ripple": ("Giggly River Otter", "giggly sleek brown river otter with a pale throat, whiskers and a long tail", "paw", "rolling playfully", "holding a smooth river pebble", "sliding on her belly with a splash", "clapping her paws"),
     "nell": ("Shy Newt", "shy little orange red newt with tiny dark spots and a curly tail", "foot", "wriggling her tail", "pointing with one tiny hand", "doing a happy little wiggle", "lifting both front feet"),
     # Alphabet Orchard
-    "bea": ("Busy Honeybee", "busy fuzzy honeybee with yellow and black stripes, clear wings and short antennae", "wing", "waggle dancing", "pointing with one antenna", "dancing a figure eight with sparkles", "buzzing her wings"),
+    "bea": ("Busy Honeybee", "busy fuzzy honeybee with yellow and black stripes, clear wings and short antennae", "wing", "waggle dancing", "pointing with one antenna", "dancing a happy figure eight", "buzzing her wings"),
     "nutmeg": ("Quick Squirrel", "quick red squirrel with tufted ears and a big bushy tail, holding an acorn", "paw", "flicking her bushy tail", "holding up an acorn", "spinning with her tail curled", "jumping up with the acorn"),
     "inchy": ("Careful Inchworm", "careful lime green inchworm with a cream belly and tiny feet", "worm", "bunching up into an arch", "stretching forward to point", "looping into a happy arch", "stretching up tall"),
     "hazel": ("Shy Hedgehog", "shy little brown hedgehog with soft round spines, a cream face and a button nose", "paw", "curling halfway into a ball", "pointing with one tiny paw", "rolling into a ball and popping out", "raising both tiny paws"),
@@ -257,7 +257,10 @@ KEEP = {
     "kip": f"brown band across its orange chest and an otherwise {BARE}",  # the belted kingfisher's natural band, drawn as a belt
     "sunny": f"striped teal collar marking and an otherwise {BARE}",  # the collared lizard's marking, drawn as a collar
     "nutmeg": f"acorn held in her paws and an otherwise {BARE}",  # the acorn is in her look
-    "patch": f"shiny button held in his paws and an otherwise {BARE}",  # the button is in his look
+    "patch": f"big bushy grey squirrel-like tail (never a thin pink mouse tail), shiny button held in his paws and an otherwise {BARE}",  # the button and the bushy pack-rat tail are in his look
+    "clover": f"long floppy lop ears hanging down beside her face (never standing up), round chubby body and a {BARE}",  # a lop bunny
+    "hattie": f"round chibi body with a short neck and short orange legs, slate blue-grey feathers and a {BARE}",  # her base is a round chick, not a long-necked heron
+    "dash": f"round slate grey body with a short tail and a {BARE}, with nothing under its feet",  # the base stands on nothing
     "sal": f"fins and tail, with no legs, feet or hands, and a {BARE}",  # a fish
     "bella": f"flippers and tail, with no legs, feet or hands, and a {BARE}",  # a beluga
     "inchy": f"soft segmented body with tiny stubby legs and no hands, and a {BARE}",  # a caterpillar
