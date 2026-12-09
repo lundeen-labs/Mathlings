@@ -52,7 +52,7 @@ GESTURE = {
                    think="touching his trunk to his chin, thinking", wave="waving his trunk hello",
                    habit="slowly swaying his trunk", demo="counting on the tip of his trunk"),
     "palette": dict(cheer="spreading both wings in a graceful flourish", big="splashing colorful paint dots into the air",
-                    nod="bowing like an artist", point="pointing with its beak", think="tilting its head curiously with raised eyebrows",
+                    nod="bowing like an artist", point="pointing with its beak", think="tilting its head curiously with a gentle smile",
                     wave="waving one wing", habit="fluffing its feathers", demo="painting a stroke with its wing tip"),
     "sage": dict(cheer="pouncing playfully with paws up", big="striking a proud victory pose with the book held high",
                  nod="doing a storyteller bow", point="pointing with one paw", think="peering over its glasses curiously",
@@ -157,7 +157,7 @@ NATIVES = {
 
 # How each body plan waves, points and thinks, so every gesture is one the animal can make.
 _BODY = {
-    "wing": dict(wave="waving one wing", point="pointing with one wing", think="tilting its head curiously with raised eyebrows", nod="nodding its head"),
+    "wing": dict(wave="waving one wing", point="pointing with one wing", think="tilting its head curiously with a gentle smile", nod="nodding its head"),
     "fin": dict(wave="waving one fin", point="pointing with one fin", think="floating still with a curious look", nod="nodding happily"),
     "paw": dict(wave="waving one paw", point="pointing with one paw", think="tapping its chin with a paw", nod="giving a happy nod"),
     "hoof": dict(wave="lifting one front hoof hello", point="pointing with its nose", think="tilting its head thoughtfully", nod="giving a happy nod"),
