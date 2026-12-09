@@ -295,9 +295,11 @@ def frame_prompt(a: str, phrase: str) -> str:
     return (f"Same {noun} with exactly the same design, colors, {keep} and art style, {action}. "
             f"{view}. Keep the character the same size and in the same place in the "
             "picture, with the whole body inside the picture and empty white space below the feet, "
-            "keep the same glossy chibi cartoon style, outline and shading, plain pure white background, "
-            "no text, no letters, no captions, no extra objects, no question marks, no lightbulbs, no sparkles or stars, "
-            "no music notes, no breath puffs or motion clouds, no dust, sand, snow or water splashes, no ground, rocks or other props.")
+            # At cfg 1 the negative prompt is never read, and naming an object here, even as "no lightbulbs",
+            # makes the edit model draw it: the 2026-12-08 list of "no question marks, no sparkles, ..." put
+            # those marks into nearly every redrawn frame. So the empty picture is described, never its absences.
+            "keep the same glossy chibi cartoon style, outline and shading, "  # style lock
+            "only the character alone on a plain pure white background, the rest of the picture empty white.")  # empty picture, said positively
 
 
 # The jungle environment, as the spec's "Core Jungle Environment Prompts" list it.
