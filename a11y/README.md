@@ -64,3 +64,14 @@ Self-hosted only — see [`fonts/README.md`](./fonts/README.md). Drop
   `@tailwindcss/vite`.
 
 No third-party network dependencies (COPPA-clean by construction).
+
+## Complete File Inventory
+
+- `motion.ts`, `motion.test.tsx` — Reduced-motion hook and matchMedia listener tests.
+- `themes.css`, `themes.test.ts` — Multi-theme CSS custom property tokens and validation tests.
+- `fonts/` — Self-hosted Atkinson Hyperlegible fonts and OFL license (`OFL.txt`).
+
+## Progress Log
+
+### 2026-12-10
+- Synced `a11y/README.md` inventory (`motion.test.tsx`, `themes.css`, `themes.test.ts`).

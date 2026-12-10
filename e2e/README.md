@@ -1,0 +1,13 @@
+# End-to-End Playwright & Accessibility Suite
+
+Browser-level Playwright specifications verifying play flows, responsive phone/tablet fit, `@axe-core/playwright` zero-violation accessibility, offline PWA sound caching, visual snapshots, and zero third-party network traffic (COPPA).
+
+## Inventory
+
+- **Specs**: `a11y.spec.ts`, `features.spec.ts`, `jungle-areas.spec.ts`, `living.spec.ts`, `no-cover.spec.ts`, `physics.spec.ts`, `play.spec.ts`, `privacy.spec.ts`, `reef.spec.ts`, `sound-offline.spec.ts`, `sound.spec.ts`, `treetops.spec.ts`, `visual.spec.ts`.
+- **Helpers & Fixtures**: `helpers.ts`, `fit-probe.mjs`, `soundFixture.ts`, `visual-still.css`.
+
+## Progress Log
+
+### 2026-12-10
+- Added folder README and complete Playwright E2E inventory for `e2e/`.

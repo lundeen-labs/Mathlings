@@ -74,3 +74,10 @@ npx tsx scripts/sfx/parity.ts        # every effect through Chromium's real Web 
 cross-checks our meter against `ffmpeg -af ebur128` on every effect alone (397 files): within 0.4 LU. The parity
 check plays all 262 recipes (every land's effects, plain and calm, and the 67 stings) through Chromium's
 OfflineAudioContext: no errors, median waveform correlation 1.00000 (worst 0.986), loudness within 0.005 LU.
+
+Co-located tests: `effects.test.ts`, `palettes.test.ts`, `recipes.test.ts`, `render.test.ts`, `stings.test.ts`, `synth.test.ts`.
+
+## Progress Log
+
+### 2026-12-10
+- Synced co-located SFX unit test inventory in `audio/sfx/README.md`.

@@ -18,7 +18,8 @@
       "!**/test-results",
       "!.claude",
       "!Mathlings-*",
-      "!.remember"
+      "!.remember",
+      "!scripts/narration/lines.json"
     ]
   },
   "formatter": { "enabled": false },
@@ -27,7 +28,49 @@
     "enabled": true,
     "rules": {
       "recommended": false,
-      "a11y": "error"
+      "a11y": "error",
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnreachable": "error",
+        "noConstAssign": "error",
+        "noSelfAssign": "error",
+        "noGlobalObjectCalls": "error",
+        "noUnreachableSuper": "error",
+        "noUnsafeFinally": "error",
+        "noUnsafeOptionalChaining": "error"
+      },
+      "suspicious": {
+        "noDebugger": "error",
+        "noDoubleEquals": "error",
+        "noDuplicateCase": "error",
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateParameters": "error",
+        "noShadowRestrictedNames": "error",
+        "noImplicitAnyLet": "error",
+        "noEmptyInterface": "error",
+        "noWith": "error",
+        "noExplicitAny": "error"
+      },
+      "complexity": {
+        "noUselessCatch": "error",
+        "noUselessSwitchCase": "error",
+        "noExtraBooleanCast": "error"
+      },
+      "style": {
+        "useConst": "error"
+      }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "e2e/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    }
+  ]
 }

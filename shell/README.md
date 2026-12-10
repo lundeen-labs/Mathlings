@@ -32,6 +32,9 @@ Every domain: `content/`, `mastery/`, `persistence/` (db + transfer), `player/`,
 
 ## Not yet (M5)
 
-Audio narration of prompts (Howler), canvas ARIA mirroring + captions, Framer Motion shell
-transitions, PWA install, celebration timing/polish. The current shell advances on a correct answer
-and shows a static celebration banner.
+Transitioned to active multi-land shell (`App.tsx`, `App.test.tsx`, `session.ts`, `session.test.ts`, `treetopsSession.test.ts`).
+
+## Progress Log
+
+### 2026-12-10
+- Synced `shell/README.md` inventory (`App.test.tsx`, `session.test.ts`, `treetopsSession.test.ts`).

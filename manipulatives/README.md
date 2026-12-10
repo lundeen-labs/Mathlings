@@ -110,3 +110,12 @@ dots paired with a visible number + per-group aria-label.
 `asTenFrame`. Each spatial manipulative has its own `*Layout.ts` (`numberLineLayout`, `baseTenLayout`,
 `balanceLayout`) holding its union-narrow + Pixi geometry, so the Pixi and DOM paths can't drift and
 no two manipulatives share mutable geometry.
+
+## Complete Component & Test Inventory
+
+- **Boards**: `TenFrame.tsx`, `TenFrame.test.tsx`, `NumberLine.tsx`, `NumberLine.test.tsx`, `BaseTenBlocks.tsx`, `BaseTenBlocks.test.tsx`, `BalanceScale.tsx`, `BalanceScale.test.tsx`, `Counters.tsx`, `Counters.test.tsx`, `MakeTen.tsx`, `MakeTen.test.tsx`, `FactRecall.tsx`, `FactRecall.test.tsx`, `FactRecall.theme.test.tsx`, `NumberPath.tsx`, `NumberPath.test.tsx`, `numberPathLayout.ts`, `PatternStrip.tsx`, `PatternStrip.test.tsx`, `SortBins.tsx`, `SortBins.test.tsx`, `BarModel.tsx`, `BarModel.test.tsx`, `AddThree.tsx`, `NumberBond.tsx`, `NumberBond.test.tsx`, `QuickLook.tsx`, `QuickLook.test.tsx`, `AbstractPad.tsx`, `AbstractPad.test.tsx`, `abstractSentence.ts`, `abstractSentence.test.ts`.
+
+## Progress Log
+
+### 2026-12-10
+- Synced complete board, layout helper, and test file inventory in `manipulatives/README.md`.

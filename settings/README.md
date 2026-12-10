@@ -6,8 +6,8 @@ App-level preferences and their persistence.
 
 | File | Responsibility |
 |---|---|
-| `settings.ts` | `Settings` model + `DEFAULT_SETTINGS`, Zod `settingsSchema`, and `loadSettings`/`saveSettings` against the `settings` object store (key `appSettings`). |
-| `SettingsView.tsx` | Presentational panel: three `role="switch"` toggles + a Done button. Owns no state/persistence; the shell passes `settings` and handles `onChange`/`onBack`. |
+| `settings.ts`, `settings.test.ts` | `Settings` model + `DEFAULT_SETTINGS`, Zod `settingsSchema`, and `loadSettings`/`saveSettings` against the `settings` object store (key `appSettings`). |
+| `SettingsView.tsx`, `SettingsView.test.tsx` | Presentational panel: three `role="switch"` toggles + a Done button. Owns no state/persistence; the shell passes `settings` and handles `onChange`/`onBack`. |
 
 ## Model
 

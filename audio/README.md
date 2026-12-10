@@ -44,4 +44,14 @@ Until then families hear narration only; a grown-up can preview the soundscape o
 Call sites: `player/useActivityMachine.ts` (try-again on a miss; correct, or the celebration cue for a mastered
 skill, as the win's beat opens), `shell/App.tsx` (levels, where the child is, travel, the reward cue inside the
 celebration beat), `settings/SettingsView.tsx` (Music and nature sounds, Sound effects: switch + five steps,
-preview). Tests: co-located `*.test.ts`; `e2e/sound.spec.ts` with the fixture in `e2e/soundFixture.ts`.
+preview). Tests: `e2e/sound.spec.ts` with the fixture in `e2e/soundFixture.ts`, plus co-located module tests:
+`VolumeControl.test.tsx`, `agreement.test.ts`, `chimes.ts`, `context.test.ts`, `fakeAudio.ts`, `lines.test.ts`,
+`mixMath.test.ts`, `mixer.test.ts`, `mouth.test.tsx`, `musicLoader.test.ts`, `musicManifest.test.ts`,
+`nameClip.test.ts`, `narration.test.ts`, `sceneSfx.test.ts`, `scenes.test.ts`, `scheduler.test.ts`,
+`sound.test.ts`, `soundEngine.test.ts`, `speakWithName.test.ts`, `speech.test.ts`, `sprite.test.ts`,
+`tapSfx.test.ts`, `volume.test.ts`, `weld.test.ts`.
+
+## Progress Log
+
+### 2026-12-10
+- Synced complete test and helper file inventory (`chimes.ts`, `fakeAudio.ts`, and 22 co-located `.test.ts[x]` suites).

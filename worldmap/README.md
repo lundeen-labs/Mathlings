@@ -29,3 +29,9 @@ the focused station.
   station explains in `data-testid="locked-notice"` instead.
 - `data-testid="map-host"`: Newton, standing on his spot (`aria-hidden`: scenery, not a control).
 - `open-sandbox` (Free play, Palette), `open-collection` (Jungle Friends), `open-settings` (Grown-ups, Sage).
+- Tests: `WorldMapView.test.tsx`, `journey.test.ts`.
+
+## Progress Log
+
+### 2026-12-10
+- Synced `worldmap/README.md` test inventory (`WorldMapView.test.tsx`, `journey.test.ts`).

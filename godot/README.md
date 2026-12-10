@@ -19,6 +19,9 @@ with `winget install GodotEngine.GodotEngine`.
 
 | Folder | What |
 |---|---|
+| `.gitignore`, `icon.svg`, `icon.svg.import` | Godot project ignores and launcher icon (`project.godot`, `export_presets.cfg`). |
+| `data/` | `skills.json` and `story.json` exported from TypeScript via `scripts/export-godot-data.ts`. |
+| `scenes/` | Root `main.tscn` Godot scene. |
 | `scripts/core/` | `skills.gd` (skill graph, regions, locks), `content.gd` (every item family), `mastery.gd` (BKT + item selection, no-repeat), `story.gd` (Pip's asks, process praise, answer keys, hints) |
 | `scripts/board/` | the play engine: `board.gd` (rules: tap-to-place, drag-to-snap, send home, drawn == counted), `piece.gd`, `slot.gd`, `art.gd`, and one board per activity |
 | `scripts/ui/` | `main.gd` (shell + autoplay driver), `world_map.gd`, `region_card.gd`, `activity_screen.gd` (celebration beat, hints), `pip.gd` (the companion), `grown_ups.gd` (gated settings), `ui_theme.gd` |

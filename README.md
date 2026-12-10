@@ -42,13 +42,26 @@ Domain-driven flat — each domain lives at the repo root (not under `src/`), ma
 | `rewards/` | Wonderling `catalog` (8 creatures + `REGIONS`), deterministic `award` (earn on mastery), `CollectionView` |
 | `settings/` | `Settings` model + Zod-validated load/save + `SettingsView` (calm / reduce-motion / sound) |
 | `worldmap/` | `WorldMapView` home — regions = skill clusters with per-region mastery progress |
+| `world/` | 14-land World graph, land pages, signposts, and map geometry |
+| `story/` | 14-land saga progression, field journal, story moments, and frozen terminology |
+| `placement/` | First-launch warm-up placement view and pure adaptive gate-seeding logic |
+| `profile/` | Child name entry and local voice name recording UI |
+| `sandbox/` | Open-ended manipulative free-play boards and picker |
 | `parent/` | Parental `gate` (a×b challenge) + `ParentalGate` + `ParentArea` (export / restore-from-file) |
 | `a11y/` | `@theme` tokens, self-hosted Atkinson font, `useReducedMotion`, calm-mode |
 | `audio/` | Web Speech narration (`speakPrompt`/`stopSpeaking`) + synthesized Web Audio chimes (`playSuccessChime`/`playRetryChime`) |
 | `shell/` | View-state `App` (home/activity/collection/parent/settings, gate-guarded) + `session` loop (interleave new-learning + spaced-review, grade, persist, award, log) |
 | `src/` | Thin entry — `main.tsx` -> `App.tsx` re-export shim -> `shell/App`; `index.css` is the Tailwind + `@theme` token entry |
-| `docs/` | Spec, plans (M1-M5), research, deployment checklist |
+| `.github/` | GitHub Actions CI (`workflows/ci.yml`, `workflows/godot.yml`) and Dependabot config |
+| `.githooks/` | Version-controlled Git hooks (`pre-commit`, `commit-msg`, `pre-push`) via `core.hooksPath` |
+| `scripts/` | Build, sprite, audio/narration, mobile deploy, standards, and preview automation scripts |
+| `e2e/` | Playwright + axe-core E2E specs (`playwright.config.ts`) |
+| `godot/` | Parallel Godot 4.7 GDScript build and GUT test suite |
+| `notebooks/` | Marimo research and planning notebooks |
+| `docs/` | Spec, plans (M1-M5), coding standards, research, deployment checklist |
 | `public/` | PWA icons, favicon, static piece/character WebP sprites, and optional audio assets |
+
+Root config and packaging files: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.node.json`, `vite.config.ts`, `vitest.setup.ts`, `playwright.config.ts`, `biome.json`, `knip.json`, `capacitor.config.ts`, `firebase.json`, `.firebaserc`, `lighthouserc.json`, `index.html`, `.geminirules`, `LICENSE`.
 
 ## Getting started
 
@@ -113,6 +126,7 @@ No timers, no punitive streaks, no leaderboards, no loot/variable-ratio rewards.
 ## Progress Log
 
 ### 2026-12-10
+- Hardened `biome.json` (22 strict correctness/suspicious/complexity/style/a11y rules), authored `docs/architecture/coding-standards.md`, added `scripts/check-standards.mjs` + `scripts/check-commit-msg.mjs` + `scripts/setup-hooks.mjs` + unit tests, installed tracked `.githooks/` (`pre-commit`, `commit-msg`, `pre-push`), and reached 100% tracked folder `README.md` inventory coverage.
 - Added `.gitignore`, `biome.json`, `knip.json`, and Tailwind v4 `@source not` exclusions in `src/index.css` to stop stray worktree/scratch scans; cut built CSS from `13,448 B` to `10,425 B` gzip (under the `10,960 B` budget) and fixed repo-wide `lint` + `knip`.
 - Upgraded `game/characters/registry.ts` with cancellable ref-counted `createPrefetchScheduler`, idle/blink/welcome priority ordering in `prefetchAnimal`, and `releasePrefix` bitmap eviction; wired unmount cancellation in `Character.tsx` and `SpriteLoop.tsx` and cleaned `treetopsSprites.ts` doc comments.
 

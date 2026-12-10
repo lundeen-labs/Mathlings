@@ -13,6 +13,7 @@ snapshot read/write (`persistence/transfer.ts`).
 | `gate.ts` | Pure gate logic. `makeGateChallenge(rng?)` builds a single-digit `a × b` (a, b in 3..9) challenge; `checkGate(challenge, input)` trims + `parseInt` base-10 and compares to the product. `rng` defaults to `Math.random` and is injectable for deterministic tests. |
 | `ParentalGate.tsx` | Default export `ParentalGate`. "Ask a grown-up" framing + the challenge, a numeric input, Submit (correct → `onPass`) and Cancel (`onCancel`). A wrong answer shows an `aria-live="polite"` retry message and keeps the same challenge. Challenge is generated once via lazy `useState`. Props: `{ onPass: () => void; onCancel: () => void }`. |
 | `ParentArea.tsx` | Default export `ParentArea`. Export button (→ `onExport`), file input (`.json,application/json`, → `onRestoreFile(file)`), backup-reminder copy, Back button (→ `onBack`). Props: `{ onExport, onRestoreFile, onBack }`. |
+| `coplay.ts`, `CoPlayCards.tsx`, `coplay.test.tsx` | Printable/guided off-screen co-play prompt cards for grown-ups and children (`coplay.test.tsx` tests rendering). |
 
 ## Why a gate (spec §203)
 

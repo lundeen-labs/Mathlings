@@ -23,7 +23,7 @@ added — no layout break either way.
 - Get the woff2: https://www.brailleinstitute.org/freefont/ or the Google Fonts
   GitHub mirror (download the binary, do NOT hotlink the CDN).
 
-No binary font is committed here by design — it is added during asset setup.
+No binary font is committed here by design — it is added during asset setup (license kept tracked in `OFL.txt`).
 
 ## Bold
 

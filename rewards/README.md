@@ -50,3 +50,12 @@ after each mastery update and persists any new ids via `putCollected`.
 
 `core/` (SkillId), `mastery/` (isMastered, MasteryState); the views use `game/characters` and
 `game/environment`. No persistence imports.
+
+## Complete Module & Test Inventory
+
+- `index.ts`, `catalog.ts`, `catalog.test.ts`, `award.ts`, `award.test.ts`, `earn.ts`, `earn.test.ts`, `rewardTypes.ts`, `rewardCatalog.ts`, `rewardCatalog.test.ts`, `applyTheme.ts`, `applyTheme.test.ts`, `friends.ts`, `friends.test.ts`, `noVariableRatio.test.ts`, `CollectionView.tsx`, `CollectionView.test.tsx`, `ChooserView.tsx`, `ChooserView.test.tsx`, `MyJungleView.tsx`, `MyJungleView.test.tsx`, `StickerBookView.tsx`, `StickerBookView.test.tsx`, `FriendshipMoment.tsx`, `rewardArt.tsx`.
+
+## Progress Log
+
+### 2026-12-10
+- Added complete module, view, and test inventory to `rewards/README.md`.

@@ -6,24 +6,33 @@ You must strictly adhere to the following rules when working on the Wonderlings 
 
 ## 1. System Architecture & Directory Structure
 
-Wonderlings uses a **Domain-Driven Flat Architecture (DDFA)** with a maximum of 2 levels of folder depth. Always follow this registry:
+Wonderlings uses a **Domain-Driven Flat Architecture (DDFA)** with a maximum of 2 levels of folder depth (`game/characters/backstories/` is the sole grandfathered exception). Always follow the 22-domain layered dependency registry in `docs/architecture/coding-standards.md`:
 
-| Domain | Responsibility | Depends On |
+| Domain | Responsibility | Layer |
 | :--- | :--- | :--- |
-| `core/` | Activity discriminated unions, types (`SkillId`, `Op`, `Expr`, `CpaLevel`), engine constants, integration smoke tests. | — |
-| `content/` | Zod `activitySchema`, item generators, assembled and validated `CONTENT`. | `core` |
-| `mastery/` | Skill DAG, Bayesian Knowledge Tracing (BKT), Elo-difficulty item selection, retention (spaced review decay), DSR/FSRS-lite facts scheduler, Elo calibration. | `core` |
-| `persistence/` | Local IndexedDB store (`db.ts`), database migrations (versioned), JSON snapshot export/restore (`transfer.ts`). | `core`, `mastery` |
-| `player/` | Interaction kernel (`Answer`, `gradeAnswer`), renderer registry, `ActivityPlayer` (grade & visual feedback, first-try awareness). | `core`, `a11y` |
-| `manipulatives/` | Renderers: `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale` (PixiJS + DOM fallbacks), `Counters` (DOM-only). | `player`, `a11y` |
-| `rewards/` | Wonderling catalog, deterministic rewards awarded upon mastery, collection views. | `core`, `mastery` |
-| `settings/` | User settings model, Zod validation, SettingsView (calm, reduce-motion, sound). | `persistence` |
-| `worldmap/` | `WorldMapView` homepage representing skill regions with visual progress tracking. | `rewards`, `mastery` |
-| `parent/` | parental gated area (a×b math challenge), JSON import/export triggers, ParentArea. | — |
-| `a11y/` | Theme tokens, fonts, reduced motion hook, calm mode styling triggers. | — |
-| `shell/` | Main `App` view-state machine, session loop orchestrator (spaced review + new learning). | All Domains |
-| `src/` | App entry points (`main.tsx`, `index.css`). | `shell` |
-| `docs/` | Planning, design specs, checklist. | — |
+| `core/` | Activity discriminated unions, types (`SkillId`, `Op`, `Expr`, `CpaLevel`), engine constants. | Pure foundation (`0` domain imports) |
+| `a11y/` | Theme tokens, Atkinson fonts, reduced-motion hooks, calm mode styling triggers. | Pure foundation (`0` domain imports) |
+| `mastery/` | Skill DAG, BKT, Elo item selection, spaced retention, FSRS-lite facts, calibration. | Engine (`core` only) |
+| `persistence/` | Local IndexedDB store (`db.ts`), versioned migrations, JSON export/restore (`transfer.ts`). | Engine (`core`, `mastery`) |
+| `content/` | Zod `activitySchema`, item generators, hint library, assembled `CONTENT`. | Engine (`core`, `player`) |
+| `interaction/` | Backend-agnostic pointer FSM, magnetic snap, `DomBackend` mirror + lazy `PixiBackend`. | Interaction runtime |
+| `player/` | Grading kernel, renderer registry, hint ladder, `ActivityPlayer`. | Gameplay orchestrator |
+| `manipulatives/` | Spatial/DOM activity boards (`TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale`, `NumberPath`, `Counters`, `FactRecall`, `PatternStrip`, `SortBins`, `BarModel`, `AddThree`, `MakeTen`, `NumberBond`, `QuickLook`, `AbstractPad`). | Renderers |
+| `scenes/` | Pure scene builders `(activity, cpaLevel) -> Scene` and `deriveAnswer`. | Adapters |
+| `game/` | Stage wrapper, `physics/`, static piece sprites, `characters/` sprite scheduler & LRU cache, `environment/`. | Visual/game feel |
+| `audio/` | Web Speech + offline narration sprite, procedural SFX, music soundscapes. | Media/audio |
+| `story/` | 14-land curriculum map, place definitions, progression helpers. | World data |
+| `rewards/` | Wonderling catalog, deterministic mastery awards, sticker book / theme chooser UI. | Reward layer |
+| `world/` | World/Land views, painted backdrops, signposts, area cards. | World navigation |
+| `worldmap/` | Jungle journey map (`WorldMapView`), stations, compass arrows. | Jungle map |
+| `profile/` | Child name entry and local voice greeting capture. | Child setup |
+| `placement/` | Warm-up probe (`PlacementView`) seeding initial mastery gates. | Onboarding |
+| `sandbox/` | Open-ended manipulative free play (`SandboxView`). | Free play |
+| `settings/` | Zod-validated preferences (`SettingsView`: calm, reduce-motion, sound). | Preferences UI |
+| `parent/` | Multiplicative gate, JSON export/restore hub (`ParentArea`), co-play cards. | Grown-ups UI |
+| `shell/` | Main `App` view-state machine and adaptive session loop orchestrator. | Top shell (`src/` only caller) |
+| `src/` | Thin boot entrypoints (`main.tsx`, `App.tsx`, `index.css` Tailwind v4). | Boot entrypoint |
+| `docs/`, `.githooks/`, `scripts/`, `e2e/`, `godot/`, `notebooks/` | Architecture specs/plans, enforced git hooks, asset/verification scripts, E2E suite, Godot mirror, notebooks. | Support / Docs / QA |
 
 ### Code Layout Constraints:
 * **No Nesting**: Do not nest subdirectories beyond 2 levels under any domain folder.
@@ -67,11 +76,12 @@ Always run verification commands before reporting tasks complete. Use the follow
 * **Dev Server**: `npm run dev` (from parent Windows folder: `npm --prefix "E:/source/repos/Apps/Mathlings" run dev`)
 * **Typecheck**: `npm run typecheck` (`tsc --noEmit`)
 * **Run Tests**: `npm test` or `npm test -- <path>` (e.g. `npm test -- mastery/`)
-* **Test Substring**: `npm test -- -t "<test-name>"`
-* **Build App**: `npm run build` (`tsc --noEmit && vite build`)
+* **Standards & SOLID Check**: `npm run standards` (`scripts/check-standards.mjs` — verifies README coverage/inventories, DIP domain boundaries, DDFA depth, SRP line ceilings, COPPA zero-telemetry)
+* **Lint & Dead Code**: `npm run lint` (`biome lint .`), `npm run knip`
+* **Full Gate**: `npm run verify` (`typecheck` + `test` + `lint` + `standards` + `build` + `budget`)
 
 ### Testing Rules:
-* **Globals Enabled**: Vitest is configured with `globals: true`. **Never** import `describe`, `it`, `expect`, `beforeEach`, `afterEach` from `vitest`.
+* **Explicit Imports**: Although Vitest `globals: true` is configured, follow repo convention and explicitly `import { describe, it, expect, vi } from "vitest"` in every test file.
 * **IndexedDB Mocking**: IndexedDB tests are backed by `fake-indexeddb`; do not run tests requiring persistent system state without mocking the IDB store.
 
 ---
@@ -87,5 +97,6 @@ Always run verification commands before reporting tasks complete. Use the follow
 * **Import Style**: Use clean absolute/relative imports. Keep imports ESM-compliant.
 * **Database Migrations**: Any modifications to IndexedDB schemas must go through the versioned migration ladder in `persistence/db.ts`. Do not break compatibility with older v1 snapshot imports.
 * **Planning & Walkthroughs**: Before writing source code, create or update `implementation_plan.md` and `task.md`. Upon completion, update `walkthrough.md`.
-* **READMEs**: Maintain folder documentation. Every directory must contain a `README.md` explaining its purpose and interfaces.
+* **Standards Authority & Git Hooks**: Follow `docs/architecture/coding-standards.md`. Tracked Git hooks live in `.githooks/` (`pre-commit`, `commit-msg`, `pre-push`), installed via `npm run hooks:install`. Never bypass hooks with `--no-verify`.
+* **READMEs**: Maintain folder documentation. Every tracked first-party directory must contain a `README.md` with an overview, full file/subfolder inventory, `Tried, Superseded & Do-Not-Duplicate`, and dated `## Progress Log` entries.
 * **Documentation**: Major classes and complex methods must have docstrings describing *what* they do and *why*.
