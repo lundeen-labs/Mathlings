@@ -5,10 +5,13 @@
  * The whole place is the button. Decorative parts are hidden from screen readers; each place's button says it all.
  */
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { Character } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
+import { biomeFor } from "../game/environment/biomes";
+import { type DisturbanceSource, type HabitatAnchor, habitatPoseStyle, type WorldRipple } from "../game/environment/habitat";
 import { LivingPainting } from "../game/environment/LivingPainting";
+import type { ActiveReaction } from "../game/environment/useHabitatInteraction";
 import type { Place } from "../story/types";
 import type { PaintRect } from "../worldmap/journey";
 import { SUBJECT_LOOK, type Subject } from "./graph";
@@ -31,12 +34,31 @@ export interface Bleed {
 /** No bleed: the backdrop fills its box exactly. */
 export const NO_BLEED: Bleed = { left: 0, top: 0, right: 0, bottom: 0 };
 
-export function LandBackdrop({ map, rect, bleed = NO_BLEED, calm, reducedMotion }: { map: LandMap; rect: PaintRect | null; bleed?: Bleed; calm: boolean; reducedMotion: boolean }) {
+export function LandBackdrop({
+  map,
+  rect,
+  bleed = NO_BLEED,
+  calm,
+  reducedMotion,
+  ripplesRef,
+  gustRef,
+  habitats,
+}: {
+  map: LandMap;
+  rect: PaintRect | null;
+  bleed?: Bleed;
+  calm: boolean;
+  reducedMotion: boolean;
+  ripplesRef?: RefObject<readonly WorldRipple[]>;
+  gustRef?: RefObject<number>;
+  habitats?: readonly HabitatAnchor[];
+}) {
   const still = usePoseOnly(reducedMotion, calm); // motion off in calm mode and with reduced motion
   const src = landMapUrl(map.landId); // the painting
   const placed = rect ? { ...rect, left: rect.left + bleed.left, top: rect.top + bleed.top } : null; // the painting's place inside the bled box
+  const climate = biomeFor(map.landId);
   return (
-    <div aria-hidden="true" data-testid="land-backdrop" data-still={still ? "true" : "false"} style={{ position: "absolute", left: -bleed.left, top: -bleed.top, right: -bleed.right, bottom: -bleed.bottom, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: "#2f6f8f" }}>
+    <div aria-hidden="true" data-testid="land-backdrop" data-biome={climate.id} data-still={still ? "true" : "false"} style={{ position: "absolute", left: -bleed.left, top: -bleed.top, right: -bleed.right, bottom: -bleed.bottom, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: climate.backdropBg }}>
       <LivingPainting
         src={src}
         maskSrc={landMaskUrl(map.landId)}
@@ -44,6 +66,10 @@ export function LandBackdrop({ map, rect, bleed = NO_BLEED, calm, reducedMotion 
         aspect={map.width / map.height}
         still={still}
         calm={calm}
+        biome={climate.id}
+        ripplesRef={ripplesRef}
+        gustRef={gustRef}
+        habitats={habitats}
         fallback={
           // Before the first GPU frame, and where WebGL2 is missing: the painting itself, placed the same way.
           <img src={src} alt="" draggable={false} fetchPriority="high" style={placed ? { position: "absolute", left: placed.left, top: placed.top, width: placed.width, height: placed.height, maxWidth: "none" } : { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
@@ -61,9 +87,6 @@ const DOT_WORDS: Record<AreaDotState, string> = {
   star: "helped", // a star: every skill mastered
 };
 
-/** The soft shadow under a guide's feet, so it stands on the painting rather than floating over it. */
-const GROUND_SHADOW: CSSProperties = { left: "18%", right: "18%", bottom: "-3%", height: "12%", borderRadius: "50%", background: "rgba(20, 30, 40, 0.28)", filter: "blur(3px)" };
-
 export interface LandStationProps {
   place: Place;
   map: LandMap;
@@ -76,6 +99,11 @@ export interface LandStationProps {
   guideSize: number;
   calm: boolean;
   reducedMotion: boolean;
+  index?: number;
+  gust?: number;
+  phase?: number;
+  reaction?: ActiveReaction;
+  onDisturb?: (u: number, v: number, source: DisturbanceSource, targetAnimalId?: string) => void;
   onStart: () => void;
   onHello: () => void;
 }
@@ -85,14 +113,36 @@ export interface LandStationProps {
  * `LandStationProps`. Returns a button placed by the stage's share of the painting, so it stays on its stage at any
  * scale (the parent box is the painting's rectangle).
  */
-export function LandStation({ place, map, subject, dot, playable, guideSize, calm, reducedMotion, onStart, onHello }: LandStationProps) {
+export function LandStation({
+  place,
+  map,
+  subject,
+  dot,
+  playable,
+  guideSize,
+  calm,
+  reducedMotion,
+  index = 0,
+  gust = 0.3,
+  phase = 0,
+  reaction,
+  onDisturb,
+  onStart,
+  onHello,
+}: LandStationProps) {
   const stage = map.stages[place.id]; // where the guide's feet rest
   const look = SUBJECT_LOOK[subject]; // the subject's word and colour
   const topic = place.topic ?? place.name; // what the place teaches
+  const still = usePoseOnly(reducedMotion, calm);
+  const climate = biomeFor(map.landId);
+  const pose = habitatPoseStyle(place.guide.cast, map.landId, phase, gust, still, index);
+  const shadowStyle: CSSProperties = { left: "18%", right: "18%", bottom: "-3%", height: "12%", borderRadius: "50%", background: climate.shadowTint, filter: "blur(3px)" };
   const edge = stage.x > map.width * 0.8 ? "right" : stage.x < map.width * 0.2 ? "left" : "middle"; // keep the card inside the map near its edges
   const label = playable
     ? `${place.name}: ${look.word}, ${topic}, ${DOT_WORDS[dot]}` // a playable area
     : `${place.name}: ${look.word}, ${topic}, being painted. Hear ${place.guide.name}.`; // a painted-only area: its guide says hello
+  const u = stage.x / map.width;
+  const v = stage.y / map.height;
   return (
     <button
       type="button"
@@ -101,9 +151,14 @@ export function LandStation({ place, map, subject, dot, playable, guideSize, cal
       data-station=""
       {...(playable ? { "data-wiggle": "" } : { "data-hello": "" })} // a playable place wiggles; a painted-only one says hello
       aria-label={label}
-      onClick={playable ? onStart : onHello}
+      onPointerEnter={() => onDisturb?.(u, v, "animal", place.guide.cast)}
+      onClick={() => {
+        onDisturb?.(u, v, "animal", place.guide.cast);
+        if (playable) onStart();
+        else onHello();
+      }}
       className="jg-station jg-card-in absolute flex cursor-pointer flex-col items-center border-0 bg-transparent p-0"
-      style={{ left: `${(stage.x / map.width) * 100}%`, top: `${(stage.y / map.height) * 100}%`, transform: "translate(-50%, -100%)", transformOrigin: "50% 100%" }} // feet on the stage
+      style={{ left: `${u * 100}%`, top: `${v * 100}%`, transform: "translate(-50%, -100%)", transformOrigin: "50% 100%" }} // feet on the stage
     >
       {/* The card over the guide's head: the place's name, then the subject and topic, and the dot in its corner. */}
       <span
@@ -123,11 +178,28 @@ export function LandStation({ place, map, subject, dot, playable, guideSize, cal
           </span>
         </span>
       </span>
-      {/* The guide on its stage, with its shadow. */}
-      <span aria-hidden="true" className="relative block" style={{ width: guideSize, height: guideSize }}>
-        <span className="absolute block" style={GROUND_SHADOW} /> {/* the shadow under its feet */}
+      {/* The guide on its stage, integrated with biome contact shadow & ambient light. */}
+      <span
+        aria-hidden="true"
+        className="relative block"
+        style={{
+          width: guideSize,
+          height: guideSize,
+          filter: calm ? undefined : climate.ambientFilter,
+          transform: still ? undefined : `translate(${pose.dx.toFixed(1)}px, ${pose.dy.toFixed(1)}px) rotate(${pose.rotDeg.toFixed(2)}deg) scaleY(${pose.scaleY.toFixed(3)})`,
+          transition: "transform 120ms linear",
+        }}
+      >
+        <span className="absolute block" style={shadowStyle} /> {/* the shadow under its feet */}
         {place.guide.sprite ? (
-          <Character animal={place.guide.sprite} state="idle" size={guideSize} calm={calm} reducedMotion={reducedMotion} /> // the drawn animal
+          <Character
+            animal={place.guide.sprite}
+            state={reaction?.state ?? "idle"}
+            pulse={reaction?.pulse ?? 0}
+            size={guideSize}
+            calm={calm}
+            reducedMotion={reducedMotion}
+          /> // the drawn animal
         ) : (
           <span className="absolute inset-x-0 bottom-0 flex justify-center">
             <HostFace name={place.guide.name} size={Math.round(guideSize * 0.62)} /> {/* not drawn yet: its name tag */}

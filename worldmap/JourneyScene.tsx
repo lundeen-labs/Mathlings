@@ -12,10 +12,15 @@
  * canopy, as on every other screen. Decorative only; the stations are buttons laid over it.
  */
 
+import { useEffect, useMemo, useRef } from "react";
 import { Character } from "../game/characters";
 import { usePoseOnly } from "../game/characters/motionGate";
+import { type HabitatAnchor, isAquaticHabitat } from "../game/environment/habitat";
 import { LivingPainting } from "../game/environment/LivingPainting";
+import { type HabitatResident, useHabitatInteraction } from "../game/environment/useHabitatInteraction";
 import type { JourneyLayout, PaintRect } from "./journey";
+
+const NO_RESIDENTS: readonly HabitatResident[] = [];
 
 export function mapUrl(layout: JourneyLayout): string {
   return `${import.meta.env.BASE_URL}sprites/jungle/map_${layout.art}_wide.webp`;
@@ -24,6 +29,16 @@ export function mapUrl(layout: JourneyLayout): string {
 export function mapMaskUrl(layout: JourneyLayout): string {
   return `${import.meta.env.BASE_URL}sprites/jungle/mask_map_${layout.art}.webp`;
 }
+
+const STAGE_ANIMALS: Readonly<Record<string, string>> = {
+  number_meadow: "beaker",
+  fact_forest: "rhythm",
+  place_valley: "atlas",
+  balance_bay: "pixel",
+  toucan_treetops: "palette",
+  jaguar_rocks: "sage",
+  hammock_hollow: "zen",
+};
 
 export function MapBackdrop({
   layout,
@@ -37,11 +52,46 @@ export function MapBackdrop({
   reducedMotion?: boolean;
 }) {
   const still = usePoseOnly(reducedMotion, calm);
+  const backdropRef = useRef<HTMLDivElement | null>(null);
   const pad = { x: layout.artPad.x / layout.width, y: layout.artPad.y / layout.height };
+  const fullW = layout.width + 2 * layout.artPad.x;
+  const fullH = layout.height + 2 * layout.artPad.y;
+  const habitats = useMemo<HabitatAnchor[]>(
+    () =>
+      Object.entries(layout.stages).map(([id, pt]) => ({
+        u: (pt.x + layout.artPad.x) / fullW,
+        v: (pt.y + layout.artPad.y) / fullH,
+        radiusUv: 0.045,
+        aquatic: isAquaticHabitat(STAGE_ANIMALS[id] ?? id, "jungle"),
+      })),
+    [layout, fullW, fullH],
+  );
+  const { ripplesRef, gustRef, emitDisturbance } = useHabitatInteraction("jungle", NO_RESIDENTS, still);
+
+  useEffect(() => {
+    const parent = backdropRef.current?.parentElement;
+    if (!parent || still) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const box = parent.getBoundingClientRect();
+      const base = rect ?? { left: 0, top: 0, width: box.width || 1, height: box.height || 1 };
+      const rLeft = base.left - base.width * pad.x;
+      const rTop = base.top - base.height * pad.y;
+      const rWidth = base.width * (1 + 2 * pad.x);
+      const rHeight = base.height * (1 + 2 * pad.y);
+      const u = (e.clientX - box.left - rLeft) / Math.max(1, rWidth);
+      const v = (e.clientY - box.top - rTop) / Math.max(1, rHeight);
+      emitDisturbance(u, v, "tap");
+    };
+    parent.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => parent.removeEventListener("pointerdown", onPointerDown);
+  }, [emitDisturbance, pad.x, pad.y, rect, still]);
+
   return (
     <div
+      ref={backdropRef}
       aria-hidden="true"
       data-testid="jungle-backdrop"
+      data-biome="jungle"
       data-still={still ? "true" : "false"}
       style={{ position: "absolute", inset: 0, zIndex: 0, overflow: "hidden", pointerEvents: "none", background: "#3f8f4f" }}
     >
@@ -53,6 +103,10 @@ export function MapBackdrop({
         aspect={layout.width / layout.height}
         still={still}
         calm={calm}
+        biome="jungle"
+        ripplesRef={ripplesRef}
+        gustRef={gustRef}
+        habitats={habitats}
         fallback={
           <img
             src={mapUrl(layout)}

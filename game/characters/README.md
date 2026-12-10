@@ -19,6 +19,7 @@ Manages character identities, land-to-cast mappings, frame schedules, extended s
 ## Progress Log
 
 ### 2026-12-10
+- Completed missing frames for Roxie (`hint`, `support`, `attention`) and promoted all 57 native casts into `DRAWN_NATIVES` in `types.ts` (all 67 cast animals 67/67 verified via `roster.test.ts`).
 - Replaced permanent prefetch lock in `registry.ts` with `createPrefetchScheduler`, added `deleteWhere` / `releasePrefix` eviction helpers and idle/blink/welcome priority ordering in `prefetchAnimal`, wired cleanup into `Character.tsx`, and expanded `registry.test.ts`.
 
 ### 2026-12-09

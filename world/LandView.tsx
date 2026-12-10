@@ -14,6 +14,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { speakText } from "../audio/narration";
+import { usePoseOnly } from "../game/characters/motionGate";
+import { type HabitatAnchor, isAquaticHabitat } from "../game/environment/habitat";
+import { type HabitatResident, useHabitatInteraction } from "../game/environment/useHabitatInteraction";
 import { PagedGrid } from "../game/PagedGrid";
 import { useMediaQuery } from "../game/viewport";
 import type { StoryState } from "../story/progress";
@@ -179,10 +182,29 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
     [painted, map, area.w, area.h, area.hostBottom, pad.paddingBottom, pad.paddingLeft, pad.paddingRight],
   ); // where the painting goes so every guide and its card fit between the host and the arrows
   const guideSize = rect && map ? Math.max(48, Math.round(rect.width * LAND_GUIDE_SHARE)) : 0; // a guide's height on screen
+  const still = usePoseOnly(reducedMotion, calmMode);
+  const residents = useMemo<HabitatResident[]>(() => {
+    if (!map) return [];
+    return land.places.flatMap((p) => {
+      const st = map.stages[p.id];
+      return st ? [{ id: p.guide.cast, u: st.x / map.width, v: st.y / map.height }] : [];
+    });
+  }, [land.places, map]);
+  const habitats = useMemo<HabitatAnchor[]>(
+    () =>
+      residents.map((r) => ({
+        u: r.u,
+        v: r.v,
+        radiusUv: 0.055,
+        aquatic: isAquaticHabitat(r.id, landId),
+      })),
+    [residents, landId],
+  );
+  const { ripplesRef, gustRef, gust, phase, reactions, emitDisturbance } = useHabitatInteraction(landId, residents, still);
 
   return (
     <section ref={sectionRef} data-testid="land-view" data-land={landId} data-built={built ? "true" : "false"} data-painted={map ? "true" : "false"} aria-labelledby="land-title" className="relative flex min-h-0 flex-1 flex-col">
-      {map && !wide && <LandBackdrop map={map} rect={null} bleed={bleed.section} calm={calmMode} reducedMotion={reducedMotion} />} {/* upright: the painting behind the cards */}
+      {map && !wide && <LandBackdrop map={map} rect={null} bleed={bleed.section} calm={calmMode} reducedMotion={reducedMotion} ripplesRef={ripplesRef} gustRef={gustRef} habitats={habitats} />} {/* upright: the painting behind the cards */}
       {/* The slim header: the globe, the land's name and its subject. Sideways it floats in the top row beside the north arrows. */}
       <header ref={headerRef} className={`z-30 flex h-14 shrink-0 items-center gap-2 ${wide ? "absolute top-0 left-0" : "pr-16"}`}>
         <GlobeButton onOpen={onOpenWorld} /> {/* back to the World map */}
@@ -192,8 +214,19 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
         <SubjectBadge subject={place.subject} compact testId="land-subject" /> {/* the land's subject as its icon (its word is in the label), so a long name never pushes it under the sound button */}
       </header>
       {/* The map area: arrows on its edges, the host and the cards inside. */}
-      <div ref={areaRef} className="relative min-h-0 flex-1">
-        {painted && map && <LandBackdrop map={map} rect={rect} bleed={bleed.area} calm={calmMode} reducedMotion={reducedMotion} />} {/* sideways: the painting placed so every stage shows */}
+      <div
+        ref={areaRef}
+        className="relative min-h-0 flex-1"
+        onPointerDown={(e) => {
+          if (!map || !areaRef.current) return;
+          const r = rect ?? { left: 0, top: 0, width: areaRef.current.clientWidth || 1, height: areaRef.current.clientHeight || 1 };
+          const box = areaRef.current.getBoundingClientRect();
+          const u = (e.clientX - box.left - r.left) / Math.max(1, r.width);
+          const v = (e.clientY - box.top - r.top) / Math.max(1, r.height);
+          emitDisturbance(u, v, "tap");
+        }}
+      >
+        {painted && map && <LandBackdrop map={map} rect={rect} bleed={bleed.area} calm={calmMode} reducedMotion={reducedMotion} ripplesRef={ripplesRef} gustRef={gustRef} habitats={habitats} />} {/* sideways: the painting placed so every stage shows */}
         <Signposts
           landId={landId}
           onGo={onGo}
@@ -238,7 +271,7 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
         {painted && map && rect && (
           // The painting's rectangle, with each area's guide on its stage (the stations place themselves by share).
           <div data-testid="land-map" className="absolute z-10" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}>
-            {land.places.map((p) => (
+            {land.places.map((p, index) => (
               <LandStation
                 key={p.id}
                 place={p}
@@ -249,6 +282,11 @@ export default function LandView({ landId, story, mastery, onOpenWorld, onGo, on
                 guideSize={guideSize}
                 calm={calmMode}
                 reducedMotion={reducedMotion}
+                index={index}
+                gust={gust}
+                phase={phase}
+                reaction={reactions[p.guide.cast]}
+                onDisturb={emitDisturbance}
                 onStart={() => onStartArea(p.id)}
                 onHello={() => audioEnabled && void speakText(guideHello(p), p.guide.cast)}
               />

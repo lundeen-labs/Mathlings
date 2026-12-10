@@ -73,6 +73,16 @@ describe("LandView", () => {
     }
   });
 
+  it("tags each painted land backdrop with its ecological biome and reacts to map taps when motion is active", async () => {
+    const handlers = { onOpenWorld: vi.fn(), onGo: vi.fn<(to: string) => void>(), onStartArea: vi.fn<(id: string) => void>() };
+    const { unmount } = render(<LandView landId="reef" story={story} mastery={{}} {...handlers} reducedMotion={false} calmMode={false} />);
+    expect(screen.getByTestId("land-backdrop")).toHaveAttribute("data-biome", "reef");
+    const shellyBtn = screen.getByTestId("area-shell_beach");
+    await userEvent.setup().pointer({ keys: "[MouseLeft]", target: shellyBtn });
+    expect(handlers.onStartArea).toHaveBeenCalledWith("shell_beach");
+    unmount();
+  });
+
   it("takes a signpost: the arrow hands its destination to the shell", async () => {
     const { onGo } = renderLand("reef");
     await userEvent.setup().click(screen.getByRole("button", { name: "Go east to Wonderlings Jungle. Math. Seven places." })); // the Reef's east arrow

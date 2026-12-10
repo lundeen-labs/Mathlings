@@ -18,8 +18,7 @@ Journey Maps"), mapped onto Wonderlings in `docs/plans/2026-10-16-jungle-revamp.
 - `JourneyScene.tsx`: the drawn trail and the spec's props: Newton's carved bark numbers, Beaker's
   vine lab, the lily pond, the bamboo towers, the river.
 
-The jungle behind it is `game/environment`'s `JungleBackdrop`, its parallax camera looking toward
-the focused station.
+The jungle behind it renders through `game/environment`'s WebGL2 `LivingPainting` driven by `useHabitatInteraction` ("jungle" biome weather, water/canopy ripples, and stage habitat anchors).
 
 ## DOM contract (tests + shell wiring depend on these)
 
@@ -34,4 +33,5 @@ the focused station.
 ## Progress Log
 
 ### 2026-12-10
+- Wired interactive Jungle biome ripples, wind gusts, and stage habitat anchors into `JourneyScene.tsx`.
 - Synced `worldmap/README.md` test inventory (`WorldMapView.test.tsx`, `journey.test.ts`).
