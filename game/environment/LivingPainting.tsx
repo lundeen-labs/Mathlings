@@ -189,6 +189,7 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     } catch {
       return;
     }
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL's useProgram, not a React hook
     g.useProgram(prog);
     const buf = g.createBuffer();
     g.bindBuffer(g.ARRAY_BUFFER, buf);

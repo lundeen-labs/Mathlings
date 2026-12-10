@@ -21,7 +21,9 @@ let audioCtx: AudioContext | null = null;
 function getAudioContext(): AudioContext | null {
   try {
     if (!audioCtx) {
-      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      // Older Safari ships only the prefixed constructor.
+      const legacy = window as Window & { webkitAudioContext?: typeof AudioContext };
+      audioCtx = new (window.AudioContext || legacy.webkitAudioContext)();
     }
     if (audioCtx.state === "suspended") {
       void audioCtx.resume();
