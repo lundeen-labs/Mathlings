@@ -1,8 +1,8 @@
 """Build a living page for a land: docs/previews/living-<land>.html, the land's painting with all its own animals
 living in it at once, each moving and meeting the water by its own nature (motion.json). Every land is read the same
 way (landsrc.py, configured in lands.json): the painting, its water (pools; Word Waterfall also has traced falls and
-a spring), its leaves, its guides' stages and generated spots between them. The animals are built in Blender
-(scripts/blender/animals/, packed to art/animals/), each with real walk, hop, fly and swim cycles.
+a spring), its leaves, its guides' stages and generated spots between them. The draft animals sit in art/animals/,
+each with real walk, hop, fly and swim cycles, mapped per land by game/characters/land-cast.json.
 `--drawn` builds Word Waterfall with the older stand-in cast of painted sprites (docs/previews/living-waterfall-drawn.html).
 
 Run: python3 scripts/previews/living/build.py [--land reef | --all] [--drawn]   (numpy, scipy, Pillow)
@@ -45,12 +45,9 @@ ANIMALS = os.path.join(ROOT, "art", "animals")
 
 
 def land_animals() -> dict:
-    """LANDS from scripts/blender/animals/specs.py (land -> its animals) without importing bpy."""
-    src = open(os.path.join(ROOT, "scripts/blender/animals/specs.py")).read()
-    start = src.index("LANDS = {")
-    ns: dict = {}
-    exec(src[start:src.index("}", start) + 1], ns)  # noqa: S102  a literal dict in our own file
-    return ns["LANDS"]
+    """Land -> its animal ids from game/characters/land-cast.json."""
+    with open(os.path.join(ROOT, "game/characters/land-cast.json"), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def place_cast(src, spots: dict) -> dict:

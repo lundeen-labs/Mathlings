@@ -1,9 +1,9 @@
 /**
- * Where Coral Garden's rendered piece art plugs in. The Blender piece pipeline (main branch:
- * `scripts/blender/`, `game/pieceSprites.ts` `pieceSprite()`) renders cel-shaded, ink-outlined WebP
- * pieces, among them the reef's `fish_round`, `fish_long`, `fish_puffer` and `pearl`. Until it is
- * merged here, no sprite is found and every garden piece is drawn by its SVG fallback in
- * `gardenArt.tsx`. To plug the sprites in, return `pieceSprite(GARDEN_SPRITE_ID[key])` from
+ * Where Coral Garden's rendered piece art plugs in. The static pre-rendered WebP piece assets under
+ * `public/sprites/pieces/` (`game/pieceSprites.tsx` `pieceSprite()`) hold cel-shaded, ink-outlined
+ * pieces, among them the reef's `fish_round`, `fish_long`, `fish_puffer` and `pearl`. Until they are
+ * wired here, no sprite is found and every garden piece is drawn by its SVG fallback in `gardenArt.tsx`.
+ * To plug the sprites in, return `pieceSprite(GARDEN_SPRITE_ID[key])` from
  * {@link gardenSpriteUrl}; nothing else changes (FishArt draws the image when there is one).
  */
 
@@ -17,7 +17,7 @@ const GARDEN_SPRITE_ID = {
 
 type GardenSpriteKey = keyof typeof GARDEN_SPRITE_ID;
 
-/** The sprites this build ships, by pipeline id. Empty until the Blender pieces are merged. */
+/** The sprites this build ships, by id. Empty until the Coral Garden sprites are wired. */
 const SHIPPED: Readonly<Record<string, string>> = {};
 
 /** The sprite source for a garden piece, or undefined when only the SVG drawing exists. */

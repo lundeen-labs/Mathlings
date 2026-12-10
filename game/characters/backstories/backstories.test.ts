@@ -59,14 +59,13 @@ describe("every animal is mapped to its own land", () => {
     }
   });
 
-  it("draws each animal for the land it guides in (scripts/blender/animals/specs.py LANDS)", () => {
-    const src = readFileSync(resolve(__dirname, "../../../scripts/blender/animals/specs.py"), "utf8");
-    const block = src.slice(src.indexOf("LANDS = {"), src.indexOf("}", src.indexOf("LANDS = {")));
-    const blender = new Map<string, string>();
-    for (const m of block.matchAll(/"(\w+)":\s*\[([^\]]*)\]/g)) {
-      for (const id of m[2].match(/"(\w+)"/g) ?? []) blender.set(id.replaceAll('"', ""), m[1]);
+  it("draws each animal for the land it guides in (game/characters/land-cast.json)", () => {
+    const lands = JSON.parse(readFileSync(resolve(__dirname, "../land-cast.json"), "utf8")) as Record<string, string[]>;
+    const landCast = new Map<string, string>();
+    for (const [land, ids] of Object.entries(lands)) {
+      for (const id of ids) landCast.set(id, land);
     }
-    for (const [cast, at] of placeOf) expect(blender.get(cast), cast).toBe(at.land);
-    expect([...blender.keys()].sort()).toEqual([...CAST].sort()); // every animal drawn once, none extra
+    for (const [cast, at] of placeOf) expect(landCast.get(cast), cast).toBe(at.land);
+    expect([...landCast.keys()].sort()).toEqual([...CAST].sort()); // every animal mapped once, none extra
   });
 });

@@ -48,7 +48,7 @@ Domain-driven flat — each domain lives at the repo root (not under `src/`), ma
 | `shell/` | View-state `App` (home/activity/collection/parent/settings, gate-guarded) + `session` loop (interleave new-learning + spaced-review, grade, persist, award, log) |
 | `src/` | Thin entry — `main.tsx` -> `App.tsx` re-export shim -> `shell/App`; `index.css` is the Tailwind + `@theme` token entry |
 | `docs/` | Spec, plans (M1-M5), research, deployment checklist |
-| `public/` | PWA icons + favicon (`favicon.ico`, `apple-touch-icon.png`, `wonderlings-icon-{192,512}.png`) |
+| `public/` | PWA icons, favicon, static piece/character WebP sprites, and optional audio assets |
 
 ## Getting started
 
@@ -103,3 +103,15 @@ No timers, no punitive streaks, no leaderboards, no loot/variable-ratio rewards.
 - Research: `docs/research/{curriculum,competitors,engagement-ux,tech-stack}.md`
 - Deployment checklist: `docs/deployment-checklist.md`
 - Project guide (deep detail): `CLAUDE.md`
+
+## Tried, Superseded & Do-Not-Duplicate
+
+- **Blender 3D / Animal Pipeline (Retired 2026-12-09)**: Replaced by the ComfyUI 2D painted-sprite pipeline (`scripts/sprites/`) and static pre-rendered piece sprites (`public/sprites/pieces/`). Do not re-add `scripts/blender/`, `art:pieces` (`xvfb-run`), `public/models/pixel.glb`, `art/blender/pixel.blend`, `public/sprites/pixel-waterfall/`, `scripts/sprites/pack_relit.py`, or local `mcpServers.blender` entries unless formally pivoting to a local Windows Blender 2.5D render pipeline. Land-to-cast mapping now lives tool-agnostically in `game/characters/land-cast.json`.
+- **Unbounded Precache & Bitmap Cache (Superseded 2026-12-09)**: Replaced `sprites/**/*.webp` precaching in `scripts/narration/workbox.ts` (which bloated `dist/sw.js` with 4,574 entries) with piece-only precaching (`sprites/pieces/**/*.webp`) plus a `CacheFirst` runtime `sprites` route (`maxEntries: 5000`), and replaced the unbounded `held: HTMLImageElement[]` array in `game/characters/registry.ts` with a bounded 256-frame LRU `createFrameCache`.
+
+## Progress Log
+
+### 2026-12-09
+- Extracted `game/characters/land-cast.json` from legacy Blender specs and rewired `backstories.test.ts`, `scripts/previews/cast/build.ts`, and `scripts/previews/living/build.py` to consume it directly.
+- Preserved `trellis_clean.py` under `scripts/trellis/` and removed 39 dead Blender files (`public/models/pixel.glb`, `art/blender/pixel.blend`, `public/sprites/pixel-waterfall/`, `scripts/sprites/pack_relit.py`, `scripts/blender/`), stale `art:pieces` npm script, and unbacked `blender` MCP entries.
+- Split Workbox sprite caching so only `sprites/pieces/**/*.webp` precaches while `sprites/**/*.webp` caches at runtime (`CacheFirst`), and added a bounded 256-slot LRU bitmap cache in `game/characters/registry.ts` with unit tests.

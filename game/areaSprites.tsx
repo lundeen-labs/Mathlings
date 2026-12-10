@@ -1,9 +1,9 @@
 /**
  * Rendered piece art for Hammock Hollow and Jaguar Rocks, with the hand-drawn SVG as the fallback.
  *
- * The cel-shaded WebP pieces come from the Blender pipeline (scripts/blender/, game/pieceSprites.ts on the
- * main line). Until those renders ship for these two areas, every id below resolves to nothing and the SVG
- * drawing is shown; once a render exists, its URL goes in `AREA_SPRITES` (or `areaSpriteUrl` reads it from
+ * The cel-shaded WebP pieces come from the pre-rendered static piece assets under `public/sprites/pieces/`.
+ * Until renders ship for these two areas, every id below resolves to nothing and the SVG drawing is shown;
+ * once a render exists, its URL goes in `AREA_SPRITES` (or `areaSpriteUrl` reads it from
  * the pipeline's table) and the board draws the image in the same box. The art is decorative either way
  * (the Stage's SVG layer and the quick-look picture are aria-hidden; the words carry the meaning).
  */

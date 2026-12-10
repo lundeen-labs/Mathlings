@@ -1,12 +1,12 @@
 /**
  * The cast gallery: every animal of every land with its picture, its place and its background story, and
  * a check that the four places an animal's land is written agree (story/lands.ts guide, roster card,
- * Blender LANDS in scripts/blender/animals/specs.py, the story's `home`).
+ * game/characters/land-cast.json, the story's `home`).
  *
  *   npx tsx scripts/previews/cast/build.ts            -> docs/previews/cast-gallery.html (self-contained)
  *
  * Pictures: an animal in DRAWN shows its painted app frame (public/sprites/<id>/idle_01.webp); any other
- * shows its Blender draft (art/animals/<id>/stand_01.webp), marked as a draft.
+ * shows its packed animal draft (art/animals/<id>/stand_01.webp), marked as a draft.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -21,11 +21,10 @@ const ROOT = resolve(HERE, "../../..");
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const img = (p: string) => `data:image/webp;base64,${readFileSync(resolve(ROOT, p)).toString("base64")}`;
 
-// Blender LANDS (Python literal) -> id -> land
-const spec = readFileSync(resolve(ROOT, "scripts/blender/animals/specs.py"), "utf8");
-const block = spec.slice(spec.indexOf("LANDS = {"), spec.indexOf("}", spec.indexOf("LANDS = {")));
+// game/characters/land-cast.json -> id -> land
+const landsJson = JSON.parse(readFileSync(resolve(ROOT, "game/characters/land-cast.json"), "utf8")) as Record<string, string[]>;
 const blender = new Map<string, string>();
-for (const m of block.matchAll(/"(\w+)":\s*\[([^\]]*)\]/g)) for (const id of m[2].match(/"(\w+)"/g) ?? []) blender.set(id.replaceAll('"', ""), m[1]);
+for (const [landId, ids] of Object.entries(landsJson)) for (const id of ids) blender.set(id, landId);
 
 const cast = [...JUNGLE_IDS, ...NATIVE_IDS] as CastId[];
 let checked = 0;

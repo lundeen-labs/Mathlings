@@ -54,10 +54,10 @@ export function Numeral({ x, y, n, size }: { x: number; y: number; n: number; si
 export type CaveSpriteId = "pearl" | "pearl-gold";
 
 /**
- * Where the Blender piece sprites plug in. The cel-shaded WebP pieces (`scripts/blender/`, read through
- * `game/pieceSprites.ts` `pieceSprite()` on the main branch, not merged here yet) include a pearl: once
- * they land, return `pieceSprite(id)`'s URL here and every pearl is drawn from it, with the numeral and
- * the ink outline still drawn on top. Until then there is no sprite and the SVG pearl below is drawn.
+ * Where the rendered piece sprites plug in. The static cel-shaded WebP pieces under `public/sprites/pieces/`
+ * (read through `game/pieceSprites.tsx` `pieceSprite()`) include a pearl: once wired here, every pearl is drawn
+ * from it, with the numeral and the ink outline still drawn on top. Until then there is no sprite and the
+ * SVG pearl below is drawn.
  */
 export function caveSpriteUrl(id: CaveSpriteId): string | undefined {
   void id; // no sprite pipeline in this build yet

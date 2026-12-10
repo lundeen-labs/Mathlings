@@ -1,9 +1,8 @@
 /**
- * The game pieces rendered in Blender (`scripts/blender/`, docs/product/piece-art-pipeline.md): cel-shaded,
- * ink-outlined WebP sprites under `public/sprites/pieces/<family>/`, listed by one manifest per family in
- * `game/piece-sprites/<family>.json`. They are plain static files, so the same art serves the browser,
- * the installed desktop PWA (precached by the service worker's `sprites/**\/*.webp` glob) and the
- * Capacitor apps (bundled from dist/), with no 3D runtime.
+ * Static pre-rendered piece art (`public/sprites/pieces/<family>/`), cel-shaded and ink-outlined WebP sprites
+ * listed by one manifest per family in `game/piece-sprites/<family>.json`. They are plain static files, so
+ * the same art serves the browser, the installed desktop PWA (precached by the service worker's
+ * `sprites/pieces/**\/*.webp` glob) and the Capacitor apps (bundled from dist/), with no 3D runtime.
  *
  * Only the CONCRETE tier draws these; the pictorial tier keeps its plain marks. Every sprite is
  * decorative: the piece's accessible name and its 56 px target belong to the button around it, and no
@@ -12,7 +11,7 @@
 
 import type { CSSProperties } from "react";
 
-/** One asset as `scripts/blender/build.py` writes it. */
+/** One asset entry in `game/piece-sprites/*.json`. */
 interface PieceManifestEntry {
   /** The largest size the app draws the piece, CSS px; the files are this times their density. */
   w: number;

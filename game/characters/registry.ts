@@ -3,8 +3,8 @@
  * frame it needs first is decoded (about 15 KB), and keeps showing its last decoded frame while a
  * newer one arrives, so a swap never flashes an empty image. Animated sprites then decode the rest
  * of their frames in the background when the browser is idle; still sprites (reduced motion, calm
- * mode) fetch only the frames they actually show. The service worker precaches every frame, so all
- * of this is offline once the app is installed.
+ * mode) fetch only the frames they actually show. The service worker caches fetched sprite frames
+ * via a `CacheFirst` runtime route so visits remain fast and offline-ready after first load.
  */
 
 import { useEffect, useState } from "react";
@@ -13,10 +13,51 @@ import type { AnimalId } from "./types";
 
 const TESTING = import.meta.env.MODE === "test";
 
-const decoded = new Set<string>();
+/** Bounded LRU cap for retained decoded `HTMLImageElement` bitmaps so memory stays flat across lands. */
+export const MAX_HELD_FRAMES = 256;
+
+export interface FrameCache<T> {
+  has(key: string): boolean;
+  get(key: string): T | undefined;
+  set(key: string, value: T): void;
+  readonly size: number;
+}
+
+/** Minimal Map-backed O(1) LRU cache preserving insertion order for oldest-entry eviction. */
+export function createFrameCache<T>(limit = MAX_HELD_FRAMES): FrameCache<T> {
+  const store = new Map<string, T>();
+  return {
+    has(key: string): boolean {
+      const value = store.get(key);
+      if (value === undefined) return false;
+      store.delete(key);
+      store.set(key, value);
+      return true;
+    },
+    get(key: string): T | undefined {
+      const value = store.get(key);
+      if (value === undefined) return undefined;
+      store.delete(key);
+      store.set(key, value);
+      return value;
+    },
+    set(key: string, value: T): void {
+      if (store.has(key)) store.delete(key);
+      else if (store.size >= limit) {
+        const oldest = store.keys().next().value;
+        if (oldest !== undefined) store.delete(oldest);
+      }
+      store.set(key, value);
+    },
+    get size(): number {
+      return store.size;
+    },
+  };
+}
+
 const pending = new Map<string, Promise<void>>();
-/** Held so decoded frames stay in memory while the app runs. */
-const held: HTMLImageElement[] = [];
+/** Bounded LRU hold so recently decoded frames stay warm without leaking unbounded bitmap RAM. */
+const held = createFrameCache<HTMLImageElement>(MAX_HELD_FRAMES);
 
 function decode(url: string): Promise<HTMLImageElement> {
   const img = new Image();
@@ -29,7 +70,7 @@ function decode(url: string): Promise<HTMLImageElement> {
 }
 
 export function isDecoded(url: string): boolean {
-  return TESTING || decoded.has(url);
+  return TESTING || held.has(url);
 }
 
 /** Fetches and decodes one frame. A frame that fails (offline, not yet cached) is retried next time. */
@@ -38,8 +79,7 @@ export function want(url: string): Promise<void> {
   let request = pending.get(url);
   if (!request) {
     request = decode(url).then((img) => {
-      held.push(img);
-      decoded.add(url);
+      held.set(url, img);
       pending.delete(url);
     });
     request.catch(() => pending.delete(url));
