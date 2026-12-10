@@ -49,36 +49,6 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 - A pink flower on the sandstone cliff opens and closes its petals (every 12-18 s)
 - Bubbles rise from the river beside the seesaw and pop in a little sparkle (every 10-15 s)
 
-### Newton the Elephant
-
-**Home:** The Jungle's sandy-path trailhead beside the journey map's title (the host spot; lands.ts: on foot along the sandy path, souvenir Newton's compass)
-
-**Chibi look:** Round soft-grey elephant whose head is half his height, with huge floppy rounded ears, a short curly trunk and big kind eyes; a tiny navy graduation cap with a yellow tassel sits on top and a brass compass hangs on a cord at his chest.
-
-**Expressions:** warm patient smile · thinking (eyes up, trunk curled to chin) · proud (eyes closed, cheeks up) · gently surprised (ears flare) · encouraging nod with a wink · sleepy contented blink
-
-**Gestures:**
-- Raises his trunk to point the way
-- Flaps his ears slowly like a fan
-- Taps his cap tassel with his trunk
-- Slow, deep nod of approval
-
-**Idle routine** (3.5 s, every 14-22 s):
-1. Fans himself slowly with both big ears
-2. Notices his cap has slipped and straightens it with his trunk
-3. The tassel swings; he watches it go side to side
-4. Settles with a slow, happy nod
-
-*Newton idle: preview pending (`previews/newton/idle.webp`)*
-
-**Signature action: Compass check** (4 s, uses Newton's compass, at the sandy-path trailhead):
-1. Lifts the compass with his trunk; the needle spins round and round
-2. The needle stops with a little glint
-3. His eyes light up and his ears flare happily
-4. He swings his trunk to point down the sandy path and tips his cap
-
-*Newton Compass check: preview pending (`previews/newton/signature.webp`)*
-
 ### Beaker the Monkey
 
 **Home:** Banana Grove (number_meadow): a round wooden platform in a ring of banana trees, with bananas in baskets
@@ -2253,7 +2223,7 @@ Chibi tinker-workshop canyon: soft rounded red-rock mesas shaped like stacked ma
 <a id="wetlands"></a>
 ## Rainy Wetlands
 
-Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds are fat bendy straws with round cattail tips, lily pads are thick plump discs, the wooden Weather Tower is short and squat with rounded steps and a little weather vane on top, the boardwalk planks have soft corners, the river at Washaway Banks is a gentle rounded ribbon, and the clouds are big marshmallow puffs with gentle sleepy faces. Thick clean outlines throughout. Palette from lands.ts: reed green, rain grey, pond blue, sunset gold, kept soft and pastel. Raindrops are teardrop beads that land with a small ring, never a storm and never thunder. The mood is cosy rainy-day calm: pitter-patter, warm light breaking through, a rainbow that fades in when the sky clears.
+Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds are fat bendy straws with round cattail tips, lily pads are thick plump discs, the wooden Weather Tower is short and squat with rounded steps and a little weather vane on top, the boardwalk planks have soft corners, the river at Washaway Banks is a gentle rounded ribbon, Clean-Up Creek has a soft-cornered wooden deck with three chunky rounded bins (trash, recycling, reuse) and a little dripping tap, and the clouds are big marshmallow puffs with gentle sleepy faces. Thick clean outlines throughout. Palette from lands.ts: reed green, rain grey, pond blue, sunset gold, kept soft and pastel. Raindrops are teardrop beads that land with a small ring, never a storm and never thunder. The mood is cosy rainy-day calm: pitter-patter, warm light breaking through, a rainbow that fades in when the sky clears.
 
 ### Ambient loops
 
@@ -2397,3 +2367,34 @@ Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds a
 5. He slaps his tail on the water for a sparkly splash and gives a proud thumbs-up
 
 *Benny Strong bank build: preview pending (`previews/benny/signature.webp`)*
+
+### Newton the Elephant
+
+**Home:** Clean-Up Creek in Rainy Wetlands (Newton stands on the wooden deck at the edge of the creek, beside three bins for trash, recycling and reuse; lands.ts cleanup_creek, SCIENCE · Taking Care of the Earth)
+
+**Chibi look:** Round soft-grey elephant whose head is half his height, with huge floppy rounded ears, a short curly trunk and big kind eyes. He wears nothing on his head; a little leaf-green neckerchief with a white recycling-arrows patch is tied at his chest.
+
+**Expressions:** warm patient smile · thinking (eyes up, trunk curled to chin) · proud (eyes closed, cheeks up) · gently surprised (ears flare) · encouraging nod with a wink · sleepy contented blink
+
+**Gestures:**
+- Raises his trunk to point at the right bin
+- Flaps his ears slowly like a fan
+- Curls his trunk round a dripping tap and turns it off
+- Slow, deep nod of approval
+
+**Idle routine** (3.5 s, every 14-22 s):
+1. Fans himself slowly with both big ears
+2. A drop of water drips from the tap beside the deck; he notices it
+3. He reaches over with his trunk and turns the tap off with a little squeak
+4. Settles with a slow, happy nod
+
+*Newton idle: preview pending (`previews/newton/idle.webp`)*
+
+**Signature action: Sort it with my trunk** (5 s, uses The three bins on the deck at Clean-Up Creek (trash, recycling, reuse) and a bottle bobbing in the creek):
+1. A plastic bottle bobs along the creek towards the deck
+2. Newton dips his trunk in and lifts the bottle out with a gentle slurp
+3. He looks at the three bins, thinking face, trunk wavering between them
+4. He drops the bottle into the recycling bin with a soft clunk; the bin's arrows glow
+5. The creek sparkles clean behind him and he trumpets a happy little Pfoo-woo
+
+*Newton Sort it with my trunk: preview pending (`previews/newton/signature.webp`)*

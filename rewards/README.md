@@ -20,9 +20,9 @@ in children).
 
 ## Jungle Friends
 
-The child sees the collection as **Jungle Friends** (`CollectionView.tsx`): Tyler's ten jungle animals,
+The child sees the collection as **Jungle Friends** (`CollectionView.tsx`): the nine jungle animals (Newton guides Clean-Up Creek in Rainy Wetlands),
 each with friendship hearts. `friends.ts` says which mastered skills grow which friendship (station
-guides with their station's skills, Newton with the four gateway checkpoints, Journey with every skill,
+guides with their station's skills, Journey with every skill,
 and so on), read straight from the stored Mathling ids, so progress saved before the jungle revamp keeps
 its friendships. `FriendshipMoment.tsx` is the banner shown when a skill is mastered: the station's guide
 plays its level-3 celebration with Journey the Butterfly, and the words praise the practising.

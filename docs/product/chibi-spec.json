@@ -52,48 +52,6 @@
   ],
   "animals": [
    {
-    "id": "newton",
-    "name": "Newton",
-    "species": "Elephant",
-    "home": "The Jungle's sandy-path trailhead beside the journey map's title (the host spot; lands.ts: on foot along the sandy path, souvenir Newton's compass)",
-    "chibi_look": "Round soft-grey elephant whose head is half his height, with huge floppy rounded ears, a short curly trunk and big kind eyes; a tiny navy graduation cap with a yellow tassel sits on top and a brass compass hangs on a cord at his chest.",
-    "expressions": [
-     "warm patient smile",
-     "thinking (eyes up, trunk curled to chin)",
-     "proud (eyes closed, cheeks up)",
-     "gently surprised (ears flare)",
-     "encouraging nod with a wink",
-     "sleepy contented blink"
-    ],
-    "gestures": [
-     "Raises his trunk to point the way",
-     "Flaps his ears slowly like a fan",
-     "Taps his cap tassel with his trunk",
-     "Slow, deep nod of approval"
-    ],
-    "idle_routine": {
-     "beats": [
-      "Fans himself slowly with both big ears",
-      "Notices his cap has slipped and straightens it with his trunk",
-      "The tassel swings; he watches it go side to side",
-      "Settles with a slow, happy nod"
-     ],
-     "length_s": 3.5,
-     "every_s": "14-22"
-    },
-    "signature_action": {
-     "name": "Compass check",
-     "home_prop": "Newton's compass, at the sandy-path trailhead",
-     "beats": [
-      "Lifts the compass with his trunk; the needle spins round and round",
-      "The needle stops with a little glint",
-      "His eyes light up and his ears flare happily",
-      "He swings his trunk to point down the sandy path and tips his cap"
-     ],
-     "length_s": 4
-    }
-   },
-   {
     "id": "beaker",
     "name": "Beaker",
     "species": "Monkey",
@@ -3349,7 +3307,7 @@
  {
   "land": "wetlands",
   "land_name": "Rainy Wetlands",
-  "look": "Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds are fat bendy straws with round cattail tips, lily pads are thick plump discs, the wooden Weather Tower is short and squat with rounded steps and a little weather vane on top, the boardwalk planks have soft corners, the river at Washaway Banks is a gentle rounded ribbon, and the clouds are big marshmallow puffs with gentle sleepy faces. Thick clean outlines throughout. Palette from lands.ts: reed green, rain grey, pond blue, sunset gold, kept soft and pastel. Raindrops are teardrop beads that land with a small ring, never a storm and never thunder. The mood is cosy rainy-day calm: pitter-patter, warm light breaking through, a rainbow that fades in when the sky clears.",
+  "look": "Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds are fat bendy straws with round cattail tips, lily pads are thick plump discs, the wooden Weather Tower is short and squat with rounded steps and a little weather vane on top, the boardwalk planks have soft corners, the river at Washaway Banks is a gentle rounded ribbon, Clean-Up Creek has a soft-cornered wooden deck with three chunky rounded bins (trash, recycling, reuse) and a little dripping tap, and the clouds are big marshmallow puffs with gentle sleepy faces. Thick clean outlines throughout. Palette from lands.ts: reed green, rain grey, pond blue, sunset gold, kept soft and pastel. Raindrops are teardrop beads that land with a small ring, never a storm and never thunder. The mood is cosy rainy-day calm: pitter-patter, warm light breaking through, a rainbow that fades in when the sky clears.",
   "ambient_loops": [
    {
     "name": "Rain ripples",
@@ -3564,6 +3522,49 @@
       "He tucks a small green plant into the top, and it gives a happy wiggle",
       "A little wave rolls up, bumps the wall and slides back; the bank holds",
       "He slaps his tail on the water for a sparkly splash and gives a proud thumbs-up"
+     ],
+     "length_s": 5
+    }
+   },
+   {
+    "id": "newton",
+    "name": "Newton",
+    "species": "Elephant",
+    "home": "Clean-Up Creek in Rainy Wetlands (Newton stands on the wooden deck at the edge of the creek, beside three bins for trash, recycling and reuse; lands.ts cleanup_creek, SCIENCE · Taking Care of the Earth)",
+    "chibi_look": "Round soft-grey elephant whose head is half his height, with huge floppy rounded ears, a short curly trunk and big kind eyes. He wears nothing on his head; a little leaf-green neckerchief with a white recycling-arrows patch is tied at his chest.",
+    "expressions": [
+     "warm patient smile",
+     "thinking (eyes up, trunk curled to chin)",
+     "proud (eyes closed, cheeks up)",
+     "gently surprised (ears flare)",
+     "encouraging nod with a wink",
+     "sleepy contented blink"
+    ],
+    "gestures": [
+     "Raises his trunk to point at the right bin",
+     "Flaps his ears slowly like a fan",
+     "Curls his trunk round a dripping tap and turns it off",
+     "Slow, deep nod of approval"
+    ],
+    "idle_routine": {
+     "beats": [
+      "Fans himself slowly with both big ears",
+      "A drop of water drips from the tap beside the deck; he notices it",
+      "He reaches over with his trunk and turns the tap off with a little squeak",
+      "Settles with a slow, happy nod"
+     ],
+     "length_s": 3.5,
+     "every_s": "14-22"
+    },
+    "signature_action": {
+     "name": "Sort it with my trunk",
+     "home_prop": "The three bins on the deck at Clean-Up Creek (trash, recycling, reuse) and a bottle bobbing in the creek",
+     "beats": [
+      "A plastic bottle bobs along the creek towards the deck",
+      "Newton dips his trunk in and lifts the bottle out with a gentle slurp",
+      "He looks at the three bins, thinking face, trunk wavering between them",
+      "He drops the bottle into the recycling bin with a soft clunk; the bin's arrows glow",
+      "The creek sparkles clean behind him and he trumpets a happy little Pfoo-woo"
      ],
      "length_s": 5
     }

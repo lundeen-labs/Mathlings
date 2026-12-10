@@ -155,13 +155,13 @@ const PLACE_STICKERS: RewardItem[] = REGIONS.map((r) =>
   }),
 );
 
-/** The sticker for helping every live place in the Jungle, pictured by Newton, the host. */
+/** The sticker for helping every live place in the Jungle, pictured by Beaker, the Jungle's host. */
 const LAND_STICKER: RewardItem = item({
   id: "sticker.land.jungle", // the Jungle's land sticker
   kind: "sticker", // lives in the sticker book
   name: "Jungle helper", // process praise: what the child did, not what the child is
   rule: { type: "landHelped", land: LIVE_LAND_ID }, // earned by helping the whole Jungle
-  art: spriteArt("newton", "celebrate3", 8), // Newton's biggest celebration, last frame
+  art: spriteArt("beaker", "celebrate3", 8), // Beaker's biggest celebration, last frame
 });
 
 /** Journey the Butterfly's frames for the milestone stickers, in milestone order (Journey celebrates every skill). */
@@ -189,11 +189,11 @@ const MILESTONE_STICKERS: RewardItem[] = STICKER_MILESTONES.map((count, i) =>
 /** Every sticker: skills, places, the Jungle, milestones. */
 export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 8 + 4 + 1 + 4 = 17
 
-/** The 8 Mathlings as corner companions, read from `MATHLINGS` (same ids, so old saves keep them). */
+/** The 8 Mathlings as corner buddies, read from `MATHLINGS` (same ids, so old saves keep them). */
 export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
   item({
     id: m.id, // the Mathling's own id ("tally"), as stored by the old `collection` store
-    kind: "character", // a corner companion
+    kind: "character", // a corner buddy
     name: m.name, // "Tally"
     rule: { type: "skillMastered", skill: m.skill }, // earned by mastering its skill, as `award.ts` always did
     art: spriteArt(region(m.region).guide, "idle", 1), // its region's guide, until Mathling art ships
