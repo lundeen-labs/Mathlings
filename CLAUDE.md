@@ -30,7 +30,7 @@
 
 ## Tech stack (exact-pinned)
 
-TypeScript (strict, ESM) · React 19.2.6 · Vite 7.3.3 · Tailwind v4.3.0 (CSS-first `@theme`) · PixiJS 8.18.1 + `@pixi/react` 8.0.5 + Howler.js 2.2.4 · `idb` 8.0.3 (IndexedDB) · Zod 3.25.76 · `vite-plugin-pwa` ^1.3.0 (manifest + service worker, M5) · Vitest 4.1.7 + happy-dom + `@testing-library/react` 16 · Playwright 1.58.1 + `@axe-core/playwright` (e2e in `e2e/`) · Biome 2.2.4 · Knip · Lighthouse CI. Narration is a pre-rendered Kokoro sprite played by Howler, falling back to on-device Web Speech voices; chimes use Web Audio. Capacitor wrap planned post-v1 for App/Play stores.
+TypeScript (strict, ESM) · React 19.2.6 · Vite 7.3.3 · Tailwind v4.3.0 (CSS-first `@theme`) · PixiJS 8.18.1 + `@pixi/react` 8.0.5 + Howler.js 2.2.4 · `idb` 8.0.3 (IndexedDB) · Zod 4.6.7 (imported as `zod/mini`, the smaller functional API: write `z.optional(x)`, `x.check(z.minimum(0))`, not `x.optional()` / `.min(0)`) · `vite-plugin-pwa` ^1.3.0 (manifest + service worker, M5) · Vitest 4.1.7 + happy-dom + `@testing-library/react` 16 · Playwright 1.58.1 + `@axe-core/playwright` (e2e in `e2e/`) · Biome 2.2.4 · Knip · Lighthouse CI. Narration is a pre-rendered Kokoro sprite played by Howler, falling back to on-device Web Speech voices; chimes use Web Audio. Capacitor wrap planned post-v1 for App/Play stores.
 
 ## Commands
 
@@ -126,7 +126,7 @@ model recall is unreliable. **Reach for these connected MCP servers by default**
 | PixiJS | v8 (M2) | `/pixijs/pixijs` (has `/v8.16.0`) · website: `/pixijs/pixijs.com` |
 | @pixi/react | v8 (M2) | `/pixijs/pixi-react` |
 | Howler.js | M2 | `/goldfire/howler.js` |
-| Zod | 3.25.76 | `/colinhacks/zod` (v3 — note v4 exists) |
+| Zod | 4.6.7 (`zod/mini`) | `/colinhacks/zod` (v4; the app imports `zod/mini`) |
 | idb | 8.0.3 | `/jakearchibald/idb` |
 | Vitest | 4.1.7 | `/vitest-dev/vitest` (has `/v4.1.6`) |
 | Playwright | M2 | `/microsoft/playwright` (has `/v1.58.2`) |
