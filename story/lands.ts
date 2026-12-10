@@ -1,13 +1,14 @@
 /**
- * The lands of the Mathlings World, in story order (design and research: `docs/design/story-bible.md`
+ * The lands of the Wonderlings World, in story order (design and research: `docs/design/story-bible.md`
  * and `docs/product/world-design.md`). Fourteen lands: eight of math (1 to 8), three of reading
  * (9 to 11: Word Waterfall, Alphabet Orchard, Storybook Town) and three of science (12 to 14:
  * Discovery Grove, Tinker Canyon, Rainy Wetlands). Every id is also in `world/graph.ts` `WORLD_LANDS`.
  *
- * The Jungle is open: its four live places are the world map's regions, with the same ids and skills
- * (`rewards/catalog.ts`). Its three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow) are
- * `charted: true`: designed, shown as being painted, and counted toward nothing until they ship
- * (`livePlaces` below is how every reader skips them). The other thirteen lands are charted: each has
+ * The Jungle is open: its four regions are the world map's first live places, with the same ids and skills
+ * (`rewards/catalog.ts`); its three newer areas, Jaguar Rocks (quick looks), Toucan Treetops (patterns and
+ * sorting) and Hammock Hollow (number bonds), play beside them as stations of their own (their items carry
+ * `place`). An area marked `charted: true` is designed, shown as being painted, and counted toward nothing
+ * until it ships (`livePlaces` below is how every reader skips it). The other thirteen lands are charted: each has
  * its places, guides, stages, props, vehicle and souvenir decided, and its skills in `skills.ts`; it
  * opens when its skills have activities and its paintings are drawn.
  *
@@ -88,7 +89,7 @@ export const LANDS: readonly Land[] = [
   {
     id: "jungle",
     order: 1,
-    name: "Mathlings Jungle",
+    name: "Wonderlings Jungle",
     status: "open",
     teaches: "Counting, comparing, making ten, adding within 20, tens and ones, and what the equals sign means.",
     vehicle: "On foot, along the sandy path, with Newton leading the way.",
@@ -96,7 +97,7 @@ export const LANDS: readonly Land[] = [
     palette: "Leaf green, banana yellow, pond blue, warm sand.",
     ambient: "Water ripples and glints, leaves sway, sun rays and pollen drift.",
     sound: "Birdsong, a soft marimba, frogs at the pond.",
-    arrival: "Welcome to the jungle! The Mathlings are hiding here.",
+    arrival: "Welcome to the jungle! The Wonderlings are hiding here.",
     farewell: "You helped every friend in the jungle! Newton's compass shows the way to the sea.",
     places: [
       jungle("number_meadow", {
@@ -159,24 +160,23 @@ export const LANDS: readonly Land[] = [
         need: "The seesaw tips! Pixel needs both sides the same.",
         thanks: "The seesaw is balanced! You made both sides equal.",
       }),
-      // The Jungle's three new areas (world-design §3 table 1): designed, being painted, not playable yet.
+      // The Jungle's three new areas (world-design §3 table 1), all playing: Jaguar Rocks (quick looks), Toucan
+      // Treetops (patterns and sorting) and Hammock Hollow (number bonds).
       {
         id: "jaguar_rocks", // stable id (docs/curriculum/architecture.md)
         name: "Jaguar Rocks", // the area's name
         topic: "Quick Looks", // the topic card: MATH · Quick Looks
-        charted: true, // designed, not playable yet: counts toward nothing
         guide: guide(cast(SAGE_SPOTS, "One quick look!")), // Sage, whose spots are the quick looks
         stage: "A flat, sunny rock on the jaguar's rocky hill.", // where Sage stands
-        props: "Spot cards and dice dots, shown for a moment, to see at a glance.", // what the favours are made of
+        props: "Spots on rock dice, paw prints, fireflies and fingers, shown in groups to see at a glance; stone number cards.", // never flashed or hidden: the groups stay in view
         skills: ["number_sense.subitize"], // quick looks
-        need: "Sage shows his spots for a moment. How many did you see?", // what the place needs
+        need: "Sage shows his spots in little groups. How many do you see?", // what the place needs
         thanks: "You saw how many in one quick look!", // said when the area is helped
       },
       {
         id: "toucan_treetops", // stable id (docs/curriculum/architecture.md)
         name: "Toucan Treetops", // the area's name
-        topic: "Patterns & Sorting", // the topic card: MATH · Patterns & Sorting
-        charted: true, // designed, not playable yet: counts toward nothing
+        topic: "Patterns & Sorting", // the topic card: MATH · Patterns & Sorting (open: pattern strips and sort bins)
         guide: guide(cast(PALETTE_BEAK, "What comes next?")), // Palette, the artist of colours and patterns
         stage: "A painted perch high in the treetops.", // where Palette stands
         props: "Feather patterns to copy, extend and grow; fruit to match and sort into baskets.", // what the favours are made of
@@ -188,7 +188,6 @@ export const LANDS: readonly Land[] = [
         id: "hammock_hollow", // stable id (docs/curriculum/architecture.md)
         name: "Hammock Hollow", // the area's name
         topic: "Adding & Taking Away", // the topic card: MATH · Adding & Taking Away
-        charted: true, // designed, not playable yet: counts toward nothing
         guide: guide(cast(ZEN_HANG, "Slowly, one at a time.")), // Zen, who drops and gathers coconuts slowly
         stage: "A hammock between two trees in a quiet hollow.", // where Zen hangs
         props: "Coconuts that drop into the hammock and roll out; frogs that hop on and off a log.", // what the favours are made of
@@ -202,7 +201,7 @@ export const LANDS: readonly Land[] = [
     id: "reef",
     order: 2,
     name: "Coral Reef",
-    status: "charted",
+    status: "open", // all four places play: Shell Beach, Kelp Forest, Coral Garden and Octopus Cave
     teaches: "Taking away, parts and whole, subtracting within 20, story problems, adding three numbers, counting to 120.",
     vehicle: "Newton's bubble boat, a little submarine that dives below the waves.",
     souvenir: "a shiny shell porthole",
@@ -249,7 +248,7 @@ export const LANDS: readonly Land[] = [
         thanks: "You counted on to find the missing otters!",
       },
       {
-        id: "coral_garden",
+        id: "coral_garden", // plays: story problems on the bar model, three schools (bar_model, add_three)
         name: "Coral Garden",
         topic: "Story Problems", // the topic card over the guide: MATH · Story Problems
         guide: guide({
@@ -267,7 +266,7 @@ export const LANDS: readonly Land[] = [
         thanks: "You told every fish story with the right numbers!",
       },
       {
-        id: "octopus_cave",
+        id: "octopus_cave", // open: Inky's pearl path (`number_path`) plays counting to 120 and ten more, ten less
         name: "Octopus Cave",
         topic: "Counting to 120", // the topic card over the guide: MATH · Counting to 120
         guide: guide({
@@ -737,8 +736,8 @@ export const LANDS: readonly Land[] = [
     palette: "Deep blue, soft purple, lemon stars, magenta nebula.",
     ambient: "Stars fade in and out slowly, nebula clouds drift, soft meteor streaks.",
     sound: "Calm pads and a music box.",
-    arrival: "Blast off! The Mathlings came from the stars. Let's take them home.",
-    farewell: "Every Mathling is home! The stars spell a thank you, just for you.",
+    arrival: "Blast off! The Wonderlings came from the stars. Let's take them home.",
+    farewell: "Every Wonderling is home! The stars spell a thank you, just for you.",
     places: [
       {
         id: "moon_garden",
@@ -1446,4 +1445,17 @@ export function livePlaces(land: Land): Place[] {
 
 export function landById(id: string): Land | undefined {
   return LANDS.find((l) => l.id === id);
+}
+
+/**
+ * A live place of an open land, found by its id, with the land it is in. Input: a place id. Returns
+ * undefined for an unknown id, a charted area or a place of a charted land. Changes nothing.
+ */
+export function openPlaceById(placeId: string): { land: Land; place: Place } | undefined {
+  for (const land of LANDS) {
+    if (land.status !== "open") continue; // a land being painted plays nothing
+    const place = livePlaces(land).find((p) => p.id === placeId);
+    if (place) return { land, place };
+  }
+  return undefined;
 }

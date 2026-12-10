@@ -1,0 +1,3477 @@
+{
+ "version": 1,
+ "sourceRate": 48000,
+ "marginFrames": 24000,
+ "sheetsHash": "74d64bd8f539b6fbcee41973a1c3f39c47d0608339b019abe844ad5ea21f9bc3",
+ "lands": {
+  "world": {
+   "id": "world",
+   "tonicMidi": 60,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "4/4",
+   "bpm": 64,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    0,
+    4,
+    7,
+    9,
+    7
+   ],
+   "leadProgram": 73,
+   "bedCoreProgram": 49,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/world/bed.0d2fb7fa.webm",
+      "bytes": 109029,
+      "sha256": "0d2fb7fae89812ea4ed74cb0d86c0027cbcb9b370cae53b564fe8b9032104e14"
+     },
+     "m4a": {
+      "path": "audio/music/world/bed.08f8e409.m4a",
+      "bytes": 193827,
+      "sha256": "08f8e409e7a1f6413df93309fb10fb7d6ec52f625a1d1ca2bef370dd6ed5b7ca"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1488000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1440000,
+    "lufs": -28.56,
+    "truePeakDb": -17.42,
+    "lra": 1.01
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/world/motif.a3a3c590.webm",
+      "bytes": 151145,
+      "sha256": "a3a3c590b23a3c695eb01304bb3a1df6ba001c7bfaa52b29ec019d3885d8bc54"
+     },
+     "m4a": {
+      "path": "audio/music/world/motif.63ff988c.m4a",
+      "bytes": 194173,
+      "sha256": "63ff988cfe16b927c634c60a6c348f57bf04dfbded7cab0bac628badda20b085"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1488000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1440000,
+    "lufs": -25.56,
+    "truePeakDb": -18.01,
+    "lra": 2.24
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/world/ambience.c0f6cbab.webm",
+      "bytes": 79861,
+      "sha256": "c0f6cbab48a5712eee79a2bdd6dedd1a41c5461cb77cd7152964ac1017ce380a"
+     },
+     "m4a": {
+      "path": "audio/music/world/ambience.1511ac7b.m4a",
+      "bytes": 147331,
+      "sha256": "1511ac7be50ea260b9e47e4735800e3861ec20e2638d0fdac13a0cca9430e78f"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1152000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1104000,
+    "lufs": -30.0,
+    "truePeakDb": -17.09,
+    "lra": 2.89
+   },
+   "areas": {},
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/world/celebrate.ba56eae0.webm",
+       "bytes": 11870,
+       "sha256": "ba56eae0907a01e70f39c6b96c63a31582ba7b1aeb1ff8791eec7207ff0337b1"
+      },
+      "m4a": {
+       "path": "audio/music/world/celebrate.d75b7322.m4a",
+       "bytes": 15552,
+       "sha256": "d75b7322671fb4dd16be9bbc9b8c376c594115f2eb3840b8167ebab8a7903ff2"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.38,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.45
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/world/reward.2e34ad43.webm",
+       "bytes": 14154,
+       "sha256": "2e34ad43b8dd68ef3128b9bc6c4130946f0b0b6496577021747f9275fbabe6c5"
+      },
+      "m4a": {
+       "path": "audio/music/world/reward.832e033d.m4a",
+       "bytes": 18959,
+       "sha256": "832e033d154a162bba89deb38847f9e7d44a90873005ecc807681f069f9aa308"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.98,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -14.8
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {}
+   }
+  },
+  "jungle": {
+   "id": "jungle",
+   "tonicMidi": 65,
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "scaleName": "majorPentatonic",
+   "meter": "4/4",
+   "bpm": 80,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    7,
+    9,
+    12,
+    9,
+    7
+   ],
+   "leadProgram": 12,
+   "bedCoreProgram": 89,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/jungle/bed.60b9e112.webm",
+      "bytes": 93134,
+      "sha256": "60b9e11235f768f79f3a0f0d0d728538d2e945903287148480a65746913c3cd3"
+     },
+     "m4a": {
+      "path": "audio/music/jungle/bed.83b0214c.m4a",
+      "bytes": 156554,
+      "sha256": "83b0214c7ab827bb06d5ba573d27de25f91fdcfaf2953b113569f1be7c99d0d3"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -27.06,
+    "truePeakDb": -15.62,
+    "lra": 1.61
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/jungle/motif.6fe81fd5.webm",
+      "bytes": 101054,
+      "sha256": "6fe81fd50152dc31b22fbee7897abb15b155ee104d99f40e0dcf763b21cd2bad"
+     },
+     "m4a": {
+      "path": "audio/music/jungle/motif.aed1b695.m4a",
+      "bytes": 137355,
+      "sha256": "aed1b695754b02fee931a7fe3b6a071875bcd94c5053850ea3efd11f4ab126ea"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -24.06,
+    "truePeakDb": -14.55,
+    "lra": 5.89
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/jungle/ambience.b4bec4a5.webm",
+      "bytes": 99722,
+      "sha256": "b4bec4a57cb9ab8e4b0c2a57655a9a3bb8020beb48d2799ea3c953e5883c2b1b"
+     },
+     "m4a": {
+      "path": "audio/music/jungle/ambience.4781ae29.m4a",
+      "bytes": 188507,
+      "sha256": "4781ae294e7503abe3916998f019a979e6fa4c08e94ad689710710ed336d58f7"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1440000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1392000,
+    "lufs": -30.0,
+    "truePeakDb": -15.38,
+    "lra": 3.29
+   },
+   "areas": {
+    "number_meadow": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_number_meadow.405333a9.webm",
+       "bytes": 33604,
+       "sha256": "405333a9bf42f146cbd972922cca6fc8ce9fba9452e68922aae58e7e126da16f"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_number_meadow.21446d62.m4a",
+       "bytes": 62617,
+       "sha256": "21446d62355f341a23bec753139cc1a850bb37b16223dc9882e37a45c6df9860"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -24.7,
+     "truePeakDb": -11.05,
+     "lra": 6.06
+    },
+    "fact_forest": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_fact_forest.ee4099f4.webm",
+       "bytes": 35060,
+       "sha256": "ee4099f4a26ea22f2288ea318de08748bfcc2413c22ddeaf732b6ed21a738f1c"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_fact_forest.ddeddb3f.m4a",
+       "bytes": 63707,
+       "sha256": "ddeddb3fa22602a4ad392b1f265addb57e7d9f7a860987d9d0f450507fbcd4fe"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -24.83,
+     "truePeakDb": -7.74,
+     "lra": 5.86
+    },
+    "place_valley": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_place_valley.41de5876.webm",
+       "bytes": 33998,
+       "sha256": "41de587678c23f2833c18087e9ab84f0173659ee68ebe28546b8f65c438bc889"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_place_valley.d7e7a888.m4a",
+       "bytes": 66862,
+       "sha256": "d7e7a8888c15365bc4a8493469927899d45b39322850ca04e516e781fc735317"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -25.22,
+     "truePeakDb": -13.26,
+     "lra": 4.3
+    },
+    "balance_bay": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_balance_bay.de2cc308.webm",
+       "bytes": 40023,
+       "sha256": "de2cc308c21058b08251bd7dc5a17dd93f6848d2be394b59b1988de1eda8ed55"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_balance_bay.926eb87a.m4a",
+       "bytes": 64916,
+       "sha256": "926eb87ad0c1428ddbb35fafdfe4c153fd31c86bd9d26d38ee1a3460fd79def2"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.84,
+     "truePeakDb": -17.84,
+     "lra": 4.28
+    },
+    "jaguar_rocks": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_jaguar_rocks.b026d9f4.webm",
+       "bytes": 31807,
+       "sha256": "b026d9f4101ea3665aa87031e147f2a077719206bf8907da65c39bfe690de867"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_jaguar_rocks.8ffe6c26.m4a",
+       "bytes": 66865,
+       "sha256": "8ffe6c26161d84194d8d850c3fdbf0906ddd077c4cd877286e468e92100b79f5"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -25.59,
+     "truePeakDb": -11.2,
+     "lra": 5.6
+    },
+    "toucan_treetops": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_toucan_treetops.09ae285d.webm",
+       "bytes": 38891,
+       "sha256": "09ae285df28e36fa7e11124784f778bd417c2bd2cc9bb3419d95e31ace579e77"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_toucan_treetops.367b92a1.m4a",
+       "bytes": 68798,
+       "sha256": "367b92a17e54dc0d30fdff2178c67a5c650dd5179e762d192b4782e7e3e16cd1"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -27.77,
+     "truePeakDb": -20.66,
+     "lra": 2.26
+    },
+    "hammock_hollow": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/area_hammock_hollow.59b10435.webm",
+       "bytes": 47295,
+       "sha256": "59b104358420062e0d44049d349a2587f5892499f0c07daa0ce0769aef8e8489"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/area_hammock_hollow.468db466.m4a",
+       "bytes": 67400,
+       "sha256": "468db4660e81fb615bbbeb96e66cbf8ddc5577c555c0120b6a959ed019c1bac9"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.09,
+     "truePeakDb": -10.84,
+     "lra": 5.17
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/celebrate.e5d65fb1.webm",
+       "bytes": 11714,
+       "sha256": "e5d65fb104969ab549549d4f5334406b25611609d862e9dc449359c7287456f5"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/celebrate.67cfe865.m4a",
+       "bytes": 15516,
+       "sha256": "67cfe865d7127baf1ce794873993575d3393c541465fbce9ff261b117171b34d"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.61,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.17
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/jungle/reward.b42dcd5a.webm",
+       "bytes": 13196,
+       "sha256": "b42dcd5a79d622f5945fdd4b68254de8a8b9612b7c52c1d56086f0cf8899713d"
+      },
+      "m4a": {
+       "path": "audio/music/jungle/reward.2468a3c3.m4a",
+       "bytes": 18838,
+       "sha256": "2468a3c3a3e40ce98bdd08b2f732cc66451619d9141248ad6e399fa47d4ed53e"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.47,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.55
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "number_meadow": -24.5,
+     "fact_forest": -24.5,
+     "place_valley": -24.5,
+     "balance_bay": -24.5,
+     "jaguar_rocks": -24.5,
+     "toucan_treetops": -24.5,
+     "hammock_hollow": -24.5
+    }
+   }
+  },
+  "reef": {
+   "id": "reef",
+   "tonicMidi": 62,
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "lydian",
+   "meter": "6/8",
+   "bpm": 80,
+   "loopBars": 16,
+   "areaBars": 8,
+   "activityProfile": "music",
+   "motifHead": [
+    12,
+    9,
+    7,
+    9
+   ],
+   "leadProgram": 11,
+   "bedCoreProgram": 92,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/reef/bed.34ebde6a.webm",
+      "bytes": 100036,
+      "sha256": "34ebde6a5d4327198a27c0728ad80c772ad51405d4b141b25497426ffc768b56"
+     },
+     "m4a": {
+      "path": "audio/music/reef/bed.9a90c4b5.m4a",
+      "bytes": 156636,
+      "sha256": "9a90c4b5ee6021fdc2c9a89dbb200015b9365285606df92669bdbe77c1234851"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -28.78,
+    "truePeakDb": -17.25,
+    "lra": 1.22
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/reef/motif.8327525d.webm",
+      "bytes": 112468,
+      "sha256": "8327525dc3d2f68af0ee75332d45b3f2277feb7ede18ba7517c18f69f3265804"
+     },
+     "m4a": {
+      "path": "audio/music/reef/motif.d4e83831.m4a",
+      "bytes": 157306,
+      "sha256": "d4e83831b19dbb2cfd954a019efde99e8097b3c11c4185789923c01fef3a456d"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -25.78,
+    "truePeakDb": -16.31,
+    "lra": 3.56
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/reef/ambience.d95dc3bc.webm",
+      "bytes": 106322,
+      "sha256": "d95dc3bc7b01590b0da515fb690d0f670769da0a35943e2d17baefaca308b5d8"
+     },
+     "m4a": {
+      "path": "audio/music/reef/ambience.5cbe03fe.m4a",
+      "bytes": 199266,
+      "sha256": "5cbe03fef6252dadb7c4b3e0ce0f05bcbfffd8d5c011bc51c5a895ad237239a9"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1536000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1488000,
+    "lufs": -30.0,
+    "truePeakDb": -15.49,
+    "lra": 6.03
+   },
+   "areas": {
+    "shell_beach": {
+     "files": {
+      "webm": {
+       "path": "audio/music/reef/area_shell_beach.80ef164a.webm",
+       "bytes": 38326,
+       "sha256": "80ef164ab88a866abe1cce8e78a7d9f40a1043e2d4534bbe6af47203bd41d4b7"
+      },
+      "m4a": {
+       "path": "audio/music/reef/area_shell_beach.26dcc2b6.m4a",
+       "bytes": 68871,
+       "sha256": "26dcc2b6ebb7b9ab7d5dc3b425d8f63fdfc269a5454fb6dcb58bc5b3fc366e15"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -25.81,
+     "truePeakDb": -12.01,
+     "lra": 3.48
+    },
+    "kelp_forest": {
+     "files": {
+      "webm": {
+       "path": "audio/music/reef/area_kelp_forest.1c5351c1.webm",
+       "bytes": 42475,
+       "sha256": "1c5351c13e7fc861fdd971145caf3d31bafe6e75b36c65bc4e5ebab0e16220d4"
+      },
+      "m4a": {
+       "path": "audio/music/reef/area_kelp_forest.ea0eaa15.m4a",
+       "bytes": 68804,
+       "sha256": "ea0eaa15e26b737195adb73d9240137e9696aaeb3d20b8ba6c73152873308229"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.37,
+     "truePeakDb": -14.37,
+     "lra": 4.12
+    },
+    "coral_garden": {
+     "files": {
+      "webm": {
+       "path": "audio/music/reef/area_coral_garden.67e8c717.webm",
+       "bytes": 44256,
+       "sha256": "67e8c7176c9676ae95a9bf056dd0ec4da82c7288823591be898adb4f2abf5df9"
+      },
+      "m4a": {
+       "path": "audio/music/reef/area_coral_garden.c6cc13be.m4a",
+       "bytes": 68820,
+       "sha256": "c6cc13be24d5a791243a1d1ff11d325058a07d32ed015440f761acbe692342d3"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.23,
+     "truePeakDb": -17.35,
+     "lra": 2.59
+    },
+    "octopus_cave": {
+     "files": {
+      "webm": {
+       "path": "audio/music/reef/area_octopus_cave.bed47192.webm",
+       "bytes": 51367,
+       "sha256": "bed47192faf44b044d6b8bf00899e48c300ab50da2f33f58e00ab222261d5598"
+      },
+      "m4a": {
+       "path": "audio/music/reef/area_octopus_cave.d9951ac2.m4a",
+       "bytes": 68742,
+       "sha256": "d9951ac2dc62a3c0dfbeaf72099e8656c1abba437d2289bcb820dc381019677f"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.23,
+     "truePeakDb": -19.98,
+     "lra": 1.14
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/reef/celebrate.39a4f627.webm",
+       "bytes": 12028,
+       "sha256": "39a4f6272826f3a798801d1ca0bcc153ed0658cfbda1d5f9b5901d1bd5dfdf71"
+      },
+      "m4a": {
+       "path": "audio/music/reef/celebrate.2b3a763a.m4a",
+       "bytes": 15294,
+       "sha256": "2b3a763abadecdc1438e63d1c58d2c7e537024afc7ae974fbba282660c8c5fb6"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.2,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.34
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/reef/reward.d5ef688a.webm",
+       "bytes": 13766,
+       "sha256": "d5ef688a70bc5480261d6b4ce75768f9b3da73ebb6f380307b48c4c0dd2d444b"
+      },
+      "m4a": {
+       "path": "audio/music/reef/reward.76352d5d.m4a",
+       "bytes": 18789,
+       "sha256": "76352d5d8e6f77d533b3e828dc9aea7d43b3df713c0b3aaec2d7122be7b3e814"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -26.34,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.51
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "shell_beach": -24.5,
+     "kelp_forest": -24.5,
+     "coral_garden": -24.5,
+     "octopus_cave": -24.5
+    }
+   }
+  },
+  "sky": {
+   "id": "sky",
+   "tonicMidi": 67,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "3/4",
+   "bpm": 80,
+   "loopBars": 12,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    7,
+    12,
+    14,
+    16
+   ],
+   "leadProgram": 48,
+   "bedCoreProgram": 46,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/sky/bed.d6d80460.webm",
+      "bytes": 94059,
+      "sha256": "d6d8046077007ba1bdd9aa0e91f7df38a41679729620890d19b11ef053cfda91"
+     },
+     "m4a": {
+      "path": "audio/music/sky/bed.fb424762.m4a",
+      "bytes": 175106,
+      "sha256": "fb424762b407a510d7235a606f22de4a3a89270825aad00bcbc2c3fb6ab83728"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1344000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1296000,
+    "lufs": -28.7,
+    "truePeakDb": -16.02,
+    "lra": 1.69
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/sky/motif.a027db24.webm",
+      "bytes": 118722,
+      "sha256": "a027db246589dec3de920f1e07b28806775f0b0dfcf10c13b4b87efa0ee332b0"
+     },
+     "m4a": {
+      "path": "audio/music/sky/motif.7a3744ee.m4a",
+      "bytes": 175189,
+      "sha256": "7a3744eee98284f7509e1da06159305dd920c1d6a840b4cd33b1bff00226aecd"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1344000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1296000,
+    "lufs": -25.7,
+    "truePeakDb": -16.04,
+    "lra": 1.32
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/sky/ambience.78e61810.webm",
+      "bytes": 79861,
+      "sha256": "78e61810087577ab93222e16bdda3abb0c734649a56087ff496e3250435d2d9e"
+     },
+     "m4a": {
+      "path": "audio/music/sky/ambience.2b7a1424.m4a",
+      "bytes": 148751,
+      "sha256": "2b7a1424ca8b6f26f5bce88c895512d1c4ba698c8066fb13c9e853f12865d764"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1152000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1104000,
+    "lufs": -30.0,
+    "truePeakDb": -17.07,
+    "lra": 5.68
+   },
+   "areas": {
+    "cloud_meadow": {
+     "files": {
+      "webm": {
+       "path": "audio/music/sky/area_cloud_meadow.c3ea8ab4.webm",
+       "bytes": 37077,
+       "sha256": "c3ea8ab42c48cf7c7cd3c5fcf7b98cc7d86ca63a446f000eb2eef5f62f8e1670"
+      },
+      "m4a": {
+       "path": "audio/music/sky/area_cloud_meadow.c5a218be.m4a",
+       "bytes": 53130,
+       "sha256": "c5a218be8ff2a026e162e7e95815952c6e754da3c1d947f724864ba802488db6"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 480000,
+     "loopStartFrame": 24000,
+     "loopFrames": 432000,
+     "lufs": -26.33,
+     "truePeakDb": -19.79,
+     "lra": 3.0
+    },
+    "kite_ridge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/sky/area_kite_ridge.6a5a88de.webm",
+       "bytes": 29871,
+       "sha256": "6a5a88deb88d2a5eec3ef46ac9568c7d165d630e8c3b9b5c1d42ae09f33b4a2d"
+      },
+      "m4a": {
+       "path": "audio/music/sky/area_kite_ridge.519286e2.m4a",
+       "bytes": 53160,
+       "sha256": "519286e20424465ca0435f905edc9f73e7e9021afb2ae56caa06262240f072c0"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 480000,
+     "loopStartFrame": 24000,
+     "loopFrames": 432000,
+     "lufs": -27.62,
+     "truePeakDb": -16.01,
+     "lra": 1.61
+    },
+    "balloon_port": {
+     "files": {
+      "webm": {
+       "path": "audio/music/sky/area_balloon_port.f7ed4dd7.webm",
+       "bytes": 37117,
+       "sha256": "f7ed4dd7ae7fb0218706f4e11fdc88dcdb332c56b2dcc565d32129dacca6c096"
+      },
+      "m4a": {
+       "path": "audio/music/sky/area_balloon_port.9e31ffd5.m4a",
+       "bytes": 53036,
+       "sha256": "9e31ffd55dc3f16d164e2adfec003e5e0b1209a24f42ea6499923976f2e07b5f"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 480000,
+     "loopStartFrame": 24000,
+     "loopFrames": 432000,
+     "lufs": -25.38,
+     "truePeakDb": -15.27,
+     "lra": 3.49
+    },
+    "sundial_peak": {
+     "files": {
+      "webm": {
+       "path": "audio/music/sky/area_sundial_peak.d5290daa.webm",
+       "bytes": 38988,
+       "sha256": "d5290daa601274ba6a946acafe544957ff60e56793058bc9069c45e99d17eb53"
+      },
+      "m4a": {
+       "path": "audio/music/sky/area_sundial_peak.91b1c9c4.m4a",
+       "bytes": 53163,
+       "sha256": "91b1c9c4cce89d4a6309d0be985d6b7d8198923214ba65a6768eeeeb39948cb0"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 480000,
+     "loopStartFrame": 24000,
+     "loopFrames": 432000,
+     "lufs": -26.5,
+     "truePeakDb": -20.45,
+     "lra": 2.13
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/sky/celebrate.94a971a0.webm",
+       "bytes": 11453,
+       "sha256": "94a971a02bbd610b041e9121bda1f8f53959f7d134d181d92dc84722e0c2123d"
+      },
+      "m4a": {
+       "path": "audio/music/sky/celebrate.5257f72e.m4a",
+       "bytes": 15689,
+       "sha256": "5257f72e2fe896d54f3c9302e550a02b88e616bfce72445c365f08a3df0df144"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.86,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.41
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/sky/reward.876fb6d1.webm",
+       "bytes": 15279,
+       "sha256": "876fb6d17c262224643e6e8f1e89f5150428a7cdfeb3073614fa6748c2a70ead"
+      },
+      "m4a": {
+       "path": "audio/music/sky/reward.3da94d89.m4a",
+       "bytes": 19005,
+       "sha256": "3da94d89427ba0c3852d2dc72909b42d48135a0367f82d73ebeb30084a50f7a9"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.96,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.4
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "cloud_meadow": -24.5,
+     "kite_ridge": -24.5,
+     "balloon_port": -24.5,
+     "sundial_peak": -24.5
+    }
+   }
+  },
+  "desert": {
+   "id": "desert",
+   "tonicMidi": 69,
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "scaleName": "dorian",
+   "meter": "4/4",
+   "bpm": 64,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    0,
+    3,
+    5,
+    7
+   ],
+   "leadProgram": 75,
+   "bedCoreProgram": 24,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/desert/bed.d0d9a421.webm",
+      "bytes": 119427,
+      "sha256": "d0d9a4214427977a01ee49c0c90fd56b3db6d3e5503c4435891762f438a9a0fe"
+     },
+     "m4a": {
+      "path": "audio/music/desert/bed.719df227.m4a",
+      "bytes": 193870,
+      "sha256": "719df227d0b521f7222c3e17585ed4a6fa0d0f14a1e8287a2f0369ba05b4fa20"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1488000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1440000,
+    "lufs": -28.59,
+    "truePeakDb": -16.68,
+    "lra": 2.03
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/desert/motif.8060848d.webm",
+      "bytes": 160732,
+      "sha256": "8060848df457ed18f5c97382bfc944cb380751eef47c5ce85dcf4349ae40aa35"
+     },
+     "m4a": {
+      "path": "audio/music/desert/motif.d41e0ca6.m4a",
+      "bytes": 193549,
+      "sha256": "d41e0ca6787a0d0cc8a130e655d6271910288fcd96394f9e56a0c0096ceda6db"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1488000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1440000,
+    "lufs": -25.59,
+    "truePeakDb": -18.79,
+    "lra": 1.96
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/desert/ambience.e06d9c6a.webm",
+      "bytes": 79861,
+      "sha256": "e06d9c6a6bb54ad1aefa6148da9c467331a570514b9a2ccecd51567d754ff2f8"
+     },
+     "m4a": {
+      "path": "audio/music/desert/ambience.92341f11.m4a",
+      "bytes": 151275,
+      "sha256": "92341f11477533461ebfeb58953d58401c1b354ad02c5117e834be3ec1f09d8e"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1152000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1104000,
+    "lufs": -30.0,
+    "truePeakDb": -16.7,
+    "lra": 4.3
+   },
+   "areas": {
+    "oasis": {
+     "files": {
+      "webm": {
+       "path": "audio/music/desert/area_oasis.70f34e41.webm",
+       "bytes": 56087,
+       "sha256": "70f34e41a90b2b143365306db3d54d147e64764796e037fb3b84008aae0aa9e2"
+      },
+      "m4a": {
+       "path": "audio/music/desert/area_oasis.6e7cf194.m4a",
+       "bytes": 84046,
+       "sha256": "6e7cf194f53975b6d157bdae01091ddf664a99736a30ef53243b4c0937d914c0"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 768000,
+     "loopStartFrame": 24000,
+     "loopFrames": 720000,
+     "lufs": -24.95,
+     "truePeakDb": -8.59,
+     "lra": 6.31
+    },
+    "cactus_garden": {
+     "files": {
+      "webm": {
+       "path": "audio/music/desert/area_cactus_garden.ca122853.webm",
+       "bytes": 38132,
+       "sha256": "ca1228533105f5c49334caf7bbc464935c72e079c5a7d85419ed96b1dad6b6e0"
+      },
+      "m4a": {
+       "path": "audio/music/desert/area_cactus_garden.f988668a.m4a",
+       "bytes": 74426,
+       "sha256": "f988668a04948f15ef552065ca8bf7dc653707bbc73b99614535467eea9769ce"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 768000,
+     "loopStartFrame": 24000,
+     "loopFrames": 720000,
+     "lufs": -23.33,
+     "truePeakDb": -7.65,
+     "lra": 6.79
+    },
+    "dune_ridge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/desert/area_dune_ridge.02e55d2a.webm",
+       "bytes": 41518,
+       "sha256": "02e55d2a18ac39c6744446d32b67ae6d05536202b50d92b53170b36d1fa42f57"
+      },
+      "m4a": {
+       "path": "audio/music/desert/area_dune_ridge.cb9eb3b6.m4a",
+       "bytes": 75357,
+       "sha256": "cb9eb3b6d8ded1a68be03918fe7e18089b1ed0debcc39121f3d6c22d7b4ef2cc"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 768000,
+     "loopStartFrame": 24000,
+     "loopFrames": 720000,
+     "lufs": -22.84,
+     "truePeakDb": -4.67,
+     "lra": 5.24
+    },
+    "sunset_tent": {
+     "files": {
+      "webm": {
+       "path": "audio/music/desert/area_sunset_tent.7fdfc0fc.webm",
+       "bytes": 48778,
+       "sha256": "7fdfc0fc104c0baaaad74c6bdce4dc14fe3521c0650d1ac9f707770aa87b573b"
+      },
+      "m4a": {
+       "path": "audio/music/desert/area_sunset_tent.5900028c.m4a",
+       "bytes": 84613,
+       "sha256": "5900028cbaee5b69b35d859a5f1bbed2603449bfcd81eb6a1f09b23696ae2c77"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 768000,
+     "loopStartFrame": 24000,
+     "loopFrames": 720000,
+     "lufs": -26.14,
+     "truePeakDb": -15.46,
+     "lra": 3.74
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/desert/celebrate.4f1d7e3a.webm",
+       "bytes": 11857,
+       "sha256": "4f1d7e3a499ad7ea3450505d0a88245a122ba6b5d036a9d3469d34ca8f828fea"
+      },
+      "m4a": {
+       "path": "audio/music/desert/celebrate.c5bcc118.m4a",
+       "bytes": 15697,
+       "sha256": "c5bcc1180d1ae10963e01d02dfd60aeeea0c90ab398cc96fafffccb386ad5609"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.43,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.1
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/desert/reward.1f3d7851.webm",
+       "bytes": 15217,
+       "sha256": "1f3d78510a2d93b9b727055f91d2a99ca1a3be3f521cc02781fb42284fa41966"
+      },
+      "m4a": {
+       "path": "audio/music/desert/reward.d0916883.m4a",
+       "bytes": 18789,
+       "sha256": "d09168834442bf8af8465b6fd2e324e3ac1d2194f5f46bc148f2ee3c8d264378"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.54,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.09
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "oasis": -24.5,
+     "cactus_garden": -24.5,
+     "dune_ridge": -24.5,
+     "sunset_tent": -24.5
+    }
+   }
+  },
+  "mountains": {
+   "id": "mountains",
+   "tonicMidi": 63,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "4/4",
+   "bpm": 60,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "leadProgram": 60,
+   "bedCoreProgram": 49,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/mountains/bed.9d5505d7.webm",
+      "bytes": 108978,
+      "sha256": "9d5505d7134677f7625e120ebd224c059e3a2cd072439be7655cd6c74983c578"
+     },
+     "m4a": {
+      "path": "audio/music/mountains/bed.5db44602.m4a",
+      "bytes": 206269,
+      "sha256": "5db4460267775dcccb86a7d13451ba0f79c062460e324ec823b77b0f2b7c8151"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -28.7,
+    "truePeakDb": -16.86,
+    "lra": 1.07
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/mountains/motif.df8a5d13.webm",
+      "bytes": 141077,
+      "sha256": "df8a5d13e3bfd8b11f35d8167b85e641041da906090e9565485ca64a49164aa0"
+     },
+     "m4a": {
+      "path": "audio/music/mountains/motif.ff6cc68d.m4a",
+      "bytes": 206239,
+      "sha256": "ff6cc68da69054de21dc204f4b9787f1df31393dd71cbb7261caede58fc1c44d"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -25.7,
+    "truePeakDb": -15.58,
+    "lra": 3.53
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/mountains/ambience.3ddebb88.webm",
+      "bytes": 93091,
+      "sha256": "3ddebb8893ba36a247ddc6f709e8dcde37ee385103f8310d75da30cc4bb94f79"
+     },
+     "m4a": {
+      "path": "audio/music/mountains/ambience.0d11ce28.m4a",
+      "bytes": 175649,
+      "sha256": "0d11ce288fc72ef84a145cc07f572a66354c2552b6d2eb7223f5a4ef5ac0f03a"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1344000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1296000,
+    "lufs": -30.0,
+    "truePeakDb": -15.09,
+    "lra": 5.38
+   },
+   "areas": {
+    "switchback_trail": {
+     "files": {
+      "webm": {
+       "path": "audio/music/mountains/area_switchback_trail.52ed0138.webm",
+       "bytes": 59721,
+       "sha256": "52ed01387d5cb694b1cfec1a7481412393a2531afc218896b97f3a4d84601d1a"
+      },
+      "m4a": {
+       "path": "audio/music/mountains/area_switchback_trail.12a09779.m4a",
+       "bytes": 89618,
+       "sha256": "12a097794f4a5ee844dd1c1c43a9bf270081ba3a93fb956c36fa152ead72d6b4"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -26.04,
+     "truePeakDb": -18.62,
+     "lra": 5.3
+    },
+    "pine_hollow": {
+     "files": {
+      "webm": {
+       "path": "audio/music/mountains/area_pine_hollow.595c0ffa.webm",
+       "bytes": 48509,
+       "sha256": "595c0ffaa92757a7b79304fe1407fa07eb76bba2488cfa470ea2ce5db893d2e2"
+      },
+      "m4a": {
+       "path": "audio/music/mountains/area_pine_hollow.d374904e.m4a",
+       "bytes": 89606,
+       "sha256": "d374904e600acc534a88b051c580399d50901154f2a9fd429a1a2c3555570abf"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -26.22,
+     "truePeakDb": -18.77,
+     "lra": 2.03
+    },
+    "snow_lodge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/mountains/area_snow_lodge.d1ba96af.webm",
+       "bytes": 57809,
+       "sha256": "d1ba96af9fa0e802c4cd111e1468a96ec3d022a7dbe2e060262a3c0a4e369699"
+      },
+      "m4a": {
+       "path": "audio/music/mountains/area_snow_lodge.400d5547.m4a",
+       "bytes": 89629,
+       "sha256": "400d55471f8c2b05b092fb8c4415eaa05a08a14f83595ccc837058643fa6260e"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -24.27,
+     "truePeakDb": -11.23,
+     "lra": 6.93
+    },
+    "summit_market": {
+     "files": {
+      "webm": {
+       "path": "audio/music/mountains/area_summit_market.3f209ec7.webm",
+       "bytes": 51894,
+       "sha256": "3f209ec7bfbad5fa150c95d282758f9e9f4259262cc41446b4e45287ab56f7fc"
+      },
+      "m4a": {
+       "path": "audio/music/mountains/area_summit_market.7932f926.m4a",
+       "bytes": 89598,
+       "sha256": "7932f92601548947426e6dac7f3a475c5bc68b74de79124cebaf1212390f6fec"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -27.35,
+     "truePeakDb": -15.48,
+     "lra": 2.97
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/mountains/celebrate.5f41c980.webm",
+       "bytes": 10658,
+       "sha256": "5f41c980fbc126a98a7fbe69945bc0ebf6e0dd14eb28179ded8687302689e511"
+      },
+      "m4a": {
+       "path": "audio/music/mountains/celebrate.8316e32b.m4a",
+       "bytes": 15646,
+       "sha256": "8316e32b281d7724d3c7e1c4050216f0dfb66511313d4770d76c6822f9e5e9f8"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.13,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.71
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/mountains/reward.de36428d.webm",
+       "bytes": 12911,
+       "sha256": "de36428d37287c77313fdb7dc5a40bfe7b29f8e8b09958eefae66b2a2c7b2cf2"
+      },
+      "m4a": {
+       "path": "audio/music/mountains/reward.ec778d5b.m4a",
+       "bytes": 18858,
+       "sha256": "ec778d5b2386a4f74d2880d3d9c27d4baaa76ec2b3358312fcf97329c6da5ea2"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -26.46,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -14.79
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "switchback_trail": -24.5,
+     "pine_hollow": -24.5,
+     "snow_lodge": -24.5,
+     "summit_market": -24.5
+    }
+   }
+  },
+  "savanna": {
+   "id": "savanna",
+   "tonicMidi": 70,
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "scaleName": "majorPentatonic",
+   "meter": "4/4",
+   "bpm": 96,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    4,
+    2,
+    0,
+    2,
+    4
+   ],
+   "leadProgram": 108,
+   "bedCoreProgram": 12,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/savanna/bed.e0537de5.webm",
+      "bytes": 76780,
+      "sha256": "e0537de504dacbb21bce98da0f839f1bdec4d4ae9722ee7e7f6e0b66a7192c70"
+     },
+     "m4a": {
+      "path": "audio/music/savanna/bed.d4a4732d.m4a",
+      "bytes": 131593,
+      "sha256": "d4a4732d8cf2911686ae2155c6644073690211de7c55645b7adb46a2a8a236d3"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1008000,
+    "loopStartFrame": 24000,
+    "loopFrames": 960000,
+    "lufs": -27.39,
+    "truePeakDb": -13.25,
+    "lra": 1.19
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/savanna/motif.689d58ca.webm",
+      "bytes": 91944,
+      "sha256": "689d58cad69cc124276824873e692fe18ceb577c2d2ec9a20095d86e810618ee"
+     },
+     "m4a": {
+      "path": "audio/music/savanna/motif.3cd293cf.m4a",
+      "bytes": 131586,
+      "sha256": "3cd293cf8b319063b9d0c2f9fe380a53bcf1034615b32bc1326c9a69b4bb41b9"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1008000,
+    "loopStartFrame": 24000,
+    "loopFrames": 960000,
+    "lufs": -24.39,
+    "truePeakDb": -7.51,
+    "lra": 4.84
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/savanna/ambience.704c91bd.webm",
+      "bytes": 93091,
+      "sha256": "704c91bd9fd8dfeb5b7cd28bfd4891f1ecaf0f1f1242fbe9230b2a865f89020e"
+     },
+     "m4a": {
+      "path": "audio/music/savanna/ambience.7a712a73.m4a",
+      "bytes": 175460,
+      "sha256": "7a712a73ee5a63a1eedb5375152fd9d35ed92dd2555a1af138a7db1769538c8b"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1344000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1296000,
+    "lufs": -30.0,
+    "truePeakDb": -15.92,
+    "lra": 4.85
+   },
+   "areas": {
+    "acacia_shade": {
+     "files": {
+      "webm": {
+       "path": "audio/music/savanna/area_acacia_shade.7f7fb816.webm",
+       "bytes": 33376,
+       "sha256": "7f7fb816416de74e51c524755593565924148bd447701e858dfbf4fa18fd2425"
+      },
+      "m4a": {
+       "path": "audio/music/savanna/area_acacia_shade.ec3b2949.m4a",
+       "bytes": 59224,
+       "sha256": "ec3b2949adeddb11846c58d011a9f179eae6a20926ce14d92da92a843e676b81"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -24.99,
+     "truePeakDb": -7.67,
+     "lra": 4.54
+    },
+    "waterhole": {
+     "files": {
+      "webm": {
+       "path": "audio/music/savanna/area_waterhole.c64e2f26.webm",
+       "bytes": 36430,
+       "sha256": "c64e2f26358a7f12b46b99abd8620f96a2a92a1da521b6110b5e21f1f98d5c1f"
+      },
+      "m4a": {
+       "path": "audio/music/savanna/area_waterhole.0f01de24.m4a",
+       "bytes": 58405,
+       "sha256": "0f01de24a1e6d88204c08ffe29888f4aae30a664af8952014fef7efc1a51ae36"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -26.69,
+     "truePeakDb": -16.47,
+     "lra": 4.2
+    },
+    "termite_towers": {
+     "files": {
+      "webm": {
+       "path": "audio/music/savanna/area_termite_towers.772b3974.webm",
+       "bytes": 28930,
+       "sha256": "772b397449bdaa028a3b98a13cdb420849c3cc6f88f22fe5733af3e0b38c7a4c"
+      },
+      "m4a": {
+       "path": "audio/music/savanna/area_termite_towers.d9bfb208.m4a",
+       "bytes": 58716,
+       "sha256": "d9bfb208fa3ac7da5cf5733f4c49ce7ae58ab353b1616cc39be641fc961393f1"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.03,
+     "truePeakDb": -10.43,
+     "lra": 3.31
+    },
+    "baobab_bridge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/savanna/area_baobab_bridge.b35171d6.webm",
+       "bytes": 34678,
+       "sha256": "b35171d65b9e6fcdde2148fcb19b123151731a0030448720ad673c81c2b44ed5"
+      },
+      "m4a": {
+       "path": "audio/music/savanna/area_baobab_bridge.cf3aa9db.m4a",
+       "bytes": 58325,
+       "sha256": "cf3aa9dbcef06b5c74187b7a23ec4df3eb561ae5eacd6860c9bcd471f4455ee0"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -27.67,
+     "truePeakDb": -18.22,
+     "lra": 1.19
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/savanna/celebrate.44212ca3.webm",
+       "bytes": 13375,
+       "sha256": "44212ca34aa06d73764dd0d26165fde56ab9a1dfda109fabf3ba7f8ac2ecb8b8"
+      },
+      "m4a": {
+       "path": "audio/music/savanna/celebrate.401bc174.m4a",
+       "bytes": 15523,
+       "sha256": "401bc174e0dcdefac0eecdd48d79251e96333dd76a6402d6a268808bc37a2d44"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.98,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -10.9
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/savanna/reward.66deb29a.webm",
+       "bytes": 15297,
+       "sha256": "66deb29acf74e0e04e82ad8b5db63101529b24808ee3b91783c2e955744eb10f"
+      },
+      "m4a": {
+       "path": "audio/music/savanna/reward.5e08a1e9.m4a",
+       "bytes": 18705,
+       "sha256": "5e08a1e9370bc41ff0d320cc11075cb2d80c5752e5fa0d42f87aeb830f5ceb77"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -27.17,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -10.77
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "acacia_shade": -24.5,
+     "waterhole": -24.5,
+     "termite_towers": -24.5,
+     "baobab_bridge": -24.5
+    }
+   }
+  },
+  "polar": {
+   "id": "polar",
+   "tonicMidi": 71,
+   "scale": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "lydian",
+   "meter": "4/4",
+   "bpm": 60,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    7,
+    4,
+    7,
+    12
+   ],
+   "leadProgram": 8,
+   "bedCoreProgram": 88,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/polar/bed.027ea293.webm",
+      "bytes": 128673,
+      "sha256": "027ea2932eec236070a3b1ee9d76735b12ba96479b5e2186c764489a4e0170e2"
+     },
+     "m4a": {
+      "path": "audio/music/polar/bed.a514a8d4.m4a",
+      "bytes": 205989,
+      "sha256": "a514a8d48abccc019ff4699f7e4d1b8c2d2c2916212429966f3ad8341e883f4f"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -27.33,
+    "truePeakDb": -14.8,
+    "lra": 1.67
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/polar/motif.7c2e2e79.webm",
+      "bytes": 145377,
+      "sha256": "7c2e2e791f01745711c9e9210a5eaed65a31d3c7818bcfa09c8f1c7a2f514bed"
+     },
+     "m4a": {
+      "path": "audio/music/polar/motif.57e5a7e5.m4a",
+      "bytes": 207061,
+      "sha256": "57e5a7e5d193496c1de632299cda9f2c48e419999d48fb7c1ded083807fcd54c"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -24.31,
+    "truePeakDb": -11.74,
+    "lra": 6.75
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/polar/ambience.a4f27da4.webm",
+      "bytes": 99722,
+      "sha256": "a4f27da45987df3ba63e2a1a2ef39a477e6d98fea54b6ac8a20706f737d4fd92"
+     },
+     "m4a": {
+      "path": "audio/music/polar/ambience.2a823f33.m4a",
+      "bytes": 187886,
+      "sha256": "2a823f3360a1b78a8873338b943703783cd636b3df10a88ee535faa2686e427a"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1440000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1392000,
+    "lufs": -30.0,
+    "truePeakDb": -16.1,
+    "lra": 4.83
+   },
+   "areas": {
+    "igloo_village": {
+     "files": {
+      "webm": {
+       "path": "audio/music/polar/area_igloo_village.3ca4ee5d.webm",
+       "bytes": 48216,
+       "sha256": "3ca4ee5daa58dd8215e1d3439deff57d5d1372c217f2f346e1042c3cb4a887c9"
+      },
+      "m4a": {
+       "path": "audio/music/polar/area_igloo_village.873093c3.m4a",
+       "bytes": 89908,
+       "sha256": "873093c364c070e17696fc31f597e680de6030883c8ec586ea974dd0b6754200"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -25.06,
+     "truePeakDb": -11.97,
+     "lra": 6.49
+    },
+    "puffin_cliffs": {
+     "files": {
+      "webm": {
+       "path": "audio/music/polar/area_puffin_cliffs.16a62add.webm",
+       "bytes": 68343,
+       "sha256": "16a62add806d50a4a6a1b6da396a8616dc93977d0135816fbd05fe37722d0604"
+      },
+      "m4a": {
+       "path": "audio/music/polar/area_puffin_cliffs.fcb4b097.m4a",
+       "bytes": 89554,
+       "sha256": "fcb4b097ab4ffa8852297f1f54fee962e63f1ad2bb1593e11571f5f17fd0cde3"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -27.46,
+     "truePeakDb": -20.22,
+     "lra": 3.63
+    },
+    "aurora_pond": {
+     "files": {
+      "webm": {
+       "path": "audio/music/polar/area_aurora_pond.fce791e0.webm",
+       "bytes": 48559,
+       "sha256": "fce791e0fca6f8cf7769238d7acbb7cc42f93da0d39c5b022b1e7dbf45d8f5b8"
+      },
+      "m4a": {
+       "path": "audio/music/polar/area_aurora_pond.c255a0da.m4a",
+       "bytes": 89561,
+       "sha256": "c255a0da715666060f0b5e4d90a45d801d7cff7d27021146d218aa08c7d6c4cf"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -26.77,
+     "truePeakDb": -18.34,
+     "lra": 4.25
+    },
+    "whale_bay": {
+     "files": {
+      "webm": {
+       "path": "audio/music/polar/area_whale_bay.1f46ed73.webm",
+       "bytes": 60111,
+       "sha256": "1f46ed73c7c676af59db69b4d91cf88f7d895559d986bd714bf350733d151ba3"
+      },
+      "m4a": {
+       "path": "audio/music/polar/area_whale_bay.6b9d4691.m4a",
+       "bytes": 89592,
+       "sha256": "6b9d469157106141271bb98bde056c536b807ccbf6a1699a000bea88a24e58b4"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -27.42,
+     "truePeakDb": -17.27,
+     "lra": 4.37
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/polar/celebrate.c76db2f6.webm",
+       "bytes": 12366,
+       "sha256": "c76db2f69f19767a27be49e50de8f75f62767b00a5f934d7810a7b008a4d664a"
+      },
+      "m4a": {
+       "path": "audio/music/polar/celebrate.ee7cccff.m4a",
+       "bytes": 15599,
+       "sha256": "ee7cccffe84e4a9fab521f9f7c134368a11493c4c62d45c623a346001d7d0abc"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.14,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.86
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/polar/reward.8f3b8bcf.webm",
+       "bytes": 14370,
+       "sha256": "8f3b8bcf3507f664258a4a6f821fe5979bb5af99171a70bb5dfd7b293ba9b099"
+      },
+      "m4a": {
+       "path": "audio/music/polar/reward.eb51cdf9.m4a",
+       "bytes": 18956,
+       "sha256": "eb51cdf90f83fc59a7159b2909f0b4d95f323faf80f995ecdf62274bb0e366e9"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.92,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.23
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "igloo_village": -24.5,
+     "puffin_cliffs": -24.5,
+     "aurora_pond": -24.5,
+     "whale_bay": -24.5
+    }
+   }
+  },
+  "space": {
+   "id": "space",
+   "tonicMidi": 66,
+   "scale": [
+    0,
+    2,
+    4,
+    7,
+    9
+   ],
+   "scaleName": "majorPentatonic",
+   "meter": "3/4",
+   "bpm": 60,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    4,
+    7,
+    9,
+    7,
+    4
+   ],
+   "leadProgram": 10,
+   "bedCoreProgram": 89,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/space/bed.fd822bb5.webm",
+      "bytes": 86310,
+      "sha256": "fd822bb523c94f4e33aa9e3a56692562c6bb713c83b655fd28e2f6adc9af3070"
+     },
+     "m4a": {
+      "path": "audio/music/space/bed.1846b029.m4a",
+      "bytes": 156299,
+      "sha256": "1846b0291d8042d745bb862ab5b70737376300a20908ed323275396a3fc9f417"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -27.9,
+    "truePeakDb": -17.08,
+    "lra": 1.18
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/space/motif.abd9d883.webm",
+      "bytes": 125277,
+      "sha256": "abd9d8833d3fe93f7e1534c1ad0e30852882aa3664df183db5e8957ae03eb3c8"
+     },
+     "m4a": {
+      "path": "audio/music/space/motif.144f7637.m4a",
+      "bytes": 156902,
+      "sha256": "144f763754c6d862fd071d09af4ab9ff9a7ac604ce68aa770861c70fdad1a1af"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -24.9,
+    "truePeakDb": -13.95,
+    "lra": 4.91
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/space/ambience.d1a1bc20.webm",
+      "bytes": 106322,
+      "sha256": "d1a1bc20d67a3946b324009a81c2cf4665629df3e731e9faafec81cd940cefe5"
+     },
+     "m4a": {
+      "path": "audio/music/space/ambience.41d86d2a.m4a",
+      "bytes": 194463,
+      "sha256": "41d86d2a88de8935053745f52f8a69a2cc9dc5df2a3b09122d275d2a773e4e91"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1536000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1488000,
+    "lufs": -30.0,
+    "truePeakDb": -18.67,
+    "lra": 3.01
+   },
+   "areas": {
+    "moon_garden": {
+     "files": {
+      "webm": {
+       "path": "audio/music/space/area_moon_garden.50609d3b.webm",
+       "bytes": 36830,
+       "sha256": "50609d3bb4af5faed48659d551399ad64d12da97def988e130fac70462af097b"
+      },
+      "m4a": {
+       "path": "audio/music/space/area_moon_garden.3861cd28.m4a",
+       "bytes": 68824,
+       "sha256": "3861cd285975a212b8cb6e6faf37225afc9895c5a2456d2d65c19d6ba056e460"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -25.99,
+     "truePeakDb": -13.33,
+     "lra": 3.29
+    },
+    "planet_parade": {
+     "files": {
+      "webm": {
+       "path": "audio/music/space/area_planet_parade.bf08f124.webm",
+       "bytes": 36173,
+       "sha256": "bf08f124955bf06b6230b0767849f7f45405ef19f360db058d9c933ee780879a"
+      },
+      "m4a": {
+       "path": "audio/music/space/area_planet_parade.5413a12b.m4a",
+       "bytes": 68780,
+       "sha256": "5413a12b2fad7f564d1e45d77ca554c72d5ca63d84c801f2a7c3ee222774a3e8"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -27.38,
+     "truePeakDb": -19.16,
+     "lra": 2.02
+    },
+    "comet_slide": {
+     "files": {
+      "webm": {
+       "path": "audio/music/space/area_comet_slide.61f48104.webm",
+       "bytes": 44141,
+       "sha256": "61f48104724abd3fe543b5a5cd650458545698e989d7bfc4cb5f194cf1998a97"
+      },
+      "m4a": {
+       "path": "audio/music/space/area_comet_slide.df9ef4bb.m4a",
+       "bytes": 68791,
+       "sha256": "df9ef4bb0167aa62d32fa43aa078e97366a3c934c2d251a6f9e063cfcaf50702"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -25.89,
+     "truePeakDb": -13.28,
+     "lra": 5.56
+    },
+    "star_bridge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/space/area_star_bridge.565b5c17.webm",
+       "bytes": 41480,
+       "sha256": "565b5c1777207bedf0114449e19a841912b13258da578598a316af9fdfcab6c2"
+      },
+      "m4a": {
+       "path": "audio/music/space/area_star_bridge.85a11c02.m4a",
+       "bytes": 68885,
+       "sha256": "85a11c02bfb31c226e6078612f1fa965372545a0d8f06bc09992f6f62812b242"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.21,
+     "truePeakDb": -15.74,
+     "lra": 3.47
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/space/celebrate.262866f0.webm",
+       "bytes": 14122,
+       "sha256": "262866f005f845de48122a9fb58719eadbe143c66504a22f7ed3d664865fa35c"
+      },
+      "m4a": {
+       "path": "audio/music/space/celebrate.fca44a3c.m4a",
+       "bytes": 15645,
+       "sha256": "fca44a3c6a7673a9fbc44b80436ebecc0e8307169974c5325e5359e94ad299eb"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.13,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.41
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/space/reward.aaf5ea03.webm",
+       "bytes": 17706,
+       "sha256": "aaf5ea0350bd87406444a227a41f69cc064246657126daa84409caf4cdc42072"
+      },
+      "m4a": {
+       "path": "audio/music/space/reward.a4e66a24.m4a",
+       "bytes": 18904,
+       "sha256": "a4e66a24e01f7b82ce32975ac9499849689e2f2fcf5c2889b7647f6c803950d0"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.85,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.72
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "moon_garden": -24.5,
+     "planet_parade": -24.5,
+     "comet_slide": -24.5,
+     "star_bridge": -24.5
+    }
+   }
+  },
+  "waterfall": {
+   "id": "waterfall",
+   "tonicMidi": 64,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "6/8",
+   "bpm": 60,
+   "loopBars": 16,
+   "areaBars": 8,
+   "activityProfile": "quiet",
+   "motifHead": [
+    9,
+    7,
+    4,
+    7
+   ],
+   "leadProgram": 74,
+   "bedCoreProgram": 46,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/waterfall/bed.6d0532b4.webm",
+      "bytes": 110914,
+      "sha256": "6d0532b4c38588341cb6f02f48414313e2127853c2ce6b0baad32bf4f195b362"
+     },
+     "m4a": {
+      "path": "audio/music/waterfall/bed.a5dee145.m4a",
+      "bytes": 206339,
+      "sha256": "a5dee1455ddb4362b8ff81a43e8a3f90e461ccd14ff4913642d72f51c86d8ff3"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -28.77,
+    "truePeakDb": -16.33,
+    "lra": 1.3
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/waterfall/motif.72c097e6.webm",
+      "bytes": 185805,
+      "sha256": "72c097e60bf400b1e50396f8b3ab2b79251390aa2cea59fa721091ea506fc671"
+     },
+     "m4a": {
+      "path": "audio/music/waterfall/motif.de9d7f4a.m4a",
+      "bytes": 206053,
+      "sha256": "de9d7f4a285dc0fed17102b5493dc3931b84d7f6ee705361a2570da9afde9ac7"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -25.77,
+    "truePeakDb": -19.65,
+    "lra": 2.78
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/waterfall/ambience.70d4adb2.webm",
+      "bytes": 86491,
+      "sha256": "70d4adb2e673280cecd85368f319e76aabcfe16c6be699f01917a42c8c6fb01e"
+     },
+     "m4a": {
+      "path": "audio/music/waterfall/ambience.12edde4a.m4a",
+      "bytes": 161894,
+      "sha256": "12edde4af79af009b7e71f5a4713ecb6fc208e08b55caf4f2e4325a4ba86b795"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1248000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1200000,
+    "lufs": -30.0,
+    "truePeakDb": -18.47,
+    "lra": 0.87
+   },
+   "areas": {
+    "rhyme_rocks": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/area_rhyme_rocks.04b2389e.webm",
+       "bytes": 47667,
+       "sha256": "04b2389effaa4e846eed932a415d13e65beb16de2f8e2a86aedf5b6450060f24"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/area_rhyme_rocks.059ee330.m4a",
+       "bytes": 89545,
+       "sha256": "059ee330433d3e383a69493ef2bdb5a437d1c40d6c71a88134c796ddb0c25a1c"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -25.38,
+     "truePeakDb": -13.12,
+     "lra": 2.57
+    },
+    "drum_ledge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/area_drum_ledge.05f4da1d.webm",
+       "bytes": 47126,
+       "sha256": "05f4da1d862781a29df46a2a46280e573247ed35bb79bccf9dafbc30ae65e14c"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/area_drum_ledge.9b5821c6.m4a",
+       "bytes": 89521,
+       "sha256": "9b5821c617d3c736bce1b6c41931616abe3d57db3d0367e3ee93f91a771b2c3d"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -25.2,
+     "truePeakDb": -9.43,
+     "lra": 4.62
+    },
+    "sound_pools": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/area_sound_pools.5325acff.webm",
+       "bytes": 47974,
+       "sha256": "5325acff6cd231388f4430d26a42bc182d4947f2b92a378d9fa39f90e98f247d"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/area_sound_pools.a8cb8b56.m4a",
+       "bytes": 89605,
+       "sha256": "a8cb8b56b738f90c62a5b3dec2354bb264e51f8b11bbfc688238fd7d49803524"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -25.91,
+     "truePeakDb": -17.78,
+     "lra": 5.01
+    },
+    "box_bridge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/area_box_bridge.a1d8d8ed.webm",
+       "bytes": 53684,
+       "sha256": "a1d8d8ed3bef48358c98fec43c55e027bed9c6b5e7e1770caccf82a1c431f2f5"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/area_box_bridge.882b0f87.m4a",
+       "bytes": 89579,
+       "sha256": "882b0f877581e865a3d0967c7693bd5dcd3e916cc692f3cd07b4dcd93be64cb3"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -26.44,
+     "truePeakDb": -16.73,
+     "lra": 2.11
+    },
+    "slide_rapids": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/area_slide_rapids.b5e38398.webm",
+       "bytes": 58736,
+       "sha256": "b5e38398948ea3d8c82769b5fc6160dd1b2624869174f4217f5fc616e0cf2bce"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/area_slide_rapids.c3e5c6ff.m4a",
+       "bytes": 89672,
+       "sha256": "c3e5c6ff2c0da3757c74855c7728b1086e7a2e25f88bf3f0ea85030ba720c627"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -26.28,
+     "truePeakDb": -18.84,
+     "lra": 3.95
+    },
+    "swap_spring": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/area_swap_spring.876f11f8.webm",
+       "bytes": 47978,
+       "sha256": "876f11f8b38b854071ccbe7faccfd1aab625dd2f698e722107bacb909423db0b"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/area_swap_spring.d77b1d15.m4a",
+       "bytes": 89695,
+       "sha256": "d77b1d1567e0dc04dd7ab687e959fd95fe1b0708b96cc7531c544c301d1a1025"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 816000,
+     "loopStartFrame": 24000,
+     "loopFrames": 768000,
+     "lufs": -25.51,
+     "truePeakDb": -14.41,
+     "lra": 2.24
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/celebrate.37a6608b.webm",
+       "bytes": 12812,
+       "sha256": "37a6608bec548be5616b1c08ce43cb5cb0c2242f7ae130f25e7784567a4bd85a"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/celebrate.f169d60e.m4a",
+       "bytes": 15586,
+       "sha256": "f169d60eafa5cbf5327bb15b405d66ec169ecf87f22bb135c63dc805b2320bdb"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.56,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.68
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/waterfall/reward.50684871.webm",
+       "bytes": 14386,
+       "sha256": "50684871e2ac2ec84fa726a9693f00345bbc0d450695c5866970431939978a7b"
+      },
+      "m4a": {
+       "path": "audio/music/waterfall/reward.f187d004.m4a",
+       "bytes": 18832,
+       "sha256": "f187d00484f1ee8d5d8653e6938dbeb7c812e46d3e7b111558580d22c8fc181b"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -26.26,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -14.07
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "rhyme_rocks": -24.5,
+     "drum_ledge": -24.5,
+     "sound_pools": -24.5,
+     "box_bridge": -24.5,
+     "slide_rapids": -24.5,
+     "swap_spring": -24.5
+    }
+   }
+  },
+  "orchard": {
+   "id": "orchard",
+   "tonicMidi": 68,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "4/4",
+   "bpm": 96,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "quiet",
+   "motifHead": [
+    0,
+    4,
+    2,
+    7
+   ],
+   "leadProgram": 13,
+   "bedCoreProgram": 24,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/orchard/bed.593191f2.webm",
+      "bytes": 88273,
+      "sha256": "593191f22d62e244bac27a037af46da512e9a31389867b49cc32f4523de0a5d1"
+     },
+     "m4a": {
+      "path": "audio/music/orchard/bed.755a3fc7.m4a",
+      "bytes": 131790,
+      "sha256": "755a3fc793e17223b3d8363ee94117e80af8eea1b0dfebfc9c11debc88039ec6"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1008000,
+    "loopStartFrame": 24000,
+    "loopFrames": 960000,
+    "lufs": -27.0,
+    "truePeakDb": -12.23,
+    "lra": 1.59
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/orchard/motif.07d76c6d.webm",
+      "bytes": 81215,
+      "sha256": "07d76c6daddaf8e302690e5b444a4ee1d8b2691bb46c0741dc895706e6203e7d"
+     },
+     "m4a": {
+      "path": "audio/music/orchard/motif.8ed19220.m4a",
+      "bytes": 117172,
+      "sha256": "8ed19220b7c73c7f2934680ab8da758b2494736d107c1a3b170a54bbc9747479"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1008000,
+    "loopStartFrame": 24000,
+    "loopFrames": 960000,
+    "lufs": -23.96,
+    "truePeakDb": -9.6,
+    "lra": 4.42
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/orchard/ambience.3c93249e.webm",
+      "bytes": 79861,
+      "sha256": "3c93249e3f3b0748187cd4d4949dcbe792f58d898079380497c962551f74994b"
+     },
+     "m4a": {
+      "path": "audio/music/orchard/ambience.a070a9b6.m4a",
+      "bytes": 144432,
+      "sha256": "a070a9b64c585d9dbd67a030fb2db406089d2c89d4c175e60aa1d9788feadc19"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1152000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1104000,
+    "lufs": -30.0,
+    "truePeakDb": -18.01,
+    "lra": 1.02
+   },
+   "areas": {
+    "letter_garden": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/area_letter_garden.b66465b3.webm",
+       "bytes": 27814,
+       "sha256": "b66465b336cfe87b0b811e3465b3f206f7921856b8e36cbb72cce82b04b72ddd"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/area_letter_garden.c25744ec.m4a",
+       "bytes": 52449,
+       "sha256": "c25744ec466adcaa35e1a9a0dcc5a27bd9c057333b413772f8754bae325eb9d8"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -24.93,
+     "truePeakDb": -10.92,
+     "lra": 4.27
+    },
+    "tile_workshop": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/area_tile_workshop.61a5ea88.webm",
+       "bytes": 29580,
+       "sha256": "61a5ea88397aef08170dbf9cd35b7ab6c148cbd427a15506cf89181447df1f12"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/area_tile_workshop.3dc8d94a.m4a",
+       "bytes": 49007,
+       "sha256": "3dc8d94a3eabbb8b10d2983e0d7d8d070bd79dca9b792fd0a1b6f3d2d480da87"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.89,
+     "truePeakDb": -16.8,
+     "lra": 5.21
+    },
+    "word_ladder": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/area_word_ladder.4fdf25c5.webm",
+       "bytes": 27469,
+       "sha256": "4fdf25c54eb1d133d551dde16e64ed65f4be569f33a1e6872c729366748c1db4"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/area_word_ladder.830848bb.m4a",
+       "bytes": 58350,
+       "sha256": "830848bb5436d3b1c062151bf44c26a9a6ee7ed45527e8581e5302642a0b4920"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -26.74,
+     "truePeakDb": -14.15,
+     "lra": 3.46
+    },
+    "vowel_switch": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/area_vowel_switch.809d68cc.webm",
+       "bytes": 44458,
+       "sha256": "809d68ccd52387092eabde8e0db964b97d9ea86b80fd72c79363dbeffdd20296"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/area_vowel_switch.9d7c96d6.m4a",
+       "bytes": 58336,
+       "sha256": "9d7c96d65151eb1021d1fad24c048a98d70635a01850b1cf4d35e5bd12759eaa"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -28.01,
+     "truePeakDb": -22.61,
+     "lra": 5.02
+    },
+    "digraph_docks": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/area_digraph_docks.2c63a006.webm",
+       "bytes": 41862,
+       "sha256": "2c63a00667a35b29ec2b902be59cbd2141a3150e3e0f70ebece1db0610101569"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/area_digraph_docks.c40e636a.m4a",
+       "bytes": 58377,
+       "sha256": "c40e636a49a21222f89d736be034cd34485711c47be4865d714912c8cf1c2b12"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -27.91,
+     "truePeakDb": -20.28,
+     "lra": 3.2
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/celebrate.94021a5d.webm",
+       "bytes": 13374,
+       "sha256": "94021a5d9748fe19a1e0a4f362489b6b9afd5a2e46bd7d1350debec29287df4f"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/celebrate.58329ed2.m4a",
+       "bytes": 15505,
+       "sha256": "58329ed239b1aaaa5d0977a329a2c244843068f5c28bd313e97923e55fe57719"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.22,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -8.74
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/orchard/reward.19925114.webm",
+       "bytes": 15243,
+       "sha256": "199251145e8ba08aac2ea46c0b24d183e5565264e8b3ed5453103b2301895878"
+      },
+      "m4a": {
+       "path": "audio/music/orchard/reward.76e4a35d.m4a",
+       "bytes": 18569,
+       "sha256": "76e4a35d2a7ab3608d2aebf0b5568196518866e5738ed2bfffc290000f7f415c"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -26.74,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -10.94
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "letter_garden": -24.5,
+     "tile_workshop": -24.5,
+     "word_ladder": -24.5,
+     "vowel_switch": -24.5,
+     "digraph_docks": -24.5
+    }
+   }
+  },
+  "town": {
+   "id": "town",
+   "tonicMidi": 61,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "3/4",
+   "bpm": 90,
+   "loopBars": 16,
+   "areaBars": 4,
+   "activityProfile": "quiet",
+   "motifHead": [
+    -5,
+    0,
+    2,
+    4
+   ],
+   "leadProgram": 0,
+   "bedCoreProgram": 0,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/town/bed.8228557b.webm",
+      "bytes": 131045,
+      "sha256": "8228557babcbf9c84ca8556aa188e6f0ca3f7f8d1d0afbc08cb8836db0b8a070"
+     },
+     "m4a": {
+      "path": "audio/music/town/bed.712c6baf.m4a",
+      "bytes": 206311,
+      "sha256": "712c6baf435d1b7f3103c55b5d6d35926bfdf202faee233e717a5394478c805c"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -28.89,
+    "truePeakDb": -16.54,
+    "lra": 1.06
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/town/motif.fd20eb21.webm",
+      "bytes": 175449,
+      "sha256": "fd20eb21b3f37f626dff8b21e504664d2c1fa69abeac58f14588e843e1ed7444"
+     },
+     "m4a": {
+      "path": "audio/music/town/motif.80722956.m4a",
+      "bytes": 206673,
+      "sha256": "80722956089a8ddb02d12f3af546eae48015cac240d6e3f4a752cc63ae95ad5f"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1584000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1536000,
+    "lufs": -25.89,
+    "truePeakDb": -12.69,
+    "lra": 6.21
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/town/ambience.5aa9b99d.webm",
+      "bytes": 86491,
+      "sha256": "5aa9b99d73f9661d7a475a00a5940e4fa0c0b186838840b8e191373cddc21a25"
+     },
+     "m4a": {
+      "path": "audio/music/town/ambience.754934c7.m4a",
+      "bytes": 159132,
+      "sha256": "754934c7147e48f3d867fef930722b00671221a0fbf7ee0e8db06334acf32bec"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1248000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1200000,
+    "lufs": -30.0,
+    "truePeakDb": -18.36,
+    "lra": 0.91
+   },
+   "areas": {
+    "sight_word_stones": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/area_sight_word_stones.be960f4b.webm",
+       "bytes": 25307,
+       "sha256": "be960f4b3d34b168c989b8af22b6507512c633ea1b69fa184dc9c8b36ce924be"
+      },
+      "m4a": {
+       "path": "audio/music/town/area_sight_word_stones.2f6fe903.m4a",
+       "bytes": 47919,
+       "sha256": "2f6fe9036070e71797f7d24554e492123160b5be9913b78e32bdb4bf771d4459"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 432000,
+     "loopStartFrame": 24000,
+     "loopFrames": 384000,
+     "lufs": -26.61,
+     "truePeakDb": -17.39,
+     "lra": 1.37
+    },
+    "picture_match_market": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/area_picture_match_market.8a4ab60b.webm",
+       "bytes": 22616,
+       "sha256": "8a4ab60b0cbfce9679f346307e925b71b1ed0ede1cf570d8b2ba44d9062cc49d"
+      },
+      "m4a": {
+       "path": "audio/music/town/area_picture_match_market.3285b79f.m4a",
+       "bytes": 48298,
+       "sha256": "3285b79fdc3591dbfc575e85e017b74c87839fe10b79e8099644df2e03c94861"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 432000,
+     "loopStartFrame": 24000,
+     "loopFrames": 384000,
+     "lufs": -24.66,
+     "truePeakDb": -12.44,
+     "lra": 3.46
+    },
+    "syllable_mill": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/area_syllable_mill.64080732.webm",
+       "bytes": 31943,
+       "sha256": "64080732e41412e9ec39f3f4cbc565f0c3a22b4a6aad26399f73797a1eb465a5"
+      },
+      "m4a": {
+       "path": "audio/music/town/area_syllable_mill.afbeca8b.m4a",
+       "bytes": 47903,
+       "sha256": "afbeca8bc677242ea7ce7d97f95990f831f1af5cbc439780ef12bddebf70870d"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 432000,
+     "loopStartFrame": 24000,
+     "loopFrames": 384000,
+     "lufs": -25.76,
+     "truePeakDb": -13.4,
+     "lra": 2.23
+    },
+    "act_it_out_stage": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/area_act_it_out_stage.5b453913.webm",
+       "bytes": 34988,
+       "sha256": "5b4539136e6019b74b3ce9f17d6ad98048ba3688eb63eff58d9f58409cffd5f3"
+      },
+      "m4a": {
+       "path": "audio/music/town/area_act_it_out_stage.e654daa5.m4a",
+       "bytes": 47943,
+       "sha256": "e654daa583ada03728de12eec482b19a48b92c2ccfa4f2e907575963c1783cd1"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 432000,
+     "loopStartFrame": 24000,
+     "loopFrames": 384000,
+     "lufs": -26.42,
+     "truePeakDb": -19.48,
+     "lra": 4.49
+    },
+    "echo_library": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/area_echo_library.812f6720.webm",
+       "bytes": 30532,
+       "sha256": "812f6720b789d1546b9067e8d44cc6673ae9a9c9ad65d98ab83a49ca1a60ba23"
+      },
+      "m4a": {
+       "path": "audio/music/town/area_echo_library.fa0761de.m4a",
+       "bytes": 47960,
+       "sha256": "fa0761dee53f17d64765491ff2e98da09426e8b4601ad8e4accab5366585d048"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 432000,
+     "loopStartFrame": 24000,
+     "loopFrames": 384000,
+     "lufs": -26.45,
+     "truePeakDb": -16.74,
+     "lra": 1.66
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/celebrate.94b85b9e.webm",
+       "bytes": 13186,
+       "sha256": "94b85b9e41debf2e7d09ccf2110be2c50fadc84542eef18b6e40aed1ecde85f1"
+      },
+      "m4a": {
+       "path": "audio/music/town/celebrate.b09bffe4.m4a",
+       "bytes": 15451,
+       "sha256": "b09bffe4b651b235ed27c8cf6119ce1f757b3677322fbb975348b911f376ee06"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.46,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.61
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/town/reward.8ab46ac1.webm",
+       "bytes": 15573,
+       "sha256": "8ab46ac1926688a7dc63e7345d3a707ad8d2c1bae9d7cbdc020dc4ac82c7fb15"
+      },
+      "m4a": {
+       "path": "audio/music/town/reward.f71470ff.m4a",
+       "bytes": 18760,
+       "sha256": "f71470ff85e97f942c5a1fa88043bf2bd4e2a6183dd863aed5e0f4cbf6fd371a"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -26.8,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -11.69
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "sight_word_stones": -24.5,
+     "picture_match_market": -24.5,
+     "syllable_mill": -24.5,
+     "act_it_out_stage": -24.5,
+     "echo_library": -24.5
+    }
+   }
+  },
+  "grove": {
+   "id": "grove",
+   "tonicMidi": 69,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "scaleName": "major",
+   "meter": "3/4",
+   "bpm": 72,
+   "loopBars": 12,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    7,
+    4,
+    0,
+    4,
+    7
+   ],
+   "leadProgram": 46,
+   "bedCoreProgram": 49,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/grove/bed.f5ce22df.webm",
+      "bytes": 105526,
+      "sha256": "f5ce22df49b9be638a7fbc9499256fe661dd653714e7d5d982a137baed5addf6"
+     },
+     "m4a": {
+      "path": "audio/music/grove/bed.f6166049.m4a",
+      "bytes": 193796,
+      "sha256": "f61660493d43471d10d01d80384651bbf22afdc593e2ed6de2ce7ffc298099b7"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1488000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1440000,
+    "lufs": -27.97,
+    "truePeakDb": -17.42,
+    "lra": 1.3
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/grove/motif.aaf5df02.webm",
+      "bytes": 150655,
+      "sha256": "aaf5df0239845072798469fcd142cae5be1ad17c3d0af211e316ae10ea10ec4e"
+     },
+     "m4a": {
+      "path": "audio/music/grove/motif.53424bd1.m4a",
+      "bytes": 195628,
+      "sha256": "53424bd152b1dbc19ceba2bc67ab3cc55b7466a48745d6da1b0d573fc747a3c0"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1488000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1440000,
+    "lufs": -24.97,
+    "truePeakDb": -9.91,
+    "lra": 8.95
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/grove/ambience.2db554d6.webm",
+      "bytes": 79861,
+      "sha256": "2db554d6b71f745f6d006f6320e75c9e7d831a903bc64c199d3e4fe8188ac993"
+     },
+     "m4a": {
+      "path": "audio/music/grove/ambience.680f9f2b.m4a",
+      "bytes": 149974,
+      "sha256": "680f9f2b8176b5c270127aba40250c959a07b3f5dfca30a1f9fc776ff7f9c871"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1152000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1104000,
+    "lufs": -30.0,
+    "truePeakDb": -16.23,
+    "lra": 4.77
+   },
+   "areas": {
+    "needs_garden": {
+     "files": {
+      "webm": {
+       "path": "audio/music/grove/area_needs_garden.a8602af0.webm",
+       "bytes": 26955,
+       "sha256": "a8602af01394f2997226713f1297eb40f49c54fd866b217df2adba7ebd660643"
+      },
+      "m4a": {
+       "path": "audio/music/grove/area_needs_garden.a64a475a.m4a",
+       "bytes": 59102,
+       "sha256": "a64a475a2522dd6ff01d26886f33b76ffe7551d85089c02e023a145efbf714d2"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.51,
+     "truePeakDb": -12.14,
+     "lra": 3.66
+    },
+    "habitat_hills": {
+     "files": {
+      "webm": {
+       "path": "audio/music/grove/area_habitat_hills.65da645c.webm",
+       "bytes": 31077,
+       "sha256": "65da645ce62b3edbe58bac635cae96a224365627f0cbe9e0077d05aaf9ef9e16"
+      },
+      "m4a": {
+       "path": "audio/music/grove/area_habitat_hills.ea5d1176.m4a",
+       "bytes": 58368,
+       "sha256": "ea5d11768b79065429f283f91ff093065e121df73cb75d34f0e9e993f55dd15a"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.57,
+     "truePeakDb": -15.21,
+     "lra": 4.13
+    },
+    "seed_trail": {
+     "files": {
+      "webm": {
+       "path": "audio/music/grove/area_seed_trail.5a423c7a.webm",
+       "bytes": 29005,
+       "sha256": "5a423c7a74bec11bc62dd0217ebfc0abc7559d95cdad58a83ea22b7a853f4d46"
+      },
+      "m4a": {
+       "path": "audio/music/grove/area_seed_trail.1a914d88.m4a",
+       "bytes": 55679,
+       "sha256": "1a914d8859ea19c829d6f6874c2e7a86f11c2c1e2315e1bb8d6b0b9ee15006cc"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.02,
+     "truePeakDb": -10.39,
+     "lra": 3.96
+    },
+    "family_nest": {
+     "files": {
+      "webm": {
+       "path": "audio/music/grove/area_family_nest.4f9e00ed.webm",
+       "bytes": 35959,
+       "sha256": "4f9e00edcbb33cdbe940f9ca649ec3a892ee835c40257e28813245c71625af1f"
+      },
+      "m4a": {
+       "path": "audio/music/grove/area_family_nest.5b569c06.m4a",
+       "bytes": 58391,
+       "sha256": "5b569c06ceb55bd1f417e466e298b8792cec6a1edf2c5890bbe89069280bb327"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -27.26,
+     "truePeakDb": -18.97,
+     "lra": 2.19
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/grove/celebrate.8ba06429.webm",
+       "bytes": 11377,
+       "sha256": "8ba064297b925b0bc46c9f75ad764804b3b2a85116aa1ed7351c0f211b97e7f1"
+      },
+      "m4a": {
+       "path": "audio/music/grove/celebrate.95df8bf5.m4a",
+       "bytes": 15775,
+       "sha256": "95df8bf525eb9cf0b4b9ce9eb412c598c1f5519bec2c5b1f882fcd1173ee824c"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.3,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -12.9
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/grove/reward.ef4f9f73.webm",
+       "bytes": 13117,
+       "sha256": "ef4f9f7324ba1603c8aca877b5c261a49344924f4add1ca13cca353fa390b115"
+      },
+      "m4a": {
+       "path": "audio/music/grove/reward.528c815a.m4a",
+       "bytes": 19115,
+       "sha256": "528c815ac349b5852ba54c3b9e30e40bee6149235dc07a758fe95f1d874aee7a"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -28.14,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -13.87
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "needs_garden": -24.5,
+     "habitat_hills": -24.5,
+     "seed_trail": -24.5,
+     "family_nest": -24.5
+    }
+   }
+  },
+  "canyon": {
+   "id": "canyon",
+   "tonicMidi": 67,
+   "scale": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "scaleName": "mixolydian",
+   "meter": "4/4",
+   "bpm": 96,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    7,
+    10,
+    12,
+    7
+   ],
+   "leadProgram": 25,
+   "bedCoreProgram": 105,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/canyon/bed.3da1a776.webm",
+      "bytes": 96874,
+      "sha256": "3da1a7764498989a9f100a5372f35fe091a5ba4ba89c9261b9edc2897716b219"
+     },
+     "m4a": {
+      "path": "audio/music/canyon/bed.23eb256a.m4a",
+      "bytes": 131693,
+      "sha256": "23eb256aaf6941ec7798c6bb98c1c9db8f5134edea25b4fa9f49f86225b6d8ed"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1008000,
+    "loopStartFrame": 24000,
+    "loopFrames": 960000,
+    "lufs": -28.21,
+    "truePeakDb": -12.06,
+    "lra": 1.14
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/canyon/motif.7ad56ece.webm",
+      "bytes": 107654,
+      "sha256": "7ad56ece7a0ca2fd0b8bbcfaf76ea836bbc8ff4040f38c330fef74d64da8ecf9"
+     },
+     "m4a": {
+      "path": "audio/music/canyon/motif.ef09f568.m4a",
+      "bytes": 131814,
+      "sha256": "ef09f568f3519f7296f54ad540c54e34d9e2b3b7f147d9b5d1a74b8b40b2527d"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1008000,
+    "loopStartFrame": 24000,
+    "loopFrames": 960000,
+    "lufs": -25.21,
+    "truePeakDb": -12.0,
+    "lra": 3.17
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/canyon/ambience.1d7ac1c0.webm",
+      "bytes": 93091,
+      "sha256": "1d7ac1c0421c369cec2cb658f25f6c6aa1bef5e47f220764b7db83447185012f"
+     },
+     "m4a": {
+      "path": "audio/music/canyon/ambience.c27ba6f6.m4a",
+      "bytes": 169395,
+      "sha256": "c27ba6f6a0bb05eb3446a7f3f5bda4adf8f759426786ea9dd64884ccbb8cd2fd"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1344000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1296000,
+    "lufs": -30.0,
+    "truePeakDb": -17.18,
+    "lra": 5.47
+   },
+   "areas": {
+    "push_park": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/area_push_park.8da69381.webm",
+       "bytes": 30584,
+       "sha256": "8da69381f0090c5950f3b2b9645a6d425a93d46fef807a0698d3f216fd338474"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/area_push_park.790b9e00.m4a",
+       "bytes": 58431,
+       "sha256": "790b9e008656b89dcdd0be717b5cc54057b43afa1f772ca91c26ab58be2ff09b"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.33,
+     "truePeakDb": -14.14,
+     "lra": 3.52
+    },
+    "warm_ledge": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/area_warm_ledge.27c0eb15.webm",
+       "bytes": 46196,
+       "sha256": "27c0eb153f4ad8dd93d408c00c83b1abe2a017720ee2ac2e576fcf12d4ec4599"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/area_warm_ledge.aa0b5e42.m4a",
+       "bytes": 57751,
+       "sha256": "aa0b5e429cbc05a2faa10ba1f1f11fe2cd63454b68cc7813439813fae11d9959"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.71,
+     "truePeakDb": -11.72,
+     "lra": 3.07
+    },
+    "glow_cave": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/area_glow_cave.0fc1ada7.webm",
+       "bytes": 34752,
+       "sha256": "0fc1ada7cd7742ca8a017b6da4a04afd955fc17cee3de35e981b47b67aa0d8ba"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/area_glow_cave.9877dece.m4a",
+       "bytes": 58391,
+       "sha256": "9877dece78cbd339464981d9b2fc80faabeec559756045e8fe35af49af8b7975"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.93,
+     "truePeakDb": -13.0,
+     "lra": 3.66
+    },
+    "drum_hollow": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/area_drum_hollow.2b8c7d8f.webm",
+       "bytes": 30587,
+       "sha256": "2b8c7d8f2a4d7dea6cfa4f405b00f4a56a6d7a1551216c18d30324d9e546b837"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/area_drum_hollow.9dccca39.m4a",
+       "bytes": 58451,
+       "sha256": "9dccca3979ebb10c60039057336306914eb60a4cb97112926b96939f31a23cd1"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -25.57,
+     "truePeakDb": -8.35,
+     "lra": 3.74
+    },
+    "materials_market": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/area_materials_market.8bae1165.webm",
+       "bytes": 39147,
+       "sha256": "8bae1165a014cf3a550096e5351ecfba2673b80b74c149255d21286cdc12abf2"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/area_materials_market.6f0d8802.m4a",
+       "bytes": 59963,
+       "sha256": "6f0d8802d68a4371dfe8eaa6794198bfff9257f2d6478d36f7db0b3005285f21"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 528000,
+     "loopStartFrame": 24000,
+     "loopFrames": 480000,
+     "lufs": -24.5,
+     "truePeakDb": -14.89,
+     "lra": 6.99
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/celebrate.2eaafcd5.webm",
+       "bytes": 13363,
+       "sha256": "2eaafcd5b4813a6b4b340817041d79bfe93965084817067cdfc015f24be1158c"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/celebrate.11a09a47.m4a",
+       "bytes": 15466,
+       "sha256": "11a09a47ef609ea0f45cabdd7cb8e187bc40daf6fc46555301fc7f2083afa868"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -26.7,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -10.95
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/canyon/reward.f261eaf5.webm",
+       "bytes": 15764,
+       "sha256": "f261eaf5f1589c8358ffdb95d94d302c07d979a5dc0bb4c24f976c360d3d62c6"
+      },
+      "m4a": {
+       "path": "audio/music/canyon/reward.6e5d6d10.m4a",
+       "bytes": 18838,
+       "sha256": "6e5d6d1024c750822e33e426d0587d30f8ffc5020289cb59e431a9bf6d200d7c"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -26.04,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -11.87
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "push_park": -24.5,
+     "warm_ledge": -24.5,
+     "glow_cave": -24.5,
+     "drum_hollow": -24.5,
+     "materials_market": -24.5
+    }
+   }
+  },
+  "wetlands": {
+   "id": "wetlands",
+   "tonicMidi": 64,
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "scaleName": "dorian",
+   "meter": "3/4",
+   "bpm": 60,
+   "loopBars": 8,
+   "areaBars": 4,
+   "activityProfile": "music",
+   "motifHead": [
+    7,
+    5,
+    3,
+    0
+   ],
+   "leadProgram": 45,
+   "bedCoreProgram": 4,
+   "bed": {
+    "files": {
+     "webm": {
+      "path": "audio/music/wetlands/bed.47195211.webm",
+      "bytes": 96402,
+      "sha256": "47195211c69db14849449d47db52eef93f11d55c6c3a0e3442056547a63412b5"
+     },
+     "m4a": {
+      "path": "audio/music/wetlands/bed.b9f5ebcf.m4a",
+      "bytes": 156447,
+      "sha256": "b9f5ebcfa905123754603104abdcc46af2046f5ff0472d81ade630c861f7567a"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -27.29,
+    "truePeakDb": -15.85,
+    "lra": 0.94
+   },
+   "motif": {
+    "files": {
+     "webm": {
+      "path": "audio/music/wetlands/motif.2b3c5614.webm",
+      "bytes": 79158,
+      "sha256": "2b3c56143bd9191a2b3fd4191b060c40729c37ba484867fb52d6d0338b74f900"
+     },
+     "m4a": {
+      "path": "audio/music/wetlands/motif.bf8c5333.m4a",
+      "bytes": 152341,
+      "sha256": "bf8c5333a344d31d4e98042b06c33958893900af965740d5f6d6b89944fec3b2"
+     }
+    },
+    "channels": 1,
+    "fileFrames": 1200000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1152000,
+    "lufs": -24.26,
+    "truePeakDb": -10.3,
+    "lra": 7.07
+   },
+   "ambience": {
+    "files": {
+     "webm": {
+      "path": "audio/music/wetlands/ambience.33d58a00.webm",
+      "bytes": 99722,
+      "sha256": "33d58a00c429c2ac9be4b5cf17b35d50c385ddeaa73f48bf44881bdcce40330a"
+     },
+     "m4a": {
+      "path": "audio/music/wetlands/ambience.79414b34.m4a",
+      "bytes": 184665,
+      "sha256": "79414b3468bd79497e241b7a33a80bcc739728455130bfc6c9179eb51b830fbc"
+     }
+    },
+    "channels": 2,
+    "fileFrames": 1440000,
+    "loopStartFrame": 24000,
+    "loopFrames": 1392000,
+    "lufs": -30.0,
+    "truePeakDb": -11.9,
+    "lra": 2.56
+   },
+   "areas": {
+    "weather_tower": {
+     "files": {
+      "webm": {
+       "path": "audio/music/wetlands/area_weather_tower.a00ee98a.webm",
+       "bytes": 50541,
+       "sha256": "a00ee98aa3c9bf45dffa2a0e06c1a46de84d05400b22cf011770b71d08f19f3f"
+      },
+      "m4a": {
+       "path": "audio/music/wetlands/area_weather_tower.3dfd673a.m4a",
+       "bytes": 68934,
+       "sha256": "3dfd673aaccd5edb6eb6f3a16ba5fc161fc888f3cfc215dd4de607fdd34e3b10"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -27.72,
+     "truePeakDb": -19.26,
+     "lra": 1.05
+    },
+    "sun_moon_hill": {
+     "files": {
+      "webm": {
+       "path": "audio/music/wetlands/area_sun_moon_hill.4b138305.webm",
+       "bytes": 40337,
+       "sha256": "4b138305125292f53085a75a2e4aaafb182c25549aa5403c54b130ae8a72d2fc"
+      },
+      "m4a": {
+       "path": "audio/music/wetlands/area_sun_moon_hill.7764f7b5.m4a",
+       "bytes": 68710,
+       "sha256": "7764f7b5f0913726063b9a66fe03eab7c62d9d61d6fa4a0bff3583d0e57c522f"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.89,
+     "truePeakDb": -14.16,
+     "lra": 2.78
+    },
+    "water_map_bay": {
+     "files": {
+      "webm": {
+       "path": "audio/music/wetlands/area_water_map_bay.1cace3f2.webm",
+       "bytes": 44231,
+       "sha256": "1cace3f2c7bf6736a04ea469ac19fa1f4cc8f0adcc322faf0d4bf9199e5155c4"
+      },
+      "m4a": {
+       "path": "audio/music/wetlands/area_water_map_bay.afd75a56.m4a",
+       "bytes": 68874,
+       "sha256": "afd75a565c7d3c27444964bb2b4368858e420da280759d2b6616bb42d9d42c9f"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -26.01,
+     "truePeakDb": -14.68,
+     "lra": 4.1
+    },
+    "washaway_banks": {
+     "files": {
+      "webm": {
+       "path": "audio/music/wetlands/area_washaway_banks.ca8a391c.webm",
+       "bytes": 35580,
+       "sha256": "ca8a391c10fe3784dba2e843bdc86ad3070326a22d899f52b7bde6cc615a63c6"
+      },
+      "m4a": {
+       "path": "audio/music/wetlands/area_washaway_banks.202022db.m4a",
+       "bytes": 68833,
+       "sha256": "202022dbf01380d0e46ee00c794dd577f24185fe68506e8cbf7ea58e81c6a9e3"
+      }
+     },
+     "channels": 1,
+     "fileFrames": 624000,
+     "loopStartFrame": 24000,
+     "loopFrames": 576000,
+     "lufs": -25.45,
+     "truePeakDb": -13.65,
+     "lra": 3.63
+    }
+   },
+   "cues": {
+    "celebrate": {
+     "files": {
+      "webm": {
+       "path": "audio/music/wetlands/celebrate.9ad2be4f.webm",
+       "bytes": 9937,
+       "sha256": "9ad2be4f9eb0c967ec160db8e6a253b99e7ca8b92974a9329181eab94926fb2a"
+      },
+      "m4a": {
+       "path": "audio/music/wetlands/celebrate.224acc15.m4a",
+       "bytes": 15498,
+       "sha256": "224acc154acb0249805a487afa0a4680d36d01fbcca4fdac8017638b97c5a91d"
+      }
+     },
+     "channels": 2,
+     "frames": 86400,
+     "shortTermMaxLufs": -27.27,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -11.74
+    },
+    "reward": {
+     "files": {
+      "webm": {
+       "path": "audio/music/wetlands/reward.b71b47fc.webm",
+       "bytes": 11074,
+       "sha256": "b71b47fc02cadc49550d244f0d09a4880e0739d8cf090b020aedaa8d3ce3ced5"
+      },
+      "m4a": {
+       "path": "audio/music/wetlands/reward.702958c7.m4a",
+       "bytes": 18814,
+       "sha256": "702958c72bd8a35ed42dfe3f793ccca55fc576d9c6005b2c0cd5108a12b53c06"
+      }
+     },
+     "channels": 2,
+     "frames": 105600,
+     "shortTermMaxLufs": -25.72,
+     "momentaryMaxLufs": -22.0,
+     "truePeakDb": -11.6
+    }
+   },
+   "mixLufs": {
+    "land": -24.0,
+    "areas": {
+     "weather_tower": -24.5,
+     "sun_moon_hill": -24.5,
+     "water_map_bay": -24.5,
+     "washaway_banks": -24.5
+    }
+   }
+  }
+ },
+ "totals": {
+  "webm": 7831662,
+  "m4a": 12574199
+ },
+ "credits": [
+  "Music composed for Wonderlings and played on the Fluid R3 GM SoundFont by Frank Wen (MIT licence), rendered with FluidSynth 2.3.4.",
+  "Nature sounds synthesized for Wonderlings."
+ ]
+}

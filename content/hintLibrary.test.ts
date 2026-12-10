@@ -4,8 +4,29 @@ import { hintsFor } from "./hintLibrary";
 
 const STEPS = ["nudge", "strategy", "narrowed", "worked"] as const;
 
-/** One representative activity of each of the 7 union variants. */
+/** One representative activity of each of the union variants. */
 const samples: Record<Activity["type"], Activity> = {
+  pattern_strip: {
+    id: "ps-1",
+    skills: ["patterns.extend_create"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "pattern_strip",
+    mode: "extend",
+    unit: ["feather", "berry"],
+    shown: ["feather", "berry", "feather", "berry"],
+    answer: ["feather", "berry"],
+  },
+  sort_bins: {
+    id: "sb-1",
+    skills: ["data.sort_classify"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "sort_bins",
+    mode: "sort",
+    items: ["mango", "berry", "mango"],
+    bins: ["mango", "berry"],
+  },
   ten_frame_build: {
     id: "tf-1",
     skills: ["count-10"],
@@ -23,6 +44,16 @@ const samples: Record<Activity["type"], Activity> = {
     type: "number_line_jump",
     start: 3,
     target: 8,
+  },
+  number_path: {
+    id: "np-1",
+    skills: ["number_sense.count_120"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "number_path",
+    start: 98,
+    target: 102,
+    step: 1,
   },
   make_ten: {
     id: "mt-1",
@@ -66,6 +97,44 @@ const samples: Record<Activity["type"], Activity> = {
     promptAudio: "a",
     type: "fact_recall",
     fact: [5, "+", 3],
+  },
+  bar_model: {
+    id: "bm-1",
+    skills: ["story-problems"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "bar_model",
+    parts: [5, 3],
+    action: "join",
+    unknown: "change",
+  },
+  add_three: {
+    id: "a3-1",
+    skills: ["add-three"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "add_three",
+    addends: [7, 5, 3],
+  },
+  number_bond: {
+    id: "nb-1",
+    skills: ["number-bonds"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "number_bond",
+    whole: 7,
+    parts: [3, 4],
+    missing: "part",
+  },
+  quick_look: {
+    id: "ql-1",
+    skills: ["subitize"],
+    cpa: "concrete",
+    promptAudio: "a",
+    type: "quick_look",
+    count: 5,
+    arrangement: "dice",
+    groups: [4, 1],
   },
 };
 

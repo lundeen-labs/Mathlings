@@ -1,0 +1,8 @@
+{
+  "status": "assumed",
+  "narrationLufs": -26,
+  "targetLufs": -18,
+  "deviceVoiceExtraDuckDb": 4,
+  "reason": "scripts/narration/render.py normalises every clip to -18 LUFS, then toon.py's cartoon pass keeps the clip's peak, not its loudness, so the shipped level drifts from -18. The last measurement of the sprite (2026-11-01) read -26 LUFS, so the mix assumes that until the current sprite is measured (audio review 2026-11-29: assuming -21 left the voice only 11-12 LU over music at full level if the sprite is really -26). The sprite binaries are not in the repository: on the machine that rendered them run `python3 scripts/music/measure_narration.py public/audio/narration.webm` and commit its output here (status becomes measured, narrationLufs the lowest per-speaker 10th percentile). Do not turn SOUNDSCAPE_FEATURE_ENABLED on while the status is \"assumed\".",
+  "perSpeaker": {}
+}

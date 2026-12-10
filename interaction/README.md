@@ -13,5 +13,11 @@ referentially-transparent TypeScript the rendering layer drives; the binding hoo
 - `useInteraction.ts` — binds a `Scene` to backends + pointer input + a single rAF loop. Scene built once (lazy ref); React reads mutations via `useSyncExternalStore` keyed on `scene.version`; all mutations funnel through `apply(fn)` → notify. Exposes `domProps`/`pixiProps`, `commit()` (→ `deriveAnswer`), and a `pointerHandlers` bag.
 - `backends/backend.ts` — `DomBackendProps` / `PixiBackendProps` / `InteractionBackend` contracts.
 - `backends/DomBackend.tsx` — the always-mounted accessible DOM mirror: one focusable `<button>` per draggable entity (label + glyph + occupancy text, ≥44px), one addressable region per snap, Arrow-key keyboard drag (pick up / aim / drop via `onMoveToSnap`), and an `aria-live="polite"` announcer. State is never color-only.
+- Co-located tests: `geometry.test.ts`, `pointer.test.ts`, `arena.test.ts`, `scene.test.ts`, `snap.test.ts`, `useInteraction.test.tsx`.
 
 Pure kernel (`geometry`/`pointer`/`arena`/`scene`/`snap`/`tween`) depends on: none. `useInteraction` + `backends/` depend on React + `player/kernel` (`Answer`).
+
+## Progress Log
+
+### 2026-12-10
+- Synced co-located unit test inventory in `interaction/README.md`.

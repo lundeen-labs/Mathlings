@@ -4,10 +4,18 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { deleteDB } from "idb";
 import App from "./App";
-import { openMathlingsDB, putChoice, putMastery } from "../persistence/db";
+import { openWonderlingsDB, putChoice, putMastery } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
 import { loadSettings } from "../settings/settings";
 import { SANDBOX_BOARDS } from "../sandbox/boards";
+import { playSfx, setAudioView, setSoundPrefs } from "../audio/sound";
+
+// The sound facade is spied (the real one, so narration still works): the shell tells it where the child is,
+// the grown-up's levels, and asks for the travel and reward sounds.
+vi.mock("../audio/sound", async () => {
+  const actual = await vi.importActual<typeof import("../audio/sound")>("../audio/sound");
+  return { ...actual, playSfx: vi.fn(), setAudioView: vi.fn(), setSoundPrefs: vi.fn() };
+});
 
 beforeEach(async () => {
   await deleteDB("mathlings");
@@ -33,7 +41,7 @@ async function skipWarmup(user: User) {
 
 /** Read the whole database through a second connection (the app keeps its own open). */
 async function snapshot() {
-  const db = await openMathlingsDB();
+  const db = await openWonderlingsDB();
   try {
     return await exportSnapshot(db);
   } finally {
@@ -55,6 +63,7 @@ async function passTwoGatesThenMiss(user: User) {
 
   const next = async () => user.click(await screen.findByTestId("placement-next"));
   const berries = async (n: number) => {
+    await screen.findByTestId("tenframe-done"); // each board loads as its own chunk: wait for it
     for (let i = 0; i < n; i++) {
       piece(`counter-${i}`).focus();
       await user.keyboard("{Enter}{Enter}");
@@ -65,6 +74,7 @@ async function passTwoGatesThenMiss(user: User) {
   // Gate 1 (counting): 3 berries, hop the frog to 4, 5 berries — all right.
   await berries(3);
   await next();
+  await screen.findByTestId("numberline-done"); // the number line's chunk
   piece("marker").focus();
   await user.keyboard("{Enter}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{Enter}");
   await user.click(screen.getByTestId("numberline-done"));
@@ -72,11 +82,11 @@ async function passTwoGatesThenMiss(user: User) {
   await berries(5);
   await next();
   // Gate 2 (adding): 5 + 3 = 8 — right.
-  await user.click(screen.getByTestId("pad-8"));
+  await user.click(await screen.findByTestId("pad-8")); // the number pad's chunk
   await user.click(screen.getByTestId("fact-done"));
   await next();
   // Gate 3 (place value): build 23 — Done with an empty board, a miss. The warm-up ends.
-  await user.click(screen.getByTestId("baseten-done"));
+  await user.click(await screen.findByTestId("baseten-done")); // the base-ten board's chunk
   await next();
 }
 
@@ -119,7 +129,7 @@ describe("App shell", () => {
     await user.click(screen.getByRole("button", { name: /jungle friends/i })); // the map's My Jungle button
     expect(await screen.findByTestId("screen")).toHaveAttribute("data-view", "collection"); // My Jungle is open
     unmount();
-    const db = await openMathlingsDB();
+    const db = await openWonderlingsDB();
     await putChoice(db, "theme", "theme.calm"); // a saved pick, as the chooser writes it
     db.close();
     render(<App />); // the next launch
@@ -138,7 +148,7 @@ describe("App shell", () => {
     const snap = await snapshot();
     expect(snap.mastery).toEqual([]);
     expect(snap.attempts).toEqual([]);
-    const db = await openMathlingsDB();
+    const db = await openWonderlingsDB();
     expect((await loadSettings(db)).placementDone).toBe(true);
     db.close();
 
@@ -150,7 +160,7 @@ describe("App shell", () => {
 
   it("an existing learner (mastery rows, no placement flag) is asked for the name once but never sees the warm-up", async () => {
     const user = userEvent.setup();
-    const db = await openMathlingsDB();
+    const db = await openWonderlingsDB();
     await putMastery(db, "number_sense.count", { pKnown: 0.5 });
     db.close();
     render(<App />);
@@ -177,7 +187,7 @@ describe("App shell", () => {
     expect(snap.collection).toEqual([]);
     expect(snap.settings?.map((s) => s.key)).toEqual(["appSettings", "nameAsked"]); // the settings and the "name screen shown" flag, nothing else
     expect((snap.settings?.[0].value as { placementDone: boolean }).placementDone).toBe(true);
-    // Seeded, not mastered (pKnown 0.6 is below the 95% mastery line, and no Mathling was earned above);
+    // Seeded, not mastered (pKnown 0.6 is below the 95% mastery line, and no Wonderling was earned above);
     // the map shows the place's topic, not a counter.
     expect(screen.getByTestId("topic-number_meadow")).toHaveTextContent("Counting");
   });
@@ -304,5 +314,40 @@ describe("App shell", () => {
 
     await user.click(screen.getByTestId("parent-open-settings"));
     expect(await screen.findByTestId("settings")).toBeInTheDocument();
+  });
+
+  it("tells the sound engine where the child is, the grown-up's levels, and plays the travel sound on every trip", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    const lastView = () => vi.mocked(setAudioView).mock.calls.at(-1)?.[0];
+    expect(vi.mocked(setSoundPrefs)).toHaveBeenLastCalledWith({ music: 0.6, effects: 0.8, calm: false }); // the defaults
+    expect(vi.mocked(setAudioView).mock.calls.some(([v]) => v.view === "name")).toBe(true); // silent while the name is asked
+    expect(lastView()).toMatchObject({ view: "home", landId: "jungle", gateOpen: false });
+
+    await user.click(screen.getByRole("button", { name: "World map" }));
+    await screen.findByTestId("world-view");
+    expect(lastView()).toMatchObject({ view: "world" });
+    vi.mocked(playSfx).mockClear();
+    await user.click(screen.getByTestId("land-reef"));
+    await screen.findByTestId("land-view");
+    expect(vi.mocked(playSfx)).toHaveBeenCalledWith("travel", { to: "reef" });
+    expect(lastView()).toMatchObject({ view: "land", landId: "reef" });
+  });
+
+  it("the grown-ups' gate is quiet, and turning Sound off sets both levels to 0", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await skipWarmup(user);
+    await user.click(screen.getByTestId("open-settings"));
+    await screen.findByTestId("parental-gate");
+    expect(vi.mocked(setAudioView).mock.calls.at(-1)?.[0]).toMatchObject({ gateOpen: true });
+    const gate = screen.getByTestId("parental-gate");
+    const match = gate.textContent?.match(/(\d+)\s*[×x*]\s*(\d+)/);
+    await user.type(screen.getByTestId("gate-input"), String(Number(match![1]) * Number(match![2])));
+    await user.click(screen.getByTestId("gate-submit"));
+    await user.click(await screen.findByTestId("parent-open-settings"));
+    await user.click(await screen.findByTestId("toggle-audio"));
+    await waitFor(() => expect(vi.mocked(setSoundPrefs)).toHaveBeenLastCalledWith({ music: 0, effects: 0, calm: false }));
   });
 });

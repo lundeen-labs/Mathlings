@@ -173,15 +173,35 @@ export function spriteLineDurationMs(id: string): number | null {
   return loaded.manifest[id][1]; // the recorded length, which is how long it plays
 }
 
-/** Play a clip from the sprite; false when it is not loaded or has no such line. */
-export function playSpriteLine(id: string): boolean {
+/** What a playing clip tells its caller: it ended, or the browser refused to start it (no tap yet). */
+export interface SpriteLineHandlers {
+  onEnd?: () => void;
+  onBlocked?: () => void;
+}
+
+/**
+ * Play a clip from the sprite; false when it is not loaded or has no such line. Inputs: the line id and,
+ * optionally, what to do when the clip ends (the narration lifts the music's duck) and when the browser refuses
+ * to start it because nobody has tapped yet (Howler's `playerror`: the rejected `play()`).
+ */
+export function playSpriteLine(id: string, handlers: SpriteLineHandlers = {}): boolean {
   if (loaded === null || !Object.hasOwn(loaded.manifest, id)) return false;
   loaded.howl.stop();
   const sound = loaded.howl.play(id);
   const now = { id, sound, ended: false };
   playing = now;
+  let settled = false; // end and playerror report once between them
   loaded.howl.once("end", () => {
     now.ended = true;
+    if (settled) return;
+    settled = true;
+    handlers.onEnd?.();
+  }, sound);
+  loaded.howl.once("playerror", () => {
+    now.ended = true;
+    if (settled) return;
+    settled = true;
+    handlers.onBlocked?.();
   }, sound);
   return true;
 }

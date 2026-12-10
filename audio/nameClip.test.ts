@@ -5,6 +5,24 @@ import type { NameAudioRow } from "../persistence/db";
 import { NAME_PEAK_DBFS, normalisePeak, playNameClip, speakName, TRIM_PAD_MS, TRIM_WINDOW_MS, trimSilence } from "./nameClip";
 import { setMasterVolume } from "./volume";
 
+// The sound facade: by default the engine is not running (no shared voice bus); holds are recorded.
+const sound = vi.hoisted(() => ({
+  voiceOut: null as { context: unknown; destination: unknown } | null,
+  holds: [] as { expected: number | undefined; device: boolean; released: number }[],
+}));
+vi.mock("./sound", () => ({
+  soundVoiceOut: () => sound.voiceOut,
+  holdVoice: (expected?: number, opts: { deviceVoice?: boolean } = {}) => {
+    const hold = { expected, device: opts.deviceVoice === true, released: 0 };
+    sound.holds.push(hold);
+    return () => {
+      hold.released += 1;
+    };
+  },
+  beforeSpeech: () => 0,
+  releaseAllVoice: () => {},
+}));
+
 const RATE = 8000; // a small sample rate keeps the test arrays short
 
 /**
@@ -176,6 +194,40 @@ describe("playNameClip", () => {
     expect(made.gains[0].gain.value).toBe(0.8); // the clip follows
     source.onended?.(); // the clip finishes
     await expect(done).resolves.toBe(true); // and the promise resolves
+  });
+});
+
+describe("playNameClip on the sound engine", () => {
+  beforeEach(() => {
+    made.gains = [];
+    made.sources = [];
+    sound.holds.length = 0;
+    vi.stubGlobal("AudioContext", FakeContext);
+  });
+  afterEach(() => {
+    sound.voiceOut = null;
+    vi.unstubAllGlobals();
+    setMasterVolume(0.6);
+  });
+
+  it("plays on the engine's voice bus at unity (the bus carries the master volume) and ducks the music while the name plays", async () => {
+    const shared = new FakeContext();
+    const bus = { name: "voice bus" };
+    sound.voiceOut = { context: shared, destination: bus };
+    const decoded = new FakeBuffer(1, 0, RATE);
+    decoded.channels[0] = clip(0.1, 0.5, 0.1, 0.3);
+    decodeResult = decoded;
+    setMasterVolume(0.4);
+    const done = playNameClip(row(200));
+    await vi.waitFor(() => expect(made.sources.length).toBe(1));
+    const gain = made.gains[0] as unknown as { gain: { value: number }; connect: ReturnType<typeof vi.fn> };
+    expect(gain.gain.value).toBe(1); // not the master volume twice
+    expect(gain.connect).toHaveBeenCalledWith(bus);
+    expect(sound.holds).toHaveLength(1);
+    expect(sound.holds[0].released).toBe(0);
+    made.sources[0].onended?.();
+    await expect(done).resolves.toBe(true);
+    expect(sound.holds[0].released).toBe(1);
   });
 });
 

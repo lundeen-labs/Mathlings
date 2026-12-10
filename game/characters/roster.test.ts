@@ -11,11 +11,19 @@ const VOICES = JSON.parse(readFileSync(resolve(ROOT, "scripts/narration/voices.j
 
 describe("the cast", () => {
   it("draws exactly the animals whose sprite folders ship", () => {
-    const folders = readdirSync(resolve(ROOT, "public/sprites"), { withFileTypes: true }) // every folder under public/sprites
-      .filter((d) => d.isDirectory() && d.name !== "jungle" && d.name !== "lands") // animal folders, not the paintings (the jungle's, and every other land's map)
+    const landIds = new Set<string>(LANDS.map((l) => l.id)); // every land's id, to recognise relit sets
+    const animalOf = (name: string) => name.slice(0, name.lastIndexOf("-")); // "pixel-waterfall" -> "pixel"
+    const isRelit = (name: string) => name.includes("-") && landIds.has(name.slice(name.lastIndexOf("-") + 1)); // "<animal>-<land>": an animal relit for one land (GPU brief 4.2)
+    const dirs = readdirSync(resolve(ROOT, "public/sprites"), { withFileTypes: true }).filter((d) => d.isDirectory()); // every folder under public/sprites
+    const folders = dirs
+      .filter((d) => !["jungle", "lands", "pieces"].includes(d.name) && !isRelit(d.name)) // animal folders, not the paintings (the jungle's, every other land's map), the Blender-rendered game pieces nor relit sets
       .map((d) => d.name)
       .sort(); // in a stable order
     expect(folders).toEqual([...DRAWN].sort()); // DRAWN can never claim frames that are not there
+    for (const d of dirs.filter((x) => isRelit(x.name))) {
+      // a relit set only ever relights an animal that is already drawn
+      expect((DRAWN as readonly string[]).includes(animalOf(d.name)), `${d.name} relights an undrawn animal`).toBe(true); // its animal half is in DRAWN
+    }
   });
 
   it("gives every land beyond the Jungle only its own animals, each guiding one place", () => {

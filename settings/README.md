@@ -6,8 +6,8 @@ App-level preferences and their persistence.
 
 | File | Responsibility |
 |---|---|
-| `settings.ts` | `Settings` model + `DEFAULT_SETTINGS`, Zod `settingsSchema`, and `loadSettings`/`saveSettings` against the `settings` object store (key `appSettings`). |
-| `SettingsView.tsx` | Presentational panel: three `role="switch"` toggles + a Done button. Owns no state/persistence; the shell passes `settings` and handles `onChange`/`onBack`. |
+| `settings.ts`, `settings.test.ts` | `Settings` model + `DEFAULT_SETTINGS`, Zod `settingsSchema`, and `loadSettings`/`saveSettings` against the `settings` object store (key `appSettings`). |
+| `SettingsView.tsx`, `SettingsView.test.tsx` | Presentational panel: three `role="switch"` toggles + a Done button. Owns no state/persistence; the shell passes `settings` and handles `onChange`/`onBack`. |
 
 ## Model
 
@@ -19,6 +19,15 @@ interface Settings { calmMode: boolean; reducedMotion: boolean; audio: boolean }
   `prefers-reduced-motion` signal — when either is on, the app suppresses non-essential
   animation regardless of the OS setting.
 - **`audio`** gates narration and sound effects.
+- **`music`** / **`musicVolume`** and **`effects`** / **`effectsVolume`** (2026-11-29, `docs/plans/specs/audio-music-sfx.md`
+  section 2.4): music and nature sounds, and sound effects, each on/off with a 0..1 level under the master
+  `volume`, separate from the narration. Defaults: on, 0.6 and 0.8. Older records load with these defaults
+  (`.catch` in the schema; no database version change) and the salvage path keeps each field that is valid on
+  its own. `soundLevels(settings)` gives the sound engine its effective bus levels (0 while `audio` is off).
+  The rows (`toggle-music`, `music-quieter`, `music-louder`, `music-level`; the same for `effects`) show only
+  while the soundscape is available (`soundscapeAvailable`; core/constants.ts `SOUNDSCAPE_FEATURE_ENABLED` or the
+  grown-up's `?soundscape=1` preview), are disabled with "Turn Sound on first." while Sound is off, and call
+  `onPreview` after a change so the grown-up hears the new level.
 
 `loadSettings` validates the persisted record with `safeParse`; missing or invalid data falls
 back to `DEFAULT_SETTINGS`, and a partial/legacy record has its individually-valid boolean

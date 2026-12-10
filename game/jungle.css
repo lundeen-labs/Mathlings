@@ -89,3 +89,19 @@ html[data-calm="true"] .journey-flight,
 html[data-calm="true"] .zen-breath,
 html[data-calm="true"] .soft-pulse,
 html[data-calm="true"] .praise-rise { animation: none; }
+
+/* The play screen's words on a phone (player/PlayWords.tsx): the hint panels tighten so the board keeps its room. */
+.play-words-compact [data-testid="hint-panel"],
+.play-words-compact [data-feedback="correction"],
+.play-words-compact [data-testid="zen-support"] { padding: 6px 12px; gap: 6px; border-radius: 18px; }
+.play-words-compact [data-testid="hint-panel"] p,
+.play-words-compact [data-feedback="correction"] p,
+.play-words-compact [data-testid="zen-support"] p,
+.play-words-compact [data-testid="hint-panel"] ol { font-size: 15px; line-height: 1.25; }
+/* the hint's picture icon is decorative (the words and the voice carry it): on a phone the words get its room */
+.play-words-compact [data-testid="hint-panel"] p > span[aria-hidden],
+.play-words-compact [data-feedback="correction"] > span[aria-hidden] { display: none; }
+.play-words-compact [data-testid="hint-replay"] { min-height: 44px; min-width: 44px; }
+.play-words-compact [data-testid="drop-to-concrete"] { font-size: 15px; padding: 4px 12px; min-height: 48px; }
+.play-words-compact [data-testid="hint-panel"] { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.play-words-compact [data-testid="hint-panel"] > p { flex: 1 1 8rem; min-width: 0; }

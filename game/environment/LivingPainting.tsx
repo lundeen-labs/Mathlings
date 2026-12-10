@@ -13,7 +13,10 @@
  * decorative (`aria-hidden`).
  */
 
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type BiomeId, biomeFor, computeAmbientGust } from "./biomes";
+import { LIVING_FRAG, LIVING_VERT } from "./biomeShader";
+import type { HabitatAnchor, WorldRipple } from "./habitat";
 
 /** Where a painting is drawn, in CSS pixels of the box it fills. */
 export interface PaintRect {
@@ -37,6 +40,10 @@ export interface LivingPaintingProps {
   aspect: number;
   still: boolean;
   calm?: boolean;
+  biome?: BiomeId | string;
+  ripplesRef?: RefObject<readonly WorldRipple[]>;
+  gustRef?: RefObject<number>;
+  habitats?: readonly HabitatAnchor[];
   fallback: ReactNode;
 }
 
@@ -45,81 +52,14 @@ const FRAME_MS = 1000 / 30;
 /** The phase a still frame is drawn at (a pleasant arrangement of rays and motes). */
 const STILL_T = 14;
 const NO_PAD = { x: 0, y: 0 };
+const EMPTY_RIPPLES = new Float32Array(16);
+const EMPTY_HABITATS = new Float32Array(32);
 
 export function coverRect(aspect: number, w: number, h: number): PaintRect {
   const width = Math.max(w, h * aspect);
   const height = width / aspect;
   return { left: (w - width) / 2, top: (h - height) / 2, width, height };
 }
-
-const VERT = `#version 300 es
-in vec2 aPos;
-void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
-
-const FRAG = `#version 300 es
-precision highp float;
-uniform sampler2D uPaint;
-uniform sampler2D uMask;
-uniform vec2 uView;   // canvas size, device pixels
-uniform vec4 uRect;   // painting left, top, width, height, device pixels
-uniform float uTime;
-uniform float uCalm;
-out vec4 outColor;
-
-float hash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
-
-// Pollen motes on a grid in screen space, drifting upward with a little sideways wander.
-float motes(vec2 px, float cell, float speed, float t) {
-  vec2 q = px / cell;
-  q.y += t * speed;
-  q.x += sin(q.y * 0.7 + t * 0.3) * 0.3;
-  vec2 c = floor(q);
-  vec2 f = fract(q);
-  float h = hash(c);
-  if (h < 0.8) return 0.0;
-  vec2 o = vec2(hash(c + 3.1), hash(c + 7.7)) * 0.6 + 0.2;
-  float d = length(f - o);
-  float twinkle = 0.55 + 0.45 * sin(t * 2.3 + h * 50.0);
-  return (smoothstep(0.08, 0.0, d) + smoothstep(0.3, 0.0, d) * 0.25) * twinkle;
-}
-
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, uView.y - gl_FragCoord.y);
-  vec2 uv = (px - uRect.xy) / uRect.zw;
-  float t = uTime;
-  vec2 m = texture(uMask, uv).rg;
-  float aspect = uRect.z / uRect.w;
-  vec2 p = uv * vec2(aspect, 1.0);
-
-  // Water: two crossing ripples bend what is under them.
-  vec2 ripple = vec2(
-    sin(p.y * 70.0 + t * 1.6) + sin((p.x + p.y) * 41.0 - t * 1.1),
-    cos(p.x * 63.0 - t * 1.3) + sin(p.y * 37.0 + t * 0.9)
-  );
-  vec2 offset = ripple * m.r * vec2(0.0009, 0.0009 * aspect);
-  // Leaves: a slow sideways sway, travelling across the canopy like a breeze.
-  float sway = sin(t * 1.1 + p.x * 7.0 + p.y * 3.0) * 0.65 + sin(t * 0.63 + p.x * 19.0) * 0.35;
-  offset.x += sway * m.g * 0.0016;
-  vec3 col = texture(uPaint, uv + offset).rgb;
-
-  // Glints of sunlight on the water.
-  float g = sin(p.x * 52.0 + t * 1.3) * sin(p.y * 71.0 - t * 1.0) + sin((p.x * 0.7 + p.y) * 39.0 + t * 0.8) * 0.6;
-  col += vec3(1.0, 1.0, 0.92) * smoothstep(1.2, 1.55, g) * m.r * 0.32;
-
-  // Sun rays from the top left, drifting slowly across the whole screen.
-  vec2 s = px / uView.y;
-  float across = s.x * 0.85 - s.y * 0.53;
-  float rays = pow(0.5 + 0.5 * sin(across * 9.0 + t * 0.12 + sin(across * 2.7 + t * 0.07) * 2.0), 5.0);
-  float reach = exp(-dot(s, vec2(0.53, 0.85)) * 1.25);
-  vec3 sun = vec3(1.0, 0.9, 0.62) * rays * reach * (0.13 + 0.03 * sin(t * 0.5));
-  col = 1.0 - (1.0 - col) * (1.0 - sun);
-
-  // Pollen in two depths.
-  float mo = motes(px, uView.y * 0.075, 0.22, t) * 0.5 + motes(px + 37.0, uView.y * 0.12, 0.14, t) * 0.38;
-  col += vec3(1.0, 0.95, 0.72) * mo * (1.0 - uCalm * 0.7);
-
-  outColor = vec4(col, 1.0);
-}`;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
   const sh = gl.createShader(type);
@@ -151,13 +91,26 @@ function texture(gl: WebGL2RenderingContext, unit: number, img: HTMLImageElement
   return tex;
 }
 
-export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect, still, calm = false, fallback }: LivingPaintingProps) {
+export function LivingPainting({
+  src,
+  maskSrc,
+  rect = null,
+  pad = NO_PAD,
+  aspect,
+  still,
+  calm = false,
+  biome = "jungle",
+  ripplesRef,
+  gustRef,
+  habitats,
+  fallback,
+}: LivingPaintingProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [live, setLive] = useState(false);
   // The latest placement and settings, read by the draw loop without restarting it.
-  const state = useRef({ rect, pad, aspect, still, calm });
-  state.current = { rect, pad, aspect, still, calm };
+  const state = useRef({ rect, pad, aspect, still, calm, biome, ripplesRef, gustRef, habitats });
+  state.current = { rect, pad, aspect, still, calm, biome, ripplesRef, gustRef, habitats };
   const redraw = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -182,8 +135,8 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     const prog = g.createProgram();
     if (!prog) return;
     try {
-      g.attachShader(prog, compile(g, g.VERTEX_SHADER, VERT));
-      g.attachShader(prog, compile(g, g.FRAGMENT_SHADER, FRAG));
+      g.attachShader(prog, compile(g, g.VERTEX_SHADER, LIVING_VERT));
+      g.attachShader(prog, compile(g, g.FRAGMENT_SHADER, LIVING_FRAG));
       g.linkProgram(prog);
       if (!g.getProgramParameter(prog, g.LINK_STATUS)) return;
     } catch {
@@ -201,8 +154,19 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     const uRect = u("uRect");
     const uTime = u("uTime");
     const uCalm = u("uCalm");
+    const uWeatherKind = u("uWeatherKind");
+    const uParticleKind = u("uParticleKind");
+    const uLightTint = u("uLightTint");
+    const uParticleTint = u("uParticleTint");
+    const uStrength = u("uStrength");
+    const uWindGust = u("uWindGust");
+    const uRipples = u("uRipples");
+    const uHabitats = u("uHabitats");
     g.uniform1i(u("uPaint"), 0);
     g.uniform1i(u("uMask"), 1);
+
+    const rippleBuf = new Float32Array(16);
+    const habitatBuf = new Float32Array(32);
 
     const fit = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -222,6 +186,8 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
         draw = (now: number) => {
           const dpr = fit();
           const s = state.current;
+          const climate = biomeFor(s.biome);
+          const tSec = s.still ? STILL_T : (now - start) / 1000;
           const c = s.rect ?? coverRect(s.aspect, box.clientWidth, box.clientHeight);
           // The whole image file, of which the placed painting is the middle.
           const r = {
@@ -233,8 +199,48 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
           g.viewport(0, 0, canvas.width, canvas.height);
           g.uniform2f(uView, canvas.width, canvas.height);
           g.uniform4f(uRect, r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
-          g.uniform1f(uTime, s.still ? STILL_T : (now - start) / 1000);
+          g.uniform1f(uTime, tSec);
           g.uniform1f(uCalm, s.calm ? 1 : 0);
+          g.uniform1i(uWeatherKind, climate.weatherCode);
+          g.uniform1i(uParticleKind, climate.particleCode);
+          g.uniform3f(uLightTint, climate.lightTint[0], climate.lightTint[1], climate.lightTint[2]);
+          g.uniform3f(uParticleTint, climate.particleTint[0], climate.particleTint[1], climate.particleTint[2]);
+          g.uniform2f(uStrength, climate.waterStrength, climate.foliageStrength);
+          g.uniform1f(uWindGust, s.still ? 0.15 : (s.gustRef?.current ?? computeAmbientGust(climate, tSec)));
+
+          if (s.still || !s.ripplesRef?.current?.length) {
+            g.uniform4fv(uRipples, EMPTY_RIPPLES);
+          } else {
+            rippleBuf.fill(0);
+            const active = s.ripplesRef.current.slice(-4);
+            for (let i = 0; i < active.length; i++) {
+              const rp = active[i];
+              const age = Math.max(0, (now - rp.startedAtMs) / 1000);
+              if (age < 2.2) {
+                rippleBuf[i * 4] = rp.u;
+                rippleBuf[i * 4 + 1] = rp.v;
+                rippleBuf[i * 4 + 2] = age;
+                rippleBuf[i * 4 + 3] = rp.strength;
+              }
+            }
+            g.uniform4fv(uRipples, rippleBuf);
+          }
+
+          if (!s.habitats?.length) {
+            g.uniform4fv(uHabitats, EMPTY_HABITATS);
+          } else {
+            habitatBuf.fill(0);
+            const count = Math.min(8, s.habitats.length);
+            for (let j = 0; j < count; j++) {
+              const hb = s.habitats[j];
+              habitatBuf[j * 4] = hb.u;
+              habitatBuf[j * 4 + 1] = hb.v;
+              habitatBuf[j * 4 + 2] = hb.radiusUv;
+              habitatBuf[j * 4 + 3] = hb.aquatic ? 1.0 : 0.2;
+            }
+            g.uniform4fv(uHabitats, habitatBuf);
+          }
+
           g.drawArrays(g.TRIANGLES, 0, 3);
         };
         const loop = (now: number) => {
@@ -281,10 +287,10 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     };
   }, [src, maskSrc]);
 
-  // A new placement or a change of motion settings redraws at once (and restarts the loop).
+  // A new placement, biome, or motion change redraws at once (and restarts the loop).
   useLayoutEffect(() => {
     redraw.current();
-  }, [rect?.left, rect?.top, rect?.width, rect?.height, still, calm]);
+  }, [rect?.left, rect?.top, rect?.width, rect?.height, still, calm, biome]);
 
   return (
     <div ref={boxRef} aria-hidden="true" data-testid="living-painting" data-live={live ? "true" : "false"} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>

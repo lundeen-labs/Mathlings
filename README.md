@@ -1,6 +1,6 @@
-# Mathlings
+# Wonderlings
 
-A free, no-accounts, web + tablet PWA (Progressive Web App) that teaches **K-2 math** by letting kids manipulate the concept itself — ten-frames, number lines, base-ten blocks, balance scales — over an adaptive mastery engine, with a pet/avatar reward layer (the "Mathlings"). No timers, no streaks, no ads, no data collection.
+A free, no-accounts, web + tablet PWA (Progressive Web App) that teaches **K-2 math** by letting kids manipulate the concept itself — ten-frames, number lines, base-ten blocks, balance scales — over an adaptive mastery engine, with a pet/avatar reward layer (the "Wonderlings"). No timers, no streaks, no ads, no data collection.
 
 ## What it is
 
@@ -39,16 +39,29 @@ Domain-driven flat — each domain lives at the repo root (not under `src/`), ma
 | `interaction/` | Backend-agnostic direct-manipulation runtime — `geometry`, `pointer` FSM, `arena`, `scene` (Entity/SnapTarget), magnetic `snap`, gated `tween`, `useInteraction`, `backends/` (`DomBackend` mirror + lazy `PixiBackend`) |
 | `manipulatives/` | Seven renderers: `TenFrame`, `NumberLine`, `BaseTenBlocks`, `BalanceScale`, `MakeTen` (scene adapters), `Counters` + `FactRecall` (DOM-only) |
 | `scenes/` | Per-renderer scene builders for the runtime, each `(activity, cpaLevel) -> Scene` with a pure `deriveAnswer` |
-| `rewards/` | Mathling `catalog` (8 creatures + `REGIONS`), deterministic `award` (earn on mastery), `CollectionView` |
+| `rewards/` | Wonderling `catalog` (8 creatures + `REGIONS`), deterministic `award` (earn on mastery), `CollectionView` |
 | `settings/` | `Settings` model + Zod-validated load/save + `SettingsView` (calm / reduce-motion / sound) |
 | `worldmap/` | `WorldMapView` home — regions = skill clusters with per-region mastery progress |
+| `world/` | 14-land World graph, land pages, signposts, and map geometry |
+| `story/` | 14-land saga progression, field journal, story moments, and frozen terminology |
+| `placement/` | First-launch warm-up placement view and pure adaptive gate-seeding logic |
+| `profile/` | Child name entry and local voice name recording UI |
+| `sandbox/` | Open-ended manipulative free-play boards and picker |
 | `parent/` | Parental `gate` (a×b challenge) + `ParentalGate` + `ParentArea` (export / restore-from-file) |
 | `a11y/` | `@theme` tokens, self-hosted Atkinson font, `useReducedMotion`, calm-mode |
 | `audio/` | Web Speech narration (`speakPrompt`/`stopSpeaking`) + synthesized Web Audio chimes (`playSuccessChime`/`playRetryChime`) |
 | `shell/` | View-state `App` (home/activity/collection/parent/settings, gate-guarded) + `session` loop (interleave new-learning + spaced-review, grade, persist, award, log) |
 | `src/` | Thin entry — `main.tsx` -> `App.tsx` re-export shim -> `shell/App`; `index.css` is the Tailwind + `@theme` token entry |
-| `docs/` | Spec, plans (M1-M5), research, deployment checklist |
-| `public/` | PWA icons + favicon (`favicon.ico`, `apple-touch-icon.png`, `mathlings-icon-{192,512}.png`) |
+| `.github/` | GitHub Actions CI (`workflows/ci.yml`, `workflows/godot.yml`) and Dependabot config |
+| `.githooks/` | Version-controlled Git hooks (`pre-commit`, `commit-msg`, `pre-push`) via `core.hooksPath` |
+| `scripts/` | Build, sprite, audio/narration, mobile deploy, standards, and preview automation scripts |
+| `e2e/` | Playwright + axe-core E2E specs (`playwright.config.ts`) |
+| `godot/` | Parallel Godot 4.7 GDScript build and GUT test suite |
+| `notebooks/` | Marimo research and planning notebooks |
+| `docs/` | Spec, plans (M1-M5), coding standards, research, deployment checklist |
+| `public/` | PWA icons, favicon, static piece/character WebP sprites, and optional audio assets |
+
+Root config and packaging files: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.node.json`, `vite.config.ts`, `vitest.setup.ts`, `playwright.config.ts`, `biome.json`, `knip.json`, `capacitor.config.ts`, `firebase.json`, `.firebaserc`, `lighthouserc.json`, `index.html`, `.geminirules`, `LICENSE`.
 
 ## Getting started
 
@@ -98,8 +111,27 @@ No timers, no punitive streaks, no leaderboards, no loot/variable-ratio rewards.
 
 ## Key docs
 
-- Design spec: `docs/superpowers/specs/2026-05-28-mathlings-design.md`
-- M1 plan: `docs/superpowers/plans/2026-05-28-mathlings-m1-foundation.md`
+- Design spec: `docs/superpowers/specs/2026-05-28-wonderlings-design.md`
+- M1 plan: `docs/superpowers/plans/2026-05-28-wonderlings-m1-foundation.md`
 - Research: `docs/research/{curriculum,competitors,engagement-ux,tech-stack}.md`
 - Deployment checklist: `docs/deployment-checklist.md`
 - Project guide (deep detail): `CLAUDE.md`
+
+## Tried, Superseded & Do-Not-Duplicate
+
+- **Blender 3D / Animal Pipeline (Retired 2026-12-09)**: Replaced by the ComfyUI 2D painted-sprite pipeline (`scripts/sprites/`) and static pre-rendered piece sprites (`public/sprites/pieces/`). Do not re-add `scripts/blender/`, `art:pieces` (`xvfb-run`), `public/models/pixel.glb`, `art/blender/pixel.blend`, `public/sprites/pixel-waterfall/`, `scripts/sprites/pack_relit.py`, or local `mcpServers.blender` entries unless formally pivoting to a local Windows Blender 2.5D render pipeline. Land-to-cast mapping now lives tool-agnostically in `game/characters/land-cast.json`.
+- **Unbounded Precache & Bitmap Cache (Superseded 2026-12-09 / Refined 2026-12-10)**: Replaced `sprites/**/*.webp` precaching in `scripts/narration/workbox.ts` (which bloated `dist/sw.js` with 4,574 entries) with piece-only precaching (`sprites/pieces/**/*.webp`) plus a `CacheFirst` runtime `sprites` route (`maxEntries: 5000`), replaced the unbounded `held: HTMLImageElement[]` array in `game/characters/registry.ts` with a bounded 256-frame LRU `createFrameCache`, and replaced permanent fire-and-forget prefetch locking with cancellable ref-counted scheduling (`Character.tsx`, `SpriteLoop.tsx`).
+- **Unfiltered Stray-Worktree Tool Scans (Resolved 2026-12-10)**: Excluded local untracked worktree/scratch folders (`Mathlings-*`, `.claude`, `.remember`, `docs`, `notebooks`, `godot`, `android`, `ios`, `e2e`, `scripts`) from `.gitignore`, `biome.json`, `knip.json`, and Tailwind v4 `@source not` directives in `src/index.css` so repo-wide lint, dead-code checks, and CSS bundle budgets pass cleanly.
+
+## Progress Log
+
+### 2026-12-10
+- Completed all remaining ComfyUI animal sprites (`roxie` regenerated after removing corrupt partial frames), verified 67/67 non-zero WebP sets across all 67 Wonderlings animals, promoted all 57 native cast IDs into `DRAWN_NATIVES`, and built the 14-biome WebGL2 weather shader & bidirectional animal-environment habitat interaction engine (`game/environment/biomes.ts`, `biomeShader.ts`, `habitat.ts`, `useHabitatInteraction.ts`) wired through `LivingPainting`, `LandPainting`, `LandView`, and `JourneyScene`.
+- Hardened `biome.json` (22 strict correctness/suspicious/complexity/style/a11y rules), authored `docs/architecture/coding-standards.md`, added `scripts/check-standards.mjs` + `scripts/check-commit-msg.mjs` + `scripts/setup-hooks.mjs` + unit tests, installed tracked `.githooks/` (`pre-commit`, `commit-msg`, `pre-push`), and reached 100% tracked folder `README.md` inventory coverage.
+- Added `.gitignore`, `biome.json`, `knip.json`, and Tailwind v4 `@source not` exclusions in `src/index.css` to stop stray worktree/scratch scans; cut built CSS from `13,448 B` to `10,425 B` gzip (under the `10,960 B` budget) and fixed repo-wide `lint` + `knip`.
+- Upgraded `game/characters/registry.ts` with cancellable ref-counted `createPrefetchScheduler`, idle/blink/welcome priority ordering in `prefetchAnimal`, and `releasePrefix` bitmap eviction; wired unmount cancellation in `Character.tsx` and `SpriteLoop.tsx` and cleaned `treetopsSprites.ts` doc comments.
+
+### 2026-12-09
+- Extracted `game/characters/land-cast.json` from legacy Blender specs and rewired `backstories.test.ts`, `scripts/previews/cast/build.ts`, and `scripts/previews/living/build.py` to consume it directly.
+- Preserved `trellis_clean.py` under `scripts/trellis/` and removed 39 dead Blender files (`public/models/pixel.glb`, `art/blender/pixel.blend`, `public/sprites/pixel-waterfall/`, `scripts/sprites/pack_relit.py`, `scripts/blender/`), stale `art:pieces` npm script, and unbacked `blender` MCP entries.
+- Split Workbox sprite caching so only `sprites/pieces/**/*.webp` precaches while `sprites/**/*.webp` caches at runtime (`CacheFirst`), and added a bounded 256-slot LRU bitmap cache in `game/characters/registry.ts` with unit tests.

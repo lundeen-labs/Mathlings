@@ -310,3 +310,30 @@ describe("scene — events, tap-to-place, zone arrangement", () => {
     expect(pieces[1].pos.y).toBe(ys[0]);
   });
 });
+
+describe("scene — the app-wide scene tap (the sound effects)", () => {
+  it("hears every scene's events after its own listeners, also when a scene has none, until it is removed", async () => {
+    const { onSceneEvent, setSceneTap, tapEntity } = await import("./scene");
+    const order: string[] = [];
+    setSceneTap((ev, sc) => order.push(`tap:${ev.type}:${sc.snaps.length}`));
+    const s = scene([entity()], [snap()]);
+    const off = onSceneEvent(s, (ev) => order.push(`own:${ev.type}`));
+    beginDrag(s, "e1");
+    off();
+    tapEntity(s, "e1"); // in hand, so the tap places it: a drop with no own listener left
+    setSceneTap(null);
+    beginDrag(s, "e1");
+    expect(order).toEqual(["own:pickup", "tap:pickup:1", "tap:drop:1"]);
+  });
+
+  it("keeps the scene working when the tap throws", async () => {
+    const { setSceneTap } = await import("./scene");
+    setSceneTap(() => {
+      throw new Error("no sound today");
+    });
+    const s = scene([entity({ pos: { x: 0, y: 0 } })], [snap({ pos: { x: 5, y: 0 } })]);
+    beginDrag(s, "e1");
+    expect(endDrag(s, "e1").snapId).toBe("s1");
+    setSceneTap(null);
+  });
+});

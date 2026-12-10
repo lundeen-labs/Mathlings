@@ -24,7 +24,8 @@ export function useBoardFitBox(): RefObject<HTMLElement | null> | null {
  * Inputs: the fit box and the scene's outer element (must be inside the box's first child).
  */
 export function sceneRoomInBox(box: HTMLElement, scene: HTMLElement): number | null {
-  const content = box.firstElementChild as HTMLElement | null; // the renderer's root
+  let content = box.firstElementChild as HTMLElement | null; // the renderer's root
+  if (content?.hasAttribute("data-board-fit")) content = content.firstElementChild as HTMLElement | null; // inside the play screen's shrink-to-fit wrapper
   if (!content || box.clientHeight === 0) return null; // not laid out yet
   const others = content.offsetHeight - scene.offsetHeight; // tray labels, the Done row, margins
   return Math.max(0, box.clientHeight - others); // what is left for the scene itself

@@ -1,4 +1,5 @@
 import type { Activity, Expr } from "../core/types";
+import { addThreeTotal, barKey, barWhole } from "../core/garden";
 import type { Answer } from "../player/kernel";
 import type { ResolvedHint } from "../content/hintLibrary";
 
@@ -17,6 +18,7 @@ import type { ResolvedHint } from "../content/hintLibrary";
  *   number_line_jump "start + d = ?" / "start - d = ?"  → { position: n }
  *   base_ten_compose "tens×10 + ones = ?" ("30 + 4")    → { compose: ⌊n/10⌋ tens, n mod 10 ones }
  *   balance_equation both sides, the missing side "?"   → { count: n }
+ *   number_path      "start + d = ?" / "start - d = ?"  → { position: n } (d is 10 for ten more / less)
  *
  * The ten-frame sentence anchors the target to 5 and 10 (the ten-frame's own two
  * landmarks), so the abstract item is still the ten-frame idea, written down.
@@ -27,7 +29,7 @@ import type { ResolvedHint } from "../content/hintLibrary";
 
 export type SpatialActivity = Extract<
   Activity,
-  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" }
+  { type: "ten_frame_build" | "make_ten" | "number_line_jump" | "base_ten_compose" | "balance_equation" | "number_bond" | "number_path" | "bar_model" | "add_three" }
 >;
 
 export type SentenceToken =
@@ -47,6 +49,10 @@ const SPATIAL_TYPES: ReadonlySet<Activity["type"]> = new Set([
   "number_line_jump",
   "base_ten_compose",
   "balance_equation",
+  "number_path",
+  "bar_model", // Coral Garden
+  "add_three",
+  "number_bond",
 ]);
 
 export function isSpatialActivity(activity: Activity): activity is SpatialActivity {
@@ -98,6 +104,30 @@ export function abstractSentence(activity: Activity): AbstractSentence {
       const right = a.missing === "right" ? [UNKNOWN] : exprTokens(a.right);
       return { tokens: [...left, op("="), ...right], maxDigits: 2 };
     }
+    case "number_path": {
+      const forward = a.target >= a.start;
+      // Up to 120, so the box takes three digits.
+      return { tokens: [num(a.start), op(forward ? "+" : "-"), num(Math.abs(a.target - a.start)), op("="), UNKNOWN], maxDigits: 3 };
+    }
+    case "bar_model": {
+      // The story's own sentence: join is a + b = c, leave is c - b = a, with the unknown boxed.
+      const [p, q] = a.parts;
+      const w = barWhole(a);
+      const box = (v: number, isUnknown: boolean) => (isUnknown ? UNKNOWN : num(v));
+      if (a.action === "join") {
+        return { tokens: [box(p, a.unknown === "start"), op("+"), box(q, a.unknown === "change"), op("="), box(w, a.unknown === "result")], maxDigits: 2 };
+      }
+      return { tokens: [box(w, a.unknown === "start"), op("-"), box(q, a.unknown === "change"), op("="), box(p, a.unknown === "result")], maxDigits: 2 };
+    }
+    case "add_three": {
+      const [x, y, z] = a.addends;
+      return { tokens: [num(x), op("+"), num(y), op("+"), num(z), op("="), UNKNOWN], maxDigits: 2 };
+    }
+    case "number_bond":
+      // Two parts make the whole: "3 + 2 = ?" for the whole, "3 + ? = 5" for a part.
+      return a.missing === "whole"
+        ? { tokens: [num(a.parts[0]), op("+"), num(a.parts[1]), op("="), UNKNOWN], maxDigits: 2 }
+        : { tokens: [num(a.parts[0]), op("+"), UNKNOWN, op("="), num(a.whole)], maxDigits: 2 };
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -112,8 +142,12 @@ export function answerFromEntry(activity: Activity, value: number): Answer {
     case "ten_frame_build":
     case "make_ten":
     case "balance_equation":
+    case "bar_model":
+    case "add_three":
+    case "number_bond":
       return { kind: "count", value };
     case "number_line_jump":
+    case "number_path":
       return { kind: "position", value };
     case "base_ten_compose":
       return { kind: "compose", tens: Math.floor(value / 10), ones: value % 10 };
@@ -137,11 +171,18 @@ export function correctEntry(activity: Activity): number {
     case "make_ten":
       return 10 - a.addend;
     case "number_line_jump":
+    case "number_path":
       return a.target;
     case "base_ten_compose":
       return a.value;
     case "balance_equation":
       return evalExpr(a[a.missing]);
+    case "bar_model":
+      return barKey(a);
+    case "add_three":
+      return addThreeTotal(a);
+    case "number_bond":
+      return a.missing === "whole" ? a.whole : a.parts[1];
     default: {
       const _exhaustive: never = a;
       return _exhaustive;
@@ -194,6 +235,7 @@ export function spokenSentence(sentence: AbstractSentence, entry?: string): stri
 function sentenceStrategy(sentence: AbstractSentence): string {
   const eq = sentence.tokens.findIndex((t) => t.kind === "operator" && t.symbol === "=");
   const sides = [sentence.tokens.slice(0, eq), sentence.tokens.slice(eq + 1)];
+  if (sides.some((s) => s.length === 5)) return "Look for two numbers that make ten. Add them first, then add the last one."; // three addends
   const known = sides.find((s) => s.length === 3 && s.every((t) => t.kind !== "unknown"));
   if (known !== undefined) {
     const [a, o, b] = known;
@@ -204,10 +246,18 @@ function sentenceStrategy(sentence: AbstractSentence): string {
   const partial = sides.find((s) => s.length === 3);
   const other = sides.find((s) => s !== partial);
   if (partial !== undefined && other?.length === 1) {
-    const [a] = partial;
+    const [a, o, b] = partial;
     const [c] = other;
+    const minus = o.kind === "operator" && o.symbol === "-";
     if (a.kind === "number" && c.kind === "number") {
-      return `Start at ${a.value} and count on until you reach ${c.value}.`;
+      return minus
+        ? `Start at ${a.value} and count back until you reach ${c.value}.` // c - ? = a (Coral Garden)
+        : `Start at ${a.value} and count on until you reach ${c.value}.`;
+    }
+    if (a.kind === "unknown" && b.kind === "number" && c.kind === "number") {
+      return minus
+        ? `Start at ${c.value} and count on ${b.value}.` // ? - b = a: the start is a and b together
+        : `Start at ${b.value} and count on until you reach ${c.value}.`; // ? + b = c, turned around
     }
   }
   return "The equals sign means both sides are the same amount.";

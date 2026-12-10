@@ -1,5 +1,5 @@
 /**
- * Who hosts each activity: the jungle cast from Tyler's BrainBuddies spec, mapped onto Mathlings'
+ * Who hosts each activity: the jungle cast from Tyler's BrainBuddies spec, mapped onto Wonderlings'
  * four regions by `docs/plans/2026-10-16-jungle-revamp.md` ("The cast").
  *
  * | region id      | jungle name   | guide                | what lives there                         |
@@ -20,6 +20,8 @@
 import type { Activity } from "../core/types";
 import type { AnimalId } from "./characters";
 import { REGIONS } from "../rewards/catalog";
+import { openPlaceById } from "../story/lands"; // a place outside the Jungle, by an item's `place`
+import type { Guide } from "../story/types";
 
 export type JungleRegionId = "number_meadow" | "fact_forest" | "place_valley" | "balance_bay";
 
@@ -61,14 +63,26 @@ export function regionByType(activity: Activity): JungleRegionId {
       // Leap Frog crosses ten at Lily Pond; the grove's vine and bed stay within 10.
       return activity.target > 10 ? "fact_forest" : "number_meadow";
     case "compare_quantity":
+    case "quick_look": // played in Jaguar Rocks (its `place`); counting's region is the fallback
       return "number_meadow";
     case "make_ten":
     case "fact_recall":
+    case "number_bond": // played in Hammock Hollow (its `place`); making ten's region is the fallback
       return "fact_forest";
     case "base_ten_compose":
       return "place_valley";
     case "balance_equation":
       return "balance_bay";
+    case "number_path": // played only in Octopus Cave (its `place`); counting to 120 sits nearest place value
+      return "place_valley";
+    case "bar_model": // Coral Garden's kinds: no Jungle region; adding and taking apart sits nearest Lily Pond
+    case "add_three":
+      return "fact_forest";
+    case "pattern_strip":
+    case "sort_bins":
+      // Toucan Treetops is not one of the four regions: its items carry `place`, so their guide is
+      // Palette (`placeGuide`). Banana Grove is only the fallback for its cheer and copy tables.
+      return "number_meadow";
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -85,13 +99,23 @@ export function regionOf(activity: Activity): JungleRegionId {
   return regionByType(activity);
 }
 
-/** The guide who hosts this activity. */
+/**
+ * The story guide of an item that lives outside the Jungle (its `place`), when that place is open and
+ * its guide is drawn. Input: an activity. Returns the guide, or undefined for a Jungle item.
+ */
+export function placeGuide(activity: Activity): (Guide & { sprite: AnimalId }) | undefined {
+  if (activity.place === undefined) return undefined; // a Jungle item
+  const guide = openPlaceById(activity.place)?.place.guide;
+  return guide?.sprite !== undefined ? (guide as Guide & { sprite: AnimalId }) : undefined; // only a drawn guide can host
+}
+
+/** The guide who hosts this activity: its place's guide outside the Jungle, else its Jungle region's. */
 export function guideFor(activity: Activity): AnimalId {
-  return JUNGLE_REGIONS[regionOf(activity)].guide;
+  return placeGuide(activity)?.sprite ?? JUNGLE_REGIONS[regionOf(activity)].guide;
 }
 
 /** Which board an activity is played on, so its slots and frame are drawn as that place. */
-export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river";
+export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines" | "bed" | "cliff" | "river" | "tide" | "kelp" | "clam" | "pearls" | "garden" | "treetops" | "hammock" | "rocks"; // the Coral Reef: Shell Beach's sandbar of clams, Kelp Forest's line of bubbles, the clam seesaw, Octopus Cave's pearl path, Coral Garden's anemone rooms; the Jungle: Toucan Treetops' branch, Hammock Hollow's number bond, Jaguar Rocks' quick looks
 
 /**
  * How a number-line activity is played in the place it belongs to (Tyler, 2026-10-18: every game
@@ -99,10 +123,12 @@ export type BoardTheme = "basket" | "chain" | "crate" | "raft" | "pond" | "vines
  * Grove, Beaker swings vine to vine counting on, and counting back is Five Little Monkeys Jumping
  * on the Bed (one falls off each hop back, and the bed shows how many are still jumping).
  */
-export type NumberLineTheme = "pond" | "vines" | "bed";
+export type NumberLineTheme = "pond" | "vines" | "bed" | "tide" | "kelp"; // "tide": Shelly hops clam to clam; "kelp": Otto hops bubble to bubble
 
 export function numberLineTheme(activity: Activity): NumberLineTheme {
   if (activity.type !== "number_line_jump") return "pond";
+  const reef = placeGuide(activity)?.sprite; // the Coral Reef: the place's guide hops along the sandbar
+  if (reef !== undefined) return reef === "otto" ? "kelp" : "tide";
   if (regionOf(activity) === "fact_forest") return "pond";
   return (activity.step ?? activity.target - activity.start) < 0 ? "bed" : "vines";
 }
@@ -113,6 +139,10 @@ export function numberLineTheme(activity: Activity): NumberLineTheme {
  * the log seesaw on Seesaw River.
  */
 export function boardThemeFor(activity: Activity): BoardTheme {
+  if (placeGuide(activity)) {
+    if (activity.type === "number_line_jump") return numberLineTheme(activity); // clams on the sandbar, or bubbles in the kelp
+    if (activity.type === "balance_equation") return "clam"; // the clam seesaw on the sand
+  }
   switch (activity.type) {
     case "ten_frame_build":
       return activity.target > 10 ? "crate" : activity.layout === "chain" ? "chain" : "basket";
@@ -127,6 +157,18 @@ export function boardThemeFor(activity: Activity): BoardTheme {
     case "compare_quantity":
     case "fact_recall":
       return "basket";
+    case "number_path":
+      return "pearls"; // Inky's strings of ten pearls
+    case "bar_model":
+    case "add_three":
+      return "garden"; // Coral Garden's anemone rooms and coral ten-frames
+    case "pattern_strip":
+    case "sort_bins":
+      return "treetops"; // Palette's branch with its nests and the canopy baskets
+    case "number_bond":
+      return "hammock"; // Zen's hammock over two leaf nests
+    case "quick_look":
+      return "rocks"; // Sage's sunny rock
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

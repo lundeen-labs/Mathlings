@@ -1,0 +1,51 @@
+/* Octopus Cave's pearl path. Every rule here is motion, and the board only adds these classes when
+   motion is allowed (not reduced motion, not calm mode): with motion off Inky simply stands on his pearl. */
+
+/* Inky glides from pearl to pearl when moved by a key, a step button or a tap on a pearl. */
+.inky-swim {
+  transition:
+    left 240ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    top 240ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* The celebration: Inky bobs and the pearls he swam past twinkle in turn. */
+.inky-bob {
+  animation: inky-bob 700ms ease-in-out 3;
+}
+@keyframes inky-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10%);
+  }
+}
+
+.pearl-twinkle {
+  animation: pearl-twinkle 600ms ease-in-out 4 alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes pearl-twinkle {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* The hint ring on a glowing pearl breathes, like the Stage's ring. */
+.pearl-hint-pulse {
+  animation: pearl-hint-pulse 1200ms ease-in-out infinite;
+}
+@keyframes pearl-hint-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

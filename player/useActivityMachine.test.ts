@@ -4,18 +4,17 @@ import type { Activity } from "../core/types";
 import type { Answer, Grade } from "./kernel";
 import { CELEBRATE_MS, CELEBRATE_MS_CALM } from "../core/constants";
 
-// Spy on the audio module — the hook should only chime when audio is enabled,
-// and only the matching chime for the grade outcome.
-vi.mock("../audio/narration", () => ({
-  playSuccessChime: vi.fn(),
-  playRetryChime: vi.fn(),
+// Spy on the sound facade: the hook asks for an effect only when audio is enabled,
+// and only the matching one for the grade outcome.
+vi.mock("../audio/sound", () => ({
+  playSfx: vi.fn(),
 }));
 
-import { playSuccessChime, playRetryChime } from "../audio/narration";
+import { playSfx } from "../audio/sound";
 import { useActivityMachine } from "./useActivityMachine";
 
-const successMock = vi.mocked(playSuccessChime);
-const retryMock = vi.mocked(playRetryChime);
+const sfxMock = vi.mocked(playSfx);
+const played = (event: string) => sfxMock.mock.calls.filter(([e]) => e === event).length;
 
 /** Minimal real activity: a one-dot ten-frame. gradeAnswer is real. */
 const activity: Activity = {
@@ -36,6 +35,7 @@ function setup(opts?: {
   reducedMotion?: boolean;
   calmMode?: boolean;
   beatHoldMs?: (firstTry: boolean) => number;
+  winSound?: (firstTry: boolean) => "correct" | "celebrate";
   onComplete?: (grade: Grade, firstTry: boolean) => void;
 }) {
   const onComplete = opts?.onComplete ?? vi.fn();
@@ -46,6 +46,7 @@ function setup(opts?: {
       reducedMotion: opts?.reducedMotion ?? false,
       calmMode: opts?.calmMode ?? false,
       beatHoldMs: opts?.beatHoldMs,
+      winSound: opts?.winSound,
       onComplete,
     }),
   );
@@ -55,8 +56,7 @@ function setup(opts?: {
 describe("useActivityMachine", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    successMock.mockClear();
-    retryMock.mockClear();
+    sfxMock.mockClear();
   });
 
   it("auto-advances the prompt so the renderer is immediately attemptable", () => {
@@ -142,26 +142,40 @@ describe("useActivityMachine", () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it("plays success chime on correct only when audio enabled", () => {
+  it("plays the correct-answer sound as the win's beat opens, only when audio is enabled", () => {
     const { result } = setup({ audioEnabled: true });
     act(() => result.current.commit(correct));
-    expect(successMock).toHaveBeenCalledTimes(1);
-    expect(retryMock).not.toHaveBeenCalled();
+    expect(played("correct")).toBe(1);
+    expect(played("tryAgain")).toBe(0);
   });
 
-  it("plays retry chime on wrong only when audio enabled", () => {
+  it("plays the try-again sound on a miss, only when audio is enabled", () => {
     const { result } = setup({ audioEnabled: true });
     act(() => result.current.commit(wrong));
-    expect(retryMock).toHaveBeenCalledTimes(1);
-    expect(successMock).not.toHaveBeenCalled();
+    expect(played("tryAgain")).toBe(1);
+    expect(played("correct")).toBe(0);
   });
 
-  it("does not play any chime when audio disabled", () => {
+  it("plays no sound when audio is disabled", () => {
     const { result } = setup({ audioEnabled: false });
     act(() => result.current.commit(wrong));
     act(() => result.current.commit(correct));
-    expect(successMock).not.toHaveBeenCalled();
-    expect(retryMock).not.toHaveBeenCalled();
+    expect(sfxMock).not.toHaveBeenCalled();
+  });
+
+  it("a mastered skill's win plays the celebration cue instead of the correct-answer sound, never both", () => {
+    const { result } = setup({ winSound: (firstTry) => (firstTry ? "celebrate" : "correct") });
+    act(() => result.current.commit(correct));
+    expect(played("celebrate")).toBe(1);
+    expect(played("correct")).toBe(0);
+  });
+
+  it("makes no sound for a commit the reducer ignores (mid-beat)", () => {
+    const { result } = setup();
+    act(() => result.current.commit(correct));
+    sfxMock.mockClear();
+    act(() => result.current.commit(wrong));
+    expect(sfxMock).not.toHaveBeenCalled();
   });
 
   it("calm/reduced motion uses the shorter beat: CELEBRATE_MS_CALM fires it, CELEBRATE_MS_CALM-1 does not", () => {

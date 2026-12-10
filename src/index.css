@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@source not "../Mathlings-*";
+@source not "../.claude";
+@source not "../.remember";
+@source not "../docs";
+@source not "../notebooks";
+@source not "../godot";
+@source not "../android";
+@source not "../ios";
+@source not "../e2e";
+@source not "../scripts";
 /* The colour themes a child picks in My Jungle (html[data-theme=...], set by rewards/applyTheme.ts); their selectors outrank @theme's :root tokens wherever they sit. */
 @import "../a11y/themes.css";
 

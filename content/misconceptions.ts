@@ -183,6 +183,187 @@ export const CORRECTIONS: Record<string, Correction> = {
     icon: "🟰",
     cpaHint: "stay",
   },
+
+  // ---- number_path (Octopus Cave's pearl path, rows of ten) ----
+  "pearlpath.didnt-move": {
+    tag: "pearlpath.didnt-move",
+    speech: "Let's move along the pearls. Go one pearl at a time and count as you go.",
+    caption: "Move along the pearls — count each one.",
+    icon: "🦪",
+    cpaHint: "stay",
+  },
+  "pearlpath.wrong-direction": {
+    tag: "pearlpath.wrong-direction",
+    speech: "Check which way to go. Counting on goes to bigger numbers. Counting back goes to smaller numbers.",
+    caption: "Which way? On is bigger, back is smaller.",
+    icon: "↔️",
+    cpaHint: "drop-to-concrete",
+  },
+  "pearlpath.one-not-ten": {
+    tag: "pearlpath.one-not-ten",
+    speech: "That moved one pearl. Ten more is a whole string of ten, the pearl right below. Ten less is right above.",
+    caption: "Ten is a whole string — go straight down or up.",
+    icon: "📿",
+    cpaHint: "drop-to-concrete",
+  },
+  "pearlpath.off-by-one": {
+    tag: "pearlpath.off-by-one",
+    speech: "So close! Count the pearls again, one at a time.",
+    caption: "So close — count the pearls again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+  "pearlpath.wrong-string": {
+    tag: "pearlpath.wrong-string",
+    speech: "The last digit is right! Check the string of ten. When you pass the end of a string, go on to the next one.",
+    caption: "Right pearl, wrong string — check the tens.",
+    icon: "📿",
+    cpaHint: "stay",
+  },
+
+  // ---- bar_model (Coral Garden story problems) ----
+  "barmodel.one-part-only": {
+    tag: "barmodel.one-part-only",
+    speech: "That is one school. The big room holds BOTH schools together. Count them all.",
+    caption: "The whole holds BOTH parts — count them all.",
+    icon: "🐟",
+    cpaHint: "drop-to-concrete",
+  },
+  "barmodel.added-the-numbers": {
+    tag: "barmodel.added-the-numbers",
+    speech: "A part is smaller than the whole. Look at the whole, then find the part that is missing.",
+    caption: "A part is smaller than the whole — find the missing part.",
+    icon: "🧩",
+    cpaHint: "drop-to-concrete",
+  },
+  "barmodel.gave-the-whole": {
+    tag: "barmodel.gave-the-whole",
+    speech: "That is the whole school. We need just the missing part of it.",
+    caption: "That's the whole — find just the missing part.",
+    icon: "🧩",
+    cpaHint: "stay",
+  },
+  "barmodel.off-by-one": {
+    tag: "barmodel.off-by-one",
+    speech: "So close! Count the fish one more time, one at a time.",
+    caption: "So close — count the fish again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+
+  // ---- add_three (Coral Garden) ----
+  "addthree.missed-a-school": {
+    tag: "addthree.missed-a-school",
+    speech: "There are three schools. Two are added, now add the third one too.",
+    caption: "Three schools — add the third one too.",
+    icon: "🐠",
+    cpaHint: "stay",
+  },
+  "addthree.off-by-one": {
+    tag: "addthree.off-by-one",
+    speech: "Almost! Make a ten first, then count on the rest.",
+    caption: "Almost — make a ten, then count on.",
+    icon: "🔟",
+    cpaHint: "stay",
+  },
+  // ---- pattern_strip (Toucan Treetops) ----
+  "pattern.no-growth": {
+    tag: "pattern.no-growth",
+    speech: "This pattern grows! Each new group has one more than the group before it.",
+    caption: "It grows: one more each time.",
+    icon: "📈",
+    cpaHint: "drop-to-concrete",
+  },
+  "pattern.incomplete": {
+    tag: "pattern.incomplete",
+    speech: "There is still an empty spot. Say the pattern out loud and fill every spot.",
+    caption: "Fill every empty spot.",
+    icon: "🪺",
+    cpaHint: "stay",
+  },
+  "pattern.one-kind": {
+    tag: "pattern.one-kind",
+    speech: "A pattern changes as it goes. Point to each piece and say its name, then look for what comes after it.",
+    caption: "A pattern changes: say each piece's name.",
+    icon: "🔁",
+    cpaHint: "drop-to-concrete",
+  },
+  "pattern.out-of-order": {
+    tag: "pattern.out-of-order",
+    speech: "You picked the right pieces! Now check their order. Which one comes first in the part that repeats?",
+    caption: "Right pieces! Now check the order.",
+    icon: "🔀",
+    cpaHint: "stay",
+  },
+
+  // ---- sort_bins (Toucan Treetops) ----
+  "sort.left-out": {
+    tag: "sort.left-out",
+    speech: "Some pieces still need a home. Move each one, one at a time.",
+    caption: "Some pieces still need a home.",
+    icon: "🧺",
+    cpaHint: "stay",
+  },
+  "sort.wrong-bin": {
+    tag: "sort.wrong-bin",
+    speech: "Look at each basket's picture and word. Does every piece match its basket?",
+    caption: "Check each piece matches its basket's picture.",
+    icon: "🏷️",
+    cpaHint: "drop-to-concrete",
+  },
+  "sort.miscounted": {
+    tag: "sort.miscounted",
+    speech: "Every piece is in the right place! Now count again, touching each one once.",
+    caption: "Count again, touching each one once.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+
+  // ---- number_bond ----
+  "bond.gave-whole": {
+    tag: "bond.gave-whole",
+    speech: "That is the whole, the top one. A part is smaller. How many are left for the empty part?",
+    caption: "That is the whole. Find the part that is left.",
+    icon: "🧩",
+    cpaHint: "drop-to-concrete",
+  },
+  "bond.added-parts": {
+    tag: "bond.added-parts",
+    speech: "That is too many. The two parts together make the whole. Take the part you see away from the whole.",
+    caption: "Two parts make the whole. A part is less than the whole.",
+    icon: "➖",
+    cpaHint: "drop-to-concrete",
+  },
+  "bond.returned-part": {
+    tag: "bond.returned-part",
+    speech: "That is just one part. The whole has both parts in it. Put both parts together.",
+    caption: "The whole holds both parts. Put them together.",
+    icon: "➕",
+    cpaHint: "stay",
+  },
+  "bond.off-by-one": {
+    tag: "bond.off-by-one",
+    speech: "So close! Count them one more time, slowly.",
+    caption: "So close — count them again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
+
+  // ---- quick_look ----
+  "quicklook.one-group": {
+    tag: "quicklook.one-group",
+    speech: "You saw one group. Look again. There is another group too. Put the groups together.",
+    caption: "You saw one group. Find the other group too.",
+    icon: "👀",
+    cpaHint: "stay",
+  },
+  "quicklook.off-by-one": {
+    tag: "quicklook.off-by-one",
+    speech: "So close! Look at the groups again, then count on.",
+    caption: "So close — look at the groups again.",
+    icon: "🔢",
+    cpaHint: "stay",
+  },
 };
 
 /** Look up a correction; tolerant of an undefined tag (generic-feedback path). */

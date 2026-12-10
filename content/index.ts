@@ -9,7 +9,13 @@ import {
   numberLineJumpItems,
   leapFrogItems,
   compareQuantityItems,
+  reefItems,
+  octopusCaveItems,
+  jungleAreaItems,
 } from "./generators";
+import { gardenItems } from "./gardenGenerators"; // Coral Garden: story problems and three schools
+import { patternStripItems, sortBinsItems } from "./treetopsItems"; // Toucan Treetops
+import { growsByOne, repeatsUnit } from "../core/treetops"; // a pattern's own rule
 import { PRODUCIBLE_TAGS } from "../player/diagnose";
 import { CORRECTIONS } from "./misconceptions";
 import { hintsFor, type ResolvedHint } from "./hintLibrary";
@@ -45,6 +51,32 @@ function evalExpr(e: Expr): number {
   return e.op === "+" ? e.left + e.right : e.left - e.right;
 }
 
+/**
+ * A pattern strip's answer must follow its own rule, so its nests can be filled one right way: a
+ * copy repeats the model, "extend" and "unit" keep repeating the unit, "grow" grows by one.
+ */
+function assertPatternRule(item: Extract<Activity, { type: "pattern_strip" }>): void {
+  const strip = [...item.shown, ...item.answer];
+  const ok =
+    item.mode === "copy"
+      ? item.answer.join() === item.shown.join() && repeatsUnit(item.shown, item.unit)
+      : item.mode === "extend"
+        ? repeatsUnit(strip, item.unit) && item.shown.length >= item.unit.length * 2
+        : item.mode === "unit"
+          ? item.answer.join() === item.unit.join() && repeatsUnit(item.shown, item.unit) && item.shown.length >= item.unit.length * 2
+          : item.unit.length === 2 && growsByOne(strip, item.unit) && growsByOne(item.shown, item.unit);
+  if (!ok) throw new Error(`Pattern strip ${item.id} does not follow its ${item.mode} rule`);
+}
+
+/** A sort's baskets are all different and take every piece; a match's nests all want the pile's one kind. */
+function assertSortable(item: Extract<Activity, { type: "sort_bins" }>): void {
+  const ok =
+    item.mode === "sort"
+      ? new Set(item.bins).size === item.bins.length && item.items.every((p) => item.bins.includes(p)) && item.bins.every((b) => item.items.includes(b))
+      : item.items.length >= item.bins.length && [...item.items, ...item.bins].every((p) => p === item.bins[0]);
+  if (!ok) throw new Error(`Sort bins ${item.id} cannot be sorted as its ${item.mode} says`);
+}
+
 export function validateContent(items: Activity[]): void {
   const ids = new Set<string>();
   for (const item of items) {
@@ -59,6 +91,15 @@ export function validateContent(items: Activity[]): void {
           `Unbalanced balance_equation ${item.id}: left=${lhs} != right=${rhs}`,
         );
       }
+    }
+
+    if (item.type === "pattern_strip") assertPatternRule(item);
+    if (item.type === "sort_bins") assertSortable(item);
+    if (item.type === "number_bond" && item.parts[0] + item.parts[1] !== item.whole) {
+      throw new Error(`Number bond ${item.id}: parts ${item.parts.join(" + ")} do not make the whole ${item.whole}`);
+    }
+    if (item.type === "quick_look" && item.groups.reduce((a, b) => a + b, 0) !== item.count) {
+      throw new Error(`Quick look ${item.id}: groups ${item.groups.join(" + ")} do not make ${item.count}`);
     }
 
     // ---- Misconception closure (spec §18) ----
@@ -97,6 +138,12 @@ function assembleContent(): Activity[] {
     ...numberLineJumpItems(),
     ...leapFrogItems(),
     ...compareQuantityItems(),
+    ...reefItems(),
+    ...octopusCaveItems(), // Octopus Cave: Inky's pearl path to 120
+    ...gardenItems(),
+    ...patternStripItems(),
+    ...sortBinsItems(),
+    ...jungleAreaItems(),
   ];
   validateContent(items); // fail the build/import on any invalid content row
   return items;

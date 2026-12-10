@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { deleteDB } from "idb";
 import { createSession, type Session } from "./session";
-import { getOwnedRewards, openMathlingsDB } from "../persistence/db"; // read saved rewards back
+import { getOwnedRewards, openWonderlingsDB } from "../persistence/db"; // read saved rewards back
 
 const open: Session[] = [];
 const track = (s: Session): Session => (open.push(s), s);
@@ -34,7 +34,7 @@ describe("session loop", () => {
     expect(second?.id).not.toBe(first?.id);
   });
 
-  it("awards (and persists) a Mathling once a skill is mastered", async () => {
+  it("awards (and persists) a Wonderling once a skill is mastered", async () => {
     const s = track(await createSession());
     const earnedIds = new Set<string>();
     // Repeated correct answers drive the root counting skill past the mastery
@@ -57,11 +57,11 @@ describe("session loop", () => {
     const s = track(await createSession()); // a new learner
     for (let i = 0; i < 40 && !s.owned().has("tally"); i += 1) await s.submit({ correct: true }); // master counting
     s.close(); // done playing
-    const db = await openMathlingsDB(); // read the store directly
+    const db = await openWonderlingsDB(); // read the store directly
     const owned = await getOwnedRewards(db); // every reward saved
     db.close(); // tidy up
     const ids = owned.map((r) => r.id); // their ids
-    expect(ids).toContain("tally"); // the Mathling, as an owned character
+    expect(ids).toContain("tally"); // the Wonderling, as an owned character
     expect(ids).toContain("sticker.skill.tally"); // the counting sticker
     expect(new Set(ids).size).toBe(ids.length); // nothing saved twice
   });
@@ -74,6 +74,32 @@ describe("session loop", () => {
     // Number Meadow's root skill is unlocked, so it serves an item.
     const meadow = track(await createSession(undefined, "number_meadow"));
     expect(meadow.current()).not.toBeNull();
+  });
+
+  it("scopes the pool to a live place of another open land (the Coral Reef) by its story skills", async () => {
+    const beach = track(await createSession(undefined, "shell_beach", undefined, true)); // the grown-up's open-everything unlock, as the app runs
+    const item = beach.current();
+    expect(item?.place).toBe("shell_beach"); // a Shell Beach item, played with Shelly
+    expect(item?.skills.some((sk) => sk === "subtraction.take_away_10" || sk === "subtraction.part_whole")).toBe(true);
+  });
+
+  it("saves a Coral Reef skill's sticker when it is mastered at Shell Beach (no Wonderling: they are the Jungle's)", async () => {
+    const s = track(await createSession(undefined, "shell_beach", undefined, true)); // play Shell Beach, as the app runs
+    for (let i = 0; i < 60 && (s.mastery()["subtraction.take_away_10"]?.pKnown ?? 0) < 0.95; i += 1) await s.submit({ correct: true }); // master taking away
+    expect(s.mastery()["subtraction.take_away_10"].pKnown).toBeGreaterThanOrEqual(0.95); // mastered
+    s.close(); // done playing
+    const db = await openWonderlingsDB(); // read the store directly
+    const ids = (await getOwnedRewards(db)).map((r) => r.id); // every reward saved
+    db.close(); // tidy up
+    expect(ids).toContain("sticker.skill.subtraction.take_away_10"); // the taking-away sticker
+    expect(ids.filter((id) => !id.startsWith("sticker.") && !id.startsWith("theme."))).toEqual([]); // no character or background: Wonderlings stay in the Jungle
+  });
+
+  it("scopes the pool to Coral Garden, whose story problems and three schools play on their own boards", async () => {
+    const garden = track(await createSession(undefined, "coral_garden", undefined, true)); // the grown-up's open-everything unlock, as the app runs
+    const item = garden.current();
+    expect(item?.place).toBe("coral_garden"); // a Coral Garden item, played with Clementine
+    expect(["bar_model", "add_three"]).toContain(item?.type);
   });
 
   it("resurfaces mastered skills for spaced review after time passes (no dead-end)", async () => {

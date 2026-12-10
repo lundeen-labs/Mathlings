@@ -29,10 +29,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import cast  # noqa: E402
+import cast_extras  # noqa: E402  the extended library, drawn with --extras
 
 HOST = "http://127.0.0.1:8188"
-COMFY_IN = Path(r"E:\ComfyUI\input")
-COMFY_OUT = Path(r"E:\ComfyUI\output")
+# ComfyUI's folder: COMFYUI_DIR when set (the install moved to %LOCALAPPDATA%\Programs\ComfyUI on
+# 2026-12-07 and the E:\ComfyUI junction was left pointing at the old C:\ComfyUI), else E:\ComfyUI.
+COMFY_DIR = Path(__import__("os").environ.get("COMFYUI_DIR", r"E:\ComfyUI"))  # where ComfyUI lives on this PC
+COMFY_IN = COMFY_DIR / "input"  # pictures handed to LoadImage nodes are copied here
+COMFY_OUT = COMFY_DIR / "output"  # SaveImage nodes write here; post() reads the files back from it
 RAW = Path(r"E:\tmp\sprites-raw")
 SIDE = int(__import__("os").environ.get("SPRITE_SIDE", "1024"))
 BG_EDIT = (1376, 768)  # the 1664x928 backgrounds' shape (179%), in multiples of 16
@@ -174,6 +178,10 @@ def main() -> None:
     ap.add_argument("--base", type=int, default=0)
     ap.add_argument("--only", default="")
     ap.add_argument("--seed-offset", type=int, default=0, help="re-roll frames that came out off-model")
+    # --extras: draw the extended library (cast_extras.EXTRAS) instead of the core sequences; off by default
+    ap.add_argument("--extras", action="store_true", help="frames: draw the extra emotion/gesture/action sequences")
+    # --dry-run: print each frame's prompt without contacting ComfyUI (to check wording)
+    ap.add_argument("--dry-run", action="store_true", help="frames: print prompts only")
     a = ap.parse_args()
 
     if a.what == "base":
@@ -183,7 +191,8 @@ def main() -> None:
             print(f"{a.id} base {s}: {time.time() - t:.0f}s", flush=True)
     elif a.what == "frames":
         ref = RAW / a.id / f"base{a.base}.raw.png"
-        seqs = cast.sequences(a.id)
+        # the core sequences, or with --extras the extended library (its names never repeat a core name)
+        seqs = cast_extras.extra_sequences(a.id) if a.extras else cast.sequences(a.id)
         only = [x for x in a.only.split(",") if x]
         for name, phrases in seqs.items():
             if only and name not in only:
@@ -195,6 +204,9 @@ def main() -> None:
                 stem = f"{a.id}_{name}_{i:02d}"
                 if (out / f"{stem}.cut.png").exists():
                     continue
+                if a.dry_run:  # wording check: show the prompt, draw nothing
+                    print(f"{stem}: {cast.frame_prompt(a.id, phrase)}", flush=True)  # the exact prompt sent
+                    continue  # next frame
                 t = time.time()
                 for retry in range(3):
                     keep(edit_image(ref, cast.frame_prompt(a.id, phrase), 7 + i + a.seed_offset + 1000 * retry,

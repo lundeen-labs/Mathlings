@@ -121,9 +121,27 @@ export function onSceneEvent(s: Scene, fn: SceneListener): () => void {
   };
 }
 
+/** One app-wide listener for every scene's events (the sound effects, audio/sceneSfx.ts). */
+export type SceneTap = (ev: SceneEvent, scene: Scene) => void;
+
+let sceneTap: SceneTap | null = null;
+
+/**
+ * Install (or, with null, remove) the one app-wide listener every scene's events also go to, after the scene's own
+ * listeners, also when it has none. The shell's sound engine installs it once, so every board, free play and the
+ * warm-up sound alike without touching their code. A failing tap never breaks the scene.
+ */
+export function setSceneTap(tap: SceneTap | null): void {
+  sceneTap = tap;
+}
+
 function emit(s: Scene, ev: SceneEvent): void {
-  if (s.listeners === undefined) return;
-  for (const fn of [...s.listeners]) fn(ev);
+  if (s.listeners !== undefined) for (const fn of [...s.listeners]) fn(ev);
+  try {
+    sceneTap?.(ev, s);
+  } catch {
+    // a sound is never worth a broken board
+  }
 }
 
 export function bump(s: Scene): void {

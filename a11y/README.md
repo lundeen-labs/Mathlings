@@ -1,6 +1,6 @@
 # a11y — accessibility foundation
 
-The accessibility primitives for Mathlings. Spec §11 makes these
+The accessibility primitives for Wonderlings. Spec §11 makes these
 **non-negotiable**: a dyslexia-friendly font, large readable type, honored
 `prefers-reduced-motion`, a calm/low-stim mode, and a correct/retry palette
 where **color is never the only signal** (always paired with an icon).
@@ -64,3 +64,14 @@ Self-hosted only — see [`fonts/README.md`](./fonts/README.md). Drop
   `@tailwindcss/vite`.
 
 No third-party network dependencies (COPPA-clean by construction).
+
+## Complete File Inventory
+
+- `motion.ts`, `motion.test.tsx` — Reduced-motion hook and matchMedia listener tests.
+- `themes.css`, `themes.test.ts` — Multi-theme CSS custom property tokens and validation tests.
+- `fonts/` — Self-hosted Atkinson Hyperlegible fonts and OFL license (`OFL.txt`).
+
+## Progress Log
+
+### 2026-12-10
+- Synced `a11y/README.md` inventory (`motion.test.tsx`, `themes.css`, `themes.test.ts`).

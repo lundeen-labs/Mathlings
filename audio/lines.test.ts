@@ -10,6 +10,7 @@ import { praiseFor, storyFor } from "../game/story";
 import { allStoryBeats, beatSpeech } from "../story/progress";
 import { worldLines } from "../world/state"; // the World's hello, land-page and signpost lines
 import { allNarrationLines } from "./lines";
+import { openPlaceById } from "../story/lands"; // a newly opened place and its land
 import { narrationLineId, normalizeNarrationText } from "./lineId";
 
 // Vitest runs from the repo root (the single shared config lives there).
@@ -80,7 +81,7 @@ describe("allNarrationLines", () => {
     const byId = new Map(lines.map((line) => [line.id, line])); // every line by id
     expect(byId.get(narrationLineId("This way to Word Waterfall, for reading!", "newton"))?.kinds).toContain("world"); // Newton at the Jungle's east arrow
     expect(byId.get(narrationLineId("Newton is still painting this land!", "dash"))?.kinds).toContain("world"); // Dash on Word Waterfall's page
-    expect(byId.get(narrationLineId("This way to Mathlings Jungle, for math!", "shelly"))?.speaker).toBe("shelly"); // Shelly speaks at her own land's arrows, drawn or not
+    expect(byId.get(narrationLineId("This way to Wonderlings Jungle, for math!", "shelly"))?.speaker).toBe("shelly"); // Shelly speaks at her own land's arrows, drawn or not
     expect(byId.get(narrationLineId("Click, clack! I am Shelly the Hermit Crab. Let's look in the pools!", "shelly"))?.kinds).toContain("world"); // her hello on the Reef's page
     expect(lines.filter((line) => line.kinds.includes("world"))).toHaveLength(109); // 109 World lines, all different now that every land has its own host and every guide its own hello
   });
@@ -119,7 +120,35 @@ describe("narration pipeline outputs", () => {
   // batch is in the sprite, they play in the device voice (audio/narration.ts speakText falls back); once any one
   // of them is in the sprite, every one of them must be, so a partial render still fails here.
   const worldRendered = lines.some((line) => worldOnly(line) && manifestIds.has(line.id)); // has the World batch been rendered
-  const sprited = lines.filter((line) => worldRendered || !worldOnly(line)); // the lines the sprite must hold now
+  // Every newly opened place is a second batch under the same rule. The batch is every line an item with a `place`
+  // says, plus every story or World line spoken by such a place's guide or naming the place or its land (the
+  // arrival, each stamp, the "needs you next" hand-offs). Until it is rendered those lines play in the device voice;
+  // once any placed item's line is in the sprite, all of them must be.
+  const jungleIds = new Set(allNarrationLines(CONTENT.filter((item) => item.place === undefined)).map((line) => line.id)); // every line without the placed items
+  const opened = [...new Set(CONTENT.flatMap((item) => (item.place ? [item.place] : [])))].flatMap((id) => {
+    const found = openPlaceById(id);
+    return found ? [found] : [];
+  }); // the newly opened places, with their lands
+  const BATCH_VOICES = new Set<string>(opened.map((o) => o.place.guide.cast)); // their guides (a line's speaker is any voice id)
+  const BATCH_NAMES = [...new Set(opened.flatMap((o) => [o.place.name, ...(o.land.id === "jungle" ? [] : [o.land.name])]))]; // their names, and their lands' (not the Jungle)
+  const BATCH_WORDS = /under the sea|The reef is bright/; // the reef's arrival and farewell
+  // A correction only a placed item's kind can call for (Octopus Cave's pearl path, Coral Garden's bar model and
+  // three schools) is in the batch too: `allNarrationLines` lists a correction for each tag its items declare.
+  const jungleTags = new Set(CONTENT.filter((item) => item.place === undefined).flatMap((item) => item.misconceptionTags ?? []));
+  const placedCorrections = new Set(Object.values(CORRECTIONS).filter((c) => !jungleTags.has(c.tag)).map((c) => narrationLineId(c.speech, HINT_GUIDE)));
+  const reefItemLine = (line: (typeof lines)[number]) => !jungleIds.has(line.id) || placedCorrections.has(line.id); // a line only a placed item says
+  const reefBatch = (line: (typeof lines)[number]) =>
+    reefItemLine(line) ||
+    ((line.kinds.includes("story") || line.kinds.includes("world")) &&
+      (BATCH_VOICES.has(line.speaker) || BATCH_WORDS.test(line.text) || BATCH_NAMES.some((name) => line.text.includes(name))));
+  const reefRendered = lines.some((line) => reefItemLine(line) && manifestIds.has(line.id)); // has the batch been rendered
+  // The rename to Wonderlings (2026-12-08) changed the text of every line that names the app or its creatures, so
+  // those lines are a third batch under the same rule: device voice until rendered, then all of them at once.
+  const renameBatch = (line: (typeof lines)[number]) => /Wonderling/.test(line.text);
+  const renameRendered = lines.some((line) => renameBatch(line) && manifestIds.has(line.id)); // has the rename batch been rendered
+  const sprited = lines.filter(
+    (line) => (worldRendered || !worldOnly(line)) && (reefRendered || !reefBatch(line)) && (renameRendered || !renameBatch(line)),
+  ); // the lines the sprite must hold now
 
   it("scripts/narration/lines.json is the current line list", () => {
     const written = readJson<{ lines: unknown }>("scripts/narration/lines.json");

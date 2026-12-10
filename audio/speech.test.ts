@@ -93,7 +93,7 @@ describe("speakText", () => {
 
     await speakText(`  ${LINE}\n`);
 
-    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(LINE));
+    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(LINE), expect.any(Object));
     expect(synth.speak).not.toHaveBeenCalled();
   });
 
@@ -178,7 +178,7 @@ describe("speakText", () => {
     finishLoad(true);
     await done;
 
-    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(LINE));
+    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(LINE), expect.any(Object));
     expect(synth.speak).not.toHaveBeenCalled();
   });
 
@@ -268,7 +268,7 @@ describe("speakText", () => {
     await vi.advanceTimersByTimeAsync(0);
 
     // Banana Grove's guide asks, in his own voice.
-    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(storyFor(activity).ask, "beaker"));
+    expect(sprite.play).toHaveBeenCalledWith(narrationLineId(storyFor(activity).ask, "beaker"), expect.any(Object));
   });
 });
 

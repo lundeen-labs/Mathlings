@@ -1,6 +1,8 @@
 import type { SceneEvent } from "../interaction/scene";
 import type { Activity, CpaLevel, Expr, HintHighlight } from "../core/types";
 import { diagnose } from "./diagnose";
+import { addThreeTotal, barKey } from "../core/garden";
+import { expectedCounts } from "../core/treetops"; // what a sort asks to count
 
 /**
  * What a child commits from a manipulative. Each renderer maps its interaction
@@ -11,7 +13,9 @@ export type Answer =
   | { kind: "count"; value: number } // ten-frame fill, fact recall, balance value
   | { kind: "position"; value: number } // number-line landing tick
   | { kind: "choice"; value: "a" | "b" | "equal" } // compare quantity
-  | { kind: "compose"; tens: number; ones: number }; // base-ten composition
+  | { kind: "compose"; tens: number; ones: number } // base-ten composition
+  | { kind: "sequence"; value: string[] } // pattern strip: the piece in each nest, in order ("" = empty)
+  | { kind: "sort"; bins: string[][]; counts: (number | null)[] }; // sort bins: the pieces in each bin, and the counts given (null = not given)
 
 export interface Grade {
   correct: boolean;
@@ -87,6 +91,7 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
       correct = answer.kind === "compose" && answer.tens * 10 + answer.ones === activity.value;
       break;
     case "number_line_jump":
+    case "number_path": // the pearl Inky ends on
       correct = answer.kind === "position" && answer.value === activity.target;
       break;
     case "fact_recall": {
@@ -98,6 +103,44 @@ export function gradeAnswer(activity: Activity, answer: Answer): Grade {
     case "balance_equation":
       // The hidden side's value in content is the answer key; the child supplies it.
       correct = answer.kind === "count" && answer.value === evalExpr(activity[activity.missing]);
+      break;
+    case "bar_model":
+      // The number in the story's unknown box (the whole, or the missing part).
+      correct = answer.kind === "count" && answer.value === barKey(activity);
+      break;
+    case "add_three":
+      correct = answer.kind === "count" && answer.value === addThreeTotal(activity);
+      break;
+    case "pattern_strip":
+      // Graded on the sequence: every nest holds the right piece, in order.
+      correct =
+        answer.kind === "sequence" &&
+        answer.value.length === activity.answer.length &&
+        answer.value.every((p, i) => p === activity.answer[i]);
+      break;
+    case "sort_bins": {
+      // Every piece in a bin of its own kind, every piece placed (a match: one in each nest), and
+      // every count right.
+      const want = expectedCounts(activity);
+      if (answer.kind !== "sort" || answer.bins.length !== activity.bins.length) {
+        correct = false;
+        break;
+      }
+      const placed = answer.bins.every((bin, i) => bin.every((p) => p === activity.bins[i]));
+      const all =
+        activity.mode === "match"
+          ? answer.bins.every((bin) => bin.length === 1)
+          : answer.bins.reduce((n, bin) => n + bin.length, 0) === activity.items.length;
+      const counted = answer.counts.length === want.length && answer.counts.every((c, i) => c === want[i]);
+      correct = placed && all && counted;
+      break;
+    }
+    case "number_bond":
+      // The missing number of the bond: the whole, or the second part.
+      correct = answer.kind === "count" && answer.value === (activity.missing === "whole" ? activity.whole : activity.parts[1]);
+      break;
+    case "quick_look":
+      correct = answer.kind === "count" && answer.value === activity.count;
       break;
     default: {
       const _exhaustive: never = activity;

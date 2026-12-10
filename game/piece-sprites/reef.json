@@ -1,0 +1,130 @@
+{
+  "bubble": {
+    "w": 96,
+    "h": 96,
+    "states": [
+      "base",
+      "lit"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/bubble@2x.webp"
+      },
+      "lit": {
+        "2": "sprites/pieces/reef/bubble_lit@2x.webp"
+      }
+    }
+  },
+  "clam": {
+    "w": 96,
+    "h": 96,
+    "states": [
+      "base",
+      "lit"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/clam@2x.webp"
+      },
+      "lit": {
+        "2": "sprites/pieces/reef/clam_lit@2x.webp"
+      }
+    }
+  },
+  "fish-long": {
+    "w": 96,
+    "h": 72,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/fish-long@2x.webp"
+      }
+    }
+  },
+  "fish-puffer": {
+    "w": 96,
+    "h": 72,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/fish-puffer@2x.webp"
+      }
+    }
+  },
+  "fish-round": {
+    "w": 96,
+    "h": 72,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/fish-round@2x.webp"
+      }
+    }
+  },
+  "pearl": {
+    "w": 80,
+    "h": 80,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/pearl@2x.webp"
+      }
+    }
+  },
+  "pearl-gold": {
+    "w": 80,
+    "h": 80,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/pearl-gold@2x.webp"
+      }
+    }
+  },
+  "shell": {
+    "w": 52,
+    "h": 52,
+    "states": [
+      "base"
+    ],
+    "densities": [
+      2
+    ],
+    "files": {
+      "base": {
+        "2": "sprites/pieces/reef/shell@2x.webp"
+      }
+    }
+  }
+}

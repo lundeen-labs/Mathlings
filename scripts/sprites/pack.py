@@ -83,7 +83,9 @@ def head(im: Image.Image) -> tuple[float, float, float]:
     return (left + right) / 2, float(top), right - left + 1
 
 
-def pack_animal(animal: str) -> None:
+def pack_animal(animal: str, seqs: dict | None = None) -> None:
+    """Register and export `animal`'s frames into public/sprites/<animal>/: the core sequences, or only `seqs`
+    ({name: phrases}) when given (pack_extras passes the extended library). Prints RE-ROLL lines for bad frames."""
     src = RAW / animal
     chosen = (src / "chosen.txt").read_text().strip() if (src / "chosen.txt").exists() else "0"
     base = clean(Image.open(src / f"base{chosen}.cut.png").convert("RGBA"))
@@ -94,7 +96,7 @@ def pack_animal(animal: str) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     total = 0
     problems: list[str] = []
-    for seq, phrases in cast.sequences(animal).items():
+    for seq, phrases in (seqs if seqs is not None else cast.sequences(animal)).items():  # core sequences unless told otherwise
         if seq == "mouth":
             continue  # packed by pack_mouths
         for i in range(1, len(phrases) + 1):
@@ -373,20 +375,23 @@ def pack_mouths(animal: str) -> None:
     for i, shape in enumerate(MOUTHS, 1):
         f = src / FRAMES / f"{animal}_mouth_{i:02d}.cut.png"
         im = clean(Image.open(f).convert("RGBA"))
-        mx, mtop, mw = head(im)
-        expect = base.width / (im.width * REF_FILL)
-        k = hw / mw if 0.55 < (hw / mw) / expect < 1.4 else expect
-        moved = np.asarray(place_head(im, scale * k, mx, mtop, hx * scale, htop * scale, bcx * scale, bfeet * scale)).astype(np.float32)
-        # Fine alignment on the face box: the shift (within 8 px) that best matches the base.
-        best, shift = None, (0, 0)
-        ref = rest_a[y0:y1, x0:x1]
-        for dy in range(-8, 9):
-            for dx in range(-8, 9):
-                cand = np.roll(np.roll(moved, dy, axis=0), dx, axis=1)[y0:y1, x0:x1]
-                err = float(np.abs(cand - ref).mean())
-                if best is None or err < best:
-                    best, shift = err, (dy, dx)
-        moved = np.roll(np.roll(moved, shift[0], axis=0), shift[1], axis=1)
+        mx, mtop, mw = head(im)  # the mouth frame's head landmark
+        expect = base.width / (im.width * REF_FILL)  # the scale an edit drawn at the reference fill needs
+        # Scale search (2026-12-08): the head-width ratio alone misreads animals whose wings or beak cross the
+        # head band (Hummy's needle beak and raised wing pasted a half-size face), so try that ratio, the expected
+        # scale and a range around it, and keep the scale and shift whose face box best matches the resting face.
+        scales = {hw / mw, expect, *(expect * f for f in np.linspace(0.8, 1.25, 10))}  # candidate scales
+        ref = rest_a[y0:y1, x0:x1]  # the resting face box every candidate is compared with
+        best, shift, moved = None, (0, 0), None  # best error so far, its shift and its placed frame
+        for k in scales:  # each candidate scale
+            placed = np.asarray(place_head(im, scale * k, mx, mtop, hx * scale, htop * scale, bcx * scale, bfeet * scale)).astype(np.float32)  # the frame at that scale
+            for dy in range(-8, 9):  # fine alignment: vertical shift within 8 px
+                for dx in range(-8, 9):  # and horizontal
+                    cand = np.roll(np.roll(placed, dy, axis=0), dx, axis=1)[y0:y1, x0:x1]  # the shifted face box
+                    err = float(np.abs(cand - ref).mean())  # mean colour and alpha difference from the resting face
+                    if best is None or err < best:  # the closest match so far
+                        best, shift, moved = err, (dy, dx), placed  # remember it
+        moved = np.roll(np.roll(moved, shift[0], axis=0), shift[1], axis=1)  # apply the winning shift
         diff = np.abs(moved[..., :3] - rest_a[..., :3]).sum(-1) + np.abs(moved[..., 3] - rest_a[..., 3])
         # Where the mouth is: the centre of the strongest change below the eyes. The edit can also
         # recolour fur or redraw the eyes (Atlas's EH and AH did), so the patch is not "everything
@@ -424,11 +429,14 @@ def pack_mouths(animal: str) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land"])  # "land": a land's painted map and mask
+    ap.add_argument("what", choices=["animal", "background", "world", "masks", "mouths", "land", "extras"])  # "land": a land's painted map and mask; "extras": the extended library
     ap.add_argument("id")
     ap.add_argument("painting", nargs="?", help="world: the chosen painting, e.g. scene_fact_forest_1")
     a = ap.parse_args()
-    if a.what == "mouths":
+    if a.what == "extras":  # the extended library and its manifest (pack_extras.py)
+        import pack_extras  # imported here: it imports this module
+        pack_extras.pack_extras(a.id)  # pack what is drawn, write extras.json
+    elif a.what == "mouths":
         pack_mouths(a.id)
     elif a.what == "masks":
         pack_masks(a.id)

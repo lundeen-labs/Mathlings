@@ -1,0 +1,16 @@
+{
+  "waterfall": ["nell", "dash", "kip", "paddle", "sal", "ripple"],
+  "jungle": ["pixel", "newton", "beaker", "rhythm", "atlas", "sage", "palette", "zen", "echo", "journey"],
+  "reef": ["shelly", "otto", "clementine", "inky"],
+  "sky": ["bluebell", "albert", "hummy", "gus"],
+  "desert": ["cammie", "rosie", "finn", "tilly"],
+  "mountains": ["gracie", "marty", "luna", "yuki"],
+  "savanna": ["mo", "gigi", "ziggy", "leo"],
+  "polar": ["frost", "poppy", "bo", "bella"],
+  "space": ["lumi", "orbit", "nova", "twinkle"],
+  "orchard": ["bea", "nutmeg", "inchy", "hazel", "dabble"],
+  "town": ["penny", "roxie", "millie", "ollie", "mimi"],
+  "grove": ["dottie", "clover", "chip", "rory"],
+  "canyon": ["bruno", "sunny", "ringo", "tucker", "patch"],
+  "wetlands": ["hattie", "moss", "zip", "benny"]
+}

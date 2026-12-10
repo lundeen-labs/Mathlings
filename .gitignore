@@ -16,8 +16,8 @@ playwright-report/
 test-results/
 .vitest/
 .playwright-mcp/
-mathlings-*.png
-!public/mathlings-icon-*.png
+wonderlings-*.png
+!public/wonderlings-icon-*.png
 
 # Env / secrets
 .env
@@ -62,3 +62,17 @@ __pycache__/
 
 # Firebase CLI deploy cache (file hashes from the last hosting deploy; machine-local)
 .firebase/
+
+# Music and effects pipeline scratch (WAV auditions, spectrograms, MIDI): rebuild with `npm run music:build`
+scripts/music/out/
+scripts/sfx/out/
+scripts/music/__pycache__/
+
+# Legacy animal render scratch; only the packed tiles are tracked
+art/living/
+art/app/
+art/animals/sheets/preview-*.png
+
+# Local worktree / scratch folders (untracked copies inside the checkout)
+Mathlings-*/
+.remember/

@@ -43,7 +43,7 @@ describe("LandView", () => {
   });
 
   it("draws a painted land held sideways like the Jungle: its living painting, each guide on its stage, every place a button", async () => {
-    renderLand("reef"); // the Coral Reef has a painted map (land-maps.json)
+    const { onStartArea } = renderLand("reef"); // the Coral Reef has a painted map (land-maps.json)
     expect(screen.getByTestId("land-view")).toHaveAttribute("data-painted", "true"); // the page knows it is painted
     expect(screen.getByTestId("land-backdrop")).toBeInTheDocument(); // the painting behind the page
     const onMap = screen.getByTestId("land-map"); // the painting's rectangle
@@ -51,9 +51,13 @@ describe("LandView", () => {
       expect(onMap).toContainElement(screen.getByTestId(`area-${id}`)); // each place stands on the painting
     }
     expect(screen.queryByTestId("land-areas")).toBeNull(); // no card grid on top of it
-    speakText.mockClear(); // forget the host's greeting
-    await userEvent.setup().click(screen.getByRole("button", { name: /^Shell Beach: Math/ })); // tap Shelly's place
-    expect(speakText).toHaveBeenCalledWith(expect.stringContaining("I am Shelly the Hermit Crab."), "shelly"); // Shelly says hello in her own voice
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /^Shell Beach: Math/ })); // tap Shelly's place: the reef is open
+    expect(onStartArea).toHaveBeenCalledWith("shell_beach"); // it starts Shell Beach
+    await user.click(screen.getByRole("button", { name: /^Coral Garden: Math/ })); // Clementine's place plays too
+    expect(onStartArea).toHaveBeenCalledWith("coral_garden"); // it starts Coral Garden
+    await user.click(screen.getByRole("button", { name: /^Octopus Cave: Math/ })); // and Inky's
+    expect(onStartArea).toHaveBeenCalledWith("octopus_cave"); // it starts Octopus Cave: every reef place plays
   });
 
   it("keeps the cards over the painting when the screen is upright", () => {
@@ -69,9 +73,19 @@ describe("LandView", () => {
     }
   });
 
+  it("tags each painted land backdrop with its ecological biome and reacts to map taps when motion is active", async () => {
+    const handlers = { onOpenWorld: vi.fn(), onGo: vi.fn<(to: string) => void>(), onStartArea: vi.fn<(id: string) => void>() };
+    const { unmount } = render(<LandView landId="reef" story={story} mastery={{}} {...handlers} reducedMotion={false} calmMode={false} />);
+    expect(screen.getByTestId("land-backdrop")).toHaveAttribute("data-biome", "reef");
+    const shellyBtn = screen.getByTestId("area-shell_beach");
+    await userEvent.setup().pointer({ keys: "[MouseLeft]", target: shellyBtn });
+    expect(handlers.onStartArea).toHaveBeenCalledWith("shell_beach");
+    unmount();
+  });
+
   it("takes a signpost: the arrow hands its destination to the shell", async () => {
     const { onGo } = renderLand("reef");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Go east to Mathlings Jungle. Math. Seven places." })); // the Reef's east arrow
+    await userEvent.setup().click(screen.getByRole("button", { name: "Go east to Wonderlings Jungle. Math. Seven places." })); // the Reef's east arrow
     expect(onGo).toHaveBeenCalledWith("jungle"); // back to the Jungle
   });
 });

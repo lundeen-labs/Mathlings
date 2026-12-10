@@ -16,7 +16,8 @@ import { CONFETTI_STILL_MS, confettiAt, starPath } from "./confetti";
 import { usePoseOnly } from "./motionGate";
 import { prefetch, prefetchAnimal, useShownUrl } from "./registry";
 import { useMouth } from "../../audio/mouth";
-import { frameUrl, MOUTH_FRAMES, mouthUrl, type SpriteFrame, spriteAt, staggerMs } from "./sprites";
+import { frameUrl, MOUTH_FRAMES, mouthUrl, SEQUENCE_FRAMES, type SpriteFrame, spriteAt, staggerMs } from "./sprites";
+import { extraFrames, useExtras } from "./extras"; // the animal's shipped extended library (variants of each state)
 import { type AnimalId, type CharacterState, STATE_DURATION_MS } from "./types";
 
 export interface CharacterProps {
@@ -97,6 +98,11 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   const [frame, setFrame] = useState<SpriteFrame>(() => spriteAt(state, 0, 0, still));
   const [confettiT, setConfettiT] = useState(0);
   const [shown, setShown] = useState<CharacterState>(state);
+  const extras = useExtras(animal, SEQUENCE_FRAMES); // its shipped extras, [] until the manifest arrives
+  const extrasRef = useRef(extras); // read by the per-frame callback without re-subscribing
+  extrasRef.current = extras; // always the latest list
+  const pulseRef = useRef(pulse); // how many state entries so far: picks the variant
+  pulseRef.current = pulse; // always the latest pulse
 
   const apply = useCallback((now: number) => {
     let ended: CharacterState | null = null;
@@ -107,7 +113,8 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
       current.current = "idle";
     }
     const t = now - since.current;
-    const next = spriteAt(current.current, t, now - born.current, stillRef.current, staggerMs(animal));
+    // the frame on screen: state, time into it, age, still pose, stagger, and the variant from extras + pulse
+    const next = spriteAt(current.current, t, now - born.current, stillRef.current, staggerMs(animal), extrasRef.current, pulseRef.current);
     setFrame((prev) => (prev.sequence === next.sequence && prev.n === next.n && prev.confetti === next.confetti ? prev : next));
     setShown(current.current);
     if (next.confetti && !stillRef.current) setConfettiT(Math.floor(t / STEP_MS) * STEP_MS);
@@ -129,10 +136,15 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   useEffect(() => clock.subscribe(apply), [clock, apply]);
 
   useEffect(() => {
-    if (!still) prefetchAnimal(animal);
+    if (!still) return prefetchAnimal(animal);
     // The talking frames are wanted even when the animal holds still: lip sync is speech, not motion.
-    else prefetch(`mouth:${animal}`, MOUTH_FRAMES.map((m) => mouthUrl(animal, m)));
+    return prefetch(`mouth:${animal}`, MOUTH_FRAMES.map((m) => mouthUrl(animal, m)));
   }, [animal, still]);
+
+  // Once the manifest is in, warm the extra frames too (only when the animal moves: a still animal never shows them).
+  useEffect(() => {
+    if (!still && extras.length) return prefetch(`extras:${animal}`, extraFrames(animal, extras, frameUrl)); // decode them in idle time
+  }, [animal, still, extras]);
 
   // While this animal speaks, it holds its resting pose and its mouth follows the words (lip sync).
   const mouth = useMouth(animal);

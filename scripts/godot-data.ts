@@ -52,7 +52,7 @@ interface GodotData {
 }
 
 /** Fields every Activity shares; everything else is a type-specific parameter. */
-const SHARED_FIELDS = new Set(["id", "type", "skills", "cpa", "promptAudio", "misconceptionTags"]);
+const SHARED_FIELDS = new Set(["id", "type", "skills", "cpa", "promptAudio", "misconceptionTags", "place"]);
 
 export function buildSkillsExport(): SkillsExport {
   const regionOf = new Map<string, string>();
@@ -63,7 +63,8 @@ export function buildSkillsExport(): SkillsExport {
     }
   }
 
-  const skills = Object.values(SKILL_DAG).map((node): SkillRecord => {
+  // The Godot build plays the Jungle only: a skill of another land (the Coral Reef) is not exported.
+  const skills = Object.values(SKILL_DAG).filter((node) => regionOf.has(node.id)).map((node): SkillRecord => {
     const regionId = regionOf.get(node.id);
     if (regionId === undefined) throw new Error(`Skill ${node.id} belongs to no region`);
     return {
@@ -91,7 +92,7 @@ export function buildSkillsExport(): SkillsExport {
 
 export function buildStoryExport(): StoryExport {
   return {
-    activities: CONTENT.map((activity): StoryRecord => {
+    activities: CONTENT.filter((activity) => activity.place === undefined).map((activity): StoryRecord => { // the Jungle's items only
       const parameters: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(activity)) {
         if (!SHARED_FIELDS.has(key)) parameters[key] = value;

@@ -18,12 +18,23 @@
  * lily pads become tick marks: a drawing of the same scene, not a new one.
  */
 
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
+import { SHOW_PLAY_GUIDES } from "../core/constants";
 import { Character } from "./characters";
 import type { SnapTarget } from "../interaction/scene";
 import type { BoardTheme } from "./guides";
 import { PALETTE } from "./palette";
 import type { PieceSkin } from "./story";
+import { type NumberLook, NumberStop } from "./padArt"; // the reef's numbers: clams and bubbles
+// Coral Garden's fish and anemone rooms load with the garden's boards (a lazy chunk), not with the app entry.
+const FishArt = lazy(() => import("./gardenArt").then((m) => ({ default: m.FishArt })));
+const GardenSnapArt = lazy(() => import("./gardenArt").then((m) => ({ default: m.GardenSnapArt })));
+import { isTreetopSkin } from "./treetopsStory";
+
+// Toucan Treetops' pieces, nests and baskets: drawn by their own chunk, fetched with the place's boards, so
+// they do not grow the app's entry.
+const TreetopPieceArt = lazy(() => import("./treetops").then((m) => ({ default: m.TreetopPieceArt })));
+const TreetopSnapArt = lazy(() => import("./treetops").then((m) => ({ default: m.TreetopSnapArt })));
 
 /**
  * A board caption's font size, never under 16 CSS px on screen: the board is drawn at its fitted
@@ -145,6 +156,22 @@ function Bamboo({ w, h }: { w: number; h: number }) {
   );
 }
 
+/** A scallop shell from Shell Beach: a fan of ribs on a hinge, in coral and peach. */
+function Shell() {
+  return (
+    <g>
+      <path d="M 50 88 C 22 86, 6 62, 10 40 C 14 20, 34 10, 50 10 C 66 10, 86 20, 90 40 C 94 62, 78 86, 50 88 Z" fill={PALETTE.coral} stroke={INK} strokeWidth={OUT * 1.2} strokeLinejoin="round" />
+      <g stroke={INK} strokeWidth={2.4} strokeLinecap="round" opacity={0.55}>
+        {[-36, -18, 0, 18, 36].map((dx) => (
+          <path key={dx} d={`M 50 84 Q ${50 + dx * 0.6} 50 ${50 + dx} 16`} fill="none" />
+        ))}
+      </g>
+      <path d="M 38 86 h 24 l -4 8 h -16 Z" fill={PALETTE.peach} stroke={INK} strokeWidth={OUT} strokeLinejoin="round" />
+      <Gloss cx={34} cy={30} rx={10} ry={5} rotate={-30} />
+    </g>
+  );
+}
+
 function Stone() {
   return (
     <g>
@@ -170,7 +197,8 @@ function Stone() {
  * character rig, standing on the piece's spot. The rig is an HTML image, so it is laid out as HTML
  * over the piece's box (an image inside an SVG group is never drawn).
  */
-function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker"; w: number; h: number }) {
+function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker" | "shelly" | "otto" | "inky"; w: number; h: number }) {
+  if (!SHOW_PLAY_GUIDES) return <MarkerPiece w={w} h={h} />; // no guide on the play screen: a plain marker hops instead
   const size = Math.round(Math.max(w, h) * 2.2);
   return (
     <span aria-hidden="true" data-guide-piece={animal} style={{ position: "relative", display: "block", width: w, height: h }}>
@@ -179,6 +207,37 @@ function GuidePiece({ animal, w, h }: { animal: "rhythm" | "beaker"; w: number; 
       </span>
     </span>
   );
+}
+
+/**
+ * The plain number-line marker, used when no guide is drawn on the play screen (SHOW_PLAY_GUIDES off):
+ * a round golden token with a ring and a star, so it reads by shape as well as colour.
+ */
+export function MarkerPiece({ w, h }: { w: number; h: number }) {
+  const d = Math.min(w, h);
+  return (
+    <span aria-hidden="true" data-marker-piece="" style={{ position: "relative", display: "block", width: w, height: h }}>
+      <svg aria-hidden="true" width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        <circle cx={w / 2} cy={h / 2} r={d / 2 - 2} fill={PALETTE.golden} stroke={INK} strokeWidth={3} />
+        <circle cx={w / 2} cy={h / 2} r={d * 0.3} fill="#FFFFFF" stroke={INK} strokeWidth={2} />
+        <path
+          d={starPath(w / 2, h / 2, d * 0.22, d * 0.1)}
+          fill={PALETTE.ink}
+        />
+      </svg>
+    </span>
+  );
+}
+
+/** A five-pointed star's outline around (cx, cy). */
+function starPath(cx: number, cy: number, outer: number, inner: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outer : inner;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return `M ${pts.join(" L ")} Z`;
 }
 
 /** Monkey fur and face, matching Beaker's warm orange-brown. */
@@ -246,7 +305,13 @@ export function PieceArt({
     </svg>
   );
   let art: ReactNode;
-  switch (skin) {
+  if (isTreetopSkin(skin))
+    art = (
+      <Suspense fallback={null}>
+        <TreetopPieceArt skin={skin} w={w} h={h} />
+      </Suspense>
+    ); // Toucan Treetops draws its own pieces
+  else switch (skin) {
     case "banana":
       art = square(<Banana locked={locked} />);
       break;
@@ -258,6 +323,23 @@ export function PieceArt({
       break;
     case "stone":
       art = square(<Stone />);
+      break;
+    case "shell":
+      art = square(<Shell />);
+      break;
+    case "shelly":
+    case "otto":
+    case "inky": // Octopus Cave's guide
+      art = <GuidePiece animal={skin} w={w} h={h} />;
+      break;
+    case "clownfish":
+    case "tang":
+    case "puffer":
+      art = (
+        <Suspense fallback={null}>
+          <FishArt skin={skin} w={w} h={h} locked={locked} />
+        </Suspense>
+      );
       break;
     case "bamboo":
       art = pixels(<Bamboo w={w} h={h} />);
@@ -340,7 +422,7 @@ export function PieceArt({
 }
 
 /** A small drawn prop for a caption or the guide's speech bubble (decorative). */
-export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }) {
+export function PropIcon({ skin, size = 36, figures = true }: { skin: PieceSkin; size?: number; /** false: a guide prop is drawn as the plain marker, not the character. */ figures?: boolean }) {
   const thin = skin === "bamboo" || skin === "stick";
   return (
     <span
@@ -348,8 +430,8 @@ export function PropIcon({ skin, size = 36 }: { skin: PieceSkin; size?: number }
       data-prop={skin}
       style={{ display: "inline-flex", width: size, height: size, alignItems: "center", justifyContent: "center", flexShrink: 0 }}
     >
-      {skin === "frog" || skin === "beaker" ? (
-        <Character animal={skin === "frog" ? "rhythm" : "beaker"} state="idle" size={size} />
+      {skin === "frog" || skin === "beaker" || skin === "shelly" || skin === "otto" || skin === "inky" ? (
+        figures ? <Character animal={skin === "frog" ? "rhythm" : skin} state="idle" size={size} /> : <MarkerPiece w={size} h={size} />
       ) : (
         <PieceArt skin={skin} w={thin ? Math.round(size * 0.3) : size} h={size} />
       )}
@@ -418,6 +500,29 @@ function lilyPath(x: number, y: number, rx: number, ry: number): string {
 }
 
 /** A lily pad on the log, and its number under the log. */
+/**
+ * A stop on the reef's line: a clam on Shell Beach's sandbar or a bubble in the kelp, with its number riding in a
+ * small bubble underneath, so every number belongs to the sea. The stop lights gold where the guide stands.
+ */
+function TidePool({ x, y, hot, filled, caption, look }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string; look: NumberLook }) {
+  return (
+    <g className={hot ? "slot-hot" : undefined} data-stop={look}>
+      {hot && <circle cx={x} cy={y} r={21} fill={PALETTE.lemon} opacity={0.9} />}
+      <NumberStop x={x} y={y - 2} r={look === "clam" ? 17 : 15} look={look} lit={filled} />
+      {hot && <circle cx={x} cy={y - 2} r={19} fill="none" stroke={INK} strokeWidth={3} strokeDasharray="5 3" />}
+      {caption !== undefined && (
+        <g>
+          <circle cx={x} cy={y + 36} r={17} fill="#FFFFFF" fillOpacity={0.85} stroke={PALETTE.teal} strokeWidth={2} />
+          <path d={`M ${x - 10} ${y + 30} a 11 11 0 0 1 7 -6`} fill="none" stroke={PALETTE.aqua} strokeWidth={2.5} strokeLinecap="round" />
+          <text x={x} y={y + 43} textAnchor="middle" style={{ fontSize: readable(19) }} fontWeight={900} fill={INK} stroke="#FFFFFF" strokeWidth={3} paintOrder="stroke">
+            {caption}
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
 function LilyPad({ x, y, hot, filled, caption }: { x: number; y: number; hot: boolean; filled: boolean; caption?: string }) {
   return (
     <g className={hot ? "slot-hot" : undefined}>
@@ -454,11 +559,25 @@ function LilyPad({ x, y, hot, filled, caption }: { x: number; y: number; hot: bo
 export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "basket" }: SnapArtProps) {
   const { x, y } = snap.pos;
   const filled = snap.occupants.length > 0;
+  if (theme === "treetops")
+    return (
+      <Suspense fallback={null}>
+        <TreetopSnapArt snap={snap} box={box} hot={hot} pictorial={pictorial} />
+      </Suspense>
+    ); // nests, chicks and labelled baskets at both tiers
   if (pictorial) return <PictorialSnapArt snap={snap} box={box} hot={hot} caption={caption} />;
+  if (theme === "garden") {
+    return (
+      <Suspense fallback={null}>
+        <GardenSnapArt snap={snap} box={box} hot={hot} />
+      </Suspense>
+    );
+  }
 
   if (snap.accepts.includes("marker")) {
     if (theme === "vines") return <VineKnot x={x} y={y} hot={hot} caption={caption} />;
     if (theme === "bed") return <BedSpring x={x} y={y} hot={hot} caption={caption} />;
+    if (theme === "tide" || theme === "kelp") return <TidePool x={x} y={y} hot={hot} filled={filled} caption={caption} look={theme === "kelp" ? "bubble" : "clam"} />;
     return <LilyPad x={x} y={y} hot={hot} filled={filled} caption={caption} />;
   }
 
@@ -472,7 +591,7 @@ export function SnapArt({ snap, box, hot, caption, pictorial = false, theme = "b
           {caption}
         </text>
       );
-    if (theme === "river") {
+    if (theme === "river" || theme === "clam") {
       // The space above the woven pan where the stones pile: a soft dashed outline, so the pan
       // itself stays the thing the child sees.
       return (
@@ -625,7 +744,7 @@ function PictorialSnapArt({
         fill={hot ? "#FFFBD6" : "#ffffff"}
         stroke={INK}
         strokeWidth={strokeWidth}
-        strokeDasharray={filled ? undefined : "6 5"}
+        strokeDasharray={filled || snap.accepts.length === 0 ? undefined : "6 5"} // a box that takes nothing (a known whole) is drawn solid
       />
       {caption !== undefined && (
         <text

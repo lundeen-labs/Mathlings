@@ -3,6 +3,22 @@
 //
 // Budgets are measured sizes plus 15% headroom (rounded to the nearest 10 B), so a new dependency or an
 // accidental import of a heavy library fails here instead of reaching a child's tablet.
+// Re-baselined 2026-11-29, a second time (total JS only, plus a named budget for the sound engine) for music and
+// sound effects in every land (docs/plans/specs/audio-music-sfx.md): the lazy sound engine (audio/soundEngine.ts:
+// mixer, music loader, scheduler, tap and board sounds, diagnostics) is fetched on the first tap only and measured
+// 9,924 B; the facade the entry keeps (audio/sound.ts) and its call sites added 973 B to the entry (175,139 to
+// 176,112 B, measured on a copy of the tree with the sound changes reverted), inside its unchanged 191,350 B budget.
+// The total reached 291,803 B over the 291,320 B budget, while the Blender piece art and the new Jungle and Reef
+// boards also grow it, so it is re-baselined to measured + 15%. SFX's effects module is a lazy chunk of its own,
+// audio/sfx/effects.ts -> effects-*.js (renamed from index.ts so it no longer fell under the entry's pattern),
+// with its own row: 8,077 B measured 2026-11-29, +15%.
+// Re-baselined 2026-11-29 (total JS only) for the Coral Reef's new boards: Octopus Cave's pearl path and Coral
+// Garden's bar model and three schools. Every activity board is now its own lazy chunk (shell/App.tsx
+// RENDERER_LOADERS), fetched in idle time after start-up and precached for offline play, so a child's first
+// screen does not wait on any of them, but the total counts every chunk. It reached 253,319 B (budget 252,850 B)
+// with the entry at 166,707 B, inside its unchanged 191,350 B budget. In exchange each board chunk now has its own
+// budget, 16,000 B gzip (BOARD_CHUNK_BUDGET below; the largest, the pearl path, is 5,231 B), so no one board can
+// bloat inside the larger total.
 // Re-baselined 2026-11-02 (total JS and stylesheet only) for the World, the child's name and the rewards: from
 // 2026-10-31 the entry had grown 17.7% (166,390 to 195,896 B) with 14 lands and 64 areas of story data, 38
 // rewards, the name screen and My Jungle, and no new dependency. The ten screens a child reaches after the map
@@ -21,7 +37,10 @@
 //   howler-*.js                 9,982 B    11,480 B  (narration sprite player, loaded on first speech)
 //   workbox-window.*.js         2,357 B     2,710 B  (service-worker registration)
 //   index-*.css                 9,533 B    10,960 B  (Tailwind output, the activity screen's keyframes, the colour themes; 2026-11-02)
-//   total JS                  219,868 B   252,850 B  (the entry, the lazy screen and character chunks, Howler, Workbox, native start-up; 2026-11-02)
+//   total JS                  291,803 B   335,570 B  (the entry, the lazy screen, board and character chunks, the sound engine, Howler, Workbox, native start-up; 2026-11-29)
+//   soundEngine-*.js            9,924 B    11,410 B  (music and sound effects, loaded on the first tap; 2026-11-29)
+//   effects-*.js                8,077 B     9,290 B  (the synthesized effects, audio/sfx/effects.ts, after the engine; 2026-11-29)
+//   each board chunk                        16,000 B  (a manipulatives/*.tsx renderer, or game/boards.tsx; 2026-11-29)
 // Raising a budget is a deliberate edit to this file, reviewed like any other change.
 //
 // Run after `vite build`:  node scripts/check-bundle-budget.mjs   (npm run budget)
@@ -31,16 +50,33 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "assets");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ASSETS_DIR = join(ROOT, "dist", "assets");
 
-const TOTAL_JS_BUDGET = 252_850; // every built script together, gzip bytes (219,868 B measured 2026-11-02, +15%)
+const TOTAL_JS_BUDGET = 335_570; // every built script together, gzip bytes (291,803 B measured 2026-11-29 with the sound engine, +15%)
+
+/**
+ * Every activity board is its own lazy chunk, named after its renderer (manipulatives/*.tsx) or the shared board
+ * drawings (game/boards.tsx). Each may be at most this many gzip bytes, so a new board, or one grown too large,
+ * fails here even while the total has room.
+ */
+const BOARD_CHUNK_BUDGET = 16_000;
+const BOARD_NAMES = [
+  ...readdirSync(join(ROOT, "manipulatives"))
+    .filter((name) => /^[A-Z]\w*\.tsx$/.test(name)) // the renderers (PascalCase components; tests are *.test.tsx)
+    .map((name) => name.replace(/\.tsx$/, "")),
+  "boards",
+];
 
 /** Per-chunk gzip budgets, matched by file-name pattern. First match wins. */
 const CHUNK_BUDGETS = [
   { pattern: /^index-.*\.js$/, budget: 191_350, label: "app entry" },
   { pattern: /^howler-.*\.js$/, budget: 11_480, label: "narration player" },
   { pattern: /^workbox-window.*\.js$/, budget: 2_710, label: "service-worker registration" },
+  { pattern: /^soundEngine-.*\.js$/, budget: 11_410, label: "sound engine" }, // 9,924 B measured 2026-11-29, +15% (the spec's cap is 25 KB)
+  { pattern: /^effects-.*\.js$/, budget: 9_290, label: "sound effects" }, // 8,077 B measured 2026-11-29, +15%
   { pattern: /\.css$/, budget: 10_960, label: "stylesheet" }, // the one stylesheet, gzip bytes (9,533 B measured 2026-11-02, +15%)
+  { pattern: new RegExp(`^(?:${BOARD_NAMES.join("|")})-[\\w-]+\\.js$`), budget: BOARD_CHUNK_BUDGET, label: "activity board" },
 ];
 
 /** A chunk with no named budget (a new lazy chunk) may not be larger than the app entry. */

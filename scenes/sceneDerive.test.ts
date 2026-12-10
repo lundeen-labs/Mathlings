@@ -1,12 +1,17 @@
 import { describe, it, expect } from "vitest";
 import type { Activity, CpaLevel } from "../core/types";
 import { gradeAnswer, type Answer } from "../player/kernel";
-import { moveEntityToSnap, type Scene } from "../interaction/scene";
+import { moveEntityToSnap, tapEntity, type Scene } from "../interaction/scene";
+import { buildBarModelScene } from "./barModelScene";
+import { buildAddThreeScene } from "./addThreeScene";
+import { addThreeTotal, barKey } from "../core/garden";
 import { buildTenFrameScene } from "./tenFrameScene";
 import { buildMakeTenScene } from "./makeTenScene";
 import { buildNumberLineScene } from "./numberLineScene";
 import { buildBaseTenScene, TENS_ZONE, ONES_ZONE } from "./baseTenScene";
 import { buildBalanceScene, PAN_SNAP_ID } from "./balanceScene";
+import { buildNumberPathScene, pearlId } from "./numberPathScene";
+import { buildNumberBondScene, BOND_SNAP_ID } from "./numberBondScene";
 import { answerFromEntry, isSpatialActivity } from "../manipulatives/abstractSentence";
 import { CONTENT } from "../content";
 import type { SceneTier } from "./tier";
@@ -46,6 +51,11 @@ function placeTensOnes(scene: Scene, value: number) {
 function placeOnPan(scene: Scene, value: number) {
   const weights = [...scene.entities.values()].filter((e) => e.kind === "weight");
   for (let i = 0; i < value; i++) moveEntityToSnap(scene, weights[i].id, PAN_SNAP_ID);
+}
+
+function placeInBond(scene: Scene, value: number) {
+  const counters = [...scene.entities.values()].filter((e) => e.kind === "counter");
+  for (let i = 0; i < value; i++) moveEntityToSnap(scene, counters[i].id, BOND_SNAP_ID);
 }
 
 const cases: Case[] = [
@@ -129,6 +139,38 @@ const cases: Case[] = [
     right: 5,
     wrong: 4,
   },
+  {
+    name: "number_path 98 → 102 (count on across 100)",
+    activity: { ...base, id: "np", type: "number_path", start: 98, target: 102, step: 1, cpa: "concrete" },
+    build: buildNumberPathScene,
+    play: (s, v) => moveEntityToSnap(s, "marker", pearlId(v)),
+    right: 102,
+    wrong: 112,
+  },
+  {
+    name: "number_path 46 → 36 (ten less)",
+    activity: { ...base, id: "npt", type: "number_path", start: 46, target: 36, step: 10, cpa: "concrete" },
+    build: buildNumberPathScene,
+    play: (s, v) => moveEntityToSnap(s, "marker", pearlId(v)),
+    right: 36,
+    wrong: 45,
+  },
+  {
+    name: "number_bond 3 + ? = 7",
+    activity: { ...base, id: "nbp", type: "number_bond", whole: 7, parts: [3, 4], missing: "part", cpa: "concrete" },
+    build: buildNumberBondScene,
+    play: placeInBond,
+    right: 4,
+    wrong: 7,
+  },
+  {
+    name: "number_bond 2 + 6 = ?",
+    activity: { ...base, id: "nbw", type: "number_bond", whole: 8, parts: [2, 6], missing: "whole", cpa: "pictorial" },
+    build: buildNumberBondScene,
+    play: placeInBond,
+    right: 8,
+    wrong: 6,
+  },
 ];
 
 function answerAt(c: Case, tier: CpaLevel, value: number): Answer {
@@ -206,6 +248,27 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
         placeOnPan(s, value);
         return s.deriveAnswer(s);
       }
+      case "number_path": {
+        const s = buildNumberPathScene(a, tier);
+        moveEntityToSnap(s, "marker", pearlId(value));
+        return s.deriveAnswer(s);
+      }
+      case "bar_model": {
+        const s = buildBarModelScene(a, tier);
+        const tray = [...s.entities.values()].filter((e) => e.draggable);
+        for (let i = 0; i < value; i++) tapEntity(s, tray[i].id); // tap-to-place: into the open room
+        return s.deriveAnswer(s);
+      }
+      case "add_three": {
+        const s = buildAddThreeScene(a, tier);
+        placeInCells(s, value);
+        return s.deriveAnswer(s);
+      }
+      case "number_bond": {
+        const s = buildNumberBondScene(a, tier);
+        placeInBond(s, value);
+        return s.deriveAnswer(s);
+      }
       default:
         throw new Error(`not a spatial activity: ${a.type}`);
     }
@@ -225,6 +288,16 @@ describe("every shipped spatial item (CONTENT) at the two scene tiers", () => {
       case "balance_equation": {
         const e = a[a.missing];
         const key = typeof e === "number" ? e : e.op === "+" ? e.left + e.right : e.left - e.right;
+        return [key, key + 1];
+      }
+      case "number_path":
+        return [a.target, a.target === a.start + 1 ? a.target + 1 : a.target - 1]; // a neighbouring pearl that is not the start
+      case "bar_model":
+        return [barKey(a), barKey(a) - 1];
+      case "add_three":
+        return [addThreeTotal(a), addThreeTotal(a) - 1];
+      case "number_bond": {
+        const key = a.missing === "whole" ? a.whole : a.parts[1];
         return [key, key + 1];
       }
       default:

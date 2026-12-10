@@ -18,7 +18,7 @@ import {
 import { initBkt, updateBkt } from "../mastery/bkt";
 import { CPA_PROGRESS_MASTERY, MASTERY_THRESHOLD } from "../core/constants";
 import { SKILL_DAG } from "../mastery/dag";
-import { openMathlingsDB, putMastery } from "../persistence/db";
+import { openWonderlingsDB, putMastery } from "../persistence/db";
 import { exportSnapshot } from "../persistence/transfer";
 
 beforeEach(async () => {
@@ -47,8 +47,8 @@ describe("placement plan", () => {
       "place_value.two_digit",
       "equality.relation",
     ]);
-    // every gateway in the DAG is a placement gate
-    const gateways = Object.values(SKILL_DAG).filter((n) => n.gateway).map((n) => n.id);
+    // every Jungle gateway in the DAG is a placement gate (a later land's gateway, like the reef's, is not probed)
+    const gateways = Object.values(SKILL_DAG).filter((n) => n.gateway && n.id !== "subtraction.within_20").map((n) => n.id);
     expect([...gatewayOrder()].sort()).toEqual([...gateways].sort());
   });
 
@@ -167,7 +167,7 @@ describe("seeding", () => {
   });
 
   it("writes only mastery rows (no lastSeenAt, no attempts, nothing else) and never lowers pKnown", async () => {
-    const db = await openMathlingsDB();
+    const db = await openWonderlingsDB();
     await putMastery(db, "number_sense.count", { pKnown: 0.9 });
     const written = await seedPlacement(db, ["number_sense.count", "fluency.add_within_20"]);
     expect(written).toEqual({ "number_sense.cardinality": { pKnown: 0.6 }, "fluency.make_ten": { pKnown: 0.6 } });

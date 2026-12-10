@@ -58,4 +58,46 @@ describe("Counters (compare_quantity)", () => {
     expect(onAnswer).toHaveBeenCalledTimes(1);
     expect(onAnswer).toHaveBeenCalledWith({ kind: "choice", value: "b" });
   });
+
+  it("tapping a bunch card answers for that bunch: bunch B is a real button (Tyler: tapping bunch B did nothing)", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<Counters activity={makeActivity(2, 5)} reducedMotion={false} onAnswer={onAnswer} />);
+
+    const bunchB = screen.getByTestId("group-b");
+    expect(bunchB.tagName).toBe("BUTTON");
+    expect(bunchB).toHaveAccessibleName("bunch B has 5 bananas. Bunch B has more");
+    await user.click(bunchB);
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "choice", value: "b" });
+
+    await user.click(screen.getByTestId("group-a"));
+    expect(onAnswer).toHaveBeenLastCalledWith({ kind: "choice", value: "a" });
+  });
+
+  it("a bunch card answers from the keyboard too (Tab to it, Enter)", async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn<(a: Answer) => void>();
+    render(<Counters activity={makeActivity(2, 5)} reducedMotion={false} onAnswer={onAnswer} />);
+    await user.tab(); // bunch A
+    await user.tab(); // bunch B
+    expect(screen.getByTestId("group-b")).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onAnswer).toHaveBeenCalledWith({ kind: "choice", value: "b" });
+  });
+
+  it("keeps the three answer buttons, with their names", () => {
+    render(<Counters activity={makeActivity(2, 5)} reducedMotion={false} onAnswer={vi.fn()} />);
+    expect(screen.getByTestId("choose-a")).toHaveAccessibleName("bunch A has more");
+    expect(screen.getByTestId("choose-equal")).toHaveAccessibleName("they are the same");
+    expect(screen.getByTestId("choose-b")).toHaveAccessibleName("bunch B has more");
+  });
+
+  it("an empty bunch says 'no bananas' instead of showing a blank mat", () => {
+    render(<Counters activity={makeActivity(0, 3)} reducedMotion={false} onAnswer={vi.fn()} />);
+    expect(screen.getByTestId("a-empty")).toHaveTextContent("no bananas");
+    expect(screen.queryAllByTestId("a-dot")).toHaveLength(0);
+    expect(screen.getByTestId("group-a")).toHaveAccessibleName("bunch A has 0 bananas. Bunch A has more");
+    expect(screen.queryByTestId("b-empty")).not.toBeInTheDocument();
+  });
 });

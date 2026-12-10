@@ -1,7 +1,7 @@
 # worldmap/
 
 The app's **home screen**: the jungle journey map from Tyler's BrainBuddies spec ("Learning
-Journey Maps"), mapped onto Mathlings in `docs/plans/2026-10-16-jungle-revamp.md`.
+Journey Maps"), mapped onto Wonderlings in `docs/plans/2026-10-16-jungle-revamp.md`.
 
 ## Contents
 
@@ -9,7 +9,7 @@ Journey Maps"), mapped onto Mathlings in `docs/plans/2026-10-16-jungle-revamp.md
   `Region`, each guided by its jungle animal: Banana Grove (Beaker the Monkey), Lily Pond
   (Rhythm the Frog), Tower Cliffs (Atlas the Gorilla), Seesaw River (Pixel the Chameleon).
   Newton the Elephant, the Jungle's host, is not on the painting: his face sits beside the title
-  "Mathlings Jungle", as every land page shows its host (2026-11-03). Each station
+  "Wonderlings Jungle", as every land page shows its host (2026-11-03). Each station
   is one button: guide, name, what is practised, a progress bar that fills with sparkles, the
   whole-number `X / Y` count, and when locked a padlock with the words "After <station>".
   Also `regionUnlocked`, `blockingRegion` and `startStation` (the station a keyboard player starts on).
@@ -18,8 +18,7 @@ Journey Maps"), mapped onto Mathlings in `docs/plans/2026-10-16-jungle-revamp.md
 - `JourneyScene.tsx`: the drawn trail and the spec's props: Newton's carved bark numbers, Beaker's
   vine lab, the lily pond, the bamboo towers, the river.
 
-The jungle behind it is `game/environment`'s `JungleBackdrop`, its parallax camera looking toward
-the focused station.
+The jungle behind it renders through `game/environment`'s WebGL2 `LivingPainting` driven by `useHabitatInteraction` ("jungle" biome weather, water/canopy ripples, and stage habitat anchors).
 
 ## DOM contract (tests + shell wiring depend on these)
 
@@ -29,3 +28,10 @@ the focused station.
   station explains in `data-testid="locked-notice"` instead.
 - `data-testid="map-host"`: Newton, standing on his spot (`aria-hidden`: scenery, not a control).
 - `open-sandbox` (Free play, Palette), `open-collection` (Jungle Friends), `open-settings` (Grown-ups, Sage).
+- Tests: `WorldMapView.test.tsx`, `journey.test.ts`.
+
+## Progress Log
+
+### 2026-12-10
+- Wired interactive Jungle biome ripples, wind gusts, and stage habitat anchors into `JourneyScene.tsx`.
+- Synced `worldmap/README.md` test inventory (`WorldMapView.test.tsx`, `journey.test.ts`).

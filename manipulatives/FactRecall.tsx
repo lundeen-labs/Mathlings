@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import type { Activity } from "../core/types";
 import type { Answer, RendererProps } from "../player/kernel";
 import { PALETTE } from "../game/palette";
+import { type NumberLook, NUMERAL_HALO, NumberShape, NumberShapeArt, numberLookFor } from "../game/padArt"; // each place's numbers: lily pads, clams, bubbles
 
 const INK = PALETTE.ink;
 
@@ -33,9 +34,10 @@ export interface FactRecallProps extends RendererProps {
 /**
  * The concrete and pictorial tiers: the fact drawn as things to count above the equation. Adding
  * shows the two groups side by side; taking away shows the first group with the taken ones crossed
- * out. Concrete draws big coconuts, pictorial small dots. Rows of five, so a group reads at a glance.
+ * out. Concrete draws the place's own things (coconuts at Lily Pond, shells at Shell Beach, bubbles in Kelp
+ * Forest), pictorial small dots. Rows of five, so a group reads at a glance.
  */
-function FactPicture({ a, op, b, level }: { a: number; op: "+" | "-"; b: number; level: "concrete" | "pictorial" }) {
+function FactPicture({ a, op, b, level, look }: { a: number; op: "+" | "-"; b: number; level: "concrete" | "pictorial"; look: NumberLook }) {
   const r = level === "concrete" ? 13 : 8;
   const gap = r * 2 + 6;
   const group = (count: number, x0: number, crossFrom: number, key: string) =>
@@ -45,7 +47,15 @@ function FactPicture({ a, op, b, level }: { a: number; op: "+" | "-"; b: number;
       const crossed = i >= crossFrom;
       return (
         <g key={`${key}${i}`} opacity={crossed ? 0.45 : 1}>
-          <circle cx={cx} cy={cy} r={r} fill={level === "concrete" ? PALETTE.bark : PALETTE.sky} stroke={INK} strokeWidth={2.5} />
+          {level === "concrete" && (look === "clam" || look === "bubble") ? (
+            <g transform={`translate(${cx - r} ${cy - r})`}>
+              <svg width={r * 2} height={r * 2} viewBox="0 0 100 100" overflow="visible" aria-hidden="true">
+                <NumberShapeArt look={look} />
+              </svg>
+            </g>
+          ) : (
+            <circle cx={cx} cy={cy} r={r} fill={level === "concrete" ? PALETTE.bark : PALETTE.sky} stroke={INK} strokeWidth={2.5} />
+          )}
           {crossed && <path d={`M${cx - r} ${cy - r}L${cx + r} ${cy + r}`} stroke={INK} strokeWidth={3} strokeLinecap="round" />}
         </g>
       );
@@ -102,13 +112,15 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
   }, [onAnswer, input]);
 
   const opSymbol = op === "+" ? "+" : "−";
+  const look = numberLookFor(activity); // the place's numbers
+  const themed = look !== "plain";
 
   return (
     <div
       data-testid="fact-recall"
       style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}
     >
-      {level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} />}
+      {level !== "abstract" && <FactPicture a={a} op={op} b={b} level={level} look={look} />}
 
       {/* Equation display */}
       <div
@@ -124,16 +136,22 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
         {a} {opSymbol} {b} ={" "}
         <span
           data-testid="answer-display"
-          style={{
-            display: "inline-block",
-            minWidth: 72,
-            padding: "4px 12px",
-            borderRadius: 12,
-            border: `4px ${input ? "solid" : "dashed"} ${INK}`,
-            background: input ? PALETTE.lemon : "#FFFFFF",
-          }}
+          data-look={look}
+          style={
+            themed
+              ? { position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 96, height: 96, verticalAlign: "middle", textShadow: NUMERAL_HALO }
+              : {
+                  display: "inline-block",
+                  minWidth: 72,
+                  padding: "4px 12px",
+                  borderRadius: 12,
+                  border: `4px ${input ? "solid" : "dashed"} ${INK}`,
+                  background: input ? PALETTE.lemon : "#FFFFFF",
+                }
+          }
         >
-          {input || "?"}
+          <NumberShape look={look} lit={input !== ""} />
+          <span style={{ position: "relative" }}>{input || "?"}</span>
         </span>
       </div>
 
@@ -156,25 +174,29 @@ export default function FactRecall({ activity, onAnswer, cpaLevel }: FactRecallP
             key={digit}
             type="button"
             data-testid={`pad-${digit}`}
+            data-look={look}
             aria-label={`${digit}`}
             onClick={() => handleDigit(digit)}
             style={{
-              width: 60,
-              height: 60,
+              position: "relative",
+              width: themed ? 64 : 60,
+              height: themed ? 64 : 60,
               fontSize: 28,
               fontWeight: 800,
-              borderRadius: 16,
-              border: `3px solid ${INK}`,
-              background: "#FFF8E7",
-              boxShadow: `0 4px 0 ${INK}`,
+              borderRadius: themed ? 32 : 16,
+              border: themed ? "none" : `3px solid ${INK}`,
+              background: themed ? "transparent" : "#FFF8E7",
+              boxShadow: themed ? "none" : `0 4px 0 ${INK}`,
               color: INK,
+              textShadow: themed ? NUMERAL_HALO : undefined,
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            {digit}
+            <NumberShape look={look} />
+            <span style={{ position: "relative" }}>{digit}</span>
           </button>
         ))}
       </fieldset>

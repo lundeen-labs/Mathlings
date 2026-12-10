@@ -1,20 +1,13 @@
-import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentType, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { IDBPDatabase } from "idb";
 import type { Activity } from "../core/types";
 import { ActivityPlayer } from "../player/ActivityPlayer";
-import type { Grade } from "../player/kernel";
+import type { Grade, RendererProps } from "../player/kernel";
 import { registerRenderer } from "../player/registry";
 import { useReducedMotion } from "../a11y/motion";
-import TenFrame from "../manipulatives/TenFrame";
-import NumberLine from "../manipulatives/NumberLine";
-import BaseTenBlocks from "../manipulatives/BaseTenBlocks";
-import BalanceScale from "../manipulatives/BalanceScale";
-import Counters from "../manipulatives/Counters";
-import MakeTen from "../manipulatives/MakeTen";
-import FactRecall from "../manipulatives/FactRecall";
 import { createSession, type Session } from "./session";
 import {
-  openMathlingsDB,
+  openWonderlingsDB,
   getCollection,
   getSetting,
   putSetting,
@@ -27,7 +20,7 @@ import {
   getOwnedRewards, // every sticker, character, background and theme earned
   getChoices, // the child's picks (background, theme, buddy)
   putChoice, // save one pick
-  type MathlingsDB,
+  type WonderlingsDB,
   type NameAudioRow,
 } from "../persistence/db";
 import { WELCOME_BACK } from "../profile/nameLines"; // Newton's hello with the child's name
@@ -38,9 +31,10 @@ import { applyTheme } from "../rewards/applyTheme"; // sets the chosen colour th
 import { rewardById } from "../rewards/rewardCatalog"; // a reward's name and picture, by id
 import { rewardArtUrl } from "../rewards/rewardArt"; // the URL of a reward's picture
 import { exportSnapshot, importSnapshot } from "../persistence/transfer";
-import { loadSettings, saveSettings, DEFAULT_SETTINGS, type Settings } from "../settings/settings";
+import { loadSettings, saveSettings, DEFAULT_SETTINGS, soundLevels, type Settings } from "../settings/settings";
 import { SoundButton } from "../audio/VolumeControl";
 import { setMasterVolume } from "../audio/volume";
+import { playSfx, previewSound, setAudioView, setSoundPrefs, soundscapeOn } from "../audio/sound"; // music and effects in every land
 import WorldMapView from "../worldmap/WorldMapView";
 import { FriendshipMoment } from "../rewards/FriendshipMoment";
 import { JungleBackdrop, type JungleVariant, REGION_VARIANT } from "../game/environment";
@@ -52,27 +46,67 @@ import { dueBeats, localDay, nextBeat, storyState } from "../story/progress";
 import { StoryMoment } from "../story/StoryMoment";
 import type { Beat } from "../story/types";
 import { regionUnlocked } from "../worldmap/WorldMapView";
-import type { Mathling } from "../rewards/index";
-import { MATHLINGS } from "../rewards/catalog";
+import type { Wonderling } from "../rewards/index";
+import { WONDERLINGS } from "../rewards/catalog";
 import { REGIONS } from "../rewards/catalog";
 import type { SkillId } from "../core/types";
-import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED } from "../core/constants";
+import type { SoundLandId } from "../audio/soundIds";
+import { ALL_AREAS_OPEN, AUDIO_FEATURE_ENABLED, SHOW_PLAY_GUIDES } from "../core/constants";
 import { masteredSkills } from "../story/progress"; // the skills at or above the mastery bar, for the grown-ups' World key
 import { HOME_LAND } from "../world/graph"; // the Jungle, where the child starts
 import { BiomePainting, OKABE_ITO, tint } from "../world/pieces"; // a land's painting and the World map's sea colours
-import { landMap } from "../world/landMaps"; // whether a land has its painted map
+import { landMap, landMapUrl } from "../world/landMaps"; // whether a land has its painted map, and its painting
+import { openPlaceById } from "../story/lands"; // a place outside the Jungle, for its land's painting
 import { landIsBuilt } from "../world/state"; // whether a land has anything to play yet
 import { TripFade } from "../world/Trip"; // the fade between lands
 
 // Register the renderers this build ships with. Adding a manipulative = one line
-// here + one renderer component (spec §7). gradeAnswer already covers all 7 types.
-registerRenderer("ten_frame_build", TenFrame);
-registerRenderer("number_line_jump", NumberLine);
-registerRenderer("base_ten_compose", BaseTenBlocks);
-registerRenderer("balance_equation", BalanceScale);
-registerRenderer("compare_quantity", Counters);
-registerRenderer("make_ten", MakeTen);
-registerRenderer("fact_recall", FactRecall);
+// here + one renderer component (spec §7). gradeAnswer covers every activity type.
+/**
+ * Every board is its own chunk, loaded when an activity first needs it, so the app entry does not grow with each
+ * new activity kind (the entry was at 100% of its budget on 2026-11-29). The chunks are fetched in idle time after
+ * start-up (`warmRenderers`), so opening an activity stays instant, and the service worker precaches them for offline play.
+ */
+const RENDERER_LOADERS = {
+  ten_frame_build: () => import("../manipulatives/TenFrame"),
+  number_line_jump: () => import("../manipulatives/NumberLine"),
+  base_ten_compose: () => import("../manipulatives/BaseTenBlocks"),
+  balance_equation: () => import("../manipulatives/BalanceScale"),
+  compare_quantity: () => import("../manipulatives/Counters"),
+  make_ten: () => import("../manipulatives/MakeTen"),
+  fact_recall: () => import("../manipulatives/FactRecall"),
+  number_path: () => import("../manipulatives/NumberPath"), // Octopus Cave: Inky's pearl path to 120
+  bar_model: () => import("../manipulatives/BarModel"), // Coral Garden: Clementine's story problems on the bar model
+  add_three: () => import("../manipulatives/AddThree"), // Coral Garden: three schools to add, make ten first
+  pattern_strip: () => import("../manipulatives/PatternStrip"), // Toucan Treetops: Palette's patterns
+  sort_bins: () => import("../manipulatives/SortBins"), // Toucan Treetops: sort, match and count
+  number_bond: () => import("../manipulatives/NumberBond"), // Hammock Hollow: Zen's number bonds
+  quick_look: () => import("../manipulatives/QuickLook"), // Jaguar Rocks: Sage's quick looks
+} satisfies Record<Activity["type"], () => Promise<{ default: ComponentType<RendererProps> }>>;
+
+/** A board behind its lazy chunk: renders nothing for the moment the chunk loads (from the offline cache). */
+function lazyRenderer(load: () => Promise<{ default: ComponentType<RendererProps> }>): ComponentType<RendererProps> {
+  const Board = lazy(load);
+  return function LazyBoard(props: RendererProps) {
+    return (
+      <Suspense fallback={null}>
+        <Board {...props} />
+      </Suspense>
+    );
+  };
+}
+for (const [type, load] of Object.entries(RENDERER_LOADERS)) registerRenderer(type as Activity["type"], lazyRenderer(load));
+
+/** Fetch every board's chunk once the app is idle, so the first activity opens without waiting. Changes nothing else. */
+function warmRenderers(): void {
+  const warm = () => {
+    for (const load of Object.values(RENDERER_LOADERS)) void load().catch(() => {}); // a failed fetch is retried when the board is needed
+  };
+  if (typeof window === "undefined") return;
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warm, { timeout: 4000 });
+  else setTimeout(warm, 1500);
+}
+warmRenderers();
 
 type View = "name" | "name-edit" | "placement" | "home" | "activity" | "sandbox" | "collection" | "journal" | "parent" | "settings" | "world" | "land"; // "world": the World map; "land": a land's page; "name": first launch; "name-edit": from the grown-ups' hub
 
@@ -90,14 +124,14 @@ const BACKGROUND_PREFIX = "background."; // ids look like "background.fact_fores
  * the chosen background id, the motion flags. Returns the jungle painting for the starting path or a
  * place, or the whole-jungle map painting.
  */
-function ChosenBackdrop({ backgroundId, calm, reducedMotion }: { backgroundId: string | undefined; calm: boolean; reducedMotion: boolean }) {
+function ChosenBackdrop({ backgroundId, calm, calmGuide, reducedMotion }: { backgroundId: string | undefined; calm: boolean; calmGuide: boolean; reducedMotion: boolean }) {
   const item = backgroundId ? rewardById(backgroundId) : undefined; // the chosen background, if it is a known one
   if (item && item.art.source === "jungle-scene" && backgroundId === `${BACKGROUND_PREFIX}jungle_map`) {
     // The whole jungle as one wide picture, covering the screen behind the content.
     return <div aria-hidden="true" data-testid="chosen-backdrop" data-background={backgroundId} className="absolute inset-0" style={{ backgroundImage: `url(${rewardArtUrl(item)})`, backgroundSize: "cover", backgroundPosition: "center" }} />;
   }
   const region = backgroundId?.startsWith(BACKGROUND_PREFIX) ? backgroundId.slice(BACKGROUND_PREFIX.length) : ""; // "fact_forest" from "background.fact_forest"
-  return <JungleBackdrop variant={REGION_VARIANT[region] ?? "journey"} calm={calm} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
+  return <JungleBackdrop variant={REGION_VARIANT[region] ?? "journey"} calm={calm} calmGuide={calmGuide} reducedMotion={reducedMotion} />; // a place's painting, or the jungle path
 }
 
 /** The field journal is opened from the map, so it loads on the first visit instead of with the app. */
@@ -125,7 +159,7 @@ const STORY_SEEN_KEY = "storySeen";
  * backlog of thank-yous: the moments already earned count as seen; the prologue still plays.
  */
 async function loadStoryMemory(
-  db: IDBPDatabase<MathlingsDB>,
+  db: IDBPDatabase<WonderlingsDB>,
   masteryRows: readonly { skill: SkillId; pKnown: number; lastSeenAt?: number }[],
   ownedIds: readonly string[],
 ): Promise<{ seen: Set<string>; due: Set<SkillId> }> {
@@ -136,7 +170,7 @@ async function loadStoryMemory(
   );
   if (Array.isArray(raw)) return { seen: new Set(raw.filter((k): k is string => typeof k === "string")), due };
   const pKnown = Object.fromEntries(masteryRows.map((r) => [r.skill, r.pKnown]));
-  const earned = new Set(MATHLINGS.filter((m) => ownedIds.includes(m.id)).map((m) => m.skill));
+  const earned = new Set(WONDERLINGS.filter((m) => ownedIds.includes(m.id)).map((m) => m.skill));
   const backlog = dueBeats({ pKnown, earned }).filter((b) => b.kind === "place_helped" || b.kind === "land_helped").map((b) => b.key);
   return { seen: new Set(backlog), due };
 }
@@ -169,11 +203,12 @@ function Screen({
   backdrop?: ReactNode;
   children: ReactNode;
 }) {
+  const calmGuide = !view.startsWith("activity") || SHOW_PLAY_GUIDES; // no calm-mode Zen behind play while no guide is drawn
   return (
     // Exactly one screen tall and never scrolls (Tyler, 2026-11-01: "I don't want the kids to have to scroll at all"):
     // each view lays itself out inside this frame.
     <main className="relative flex h-[100dvh] flex-col overflow-hidden px-3 py-2 sm:px-8 sm:py-4">
-      {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
+      {backdrop ?? (variant ? <JungleBackdrop variant={variant} calm={calm} calmGuide={calmGuide} reducedMotion={reducedMotion} /> : <ChosenBackdrop backgroundId={background} calm={calm} calmGuide={calmGuide} reducedMotion={reducedMotion} />)} {/* the given painting, else this screen's scene, else the child's chosen background */}
       <div key={view} data-testid="screen" data-view={view} className={`jg-view-in relative z-10 flex min-h-0 flex-1 flex-col ${grownUp ? "overflow-y-auto" : ""}`}>
         <Suspense fallback={null}>{children}</Suspense> {/* a lazy screen shows nothing for the moment its chunk loads (from the offline cache) */}
       </div>
@@ -193,7 +228,7 @@ function Screen({
  */
 export default function App() {
   const osReducedMotion = useReducedMotion();
-  const dbRef = useRef<IDBPDatabase<MathlingsDB> | null>(null);
+  const dbRef = useRef<IDBPDatabase<WonderlingsDB> | null>(null);
   const sessionRef = useRef<Session | null>(null);
 
   const [ready, setReady] = useState(false);
@@ -205,7 +240,7 @@ export default function App() {
   const [view, setView] = useState<View>("home");
   const [gateOpen, setGateOpen] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
-  const [celebration, setCelebration] = useState<Mathling[]>([]);
+  const [celebration, setCelebration] = useState<Wonderling[]>([]);
   const [regionId, setRegionId] = useState<string | null>(null);
   // The land the child is in (the Jungle until they travel), the trip being played, and whether the land page greets them.
   const [currentLandId, setCurrentLandId] = useState<string>(HOME_LAND); // the land the child is in, ringed on the World map
@@ -231,7 +266,7 @@ export default function App() {
   useEffect(() => {
     let live = true;
     (async () => {
-      const database = await openMathlingsDB();
+      const database = await openWonderlingsDB();
       const loadedSettings = await loadSettings(database);
       const masteryRows = await database.getAll("mastery");
       const m: MasteryState = {};
@@ -295,8 +330,8 @@ export default function App() {
   }, [reducedMotion, settings.playMotion]);
 
   const pKnown = useMemo(() => Object.fromEntries(Object.entries(mastery).map(([k, v]) => [k, v.pKnown])), [mastery]);
-  // Skills whose Mathling is collected count as helped for good, even after a review slip.
-  const earned = useMemo(() => new Set(MATHLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
+  // Skills whose Wonderling is collected count as helped for good, even after a review slip.
+  const earned = useMemo(() => new Set(WONDERLINGS.filter((m) => owned.has(m.id)).map((m) => m.skill)), [owned]);
   const story = useMemo(() => storyState({ pKnown, earned, bypassLocks: openAllAreas }), [pKnown, earned, openAllAreas]);
   const beat = useMemo(
     () =>
@@ -320,7 +355,7 @@ export default function App() {
 
   // The answer is recorded as the celebration opens (so leaving mid-beat keeps it), and the next
   // item is shown when the beat ends. Whether it masters a skill is read before it is recorded.
-  const pendingRef = useRef<{ id: string; mastered: boolean; earned: Promise<Mathling[]> } | null>(null);
+  const pendingRef = useRef<{ id: string; mastered: boolean; earned: Promise<Wonderling[]> } | null>(null);
 
   const goHome = useCallback(() => {
     const s = sessionRef.current;
@@ -342,6 +377,7 @@ export default function App() {
 
   // Travel to a land: the Jungle's own journey map, or any other land's page, with the fade into it.
   const openLand = useCallback((landId: string, via: "world" | "signpost") => {
+    playSfx("travel", { to: landId as SoundLandId }); // the whoosh and the destination's tune, under the trip fade
     setCurrentLandId(landId); // Newton is now in this land
     setGreetLand(via === "world"); // a signpost's host is still talking, so the page stays quiet
     setTrip((t) => ({ landId, key: (t?.key ?? 0) + 1 })); // play the trip
@@ -373,7 +409,13 @@ export default function App() {
     // so the mastery signal is whether they got it on the first try. A miss-then-
     // correct is a slip → BKT sees correct:false and the skill stays in rotation.
     const mastered = s.wouldMaster(firstTry);
-    pendingRef.current = { id: item.id, mastered, earned: s.submit({ correct: firstTry }) };
+    const earned = s.submit({ correct: firstTry });
+    pendingRef.current = { id: item.id, mastered, earned };
+    // A friend earned: the land's reward cue, inside this celebration beat (it takes over the celebration cue,
+    // so a moment never stacks two; the next question is not asked over it). Once per moment.
+    earned.then((friends) => {
+      if (friends.length > 0) playSfx("reward");
+    }, () => {});
   }, []);
 
   const handleComplete = useCallback(async (grade: Grade, firstTry: boolean) => {
@@ -405,10 +447,20 @@ export default function App() {
     if (db) void saveSettings(db, next);
   }, []);
 
-  // Every sound (narration, device-voice fallback, chimes) follows the saved volume; muted means 0.
+  // Every sound (narration, device-voice fallback, music, effects) follows the saved volume; muted means 0.
   useEffect(() => {
     setMasterVolume(settings.audio ? settings.volume : 0); // push the current level to the audio modules
   }, [settings.audio, settings.volume]);
+
+  // Music and effects follow the grown-up's levels (0 while Sound is off) and calm mode.
+  const levels = soundLevels(settings);
+  useEffect(() => {
+    setSoundPrefs({ music: levels.music, effects: levels.effects, calm: levels.calm });
+  }, [levels.music, levels.effects, levels.calm]);
+  // And where the child is: each land's own music and nature sounds, silence on the name screens.
+  useEffect(() => {
+    setAudioView({ view: ready ? view : "loading", landId: currentLandId, regionId, gateOpen, storyMoment: beat !== null });
+  }, [ready, view, currentLandId, regionId, gateOpen, beat]);
 
   // The speaker button: mute, quieter, louder. Only when the game has sound at all.
   const soundButton = AUDIO_FEATURE_ENABLED ? (
@@ -515,7 +567,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "mathlings-backup.json";
+    a.download = "wonderlings-backup.json";
     a.click();
     URL.revokeObjectURL(url);
   }, []);
@@ -627,7 +679,7 @@ export default function App() {
     return (
       <Screen view="collection" background={backgroundId} calm={calm} reducedMotion={reducedMotion}>
         <MyJungleView
-          owned={new Set([...owned, ...rewardIds])} // Mathlings collected plus every reward saved (the same ids for characters)
+          owned={new Set([...owned, ...rewardIds])} // Wonderlings collected plus every reward saved (the same ids for characters)
           choices={choices} // the picks in effect
           onChoose={chooseReward} // save a pick, apply a theme
           onBack={goHome}
@@ -646,6 +698,8 @@ export default function App() {
           onChange={persistSettings}
           onBack={() => setView("parent")}
           soundAvailable={AUDIO_FEATURE_ENABLED}
+          soundscapeAvailable={soundscapeOn()} // the Music and Sound effects rows, once the soundscape is on
+          onPreview={previewSound} // hear a new level
           deviceReducesMotion={osReducedMotion}
           reducedMotion={reducedMotion}
         />
@@ -693,11 +747,15 @@ export default function App() {
     const picked = choices.background !== undefined; // the child chose a background in My Jungle
     // The play screen stands in the child's chosen background when there is one, else in its place's own painting.
     const variant = picked ? undefined : (regionId && REGION_VARIANT[regionId]) || "journey";
+    // A place in another land (the Coral Reef) stands on that land's painting instead of the jungle path.
+    const awayLand = !picked && regionId && !REGION_VARIANT[regionId] ? openPlaceById(regionId)?.land.id : undefined;
+    const awayBackdrop =
+      awayLand && landMap(awayLand) ? <div aria-hidden="true" data-testid="land-backdrop" data-land={awayLand} className="absolute inset-0" style={{ backgroundImage: `url(${landMapUrl(awayLand)})`, backgroundSize: "cover", backgroundPosition: "center" }} /> : undefined;
     if (!activity) {
       return (
-        <Screen background={backgroundId} view="activity-empty" variant={variant} calm={calm} reducedMotion={reducedMotion}>
+        <Screen background={backgroundId} view="activity-empty" variant={variant} backdrop={awayBackdrop} calm={calm} reducedMotion={reducedMotion}>
           <div className="mx-auto flex max-w-2xl flex-col items-center gap-6">
-            <HostSpeech animal="newton" state="celebrate1" reducedMotion={reducedMotion} calm={calm}>
+            <HostSpeech animal="newton" state="celebrate1" reducedMotion={reducedMotion} calm={calm} figure={SHOW_PLAY_GUIDES}>
               <output className="block text-xl font-bold leading-snug">
                 Nothing to practise here right now. Come back later and there will be more to review!
               </output>
@@ -710,9 +768,10 @@ export default function App() {
       );
     }
     return (
-      <Screen background={backgroundId} view="activity" variant={variant} calm={calm} reducedMotion={reducedMotion}>
-        {/* The sound button floats in the top-right corner, over the scene, never in the board's way. */}
-        <div className="absolute top-0 right-0 z-30">{soundButton}</div>
+      <Screen background={backgroundId} view="activity" variant={variant} backdrop={awayBackdrop} calm={calm} reducedMotion={reducedMotion}>
+        {/* The sound button sits in the top-right corner, beside the words; on a sideways phone it moves next to
+            the Map button at the top of the words column, so the board on the right is never under it. */}
+        <div className="absolute top-0 right-0 z-30 short:right-auto short:left-[8.5rem]">{soundButton}</div>
         <button
           type="button"
           data-testid="activity-back"
@@ -812,7 +871,7 @@ export default function App() {
         onSignpost={(to) => openLand(to, "signpost")} // the Jungle's arrows lead to its neighbours
         audioEnabled={speechOn}
         greeting={personalise(MAP_GREETING, childName)} // "Tap a place to play, Mia!" (or without the name)
-        buddy={buddy} // the Mathling the child picked to keep them company, in the title
+        buddy={buddy} // the Wonderling the child picked to keep them company, in the title
       />
       </div>
       {tripLayer} {/* the fade into the Jungle when the child arrives from another land */}

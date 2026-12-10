@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CELEBRATE_MS_CALM, NARRATION_RATE } from "../core/constants";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CELEBRATE_MS_CALM, NARRATION_RATE, SHOW_PLAY_GUIDES } from "../core/constants";
 import type { Activity, CpaLevel } from "../core/types";
 import type { Grade } from "./kernel";
 import { getRenderer } from "./registry";
@@ -17,9 +17,9 @@ import { usePoseOnly } from "../game/characters/motionGate";
 import { CALMER, guideFor, HINT_GUIDE, MILESTONE, regionOf } from "../game/guides";
 import { PALETTE } from "../game/palette";
 import { type PieceSkin, praiseFor, storyFor } from "../game/story";
-import { useShortScreen } from "../game/viewport";
+import { useMediaQuery, useShortScreen } from "../game/viewport";
 import { BoardFitContext } from "../game/boardFit"; // the box the board must fit (no scrolling)
-import { GuideCorner } from "./GuideCorner"; // the tappable guide and its speech bubbles
+import { PlayWords } from "./PlayWords"; // the task, hint and praise in their own row, never over the board
 import { TAP_ME_LINE } from "./guideTalk"; // the guide's "tap me" offer
 import { abstractHint, isSpatialActivity } from "../manipulatives/abstractSentence";
 import "../game/jungle.css";
@@ -32,30 +32,6 @@ const PRAISE_BREATH_MS = 400;
  * the end; the excited human-reference praise clips run a few seconds when recorded.
  */
 const PRAISE_HOLD_CAP_MS = 8000 / NARRATION_RATE;
-/**
- * True on a narrow screen (a phone held upright), where the guide and Newton are drawn smaller so the
- * speech bubbles keep room for their words.
- */
-function useNarrow(): boolean {
-  const query = "(max-width: 639px)";
-  const read = () => {
-    try {
-      return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
-    } catch {
-      return false;
-    }
-  };
-  const [narrow, setNarrow] = useState(read);
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia(query);
-    const on = () => setNarrow(mq.matches);
-    mq.addEventListener?.("change", on);
-    return () => mq.removeEventListener?.("change", on);
-  }, []);
-  return narrow;
-}
-
 /** What "Show me with ..." offers, by the concrete story prop. */
 const CONCRETE_NOUN: Partial<Record<PieceSkin, string>> = {
   banana: "bananas",
@@ -64,6 +40,7 @@ const CONCRETE_NOUN: Partial<Record<PieceSkin, string>> = {
   bamboo: "bamboo and nuts",
   frog: "Rhythm",
   stone: "stones",
+  inky: "Inky's pearls",
 };
 
 type Celebration = "celebrate1" | "celebrate2" | "celebrate3";
@@ -117,16 +94,19 @@ function ZenBreath({ misses, motion, reducedMotion, calm }: { misses: number; mo
   return (
     <div
       data-testid="zen-support"
-      data-animal={CALMER}
+      data-animal={SHOW_PLAY_GUIDES ? CALMER : undefined}
       className={`${motion ? "slide-in " : ""}flex items-center gap-4 rounded-[24px] border-[3px] border-jg-ink bg-[#EEF9F4] px-4 py-2 text-jg-ink`}
     >
-      <div aria-hidden="true" className="relative shrink-0" style={{ width: 76, height: 76 }}>
-        <svg aria-hidden="true" width={76} height={76} viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
+      <div aria-hidden="true" className="relative shrink-0" style={{ width: SHOW_PLAY_GUIDES ? 76 : 40, height: SHOW_PLAY_GUIDES ? 76 : 40 }}>
+        {/* a breathing circle; with the guides drawn, Zen sits in it */}
+        <svg aria-hidden="true" width="100%" height="100%" viewBox="0 0 92 92" style={{ position: "absolute", inset: 0 }}>
           <circle className={motion ? "zen-breath" : undefined} cx={46} cy={50} r={42} fill={PALETTE.mint} />
         </svg>
-        <div style={{ position: "relative" }}>
-          <Character animal={CALMER} state="support" pulse={misses} size={76} reducedMotion={reducedMotion} calm={calm} />
-        </div>
+        {SHOW_PLAY_GUIDES && (
+          <div style={{ position: "relative" }}>
+            <Character animal={CALMER} state="support" pulse={misses} size={76} reducedMotion={reducedMotion} calm={calm} />
+          </div>
+        )}
       </div>
       <p className="m-0 text-lg font-bold">
         Zen says: let&apos;s take a slow breath together. Breathe in… and out. Then we&apos;ll try again.
@@ -136,8 +116,84 @@ function ZenBreath({ misses, motion, reducedMotion, calm }: { misses: number; mo
 }
 
 /**
+ * Boards that need the screen's whole width (ten pearls to a string, the bar model's long rooms, two ten-frames side by side): on a sideways phone their words sit in
+ * the top band beside the Map and sound buttons rather than in a column beside the board.
+ */
+const WIDE_BOARDS: ReadonlySet<Activity["type"]> = new Set<Activity["type"]>(["number_path", "bar_model", "add_three"]);
+
+/** Boards laid out as plain HTML and answered by taps only: `FitToBox` may shrink these to their box. */
+const TAP_BOARDS: ReadonlySet<Activity["type"]> = new Set<Activity["type"]>(["compare_quantity", "fact_recall", "quick_look"]);
+
+/** A board drawn smaller than this fraction of its size is not worth shrinking for (rounding, a pixel or two). */
+const FIT_SLACK = 0.985;
+
+/**
+ * Shrinks a board that is taller or wider than its box until it fits, so no control falls off the bottom of
+ * the screen. Boards drawn on the Stage size themselves to the box already and are left at full size; the
+ * boards laid out as plain HTML (the banana bunches, the number pad, the quick-look cards) are shrunk here
+ * when a phone is too small for them. Only tap-only boards are shrunk (`enabled`): a board a child drags on maps
+ * the pointer through its own scale, which a CSS transform here would throw off. `sceneRoomInBox` looks through this wrapper (`data-board-fit`) to the
+ * renderer itself, so the Stage's own fit is measured exactly as before.
+ */
+function FitToBox({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    if (!enabled) {
+      setScale(1);
+      return;
+    }
+    const el = ref.current;
+    // The board box is this wrapper's parent. (Not the board's ref: a parent's ref is attached after this
+    // child's layout effect runs, so it would still be empty here.)
+    const outer = el?.parentElement;
+    if (!el || !outer) return;
+    const measure = () => {
+      const h = el.scrollHeight; // the board's height, including anything that spills past the box (a transform does not change it)
+      const w = el.scrollWidth;
+      if (!h || !outer.clientHeight) return; // not laid out yet
+      const raw = Math.min(1, outer.clientHeight / h, outer.clientWidth / Math.max(w, 1));
+      const next = raw >= FIT_SLACK ? 1 : raw;
+      setScale((s) => (Math.abs(s - next) < 0.002 ? s : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    ro.observe(outer);
+    for (const child of Array.from(el.children)) ro.observe(child);
+    // A board loads as its own chunk, so the renderer's root can arrive after this runs: watch for it.
+    const mo =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            for (const child of Array.from(el.children)) ro.observe(child);
+            measure();
+          });
+    mo?.observe(el, { childList: true });
+    return () => {
+      ro.disconnect();
+      mo?.disconnect();
+    };
+  }, [enabled]);
+  const shrunk = scale < 1;
+  return (
+    <div
+      ref={ref}
+      data-board-fit=""
+      data-fit-scale={shrunk ? scale.toFixed(3) : undefined}
+      // As tall as the box, so a board that fills its box (h-full) still does; a board that spills past it is shrunk.
+      className="h-full"
+      style={shrunk ? { transform: `scale(${scale})`, transformOrigin: "top center" } : undefined}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
  * Mounts the registered renderer for `activity` and drives it through the activity lifecycle via
- * `useActivityMachine` (grading, chimes, the celebration timer and the single `onComplete` call).
+ * `useActivityMachine` (grading, sound effects, the celebration timer and the single `onComplete` call).
  *
  * This component owns the jungle around the board: the region's guide asking for the favour in a
  * speech bubble, Echo's read-again control, Newton's hints, Zen's breath, Journey's milestone
@@ -169,8 +225,10 @@ export function ActivityPlayer({
   // Resets per activity because App keys this component on id.
   const [forcedConcrete, setForcedConcrete] = useState(false);
   const motion = !usePoseOnly(reducedMotion, calmMode);
-  const narrow = useNarrow();
-  const short = useShortScreen();
+  const narrow = useMediaQuery("(max-width: 639px)"); // a phone held upright
+  const short = useShortScreen(); // a phone held sideways
+  const compact = narrow || short; // the words row tightens on a phone
+  const wideBoard = WIDE_BOARDS.has(activity.type); // on a sideways phone its words go above it, not beside it
 
   const region = regionOf(activity);
   const guide = guideFor(activity);
@@ -202,7 +260,9 @@ export function ActivityPlayer({
     (firstTry: boolean) => (motion ? STATE_DURATION_MS[celebrationFor(firstTry)] : CELEBRATE_MS_CALM),
     [celebrationFor, motion],
   );
-  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, onAnswered, onComplete });
+  // A mastered skill's win (the big celebration) plays the land's celebration cue in place of the correct-answer sound.
+  const winSound = useCallback((firstTry: boolean) => (celebrationFor(firstTry) === "celebrate3" ? "celebrate" : "correct") as "correct" | "celebrate", [celebrationFor]);
+  const machine = useActivityMachine({ activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs, winSound, onAnswered, onComplete });
   const Renderer = getRenderer(activity.type);
   const { phase } = machine;
 
@@ -304,7 +364,6 @@ export function ActivityPlayer({
   const sayNudge = useCallback(() => {
     if (audioEnabled) void speakText(TAP_ME_LINE, guide);
   }, [audioEnabled, guide]);
-  const hush = useCallback(() => stopSpeaking(), []); // tapping a bubble closed also stops its line
 
   if (!Renderer) {
     // Safe fallback for an unregistered activity type (spec §17).
@@ -360,7 +419,7 @@ export function ActivityPlayer({
     phase.name === "hinting" ? (
       <>
         {correction && <CorrectionPanel correction={correction} audioEnabled={audioEnabled} onSpeak={speak} />}
-        {hint && <HintPanel hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} />}
+        {hint && <HintPanel key={hintSerial} hint={hint} audioEnabled={audioEnabled} onSpeak={correction ? undefined : speak} onReplay={speak ? () => speak(correction ? `${correction.speech} ${hint.speech}` : hint.speech) : undefined} />}
         {hintMisses >= 3 && <ZenBreath misses={hintMisses} motion={motion} reducedMotion={reducedMotion} calm={calmMode} />}
         {cpaLevel !== "concrete" && (isSpatialActivity(activity) || activity.type === "fact_recall") && (
           <button
@@ -369,15 +428,25 @@ export function ActivityPlayer({
             onClick={() => setForcedConcrete(true)}
             className="flex min-h-14 cursor-pointer items-center gap-2 self-start rounded-2xl border-[3px] border-jg-ink bg-jg-mint px-4 py-2 font-bold text-jg-ink shadow-[0_4px_0_var(--color-jg-ink)] transition-transform duration-150 hover:scale-105 active:translate-y-1"
           >
-            <PropIcon skin={concreteProp} size={26} />
+            <PropIcon skin={concreteProp} size={26} figures={SHOW_PLAY_GUIDES} />
             Show me with {CONCRETE_NOUN[concreteProp] ?? "real things"}
           </button>
         )}
       </>
     ) : null;
-  // What Newton says first (the correction when there is one), for how long his bubble stays up.
-  const hintSpoken = correction ? correction.speech : (hint?.speech ?? "");
-  const cornerSize = short ? 64 : narrow ? 76 : 112; // the guide's size in the corner
+
+  const praiseCard =
+    phase.name === "celebrating" ? (
+      <FeedbackBeat
+        grade={phase.grade}
+        firstTry={phase.firstTry}
+        praise={praiseFor(activity, phase.firstTry, cpaLevel)}
+        reducedMotion={reducedMotion}
+        calmMode={calmMode}
+        onContinue={machine.skipBeat}
+        compact={compact}
+      />
+    ) : null;
 
   return (
     <section
@@ -387,18 +456,47 @@ export function ActivityPlayer({
       data-region={region}
       data-guide={guide}
       data-guide-state={director.state}
-      // The whole activity is one screen tall and never scrolls: the board takes the height that is left.
-      className="relative flex h-full min-h-0 flex-col"
+      data-activity-type={activity.type}
+      // The whole activity is one screen tall and never scrolls. The words take their own row (a column on a
+      // sideways phone) and the board takes the room that is left, so nothing ever sits on top of the board.
+      className={`relative flex h-full min-h-0 flex-col ${wideBoard ? "" : "short:flex-row short:gap-3"}`}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
-      {/* The task in words for screen readers and keyboard focus; on screen it lives in the guide's bubble. */}
-      <p ref={askRef} tabIndex={-1} data-testid="story-ask" data-speaking={speaking ? "true" : undefined} className="sr-only">
-        {story.ask}
-      </p>
+      {/* The words: under the Map and sound buttons on an upright phone, between them on a tablet, in a
+          column below the Map button on a sideways phone (a board that needs the whole width, like the pearl
+          path's strings of ten, keeps the words in the top band beside the two buttons instead). */}
+      <div
+        data-testid="words-column"
+        className={`relative z-20 flex shrink-0 flex-col pt-16 sm:min-h-16 sm:pl-40 sm:pr-20 sm:pt-0 ${
+          wideBoard
+            ? "short:min-h-14 short:pl-[12.25rem] short:pr-0 short:pt-0 short:[&_[data-testid=story-ask]]:py-0.5 short:[&_[data-testid=story-ask]]:text-[13px] short:[&_[data-testid=story-ask]]:leading-tight"
+            : "short:w-[clamp(12rem,38vw,19rem)] short:min-h-0 short:overflow-y-auto short:pl-0 short:pr-0 short:pt-16 short:[&_[data-testid=story-ask]]:text-sm"
+        }`}
+      >
+        <PlayWords
+          ask={story.ask}
+          askRef={askRef}
+          speaking={speaking}
+          onSayAsk={sayAskAgain}
+          onSayNudge={sayNudge}
+          hint={hintNode}
+          praise={praiseCard}
+          quietKey={quietKey}
+          awaiting={phase.name === "awaitingAttempt" || phase.name === "hinting"}
+          compact={compact}
+          motion={motion}
+          guide={guide}
+          hintGuide={HINT_GUIDE}
+          guideState={director.state}
+          pulse={director.pulse}
+          reducedMotion={reducedMotion}
+          calm={calmMode}
+        />
+      </div>
 
-      {/* The board fills the room below the Map and sound buttons (beside them on a sideways phone). */}
-      <div className="relative flex min-h-0 flex-1 flex-col pt-16 short:pt-1">
+      {/* The board fills the room left below (or beside) the words. */}
+      <div className={`relative flex min-h-0 min-w-0 flex-1 flex-col pt-2 ${wideBoard ? "short:pt-0" : "short:pt-1"}`}>
         <BoardFitContext.Provider value={boardRef}>
           <div
             ref={boardRef}
@@ -408,40 +506,26 @@ export function ActivityPlayer({
             // No frame and no glow: the pieces sit straight on the place's stage in the scene.
             className={`relative min-h-0 flex-1 ${nudging ? "board-nudge" : ""}`}
           >
-            <Renderer
-              activity={activity}
-              reducedMotion={reducedMotion}
-              calmMode={calmMode}
-              celebrating={celebrating}
-              bigCelebration={bigCelebration}
-              demonstrating={director.state === "demonstrate"}
-              onAnswer={machine.commit}
-              onUntouchedDone={machine.requestHint}
-              onSceneEvent={touch}
-              cpaLevel={cpaLevel}
-              hintHighlight={hint?.highlight}
-            />
+            <FitToBox enabled={TAP_BOARDS.has(activity.type) || cpaLevel === "abstract"}>
+              <Renderer
+                activity={activity}
+                reducedMotion={reducedMotion}
+                calmMode={calmMode}
+                celebrating={celebrating}
+                bigCelebration={bigCelebration}
+                demonstrating={director.state === "demonstrate"}
+                onAnswer={machine.commit}
+                onUntouchedDone={machine.requestHint}
+                onSceneEvent={touch}
+                cpaLevel={cpaLevel}
+                hintHighlight={hint?.highlight}
+              />
+            </FitToBox>
           </div>
         </BoardFitContext.Provider>
 
-        {/* The praise card rests over the lower board, so what the child built stays in view. */}
-        {phase.name === "celebrating" && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-6 z-40 flex justify-center px-4">
-            <div className="pointer-events-auto">
-              <FeedbackBeat
-                grade={phase.grade}
-                firstTry={phase.firstTry}
-                praise={praiseFor(activity, phase.firstTry, cpaLevel)}
-                reducedMotion={reducedMotion}
-                calmMode={calmMode}
-                onContinue={machine.skipBeat}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* A mastered skill: Journey the Butterfly flies in to celebrate the growth. */}
-        {phase.name === "celebrating" && won === "celebrate3" && (
+        {/* A mastered skill: Journey the Butterfly flies in to celebrate the growth (only with the guides drawn). */}
+        {SHOW_PLAY_GUIDES && phase.name === "celebrating" && won === "celebrate3" && (
           <div aria-hidden="true" data-testid="journey" data-animal={MILESTONE} className="pointer-events-none absolute right-[4%] top-0 z-30">
             <div className={motion ? "journey-flight" : undefined}>
               <Character animal={MILESTONE} state="celebrate3" size={120} reducedMotion={reducedMotion} calm={calmMode} />
@@ -449,30 +533,6 @@ export function ActivityPlayer({
           </div>
         )}
       </div>
-
-      {/* The guide in the corner: its bubble shows the task, tap it to hear it again; Newton joins after a miss. */}
-      <GuideCorner
-        guide={guide}
-        state={director.state}
-        pulse={director.pulse}
-        ask={story.ask}
-        askSpokenMs={audioEnabled ? narrationDurationMs(story.ask, guide) : null}
-        onSayAsk={sayAskAgain}
-        onHush={hush}
-        onSayNudge={sayNudge}
-        hintGuide={HINT_GUIDE}
-        hint={hintNode}
-        hintKey={hintSerial}
-        hintText={hintSpoken}
-        hintSpokenMs={audioEnabled && hintSpoken ? narrationDurationMs(hintSpoken, HINT_GUIDE) : null}
-        quietKey={quietKey}
-        awaiting={phase.name === "awaitingAttempt" || phase.name === "hinting"}
-        celebrating={celebrating}
-        size={cornerSize}
-        motion={motion}
-        reducedMotion={reducedMotion}
-        calm={calmMode}
-      />
     </section>
   );
 }

@@ -46,7 +46,8 @@ import {
 import Stage from "../game/Stage";
 import DoneButton from "../game/DoneButton";
 import AbstractPad from "./AbstractPad";
-import { Boulder, LogBeam, PixelOnLog, RiverBed, WovenPan } from "../game/boards";
+import { Boulder, ClamPan, LogBeam, PixelOnLog, RiverBed, SeaFloor, WovenPan } from "../game/boards";
+import { boardThemeFor } from "../game/guides";
 import { PALETTE } from "../game/palette";
 
 const INK = PALETTE.ink;
@@ -106,6 +107,7 @@ function BalanceBoard({
   const pan = scene.snaps.find((s) => s.id === PAN_SNAP_ID);
   const placed = pan ? pan.occupants.length : 0;
   const state = balanceState(placed, spec.shownValue);
+  const clam = boardThemeFor(activity) === "clam"; // Shell Beach: shells on a clam seesaw, no river and no chameleon
 
   // The known side's weight is drawn (not pieces); the missing side's weight is the stones on its pan.
   const lever: StageLever = useMemo(
@@ -202,13 +204,13 @@ function BalanceBoard({
     </g>
   ) : (
     <g>
-      <RiverBed width={SCENE_W} floorY={FLOOR_Y} />
+      {clam ? <SeaFloor width={SCENE_W} floorY={FLOOR_Y} /> : <RiverBed width={SCENE_W} floorY={FLOOR_Y} />}
       <Boulder cx={PIVOT_X} top={PIVOT_Y} bottom={FLOOR_Y + 4} halfWidth={FULCRUM_HALF_W + 6} />
       {beam(
         view,
         <>
           <LogBeam cx={PIVOT_X} cy={PIVOT_Y} half={BEAM_HALF} thick={BEAM_H} />
-          <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />
+          {!clam && <PixelOnLog cx={PIVOT_X} cy={PIVOT_Y - BEAM_H / 2 - 1} balanced={state === "balanced"} uid={uid} />}
         </>,
       )}
       {[PIVOT_X - BEAM_HALF, PIVOT_X + BEAM_HALF].map((x) =>
@@ -216,10 +218,17 @@ function BalanceBoard({
           view,
           x,
           <>
-            <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />
+            {clam ? <ClamPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} /> : <WovenPan x={x} top={PIVOT_Y} panY={panY} halfWidth={PAN_HALF_W} height={PAN_H} />}
             {/* The known side's river stones, already resting on its pan. */}
             {x === knownX &&
-              knownStones.map((p, i) => (
+              knownStones.map((p, i) =>
+                clam ? (
+                  // Shell Beach: the same little scallops the child puts on the other pan
+                  <g key={i} transform={`translate(${knownX + p.x} ${panY + PAN_H / 2 + p.y})`}>
+                    <path d={`M 0 ${DISC_R} C ${-DISC_R * 1.2} ${DISC_R}, ${-DISC_R * 1.2} ${-DISC_R}, 0 ${-DISC_R} C ${DISC_R * 1.2} ${-DISC_R}, ${DISC_R * 1.2} ${DISC_R}, 0 ${DISC_R} Z`} fill={PALETTE.peach} stroke={INK} strokeWidth={1.8} />
+                    <path d={`M 0 ${DISC_R} L ${-DISC_R * 0.5} ${-DISC_R * 0.7} M 0 ${DISC_R} L 0 ${-DISC_R} M 0 ${DISC_R} L ${DISC_R * 0.5} ${-DISC_R * 0.7}`} stroke={INK} strokeWidth={1} opacity={0.5} />
+                  </g>
+                ) : (
                 <ellipse
                   key={i}
                   cx={knownX + p.x}
@@ -230,7 +239,8 @@ function BalanceBoard({
                   stroke={INK}
                   strokeWidth={1.8}
                 />
-              ))}
+                ),
+              )}
           </>,
         ),
       )}
@@ -259,7 +269,9 @@ function BalanceBoard({
         label={
           pictorial
             ? `Balance drawing: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and dots to put on it`
-            : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
+            : clam
+              ? `Clam seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and shells to put on it`
+              : `Log seesaw: ${spec.shownLabel} on the ${spec.shownSide} side, an empty pan on the ${spec.missing} side, and river stones to put on it`
         }
         decor={decor}
         lever={lever}

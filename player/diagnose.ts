@@ -1,5 +1,7 @@
 import type { Activity, Expr } from "../core/types";
 import type { Answer } from "./kernel";
+import { addThreeTotal, barKey, barUnknownSlot, barWhole } from "../core/garden";
+import { lastRun } from "../core/treetops"; // how long a growing pattern's last group is
 
 /**
  * Inline Expr evaluator — kept local so `diagnose` stays pure and free of a
@@ -118,6 +120,101 @@ export function diagnose(activity: Activity, answer: Answer): string | undefined
       return undefined;
     }
 
+    case "number_path": {
+      if (answer.kind !== "position") return undefined;
+      const { value } = answer;
+      const { start, target, step } = activity;
+      if (value === start) return "pearlpath.didnt-move";
+      // Went the other way from the start (on instead of back, or down a string instead of up).
+      if ((target > start && value < start) || (target < start && value > start)) return "pearlpath.wrong-direction";
+      // Ten more or less is one string down or up; one pearl along is one more or less.
+      if (step === 10 && Math.abs(value - start) === 1) return "pearlpath.one-not-ten";
+      if (Math.abs(value - target) === 1) return "pearlpath.off-by-one";
+      // The right place in the wrong string of ten: the decade slipped (often crossing a ten or 100).
+      if (Math.abs(value - target) === 10) return "pearlpath.wrong-string";
+      return undefined;
+    }
+
+    case "bar_model": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      const slot = barUnknownSlot(activity);
+      const whole = barWhole(activity);
+      if (slot === "whole") {
+        // Gave one school instead of putting both together.
+        if (value === activity.parts[0] || value === activity.parts[1]) return "barmodel.one-part-only";
+      } else {
+        const known = activity.parts[slot === 0 ? 1 : 0];
+        // A part is missing: adding the two numbers shown is the classic story-problem slip.
+        if (value === whole + known) return "barmodel.added-the-numbers";
+        // Gave the whole (the number the story ended or started with) as the part.
+        if (value === whole) return "barmodel.gave-the-whole";
+      }
+      if (Math.abs(value - barKey(activity)) === 1) return "barmodel.off-by-one";
+      return undefined;
+    }
+
+    case "add_three": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      const [a, b, c] = activity.addends;
+      // Added two of the schools and forgot the third.
+      if (value === a + b || value === a + c || value === b + c) return "addthree.missed-a-school";
+      if (Math.abs(value - addThreeTotal(activity)) === 1) return "addthree.off-by-one";
+      return undefined;
+    }
+
+    case "pattern_strip": {
+      if (answer.kind !== "sequence") return undefined;
+      const { value } = answer;
+      const want = activity.answer;
+      // A growing pattern copied without growing: the same number of the growing piece as last time.
+      if (activity.mode === "grow") {
+        const grower = activity.unit[1];
+        if (value.filter((p) => p === grower).length === lastRun(activity)) return "pattern.no-growth";
+      }
+      if (value.some((p) => p === "")) return "pattern.incomplete";
+      if (new Set(want).size > 1 && new Set(value).size === 1) return "pattern.one-kind";
+      if ([...value].sort().join() === [...want].sort().join()) return "pattern.out-of-order";
+      return undefined;
+    }
+
+    case "sort_bins": {
+      if (answer.kind !== "sort") return undefined;
+      const placed = answer.bins.reduce((n, bin) => n + bin.length, 0);
+      const missing =
+        activity.mode === "match" ? answer.bins.some((bin) => bin.length === 0) : placed < activity.items.length;
+      if (missing) return "sort.left-out";
+      if (answer.bins.some((bin, i) => bin.some((p) => p !== activity.bins[i]))) return "sort.wrong-bin";
+      return "sort.miscounted"; // everything is in its place, so a count is what is off
+    }
+
+    case "number_bond": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      const [known, other] = activity.parts;
+      if (activity.missing === "part") {
+        // The whole is shown: giving it back, or adding it to the part, misses that a part is smaller.
+        if (value === activity.whole) return "bond.gave-whole";
+        if (value === activity.whole + known) return "bond.added-parts";
+        if (Math.abs(value - other) === 1) return "bond.off-by-one";
+        return undefined;
+      }
+      // Both parts are shown: one part alone is not the whole.
+      if (value === known || value === other) return "bond.returned-part";
+      if (Math.abs(value - activity.whole) === 1) return "bond.off-by-one";
+      return undefined;
+    }
+
+    case "quick_look": {
+      if (answer.kind !== "count") return undefined;
+      const { value } = answer;
+      // Saw one group and stopped: 5 on a die read as the 4 corners.
+      if (activity.groups.length > 1 && activity.groups.includes(value)) return "quicklook.one-group";
+      if (Math.abs(value - activity.count) === 1) return "quicklook.off-by-one";
+      return undefined;
+    }
+
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -159,4 +256,18 @@ export const PRODUCIBLE_TAGS: Record<Activity["type"], string[]> = {
     "fact.off-by-one",
   ],
   balance_equation: ["equality.operator-on-equals", "equality.off-by-one"],
+  number_path: [
+    "pearlpath.didnt-move",
+    "pearlpath.wrong-direction",
+    "pearlpath.one-not-ten",
+    "pearlpath.off-by-one",
+    "pearlpath.wrong-string",
+  ],
+  bar_model: ["barmodel.one-part-only", "barmodel.added-the-numbers", "barmodel.gave-the-whole", "barmodel.off-by-one"],
+  add_three: ["addthree.missed-a-school", "addthree.off-by-one"],
+  pattern_strip: ["pattern.no-growth", "pattern.incomplete", "pattern.one-kind", "pattern.out-of-order"],
+  sort_bins: ["sort.left-out", "sort.wrong-bin", "sort.miscounted"],
+  number_bond: ["bond.gave-whole", "bond.added-parts", "bond.returned-part", "bond.off-by-one"],
+  quick_look: ["quicklook.one-group", "quicklook.off-by-one"],
 };
+

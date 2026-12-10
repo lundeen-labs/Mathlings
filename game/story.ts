@@ -35,7 +35,11 @@ import {
   isSpatialActivity,
   type SpatialActivity,
 } from "../manipulatives/abstractSentence";
-import { type JungleRegionId, numberLineTheme, regionByType } from "./guides";
+import { type JungleRegionId, numberLineTheme, placeGuide, regionByType } from "./guides";
+import { pearlPathPraise, pearlPathStory } from "./octopusCave"; // Octopus Cave's pearl path, in Inky's words
+import { gardenPraise, gardenStory } from "./gardenStory"; // Coral Garden's story problems and three schools
+import { isTreetopActivity, isTreetopSkin, treetopNoun, treetopPraise, treetopSkin, treetopStory, type TreetopSkin } from "./treetopsStory"; // Toucan Treetops' words and skins
+import { bondPraise, jungleAreaStory, lookPraise } from "./areaStory"; // Hammock Hollow's and Jaguar Rocks' words
 
 /**
  * How a scene entity kind is skinned for a given activity. The first six are the concrete story
@@ -52,11 +56,19 @@ export type PieceSkin =
   | "beaker"
   | "monkey"
   | "stone"
+  | "shell"
+  | "shelly"
+  | "otto"
+  | "inky"
+  | "clownfish" // Coral Garden's fish, three shapes (game/gardenArt.tsx)
+  | "tang"
+  | "puffer"
   | "dot"
   | "stick"
   | "square"
   | "pin"
-  | "plain";
+  | "plain"
+  | TreetopSkin; // Toucan Treetops' feathers, berries, flowers, leaves and mangoes, their marks and letters
 
 export interface Story {
   /** What the guide says: the instruction, in the guide's voice. */
@@ -83,7 +95,47 @@ export const FIRST_TRY_CHEER: Record<JungleRegionId, string> = {
 
 /** What leads the praise: the guide's cheer on a first try, the persistence after misses. */
 function praiseLead(activity: Activity, firstTry: boolean): string {
-  return firstTry ? `${FIRST_TRY_CHEER[regionByType(activity)]} ` : "You kept trying! ";
+  if (!firstTry) return "You kept trying! ";
+  return `${placeGuide(activity)?.sound ?? FIRST_TRY_CHEER[regionByType(activity)]} `; // a place's guide cheers in its own sound
+}
+
+/** The marker a reef guide's hop is played with: the guide itself. */
+function reefMarker(activity: Activity): PieceSkin {
+  return placeGuide(activity)?.sprite === "otto" ? "otto" : "shelly";
+}
+
+/**
+ * The concrete ask of an item played outside the Jungle (Coral Reef), in its guide's sound and words.
+ * Input: an activity with a `place`. Returns undefined when the item has no open place (a Jungle item).
+ */
+function placeStory(activity: Activity, level: CpaLevel = "concrete"): Story | undefined {
+  const guide = placeGuide(activity);
+  if (guide === undefined) return undefined;
+  const area = jungleAreaStory(activity, guide, level);
+  if (area) return area; // Zen's and Sage's own words
+  const otters = guide.sprite === "otto"; // Kelp Forest's raft of otters; else Shell Beach's shells
+  switch (activity.type) {
+    case "number_line_jump": {
+      const take = activity.start - activity.target;
+      return otters
+        ? { ask: `${guide.sound} ${activity.start} otters float on the raft. ${take} swim away. Hop me back ${take}. How many stay?`, icon: "🦦", prop: "otto", pieces: "hops" }
+        : { ask: `${guide.sound} The waves took ${take} of my ${activity.start} shells. Hop me back ${take}. How many are left?`, icon: "🐚", prop: "shelly", pieces: "hops" };
+    }
+    case "balance_equation": {
+      const shown = activity.missing === "right" ? activity.left : activity.right;
+      const [whole, part] = typeof shown === "number" ? [shown, 0] : [shown.left, shown.right];
+      return { ask: `${guide.sound} I had ${whole} shells. ${part} ${plural(part, "is", "are")} in my shell. Put the rest on the empty side to level the clam!`, icon: "🐚", prop: "shell", pieces: "shells" };
+    }
+    case "fact_recall": {
+      const [a, , b] = activity.fact;
+      if (activity.skills.includes("subtraction.missing_addend")) {
+        return { ask: `${guide.sound} There were ${a} otters. ${b} are still here. Count on from ${b} to ${a}. How many swam away?`, icon: "🦦", prop: "otto", pieces: "numbers" };
+      }
+      return { ask: `${guide.sound} What is ${a} minus ${b}?`, icon: otters ? "🦦" : "🐚", prop: otters ? "otto" : "shell", pieces: "numbers" };
+    }
+    default:
+      return undefined; // the reef plays only these three boards
+  }
 }
 
 /** The ask for a spatial activity drawn as marks (pictorial) or written as a sentence (abstract). */
@@ -127,6 +179,18 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
         prop: "dot",
         pieces: "dots",
       };
+    case "number_path":
+      return pearlPathStory(activity, "pictorial");
+    case "bar_model":
+    case "add_three":
+      return gardenStory(activity, level) as Story; // defined for every tier below abstract
+    case "number_bond":
+      return {
+        ask: `Let's draw it! Put dots in the empty circle. The two parts make the whole.`,
+        icon: "✏️",
+        prop: "dot",
+        pieces: "dots",
+      };
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -139,7 +203,12 @@ function tierStory(activity: SpatialActivity, level: Exclude<CpaLevel, "concrete
  * and compare have one presentation, so their copy ignores it.
  */
 export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Story {
+  if (isTreetopActivity(activity)) return treetopStory(activity, placeGuide(activity)?.sound ?? "Kraa!", level); // Palette's words, at every tier
   if (level !== "concrete" && isSpatialActivity(activity)) return tierStory(activity, level);
+  const garden = gardenStory(activity, level); // Coral Garden, in Clementine's words
+  if (garden) return garden;
+  const reef = placeStory(activity, level);
+  if (reef) return reef; // a place guide's own words (the reef, Hammock Hollow, Jaguar Rocks)
   switch (activity.type) {
     case "ten_frame_build": {
       const n = activity.target;
@@ -238,6 +307,16 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
         pieces: "numbers",
       };
     }
+    case "number_path":
+      return pearlPathStory(activity, "concrete");
+    case "bar_model":
+    case "add_three":
+      return gardenStory(activity) as Story; // reached only if a garden item had no story above
+    // Played in Hammock Hollow and Jaguar Rocks, whose guides speak above; these are the guide-less words.
+    case "number_bond":
+      return { ask: "Two parts make a whole. Fill the empty one!", icon: "🥥", prop: "coconut", pieces: "coconuts" };
+    case "quick_look":
+      return { ask: "One quick look! How many do you see? Tap the number.", icon: "👀", prop: "stone", pieces: "number cards" };
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -247,7 +326,8 @@ export function storyFor(activity: Activity, level: CpaLevel = "concrete"): Stor
 
 /** The concrete counter skin: bananas in Banana Grove, nuts in the teen crates, coconuts on the raft. */
 function counterSkin(activity: Activity): PieceSkin {
-  if (activity.type === "make_ten") return "coconut";
+  if (activity.type === "bar_model" || activity.type === "add_three") return "clownfish"; // Coral Garden (each fish's own shape: Stage skinOf)
+  if (activity.type === "make_ten" || activity.type === "number_bond") return "coconut"; // number bond: Zen's coconuts
   if (activity.type === "ten_frame_build" && activity.target > 10) return "nut";
   if (activity.type === "ten_frame_build" && activity.layout === "chain") return "monkey";
   return "banana";
@@ -258,6 +338,8 @@ function counterSkin(activity: Activity): PieceSkin {
  * every story piece for its plain mark; the pieces' moves and the answer are unchanged.
  */
 export function skinFor(activity: Activity, kind: string, tier: SceneTier = "concrete"): PieceSkin {
+  if (activity.type === "pattern_strip") return treetopSkin(activity.unit[0], tier); // each piece's own skin comes from the board (`pieceSkin`)
+  if (activity.type === "sort_bins") return treetopSkin(activity.bins[0], tier);
   if (tier === "pictorial") {
     if (kind === "counter" || kind === "weight") return "dot";
     if (kind === "unit") return "square";
@@ -268,13 +350,14 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
   if (kind === "counter") return counterSkin(activity);
   if (kind === "unit") return "nut";
   if (kind === "rod") return "bamboo";
-  if (kind === "marker") return numberLineTheme(activity) === "pond" ? "frog" : "beaker";
-  if (kind === "weight") return "stone";
+  const theme = numberLineTheme(activity);
+  if (kind === "marker") return theme === "tide" || theme === "kelp" ? reefMarker(activity) : theme === "pond" ? "frog" : "beaker";
+  if (kind === "weight") return placeGuide(activity) ? "shell" : "stone"; // Shell Beach's clam holds shells
   return "plain";
 }
 
 /** What each skin is called when a screen reader names a piece. */
-const SKIN_NOUN: Record<PieceSkin, string> = {
+const SKIN_NOUN: Record<Exclude<PieceSkin, TreetopSkin>, string> = {
   banana: "banana",
   coconut: "coconut",
   nut: "nut",
@@ -283,6 +366,13 @@ const SKIN_NOUN: Record<PieceSkin, string> = {
   beaker: "Beaker the monkey",
   monkey: "little monkey",
   stone: "stone",
+  shell: "shell",
+  shelly: "Shelly the hermit crab",
+  otto: "Otto the sea otter",
+  inky: "Inky the octopus",
+  clownfish: "clownfish",
+  tang: "blue tang",
+  puffer: "puffer fish",
   dot: "dot",
   stick: "stick of ten",
   square: "square",
@@ -308,7 +398,7 @@ const GENERIC_NOUN: Readonly<Record<string, RegExp>> = {
 export function pieceLabel(label: string, kind: string, skin: PieceSkin): string {
   const generic = GENERIC_NOUN[kind];
   if (generic === undefined || !generic.test(label)) return label;
-  let named = label.replace(generic, SKIN_NOUN[skin]);
+  let named = label.replace(generic, isTreetopSkin(skin) ? treetopNoun(skin) : SKIN_NOUN[skin]);
   if (skin === "bamboo") named = named.replace("(ten ones joined)", "(ten nuts joined)");
   if (skin === "nut") named = named.replace(/from a ten$/, "from a bundle");
   return named;
@@ -327,6 +417,7 @@ function balanceValue(activity: Extract<Activity, { type: "balance_equation" }>)
  */
 export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel = "concrete"): string {
   const lead = praiseLead(activity, firstTry);
+  if (isTreetopActivity(activity)) return treetopPraise(activity, lead, level); // Palette names the pattern or the sort
   if (level === "abstract" && isSpatialActivity(activity)) {
     const sentence = filledSentence(abstractSentence(activity), correctEntry(activity));
     return `${lead}You found the missing number: ${sentence}!`;
@@ -348,6 +439,12 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
       return `${lead}${activity.addend} and ${10 - activity.addend} make 10!`;
     case "number_line_jump":
       switch (numberLineTheme(activity)) {
+        case "tide":
+        case "kelp": {
+          const take = activity.start - activity.target;
+          const noun = reefMarker(activity) === "otto" ? plural(activity.target, "otter stays", "otters stay") : plural(activity.target, "shell is", "shells are");
+          return `${lead}${activity.start} take away ${take} is ${activity.target}. ${activity.target} ${noun}!`;
+        }
         case "bed":
           return `${lead}${activity.start} take away ${activity.start - activity.target} leaves ${activity.target} ${plural(activity.target, "monkey", "monkeys")} on the bed!`;
         case "vines":
@@ -361,6 +458,7 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
       return `${lead}${tens} ${plural(tens, "ten", "tens")} and ${ones} ${plural(ones, "one", "ones")} make ${activity.value}!`;
     }
     case "balance_equation":
+      if (placeGuide(activity)) return `${lead}Both sides are ${balanceValue(activity)}. The clam is level!`; // Shell Beach's clam seesaw
       return `${lead}Both sides are ${balanceValue(activity)}. The seesaw is level!`;
     case "compare_quantity":
       return `${lead}You looked carefully at ${activity.a} and ${activity.b}!`;
@@ -368,6 +466,15 @@ export function praiseFor(activity: Activity, firstTry: boolean, level: CpaLevel
       const [a, op, b] = activity.fact;
       return `${lead}${a} ${op} ${b} = ${op === "+" ? a + b : a - b}!`;
     }
+    case "number_path":
+      return pearlPathPraise(activity, lead, level === "pictorial" ? "pictorial" : "concrete");
+    case "bar_model":
+    case "add_three":
+      return gardenPraise(activity, lead);
+    case "number_bond":
+      return bondPraise(activity, lead);
+    case "quick_look":
+      return lookPraise(activity, lead);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;

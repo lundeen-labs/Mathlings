@@ -50,6 +50,9 @@ export const LANDSCAPE: JourneyLayout = {
     fact_forest: { x: 440, y: 268 },
     place_valley: { x: 1150, y: 272 },
     balance_bay: { x: 1462, y: 684 },
+    toucan_treetops: { x: 1170, y: 478 }, // Palette on the grassy ledge below the rocky hill (no card over another station on any screen)
+    jaguar_rocks: { x: 760, y: 378 }, // Sage on the round bush beside the path, below Lily Pond (no card over another station on any screen)
+    hammock_hollow: { x: 660, y: 590 }, // Zen in the quiet hollow between the banana trees and the path
   },
   guideShare: 0.1,
   props: {
@@ -68,6 +71,9 @@ export const PORTRAIT: JourneyLayout = {
     fact_forest: { x: 520, y: 842 },
     place_valley: { x: 390, y: 458 },
     balance_bay: { x: 860, y: 258 },
+    toucan_treetops: { x: 860, y: 700 }, // Palette in the leafy trees right of the path, above the pond (her card clear of Tens & Ones and Adding to 20)
+    jaguar_rocks: { x: 760, y: 1200 }, // Sage among the banana plants right of the path, below the pond (his card clear of Zen's on the smallest phones)
+    hammock_hollow: { x: 180, y: 1060 }, // Zen among the banana trees left of the path (his card keeps to the left edge)
   },
   guideShare: 0.2,
   props: {

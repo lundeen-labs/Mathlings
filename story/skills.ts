@@ -32,28 +32,13 @@ const s = (id: string, label: string, grade: ChartedSkill["grade"], prerequisite
 });
 
 export const CHARTED_SKILLS: readonly ChartedSkill[] = [
-  // Mathlings Jungle, the three new areas (world-design §3 table 1; ids from docs/curriculum/architecture.md).
-  s("number_sense.subitize", "Quick looks: see how many at once", "K", [], "counters"), // Jaguar Rocks: PreK quick looks to 5, then structured to 10
-  s("number_sense.match", "Match and count", "K", [], "counters"), // Toucan Treetops: K.CC.4a, one-to-one matching
-  s("patterns.repeat", "Copy a repeating pattern", "K", [], "pattern strip"), // Toucan Treetops: PreK patterns
-  s("patterns.extend_create", "Extend and make patterns", "K", ["patterns.repeat"], "pattern strip"), // Toucan Treetops: find the part that repeats
-  s("patterns.growing", "Growing patterns", "1", ["patterns.extend_create", "number_sense.count"], "pattern strip"), // Toucan Treetops: readiness for 2.NBT.2
-  s("data.sort_classify", "Sort and describe", "K", ["number_sense.count"], "sort bins"), // Toucan Treetops: K.MD.3, sort then count each group
-  s("operations.join_separate_10", "Add to and take from within 10", "K", ["number_sense.cardinality"], "ten-frame"), // Hammock Hollow: K.OA.1
-  s("operations.story_problems_10", "Story problems within 10", "K", ["operations.join_separate_10"], "ten-frame"), // Hammock Hollow: K.OA.2
-  s("operations.number_bonds_10", "Number bonds: two parts make a whole", "K", ["operations.join_separate_10"], "number bond"), // Hammock Hollow: K.OA.3
-  s("fluency.within_5", "Add and subtract within 5", "K", ["operations.number_bonds_10", "number_sense.subitize"], "ten-frame"), // Hammock Hollow: K.OA.5
+  // Wonderlings Jungle: the three new areas are open. Jaguar Rocks' quick looks, Toucan Treetops' five skills
+  // (matching, patterns, sorting) and Hammock Hollow's four (adding to and taking from, story problems, number
+  // bonds, facts within 5) live in `SKILL_DAG` (mastery/dag.ts).
 
-  // Coral Reef: subtraction, story problems, counting to 120.
-  s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality", "operations.join_separate_10"], "ten-frame"), // 1.OA.1; also needs the Jungle's add-to and take-from (architecture.md 1-2)
-  s("subtraction.part_whole", "Parts and whole, fact families", "1", ["subtraction.take_away_10", "fluency.make_ten"], "bar model"),
-  s("subtraction.missing_addend", "Subtract as a missing part", "1", ["subtraction.part_whole"], "number line"),
-  s("subtraction.within_20", "Subtract within 20", "1", ["subtraction.missing_addend", "fluency.add_within_20"], "ten-frame", true),
-  s("operations.story_problems_20", "Story problems within 20", "1", ["subtraction.within_20"], "bar model"),
-  s("operations.add_three", "Add three numbers", "1", ["fluency.add_within_20"], "ten-frame"),
-  s("operations.properties", "Turn-around and grouping strategies", "1", ["operations.add_three"], "ten-frame"),
-  s("number_sense.count_120", "Count to 120, on and back", "1", ["number_sense.count"], "number line"),
-  s("place_value.ten_more_less", "10 more, 10 less", "1", ["place_value.two_digit"], "base-ten blocks"),
+  // Coral Reef: every place is open. Shell Beach and Kelp Forest's four subtraction skills, Octopus Cave's two
+  // (counting to 120, ten more and ten less) and Coral Garden's three (story problems, adding three, turn-around
+  // and grouping) live in `SKILL_DAG` (mastery/dag.ts).
 
   // Sky Isles: length, time, graphs, skip counting.
   s("measurement.compare_length", "Compare and order lengths", "1", ["number_sense.compare"], "number line"),

@@ -1,4 +1,6 @@
-import type { Activity, Expr, Op, HintStep, HintHighlight } from "../core/types";
+import type { Activity, Expr, Op, HintStep, HintHighlight, TreetopPiece } from "../core/types";
+import { addThreeHints, barModelHints } from "./gardenHints";
+import { countOf, expectedCounts, PIECE_WORDS, type PatternStrip, type SortBins } from "../core/treetops"; // Toucan Treetops' piece names and counts
 
 // `HintHighlight` is canonical in core/types; re-exported here for the existing
 // `ResolvedHint` consumers that import it from this module.
@@ -99,6 +101,20 @@ export function hintsFor(activity: Activity): Record<HintStep, ResolvedHint> {
       return factRecall(activity.fact[0], activity.fact[1], activity.fact[2]);
     case "balance_equation":
       return balanceEquation(activity.left, activity.right, activity.missing);
+    case "number_path":
+      return numberPath(activity.start, activity.target, activity.step);
+    case "bar_model":
+      return barModelHints(activity); // Coral Garden (content/gardenHints.ts)
+    case "add_three":
+      return addThreeHints(activity);
+    case "pattern_strip":
+      return patternStrip(activity);
+    case "sort_bins":
+      return sortBins(activity);
+    case "number_bond":
+      return numberBond(activity.whole, activity.parts, activity.missing);
+    case "quick_look":
+      return quickLook(activity.count, activity.groups);
     default: {
       const _exhaustive: never = activity;
       return _exhaustive;
@@ -445,6 +461,256 @@ function balanceEquation(
           ],
         },
       }
+    ),
+  };
+}
+
+/**
+ * Octopus Cave's pearl path (rows of ten). Counting on or back walks pearl by pearl along the path
+ * (the end of a string goes on to the start of the next); ten more or ten less is one whole string,
+ * the pearl straight below or above. "Pearl" and "string" are also true of the plain chart's cells
+ * and rows on the pictorial tier, which keeps the same layout.
+ */
+function numberPath(start: number, target: number, step: 1 | 10): Record<HintStep, ResolvedHint> {
+  const forward = target > start;
+  const dir = forward ? "on" : "back";
+  const distance = Math.abs(target - start);
+  if (step === 10) {
+    const where = forward ? "right below" : "right above";
+    const way = forward ? "down" : "up";
+    const more = forward ? "more" : "less";
+    return {
+      nudge: rung("nudge", `Find ${start} on the pearl path. Which pearl is ten ${more}?`, `Start at ${start}. Find ten ${more}.`),
+      strategy: rung(
+        "strategy",
+        `Each string has ten pearls. Ten ${more} is one whole string ${way}: the pearl ${where}.`,
+        `Ten ${more} is one string ${way}: ${where}.`
+      ),
+      narrowed: rung(
+        "narrowed",
+        `Start on the glowing pearl, ${start}. Go straight ${way} one string. The last digit stays the same.`,
+        `From the glowing ${start}, go straight ${way}. The last digit stays.`,
+        { highlight: { kind: "pulse-snap", snapId: `pearl-${start}` } }
+      ),
+      worked: rung(
+        "worked",
+        `Watch: from ${start}, one string ${way} is ${target}. The tens changed by one and the last digit stayed. Now you try.`,
+        `${start} ${forward ? "+" : "−"} 10 = ${target}. Now you try!`,
+        {
+          workedExample: {
+            steps: [
+              `Find ${start}.`,
+              `Ten ${more} is one whole string of ten.`,
+              `Go straight ${way}: ${target}.`,
+              `The last digit stays ${start % 10}.`,
+              "Now you try.",
+            ],
+          },
+        }
+      ),
+    };
+  }
+  const path = Array.from({ length: distance }, (_, i) => (forward ? start + i + 1 : start - i - 1));
+  return {
+    nudge: rung("nudge", `Start at ${start} on the pearl path. Count ${dir} ${distance}.`, `Start at ${start}. Count ${dir} ${distance}.`),
+    strategy: rung(
+      "strategy",
+      `Count ${dir} one pearl at a time. At the end of a string, go ${forward ? "on to the next string" : "back to the string before"}.`,
+      `Count ${dir} one at a time. At a string's end, go ${forward ? "to the next" : "to the one before"}.`
+    ),
+    narrowed: rung(
+      "narrowed",
+      `Go from ${start} along the glowing pearls, counting ${distance}.`,
+      `From ${start}, count ${distance} glowing pearls.`,
+      { highlight: { kind: "pulse-ticks", from: Math.min(start, target), to: Math.max(start, target) } }
+    ),
+    worked: rung(
+      "worked",
+      `Watch: I start at ${start} and count ${dir}: ${path.join(", ")}. I land on ${target}. Now you try.`,
+      `Counted ${dir} from ${start}: ${path.join(", ")}. Now you try!`,
+      {
+        workedExample: {
+          steps: [`Start at ${start}.`, `Count ${dir} ${distance}: ${path.join(", ")}.`, `You land on ${target}.`, "Now you try."],
+        },
+      }
+    ),
+  };
+}
+
+/** "feather, berry, feather": a run of pieces said aloud. */
+function said(pieces: readonly TreetopPiece[]): string {
+  return pieces.map((p) => PIECE_WORDS[p].one).join(", ");
+}
+
+/** "a feather", "an egg". */
+function a(piece: TreetopPiece): string {
+  return `${/^[aeiou]/.test(PIECE_WORDS[piece].one) ? "an" : "a"} ${PIECE_WORDS[piece].one}`;
+}
+
+/*
+ * Toucan Treetops. The pattern rungs talk about "spots" (the nests on Palette's branch, the empty
+ * marks on the drawing) and name the pieces, since saying a pattern out loud is the strategy itself.
+ */
+function patternStrip(p: PatternStrip): Record<HintStep, ResolvedHint> {
+  const spots = counted(p.answer.length, "empty spot", "empty spots");
+  const grower = PIECE_WORDS[p.unit[1]];
+  const nudge =
+    p.mode === "copy"
+      ? rung("nudge", "Look at Palette's pattern. Make yours the same, piece by piece.", "Make yours the same, piece by piece.")
+      : p.mode === "unit"
+        ? rung("nudge", "Say the pattern out loud. Listen for the part that comes again and again.", "Say it out loud. What comes again?")
+        : rung("nudge", `Say the pattern out loud. What comes next? Fill the ${spots}.`, `What comes next? Fill the ${spots}.`);
+  const strategy =
+    p.mode === "copy"
+      ? rung("strategy", "Look at one piece at the top, then put the same piece in the spot under it.", "One at a time: the same piece under each one.")
+      : p.mode === "grow"
+        ? rung("strategy", `Count the ${grower.many} in each group. Each new group gets one more.`, `Each group has one more ${grower.one}.`)
+        : rung("strategy", `Find the part that repeats. It has ${counted(p.unit.length, "piece", "pieces")}: ${said(p.unit)}.`, `The part that repeats: ${said(p.unit)}.`);
+  return {
+    nudge,
+    strategy,
+    narrowed: rung(
+      "narrowed",
+      `The first empty spot needs ${a(p.answer[0])}. Then keep saying the pattern.`,
+      `Start with ${a(p.answer[0])} in the glowing spot.`,
+      { highlight: { kind: "pulse-snap", snapId: "slot-0" } }
+    ),
+    worked: rung("worked", `Watch: ${said(p.answer)}. That fills the ${spots}. Now you try.`, `${said(p.answer)}. Now you try!`, {
+      workedExample: {
+        steps: [
+          p.mode === "grow" ? `Each group has one more ${grower.one}.` : `The part that repeats is ${said(p.unit)}.`,
+          `So the ${spots} hold: ${said(p.answer)}.`,
+          "Now you try.",
+        ],
+      },
+    }),
+  };
+}
+
+function sortBins(s: SortBins): Record<HintStep, ResolvedHint> {
+  const want = expectedCounts(s);
+  if (s.mode === "match") {
+    const n = s.bins.length;
+    const item = PIECE_WORDS[s.bins[0]];
+    return {
+      nudge: rung("nudge", `Every chick wants one ${item.one}. Give each chick ${a(s.bins[0])}.`, `One ${item.one} for each chick.`),
+      strategy: rung("strategy", `Give one ${item.one} to one chick, then to the next chick. Then count the chicks you fed.`, "One for each chick, then count them."),
+      narrowed: rung("narrowed", `Start with the glowing chick. Give it one ${item.one}.`, `Give the glowing chick one ${item.one}.`, {
+        highlight: { kind: "pulse-snap", snapId: "bin-0" },
+      }),
+      worked: rung("worked", `Watch: one ${item.one} for each chick. ${n} chicks get ${countOf(n, s.bins[0])}. Now you try.`, `${n} chicks, ${countOf(n, s.bins[0])}. Now you try!`, {
+        workedExample: { steps: ["Give one to the first chick.", "Then one to the next chick, until every chick has one.", `Count them: ${n}.`, "Now you try."] },
+      }),
+    };
+  }
+  const many = s.bins.map((kind) => PIECE_WORDS[kind].many);
+  const baskets = many.length < 3 ? many.join(" and ") : `${many.slice(0, -1).join(", ")} and ${many[many.length - 1]}`; // "mangoes, berries and flowers"
+  const tally = s.bins.map((kind, i) => countOf(want[i], kind)).join(", ");
+  return {
+    nudge: rung("nudge", `Look at the pictures on the baskets: ${baskets}. Each piece goes in its own basket.`, `Each piece goes in its own basket: ${baskets}.`),
+    strategy: rung("strategy", "Pick up one piece. Find the basket with its picture and put it there. Then count each basket.", "One piece at a time, then count each basket."),
+    narrowed: rung("narrowed", `Start with the ${PIECE_WORDS[s.bins[0]].many}. Put every one in the glowing basket.`, `All the ${PIECE_WORDS[s.bins[0]].many} go in the glowing basket.`, {
+      highlight: { kind: "pulse-snap", snapId: "bin-0" },
+    }),
+    worked: rung("worked", `Watch: ${tally}. Now you try.`, `${tally}. Now you try!`, {
+      workedExample: { steps: [...s.bins.map((kind, i) => `The ${PIECE_WORDS[kind].many} basket holds ${want[i]}.`), "Now you try."] },
+    }),
+  };
+}
+
+/*
+ * Number bond words: the board is drawn as Zen's hammock over two leaf nests (concrete) or three
+ * circles joined by lines (pictorial), so every rung says "the top one" for the whole and "the two
+ * below" for the parts, which is true of both.
+ */
+function numberBond(whole: number, parts: [number, number], missing: "whole" | "part"): Record<HintStep, ResolvedHint> {
+  const [known, other] = parts;
+  const highlight: HintHighlight = { kind: "pulse-snap", snapId: "bond-missing" };
+  if (missing === "whole") {
+    return {
+      nudge: rung("nudge", "Two parts make a whole. The top one is the whole. How many go in it?", "Two parts make the whole. Fill the top one."),
+      strategy: rung("strategy", "Put both parts together. Count all of them.", "Put both parts together, then count them all."),
+      narrowed: rung(
+        "narrowed",
+        `Start at ${known} and count on ${other} more. Fill the glowing top one.`,
+        `Start at ${known}, count on ${other}. Fill the glowing top one.`,
+        { highlight },
+      ),
+      worked: rung(
+        "worked",
+        `Watch: ${known} and ${other} together. I count on from ${known}, ${other} more, and get ${whole}. Now you try.`,
+        `${known} and ${other} make ${whole}. Now you try!`,
+        {
+          workedExample: {
+            steps: [
+              `One part is ${known}.`,
+              `The other part is ${other}.`,
+              other === 0 ? `Adding zero changes nothing: still ${known}.` : `Count on ${other} from ${known}: ${Array.from({ length: other }, (_, i) => known + i + 1).join(", ")}.`,
+              `The whole is ${whole}.`,
+              "Now you try.",
+            ],
+          },
+        },
+      ),
+    };
+  }
+  return {
+    nudge: rung("nudge", `The whole is ${whole}. One part is ${known}. How many make the other part?`, `The whole is ${whole}. Find the other part.`),
+    strategy: rung("strategy", `Start at ${known} and count on until you reach ${whole}.`, `Count on from ${known} up to ${whole}.`),
+    narrowed: rung(
+      "narrowed",
+      `Count on from ${known} to ${whole}, one at a time. Each count is one more in the glowing empty part.`,
+      `From ${known} to ${whole}: put one in the glowing part for each count.`,
+      { highlight },
+    ),
+    worked: rung(
+      "worked",
+      `Watch: I start at ${known} and count on to ${whole}. That is ${other} more, so the other part is ${other}. Now you try.`,
+      `${known} and ${other} make ${whole}. Now you try!`,
+      {
+        workedExample: {
+          steps: [
+            `The whole is ${whole}. One part is ${known}.`,
+            other === 0 ? `${known} is already ${whole}, so nothing more is needed.` : `Count on from ${known}: ${Array.from({ length: other }, (_, i) => known + i + 1).join(", ")}.`,
+            `That is ${other} more.`,
+            `So the other part is ${other}.`,
+            "Now you try.",
+          ],
+        },
+      },
+    ),
+  };
+}
+
+/*
+ * Quick look words: the things are shown openly the whole time (never flashed or hidden); the hints
+ * teach the child to see the groups ("3 and 2") instead of counting one by one.
+ */
+function quickLook(count: number, groups: number[]): Record<HintStep, ResolvedHint> {
+  const highlight: HintHighlight = { kind: "pulse-snap", snapId: "quicklook-groups" };
+  const several = groups.length > 1;
+  const named = groups.join(" and ");
+  return {
+    nudge: rung("nudge", "Look at the picture. How many do you see? Tap that number.", "How many do you see? Tap that number."),
+    strategy: rung(
+      "strategy",
+      several ? "See the groups. Find a small group you know right away, then the other group." : "Look at the shape they make. A shape you know tells you how many.",
+      several ? "See the groups, then put them together." : "Look at the shape they make.",
+    ),
+    narrowed: several
+      ? rung("narrowed", `I see a group of ${groups[0]}, and ${groups.length === 2 ? "a group" : "more groups"} beside it. The rings show the groups. Put them together.`, "The rings show the groups. Put them together.", { highlight })
+      : rung("narrowed", "Touch each one as you count. The last number you say is how many.", "Touch each one and count. The last number is how many.", { highlight }),
+    worked: rung(
+      "worked",
+      several ? `Watch: I see ${named}. ${named} make ${count}. So I tap ${count}. Now you try.` : `Watch: I count them, ${Array.from({ length: count }, (_, i) => i + 1).join(", ")}. That is ${count}. Now you try.`,
+      several ? `${named} make ${count}. Now you try!` : `There are ${count}. Now you try!`,
+      {
+        workedExample: {
+          steps: several
+            ? [...groups.map((g, i) => `${i === 0 ? "One" : "Another"} group has ${g}.`), `${named} make ${count}.`, `Tap ${count}.`, "Now you try."]
+            : [`Count them: ${Array.from({ length: count }, (_, i) => i + 1).join(", ")}.`, `There are ${count}.`, `Tap ${count}.`, "Now you try."],
+        },
+      },
     ),
   };
 }

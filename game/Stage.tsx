@@ -1,5 +1,5 @@
 /**
- * The Stage — Mathlings' play surface. ONE layer that is both what the child sees
+ * The Stage — Wonderlings' play surface. ONE layer that is both what the child sees
  * and what assistive tech uses, replacing the old pair of a Pixi canvas (visual)
  * stacked under a transparent DOM mirror (accessible). That pair had two defects
  * the play-test measured: the two layers disagreed on geometry (a 480×320 canvas
@@ -51,8 +51,9 @@ import { resolveSnap } from "../interaction/snap";
 import type { PointerSample, PointerType } from "../interaction/pointer";
 import { ARROW_DIR, nearestSnapInDirection } from "../interaction/backends/DomBackend";
 import { burst, createEmitter, drawParticles, stepEmitter, BIG_CELEBRATION, CELEBRATION, LAND_PUFF } from "./particles";
-import { pieceLabel, skinFor } from "./story";
+import { pieceLabel, skinFor, type PieceSkin } from "./story";
 import { PieceArt, SnapArt } from "./art";
+import { BondSnapArt } from "./bondSnapArt"; // Hammock Hollow's number bond drop zone
 import { boardThemeFor } from "./guides";
 import { PALETTE } from "./palette";
 import { STATE_DURATION_MS } from "./characters";
@@ -126,6 +127,12 @@ export interface StageProps {
    * names "the place-value mat"; the scene has a tens zone and a ones zone).
    */
   snapAliases?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * A piece's own skin when pieces of one kind differ: Coral Garden's schools (each fish its own shape) and
+   * Toucan Treetops' patterns (each piece its own feather, berry or flower). Returns undefined, or is absent,
+   * to fall back to the activity's skin for the kind (`skinFor`).
+   */
+  pieceSkin?: (entity: Entity, tier: SceneTier) => PieceSkin | undefined;
 }
 
 /**
@@ -252,12 +259,14 @@ export default function Stage({
   hintHighlight,
   snapAliases,
   lever,
+  pieceSkin,
 }: StageProps) {
   const { scene, pointerHandlers, domProps, tap } = interaction;
   const motion = !reducedMotion && !calmMode;
   const theme = boardThemeFor(activity);
   /** A piece's name in its story's words ("banana 3", "Rhythm the frog"). */
-  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinFor(activity, e.kind, tier));
+  const skinOf = (e: Entity): PieceSkin => pieceSkin?.(e, tier) ?? skinFor(activity, e.kind, tier);
+  const nameOf = (e: Entity) => pieceLabel(e.a11yLabel, e.kind, skinOf(e));
   const nameRef = useRef(nameOf);
   nameRef.current = nameOf;
   const [demoDismissed, setDemoDismissed] = useState(false);
@@ -550,7 +559,7 @@ export default function Stage({
     const { w, h } = extent(entity);
     const dx = to.x - entity.pos.x;
     const dy = to.y - entity.pos.y;
-    const art = <PieceArt skin={skinFor(activity, entity.kind, tier)} w={w} h={h} />;
+    const art = <PieceArt skin={skinOf(entity)} w={w} h={h} />;
     return (
       <div aria-hidden="true" data-testid="demo-ghost" data-motion={motion ? "on" : "off"} style={{ pointerEvents: "none" }}>
         {!motion && (
@@ -598,7 +607,7 @@ export default function Stage({
     const { w, h } = extent(entity);
     const box = { w: Math.max(w, hitMin), h: Math.max(h, hitMin) };
     const lifted = pressedId === entity.id || heldId === entity.id;
-    const skin = skinFor(activity, entity.kind, tier);
+    const skin = skinOf(entity);
     const caption = pieceCaption?.(entity);
     const pose = physics.pose(entity.id);
     const art = (
@@ -770,17 +779,20 @@ export default function Stage({
           {scene.snaps.map((snap) => {
             if (snap.drawnAs !== undefined) return null;
             const part = panPart(snap.id);
-            const art = (
-              <SnapArt
-                key={snap.id}
-                snap={snap}
-                box={snapBox(snap)}
-                hot={hot.has(snap.id)}
-                caption={snapCaption?.(snap)}
-                pictorial={tier === "pictorial"}
-                theme={theme}
-              />
-            );
+            const art =
+              theme === "hammock" ? (
+                <BondSnapArt key={snap.id} snap={snap} box={snapBox(snap)} hot={hot.has(snap.id)} pictorial={tier === "pictorial"} />
+              ) : (
+                <SnapArt
+                  key={snap.id}
+                  snap={snap}
+                  box={snapBox(snap)}
+                  hot={hot.has(snap.id)}
+                  caption={snapCaption?.(snap)}
+                  pictorial={tier === "pictorial"}
+                  theme={theme}
+                />
+              );
             return part === null ? (
               art
             ) : (

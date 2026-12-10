@@ -1,8 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import WorldMapView, { startStation } from "./WorldMapView";
+import WorldMapView, { EXTRA_STATIONS, startStation } from "./WorldMapView";
+import { LANDSCAPE, PORTRAIT } from "./journey";
 import { REGIONS } from "../rewards/catalog";
+import { landById, livePlaces } from "../story/lands"; // the Jungle's places, to match the stations
 import type { MasteryState } from "../mastery/select";
 import { MASTERY_THRESHOLD } from "../core/constants";
 
@@ -103,9 +105,32 @@ describe("WorldMapView", () => {
     expect(onStartRegion).toHaveBeenCalledWith("balance_bay"); // opens straight away
   });
 
-  it("renders one region card per catalog region", () => {
+  it("renders one station per catalog region, then one per opened Jungle area", () => {
     renderMap({});
-    expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length);
+    expect(screen.getAllByTestId(/^region-/)).toHaveLength(REGIONS.length + EXTRA_STATIONS.length);
+    const jungle = landById("jungle")!; // the story's Jungle
+    const regionIds = new Set(REGIONS.map((r) => r.id));
+    const newer = livePlaces(jungle).filter((p) => !regionIds.has(p.id)); // its live places beyond the four regions
+    expect(EXTRA_STATIONS.map((s) => [s.id, s.guide])).toEqual(newer.map((p) => [p.id, p.guide.cast])); // one station each, hosted by its guide
+    expect(EXTRA_STATIONS.map((s) => s.id)).toEqual(["jaguar_rocks", "toucan_treetops", "hammock_hollow"]); // all three newer areas play
+    for (const layout of [LANDSCAPE, PORTRAIT]) for (const s of EXTRA_STATIONS) expect(layout.stages[s.id], `${layout.name} ${s.id}`).toBeDefined(); // a stage on both paintings
+  });
+
+  it("starts an opened Jungle area from its station, named by its topic", async () => {
+    const user = userEvent.setup();
+    const onStartRegion = vi.fn();
+    renderMap({}, { onStartRegion });
+    const names: Record<string, string> = {
+      jaguar_rocks: "Jaguar Rocks: Math, Quick Looks",
+      toucan_treetops: "Toucan Treetops: Math, Patterns & Sorting",
+      hammock_hollow: "Hammock Hollow: Math, Adding & Taking Away",
+    };
+    for (const s of EXTRA_STATIONS) {
+      const station = screen.getByTestId(`region-${s.id}`);
+      expect(station).toHaveAccessibleName(names[s.id]); // its place and topic, read aloud
+      await user.click(station);
+      expect(onStartRegion).toHaveBeenCalledWith(s.id); // it plays
+    }
   });
 
   it("shows the Free play button only when a sandbox handler is given", () => {
@@ -149,7 +174,7 @@ describe("WorldMapView", () => {
     expect(screen.getByTestId("journey").querySelector('[data-animal="newton"]')).toBeNull(); // not on the map itself
     const host = screen.getByTestId("jungle-host"); // the host beside the title
     expect(host.querySelector('[data-animal="newton"]')).not.toBeNull(); // is Newton
-    expect(host.closest("h1")).toHaveTextContent("Mathlings Jungle"); // in the Jungle's title, like every land page's host
+    expect(host.closest("h1")).toHaveTextContent("Wonderlings Jungle"); // in the Jungle's title, like every land page's host
   });
 
   it("calm mode shows Zen the Sloth and holds the jungle still", () => {

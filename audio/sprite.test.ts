@@ -158,6 +158,24 @@ describe("narration sprite", () => {
     expect(howl.play).toHaveBeenCalledWith("n0000000000000b");
   });
 
+  it("tells its caller once when a clip ends, or when the browser refused to start it (no tap yet)", async () => {
+    stubNetwork();
+    await loadNarrationSprite();
+    const howl = howlState.instances[0] as unknown as { once: ReturnType<typeof vi.fn> };
+    const onEnd = vi.fn();
+    const onBlocked = vi.fn();
+    expect(playSpriteLine("n0000000000000a", { onEnd, onBlocked })).toBe(true);
+    const handler = (event: string) => howl.once.mock.calls.find(([name]) => name === event)?.[1] as () => void;
+    expect(howl.once.mock.calls.map(([name, , sound]) => [name, sound])).toEqual([
+      ["end", 1],
+      ["playerror", 1],
+    ]); // both bound to this clip's sound id
+    handler("playerror")();
+    handler("end")(); // Howler's sprite timer still fires end after a refused start: reported once only
+    expect(onBlocked).toHaveBeenCalledTimes(1);
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
   it("reports false for an id the manifest lacks, without playing", async () => {
     stubNetwork();
     await loadNarrationSprite();

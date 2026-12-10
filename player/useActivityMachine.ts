@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { CELEBRATE_MS, CELEBRATE_MS_CALM } from "../core/constants";
 import type { Activity } from "../core/types";
-import { playRetryChime, playSuccessChime } from "../audio/narration";
+import { playSfx } from "../audio/sound";
 import { gradeAnswer, type Answer, type Grade } from "./kernel";
 import { lastInputWasKeyboard } from "./lastInput";
 import { initialPhase, reduceActivity, type ActivityPhase } from "./lifecycle";
@@ -14,13 +14,13 @@ import { initialPhase, reduceActivity, type ActivityPhase } from "./lifecycle";
  * feedback beat ever renders ("flashcard feel"). This hook wraps the pure
  * `reduceActivity` machine and adds the two things a pure reducer cannot own: a
  * real-time **celebration timer** (so `celebrating` is held long enough to be
- * seen before `advancing`) and the **side effects** (chimes, the single
+ * seen before `advancing`) and the **side effects** (the answer's sound effect, the single
  * `onComplete` call). The reducer stays the single source of truth for phase
  * transitions and for the `firstTry` derivation — this hook never recomputes it.
  */
 export interface ActivityMachine {
   phase: ActivityPhase;
-  /** Grade via `gradeAnswer`, dispatch COMMIT, play the matching chime. */
+  /** Grade via `gradeAnswer`, dispatch COMMIT, play the try-again sound on a miss (a win sounds as its beat opens). */
   commit(answer: Answer): void;
   /** Dispatch HINT_REQUESTED (open the hint ladder without a miss). */
   requestHint(): void;
@@ -50,11 +50,17 @@ export function useActivityMachine(args: {
    * or calm mode).
    */
   beatMs?: (firstTry: boolean) => number;
+  /**
+   * The sound a win makes (given whether it was a first try): the correct-answer sound, or for a mastered
+   * skill the land's celebration cue instead of it (never both: docs/plans/specs/audio-music-sfx.md, critique
+   * H3). Omitted, every win plays the correct-answer sound.
+   */
+  winSound?: (firstTry: boolean) => "correct" | "celebrate";
   /** Called once as the celebration opens, so the answer is saved even if the child leaves mid-beat. */
   onAnswered?: (grade: Grade, firstTry: boolean) => void;
   onComplete: (grade: Grade, firstTry: boolean) => void;
 }): ActivityMachine {
-  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, onAnswered, onComplete } = args;
+  const { activity, audioEnabled, reducedMotion, calmMode, beatHoldMs, beatMs: beatLength, winSound, onAnswered, onComplete } = args;
 
   const [phase, dispatch] = useReducer(reduceActivity, undefined, initialPhase);
 
@@ -68,6 +74,12 @@ export function useActivityMachine(args: {
   beatHoldRef.current = beatHoldMs;
   const beatLengthRef = useRef(beatLength);
   beatLengthRef.current = beatLength;
+  const winSoundRef = useRef(winSound);
+  winSoundRef.current = winSound;
+  const audioRef = useRef(audioEnabled);
+  audioRef.current = audioEnabled;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
 
   // Auto-advance presenting -> awaitingAttempt on mount. The renderer stays
   // interactive throughout; this just clears the prompt-setup state so the child
@@ -83,6 +95,8 @@ export function useActivityMachine(args: {
   // away from `celebrating` and tears this timer down).
   useEffect(() => {
     if (phase.name !== "celebrating") return;
+    // The win's sound, as the beat opens (before the praise asks to speak, so the praise waits for its first notes).
+    if (audioRef.current) playSfx(winSoundRef.current?.(phase.firstTry) ?? "correct");
     onAnsweredRef.current?.(phase.grade, phase.firstTry);
     // On the keyboard the beat waits for "Keep going" (no time limit on reading the praise).
     if (lastInputWasKeyboard()) return;
@@ -109,11 +123,10 @@ export function useActivityMachine(args: {
   const commit = useCallback(
     (answer: Answer) => {
       const grade = gradeAnswer(activity, answer);
+      const settled = phaseRef.current.name === "celebrating" || phaseRef.current.name === "advancing"; // the reducer ignores it
       dispatch({ type: "COMMIT", grade });
-      if (audioEnabled) {
-        if (grade.correct) playSuccessChime();
-        else playRetryChime();
-      }
+      // A miss sounds a soft, rising "hmm?" (never a buzzer) as the hints open; a win sounds as its beat opens.
+      if (audioEnabled && !grade.correct && !settled) playSfx("tryAgain");
     },
     [activity, audioEnabled],
   );
