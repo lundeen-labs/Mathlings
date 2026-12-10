@@ -18,7 +18,7 @@ import { usePoseOnly } from "../game/characters/motionGate";
 import { HOME_LAND, worldLand } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map, and its host
 import { GlobeButton, HostFace } from "../world/pieces"; // the button that opens the World map, and a host's face
 import { Signposts } from "../world/Signposts"; // the Jungle's signpost arrows to its neighbours
-import { jungleButton, LockIcon } from "../game/environment/ui";
+import { HeartIcon, jungleButton, LockIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { useMediaQuery, useShortScreen } from "../game/viewport";
 import { type BktState, isMastered } from "../mastery/bkt";
@@ -414,8 +414,8 @@ export default function WorldMapView({
           className={navButton}
           style={{ background: PALETTE.peach }}
         >
-          <span aria-hidden="true" className="-my-2 block">
-            <Character animal="journey" state="idle" size={navIcon} calm={calmMode} reducedMotion />
+          <span aria-hidden="true" data-testid="friends-icon" className="block">
+            <HeartIcon filled size={Math.round(navIcon * 0.6)} /> {/* a heart, no animal: Journey lives in Butterfly Meadow only */}
           </span>
           Jungle Friends
         </button>

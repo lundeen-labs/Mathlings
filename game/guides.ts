@@ -10,9 +10,10 @@
  * | balance_bay    | Seesaw River  | Pixel the Chameleon  | the log seesaw with river stones          |
  *
  * Around every activity: the place's own animal gives the hint ladder and corrections, in its own
- * voice (there is no companion animal, 2026-12-10). Echo the Parrot reads the prompt again, Zen the
- * Sloth offers a slow breath on a third miss and Journey the Butterfly flies in when a skill is
- * mastered.
+ * voice (there is no companion animal, 2026-12-10). The same guide, in its corner, breathes with the child
+ * on a third miss and gives the biggest cheer when a skill is mastered: Zen the Sloth lives only in Hammock
+ * Hollow and Journey the Butterfly only in Butterfly Meadow, never in every activity. Echo the Parrot reads
+ * the prompt again.
  *
  * The region an activity belongs to comes from its skill (the place in `story/lands.ts` that teaches
  * it, whose Jungle places are the world map's regions with the same ids and skills), so the guide is
@@ -43,11 +44,6 @@ export const JUNGLE_REGIONS: Record<JungleRegionId, JungleRegion> = {
   place_valley: { id: "place_valley", name: "Tower Cliffs", guide: "atlas" },
   balance_bay: { id: "balance_bay", name: "Seesaw River", guide: "pixel" },
 };
-
-/** Offers a slow breath after a third miss (spec: "Zen the Sloth ... breathing techniques, patience"). */
-export const CALMER: AnimalId = "zen";
-/** Flies in when a skill is mastered (spec: "celebrates learning milestones as personal growth"). */
-export const MILESTONE: AnimalId = "journey";
 
 function isJungleRegion(id: string): id is JungleRegionId {
   return Object.hasOwn(JUNGLE_REGIONS, id);

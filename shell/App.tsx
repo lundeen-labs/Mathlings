@@ -647,7 +647,6 @@ export default function App() {
           onBack={() => setView("parent")}
           soundAvailable={AUDIO_FEATURE_ENABLED}
           deviceReducesMotion={osReducedMotion}
-          reducedMotion={reducedMotion}
         />
       </Screen>
     );

@@ -5,7 +5,8 @@
  * Discovery Grove, Tinker Canyon, Rainy Wetlands). Every id is also in `world/graph.ts` `WORLD_LANDS`.
  *
  * The Jungle is open: its four live places are the world map's regions, with the same ids and skills
- * (`rewards/catalog.ts`). Its three new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow) are
+ * (`rewards/catalog.ts`). Its four new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow, and Butterfly
+ * Meadow, Journey's one place, 2026-12-10) are
  * `charted: true`: designed, shown as being painted, and counted toward nothing until they ship
  * (`livePlaces` below is how every reader skips them). The other thirteen lands are charted: each has
  * its places, guides, stages, props, vehicle and souvenir decided, and its skills in `skills.ts`; it
@@ -61,7 +62,7 @@ type CastGuide = Omit<GuideInput, "catchphrase">;
  */
 const cast = (base: CastGuide, catchphrase: string): GuideInput => ({ ...base, catchphrase }); // the base with this place's catchphrase
 
-// The jungle cast guides of the Jungle's three new areas, each with a fact checked against the page in factSource.
+// The jungle cast guides of the Jungle's four new areas, each with a fact checked against the page in factSource.
 const ZEN_HANG: CastGuide = {
   cast: "zen", // Zen the Sloth
   animal: "Sloth", // the real animal
@@ -75,6 +76,13 @@ const PALETTE_BEAK: CastGuide = {
   sound: "Kraa!", // Palette's croaking call
   fact: "A toucan's big beak is light. It can sit on thin branches to reach fruit.", // San Diego Zoo: a light bill lets it perch on the thinnest branches
   factSource: "https://animals.sandiegozoo.org/animals/toucan", // the page that says it
+};
+const JOURNEY_WINGS: CastGuide = {
+  cast: "journey", // Journey the Butterfly
+  animal: "Butterfly", // the real animal
+  sound: "Flutter, flutter!", // Journey's soft wingbeat
+  fact: "A butterfly tastes with its feet.", // San Diego Zoo: butterflies have taste receptors on their feet
+  factSource: "https://animals.sandiegozoo.org/animals/butterfly", // the page that says it
 };
 const SAGE_SPOTS: CastGuide = {
   cast: "sage", // Sage the Jaguar
@@ -159,7 +167,7 @@ export const LANDS: readonly Land[] = [
         need: "The seesaw tips! Pixel needs both sides the same.",
         thanks: "The seesaw is balanced! You made both sides equal.",
       }),
-      // The Jungle's three new areas (world-design §3 table 1): designed, being painted, not playable yet.
+      // The Jungle's four new areas (world-design §3 table 1, and Butterfly Meadow 2026-12-10): designed, being painted, not playable yet.
       {
         id: "jaguar_rocks", // stable id (docs/curriculum/architecture.md)
         name: "Jaguar Rocks", // the area's name
@@ -195,6 +203,18 @@ export const LANDS: readonly Land[] = [
         skills: ["operations.join_separate_10", "operations.story_problems_10", "operations.number_bonds_10", "fluency.within_5"], // world-design §3
         need: "Coconuts drop in and roll out. How many does Zen have now?", // what the place needs
         thanks: "You counted what came in and what rolled out!", // said when the area is helped
+      },
+      {
+        id: "butterfly_meadow", // stable id (docs/curriculum/land-alignment.md, Fixed 2026-12-10)
+        name: "Butterfly Meadow", // the area's name
+        topic: "Heavier & Lighter", // the topic card: MATH · Heavier & Lighter
+        charted: true, // designed, not playable yet: counts toward nothing
+        guide: guide(cast(JOURNEY_WINGS, "Which one is heavier?")), // Journey, so light she rests on a flower
+        stage: "A big daisy in a sunny meadow of flowers.", // where Journey rests
+        props: "A flower scale with two petal pans: pebbles, seeds and berries to hold and compare.", // what the favours are made of
+        skills: ["measurement.compare_weight"], // K.MD.A.1-2, weight only; length is Kite Ridge's
+        need: "Journey's flower scale tips! Which one is heavier?", // what the place needs
+        thanks: "You found the heavier one and the lighter one, every time!", // said when the area is helped
       },
     ],
   },

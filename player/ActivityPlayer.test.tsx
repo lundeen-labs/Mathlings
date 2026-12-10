@@ -618,24 +618,29 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(guideState()).toBe("idle");
   });
 
-  it("misses climb the support states: encourage, then the hint gesture from the guide, then Zen's breath", () => {
+  it("misses climb the support states: encourage, then the hint gesture from the guide, then the place animal's breath", () => {
     play();
     fireEvent.click(screen.getByText("wrong"));
     expect(guideState()).toBe("encourage");
     expect(screen.getByTestId("hint-area")).toHaveAttribute("data-animal", guideFor(item)); // the place's animal owns the hint
-    expect(screen.queryByTestId("zen-support")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("calm-support")).not.toBeInTheDocument();
     fireEvent.click(screen.getByText("wrong"));
     expect(guideState()).toBe("hint");
     fireEvent.click(screen.getByText("wrong"));
     expect(guideState()).toBe("support");
-    expect(screen.getByTestId("zen-support")).toHaveTextContent("slow breath");
+    expect(screen.getByTestId("calm-support")).toHaveTextContent("slow breath");
+    // The breath is offered by the place's own guide, already in the corner in its support pose: the card
+    // names it and draws no second animal, and Zen never steps in across the game.
+    expect(screen.getByTestId("calm-support")).toHaveAttribute("data-speaker", guideFor(item));
+    expect(screen.getByTestId("calm-support").querySelector("[data-animal]")).toBeNull();
+    expect(document.querySelectorAll('[data-testid="character"][data-state="support"]')).toHaveLength(1);
+    expect(document.querySelector('[data-animal="zen"]')).toBeNull();
   });
 
   it("a first-try win is the medium celebration; a win after a hint is the small one", () => {
     play();
     fireEvent.click(screen.getByText("right"));
     expect(guideState()).toBe("celebrate2");
-    expect(screen.queryByTestId("journey")).not.toBeInTheDocument();
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "false");
   });
 
@@ -651,14 +656,19 @@ describe("ActivityPlayer — the jungle cast follows the lifecycle", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it("a win that masters the skill: the big celebration, confetti on the board, Journey flies in, 3.5 s beat", () => {
+  it("a win that masters the skill: the big celebration, confetti on the board, one animal (the guide) cheers, 3.5 s beat", () => {
     const onComplete = vi.fn();
     const masteredBy = vi.fn(() => true);
     play({ masteredBy, onComplete, reducedMotion: false });
     fireEvent.click(screen.getByText("right"));
     expect(masteredBy).toHaveBeenCalledWith(true);
     expect(guideState()).toBe("celebrate3");
-    expect(screen.getByTestId("journey")).toHaveAttribute("data-animal", "journey");
+    // Exactly one animal celebrates: the place's own guide in the corner, no second copy and no Journey.
+    const cheering = document.querySelectorAll('[data-testid="character"][data-state="celebrate3"]');
+    expect(cheering).toHaveLength(1);
+    expect(cheering[0]).toHaveAttribute("data-animal", guideFor(item));
+    expect(screen.queryByTestId("journey")).not.toBeInTheDocument(); // Journey lives in Butterfly Meadow only
+    expect(document.querySelector('[data-animal="journey"]')).toBeNull();
     expect(screen.getByTestId("stub-flags")).toHaveAttribute("data-big", "true");
     act(() => { vi.advanceTimersByTime(STATE_DURATION_MS.celebrate3 - 1); });
     expect(onComplete).not.toHaveBeenCalled();

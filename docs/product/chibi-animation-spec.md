@@ -291,7 +291,7 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 
 ### Journey the Butterfly
 
-**Home:** The Jungle's sun rays and drifting pollen above the sandy path (from the land's ambient in lands.ts; she has no area of her own and flies in for milestones)
+**Home:** Butterfly Meadow (butterfly_meadow): a big daisy in a sunny meadow of flowers, with a flower scale of two petal pans (Heavier & Lighter)
 
 **Chibi look:** Tiny round butterfly with a big round smiling face and body, curly antennae with star tips, and oversized rounded wings in a sunrise gradient (pink, gold, sky blue) with heart-shaped spots.
 
@@ -304,20 +304,20 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 - Blows a kiss of sparkles
 
 **Idle routine** (3.5 s, every 13-20 s):
-1. Rests on a flower by the path, wings folded
+1. Rests on the big daisy, wings folded
 2. Opens her wings slowly to catch the sun
-3. Her antennae wiggle as pollen drifts past
+3. Her antennae wiggle as a petal drifts past
 4. Folds her wings again, smiling
 
 *Journey idle: preview pending (`previews/journey/idle.webp`)*
 
-**Signature action: Sunbeam bloom** (4.5 s, uses A sun ray falling on the sandy path):
-1. Flutters up into a sun ray, which brightens
-2. Spins in a spiral, wings glowing and scattering golden pollen
-3. The pollen settles on the path and a row of little flowers pops open
-4. She lands on the newest flower and opens her wings proudly
+**Signature action: Flower-scale flutter** (4.5 s, uses The flower scale with two petal pans in Butterfly Meadow):
+1. A pebble drops onto one petal pan and a berry onto the other
+2. The scale tips down on the pebble's side; Journey flutters up and points at it: heavier!
+3. She lands softly on the berry's pan, so light the scale does not move
+4. She opens her wings proudly as a little ring of flowers pops open around the scale
 
-*Journey Sunbeam bloom: preview pending (`previews/journey/signature.webp`)*
+*Journey Flower-scale flutter: preview pending (`previews/journey/signature.webp`)*
 
 <a id="reef"></a>
 ## Coral Reef
