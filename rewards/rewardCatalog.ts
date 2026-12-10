@@ -6,7 +6,7 @@
  * What is here and why:
  * - Stickers: one per Jungle skill, one per Jungle place ("thank-you" from its guide), one for
  *   helping the whole Jungle, and four milestones for skills mastered in total (1, 3, 5, 7).
- * - Characters: the 8 Mathlings from `catalog.ts`, read from `MATHLINGS` (same ids, so saves that
+ * - Characters: the Mathlings from `catalog.ts`, read from `MATHLINGS` (same ids, so saves that
  *   copied the old `collection` into `rewardsOwned` keep them), each earned by mastering its skill.
  * - Backgrounds: the jungle path (always yours, the starting scenery), one per Jungle place earned
  *   by helping it, and the whole jungle map earned by helping the Jungle.
@@ -23,7 +23,7 @@ import { SKILL_DAG } from "../mastery/dag"; // the skill graph: labels for skill
 import { LANDS } from "../story/lands"; // places and lands: their names for the plain-words rules
 import { REGION_VARIANT } from "../game/environment/JungleBackdrop"; // which painted scene each Jungle place plays in
 import type { AnimalId } from "../game/characters/types"; // the ten cast animals that have sprite frames
-import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog"; // the 8 Mathlings and the 4 Jungle regions
+import { MATHLINGS, REGIONS, mathlingForSkill } from "./catalog"; // the Mathlings (one per skill) and the 4 Jungle regions
 import { PRACTICE } from "./friends"; // each Mathling's skill as the thing a child practises ("making ten")
 import type { ArtRef, EarnRule, RewardItem } from "./rewardTypes"; // the catalogue's shapes
 
@@ -187,9 +187,9 @@ const MILESTONE_STICKERS: RewardItem[] = STICKER_MILESTONES.map((count, i) =>
 );
 
 /** Every sticker: skills, places, the Jungle, milestones. */
-export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 8 + 4 + 1 + 4 = 17
+export const STICKERS: readonly RewardItem[] = [...SKILL_STICKERS, ...PLACE_STICKERS, LAND_STICKER, ...MILESTONE_STICKERS]; // 10 + 4 + 1 + 4 = 19
 
-/** The 8 Mathlings as corner buddies, read from `MATHLINGS` (same ids, so old saves keep them). */
+/** The Mathlings (one per skill) as corner buddies, read from `MATHLINGS` (same ids, so old saves keep them). */
 export const CHARACTERS: readonly RewardItem[] = MATHLINGS.map((m) =>
   item({
     id: m.id, // the Mathling's own id ("tally"), as stored by the old `collection` store
@@ -255,12 +255,12 @@ export const THEMES: readonly RewardItem[] = [
 ];
 
 /** The whole catalogue, in tab order: stickers, characters, backgrounds, themes. */
-export const REWARD_CATALOGUE: readonly RewardItem[] = [...STICKERS, ...CHARACTERS, ...BACKGROUNDS, ...THEMES]; // 17 + 8 + 6 + 7 = 38
+export const REWARD_CATALOGUE: readonly RewardItem[] = [...STICKERS, ...CHARACTERS, ...BACKGROUNDS, ...THEMES]; // 19 + 10 + 6 + 7 = 42
 
 /**
  * Looks up one catalogue item. Input: an item id. Returns the item, or undefined for an unknown id.
  * Changes nothing.
  */
 export function rewardById(id: string): RewardItem | undefined {
-  return REWARD_CATALOGUE.find((r) => r.id === id); // linear scan over 38 items
+  return REWARD_CATALOGUE.find((r) => r.id === id); // linear scan over 42 items
 }

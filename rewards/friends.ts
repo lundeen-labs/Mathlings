@@ -5,7 +5,7 @@
  * genuine progress and is the same on every device for the same progress (no randomness, no loot,
  * no timers).
  *
- * The earned ids stored on devices are the eight Mathling ids (`MATHLINGS`, one per skill), so
+ * The earned ids stored on devices are the Mathling ids (`MATHLINGS`, one per skill), so
  * every friendship is read from those ids: progress saved before the jungle revamp still loads and
  * shows the same friendships.
  *
@@ -13,7 +13,8 @@
  * the four station guides grow with their station's skills; Echo the Parrot with the skills that
  * are about maths words (how many, more and less, equals); Palette the Toucan with the first skill
  * of each station, where each picture starts; Sage the Jaguar with the last skill of each station,
- * where each story ends; Zen the Sloth with the skills that take patient, careful building (make
+ * where each story ends (Seesaw River's two last skills, Equa and Boxy: Equa was its last before Boxy
+ * came, and a save must never lose a heart it earned); Zen the Sloth with the skills that take patient, careful building (make
  * ten, teen numbers, tens and ones); and Journey the Butterfly, who celebrates growth, with every
  * skill.
  */
@@ -31,13 +32,14 @@ export interface Friend {
 
 /** Every jungle friend, in the order the Jungle Friends screen shows them. */
 export const FRIENDS: readonly Friend[] = [
-  { animal: "beaker", mathlingIds: ["tally", "howmany", "moreless"], grows: "Beaker grows closer with each Banana Grove skill." },
+  { animal: "beaker", mathlingIds: ["tally", "nextdoor", "howmany", "moreless"], grows: "Beaker grows closer with each Banana Grove skill." },
   { animal: "rhythm", mathlingIds: ["tenny", "sumo"], grows: "Rhythm grows closer with each Lily Pond skill." },
   { animal: "atlas", mathlingIds: ["teenie", "rodney"], grows: "Atlas grows closer with each Tower Cliffs skill." },
-  { animal: "pixel", mathlingIds: ["equa"], grows: "Pixel grows closer with the Seesaw River skill." },
+  { animal: "pixel", mathlingIds: ["equa", "boxy"], grows: "Pixel grows closer with each Seesaw River skill." },
   { animal: "echo", mathlingIds: ["howmany", "moreless", "equa"], grows: "Echo grows closer with each maths word you learn: how many, more and less, equals." },
   { animal: "palette", mathlingIds: ["tally", "tenny", "teenie", "equa"], grows: "Palette grows closer with the first skill of each place." },
-  { animal: "sage", mathlingIds: ["moreless", "sumo", "rodney", "equa"], grows: "Sage grows closer with the last skill of each place, where its story ends." },
+  // Equa stays (it was Seesaw River's last skill before Boxy), so a save never loses a heart it earned.
+  { animal: "sage", mathlingIds: ["moreless", "sumo", "rodney", "equa", "boxy"], grows: "Sage grows closer with the last skills of each place, where its story ends." },
   { animal: "zen", mathlingIds: ["tenny", "teenie", "rodney"], grows: "Zen grows closer with the skills that take careful building." },
   { animal: "journey", mathlingIds: MATHLINGS.map((m) => m.id), grows: "Journey grows closer with every skill you master." },
 ];
@@ -55,6 +57,7 @@ export function guideForMathling(mathling: Mathling): JungleId {
 /** Each skill as the thing a child practises, for "you kept practising ..." and "master ... to meet". */
 export const PRACTICE: Record<string, string> = {
   tally: "counting",
+  nextdoor: "one more and one less",
   howmany: "counting how many in all",
   moreless: "more and less",
   tenny: "making ten",
@@ -62,6 +65,7 @@ export const PRACTICE: Record<string, string> = {
   teenie: "teen numbers",
   rodney: "tens and ones",
   equa: "the equals sign",
+  boxy: "finding the missing number",
 };
 
 /** The concepts (from the Mathling catalog) that grow a friendship, in catalog order. */
