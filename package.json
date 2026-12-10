@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:bundle": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,7 +20,9 @@
     "narration:lines": "node scripts/narration/export-lines.mjs",
     "narration:build": "node scripts/narration/build.mjs",
     "godot:data": "tsx scripts/export-godot-data.ts",
-    "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget",
+    "verify": "npm run typecheck && npm test && npm run lint && npm run build:bundle && npm run budget",
+    "verify:fast": "node scripts/verify-fast.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
     "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",
     "mobile:android": "cap open android",
     "mobile:ios": "cap open ios",
