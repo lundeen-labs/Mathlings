@@ -13,6 +13,7 @@ import { frameUrl } from "../game/characters/sprites"; // the app's own sprite U
 import { sceneUrl } from "../game/environment/JungleBackdrop"; // the app's own scene URL builder
 import { MATHLINGS } from "./catalog"; // the Mathlings the characters must mirror
 import {
+  ALWAYS_OWNED_THEME_IDS, // the free themes
   BACKGROUNDS, // scenery items
   CHARACTERS, // Mathling companions
   REWARD_CATALOGUE, // every item
@@ -51,6 +52,10 @@ describe("rewards/rewardCatalog", () => {
       expect(c?.name).toBe(m.name); // the name comes from the Mathling data, not a copy
       expect(c?.rule).toEqual({ type: "skillMastered", skill: m.skill }); // earned as before: master its skill
     }
+  });
+
+  it("pictures the always-owned themes with paintings, not animals (Zen and Newton live in their own places)", () => {
+    for (const id of ALWAYS_OWNED_THEME_IDS) expect(rewardById(id)?.art.source, id).toBe("jungle-scene");
   });
 
   it("names only skills that exist in the mastery DAG", () => {

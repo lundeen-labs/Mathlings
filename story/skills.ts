@@ -10,7 +10,7 @@
  * `story.test.ts` keeps the two graphs together and free of cycles.
  *
  * The World (docs/product/world-design.md §3) adds three kinds of charted skill here:
- *   - the Jungle's four new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow, Butterfly Meadow), with
+ *   - the Jungle's five new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow, Butterfly Meadow, Parrot Perch), with
  *     the ids and prerequisites of docs/curriculum/architecture.md (PreK and K strands);
  *   - reading, in the order of the Common Core Foundational Skills (RF): phonological awareness
  *     (RF.K.2 a to e) in Word Waterfall, print and phonics (RF.K.1, RF.K.3, RF.1.2, RF.1.3) in Alphabet
@@ -32,7 +32,7 @@ const s = (id: string, label: string, grade: ChartedSkill["grade"], prerequisite
 });
 
 export const CHARTED_SKILLS: readonly ChartedSkill[] = [
-  // Mathlings Jungle, the four new areas (world-design §3 table 1; ids from docs/curriculum/architecture.md).
+  // Mathlings Jungle, the five new areas (world-design §3 table 1; ids from docs/curriculum/architecture.md).
   s("number_sense.subitize", "Quick looks: see how many at once", "K", [], "counters"), // Jaguar Rocks: PreK quick looks to 5, then structured to 10
   s("number_sense.match", "Match and count", "K", [], "counters"), // Toucan Treetops: K.CC.4a, one-to-one matching
   s("patterns.repeat", "Copy a repeating pattern", "K", [], "pattern strip"), // Toucan Treetops: PreK patterns
@@ -46,6 +46,9 @@ export const CHARTED_SKILLS: readonly ChartedSkill[] = [
   // Butterfly Meadow (2026-12-10): the weight half of K.MD.A.1-2 (Head Start ELOF P-MATH 8), direct comparison of two
   // objects, heavier or lighter. Its own skill, so no other place teaches weight; Kite Ridge keeps length only.
   s("measurement.compare_weight", "Which is heavier, which is lighter", "K", ["number_sense.compare"], "balance scale"), // Butterfly Meadow: K.MD.A.1-2
+  // Parrot Perch (2026-12-10): position words, CCSS K.G.A.1 (above, below, beside, in front of, behind, next to; Head
+  // Start ELOF P-MATH 10, "Child explores the positions of objects in space"). Its own skill and place: the Oasis keeps shapes.
+  s("geometry.position", "Above, below, beside, in front, behind", "K", [], "position scene"), // Parrot Perch: K.G.A.1
 
   // Coral Reef: subtraction, story problems, counting to 120.
   s("subtraction.take_away_10", "Take away within 10", "1", ["number_sense.cardinality", "operations.join_separate_10"], "ten-frame"), // 1.OA.1; also needs the Jungle's add-to and take-from (architecture.md 1-2)

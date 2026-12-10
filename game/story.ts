@@ -283,7 +283,8 @@ export function skinFor(activity: Activity, kind: string, tier: SceneTier = "con
   if (kind === "counter") return counterSkin(activity);
   if (kind === "unit") return "nut";
   if (kind === "rod") return "bamboo";
-  if (kind === "marker") return numberLineTheme(activity) === "pond" ? "frog" : "beaker";
+  // Free play is no animal's place, so its log's marker is a plain pin, not Rhythm or Beaker (2026-12-10).
+  if (kind === "marker") return activity.id.startsWith("sandbox:") ? "pin" : numberLineTheme(activity) === "pond" ? "frog" : "beaker";
   if (kind === "weight") return "stone";
   return "plain";
 }

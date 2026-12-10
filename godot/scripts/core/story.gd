@@ -51,7 +51,7 @@ static func ask(a: Dictionary) -> String:
 		"number_line_jump":
 			if is_one_more_less(a):
 				return "Ooh! I'm on vine %d. Swing me to one %s!" % [a.start, _more_or_less(a)]
-			return "Ooh! Rhythm wants to hop to %d! Drag Rhythm along the lily pads." % a.target
+			return "Wheee! Swing me to %d! Drag me along the vines." % a.target
 		"base_ten_compose":
 			return "Let's build %d together. Bamboo sticks are tens and nuts are ones." % a.value
 		"balance_equation":
@@ -79,7 +79,7 @@ static func praise(a: Dictionary, first_try: bool) -> String:
 		"number_line_jump":
 			if is_one_more_less(a):
 				return lead + "One %s than %d is %d!" % [_more_or_less(a), a.start, a.target]
-			return lead + "You hopped Rhythm to %d!" % a.target
+			return lead + "You swung me to %d, one vine at a time!" % a.target
 		"base_ten_compose":
 			var tens: int = a.value / 10
 			var ones: int = a.value % 10
@@ -201,7 +201,7 @@ static func hint(a: Dictionary, answer, misses: int) -> String:
 		"make_ten":
 			return "Count the empty spaces. Each one needs a berry!"
 		"number_line_jump":
-			return "Count each hop from %d, one lily pad at a time." % a.start
+			return "Count each swing from %d, one vine at a time." % a.start
 		"base_ten_compose":
 			return "How many tens are in %d? How many ones are left?" % a.value
 		"balance_equation":

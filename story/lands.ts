@@ -5,8 +5,8 @@
  * Discovery Grove, Tinker Canyon, Rainy Wetlands). Every id is also in `world/graph.ts` `WORLD_LANDS`.
  *
  * The Jungle is open: its four live places are the world map's regions, with the same ids and skills
- * (`rewards/catalog.ts`). Its four new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow, and Butterfly
- * Meadow, Journey's one place, 2026-12-10) are
+ * (`rewards/catalog.ts`). Its five new areas (Jaguar Rocks, Toucan Treetops, Hammock Hollow, Butterfly
+ * Meadow, Journey's one place, and Parrot Perch, Echo's one place, both 2026-12-10) are
  * `charted: true`: designed, shown as being painted, and counted toward nothing until they ship
  * (`livePlaces` below is how every reader skips them). The other thirteen lands are charted: each has
  * its places, guides, stages, props, vehicle and souvenir decided, and its skills in `skills.ts`; it
@@ -62,7 +62,7 @@ type CastGuide = Omit<GuideInput, "catchphrase">;
  */
 const cast = (base: CastGuide, catchphrase: string): GuideInput => ({ ...base, catchphrase }); // the base with this place's catchphrase
 
-// The jungle cast guides of the Jungle's four new areas, each with a fact checked against the page in factSource.
+// The jungle cast guides of the Jungle's five new areas, each with a fact checked against the page in factSource.
 const ZEN_HANG: CastGuide = {
   cast: "zen", // Zen the Sloth
   animal: "Sloth", // the real animal
@@ -83,6 +83,13 @@ const JOURNEY_WINGS: CastGuide = {
   sound: "Flutter, flutter!", // Journey's soft wingbeat
   fact: "A butterfly tastes with its feet.", // San Diego Zoo: butterflies have taste receptors on their feet
   factSource: "https://animals.sandiegozoo.org/animals/butterfly", // the page that says it
+};
+const ECHO_SQUAWK: CastGuide = {
+  cast: "echo", // Echo the Parrot (a scarlet macaw)
+  animal: "Parrot", // the real animal
+  sound: "Squawk! Squawk!", // Echo's call, said twice like an echo
+  fact: "A parrot climbs with its beak. It holds on like a third foot.", // Lincoln Children's Zoo, scarlet macaw: "Use beak as a third foot when climbing" (UNVERIFIED: seen only in a search snippet, the page was not opened; confirm before Parrot Perch opens)
+  factSource: "https://www.lincolnzoo.org/animals/birds/macaw.html", // the page that is said to say it (not yet opened)
 };
 const SAGE_SPOTS: CastGuide = {
   cast: "sage", // Sage the Jaguar
@@ -167,7 +174,7 @@ export const LANDS: readonly Land[] = [
         need: "The seesaw tips! Pixel needs both sides the same.",
         thanks: "The seesaw is balanced! You made both sides equal.",
       }),
-      // The Jungle's four new areas (world-design §3 table 1, and Butterfly Meadow 2026-12-10): designed, being painted, not playable yet.
+      // The Jungle's five new areas (world-design §3 table 1, then Butterfly Meadow and Parrot Perch, 2026-12-10): designed, being painted, not playable yet.
       {
         id: "jaguar_rocks", // stable id (docs/curriculum/architecture.md)
         name: "Jaguar Rocks", // the area's name
@@ -215,6 +222,18 @@ export const LANDS: readonly Land[] = [
         skills: ["measurement.compare_weight"], // K.MD.A.1-2, weight only; length is Kite Ridge's
         need: "Journey's flower scale tips! Which one is heavier?", // what the place needs
         thanks: "You found the heavier one and the lighter one, every time!", // said when the area is helped
+      },
+      {
+        id: "parrot_perch", // stable id (docs/curriculum/land-alignment.md, Fixed 2026-12-10)
+        name: "Parrot Perch", // the area's name
+        topic: "Above & Below", // the topic card: MATH · Above & Below
+        charted: true, // designed, not playable yet: counts toward nothing
+        guide: guide(cast(ECHO_SQUAWK, "Where does it go? Where does it go?")), // Echo, who says each position word twice, like an echo
+        stage: "A tall jungle tree with branches high and low, and a hollow log at its roots.", // where Echo perches
+        props: "A hollow log, a nest and Echo's feathers and fruit to put above, below, beside, in front of or behind.", // what the favours are made of
+        skills: ["geometry.position"], // K.G.A.1, position words only; shapes are the Oasis's
+        need: "Echo says where things go. Can you put them there?", // what the place needs
+        thanks: "Above, below, beside, in front, behind: you put each one in its place!", // said when the area is helped
       },
     ],
   },

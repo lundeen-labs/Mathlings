@@ -18,7 +18,7 @@ import { usePoseOnly } from "../game/characters/motionGate";
 import { HOME_LAND, worldLand } from "../world/graph"; // the Jungle's land id, whose signposts stand on this map, and its host
 import { GlobeButton, HostFace } from "../world/pieces"; // the button that opens the World map, and a host's face
 import { Signposts } from "../world/Signposts"; // the Jungle's signpost arrows to its neighbours
-import { HeartIcon, jungleButton, LockIcon } from "../game/environment/ui";
+import { BlocksIcon, BookIcon, GearIcon, HeartIcon, jungleButton, LockIcon } from "../game/environment/ui";
 import { PALETTE } from "../game/palette";
 import { useMediaQuery, useShortScreen } from "../game/viewport";
 import { type BktState, isMastered } from "../mastery/bkt";
@@ -400,8 +400,8 @@ export default function WorldMapView({
       <nav ref={navRef} aria-label="More" className={`absolute inset-x-3 bottom-3 z-20 flex justify-center short:bottom-2 ${compact ? "gap-2" : "flex-wrap gap-3"}`}>
         {onOpenSandbox && (
           <button type="button" data-testid="open-sandbox" data-wiggle="" onClick={onOpenSandbox} className={navButton}>
-            <span aria-hidden="true" className="-my-2 block">
-              <Character animal="palette" state="idle" size={navIcon} calm={calmMode} reducedMotion />
+            <span aria-hidden="true" data-testid="sandbox-icon" className="block">
+              <BlocksIcon size={Math.round(navIcon * 0.6)} /> {/* toy blocks, no animal: Palette lives in Toucan Treetops only */}
             </span>
             Free play
           </button>
@@ -428,8 +428,8 @@ export default function WorldMapView({
             className={navButton}
             style={{ background: PALETTE.mint }}
           >
-            <span aria-hidden="true" className="-my-2 block">
-              <Character animal="echo" state="idle" size={navIcon} calm={calmMode} reducedMotion />
+            <span aria-hidden="true" data-testid="journal-icon" className="block">
+              <BookIcon size={Math.round(navIcon * 0.6)} /> {/* a book, no animal: Echo lives in Parrot Perch only */}
             </span>
             My Journal
           </button>
@@ -443,8 +443,8 @@ export default function WorldMapView({
           className={navButton}
           style={{ background: PALETTE.lavender }}
         >
-          <span aria-hidden="true" className="-my-2 block">
-            <Character animal="sage" state="idle" size={navIcon} calm={calmMode} reducedMotion />
+          <span aria-hidden="true" data-testid="grown-ups-icon" className="block">
+            <GearIcon size={Math.round(navIcon * 0.6)} /> {/* a gear, no animal: Sage lives in Jaguar Rocks only */}
           </span>
           Grown-ups
         </button>
