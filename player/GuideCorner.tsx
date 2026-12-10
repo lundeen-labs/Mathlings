@@ -14,7 +14,7 @@
  * The task's words stay readable to a screen reader in ActivityPlayer's hidden copy of the ask; the hint
  * panels inside Newton's bubble are live regions of their own.
  */
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { NUDGE_FIRST_MS, NUDGE_REPEAT_MS, NUDGE_SHOW_MS } from "../core/constants";
 import { type AnimalId, Character, type CharacterState } from "../game/characters";
 import { PALETTE } from "../game/palette";
@@ -103,12 +103,13 @@ export function GuideCorner(props: GuideCornerProps) {
   const [nudges, setNudges] = useState(0); // nudges shown since the child last touched anything
 
   /** Open a bubble now (and restart its timer). */
-  const show = (which: "task" | "hint" | "nudge") => {
+  const show = useCallback((which: "task" | "hint" | "nudge") => {
     setOpen(which);
     setOpened((n) => n + 1);
-  };
+  }, []); // only setters: stable for the component's life
 
   // A bubble closes on its own once it has been heard and read.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `opened` restarts the timer when the same bubble reopens
   useEffect(() => {
     if (open === null) return; // nothing to close
     const holdMs = open === "task" ? bubbleHoldMs(ask, askSpokenMs) : open === "hint" ? bubbleHoldMs(hintText, hintSpokenMs) : NUDGE_SHOW_MS; // per bubble
@@ -122,7 +123,7 @@ export function GuideCorner(props: GuideCornerProps) {
     if (hintKey === lastHint.current) return; // same miss
     lastHint.current = hintKey;
     if (hint !== null) show("hint"); // explain the new miss
-  }, [hintKey, hint]);
+  }, [hintKey, hint, show]);
 
   // The celebration owns the moment: close every bubble.
   useEffect(() => {
@@ -130,9 +131,11 @@ export function GuideCorner(props: GuideCornerProps) {
   }, [celebrating]);
 
   // Any touch means the child is working: the quiet clock restarts from the first nudge.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `quietKey` is the trigger: any touch restarts the quiet clock
   useEffect(() => setNudges(0), [quietKey]);
 
   // Quiet for a while with nothing open: offer to explain again, then again after more quiet time.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `quietKey` re-arms the wait after a touch
   useEffect(() => {
     if (!awaiting || celebrating || open !== null) return; // only while the child can act and nothing is up
     const wait = nudges === 0 ? NUDGE_FIRST_MS : NUDGE_REPEAT_MS; // first offer sooner, repeats spaced out
@@ -142,7 +145,7 @@ export function GuideCorner(props: GuideCornerProps) {
       onSayNudge(); // and the guide says it
     }, wait);
     return () => clearTimeout(id);
-  }, [awaiting, celebrating, open, nudges, quietKey, onSayNudge]);
+  }, [awaiting, celebrating, open, nudges, quietKey, onSayNudge, show]);
 
   /** Tapping the guide: hide the task if it is showing, otherwise show it and say it again. */
   const tapGuide = () => {

@@ -36,7 +36,8 @@
       "correctness": {
         "useHookAtTopLevel": "error",
         "noVoidTypeReturn": "error",
-        "noUnusedVariables": "error"
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "error"
       },
       "suspicious": {
         "noExplicitAny": "error"
