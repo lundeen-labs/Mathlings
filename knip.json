@@ -15,14 +15,20 @@
     "!public/**",
     "!dist/**",
     "!android/**",
-    "!ios/**"
+    "!ios/**",
+    "!Mathlings-*/**",
+    "!.claude/**",
+    "!.remember/**"
   ],
   "ignore": [
     "godot/**",
     "notebooks/**",
     "docs/**",
     "public/**",
-    "dist/**"
+    "dist/**",
+    "Mathlings-*/**",
+    ".claude/**",
+    ".remember/**"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreBinaries": [

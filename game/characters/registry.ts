@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { allFrames } from "./sprites";
+import { allFrames, frameUrl, SEQUENCE_FRAMES } from "./sprites";
 import type { AnimalId } from "./types";
 
 const TESTING = import.meta.env.MODE === "test";
@@ -20,6 +20,7 @@ export interface FrameCache<T> {
   has(key: string): boolean;
   get(key: string): T | undefined;
   set(key: string, value: T): void;
+  deleteWhere(predicate: (key: string) => boolean): number;
   readonly size: number;
 }
 
@@ -48,6 +49,16 @@ export function createFrameCache<T>(limit = MAX_HELD_FRAMES): FrameCache<T> {
         if (oldest !== undefined) store.delete(oldest);
       }
       store.set(key, value);
+    },
+    deleteWhere(predicate: (key: string) => boolean): number {
+      let removed = 0;
+      for (const key of [...store.keys()]) {
+        if (predicate(key)) {
+          store.delete(key);
+          removed++;
+        }
+      }
+      return removed;
     },
     get size(): number {
       return store.size;
@@ -88,29 +99,102 @@ export function want(url: string): Promise<void> {
   return request;
 }
 
+/** Drops retained decoded bitmaps matching `prefix` (e.g. a land's or animal's asset prefix) to free RAM. */
+export function releasePrefix(prefix: string): number {
+  return held.deleteWhere((url) => url.startsWith(prefix));
+}
+
 const idle: (cb: () => void) => void =
   typeof window !== "undefined" && "requestIdleCallback" in window
     ? (cb) => window.requestIdleCallback(cb, { timeout: 2000 })
     : (cb) => setTimeout(cb, 200);
 
-const prefetched = new Set<string>();
-
-/** Decodes `urls` in the background, a few at a time, once the browser is idle. */
-export function prefetch(key: string, urls: readonly string[]): void {
-  if (TESTING || prefetched.has(key)) return;
-  prefetched.add(key);
-  const queue = urls.filter((u) => !isDecoded(u));
-  const next = () => {
-    const batch = queue.splice(0, 4);
-    if (batch.length === 0) return;
-    Promise.allSettled(batch.map(want)).then(() => idle(next));
-  };
-  idle(next);
+export interface PrefetchDeps {
+  isDecoded: (url: string) => boolean;
+  want: (url: string) => Promise<void>;
+  schedule: (cb: () => void) => void;
+  batchSize?: number;
 }
 
-/** Every frame of an animal, in the background. */
-export function prefetchAnimal(id: AnimalId): void {
-  prefetch(`animal:${id}`, allFrames(id));
+/**
+ * Creates a cancellable, ref-counted idle prefetch scheduler. Overlapping callers sharing a key share
+ * one queue and only cancel remaining batches once every caller has released; evicted frames can be
+ * re-warmed on subsequent calls rather than staying permanently suppressed.
+ */
+export function createPrefetchScheduler({ isDecoded: checkDecoded, want: fetchFrame, schedule, batchSize = 4 }: PrefetchDeps) {
+  const active = new Map<string, { refs: number; cancelled: boolean }>();
+
+  function prefetchQueue(key: string, urls: readonly string[]): () => void {
+    const existing = active.get(key);
+    if (existing) {
+      existing.refs++;
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        existing.refs--;
+        if (existing.refs <= 0) {
+          existing.cancelled = true;
+          if (active.get(key) === existing) active.delete(key);
+        }
+      };
+    }
+
+    const queue = urls.filter((u) => !checkDecoded(u));
+    if (queue.length === 0) return () => {};
+
+    const entry = { refs: 1, cancelled: false };
+    active.set(key, entry);
+
+    const next = () => {
+      if (entry.cancelled) return;
+      const batch = queue.splice(0, batchSize);
+      if (batch.length === 0) {
+        if (active.get(key) === entry) active.delete(key);
+        return;
+      }
+      Promise.allSettled(batch.map(fetchFrame)).then(() => {
+        if (!entry.cancelled && queue.length > 0) schedule(next);
+        else if (active.get(key) === entry) active.delete(key);
+      });
+    };
+
+    schedule(next);
+
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      entry.refs--;
+      if (entry.refs <= 0) {
+        entry.cancelled = true;
+        if (active.get(key) === entry) active.delete(key);
+      }
+    };
+  }
+
+  return { prefetch: prefetchQueue, activeCount: () => active.size };
+}
+
+const defaultPrefetcher = createPrefetchScheduler({ isDecoded, want, schedule: idle });
+
+/** Decodes `urls` in the background, a few at a time, once the browser is idle. Returns a cancel callback. */
+export function prefetch(key: string, urls: readonly string[]): () => void {
+  if (TESTING) return () => {};
+  return defaultPrefetcher.prefetch(key, urls);
+}
+
+const PRIORITY_SEQUENCES = ["idle", "blink", "welcome"] as const;
+
+/** Every frame of an animal, prioritising immediate idle/blink/welcome frames, in the background. */
+export function prefetchAnimal(id: AnimalId): () => void {
+  const immediate: string[] = [];
+  for (const seq of PRIORITY_SEQUENCES) {
+    const count = SEQUENCE_FRAMES[seq];
+    for (let n = 1; n <= count; n++) immediate.push(frameUrl(id, seq, n));
+  }
+  const ordered = [...new Set([...immediate, ...allFrames(id)])];
+  return prefetch(`animal:${id}`, ordered);
 }
 
 /**

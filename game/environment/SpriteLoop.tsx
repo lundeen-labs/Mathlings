@@ -25,7 +25,7 @@ export function jungleFrames(name: string, frames: number): string[] {
  */
 export function useLoopSrc(name: string, frames: number, n: number, still: boolean): string | null {
   useEffect(() => {
-    if (!still) prefetch(`jungle:${name}`, jungleFrames(name, frames));
+    if (!still) return prefetch(`jungle:${name}`, jungleFrames(name, frames));
   }, [name, frames, still]);
   return useShownUrl(jungleFrameUrl(name, n));
 }

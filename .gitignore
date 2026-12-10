@@ -72,3 +72,7 @@ scripts/music/__pycache__/
 art/living/
 art/app/
 art/animals/sheets/preview-*.png
+
+# Local worktree / scratch folders (untracked copies inside the checkout)
+Mathlings-*/
+.remember/

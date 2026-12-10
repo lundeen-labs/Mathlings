@@ -107,9 +107,14 @@ No timers, no punitive streaks, no leaderboards, no loot/variable-ratio rewards.
 ## Tried, Superseded & Do-Not-Duplicate
 
 - **Blender 3D / Animal Pipeline (Retired 2026-12-09)**: Replaced by the ComfyUI 2D painted-sprite pipeline (`scripts/sprites/`) and static pre-rendered piece sprites (`public/sprites/pieces/`). Do not re-add `scripts/blender/`, `art:pieces` (`xvfb-run`), `public/models/pixel.glb`, `art/blender/pixel.blend`, `public/sprites/pixel-waterfall/`, `scripts/sprites/pack_relit.py`, or local `mcpServers.blender` entries unless formally pivoting to a local Windows Blender 2.5D render pipeline. Land-to-cast mapping now lives tool-agnostically in `game/characters/land-cast.json`.
-- **Unbounded Precache & Bitmap Cache (Superseded 2026-12-09)**: Replaced `sprites/**/*.webp` precaching in `scripts/narration/workbox.ts` (which bloated `dist/sw.js` with 4,574 entries) with piece-only precaching (`sprites/pieces/**/*.webp`) plus a `CacheFirst` runtime `sprites` route (`maxEntries: 5000`), and replaced the unbounded `held: HTMLImageElement[]` array in `game/characters/registry.ts` with a bounded 256-frame LRU `createFrameCache`.
+- **Unbounded Precache & Bitmap Cache (Superseded 2026-12-09 / Refined 2026-12-10)**: Replaced `sprites/**/*.webp` precaching in `scripts/narration/workbox.ts` (which bloated `dist/sw.js` with 4,574 entries) with piece-only precaching (`sprites/pieces/**/*.webp`) plus a `CacheFirst` runtime `sprites` route (`maxEntries: 5000`), replaced the unbounded `held: HTMLImageElement[]` array in `game/characters/registry.ts` with a bounded 256-frame LRU `createFrameCache`, and replaced permanent fire-and-forget prefetch locking with cancellable ref-counted scheduling (`Character.tsx`, `SpriteLoop.tsx`).
+- **Unfiltered Stray-Worktree Tool Scans (Resolved 2026-12-10)**: Excluded local untracked worktree/scratch folders (`Mathlings-*`, `.claude`, `.remember`, `docs`, `notebooks`, `godot`, `android`, `ios`, `e2e`, `scripts`) from `.gitignore`, `biome.json`, `knip.json`, and Tailwind v4 `@source not` directives in `src/index.css` so repo-wide lint, dead-code checks, and CSS bundle budgets pass cleanly.
 
 ## Progress Log
+
+### 2026-12-10
+- Added `.gitignore`, `biome.json`, `knip.json`, and Tailwind v4 `@source not` exclusions in `src/index.css` to stop stray worktree/scratch scans; cut built CSS from `13,448 B` to `10,425 B` gzip (under the `10,960 B` budget) and fixed repo-wide `lint` + `knip`.
+- Upgraded `game/characters/registry.ts` with cancellable ref-counted `createPrefetchScheduler`, idle/blink/welcome priority ordering in `prefetchAnimal`, and `releasePrefix` bitmap eviction; wired unmount cancellation in `Character.tsx` and `SpriteLoop.tsx` and cleaned `treetopsSprites.ts` doc comments.
 
 ### 2026-12-09
 - Extracted `game/characters/land-cast.json` from legacy Blender specs and rewired `backstories.test.ts`, `scripts/previews/cast/build.ts`, and `scripts/previews/living/build.py` to consume it directly.

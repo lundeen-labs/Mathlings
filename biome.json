@@ -16,7 +16,9 @@
       "!**/.lighthouseci",
       "!**/playwright-report",
       "!**/test-results",
-      "!.claude"
+      "!.claude",
+      "!Mathlings-*",
+      "!.remember"
     ]
   },
   "formatter": { "enabled": false },

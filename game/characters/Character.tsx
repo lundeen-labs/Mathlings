@@ -136,14 +136,14 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   useEffect(() => clock.subscribe(apply), [clock, apply]);
 
   useEffect(() => {
-    if (!still) prefetchAnimal(animal);
+    if (!still) return prefetchAnimal(animal);
     // The talking frames are wanted even when the animal holds still: lip sync is speech, not motion.
-    else prefetch(`mouth:${animal}`, MOUTH_FRAMES.map((m) => mouthUrl(animal, m)));
+    return prefetch(`mouth:${animal}`, MOUTH_FRAMES.map((m) => mouthUrl(animal, m)));
   }, [animal, still]);
 
   // Once the manifest is in, warm the extra frames too (only when the animal moves: a still animal never shows them).
   useEffect(() => {
-    if (!still && extras.length) prefetch(`extras:${animal}`, extraFrames(animal, extras, frameUrl)); // decode them in idle time
+    if (!still && extras.length) return prefetch(`extras:${animal}`, extraFrames(animal, extras, frameUrl)); // decode them in idle time
   }, [animal, still, extras]);
 
   // While this animal speaks, it holds its resting pose and its mouth follows the words (lip sync).

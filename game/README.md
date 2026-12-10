@@ -10,9 +10,12 @@ Contains the visual game chrome, manipulative stage wrappers, palette tokens, ph
 
 ## Tried, Superseded & Do-Not-Duplicate
 
-- **Runtime 3D / Blender Art Generation (Retired 2026-12-09)**: Replaced Blender piece-build doc references across `pieceSprites.tsx`, `areaSprites.tsx`, `gardenSprites.ts`, and `caveArt.tsx` with direct references to static pre-rendered WebP piece assets under `public/sprites/pieces/` (`sprites/pieces/**/*.webp` precache). Do not couple game rendering to Blender scripts.
+- **Runtime 3D / Blender Art Generation (Retired 2026-12-09 / 2026-12-10)**: Replaced Blender piece-build doc references across `pieceSprites.tsx`, `areaSprites.tsx`, `gardenSprites.ts`, `caveArt.tsx`, and `treetopsSprites.ts` with direct references to static pre-rendered WebP piece assets under `public/sprites/pieces/` (`sprites/pieces/**/*.webp` precache). Do not couple game rendering to Blender scripts.
 
 ## Progress Log
+
+### 2026-12-10
+- Cleaned the remaining Blender pipeline doc comment in `treetopsSprites.ts`, wired unmount prefetch cancellation in `characters/Character.tsx` and `environment/SpriteLoop.tsx`, and upgraded `characters/registry.ts`.
 
 ### 2026-12-09
 - Updated sprite doc comments (`pieceSprites.tsx`, `areaSprites.tsx`, `gardenSprites.ts`, `caveArt.tsx`) to reflect static pre-rendered WebP assets and piece-only PWA precaching after retiring Blender.
