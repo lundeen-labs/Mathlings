@@ -1,0 +1,20 @@
+# Character Sprites, Roster, Cast & Decode Registry
+
+Manages character identities, land-to-cast mappings, frame schedules, extended sprite variants, bounded decoded bitmap caching, and character backstories.
+
+## Inventory
+
+- **Core Definitions**: `types.ts`, `roster.ts`, `land-cast.json`, `index.ts`
+- **Animation & Variants**: `clock.ts`, `director.ts`, `sprites.ts`, `extras.ts`, `motionGate.ts`, `confetti.ts`, `Character.tsx`
+- **Decoded Frame Cache**: `registry.ts`, `registry.test.ts` (`MAX_HELD_FRAMES = 256` O(1) LRU bitmap retention via `createFrameCache`)
+- **Stories & Parity Tests**: `backstory.ts`, `backstories/`, `roster.test.ts`, `director.test.ts`, `extras.test.ts`, `Character.test.tsx`
+
+## Tried, Superseded & Do-Not-Duplicate
+
+- **Unbounded `HTMLImageElement[]` Retention (Superseded 2026-12-09)**: Replaced unbounded `held` array + `decoded` set in `registry.ts` with a 256-slot O(1) LRU `createFrameCache` so bitmap RAM stays bounded across all 67 animals.
+- **Relit-3D (`pixel-waterfall`) & `specs.py` Coupling (Retired 2026-12-09)**: Extracted `land-cast.json` as the single tool-agnostic land-to-animal mapping and deleted unused relit 3D WebP sets.
+
+## Progress Log
+
+### 2026-12-09
+- Added `land-cast.json` (14 lands, 67 animals) and replaced unbounded bitmap retention in `registry.ts` with `createFrameCache` (`MAX_HELD_FRAMES = 256`) plus `registry.test.ts`.

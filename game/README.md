@@ -1,0 +1,18 @@
+# Game UI, Sprites & Stage Presentation
+
+Contains the visual game chrome, manipulative stage wrappers, palette tokens, physics hooks, and static pre-rendered WebP piece helpers (`public/sprites/pieces/`).
+
+## Inventory
+
+- **Stage & Chrome**: `Stage.tsx`, `DoneButton.tsx`, `FruitCounter.tsx`, `PagedGrid.tsx`, `boardFit.ts`, `viewport.ts`, `guides.ts`, `story.ts`, `particles.ts`, `palette.ts`, `usePhysics.ts`
+- **Piece & Environment Art**: `art.tsx`, `boards.tsx`, `bondSnapArt.tsx`, `padArt.tsx`, `gardenArt.tsx`, `rocksArt.tsx`, `hammockArt.tsx`, `treetops.tsx`, `octopusCave.ts`, `pieceSprites.tsx`, `areaSprites.tsx`, `gardenSprites.ts`, `treetopsSprites.ts`, `caveArt.tsx`, `piece-sprites/`
+- **Subdomains**: `characters/` (sprites, state machine, LRU frame cache, backstories, roster), `environment/` (`SpriteLoop`), `physics/` (`world.ts`, `clock.ts`, `lever.ts`, `ballistic.ts`)
+
+## Tried, Superseded & Do-Not-Duplicate
+
+- **Runtime 3D / Blender Art Generation (Retired 2026-12-09)**: Replaced Blender piece-build doc references across `pieceSprites.tsx`, `areaSprites.tsx`, `gardenSprites.ts`, and `caveArt.tsx` with direct references to static pre-rendered WebP piece assets under `public/sprites/pieces/` (`sprites/pieces/**/*.webp` precache). Do not couple game rendering to Blender scripts.
+
+## Progress Log
+
+### 2026-12-09
+- Updated sprite doc comments (`pieceSprites.tsx`, `areaSprites.tsx`, `gardenSprites.ts`, `caveArt.tsx`) to reflect static pre-rendered WebP assets and piece-only PWA precaching after retiring Blender.
