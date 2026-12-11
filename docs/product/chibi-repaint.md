@@ -1,0 +1,239 @@
+# Chibi repaint runbook
+
+Tyler (2026-12-10): everything chibi, both animals and environments. Every sprite and landscape is repainted. Animals get
+expressions, gestures, a short idle routine that plays every so often, and one signature action tied to their home.
+Every land gets ambient loops and small background motion. Every animation gets a preview in the docs. The spec is
+`docs/product/chibi-spec.json`; `npm run docs:chibi` renders it as `docs/product/chibi-animation-spec.md`.
+
+This runbook covers the repaint on Tyler's PC, using the local ComfyUI. Nothing goes to a cloud service. A local Claude
+Code session can run it end to end from `docs/product/chibi-repaint-handoff.md`.
+
+## What the kit is
+
+| File | What it does |
+|---|---|
+| `scripts/sprites/chibi.py` | Builds every prompt from `chibi-spec.json`. Each land's map uses its `look`. Each animal's base uses its `chibi_look`. Frames use the cast's "Same &lt;animal&gt; ..." edit method. Each animal also gets two new sequences: `routine` (its idle routine) and `signature` (its signature action, holding its home prop). The code is plain text processing: no GPU and no Pillow. |
+| `scripts/sprites/repaint.py` | The queue. It plans every job up front and writes `manifest.json` / `manifest.csv`. It draws the jobs in order and resumes after a stop. It refuses to start while another queue runs, and it checks ComfyUI first. |
+| `scripts/sprites/repaint_chibi.ps1` | The single Windows command, a wrapper around `repaint.py`. `repaint_chibi.sh` does the same from Git Bash. |
+| `scripts/sprites/generate.py` | Draws one job. It takes the old commands as before. With `--chibi` it uses the repaint's prompts and folder. `--dry-run` prints jobs without drawing them. |
+| `scripts/sprites/contact_sheet.py` | Makes labelled grids for choosing candidates (maps, bases, an animal's frames). It can also overlay a 100 px grid on a painting, for measuring stages. |
+| `scripts/sprites/pack.py` | Exports the WebP files to `public/sprites`, as before. It writes only when you run it. `--chibi` reads the repaint's frames, including `routine_NN` and `signature_NN`. `--out` writes a review copy somewhere else. |
+| `scripts/sprites/preview.py` | Writes an animated WebP preview of every animation to `docs/product/previews/` for the spec. |
+| `scripts/sprites/test_repaint.py` | Tests that need no GPU. Run them with `npm run sprites:test`. |
+
+**Separate folders.** Raw repaint renders go to `SPRITE_RAW`, which defaults to `E:\tmp\sprites-chibi`. Two things are
+never written to:
+
+- `E:\tmp\sprites-raw`, which holds the raw renders behind the shipped art;
+- `public\sprites`, which holds the shipped art. Only `pack.py`, run on purpose, writes there.
+
+Repaint paintings have stems that start with `chibi_`, such as `chibi_land_reef_1`, so `pack.py` always reads them from
+the repaint folder.
+
+## Prerequisites (on the PC)
+
+- The repo at `E:\source\repos\Apps\Mathlings`, on branch `claude/cool-mayer-anbxg7`, with `npm install` already run.
+- ComfyUI at `E:\ComfyUI`, running on `http://127.0.0.1:8188`, with these files:
+  - `models/diffusion_models`: `qwen_image_2512_fp8_e4m3fn.safetensors` and `qwen_image_edit_2511_fp8_e4m3fn_scaled_lightning_comfyui_4steps_v1.0.safetensors`
+  - `models/loras`: `Qwen-Image-Lightning-4steps-V2.0-bf16.safetensors`
+  - `models/text_encoders`: `qwen_2.5_vl_7b_fp8_scaled.safetensors`
+  - `models/vae`: `qwen_image_vae.safetensors`
+  - BiRefNet: `birefnet.safetensors`, in the folder `LoadBackgroundRemovalModel` lists
+- Python: `E:\ComfyUI\.venv\Scripts\python.exe`, which has Pillow and numpy. `pack.py` also needs scipy.
+- About 15 GB free on `E:` for raw renders, and as much again for ComfyUI's own copies in `E:\ComfyUI\output\chibi\`.
+  You can empty that folder once the renders are packed. This is an estimate: about 2 MB for each raw and cut-out PNG
+  pair, times about 5,700 jobs.
+- No other GPU job running, such as a narration render. Only one GPU queue can run at a time.
+
+If ComfyUI moved, set `COMFY_DIR` (for example, `C:\ComfyUI`) and `COMFY_HOST` before running anything.
+
+Check that everything is ready (this draws nothing):
+
+```powershell
+cd E:\source\repos\Apps\Mathlings
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Check
+```
+
+The check names any missing node or model file and the folder it belongs in.
+
+## The commands, in order
+
+```powershell
+# 0. See the whole plan: every prompt, seed and output path. Writes manifest.json, prompts.txt and jobs.json to the raw folder.
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -DryRun
+
+# 1 + 2. Draw the maps and backgrounds, then the animal base candidates. The queue stops itself
+#        at the choosing step. Ctrl+C is always safe: running it again resumes where it left off.
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1
+
+# Progress and an ETA from the measured times, at any moment (also from a second window):
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Status
+
+# STOP: choose (see "How to choose" below), then record each choice:
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Choose beaker -Base 2     # once per animal
+
+# 3. Draw the frames of every animal with a chosen base: all existing sequences, plus routine and signature.
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1
+```
+
+Useful variants:
+
+- `-Stages frames -Only beaker,rhythm` draws only some animals.
+- `-Stages scenes` draws the optional place close-ups for every land beyond the Jungle. These are not in the default
+  run, because the app does not show them yet.
+- `-Limit 20` stops after 20 jobs. Use it to time a batch.
+- `-Only` and `-Stages` take a comma list (`-Only beaker,rhythm`). A name that is no land, animal or place stops the
+  command with an error instead of quietly drawing nothing.
+
+**Re-roll.** Every job has a fixed seed, so deleting a render and running again would draw the same picture. Re-roll
+instead: it moves the render into a `rejected\` subfolder next to it and the next run draws that job on a new seed
+(the seed moves on by 10,007 for each re-roll, so a third try is new again).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Reroll bases/beaker/base2         # one candidate
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Reroll bases/beaker               # all four of an animal
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Reroll beaker_routine_03,chibi_land_reef_1   # by file stem
+powershell -ExecutionPolicy Bypass -File scripts\sprites\repaint_chibi.ps1 -Stages bases -Only beaker          # draw them again
+```
+
+A target is a job key (the `key` column of `manifest.csv`), a key prefix, or an output file's stem. Rejected renders
+are kept, never deleted, and no contact sheet or `pack.py` reads the `rejected\` folders. A job that failed is retried
+first on the next run.
+
+The queue stops at the first failure, so a sick GPU never burns the night. The failure is written in `manifest.csv`
+(column `error`) and in `repaint.log`. Do not keep `manifest.csv` open in Excel while the queue runs: Excel locks it and
+the queue skips updating it (with a note) until it is closed. To read it safely, use
+`Import-Csv E:\tmp\sprites-chibi\manifest.csv | Where-Object status -eq failed`, or open a copy.
+
+## Job counts (from the dry run)
+
+| Stage | Jobs | What |
+|---|---:|---|
+| maps | 60 | 13 land maps, the Jungle's landscape and portrait maps, and its 5 backgrounds, 3 candidates each |
+| bases | 268 | 67 animals, 4 candidates each |
+| frames | 5,411 | 67 animals × 63 frames of the existing sequences (4,221), plus 540 idle-routine frames and 650 signature-action frames |
+| scenes (optional) | 174 | 58 places beyond the Jungle, 3 candidates each |
+
+Frame counts follow the cast's rule of two frames a second, rounded up. For example, a 3 s routine has 6 frames, 4 s
+has 8, and 5 s has 10. The breathing idle loop is made from the base picture by `pack.py`, so it costs no GPU time.
+
+## Timings (estimates, not measurements)
+
+The repo holds no measured render times. The old queue printed per-job seconds to `E:\tmp\natives_queue.log`; read that
+log if it is still there. Planning assumptions for Qwen-Image Lightning at 4 steps on one desktop GPU:
+
+| Job | Assumed time per job | Stage total |
+|---|---|---|
+| map or background, 1664×928 | 15-30 s | 60 jobs: 15-30 min |
+| base, 1024², with BiRefNet cut-out | 10-20 s | 268 jobs: 45-90 min |
+| frame edit, 1024², with cut-out | 15-30 s | 5,411 jobs: 23-45 h |
+
+These are estimates. `-Status` replaces them with real numbers: after the first job of each stage, it prints the measured
+mean and the time left for the stages already timed, and lists the stages not timed yet (frames are timed only once the
+first frame is drawn, after the choosing step). It reports the default run; the optional scenes appear only once one
+has been drawn. `generate.py` notes that frames drawn at 768 px take about half as long as at 1024 px. If the
+frames stage is too slow, set `$env:SPRITE_SIDE = "768"` before step 3. The app shows a frame at no more than 400 px
+and packs it to 264 px.
+
+## How to choose
+
+As soon as a stage's candidates are drawn, the queue makes contact sheets in `E:\tmp\sprites-chibi\sheets\`. To make
+them again:
+
+```powershell
+& E:\ComfyUI\.venv\Scripts\python.exe scripts\sprites\contact_sheet.py maps     # maps_<land>.png
+& E:\ComfyUI\.venv\Scripts\python.exe scripts\sprites\contact_sheet.py bases    # bases_<land>.png, one row per animal
+& E:\ComfyUI\.venv\Scripts\python.exe scripts\sprites\contact_sheet.py frames beaker   # review one animal's frames
+```
+
+Each picture's label is exactly what to type.
+
+**Maps.** Choose the candidate that:
+
+- has no book or paper frame around it, and no lettering or signs;
+- shows every place as a clearly separate area, in its region (bottom left, top left, and so on, in path order);
+- has open, flat stages where an animal can stand;
+- matches the land's look in the spec.
+
+**Bases.** Choose the candidate that:
+
+- matches the spec's `chibi_look`: the same colours, markings and props (for example, Newton's neckerchief and Beaker's
+  goggles and coat);
+- has the whole body in the picture, facing the viewer;
+- has the right anatomy: Inky has tentacles, not legs; Atlas has no tail; the fish and the whale have no hands;
+- has a clean cut-out on the checkerboard.
+
+Record each base choice with `repaint_chibi.ps1 -Choose <animal> -Base <n>` (or `repaint.py choose <animal> <n>`). This
+writes `chosen.txt`, which `pack.py` also reads. If no candidate is good, re-roll them (`-Reroll bases/<animal>`) and run
+the queue again: four new pictures, the old ones kept in `rejected\`. A re-rolled base that was already chosen needs
+`-Choose` again, and its frames re-rolled (`-Reroll frames/<animal>`) if any were drawn from it.
+
+**Frames.** After the frames are drawn, check each animal's frames sheet. Re-roll any frame that changes the animal's
+look, adds lettering or loses a prop (`-Reroll beaker_signature_04`), then run the queue again. `pack.py` also prints `RE-ROLL` lines for
+frames that are cut off or have a white remnant.
+
+## How to pack (this is the step that changes the app)
+
+Pack into a review copy first. Make previews from it and look at them:
+
+```powershell
+$py = "E:\ComfyUI\.venv\Scripts\python.exe"
+$env:SPRITE_RAW = "E:\tmp\sprites-chibi"
+& $py scripts\sprites\pack.py animal beaker --chibi --out E:\tmp\sprites-chibi\_packed
+& $py scripts\sprites\pack.py mouths beaker --chibi --out E:\tmp\sprites-chibi\_packed
+& $py scripts\sprites\preview.py animals beaker --src E:\tmp\sprites-chibi\_packed --dest E:\tmp\sprites-chibi\_previews
+```
+
+The `--dest` keeps review previews out of the repo; without it they would land in `docs\product\previews`.
+
+When it looks right, pack into the app:
+
+1. **Animals.** Run `pack.py animal <id> --chibi` and `pack.py mouths <id> --chibi`. These write to
+   `public\sprites\<id>\`. For a native animal that is not in `DRAWN_NATIVES` (`game/characters/types.ts`), add its id
+   there; `roster.test.ts` checks that the sprite folders and `DRAWN` agree. The new `routine_NN.webp` and
+   `signature_NN.webp` frames ship next to the old sequences. The app does not play them yet; see "Open points".
+2. **Land maps.** For each land:
+   1. Set `painting` to the chosen stem (for example, `chibi_land_reef_1`) in `world/land-maps.json`, and keep `width`
+      1664 and `height` 928.
+   2. Measure the stages again on the new painting. Run `contact_sheet.py grid <land> <stem>`: it draws a 100 px grid and
+      today's stages in orange. Move each stage to where that guide's feet rest.
+   3. Run `pack.py land <land>`. This writes `public\sprites\lands\<land>\map.webp` and `mask_map.webp`. Stems that
+      start with `chibi_` are read from the repaint folder automatically.
+3. **Jungle backgrounds.** For each of journey, grove, pond, cliffs and river, run
+   `pack.py world <scene> chibi_background_<scene>_<n>` and then `pack.py masks <scene>`.
+4. **Jungle map (last, optional).** The journey map is two steps beyond a pack:
+   1. Paint it past its edges with `extend.py`. Save the chosen candidate as
+      `E:\tmp\sprites-chibi\world\extend\map_landscape.webp`. With `SPRITE_RAW` set to the repaint folder, run
+      `extend.py paint landscape 3`, then `extend.py pick landscape <n>`.
+   2. Measure its stations again in `worldmap/journey.ts` and in `STILL` in `pack.py`. Then run
+      `pack.py masks map_landscape`.
+
+   Leave it for last. Skip it if the time runs out: the old map still matches the old stations.
+5. **Previews and spec.** Run `preview.py animals` and `preview.py lands` (from `public\sprites`), then `npm run docs:chibi`.
+
+## How to verify
+
+```powershell
+npm run sprites:test     # the kit's own tests (no GPU)
+npm test                 # the full suite, including game/characters/roster.test.ts and world/landMaps.test.ts
+npm run check:fit        # every guide and card still fits on the six phone sizes with the new stages
+npm run verify           # typecheck, tests, lint, build and bundle budget
+npm run docs:chibi       # the spec, with its previews
+```
+
+Then look at the app (`npm run dev`):
+
+- the World map;
+- every repainted land page, held sideways and upright;
+- a play screen in each land.
+
+The e2e screenshot baselines (`npm run e2e:update`) need re-baselining once the art changes.
+
+## How to roll back
+
+- **Before packing:** nothing in the repo has changed. Delete `E:\tmp\sprites-chibi` if you no longer want the renders.
+  The old raw art in `E:\tmp\sprites-raw` was never touched.
+- **After packing, before a commit:** run `git restore public/sprites world/land-maps.json worldmap/journey.ts game/characters/types.ts docs/product/previews docs/product/chibi-animation-spec.md`
+  and remove any new sprite folders with `git clean -fd public/sprites docs/product/previews`.
+- **After a commit:** `git revert <commit>`. Pack in small commits (one per land, or one per few animals), so one bad
+  land can be reverted alone.

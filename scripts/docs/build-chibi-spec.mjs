@@ -1,6 +1,7 @@
 // Builds docs/product/chibi-animation-spec.md from docs/product/chibi-spec.json.
 // Each animation has a preview slot: docs/product/previews/<id>/<animation>.webp.
 // A slot shows the picture once that file exists, and "preview pending" until then.
+// The previews are written by scripts/sprites/preview.py (docs/product/chibi-repaint.md).
 // Run: npm run docs:chibi
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -12,6 +13,15 @@ const slot = (id, anim, label) => {
   return existsSync(`${DOC}/${rel}`) ? `![${label}](${rel})` : `*${label}: preview pending (\`${rel}\`)*`;
 };
 const list = (xs) => xs.map((x) => `- ${x}`).join("\n");
+// The animations every animal shares (scripts/sprites/cast.py), shown when their previews exist.
+const SHARED = ["breathing", "blink", "talk", "gesture", "welcome", "demonstrate", "celebrate1", "celebrate2", "celebrate3", "encourage", "hint", "support", "attention"];
+const shared = (id) => {
+  const have = SHARED.filter((a) => existsSync(`${DOC}/previews/${id}/${a}.webp`));
+  const missing = SHARED.filter((a) => !have.includes(a));
+  const pics = have.map((a) => `![${a}](previews/${id}/${a}.webp)`).join(" ");
+  const pending = missing.length ? `*pending: ${missing.join(", ")}*` : "";
+  return [pics, pending].filter(Boolean).join(" ");
+};
 const steps = (xs) => xs.map((x, i) => `${i + 1}. ${x}`).join("\n");
 
 const animals = lands.reduce((n, l) => n + l.animals.length, 0);
@@ -23,6 +33,8 @@ const out = [
   `The look: everything is chibi, both animals and lands. ${lands.length} lands, ${animals} animals.`,
   "Every animal has expressions, gestures, a short idle routine that plays every so often, and one signature action that uses something from its home.",
   "Every land has ambient loops and small background motion. Every animation has a preview slot below.",
+  "",
+  "How the previews are made (`scripts/sprites/preview.py`, runbook `docs/product/chibi-repaint.md`): an animal's previews are its packed frames, timed as the app plays them. A land loop's preview runs the app's living-painting shader (water ripples and glints, leaf sway, sun rays, pollen) on the packed map, cropped to where the loop lives; a loop that shader does not draw yet (cloud drift, gears, aurora) shows the whole map with today's motion. `docs/product/previews/index.json` records the method of each land preview.",
   "",
   "## Lands",
   "",
@@ -60,6 +72,8 @@ for (const l of lands) {
       steps(s.beats),
       "",
       slot(a.id, "signature", `${a.name} ${s.name}`),
+      "",
+      `**Every other animation:** ${shared(a.id)}`,
       "",
     );
   }

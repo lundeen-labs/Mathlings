@@ -6,6 +6,8 @@ The look: everything is chibi, both animals and lands. 14 lands, 67 animals.
 Every animal has expressions, gestures, a short idle routine that plays every so often, and one signature action that uses something from its home.
 Every land has ambient loops and small background motion. Every animation has a preview slot below.
 
+How the previews are made (`scripts/sprites/preview.py`, runbook `docs/product/chibi-repaint.md`): an animal's previews are its packed frames, timed as the app plays them. A land loop's preview runs the app's living-painting shader (water ripples and glints, leaf sway, sun rays, pollen) on the packed map, cropped to where the loop lives; a loop that shader does not draw yet (cloud drift, gears, aurora) shows the whole map with today's motion. `docs/product/previews/index.json` records the method of each land preview.
+
 ## Lands
 
 - [Mathlings Jungle](#jungle)
@@ -79,6 +81,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 
 *Beaker Banana juggle: preview pending (`previews/beaker/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Rhythm the Frog
 
 **Home:** Lily Pond (fact_forest): a giant lily pad in the middle of the pond, with lily pads in rows of five
@@ -108,6 +112,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 4. Bounces back to his giant lily pad and strikes a pose: 'Hop, hop, hooray!'
 
 *Rhythm Lily pad hop-along: preview pending (`previews/rhythm/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Atlas the Gorilla
 
@@ -139,6 +145,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 
 *Atlas Gentle chest thump: preview pending (`previews/atlas/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Pixel the Chameleon
 
 **Home:** Seesaw River (balance_bay): a mossy rock beside the log seesaw over the river, with river stones
@@ -168,6 +176,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 4. Cheeks puff in a cute gulp, then a big happy blink as his colours flash pink
 
 *Pixel Fly catch: preview pending (`previews/pixel/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Palette the Toucan
 
@@ -199,6 +209,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 
 *Palette Feather-pattern painting: preview pending (`previews/palette/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Zen the Sloth
 
 **Home:** Hammock Hollow (hammock_hollow): a hammock between two trees in a quiet hollow, with coconuts
@@ -228,6 +240,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 4. She hugs it, rolls slowly to hang upside down holding it, and smiles
 
 *Zen Slow coconut catch: preview pending (`previews/zen/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Echo the Parrot
 
@@ -259,6 +273,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 
 *Echo Above, below echo: preview pending (`previews/echo/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Sage the Jaguar
 
 **Home:** Jaguar Rocks (jaguar_rocks): a flat, sunny rock on the jaguar's rocky hill, with spot cards and dice dots
@@ -289,6 +305,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 
 *Sage Spot flash: preview pending (`previews/sage/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Journey the Butterfly
 
 **Home:** Butterfly Meadow (butterfly_meadow): a big daisy in a sunny meadow of flowers, with a flower scale of two petal pans (Heavier & Lighter)
@@ -318,6 +336,8 @@ Chibi storybook jungle where everything is round and squashy: gumdrop-shaped tre
 4. She opens her wings proudly as a little ring of flowers pops open around the scale
 
 *Journey Flower-scale flutter: preview pending (`previews/journey/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="reef"></a>
 ## Coral Reef
@@ -375,6 +395,8 @@ Chibi underwater toy-box: everything is soft, puffy and rounded, like a bath-toy
 
 *Shelly Trying on a new shell: preview pending (`previews/shelly/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Otto the Sea Otter
 
 **Home:** Kelp Forest (flat rock ring in the middle of the kelp; a raft of floating otters)
@@ -404,6 +426,8 @@ Chibi underwater toy-box: everything is soft, puffy and rounded, like a bath-toy
 4. He winks one eye open and waves: hold on, float together!
 
 *Otto Kelp-wrap nap: preview pending (`previews/otto/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Clementine the Clownfish
 
@@ -435,6 +459,8 @@ Chibi underwater toy-box: everything is soft, puffy and rounded, like a bath-toy
 
 *Clementine Swim with me! parade: preview pending (`previews/clementine/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Inky the Octopus
 
 **Home:** Octopus Cave (ledge at the cave mouth, lit by glowing pearls; a long pearl path to 120 and strings of ten pearls)
@@ -464,6 +490,8 @@ Chibi underwater toy-box: everything is soft, puffy and rounded, like a bath-toy
 4. She holds it up high with two arms and claps the other six: ten!
 
 *Inky Stringing ten pearls: preview pending (`previews/inky/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="sky"></a>
 ## Sky Isles
@@ -521,6 +549,8 @@ Chibi floating islands above a sea of clouds. Every island is a soft round puff 
 
 *Bluebell Cloud-Puff Picture Graph: preview pending (`previews/bluebell/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Albert the Albatross
 
 **Home:** Kite Ridge (a floating rock with a kite post; kite tails and wings measured with feather units and a ruler)
@@ -550,6 +580,8 @@ Chibi floating islands above a sea of clouds. Every island is a soft round puff 
 4. He lands softly, loops the string back on the post and gives a grand little bow
 
 *Albert Kite-Ridge Wingspan Glide: preview pending (`previews/albert/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Hummy the Hummingbird
 
@@ -581,6 +613,8 @@ Chibi floating islands above a sea of clouds. Every island is a soft round puff 
 
 *Hummy Balloon Bunch by Fives: preview pending (`previews/hummy/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Gus the Goose
 
 **Home:** Sundial Peak (the flat top of a sunny peak beside a big cloud clock, with a sundial and its shadow)
@@ -610,6 +644,8 @@ Chibi floating islands above a sea of clouds. Every island is a soft round puff 
 4. He spreads his wings and gives a happy 'Honk!' as a soft chime rings: right on time
 
 *Gus Sundial Shadow March: preview pending (`previews/gus/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="desert"></a>
 ## Sunny Desert
@@ -667,6 +703,8 @@ Chibi desert built from soft, puffy, rounded shapes with thick clean warm-brown 
 
 *Cammie Oasis Sip and Shape Splash: preview pending (`previews/cammie/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Rosie the Roadrunner
 
 **Home:** Cactus Garden (a flat stone beside a tall saguaro cactus)
@@ -697,6 +735,8 @@ Chibi desert built from soft, puffy, rounded shapes with thick clean warm-brown 
 5. Pants, beams and fans her face with a wing while the sparkles fade
 
 *Rosie Saguaro Zoom Lap: preview pending (`previews/rosie/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Finn the Fennec Fox
 
@@ -729,6 +769,8 @@ Chibi desert built from soft, puffy, rounded shapes with thick clean warm-brown 
 
 *Finn Dune Slide and Tile Dig: preview pending (`previews/finn/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Tilly the Tortoise
 
 **Home:** Sunset Tent (a rug in front of a striped tent)
@@ -759,6 +801,8 @@ Chibi desert built from soft, puffy, rounded shapes with thick clean warm-brown 
 5. Nods slowly, 'Fair shares for all!', and smiles with her eyes closed
 
 *Tilly Fair Flatbread Share: preview pending (`previews/tilly/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="mountains"></a>
 ## Snowy Mountains
@@ -815,6 +859,8 @@ Chibi snow-globe mountains. The peaks are fat, rounded gumdrops with pillowy min
 
 *Gracie Marker-to-marker leap: preview pending (`previews/gracie/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Marty the Marmot
 
 **Home:** Pine Hollow (a log beside a little cabin in the pines, with logs in bundles of ten)
@@ -844,6 +890,8 @@ Chibi snow-globe mountains. The peaks are fat, rounded gumdrops with pillowy min
 4. Cups his paws, gives a big happy 'Wheep!' and slides down the stack on his tummy
 
 *Marty Log bundle and lookout whistle: preview pending (`previews/marty/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Luna the Snow Leopard
 
@@ -875,6 +923,8 @@ Chibi snow-globe mountains. The peaks are fat, rounded gumdrops with pillowy min
 
 *Luna Snowball roll and tail catch: preview pending (`previews/luna/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Yuki the Yak
 
 **Home:** Summit Market (the plateau at the summit, beside a little market stall with coins and notes, warm cocoa and mittens)
@@ -904,6 +954,8 @@ Chibi snow-globe mountains. The peaks are fat, rounded gumdrops with pillowy min
 4. Sniffs the warm steam, blows up her fringe and gives a happy shaggy wiggle
 
 *Yuki Cocoa pour and coin jingle: preview pending (`previews/yuki/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="savanna"></a>
 ## Sunny Savanna
@@ -961,6 +1013,8 @@ Chibi savanna made of soft, rounded shapes: puffy flat-topped acacia trees like 
 
 *Mo Nest Row Count: preview pending (`previews/mo/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Gigi the Giraffe
 
 **Home:** Waterhole (a muddy rock at the water's edge; zebras drinking in equal groups)
@@ -990,6 +1044,8 @@ Chibi savanna made of soft, rounded shapes: puffy flat-topped acacia trees like 
 4. Swings her head back up with a droplet dangling on her chin and giggles
 
 *Gigi Splay-Leg Sip: preview pending (`previews/gigi/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Ziggy the Zebra
 
@@ -1021,6 +1077,8 @@ Chibi savanna made of soft, rounded shapes: puffy flat-topped acacia trees like 
 
 *Ziggy Fair Stacks: preview pending (`previews/ziggy/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Leo the Lion Cub
 
 **Home:** Baobab Bridge (a hollow in the trunk of a giant baobab tree; bridge planks in arrays)
@@ -1050,6 +1108,8 @@ Chibi savanna made of soft, rounded shapes: puffy flat-topped acacia trees like 
 4. A baobab leaf flutters onto his nose and he sneezes a happy little 'Choo!'
 
 *Leo Plank Bridge Parade: preview pending (`previews/leo/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="polar"></a>
 ## Polar Ice
@@ -1107,6 +1167,8 @@ Chibi snow-globe world where everything is plump and rounded. Igloos are puffy d
 
 *Frost Nose-first tile pounce: preview pending (`previews/frost/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Poppy the Puffin
 
 **Home:** Puffin Cliffs
@@ -1137,6 +1199,8 @@ Chibi snow-globe world where everything is plump and rounded. Igloos are puffy d
 5. Bobs her bright beak three times, proud
 
 *Poppy Beakful of equal parts: preview pending (`previews/poppy/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Bo the Polar Bear Cub
 
@@ -1169,6 +1233,8 @@ Chibi snow-globe world where everything is plump and rounded. Igloos are puffy d
 
 *Bo Floe hop and tummy slide: preview pending (`previews/bo/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Bella the Beluga
 
 **Home:** Whale Bay
@@ -1199,6 +1265,8 @@ Chibi snow-globe world where everything is plump and rounded. Igloos are puffy d
 5. Claps her flippers, splashes with her tail and dips under with a happy blink
 
 *Bella Singing bubble rings: preview pending (`previews/bella/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="space"></a>
 ## Starlit Space
@@ -1255,6 +1323,8 @@ Chibi storybook space: everything is soft, puffy and rounded, with no sharp poin
 
 *Lumi Nearest-crater moon dance: preview pending (`previews/lumi/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Orbit the Owl
 
 **Home:** Planet Parade (the ring of a big friendly planet)
@@ -1286,6 +1356,8 @@ Chibi storybook space: everything is soft, puffy and rounded, with no sharp poin
 
 *Orbit Ride round the planet ring: preview pending (`previews/orbit/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Nova the Bat
 
 **Home:** Comet Slide (the bright tail of a slow comet)
@@ -1316,6 +1388,8 @@ Chibi storybook space: everything is soft, puffy and rounded, with no sharp poin
 
 *Nova Comet tail slide: preview pending (`previews/nova/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Twinkle the Firefly
 
 **Home:** Star Bridge (the deck of a bridge made of stars)
@@ -1345,6 +1419,8 @@ Chibi storybook space: everything is soft, puffy and rounded, with no sharp poin
 4. she holds her glowing tail up like a lantern with a proud sparkle
 
 *Twinkle Lighting the star bridge in a pattern: preview pending (`previews/twinkle/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="waterfall"></a>
 ## Word Waterfall
@@ -1402,6 +1478,8 @@ Chibi river valley: one big, soft, puffy waterfall poured like rounded ribbons o
 
 *Dash Rhyme stone dip: preview pending (`previews/dash/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Kip the Kingfisher
 
 **Home:** Drum Ledge (a ledge of drum-shaped stones beside the spray)
@@ -1431,6 +1509,8 @@ Chibi river valley: one big, soft, puffy waterfall poured like rounded ribbons o
 5. Bows with his crest flopped forward, then pops back up proudly
 
 *Kip Log drum roll: preview pending (`previews/kip/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Paddle the Platypus
 
@@ -1463,6 +1543,8 @@ Chibi river valley: one big, soft, puffy waterfall poured like rounded ribbons o
 
 *Paddle Pebble pool drop: preview pending (`previews/paddle/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Sal the Salmon
 
 **Home:** Box Bridge (the end of a rope bridge across the river)
@@ -1493,6 +1575,8 @@ Chibi river valley: one big, soft, puffy waterfall poured like rounded ribbons o
 5. Lands with a neat 'Swish!' splash and pops up with a proud fin wave
 
 *Sal Plank-by-plank leap: preview pending (`previews/sal/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Ripple the River Otter
 
@@ -1525,6 +1609,8 @@ Chibi river valley: one big, soft, puffy waterfall poured like rounded ribbons o
 
 *Ripple Raft slide splash: preview pending (`previews/ripple/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Nell the Newt
 
 **Home:** Swap Spring (a mossy stone in a bubbling spring)
@@ -1554,6 +1640,8 @@ Chibi river valley: one big, soft, puffy waterfall poured like rounded ribbons o
 5. Slow happy blink and a gentle tail wriggle
 
 *Nell Swap bubble: preview pending (`previews/nell/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="orchard"></a>
 ## Alphabet Orchard
@@ -1609,6 +1697,8 @@ Chibi storybook orchard: short, puffy apple trees with gumdrop-round canopies an
 
 *Bea Basket Waggle Dance: preview pending (`previews/bea/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Nutmeg the Squirrel
 
 **Home:** Tile Workshop (a workbench in an old apple barn; wooden letter tiles and three word slots under a picture)
@@ -1637,6 +1727,8 @@ Chibi storybook orchard: short, puffy apple trees with gumdrop-round canopies an
 4. holds her nut in her paws and flicks her tail high, chattering proudly
 
 *Nutmeg Slot-Slot-Slot Build: preview pending (`previews/nutmeg/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Inchy the Inchworm
 
@@ -1667,6 +1759,8 @@ Chibi storybook orchard: short, puffy apple trees with gumdrop-round canopies an
 
 *Inchy Rung-by-Rung Inch: preview pending (`previews/inchy/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Hazel the Hedgehog
 
 **Home:** Vowel Switch (a stone switch beside the orchard pond; word signs that change when an e is added, cap to cape)
@@ -1696,6 +1790,8 @@ Chibi storybook orchard: short, puffy apple trees with gumdrop-round canopies an
 
 *Hazel Roll-and-Click Switch: preview pending (`previews/hazel/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Dabble the Duck
 
 **Home:** Digraph Docks (a wooden dock on the orchard pond; letter magnets that stick in pairs, and little boats that need names)
@@ -1724,6 +1820,8 @@ Chibi storybook orchard: short, puffy apple trees with gumdrop-round canopies an
 4. clicks the pair onto the boat, which bobs happily, and he shakes dry in a giggly wiggle
 
 *Dabble Bottoms-Up Magnet Dip: preview pending (`previews/dabble/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="town"></a>
 ## Storybook Town
@@ -1780,6 +1878,8 @@ Chibi storybook village. Houses are short and wide, about 1.5 heads tall, with p
 
 *Penny Word-stone homecoming: preview pending (`previews/penny/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Roxie the Raccoon
 
 **Home:** Picture Match Market (a striped stall in the market square)
@@ -1808,6 +1908,8 @@ Chibi storybook village. Houses are short and wide, about 1.5 heads tall, with p
 4. She rubs her paws together and winks, tail swishing
 
 *Roxie Feel-and-match: preview pending (`previews/roxie/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Millie the Dormouse
 
@@ -1838,6 +1940,8 @@ Chibi storybook village. Houses are short and wide, about 1.5 heads tall, with p
 
 *Millie Sack split: preview pending (`previews/millie/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Ollie the Opossum
 
 **Home:** Act-It-Out Stage (the front of the little town theatre)
@@ -1867,6 +1971,8 @@ Chibi storybook village. Houses are short and wide, about 1.5 heads tall, with p
 
 *Ollie Curtain-call nap trick: preview pending (`previews/ollie/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Mimi the Mockingbird
 
 **Home:** Echo Library (a cosy reading nook in the library)
@@ -1895,6 +2001,8 @@ Chibi storybook village. Houses are short and wide, about 1.5 heads tall, with p
 4. She flashes her white wing patches, takes a showy bow, and the books close softly
 
 *Mimi Echo read-along: preview pending (`previews/mimi/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="grove"></a>
 ## Discovery Grove
@@ -1952,6 +2060,8 @@ Chibi spring storybook garden: everything soft, puffy and rounded, with no sharp
 
 *Dottie Dewdrop delivery: preview pending (`previews/dottie/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Clover the Rabbit
 
 **Home:** Habitat Hills (the sunny rock on top of a grassy hill, with burrow tunnels under it)
@@ -1982,6 +2092,8 @@ Chibi spring storybook garden: everything soft, puffy and rounded, with no sharp
 5. Shakes off, hops back onto the sunny rock and does a happy binky
 
 *Clover Tunnel pop-up: preview pending (`previews/clover/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Chip the Chipmunk
 
@@ -2014,6 +2126,8 @@ Chibi spring storybook garden: everything soft, puffy and rounded, with no sharp
 
 *Chip Cheek-pouch planting: preview pending (`previews/chip/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Rory the Robin
 
 **Home:** Family Nest (the wide branch beside a big nest)
@@ -2044,6 +2158,8 @@ Chibi spring storybook garden: everything soft, puffy and rounded, with no sharp
 5. Rory spreads one wing over them like a blanket and all four blink happily together
 
 *Rory Nest wake-up song: preview pending (`previews/rory/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="canyon"></a>
 ## Tinker Canyon
@@ -2100,6 +2216,8 @@ Chibi tinker-workshop canyon: soft rounded red-rock mesas shaped like stacked ma
 
 *Bruno Cart push to the flag: preview pending (`previews/bruno/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Sunny the Lizard
 
 **Home:** Warm Ledge
@@ -2129,6 +2247,8 @@ Chibi tinker-workshop canyon: soft rounded red-rock mesas shaped like stacked ma
 4. His colour cools back to calm yellow and he gives a slow happy blink
 
 *Sunny Sun and shade shuffle: preview pending (`previews/sunny/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Ringo the Ringtail
 
@@ -2160,6 +2280,8 @@ Chibi tinker-workshop canyon: soft rounded red-rock mesas shaped like stacked ma
 
 *Ringo Lantern light-up: preview pending (`previews/ringo/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Tucker the Woodpecker
 
 **Home:** Drum Hollow
@@ -2190,6 +2312,8 @@ Chibi tinker-workshop canyon: soft rounded red-rock mesas shaped like stacked ma
 
 *Tucker Echo drum message: preview pending (`previews/tucker/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Patch the Pack Rat
 
 **Home:** Materials Market
@@ -2219,6 +2343,8 @@ Chibi tinker-workshop canyon: soft rounded red-rock mesas shaped like stacked ma
 4. Holds it high with star eyes, 'Ooh, shiny!', and it gleams
 
 *Patch Stall sort and treasure show: preview pending (`previews/patch/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 <a id="wetlands"></a>
 ## Rainy Wetlands
@@ -2276,6 +2402,8 @@ Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds a
 
 *Hattie Weather chart flip: preview pending (`previews/hattie/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Moss the Turtle
 
 **Home:** Sun & Moon Hill (Moss rests on a flat log at the top of the hill)
@@ -2306,6 +2434,8 @@ Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds a
 5. Moss pokes his head out, blinks at the morning and does a happy shuffle
 
 *Moss Day and night shell: preview pending (`previews/moss/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Zip the Dragonfly
 
@@ -2338,6 +2468,8 @@ Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds a
 
 *Zip Sky map trace: preview pending (`previews/zip/signature.webp`)*
 
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
+
 ### Benny the Beaver
 
 **Home:** Washaway Banks (Benny stands on a muddy bank beside the river)
@@ -2367,6 +2499,8 @@ Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds a
 5. He slaps his tail on the water for a sparkly splash and gives a proud thumbs-up
 
 *Benny Strong bank build: preview pending (`previews/benny/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
 
 ### Newton the Elephant
 
@@ -2398,3 +2532,5 @@ Chibi wetland: everything rounded and soft. Ponds are puffy bean shapes, reeds a
 5. The creek sparkles clean behind him and he trumpets a happy little Pfoo-woo
 
 *Newton Sort it with my trunk: preview pending (`previews/newton/signature.webp`)*
+
+**Every other animation:** *pending: breathing, blink, talk, gesture, welcome, demonstrate, celebrate1, celebrate2, celebrate3, encourage, hint, support, attention*
