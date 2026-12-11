@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:bundle": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,12 +20,16 @@
     "narration:lines": "node scripts/narration/export-lines.mjs",
     "narration:build": "node scripts/narration/build.mjs",
     "godot:data": "tsx scripts/export-godot-data.ts",
-    "verify": "npm run typecheck && npm test && npm run lint && npm run build && npm run budget",
+    "verify": "npm run typecheck && npm test && npm run lint && npm run build:bundle && npm run budget",
+    "verify:fast": "node scripts/verify-fast.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
     "mobile:sync": "npm run build && cap sync && node scripts/mobile/prune-native-audio.mjs",
     "mobile:android": "cap open android",
     "mobile:ios": "cap open ios",
     "deploy:family": "node scripts/mobile/deploy-family.mjs",
-    "check:fit": "npx vite build && node scripts/mobile/fit-check.mjs"
+    "check:fit": "npx vite build && node scripts/mobile/fit-check.mjs",
+    "docs:chibi": "node scripts/docs/build-chibi-spec.mjs",
+    "sprites:test": "node scripts/sprites/run-python-tests.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
@@ -37,7 +42,7 @@
     "pixi.js": "8.18.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.10.2",

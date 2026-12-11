@@ -15,26 +15,53 @@ Usage (ComfyUI running on 127.0.0.1:8188):
   python scripts/sprites/generate.py scene fact_forest --seeds 3      # one place's activity scene (any land's place)
   python scripts/sprites/generate.py land reef --seeds 3              # another land's adventure map, from story/lands.ts
 
-Raw output lands in E:/tmp/sprites-raw/<id>/, never in the repo; `pack.py` aligns and exports WebP.
+The chibi repaint (docs/product/chibi-repaint.md) uses the same commands with --chibi: prompts come from chibi.py
+(docs/product/chibi-spec.json), frames include the idle routine and the signature action, and raw output goes to
+SPRITE_RAW (default E:/tmp/sprites-chibi), so the shipped art and the old raw art are never touched. Its whole queue is
+scripts/sprites/repaint.py (repaint_chibi.ps1 on Windows).
+  python scripts/sprites/generate.py --chibi base beaker --seeds 4
+  python scripts/sprites/generate.py --chibi frames beaker --base 2 --only routine,signature
+  python scripts/sprites/generate.py --chibi land reef --seeds 3 --dry-run   # print every prompt and output path, no GPU
+
+--dry-run prints each job (its prompt, seed, size and output path) without contacting ComfyUI or importing PIL.
+Raw output lands in E:/tmp/sprites-raw/<id>/ (or SPRITE_RAW), never in the repo; `pack.py` aligns and exports WebP.
 """
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import time
 import urllib.request
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import cast  # noqa: E402
 
-HOST = "http://127.0.0.1:8188"
-COMFY_IN = Path(r"E:\ComfyUI\input")
-COMFY_OUT = Path(r"E:\ComfyUI\output")
-RAW = Path(r"E:\tmp\sprites-raw")
-SIDE = int(__import__("os").environ.get("SPRITE_SIDE", "1024"))
+HOST = os.environ.get("COMFY_HOST", "http://127.0.0.1:8188")
+COMFY_DIR = Path(os.environ.get("COMFY_DIR", r"E:\ComfyUI"))  # ComfyUI's home: its input and output folders
+COMFY_IN = COMFY_DIR / "input"
+COMFY_OUT = COMFY_DIR / "output"
+LEGACY_RAW = r"E:\tmp\sprites-raw"  # the shipped art's raw renders
+CHIBI_RAW = r"E:\tmp\sprites-chibi"  # the chibi repaint's, kept apart until Tyler approves it
+RAW = Path(os.environ.get("SPRITE_RAW") or LEGACY_RAW)  # extend.py and the old commands read this
+SIDE = int(os.environ.get("SPRITE_SIDE", "1024"))
+
+# The model files every graph loads (repaint.py checks ComfyUI lists each one before a queue starts).
+CLIP = "qwen_2.5_vl_7b_fp8_scaled.safetensors"
+VAE = "qwen_image_vae.safetensors"
+BIREFNET = "birefnet.safetensors"
+UNET_EDIT = "qwen_image_edit_2511_fp8_e4m3fn_scaled_lightning_comfyui_4steps_v1.0.safetensors"
+UNET_T2I = "qwen_image_2512_fp8_e4m3fn.safetensors"
+LORA = "Qwen-Image-Lightning-4steps-V2.0-bf16.safetensors"
+
+
+def raw_root(chibi: bool) -> Path:
+    """Where raw renders go: SPRITE_RAW when set, else the chibi or the legacy folder."""
+    return Path(os.environ.get("SPRITE_RAW") or (CHIBI_RAW if chibi else LEGACY_RAW))
 BG_EDIT = (1376, 768)  # the 1664x928 backgrounds' shape (179%), in multiples of 16
 NEG = "photo, realistic, fur strands, hairy texture, painterly, watercolor, sketch, flat vector, text, watermark, frame, border, blurry, extra limbs, deformed, scary"
 
@@ -71,18 +98,18 @@ def post(graph: dict) -> list[Path]:
 
 def loaders(edit: bool) -> dict:
     g = {
-        "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "type": "qwen_image"}},
-        "vae": {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
-        "bgm": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}},
+        "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": CLIP, "type": "qwen_image"}},
+        "vae": {"class_type": "VAELoader", "inputs": {"vae_name": VAE}},
+        "bgm": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": BIREFNET}},
     }
     if edit:
         g["unet"] = {"class_type": "UNETLoader", "inputs": {
-            "unet_name": "qwen_image_edit_2511_fp8_e4m3fn_scaled_lightning_comfyui_4steps_v1.0.safetensors", "weight_dtype": "default"}}
+            "unet_name": UNET_EDIT, "weight_dtype": "default"}}
         g["msa"] = {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["unet", 0], "shift": 3.1}}
     else:
-        g["unet"] = {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_image_2512_fp8_e4m3fn.safetensors", "weight_dtype": "default"}}
+        g["unet"] = {"class_type": "UNETLoader", "inputs": {"unet_name": UNET_T2I, "weight_dtype": "default"}}
         g["lora"] = {"class_type": "LoraLoaderModelOnly", "inputs": {
-            "model": ["unet", 0], "lora_name": "Qwen-Image-Lightning-4steps-V2.0-bf16.safetensors", "strength_model": 1.0}}
+            "model": ["unet", 0], "lora_name": LORA, "strength_model": 1.0}}
         g["msa"] = {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["lora", 0], "shift": 3.1}}
     return g
 
@@ -166,67 +193,70 @@ def keep(files: list[Path], dest_dir: Path, stem: str) -> None:
         shutil.copy2(f, dest_dir / f"{stem}.{kind}.png")
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene", "land"])  # "land": a land's adventure map
-    ap.add_argument("id", nargs="?")
-    ap.add_argument("--seeds", type=int, default=4)
-    ap.add_argument("--base", type=int, default=0)
-    ap.add_argument("--only", default="")
-    ap.add_argument("--seed-offset", type=int, default=0, help="re-roll frames that came out off-model")
-    a = ap.parse_args()
+# ---- Jobs: every render as data, so a dry run can print it and repaint.py can queue, count and resume it -------------
 
+@dataclass
+class Job:
+    """One render: a text-to-image candidate or one "Same ..." edit of a reference picture.
+
+    Paths are relative to the raw root, with forward slashes. The job is done when `done` exists (the cut-out for a
+    cut job, else the raw picture); a job with `skip` set is not drawn again once done."""
+
+    key: str  # unique: "<stage>/<subject>/<stem>"
+    stage: str  # maps, bases, frames, scenes (the chibi queue's order) or the old command's name
+    subject: str  # the land, scene or animal it belongs to
+    mode: str  # "t2i" or "edit"
+    prompt: str
+    seed: int
+    size: tuple[int, int]  # the picture drawn (t2i) or the edit canvas when `edit_size` is set
+    dest: str  # folder under the raw root
+    stem: str  # file stem: <stem>.raw.png and, when cut out, <stem>.cut.png
+    prefix: str  # ComfyUI's filename_prefix
+    cutout: bool = False
+    ref: str | None = None  # the reference picture of an edit
+    edit_size: tuple[int, int] | None = None  # a wide edit keeps this shape (backgrounds)
+    skip: bool = True
+    retry_black: bool = False
+    waiting: str = ""  # why it cannot run yet ("choose a base for beaker"), empty when it can
+
+    @property
+    def done(self) -> str:
+        return f"{self.dest}/{self.stem}.{'cut' if self.cutout else 'raw'}.png"
+
+
+def legacy_jobs(a: argparse.Namespace) -> list[Job]:
+    """The old commands, exactly as they always ran (same prompts, seeds, files and skip rules)."""
+    jobs: list[Job] = []
     if a.what == "base":
         for s in range(a.seeds):
-            t = time.time()
-            keep(text_to_image(cast.base_prompt(a.id), 1000 + s, 1024, 1024, f"jg/{a.id}_base{s}", True), RAW / a.id, f"base{s}")
-            print(f"{a.id} base {s}: {time.time() - t:.0f}s", flush=True)
+            jobs.append(Job(f"base/{a.id}/base{s}", "base", a.id, "t2i", cast.base_prompt(a.id), 1000 + s, (1024, 1024),
+                            a.id, f"base{s}", f"jg/{a.id}_base{s}", cutout=True, skip=False))
     elif a.what == "frames":
-        ref = RAW / a.id / f"base{a.base}.raw.png"
-        seqs = cast.sequences(a.id)
         only = [x for x in a.only.split(",") if x]
-        for name, phrases in seqs.items():
-            if only and name not in only:
+        for name, phrases in cast.sequences(a.id).items():
+            if (only and name not in only) or name == "idle":  # the breathing loop is made from the base picture (pack.py)
                 continue
-            if name == "idle":
-                continue  # the breathing loop is made from the base picture itself (pack.py)
-            out = RAW / a.id / FRAMES
             for i, phrase in enumerate(phrases, 1):
                 stem = f"{a.id}_{name}_{i:02d}"
-                if (out / f"{stem}.cut.png").exists():
-                    continue
-                t = time.time()
-                for retry in range(3):
-                    keep(edit_image(ref, cast.frame_prompt(a.id, phrase), 7 + i + a.seed_offset + 1000 * retry,
-                                    f"jg/{stem}", True), out, stem)
-                    if not black(out / f"{stem}.raw.png"):
-                        break
-                    print(f"{stem}: black frame, redrawing on a new seed", flush=True)
-                else:
-                    for kind in ("raw", "cut"):
-                        (out / f"{stem}.{kind}.png").unlink(missing_ok=True)
-                    raise RuntimeError(f"{stem} came out black 3 times; the GPU or model is unhealthy")
-                print(f"{stem}: {time.time() - t:.0f}s", flush=True)
+                jobs.append(Job(f"frames/{a.id}/{stem}", "frames", a.id, "edit", cast.frame_prompt(a.id, phrase),
+                                7 + i + a.seed_offset, (SIDE, SIDE), f"{a.id}/{FRAMES}", stem, f"jg/{stem}", cutout=True,
+                                ref=f"{a.id}/base{a.base or 0}.raw.png", retry_black=True))
     elif a.what == "background":
         # `id` is the scene (journey, grove, pond, cliffs, river). Without --base: candidates.
         # With --base N: the spec's 4 sunbeam phases drawn on candidate N.
         scene = a.id
-        dest = RAW / "background" / scene / FRAMES
+        dest = f"background/{scene}/{FRAMES}"
         if not a.base:
             for s in range(a.seeds):
-                t = time.time()
-                keep(text_to_image(cast.BACKGROUND + cast.SCENES[scene], 2000 + s, 1664, 928, f"jg/bg_{scene}{s}", False), dest, f"bg{s}")
-                print(f"{scene} background {s}: {time.time() - t:.0f}s", flush=True)
+                jobs.append(Job(f"background/{scene}/bg{s}", "background", scene, "t2i", cast.BACKGROUND + cast.SCENES[scene],
+                                2000 + s, (1664, 928), dest, f"bg{s}", f"jg/bg_{scene}{s}", skip=False))
         else:
-            ref = dest / f"bg{a.base - 1}.raw.png"
             for i, phrase in enumerate(cast.SUNBEAMS, 1):
-                keep(edit_image(ref, f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
-                                f"jg/sun_{scene}{i}", False, BG_EDIT), dest, f"sunbeams_{i:02d}")
-                print(f"{scene} sunbeams {i}", flush=True)
-    elif a.what in ("world", "scene", "land"):
-        # Concept art: `world landscape|portrait` paints the adventure map; `scene <region id>` paints the
-        # activity backdrop for one place. Candidates land in sprites-raw/world/.
-        dest = RAW / "world"
+                jobs.append(Job(f"background/{scene}/sunbeams_{i:02d}", "background", scene, "edit",
+                                f"Same jungle scene with exactly the same composition, trees, plants and colors, {phrase}", 31,
+                                BG_EDIT, dest, f"sunbeams_{i:02d}", f"jg/sun_{scene}{i}", ref=f"{dest}/bg{a.base - 1}.raw.png",
+                                edit_size=BG_EDIT, skip=False))
+    else:  # world, scene, land: concept art candidates in sprites-raw/world/
         if a.what == "world":  # the Jungle's map
             prompt = cast.WORLD_MAP[a.id]
         elif a.what == "land":  # any other land's map, from story/lands.ts
@@ -236,11 +266,74 @@ def main() -> None:
         w, h = (928, 1664) if a.id == "portrait" else (1664, 928)
         for s in range(a.seeds):
             stem = f"{a.what}_{a.id}_{s + a.seed_offset}"
-            if (dest / f"{stem}.raw.png").exists():
-                continue
-            t = time.time()
-            keep(text_to_image(prompt, 5000 + s + a.seed_offset, w, h, f"jg/{stem}", False), dest, stem)
-            print(f"{stem}: {time.time() - t:.0f}s", flush=True)
+            jobs.append(Job(f"{a.what}/{a.id}/{stem}", a.what, a.id, "t2i", prompt, 5000 + s + a.seed_offset, (w, h),
+                            "world", stem, f"jg/{stem}"))
+    return jobs
+
+
+def execute(job: Job, raw: Path) -> str:
+    """Draw one job into the raw root: "skipped" when it is already done (and may be skipped), else "drawn". A cut job
+    that comes back all black is drawn again on a new seed, up to three times, then removed and reported."""
+    if job.waiting:
+        raise RuntimeError(f"{job.key} cannot run yet: {job.waiting}")
+    if job.skip and (raw / job.done).exists():
+        return "skipped"
+    dest = raw / job.dest
+    for retry in range(3 if job.retry_black else 1):
+        seed = job.seed + 1000 * retry
+        if job.mode == "t2i":
+            files = text_to_image(job.prompt, seed, job.size[0], job.size[1], job.prefix, job.cutout)
+        else:
+            files = edit_image(raw / job.ref, job.prompt, seed, job.prefix, job.cutout, job.edit_size)
+        keep(files, dest, job.stem)
+        if not (job.retry_black and black(dest / f"{job.stem}.raw.png")):
+            return "drawn"
+        print(f"{job.stem}: black frame, redrawing on a new seed", flush=True)
+    for kind in ("raw", "cut"):
+        (dest / f"{job.stem}.{kind}.png").unlink(missing_ok=True)
+    raise RuntimeError(f"{job.stem} came out black 3 times; the GPU or model is unhealthy")
+
+
+def describe(job: Job, raw: Path) -> str:
+    """A job as a dry run prints it."""
+    src = f"  edit of {raw / job.ref}\n" if job.ref else ""
+    wait = f"  WAITING: {job.waiting}\n" if job.waiting else ""
+    return (f"[{job.stage}] {job.key}\n  -> {raw / job.done}  ({job.mode} {job.size[0]}x{job.size[1]}, seed {job.seed})\n"
+            f"{src}{wait}  prompt: {job.prompt}\n")
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["base", "frames", "background", "world", "scene", "land"])  # "land": a land's adventure map
+    ap.add_argument("id", nargs="?")
+    ap.add_argument("--seeds", type=int, default=4)
+    ap.add_argument("--base", type=int, default=None,
+                    help="frames: the base to edit (old commands: 0 when omitted; --chibi: the chosen.txt base when omitted)")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--seed-offset", type=int, default=0, help="re-roll frames that came out off-model")
+    ap.add_argument("--chibi", action="store_true", help="the chibi repaint's prompts and raw folder (chibi.py, SPRITE_RAW)")
+    ap.add_argument("--dry-run", action="store_true", help="print every prompt and output path; draw nothing")
+    a = ap.parse_args(argv)
+
+    raw = raw_root(a.chibi)
+    if a.chibi:
+        import repaint  # the chibi queue's job builders (pure text)
+
+        jobs = repaint.jobs_for(a.what, a.id, raw, seeds=a.seeds, base=a.base, only=a.only, seed_offset=a.seed_offset)
+        stuck = [j for j in jobs if j.waiting]
+        if stuck and not a.dry_run:
+            raise SystemExit(f"{stuck[0].waiting}, or pass --base <n>")
+    else:
+        jobs = legacy_jobs(a)
+    if a.dry_run:
+        for job in jobs:
+            print(describe(job, raw), flush=True)
+        print(f"{len(jobs)} jobs (dry run: nothing drawn, ComfyUI not contacted)")
+        return
+    for job in jobs:
+        t = time.time()
+        if execute(job, raw) == "drawn":
+            print(f"{job.stem}: {time.time() - t:.0f}s", flush=True)
 
 
 if __name__ == "__main__":

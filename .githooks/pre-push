@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the same checks as CI's "Verify" job before anything leaves this machine, so a push
+# can't break main even when CI can't run. Skip it once, deliberately: git push --no-verify
+echo "pre-push: npm run verify:fast (skip once with git push --no-verify)"
+exec npm run --silent verify:fast

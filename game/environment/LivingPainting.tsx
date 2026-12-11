@@ -189,6 +189,7 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
     } catch {
       return;
     }
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL's useProgram, not a React hook
     g.useProgram(prog);
     const buf = g.createBuffer();
     g.bindBuffer(g.ARRAY_BUFFER, buf);
@@ -282,6 +283,7 @@ export function LivingPainting({ src, maskSrc, rect = null, pad = NO_PAD, aspect
   }, [src, maskSrc]);
 
   // A new placement or a change of motion settings redraws at once (and restarts the loop).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: these are the triggers; redraw reads them through a ref
   useLayoutEffect(() => {
     redraw.current();
   }, [rect?.left, rect?.top, rect?.width, rect?.height, still, calm]);

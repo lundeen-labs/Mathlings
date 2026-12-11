@@ -1,5 +1,5 @@
 /**
- * `<Character>`: one jungle companion, animated frame by frame from its illustrated sprite
+ * `<Character>`: one jungle animal, animated frame by frame from its illustrated sprite
  * sequences, as Tyler's BrainBuddies spec chose. Every step of the shared clock picks the frame
  * (`spriteAt`) and swaps the image only when the frame changes. The character appears as soon as
  * its first frame is decoded; a frame that is still on its way leaves the previous one on screen,
@@ -115,6 +115,7 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   }, [animal]);
 
   // Start the state (again, when `pulse` changes) before the browser paints.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pulse` replays the same state
   useLayoutEffect(() => {
     current.current = state;
     since.current = clock.now();
@@ -122,6 +123,7 @@ function SpriteView({ animal, state, size, pulse = 0, reducedMotion, calm, tint,
   }, [state, pulse, clock, apply]);
 
   // A switch of reduced motion or calm mode re-poses at once.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `still` is the trigger (apply reads it through a ref)
   useLayoutEffect(() => {
     apply(clock.now());
   }, [still, clock, apply]);
@@ -195,7 +197,7 @@ function nameProps(label: string | undefined) {
   return label ? ({ role: "img", "aria-label": label } as const) : ({ "aria-hidden": true } as const);
 }
 
-/** A jungle companion in a given state. */
+/** A jungle animal in a given state. */
 export function Character(props: CharacterProps) {
   return <SpriteView key={props.animal} {...props} />;
 }

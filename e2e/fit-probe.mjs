@@ -46,7 +46,7 @@ async function blockedOn(page) {
     .map((el) => el.getAttribute("data-testid")), TAPPABLE); // named by test id
 }
 
-/** Open the map: on a first launch measure the warm-up, then skip it and Newton's prologue (keyboard, so overlap cannot block it). */
+/** Open the map: on a first launch measure the warm-up, then skip it and the prologue (keyboard, so overlap cannot block it). */
 async function openMap(page, rows, vp) {
   await page.goto(BASE); // the app's home
   const nameSkip = page.getByTestId("name-skip"); // the first-launch name screen's "Skip for now"
@@ -61,7 +61,7 @@ async function openMap(page, rows, vp) {
     rows?.push({ vp: vp.name, screen: "warm-up", ...(await measure(page)) });
     await skip.press("Enter"); // skip it
   }
-  const later = page.getByTestId("story-later"); // Newton's prologue, first visit only
+  const later = page.getByTestId("story-later"); // the prologue, first visit only
   if (await later.waitFor({ timeout: 4000 }).then(() => true, () => false)) await later.press("Enter");
   await page.getByTestId("world-map").waitFor(); // the map is up
 }
@@ -99,7 +99,7 @@ for (const vp of VIEWPORTS) {
     }
     await openMap(page); // back to the map
   }
-  for (const [testid, label] of [["sandbox", "free play"], ["collection", "jungle friends"], ["journal", "my journal"], ["parent", "grown-ups"]]) { // other screens
+  for (const [, label] of [["sandbox", "free play"], ["collection", "jungle friends"], ["journal", "my journal"], ["parent", "grown-ups"]]) { // other screens
     const opener = page.getByRole("button", { name: new RegExp(label, "i") }).first();
     if (!(await opener.count())) continue;
     await opener.press("Enter"); await page.waitForTimeout(1200); // open it and let the cards finish sliding in

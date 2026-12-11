@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/mini";
 import type { IDBPDatabase } from "idb";
 import { getSetting, putSetting, type MathlingsDB } from "../persistence/db";
 
@@ -44,14 +44,14 @@ export const settingsSchema = z.object({
   calmMode: z.boolean(),
   reducedMotion: z.boolean(),
   audio: z.boolean(),
-  bypassLocks: z.boolean().catch(false),
+  bypassLocks: z.catch(z.boolean(), false),
   // Backward-compatible: a record written before the warm-up existed reads as
   // "not done". The shell's first-launch rule (placement/placement.ts
   // `needsPlacement`) still treats any learner with mastery rows as placed.
-  placementDone: z.boolean().catch(false),
-  playMotion: z.boolean().catch(false),
+  placementDone: z.catch(z.boolean(), false),
+  playMotion: z.catch(z.boolean(), false),
   // A record from before the volume control reads as the default volume.
-  volume: z.number().min(0).max(1).catch(DEFAULT_VOLUME),
+  volume: z.catch(z.number().check(z.minimum(0), z.maximum(1)), DEFAULT_VOLUME),
 });
 
 /**

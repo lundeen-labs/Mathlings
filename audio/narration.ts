@@ -21,7 +21,9 @@ let audioCtx: AudioContext | null = null;
 function getAudioContext(): AudioContext | null {
   try {
     if (!audioCtx) {
-      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      // Older Safari ships only the prefixed constructor.
+      const legacy = window as Window & { webkitAudioContext?: typeof AudioContext };
+      audioCtx = new (window.AudioContext || legacy.webkitAudioContext)();
     }
     if (audioCtx.state === "suspended") {
       void audioCtx.resume();
@@ -109,7 +111,7 @@ export function getActivityPromptText(activity: Activity): string {
       return `What is ${a} ${opWord} ${b}?`;
     }
     case "balance_equation":
-      return `Make both sides of the scale equal.`;
+      return activity.missing === "neither" ? "Do both sides of the scale weigh the same?" : `Make both sides of the scale equal.`;
     default:
       return "";
   }
